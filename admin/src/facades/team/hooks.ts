@@ -5,7 +5,7 @@ import { uploadTeamAvatar } from '../../lib/uploads'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
- * The team avatar lives behind one fixed URL (`/api/team/avatar`) and
+ * The team avatar lives behind one fixed URL (`/api/v1/identity/teams/avatar`) and
  * is cached by the browser for five minutes, so a fresh upload would keep
  * showing the old image everywhere it is rendered. This counter is the shared
  * cache-buster: the settings panel and the sidebar both read it, and a
@@ -53,7 +53,7 @@ export const useRemoveTeamAvatar = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => apiClient.delete<{ ok: boolean }>('/api/team/avatar'),
+    mutationFn: () => apiClient.delete<{ ok: boolean }>('/api/v1/identity/teams/avatar'),
     onSuccess: () => bumpAvatarRevision(queryClient),
   })
 }

@@ -2,8 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { AdminOverviewItem, AgentTriggerRecord } from '@nessie/schemas'
 import { loadDisabledModelPairs, modelPairKey, organizationTeamsWhere } from '@nessie/team-admin'
 
-import { listCompanyAccounts } from './accounts/account-reads.js'
-import type { AccountViewer } from './accounts/account-sources.js'
+import { listCompanyAccounts } from '../sections/identity/public.js'
+import type { AccountViewer } from '../sections/identity/public.js'
 import { countedAgentWhere } from './agent-model-pins.js'
 
 /**

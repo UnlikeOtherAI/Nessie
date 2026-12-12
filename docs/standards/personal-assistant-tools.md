@@ -13,7 +13,7 @@ file is the rule**.
   `project_list` (`team-structure.ts`) are member-level because their routes
   carry only `requireActorContext`, while `project_create` and `team_create`
   (also `team-structure.ts`) are organisation-owner because `POST /api/projects`
-  and `POST /api/teams` carry `requireOwner`; binding reproduces all four gates of
+  and `POST /api/v1/identity/teams` carry `requireOwner`; binding reproduces all four gates of
   `POST /api/agents/:agentId/bindings` (channel membership, the system-channel
   refusal, owner, `checkPolicy('agent','bind')`); trigger creation parses the
   route's own `CreateAgentTriggerBodySchema` and refuses a schedule with no UOA
@@ -343,7 +343,7 @@ is, so they are left as-is until the foreign key is flipped.)
   active member, matching `GET /api/projects` (owners see every project in the
   organisation, everybody else the ones they are a `ProjectMember` of) with
   each project's non-system teams nested, narrowed to those projects — strictly
-  narrower than `GET /api/teams`'s own organisation scope. It is the read that
+  narrower than `GET /api/v1/identity/teams`'s own organisation scope. It is the read that
   makes `team_create`'s `projectId` and `channel_create`'s `teamId` usable on a
   project the person merely named. It stamps `project:` scopes only on the
   membership arm: an owner reads by role, so stamping would compute a basis the
@@ -352,7 +352,7 @@ is, so they are left as-is until the foreign key is flipped.)
   `POST /api/projects`; carries that route's single owner-membership row and
   default board columns.
 - `team_create` → `createTeamForUser`. **Organisation owner**, matching `POST
-  /api/teams`; a `projectId` outside the organisation gets the route's own
+  /api/v1/identity/teams`; a `projectId` outside the organisation gets the route's own
   indistinguishable "not found".
 
 There is deliberately no project-shaped shortcut inside `createChannelForUser`:

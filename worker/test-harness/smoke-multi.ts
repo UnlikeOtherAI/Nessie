@@ -151,7 +151,7 @@ const main = async (): Promise<void> => {
     email: `multi-smoke-${randomUUID().slice(0, 8)}@example.com`,
     password: 'Multi-Instance-Smoke-1!',
   }
-  const bootstrap = await fetch(`http://127.0.0.1:${API_PORTS[0]}/api/auth/bootstrap`, {
+  const bootstrap = await fetch(`http://127.0.0.1:${API_PORTS[0]}/api/v1/identity/auth/bootstrap`, {
     body: JSON.stringify(owner), headers: { 'content-type': 'application/json' }, method: 'POST',
   })
   const bootstrapBody = (await bootstrap.json()) as { data?: { token?: string } }

@@ -240,10 +240,10 @@ export const resolveGlobalRateLimitBucket = (input: {
 }): RateLimitBucketName | null => {
   if (input.rateLimitBucket) return input.rateLimitBucket
   const method = input.method.toUpperCase()
-  if (method === 'GET' && input.routePath === '/api/auth/me') return 'authMeIp'
-  if (method === 'GET' && input.routePath === '/api/auth/landing-teams') return 'landingTeamsIp'
+  if (method === 'GET' && input.routePath === '/api/v1/identity/auth/me') return 'authMeIp'
+  if (method === 'GET' && input.routePath === '/api/v1/identity/auth/landing-teams') return 'landingTeamsIp'
   // The one route that answers whether a team exists at a given address.
-  if (method === 'GET' && input.routePath === '/api/hosts/team') return 'hostsTeamIp'
+  if (method === 'GET' && input.routePath === '/api/v1/identity/hosts/team') return 'hostsTeamIp'
   if (method === 'POST') {
     const named = POST_ROUTE_BUCKETS.get(input.routePath)
     if (named) return named

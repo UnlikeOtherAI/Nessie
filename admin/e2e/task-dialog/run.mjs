@@ -98,7 +98,7 @@ const me = {
 const routeBytes = async (context) => {
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
-    if (url.pathname === '/api/auth/me') {
+    if (url.pathname === '/api/v1/identity/auth/me') {
       if (!route.request().headers().authorization) {
         await route.fulfill({ body: '{"error":{"message":"signed out"}}', contentType: 'application/json', status: 401 })
       } else {

@@ -21,7 +21,7 @@ export const useAcceptTeamInvitation = () => {
   return useMutation({
     mutationFn: async (invite: UoaPendingTeamInvite) => {
       const accepted = await apiClient.post<AcceptTeamInvitationResponse>(
-        `/api/team/invitations/${encodeURIComponent(invite.inviteId)}/accept`,
+        `/api/v1/identity/teams/invitations/${encodeURIComponent(invite.inviteId)}/accept`,
         {
           organizationId: invite.organizationId,
           teamId: invite.teamId,

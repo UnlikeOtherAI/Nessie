@@ -26,7 +26,7 @@ Chapter of [deployment.md](../deployment.md). The dedicated pgvector Postgres, o
   cross-origin and `NESSIE_CORS_ORIGINS` allowlists `https://app.nessie.works`
   plus the legacy admin alias. Every built admin artifact — including the Tauri
   desktop app when it embeds `admin/dist` — must use the **api** origin:
-  building with `https://app.nessie.works` makes `/api/auth/providers` resolve
+  building with `https://app.nessie.works` makes `/api/v1/identity/auth/providers` resolve
   to the admin HTML shell, leaving login stuck at "Loading providers...".
 - **Desktop CORS is deliberate.** The Fastify CORS policy always allows the
   fixed Tauri app origins (`tauri://localhost` and `http://tauri.localhost`)

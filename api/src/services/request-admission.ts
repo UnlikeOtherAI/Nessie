@@ -15,12 +15,12 @@ import { sendApiError } from '../lib/api.js'
 import {
   buildMeResponse,
   createActorContextFromClaims,
-} from './auth.js'
-import { hasActiveUserSession } from './refresh-session-management.js'
+} from '../sections/identity/public.js'
+import { hasActiveUserSession } from '../sections/identity/public.js'
 import {
   authorizeUoaRequest,
   type UoaRequestAuthorization,
-} from './uoa-request-authorization.js'
+} from '../sections/identity/public.js'
 
 export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext

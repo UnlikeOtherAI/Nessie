@@ -130,7 +130,7 @@ export const createAuthSessionApi = (
     slot === undefined ? payload : { ...payload, accountSlot: slot }
 
   const fetchProviders = async (): Promise<AuthProviderDescriptor[]> => {
-    const response = await fetch(`${resolvedBaseUrl}/api/auth/providers`, {
+    const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/providers`, {
       credentials: 'include',
     })
     if (!response.ok) {
@@ -141,7 +141,7 @@ export const createAuthSessionApi = (
 
   const fetchSession = async (token: string | null): Promise<SessionSnapshot> => {
     const headers = token ? { authorization: `Bearer ${token}` } : undefined
-    const response = await fetch(`${resolvedBaseUrl}/api/auth/me`, {
+    const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/me`, {
       headers,
       credentials: 'include',
     })
@@ -230,10 +230,10 @@ export const createAuthSessionApi = (
   }
 
   return {
-    bootstrap: (input, choice) => postSession('/api/auth/bootstrap', input, resolveSlot(choice)),
+    bootstrap: (input, choice) => postSession('/api/v1/identity/auth/bootstrap', input, resolveSlot(choice)),
     devLogin: async (choice) => {
       const slot = resolveSlot(choice)
-      const response = await fetch(`${resolvedBaseUrl}/api/auth/dev-login`, {
+      const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/dev-login`, {
         headers: { ...sessionClientHeaders(), ...slotHeaders(slot) },
         credentials: 'include',
       })
@@ -245,7 +245,7 @@ export const createAuthSessionApi = (
     fetchProviders,
     fetchSession,
     listAccounts: async () => {
-      const response = await fetch(`${resolvedBaseUrl}/api/auth/accounts`, {
+      const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/accounts`, {
         credentials: 'include',
       })
       if (!response.ok) {
@@ -254,10 +254,10 @@ export const createAuthSessionApi = (
       return (await parseResponse<{ accounts: SignedInAccount[] }>(response)).accounts
     },
     // Ordinary login stays bearer-free: the caller has no session to prove.
-    login: (input, choice) => postSession('/api/auth/session', input, resolveSlot(choice)),
+    login: (input, choice) => postSession('/api/v1/identity/auth/session', input, resolveSlot(choice)),
     logout: async (token, choice) => {
       const slot = resolveSlot(choice)
-      await fetch(`${resolvedBaseUrl}/api/auth/session`, {
+      await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/session`, {
         method: 'DELETE',
         headers: {
           ...slotHeaders(slot),
@@ -279,11 +279,11 @@ export const createAuthSessionApi = (
       if (typeof token !== 'string' || token.length === 0) {
         throw new Error('Team session recovery requires an authenticated bearer token.')
       }
-      return postSession('/api/auth/session', input, resolveSlot(), token)
+      return postSession('/api/v1/identity/auth/session', input, resolveSlot(), token)
     },
     refresh: async (choice) => {
       const slot = resolveSlot(choice)
-      const response = await fetch(`${resolvedBaseUrl}/api/auth/refresh`, {
+      const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/refresh`, {
         method: 'POST',
         headers: { ...sessionClientHeaders(), ...slotHeaders(slot) },
         credentials: 'include',
@@ -298,7 +298,7 @@ export const createAuthSessionApi = (
     },
     refreshWithLocale: async (locale) => {
       const slot = resolveSlot()
-      const response = await fetch(`${resolvedBaseUrl}/api/auth/refresh`, {
+      const response = await fetch(`${resolvedBaseUrl}/api/v1/identity/auth/refresh`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -312,7 +312,7 @@ export const createAuthSessionApi = (
       return withSlot(await parseResponse<SessionPayload>(response), slot)
     },
     // Rotate the refresh cookie to the newly scoped session.
-    switchContext: (token, input) => postScoped('/api/auth/switch-context', token, input),
-    switchUoaTeam: (token, input) => postScoped('/api/auth/uoa/team', token, input),
+    switchContext: (token, input) => postScoped('/api/v1/identity/auth/switch-context', token, input),
+    switchUoaTeam: (token, input) => postScoped('/api/v1/identity/auth/uoa/team', token, input),
   }
 }

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { UoaRosterUnavailableError } from '../src/services/uoa-org-roster.js'
-import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
+import { UoaRosterUnavailableError } from '../src/sections/identity/services/uoa-org-roster.js'
+import { createUoaIdentityDirectory } from '../src/sections/identity/services/uoa-identity-directory.js'
 
 const identity = {
   organizationId: 'uoa-org-1',

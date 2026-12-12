@@ -129,7 +129,7 @@ Object.assign(window, {
 window.localStorage.setItem('nessie.admin.token', 'app-connect-scope-e2e')
 window.fetch = async (input) => {
   const url = new URL(requestUrl(input), window.location.origin)
-  if (url.pathname === '/api/auth/me') return Response.json({ data: {
+  if (url.pathname === '/api/v1/identity/auth/me') return Response.json({ data: {
     auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: { bootstrapMode: false, organizationId: '77777777-7777-4777-8777-777777777777', projectId: null, teamId: null },
     session: { issuedAt: '2026-09-09T00:00:00.000Z', sessionId: 'app-connect-scope-e2e' },

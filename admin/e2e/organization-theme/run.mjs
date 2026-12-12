@@ -60,7 +60,7 @@ const setColour = async (page, label, hex) => {
 const signIn = async (apiServer) => {
   const bootstrapToken = readBootstrapToken(apiServer)
   if (bootstrapToken) {
-    const result = await call('/api/auth/bootstrap', {
+    const result = await call('/api/v1/identity/auth/bootstrap', {
       body: {
         bootstrapToken,
         displayName: 'Organisation Theme E2E',
@@ -71,7 +71,7 @@ const signIn = async (apiServer) => {
     })
     return result.token
   }
-  return (await call('/api/auth/dev-login')).token
+  return (await call('/api/v1/identity/auth/dev-login')).token
 }
 
 const api = await startApi()
@@ -81,7 +81,7 @@ try {
   const token = await signIn(api)
   // Start from "this organisation has never had a palette", so the run asserts
   // the empty state and a first save rather than whatever a previous run left.
-  await call('/api/organizations/current', { body: { theme: null }, method: 'PATCH', token })
+  await call('/api/v1/identity/organizations/current', { body: { theme: null }, method: 'PATCH', token })
 
   const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
   await context.addInitScript(
@@ -131,7 +131,7 @@ try {
   check('Remove is now offered', (await page.locator('button:has-text("Remove theme")').count()) > 0, true)
 
   console.log('a reload paints it before the API answers')
-  await page.route('**/api/organizations/current', async (route) => {
+  await page.route('**/api/v1/identity/organizations/current', async (route) => {
     await new Promise((settle) => { setTimeout(settle, 4000) })
     await route.continue()
   })
@@ -140,7 +140,7 @@ try {
   state = await themeState(page)
   check('painted from the first-paint cache', state.dataTheme, 'organization')
   check('with the saved accent', state.accent, BRAND.accent)
-  await page.unroute('**/api/organizations/current')
+  await page.unroute('**/api/v1/identity/organizations/current')
 
   console.log('the member doorway')
   await goto(page, '/settings/appearance')

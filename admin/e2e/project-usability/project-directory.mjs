@@ -48,14 +48,14 @@ export const exerciseProjectDirectory = async ({
 
   const password = `directory-${runId}-password`
   const email = `project-directory-${runId}@example.test`
-  const user = await api('/api/users', {
+  const user = await api('/api/v1/identity/users', {
     body: { displayName: `Project outsider ${runId}`, email, password, role: 'member' },
     method: 'POST',
     token,
   })
   let context
   try {
-    const session = await api('/api/auth/session', { body: { email, password }, method: 'POST' })
+    const session = await api('/api/v1/identity/auth/session', { body: { email, password }, method: 'POST' })
     const entries = await api('/api/projects/directory', { token: session.token })
     const entry = entries.find((row) => row.id === project.id)
     assert.ok(entry, 'an outsider finds the project in the directory')

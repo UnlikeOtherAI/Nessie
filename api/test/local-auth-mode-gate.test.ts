@@ -8,11 +8,11 @@ import test from 'node:test'
  * mode; these tests pin the *server* refusals, which is what an SSO
  * deployment actually depends on:
  *
- *   - the password branch of `POST /api/auth/session` → 403 PASSWORD_AUTH_DISABLED
- *   - `POST /api/users` (creates a human WITH a password) → 403
+ *   - the password branch of `POST /api/v1/identity/auth/session` → 403 PASSWORD_AUTH_DISABLED
+ *   - `POST /api/v1/identity/users` (creates a human WITH a password) → 403
  *     LOCAL_USER_CREATION_DISABLED, gated on whether an identity provider binds
  *     the acting organisation rather than on the deployment mode (FO2-2)
- *   - `POST /api/auth/password` → 403 PASSWORD_AUTH_DISABLED
+ *   - `POST /api/v1/identity/auth/password` → 403 PASSWORD_AUTH_DISABLED
  *
  * Each gate is also asserted *open* in local mode (the request reaches the
  * next step of the real handler), and the SSO branch of the login route is
@@ -84,9 +84,9 @@ register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url
 
 const { default: Fastify } = await import('fastify')
 const { RateLimiter } = await import('../src/services/rate-limit.js')
-const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
-const { registerAuthSecurityRoutes } = await import('../src/routes/auth-security.js')
-const { registerUserRoutes } = await import('../src/routes/users.js')
+const { registerAuthLoginRoute } = await import('../src/sections/identity/routes/auth-login.js')
+const { registerAuthSecurityRoutes } = await import('../src/sections/identity/routes/auth-security.js')
+const { registerUserRoutes } = await import('../src/sections/identity/routes/users.js')
 
 type Mode = 'local' | 'selfHosted' | 'hosted'
 
@@ -140,8 +140,9 @@ class PrismaSpy {
 
 const buildLoginApp = async (mode: Mode, prismaSpy: PrismaSpy) => {
   const app = Fastify({ logger: false })
-  registerAuthLoginRoute(
-    app,
+  void app.register(async (scoped) => {
+    registerAuthLoginRoute(
+    scoped,
     {
       authSecret: 'test-secret',
       config: makeConfig(mode),
@@ -156,19 +157,21 @@ const buildLoginApp = async (mode: Mode, prismaSpy: PrismaSpy) => {
     } as never,
     (async () => {}) as never,
   )
+  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
 
 /**
- * `POST /api/users` mints a local password credential, so its gate is the one
+ * `POST /api/v1/identity/users` mints a local password credential, so its gate is the one
  * question that decides who owns identity here: does an identity provider bind
  * this organisation? The deployment mode never did answer it (2026-09-05
  * review, FO2-2), so the fake carries the binding instead.
  */
 const buildUsersApp = async (mode: Mode, externalOrgId: string | null) => {
   const app = Fastify({ logger: false })
-  registerUserRoutes(app, {
+  void app.register(async (scoped) => {
+    registerUserRoutes(scoped, {
     MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
     config: makeConfig(mode),
     prisma: {
@@ -179,14 +182,16 @@ const buildUsersApp = async (mode: Mode, externalOrgId: string | null) => {
     // Only an unknown role is submitted below, so this never has to resolve.
     resolveMembershipRole: () => null,
   } as never)
+  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
 
 const buildSecurityApp = async (mode: Mode, prismaSpy: PrismaSpy) => {
   const app = Fastify({ logger: false })
-  registerAuthSecurityRoutes(
-    app,
+  void app.register(async (scoped) => {
+    registerAuthSecurityRoutes(
+    scoped,
     {
       authSecret: 'test-secret',
       buildSessionForUser: () => {
@@ -200,6 +205,7 @@ const buildSecurityApp = async (mode: Mode, prismaSpy: PrismaSpy) => {
     } as never,
     (async () => {}) as never,
   )
+  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
@@ -216,14 +222,14 @@ const postJson = (
     payload: JSON.stringify(payload),
   })
 
-// --- POST /api/auth/session (password branch) --------------------------------
+// --- POST /api/v1/identity/auth/session (password branch) --------------------------------
 
 for (const mode of NON_LOCAL_MODES) {
   test(`password login is refused in ${mode} mode without touching the database`, async () => {
     const prismaSpy = new PrismaSpy()
     const app = await buildLoginApp(mode, prismaSpy)
 
-    const response = await postJson(app, '/api/auth/session', {
+    const response = await postJson(app, '/api/v1/identity/auth/session', {
       email: 'owner@example.com',
       password: 'correct-horse-battery',
     })
@@ -245,7 +251,7 @@ for (const mode of NON_LOCAL_MODES) {
     // In local mode this shape is a 400 PASSWORD_REQUIRED; the capability
     // refusal has to come first, or the route advertises a password prompt it
     // will never honour.
-    const response = await postJson(app, '/api/auth/session', {})
+    const response = await postJson(app, '/api/v1/identity/auth/session', {})
 
     assert.equal(response.statusCode, 403)
     assert.equal(response.json().error.code, 'PASSWORD_AUTH_DISABLED')
@@ -257,7 +263,7 @@ for (const mode of NON_LOCAL_MODES) {
     const prismaSpy = new PrismaSpy()
     const app = await buildLoginApp(mode, prismaSpy)
 
-    const response = await postJson(app, '/api/auth/session', { providerId: 'uoa' })
+    const response = await postJson(app, '/api/v1/identity/auth/session', { providerId: 'uoa' })
 
     // Reaches the SSO branch's own validation — not the password gate.
     assert.equal(response.statusCode, 400)
@@ -271,7 +277,7 @@ test('password login still runs in local mode', async () => {
   const prismaSpy = new PrismaSpy()
   const app = await buildLoginApp('local', prismaSpy)
 
-  const response = await postJson(app, '/api/auth/session', {
+  const response = await postJson(app, '/api/v1/identity/auth/session', {
     email: 'owner@example.com',
     password: 'correct-horse-battery',
   })
@@ -289,7 +295,7 @@ test('local mode still answers a credential-less attempt with PASSWORD_REQUIRED'
   const prismaSpy = new PrismaSpy()
   const app = await buildLoginApp('local', prismaSpy)
 
-  const response = await postJson(app, '/api/auth/session', {})
+  const response = await postJson(app, '/api/v1/identity/auth/session', {})
 
   assert.equal(response.statusCode, 400)
   assert.equal(response.json().error.code, 'PASSWORD_REQUIRED')
@@ -297,13 +303,13 @@ test('local mode still answers a credential-less attempt with PASSWORD_REQUIRED'
   await app.close()
 })
 
-// --- POST /api/users ---------------------------------------------------------
+// --- POST /api/v1/identity/users ---------------------------------------------------------
 
 for (const mode of [...NON_LOCAL_MODES, 'local' as const]) {
   test(`local account creation is refused in a UOA-bound organisation (${mode} mode)`, async () => {
     const app = await buildUsersApp(mode, 'uoa-org')
 
-    const response = await postJson(app, '/api/users', {
+    const response = await postJson(app, '/api/v1/identity/users', {
       email: 'new.hire@example.com',
       displayName: 'New Hire',
       password: 'correct-horse-battery',
@@ -321,7 +327,7 @@ for (const mode of [...NON_LOCAL_MODES, 'local' as const]) {
 test('local account creation still runs in an unbound organisation', async () => {
   const app = await buildUsersApp('selfHosted', null)
 
-  const response = await postJson(app, '/api/users', {
+  const response = await postJson(app, '/api/v1/identity/users', {
     email: 'new.hire@example.com',
     displayName: 'New Hire',
     password: 'correct-horse-battery',
@@ -337,14 +343,14 @@ test('local account creation still runs in an unbound organisation', async () =>
   await app.close()
 })
 
-// --- POST /api/auth/password -------------------------------------------------
+// --- POST /api/v1/identity/auth/password -------------------------------------------------
 
 for (const mode of NON_LOCAL_MODES) {
   test(`password change is refused in ${mode} mode without touching the database`, async () => {
     const prismaSpy = new PrismaSpy()
     const app = await buildSecurityApp(mode, prismaSpy)
 
-    const response = await postJson(app, '/api/auth/password', {
+    const response = await postJson(app, '/api/v1/identity/auth/password', {
       currentPassword: 'old-password',
       newPassword: 'correct-horse-battery',
     })
@@ -361,7 +367,7 @@ test('password change still runs in local mode', async () => {
   const prismaSpy = new PrismaSpy()
   const app = await buildSecurityApp('local', prismaSpy)
 
-  const response = await postJson(app, '/api/auth/password', {
+  const response = await postJson(app, '/api/v1/identity/auth/password', {
     currentPassword: 'old-password',
     newPassword: 'correct-horse-battery',
   })
@@ -381,7 +387,7 @@ test('a UOA-linked legacy password cannot sign in even in local mode', async () 
   prismaSpy.userRecord = { uoaSub: 'uoa-alice', passwordHash: 'legacy-hash' }
   const app = await buildLoginApp('local', prismaSpy)
   try {
-    const response = await postJson(app, '/api/auth/session', {
+    const response = await postJson(app, '/api/v1/identity/auth/session', {
       email: 'alice@example.com', password: 'old-password',
     })
     assert.equal(response.statusCode, 403)
@@ -396,7 +402,7 @@ test('a UOA-linked account cannot maintain its old local password', async () => 
   prismaSpy.userRecord = { uoaSub: 'uoa-alice', passwordHash: 'legacy-hash' }
   const app = await buildSecurityApp('local', prismaSpy)
   try {
-    const response = await postJson(app, '/api/auth/password', {
+    const response = await postJson(app, '/api/v1/identity/auth/password', {
       currentPassword: 'old-password', newPassword: 'correct-horse-battery',
     })
     assert.equal(response.statusCode, 403)

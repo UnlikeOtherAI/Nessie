@@ -25,8 +25,8 @@ try {
     console.error(api.output().slice(-4000).replaceAll(/token=[^\s"']+/gu, 'token=[redacted]'))
     throw error
   }
-  const startingStyle = (await call('/api/auth/me', { token: seed.token })).user.preferences?.navigationStyle
-  restoreNavigationStyle = () => call('/api/auth/me/preferences', {
+  const startingStyle = (await call('/api/v1/identity/auth/me', { token: seed.token })).user.preferences?.navigationStyle
+  restoreNavigationStyle = () => call('/api/v1/identity/auth/me/preferences', {
     body: { navigationStyle: startingStyle ?? 'classic' },
     method: 'PATCH',
     token: seed.token,

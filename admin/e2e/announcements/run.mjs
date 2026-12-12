@@ -47,9 +47,9 @@ try {
   if (process.env.ANNOUNCEMENTS_E2E_ALLOW_REUSE === '1') {
     await prisma.rateLimitBucket.deleteMany({ where: { bucket: { startsWith: 'auth.login.' } } })
   }
-  const me = await call('/api/auth/me', { token: seed.token })
+  const me = await call('/api/v1/identity/auth/me', { token: seed.token })
   await prisma.user.update({ where: { id: me.user.id }, data: { superAdmin: true } })
-  const elevated = await call('/api/auth/me', { token: seed.token })
+  const elevated = await call('/api/v1/identity/auth/me', { token: seed.token })
   assert.equal(elevated.user.superAdmin, true)
   await prisma.platformNewsReadState.deleteMany()
   await prisma.platformNewsArticle.deleteMany()
@@ -58,12 +58,12 @@ try {
   const memberEmail = 'announcements-reader@example.com'
   const memberPassword = 'announcements-reader-password'
   if (!await prisma.user.findUnique({ where: { email: memberEmail } })) {
-    await call('/api/users', {
+    await call('/api/v1/identity/users', {
       body: { displayName: 'News reader', email: memberEmail, password: memberPassword, role: 'member' },
       method: 'POST', token: seed.token,
     })
   }
-  const member = await call('/api/auth/session', {
+  const member = await call('/api/v1/identity/auth/session', {
     body: { email: memberEmail, password: memberPassword }, method: 'POST',
   })
   const denied = await fetch(`${API_URL}/api/platform/announcements`, {

@@ -138,7 +138,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   }
 
   // Opening the switcher is the moment somebody asks "what teams do I have,
-  // and has anything invited me?", so it re-reads `/api/auth/me` — and the
+  // and has anything invited me?", so it re-reads `/api/v1/identity/auth/me` — and the
   // other signed-in accounts beside it — rather than rendering whatever the
   // session was told at sign-in. The server answers from its cached UOA
   // directory unless that copy is over a minute old, so this costs a UOA read

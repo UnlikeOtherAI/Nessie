@@ -10,7 +10,7 @@ export const usePresenceList = (enabled: boolean) => {
 
   return useQuery<PresenceListResponse>({
     queryKey: presenceKeys.all,
-    queryFn: () => apiClient.get('/api/presence'),
+    queryFn: () => apiClient.get('/api/v1/identity/presence'),
     enabled,
     refetchInterval: 20_000,
     refetchOnWindowFocus: true,
@@ -23,7 +23,7 @@ export const useSetManualPresence = () => {
 
   return useMutation({
     mutationFn: (state: PresenceManualState | null) =>
-      apiClient.put('/api/presence/me', { state }),
+      apiClient.put('/api/v1/identity/presence/me', { state }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: presenceKeys.all })
     },

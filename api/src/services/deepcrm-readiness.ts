@@ -14,7 +14,7 @@ import {
 } from '@nessie/schemas'
 
 import { findDeepCrmTeamInstance } from './deepcrm-sync.js'
-import { mapUoaMemberRole } from './uoa-roles.js'
+import { mapUoaMemberRole } from '../sections/identity/public.js'
 
 /**
  * Whether DeepCRM's agent tools are on for a team, and the viewer's standing

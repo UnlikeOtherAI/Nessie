@@ -227,7 +227,7 @@ When ready to split a section into an independent server/deployable:
 | --- | --- | --- |
 | Phase 0 | Platform core (`api/src/platform/`), section registry, `lint-api-sections` gate, declarative `rateLimitBucket` | Complete |
 | Phase 1 (Pilot) | `inference` (`/api/v1/inference/*` — control plane, org & team model catalog, model tiers, subscriptions, local inference) | Complete |
-| Phase 2 | `billing-platform`, `identity` | Planned |
+| Phase 2 | `billing-platform`, `identity` (`identity` migrated to `/api/v1/identity/*`) | In progress (`identity` complete) |
 | Phase 3 | `tasks`, `knowledge` | Planned |
 | Phase 4 | `messaging`, `comms` | Planned |
 | Phase 5 | `agents`, `workflows` | Planned |

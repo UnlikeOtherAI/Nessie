@@ -142,7 +142,7 @@ test('provider discovery surfaces failures to its independent retry owner', asyn
 test('UOA team switching sends the exact external target with both session proofs', async () => {
   await withMockFetch(
     async (input, init) => {
-      assert.equal(input, 'https://api.example.test/api/auth/uoa/team')
+      assert.equal(input, 'https://api.example.test/api/v1/identity/auth/uoa/team')
       assert.equal(init?.method, 'POST')
       assert.equal(init?.credentials, 'include')
       const headers = new Headers(init?.headers)
@@ -249,10 +249,10 @@ test('sessionMatchesExpectedTeam requires the exact active UOA org and team', ()
   )
 })
 
-test('recoverTeamSession sends the bearer proof and exact expected team to POST /api/auth/session', async () => {
+test('recoverTeamSession sends the bearer proof and exact expected team to POST /api/v1/identity/auth/session', async () => {
   await withMockFetch(
     async (input, init) => {
-      assert.equal(input, 'https://api.example.test/api/auth/session')
+      assert.equal(input, 'https://api.example.test/api/v1/identity/auth/session')
       assert.equal(init?.method, 'POST')
       assert.equal(init?.credentials, 'include')
       const headers = new Headers(init?.headers)
@@ -317,7 +317,7 @@ test('recoverTeamSession refuses a missing or empty bearer locally', async () =>
 test('ordinary login stays bearer-free even on the same session route', async () => {
   await withMockFetch(
     async (input, init) => {
-      assert.equal(input, 'https://api.example.test/api/auth/session')
+      assert.equal(input, 'https://api.example.test/api/v1/identity/auth/session')
       assert.equal(init?.method, 'POST')
       const headers = new Headers(init?.headers)
       assert.equal(headers.get('authorization'), null)
@@ -342,7 +342,7 @@ test('ordinary login stays bearer-free even on the same session route', async ()
 test('logout is bound to the bearer and never sends the ambient refresh cookie', async () => {
   await withMockFetch(
     async (input, init) => {
-      assert.equal(input, 'https://api.example.test/api/auth/session')
+      assert.equal(input, 'https://api.example.test/api/v1/identity/auth/session')
       assert.equal(init?.method, 'DELETE')
       assert.equal(init?.credentials, 'omit')
       assert.equal(

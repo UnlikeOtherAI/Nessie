@@ -3,17 +3,17 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import type { ExternalAuthTeam } from '../src/services/identity-display.js'
+import type { ExternalAuthTeam } from '../src/sections/identity/services/identity-display.js'
 import {
   clearUoaTeamDirectoryCache,
   readUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+} from '../src/sections/identity/services/uoa-directory-cache.js'
 import {
   advanceUoaLocalSessionBinding,
   advanceUoaLocalSessionBindingInTransaction,
   resolveUoaLocalSessionContext,
   UoaLocalSessionBindingError,
-} from '../src/services/uoa-session-context.js'
+} from '../src/sections/identity/services/uoa-session-context.js'
 
 const USER_ID = '00000000-0000-4000-8000-000000000001'
 const IDENTITY = {

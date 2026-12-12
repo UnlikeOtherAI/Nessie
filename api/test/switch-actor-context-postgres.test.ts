@@ -8,7 +8,7 @@ import { PrismaClient } from '@prisma/client'
  * Who may switch the organisation / project / team a session acts in
  * (2026-09-05 review, F1-5 / S2-F4).
  *
- * `POST /api/auth/switch-context` mints a new access token whose `org`,
+ * `POST /api/v1/identity/auth/switch-context` mints a new access token whose `org`,
  * `proj`, `team` and `roles` claims every downstream guard reads, so the
  * membership rules below ARE the authorization. They used to live inline in
  * the route with no schema and no typed refusal; they live in
@@ -22,7 +22,7 @@ const { issueSessionToken } = await import('../src/auth/session.js')
 const {
   ActorContextSwitchError,
   switchActorContext,
-} = await import('../src/services/actor-context-switch.js')
+} = await import('../src/sections/identity/services/actor-context-switch.js')
 const { createSessionIssuers } = await import('../src/services/session-issuers.js')
 
 const AUTH_SECRET = 'switch-actor-context-test-secret'

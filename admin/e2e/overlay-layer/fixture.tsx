@@ -125,7 +125,7 @@ const board = {
 
 const get = async (path: string) => {
   const route = new URL(path, location.origin).pathname
-  if (route === '/api/users' || route === '/api/tasks/assignees') {
+  if (route === '/api/v1/identity/users' || route === '/api/tasks/assignees') {
     return [{ displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON }]
   }
   if (route === '/api/personal-assistant') return null

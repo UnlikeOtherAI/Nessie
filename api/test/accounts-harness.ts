@@ -6,8 +6,8 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { listAccessibleProjectIds } from '@nessie/team-admin'
 
 import { sendApiError } from '../src/lib/api.js'
-import { registerAccessCheckRoutes } from '../src/routes/access-check.js'
-import { registerAccountRoutes } from '../src/routes/accounts.js'
+import { registerAccessCheckRoutes } from '../src/sections/identity/routes/access-check.js'
+import { registerAccountRoutes } from '../src/sections/identity/routes/accounts.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -253,8 +253,12 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
   } as unknown as RouteDeps
 
   const app = Fastify()
-  registerAccountRoutes(app, deps)
-  registerAccessCheckRoutes(app, deps)
+  void app.register(async (scoped) => {
+    registerAccountRoutes(scoped, deps)
+  }, { prefix: '/api/v1/identity' })
+  void app.register(async (scoped) => {
+    registerAccessCheckRoutes(scoped, deps)
+  }, { prefix: '/api/v1/identity' })
   await app.ready()
 
   return {

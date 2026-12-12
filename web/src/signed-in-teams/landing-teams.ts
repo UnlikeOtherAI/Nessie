@@ -2,7 +2,7 @@ import type { LandingTeam } from '@nessie/schemas'
 
 export type { LandingTeam }
 
-export const LANDING_TEAMS_PATH = '/api/auth/landing-teams'
+export const LANDING_TEAMS_PATH = '/api/v1/identity/auth/landing-teams'
 
 const isHttpUrl = (value: unknown): value is string => {
   if (typeof value !== 'string') return false

@@ -11,12 +11,12 @@ across unrelated channels must not cross-talk.
 ### 1. Log in as both personas
 
 ```bash
-JORDAN_TOKEN=$(curl -s -X POST http://localhost:5454/api/auth/login \
+JORDAN_TOKEN=$(curl -s -X POST http://localhost:5454/api/v1/identity/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"jordan.park@orbitalfoundry.test","password":"nessie-test-pw"}' \
   | jq -r '.token')
 
-MORGAN_TOKEN=$(curl -s -X POST http://localhost:5454/api/auth/login \
+MORGAN_TOKEN=$(curl -s -X POST http://localhost:5454/api/v1/identity/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"morgan.bale@orbitalfoundry.test","password":"nessie-test-pw"}' \
   | jq -r '.token')

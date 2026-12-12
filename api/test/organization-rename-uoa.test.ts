@@ -7,7 +7,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 
-import { registerOrganizationRoutes } from '../src/routes/organizations.js'
+import { registerOrganizationRoutes } from '../src/sections/identity/routes/organizations.js'
 
 /**
  * Renaming a UOA-bound organisation is a write to UnlikeOtherAI, not to the
@@ -101,8 +101,9 @@ const makeApp = (options: {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerOrganizationRoutes(
-    app,
+  void app.register(async (scoped) => {
+    registerOrganizationRoutes(
+    scoped,
     {
       prisma,
       fileService: {},
@@ -147,11 +148,12 @@ const makeApp = (options: {
       resolveHost: async () => ['93.184.216.34'],
     },
   )
+  }, { prefix: '/api/v1/identity' })
   return { app, calls, updates }
 }
 
 const rename = (app: ReturnType<typeof makeApp>['app'], name = 'UnlikeOtherAI') =>
-  app.inject({ method: 'PATCH', url: '/api/organizations/current', payload: { name } })
+  app.inject({ method: 'PATCH', url: '/api/v1/identity/organizations/current', payload: { name } })
 
 test('renaming a UOA-bound organisation writes to UnlikeOtherAI first', async () => {
   await withUoaEnv(async () => {
@@ -263,8 +265,8 @@ test('the current-organisation response distinguishes UOA denial from an outage'
     })
 
     try {
-      const forbiddenResponse = await forbidden.app.inject({ method: 'GET', url: '/api/organizations/current' })
-      const unavailableResponse = await unavailable.app.inject({ method: 'GET', url: '/api/organizations/current' })
+      const forbiddenResponse = await forbidden.app.inject({ method: 'GET', url: '/api/v1/identity/organizations/current' })
+      const unavailableResponse = await unavailable.app.inject({ method: 'GET', url: '/api/v1/identity/organizations/current' })
 
       assert.equal(forbiddenResponse.statusCode, 200)
       assert.equal(forbiddenResponse.json().data.administration.status, 'forbidden')
@@ -282,7 +284,7 @@ test('a PATCH that changes no name still checks UOA administration but does not 
     const { app, calls, updates } = makeApp({ externalOrgId })
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/organizations/current',
+      url: '/api/v1/identity/organizations/current',
       payload: { stripImageMetadata: false },
     })
 

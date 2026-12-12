@@ -3,7 +3,7 @@ import { register } from 'node:module'
 import test from 'node:test'
 
 /**
- * Origin posture for `POST /api/auth/session` — the same rule the refresh
+ * Origin posture for `POST /api/v1/identity/auth/session` — the same rule the refresh
  * route already enforces. The route SETS the SameSite=None refresh cookie
  * (admin and API are sibling subdomains — deliberate), so a cross-site
  * browser request reaches it with cookies attached: a present Origin must
@@ -77,15 +77,16 @@ export async function resolve(specifier, context, nextResolve) {
 register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url)
 
 const { default: Fastify } = await import('fastify')
-const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
+const { registerAuthLoginRoute } = await import('../src/sections/identity/routes/auth-login.js')
 
 const ALLOWED_ORIGIN = 'https://app.nessie.works'
 
 /** Records whether the handler reached the credential lookup at all. */
 const buildApp = async (prismaSpy: { userFindUniqueCalls: number }) => {
   const app = Fastify({ logger: false })
-  registerAuthLoginRoute(
-    app,
+  void app.register(async (scoped) => {
+    registerAuthLoginRoute(
+    scoped,
     {
       allowedCorsOrigins: new Set([ALLOWED_ORIGIN]),
       authSecret: 'origin-test-secret',
@@ -120,6 +121,7 @@ const buildApp = async (prismaSpy: { userFindUniqueCalls: number }) => {
     } as never,
     (async () => {}) as never,
   )
+  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
@@ -130,7 +132,7 @@ const login = (
 ) =>
   app.inject({
     method: 'POST',
-    url: '/api/auth/session',
+    url: '/api/v1/identity/auth/session',
     headers: {
       'content-type': 'application/json',
       ...(origin ? { origin } : {}),

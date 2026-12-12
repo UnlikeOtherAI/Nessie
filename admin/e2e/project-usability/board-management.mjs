@@ -96,7 +96,7 @@ export const exerciseBoardManagement = async ({
   const boardName = `Managed board ${runId}`
   const renamedBoardName = `Managed board renamed ${runId}`
   const columnName = `Ready for review ${runId}`
-  const me = await api('/api/auth/me', { token })
+  const me = await api('/api/v1/identity/auth/me', { token })
   const watcherEmail = me.user.email
   const watcherName = me.user.displayName
 

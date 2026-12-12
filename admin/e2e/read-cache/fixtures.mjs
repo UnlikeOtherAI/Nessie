@@ -88,17 +88,17 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     const path = url.pathname
     calls.push(path)
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/auth/me/preferences' && route.request().method() === 'PATCH') {
+    if (path === '/api/v1/identity/auth/me/preferences' && route.request().method() === 'PATCH') {
       navigationStyle = route.request().postDataJSON()?.navigationStyle ?? navigationStyle
     }
-    if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return json(me())
-    if (path === '/api/auth/providers') return json([])
+    if (path === '/api/v1/identity/auth/me' || path === '/api/v1/identity/auth/me/preferences') return json(me())
+    if (path === '/api/v1/identity/auth/providers') return json([])
     if (path.endsWith('/stream')) return route.fulfill({ body: '', contentType: 'text/event-stream' })
     if (barrier && holdAll) {
       pending.push(path)
       await barrier
     }
-    if (barrier && (path === '/api/projects' || path === '/api/teams' || path === '/api/channels'
+    if (barrier && (path === '/api/projects' || path === '/api/v1/identity/teams' || path === '/api/channels'
       || path.includes('/boards') || path.endsWith('/messages'))) {
       pending.push(path)
       await barrier
@@ -107,7 +107,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       id: ids.project, organizationId: ids.org, name: 'Delivery', avatarEmoji: null,
       avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: timestamp,
     }])
-    if (path === '/api/teams') return json([{
+    if (path === '/api/v1/identity/teams') return json([{
       id: ids.team, name: 'Team', projectId: ids.project, projectIds: [ids.project], memberCount: 1,
       callProvider: 'jitsi', createdAt: timestamp,
     }])
@@ -151,9 +151,9 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     })
     if (path === '/api/threads/activity') return json({ hasMore: false, items: [], unreadTotal: 0 })
     if (path === '/api/direct-messages/unread') return json({ items: [] })
-    if (path === '/api/personal-assistant' || path === '/api/organizations/current') return json(null)
+    if (path === '/api/personal-assistant' || path === '/api/v1/identity/organizations/current') return json(null)
     if (path === '/api/voice/capability') return json({ available: false })
-    if (path === '/api/users') return json([
+    if (path === '/api/v1/identity/users') return json([
       { ...me().user, role: 'owner', createdAt: timestamp, updatedAt: timestamp, channelIds: channels.map((c) => c.id) },
       {
         id: sidebar.personId, email: 'jakub@example.test', displayName: 'Jakub Rafaj', role: 'member',

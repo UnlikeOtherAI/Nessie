@@ -155,7 +155,7 @@ const openCase = async (browser, surface, contextOptions) => {
       state.unexpected.push(`${request.method()} ${path} without the session`)
       return route.fulfill({ json: { error: { code: 'UNAUTHORIZED', message: 'Signed out' } }, status: 401 })
     }
-    if (path === '/api/auth/me') return route.fulfill({ json: { data: me } })
+    if (path === '/api/v1/identity/auth/me') return route.fulfill({ json: { data: me } })
     if (request.method() !== 'GET') {
       state.unexpected.push(`${request.method()} ${path}`)
       return route.fulfill({ json: { error: { code: 'NOT_FOUND', message: 'Not in this fixture' } }, status: 404 })

@@ -319,7 +319,7 @@ $COMPOSE up -d`}</code></pre>
     </p>
     <p>
       The integration is a config-JWT flow rather than standard OIDC: the API serves a signed RS256 config
-      document at <code>GET /api/auth/sso/config</code> and the matching JWKS at{' '}
+      document at <code>GET /api/v1/identity/auth/sso/config</code> and the matching JWKS at{' '}
       <code>GET /.well-known/jwks.json</code>, both on the API host. Standing it up is a one-time
       sequence — generate an RSA-2048 keypair and set <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>,{' '}
       <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>,{' '}
@@ -335,7 +335,7 @@ $COMPOSE up -d`}</code></pre>
       API origins are not interchangeable.</strong> <code>Dockerfile.admin</code> bakes{' '}
       <code>VITE_API_BASE_URL</code> into the bundle at build time, so every built admin artifact — including
       a desktop build that embeds it — must be built against the API origin. Build it against the admin’s
-      own origin and <code>/api/auth/providers</code> resolves to the admin’s HTML shell, leaving login
+      own origin and <code>/api/v1/identity/auth/providers</code> resolves to the admin’s HTML shell, leaving login
       stuck on “Loading providers...”.
     </p>
     <p>

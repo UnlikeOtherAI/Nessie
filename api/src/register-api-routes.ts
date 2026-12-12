@@ -20,7 +20,6 @@ import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
 import { registerApprovalRoutes } from './routes/approvals.js'
 import { registerAuditLogRoutes } from './routes/audit-log.js'
-import { registerAuthRoutes } from './routes/auth.js'
 import { registerBillingRoutes } from './routes/billing.js'
 import { registerBoardRoutes } from './routes/boards.js'
 import { registerBoardWatcherRoutes } from './routes/board-watchers.js'
@@ -55,8 +54,6 @@ import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
-import { registerAccountRoutes } from './routes/accounts.js'
-import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
@@ -92,25 +89,17 @@ import { registerKnowledgeTransferRoutes } from './routes/knowledge-transfers.js
 import { registerLedgerRoutes } from './routes/ledger.js'
 import { registerMailboxRoutes } from './routes/mailbox.js'
 import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
-import { registerOrganizationMembersRoutes } from './routes/organization-members.js'
-import { registerPeopleRoutes } from './routes/people.js'
 import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
-import { registerAutomaticMembershipRoutes } from './routes/automatic-membership.js'
-import { registerOrganizationRoutes } from './routes/organizations.js'
 import { registerPlanRoutes } from './routes/plans.js'
 import { registerPolicyRoutes } from './routes/policy.js'
-import { registerPresenceRoutes } from './routes/presence.js'
-import { registerProfileAvatarRoutes } from './routes/profile-avatar.js'
 import { registerProjectRoutes } from './routes/projects.js'
 import { registerResourceLockRoutes } from './routes/resource-locks.js'
 import { registerRunRoutes } from './routes/runs.js'
 import { registerSearchRoutes } from './routes/search.js'
 import { registerSecretRoutes } from './routes/secrets.js'
-import { registerStatusRoutes } from './routes/statuses.js'
 import { registerTaskRoutes } from './routes/tasks.js'
 import { registerTaskChecklistRoutes } from './routes/task-checklists.js'
 import { registerTicketWorkRoutes } from './routes/ticket-work.js'
-import { registerTeamRoutes } from './routes/teams.js'
 import { registerThoughtRoutes } from './routes/thoughts.js'
 import { registerThreadRoutes } from './routes/threads.js'
 import { registerToolRoutes } from './routes/tools.js'
@@ -122,16 +111,11 @@ import { registerTriggerMachineAccessRoutes } from './routes/trigger-machine-acc
 import { registerStandingPolicyViewRoutes } from './routes/standing-policy-views.js'
 import type { RouteDeps } from './routes/types.js'
 import { registerUploadRoutes } from './routes/uploads.js'
-import { registerUserRoutes } from './routes/users.js'
 import { registerWebPushRoutes } from './routes/web-push.js'
 import { registerVoiceRoutes } from './routes/voice.js'
 import { registerWellKnownOAuthClientRoutes } from './routes/well-known-oauth-client.js'
 import { registerWorkflowRoutes } from './routes/workflows.js'
 import { registerTaskSetRoutes } from './routes/task-sets.js'
-import { registerTeamAvatarRoutes } from './routes/team-avatar.js'
-import { registerTeamInvitationAcceptanceRoute } from './routes/team-invitations.js'
-import { registerTeamMembersRoutes } from './routes/team-members.js'
-import { registerTeamProvisioningRoutes } from './routes/team-provisioning.js'
 import {
   buildDashboardEgressPolicy,
   createDashboardCredentialStore,
@@ -147,7 +131,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   )
 
   registerHealthRoutes(app, deps)
-  registerAuthRoutes(app, deps)
   registerChannelRoutes(app, deps)
   registerCallRoutes(app, deps)
   registerAgentRoutes(app, deps)
@@ -209,13 +192,8 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAgentEmailDraftRoutes(app, deps)
   registerAgentMailboxRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
-  registerAccountRoutes(app, deps)
-  registerAccessCheckRoutes(app, deps)
   registerConnectedMailRoutes(app, deps)
   registerCapabilityRoutes(app, deps)
-  registerUserRoutes(app, deps)
-  registerStatusRoutes(app, deps)
-  registerPresenceRoutes(app, deps)
   registerFavoriteRoutes(app, deps)
   registerDashboardRoutes(app, {
     ...deps,
@@ -228,16 +206,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     credentials: dashboardCredentials,
   })
   registerAlertRoutes(app, deps)
-  registerOrganizationRoutes(app, deps)
-  registerOrganizationMembersRoutes(app, deps)
-  registerPeopleRoutes(app, deps)
   registerAdminOverviewRoutes(app, deps)
-  registerAutomaticMembershipRoutes(app, deps)
-  registerTeamAvatarRoutes(app, deps)
-  registerProfileAvatarRoutes(app, deps)
-  registerTeamMembersRoutes(app, deps)
-  registerTeamProvisioningRoutes(app, deps)
-  registerTeamInvitationAcceptanceRoute(app, deps)
   registerFeedbackRoutes(app, deps)
   registerPlatformAnnouncementRoutes(app, deps)
   registerAppRoutes(app, deps)
@@ -259,7 +228,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerBoardSourceRoutes(app, deps)
   registerBoardSourceWebhookRoutes(app, deps)
   registerIterationRoutes(app, deps)
-  registerTeamRoutes(app, deps)
   registerEventRoutes(app, deps)
   registerThreadRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)

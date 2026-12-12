@@ -7,7 +7,7 @@ import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 const { api, admin } = resolveDevPorts()
 const apiUrl = `http://127.0.0.1:${api}`
 const adminUrl = `http://127.0.0.1:${admin}`
-const login = await fetch(`${apiUrl}/api/auth/dev-login`)
+const login = await fetch(`${apiUrl}/api/v1/identity/auth/dev-login`)
 assert.equal(login.status, 200, 'local dev login succeeds')
 const token = (await login.json()).data.token
 const call = async (path, init = {}) => {

@@ -8,7 +8,7 @@ import {
 import {
   clearUoaTeamDirectoryCache,
   readUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+} from '../src/sections/identity/services/uoa-directory-cache.js'
 
 const syncInput = {
   email: 'person@example.com',

@@ -17,7 +17,7 @@
 ### 1. Log in as Alex
 
 ```bash
-ALEX_TOKEN=$(curl -s -X POST http://localhost:5454/api/auth/login \
+ALEX_TOKEN=$(curl -s -X POST http://localhost:5454/api/v1/identity/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"alex.rivera@orbitalfoundry.test","password":"nessie-test-pw"}' \
   | jq -r '.token')

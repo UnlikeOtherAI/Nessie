@@ -12,7 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { registerAdminOverviewRoutes } from '../src/routes/admin-overview.js'
-import { listAccounts } from '../src/services/accounts/account-reads.js'
+import { listAccounts } from '../src/sections/identity/services/accounts/account-reads.js'
 
 /**
  * Admin › Overview on an install with no sign-in provider, against a real

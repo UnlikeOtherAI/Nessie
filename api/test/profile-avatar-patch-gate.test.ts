@@ -3,11 +3,11 @@ import { register } from 'node:module'
 import test from 'node:test'
 
 /**
- * `PATCH /api/auth/me/avatar` stores a local attachment that used to sit ON TOP
+ * `PATCH /api/v1/identity/auth/me/avatar` stores a local attachment that used to sit ON TOP
  * of the picture UnlikeOtherAI holds. UOA owns the profile of everyone who
  * signs in through it, so that route now refuses a UOA session outright
  * (`403 PROFILE_MANAGED_BY_SSO`) and those sessions change the photo at the
- * source through `PUT/DELETE /api/auth/me/avatar/uoa`. Deployments with no UOA
+ * source through `PUT/DELETE /api/v1/identity/auth/me/avatar/uoa`. Deployments with no UOA
  * keep the local path exactly as it was.
  */
 
@@ -74,7 +74,7 @@ export async function resolve(specifier, context, nextResolve) {
 register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url)
 
 const { default: Fastify } = await import('fastify')
-const { registerAuthCoreRoutes } = await import('../src/routes/auth-core.js')
+const { registerAuthCoreRoutes } = await import('../src/sections/identity/routes/auth-core.js')
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -128,8 +128,9 @@ const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
     },
   }
   const app = Fastify({ logger: false })
-  registerAuthCoreRoutes(
-    app,
+  void app.register(async (scoped) => {
+    registerAuthCoreRoutes(
+    scoped,
     {
       authenticateRequest: async () => ({
         actorContext: {
@@ -147,6 +148,7 @@ const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
     } as unknown as Parameters<typeof registerAuthCoreRoutes>[1],
     (async () => {}) as unknown as Parameters<typeof registerAuthCoreRoutes>[2],
   )
+  }, { prefix: '/api/v1/identity' })
   return { app, updates }
 }
 
@@ -155,7 +157,7 @@ test('a UOA session cannot store a local avatar that would override UOA', async 
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/auth/me/avatar',
+      url: '/api/v1/identity/auth/me/avatar',
       payload: { avatarAttachmentId: attachmentId },
     })
 
@@ -173,7 +175,7 @@ test('a UOA session cannot clear a local avatar through the local route either',
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/auth/me/avatar',
+      url: '/api/v1/identity/auth/me/avatar',
       payload: { avatarAttachmentId: null },
     })
 
@@ -189,7 +191,7 @@ test('a non-UOA session keeps the local avatar path unchanged', async () => {
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/auth/me/avatar',
+      url: '/api/v1/identity/auth/me/avatar',
       payload: { avatarAttachmentId: null },
     })
 

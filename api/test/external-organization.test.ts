@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   externalOrganizationPlaceholderName,
   syncExternalOrganizationNames,
-} from '../src/services/external-organization.js'
+} from '../src/sections/identity/services/external-organization.js'
 
 test('the placeholder name derives from the first 8 chars of the external org id', () => {
   assert.equal(

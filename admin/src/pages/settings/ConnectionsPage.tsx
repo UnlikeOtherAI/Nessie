@@ -54,7 +54,7 @@ const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = 
 
 /**
  * Connected accounts — every login a person holds at another service, in one
- * list with one status vocabulary (`GET /api/accounts?scope=me`), grouped into
+ * list with one status vocabulary (`GET /api/v1/identity/accounts?scope=me`), grouped into
  * tabs by what an account is for (`connections/connection-tabs.ts`). Each row
  * opens the account's own page, where its controls, Agents with access, Check
  * access and Used in live; each tab keeps its own ways to connect one.

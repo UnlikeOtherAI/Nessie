@@ -7,7 +7,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 
-import { registerTeamRoutes } from '../src/routes/teams.js'
+import { registerTeamRoutes } from '../src/sections/identity/routes/teams.js'
 
 /**
  * Renaming a UOA-bound team is a write to UnlikeOtherAI, not to the local
@@ -96,8 +96,9 @@ const makeApp = (options: {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerTeamRoutes(
-    app,
+  void app.register(async (scoped) => {
+    registerTeamRoutes(
+    scoped,
     {
       config: { mode: 'local' },
       prisma,
@@ -142,11 +143,12 @@ const makeApp = (options: {
       resolveHost: async () => ['93.184.216.34'],
     },
   )
+  }, { prefix: '/api/v1/identity' })
   return { app, calls, projectUpdates, teamUpdates }
 }
 
 const rename = (app: ReturnType<typeof makeApp>['app'], name = 'Design guild') =>
-  app.inject({ method: 'PATCH', url: `/api/teams/${teamId}`, payload: { name } })
+  app.inject({ method: 'PATCH', url: `/api/v1/identity/teams/${teamId}`, payload: { name } })
 
 test('renaming a UOA-bound team writes to UnlikeOtherAI first', async () => {
   await withUoaEnv(async () => {
@@ -264,7 +266,7 @@ test('an address change is relayed on the same PUT and answered with what UOA st
     const response = await app.inject({
       method: 'PATCH',
       payload: { name: 'Design guild', slug: 'main' },
-      url: `/api/teams/${teamId}`,
+      url: `/api/v1/identity/teams/${teamId}`,
     })
     assert.equal(response.statusCode, 200)
     assert.equal(calls.length, 1, 'one write, not a rename followed by an address change')
@@ -284,7 +286,7 @@ test('UOA normalizing the address is what comes back, not what was requested', a
     const response = await app.inject({
       method: 'PATCH',
       payload: { name: 'Design guild', slug: 'MAIN' },
-      url: `/api/teams/${teamId}`,
+      url: `/api/v1/identity/teams/${teamId}`,
     })
     assert.equal(response.json().data.slug, 'main')
   })

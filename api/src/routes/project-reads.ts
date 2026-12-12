@@ -14,7 +14,7 @@ import {
   ProjectDirectoryEntrySchema,
 } from '@nessie/schemas'
 
-import { ProjectRecordSchema } from '../contracts/team.js'
+import { ProjectRecordSchema } from '../sections/identity/public.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 

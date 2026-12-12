@@ -216,7 +216,7 @@ export const ALICE: FakeUser = {
 
 const { default: Fastify } = await import('fastify')
 const { issueSessionToken } = await import('../src/auth/session.js')
-const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
+const { registerAuthLoginRoute } = await import('../src/sections/identity/routes/auth-login.js')
 const { createSessionIssuers } = await import('../src/services/session-issuers.js')
 
 /** Mint the current Nessie bearer Alice holds while switching teams. */
@@ -348,9 +348,11 @@ export const buildApp = async (
       tokenTtlSeconds: 3600,
     }),
   }
-  registerAuthLoginRoute(app, deps as never, (async () => {
+  void app.register(async (scoped) => {
+    registerAuthLoginRoute(scoped, deps as never, (async () => {
     spy.cookieIssued = true
   }) as never)
+  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
@@ -370,7 +372,7 @@ export const recoveryExchange = (
 ) =>
   app.inject({
     method: 'POST',
-    url: '/api/auth/session',
+    url: '/api/v1/identity/auth/session',
     headers: {
       'content-type': 'application/json',
       ...(input.bearer ? { authorization: `Bearer ${input.bearer}` } : {}),

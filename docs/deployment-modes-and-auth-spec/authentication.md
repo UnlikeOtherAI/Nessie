@@ -38,7 +38,7 @@ Supported auth-provider concept shape:
 - `scopes`
 - `mappingRules`
 
-The public `GET /api/auth/providers` descriptor returns `providerId`, `type`,
+The public `GET /api/v1/identity/auth/providers` descriptor returns `providerId`, `type`,
 `label`, `enabled`, `autoRedirect`, and a derived `url` — the authenticator's
 public address (`issuerUrl` for OIDC/custom; the UOA base URL, `UOA_BASE_URL`,
 for `uoa`). The admin Profile page renders this as the provider's friendly name
@@ -86,9 +86,9 @@ The system is in bootstrap mode when the `users` table is empty. No config flag 
    First-time setup. Open this URL to create your owner account:
    http://localhost:4317/admin/bootstrap?token=<uuid>
    ```
-4. The user opens the URL. `/admin` detects `bootstrapMode: true` from `GET /api/auth/me` (which returns a limited unauthenticated response during bootstrap — see below) and shows the bootstrap form.
+4. The user opens the URL. `/admin` detects `bootstrapMode: true` from `GET /api/v1/identity/auth/me` (which returns a limited unauthenticated response during bootstrap — see below) and shows the bootstrap form.
 5. The user enters: display name, email, password.
-6. The frontend calls `POST /api/auth/bootstrap` with:
+6. The frontend calls `POST /api/v1/identity/auth/bootstrap` with:
    ```ts
    {
      bootstrapToken: string;   // the UUID from the console
@@ -123,7 +123,7 @@ locks. No caller may observe a partially seeded team.
 
 #### Bootstrap mode detection from `/admin`
 
-`GET /api/auth/me` during bootstrap (no `Authorization` header, no users exist) returns:
+`GET /api/v1/identity/auth/me` during bootstrap (no `Authorization` header, no users exist) returns:
 
 ```ts
 {
@@ -134,7 +134,7 @@ locks. No caller may observe a partially seeded team.
 }
 ```
 
-This is the only case where `GET /api/auth/me` returns a non-error response without authentication. Once any user exists, unauthenticated calls to `/api/auth/me` return `401`.
+This is the only case where `GET /api/v1/identity/auth/me` returns a non-error response without authentication. Once any user exists, unauthenticated calls to `/api/v1/identity/auth/me` return `401`.
 
 #### Bootstrap token rules
 
@@ -151,7 +151,7 @@ This is the only case where `GET /api/auth/me` returns a non-error response with
 #### Post-bootstrap
 
 After bootstrap, the install can:
-- keep using local auth (email + password login via `POST /api/auth/session`)
+- keep using local auth (email + password login via `POST /api/v1/identity/auth/session`)
   — **`local` mode only**, see below,
 - switch to configured SSO providers,
 - or expose both according to policy.
@@ -168,9 +168,9 @@ advertised, and it is advertised in `local` mode only). When
 
 | Route | Response |
 |---|---|
-| `POST /api/auth/session` (password branch) | `403 PASSWORD_AUTH_DISABLED` |
-| `POST /api/users` (creates an account **with** a password) | `403 LOCAL_USER_CREATION_DISABLED` |
-| `POST /api/auth/password` (password change) | `403 PASSWORD_AUTH_DISABLED` |
+| `POST /api/v1/identity/auth/session` (password branch) | `403 PASSWORD_AUTH_DISABLED` |
+| `POST /api/v1/identity/users` (creates an account **with** a password) | `403 LOCAL_USER_CREATION_DISABLED` |
+| `POST /api/v1/identity/auth/password` (password change) | `403 PASSWORD_AUTH_DISABLED` |
 
 Notes on the shape of each refusal:
 
@@ -180,12 +180,12 @@ Notes on the shape of each refusal:
   refuses a request with no credentials at all rather than answering
   `400 PASSWORD_REQUIRED`, which would advertise a prompt the deployment will
   never honour.
-- `POST /api/users` is refused after the owner check and before the body is
+- `POST /api/v1/identity/users` is refused after the owner check and before the body is
   parsed: members join a non-local install through SSO or an invitation, never
   by an owner typing somebody a password. (Replacing this route with the UOA
   invitation API is phase 5 of the gap analysis; the gate is what stops the
   bleeding meanwhile.)
-- `POST /api/auth/password` is refused before the body is read and before an
+- `POST /api/v1/identity/auth/password` is refused before the body is read and before an
   attempt is metered — there is no local password to change.
 
 Bootstrap itself needs no mode gate and does not have one: `resolveBootstrapState`
@@ -220,10 +220,10 @@ in your identity provider."):
 
 | Route | What it mutated locally |
 |---|---|
-| `PATCH /api/users/:userId` | organization role |
-| `POST /api/users/:userId/deactivate` | membership kill-switch |
-| `POST /api/users/:userId/reactivate` | membership kill-switch |
-| `POST /api/teams/:teamId/members` | team roster + role |
+| `PATCH /api/v1/identity/users/:userId` | organization role |
+| `POST /api/v1/identity/users/:userId/deactivate` | membership kill-switch |
+| `POST /api/v1/identity/users/:userId/reactivate` | membership kill-switch |
+| `POST /api/v1/identity/teams/:teamId/members` | team roster + role |
 | `POST /api/projects/:projectId/members` | project roster + role |
 | `DELETE /api/projects/:projectId/members/:userId` | project roster |
 
@@ -238,7 +238,7 @@ Consequences worth stating:
 - **`ChannelMember` is deliberately not covered.** A channel is a Nessie
   product concept, not a UOA roster, and stays mutable in every mode. So do
   knowledge-space and dashboard grants.
-- Reads are untouched: `GET /api/users` and the team/project listings still
+- Reads are untouched: `GET /api/v1/identity/users` and the team/project listings still
   work, because a non-local deployment still has to *show* its roster (phase 5
   re-points that read at the UOA roster API).
 
@@ -267,9 +267,9 @@ Claims:
 #### Token lifecycle
 
 - the access JWT is **short-lived**: default 30 minutes, configurable via `NESSIE_AUTH_TOKEN_TTL`
-- issued by `POST /api/auth/session` (login), `POST /api/auth/bootstrap` (first user), `GET /api/auth/dev-login`, `POST /api/auth/switch-context`, `POST /api/auth/uoa/team`, and `POST /api/auth/refresh`
+- issued by `POST /api/v1/identity/auth/session` (login), `POST /api/v1/identity/auth/bootstrap` (first user), `GET /api/v1/identity/auth/dev-login`, `POST /api/v1/identity/auth/switch-context`, `POST /api/v1/identity/auth/uoa/team`, and `POST /api/v1/identity/auth/refresh`
 - sent by the client as `Authorization: Bearer <token>` header on every request
-- alongside the access token, every minting route sets a **rotating refresh token** in an httpOnly cookie (`nessie_refresh`, or the sign-in's own `nessie_refresh_<slot>` — see "Multiple signed-in accounts" below — scoped to `/api/auth`); the client silently renews via `POST /api/auth/refresh` on app start, before the access JWT expires, when a request receives a 401, and when a resumed app is already within its renewal window
+- alongside the access token, every minting route sets a **rotating refresh token** in an httpOnly cookie (`nessie_refresh`, or the sign-in's own `nessie_refresh_<slot>` — see "Multiple signed-in accounts" below — scoped to `/api/v1/identity/auth`); the client silently renews via `POST /api/v1/identity/auth/refresh` on app start, before the access JWT expires, when a request receives a 401, and when a resumed app is already within its renewal window
 - app startup and API 401 recovery use one in-process single-flight coordinator,
   because a rotating refresh cookie may be consumed only once. Authenticated
   data queries mount only after session restoration completes
@@ -278,7 +278,7 @@ Claims:
   bundle. The latter makes the API refresh cookie third-party in macOS WebKit,
   where tracking prevention blocks it; development continues to use the local
   Vite origin and its same-origin API proxy
-- only an explicit `401` from `POST /api/auth/refresh` proves that the saved
+- only an explicit `401` from `POST /api/v1/identity/auth/refresh` proves that the saved
   session is no longer renewable and clears client credentials. Network errors,
   rate limits, and server failures preserve the stored access token and retry
   restoration with bounded backoff. Provider discovery belongs to the login
@@ -287,7 +287,7 @@ Claims:
   the unauthenticated login surface. It accepts the JSON produced by the
   authenticated Session debug panel, compares its `apiBaseUrl` with the
   configured API, extracts only `tokens.accessToken`, and validates that bearer
-  through the configured API's `GET /api/auth/me`. Dumped claims, identity,
+  through the configured API's `GET /api/v1/identity/auth/me`. Dumped claims, identity,
   context, cookies, and storage are never applied or sent. The validated token
   is marked imported/nonrenewable, so 401 recovery never tries an unrelated
   WebView refresh cookie; it is cleared at its JWT expiry. Imported debug
@@ -302,7 +302,7 @@ Claims:
 - TTL default 30 days, configurable via `NESSIE_AUTH_REFRESH_TOKEN_TTL`; every
   successful rotation renews that window, so an active session can continue
   without a fixed absolute expiry
-- **rotation:** each `POST /api/auth/refresh` atomically consumes the presented token and issues a deterministic HMAC-derived successor in the same `family_id`, returning a fresh access token + a new refresh cookie. Only hashes are stored; the server can reconstruct a successor only from the predecessor cookie and its auth secret. The original login provider is preserved across refresh; org/role membership is re-resolved each time
+- **rotation:** each `POST /api/v1/identity/auth/refresh` atomically consumes the presented token and issues a deterministic HMAC-derived successor in the same `family_id`, returning a fresh access token + a new refresh cookie. Only hashes are stored; the server can reconstruct a successor only from the predecessor cookie and its auth secret. The original login provider is preserved across refresh; org/role membership is re-resolved each time
 - **lost-response/concurrency grace:** for 60 seconds after rotation, replaying a just-consumed predecessor reissues the current verified live descendant. The replay also places a 60-second rotation barrier on that descendant, so a concurrently held current cookie returns the same value even when its HTTP response is delivered after the predecessor response. This makes overlapping WebView lifecycles and lost HTTP responses idempotent without creating multiple live successors
 - **cross-replica serialization:** every family decision takes a PostgreSQL
   transaction-scoped advisory lock. Security-sensitive issuance, password
@@ -356,7 +356,7 @@ Claims:
   team switch keeps exact-target equality (requirement 2d below): that
   request named a team, so anything else is still a refusal.
 - **UOA team rescoping:** authenticated UOA sessions switch without a
-  browser login through `POST /api/auth/uoa/team` with external
+  browser login through `POST /api/v1/identity/auth/uoa/team` with external
   `{ organizationId, teamId }`. The access bearer and httpOnly cookie must bind
   to the same user, provider, session id, and exact encrypted source
   `{sub, org, team, tv}`. Under the family lock, Nessie creates one
@@ -401,7 +401,7 @@ Claims:
   **The directory is UOA-owned data, so it lives only in a bounded in-memory
   cache** (`api/src/services/uoa-directory-cache.ts`: per user, 30-minute TTL,
   LRU-bounded at 10,000 users), written at login and at every rotation
-  — including a team switch — and read by `GET /api/auth/me`. It is never
+  — including a team switch — and read by `GET /api/v1/identity/auth/me`. It is never
   persisted; migration
   `20260815120000_drop_uoa_team_directory_mirror` removed the former
   `ProductAccountLink.metadata.teamDirectory` mirror.
@@ -426,7 +426,7 @@ Claims:
   never supplies session identity. Billing, delegated calls, activation, team
   enablement, and webhook routing all derive team authority from the signed
   family plus the exact Team mapping.
-- **revocation:** `DELETE /api/auth/session` (logout) is public. With an
+- **revocation:** `DELETE /api/v1/identity/auth/session` (logout) is public. With an
   authentic signed Bearer it revokes exactly that session's `{sub, sid}`; an
   expired access TTL does not prevent this exact revocation, and the ambient
   refresh cookie is not consulted. With **no usable Bearer** — the ordinary
@@ -438,7 +438,7 @@ Claims:
   family revoked is always the presenting one, never a newer login's. Logout
   still sends no cookie-clear header, for the same reason it never did — a
   delayed logout response must not erase a newer login's same-name cookie; a
-  now-revoked cookie is cleared by `POST /api/auth/refresh` on its next 401.
+  now-revoked cookie is cleared by `POST /api/v1/identity/auth/refresh` on its next 401.
   Either way the response is `204`. The frontend
   clears its local session immediately, while every authenticated request also
   requires a live, unrevoked, unexpired refresh row for the Bearer `sid`, so the
@@ -462,8 +462,8 @@ above). The contract is [multiple-accounts.md](multiple-accounts.md).
 #### Active project/team
 
 - `proj` and `team` claims are the user's **active** project and team, not their only one
-- local/non-UOA project/team switching: `POST /api/auth/switch-context` with `{ organizationId, projectId, teamId }` → issues a new JWT with updated claims (and rotates the refresh cookie)
-- UOA team switching: `POST /api/auth/uoa/team` with external `{ organizationId, teamId }` → rescope-rotates the bound UOA/local refresh family and issues the corresponding JWT without leaving the app
+- local/non-UOA project/team switching: `POST /api/v1/identity/auth/switch-context` with `{ organizationId, projectId, teamId }` → issues a new JWT with updated claims (and rotates the refresh cookie)
+- UOA team switching: `POST /api/v1/identity/auth/uoa/team` with external `{ organizationId, teamId }` → rescope-rotates the bound UOA/local refresh family and issues the corresponding JWT without leaving the app
 - the active project/team determines the default scope for channel listing, agent discovery, and policy evaluation
 
 #### Server-side signing secret
@@ -474,7 +474,7 @@ above). The contract is [multiple-accounts.md](multiple-accounts.md).
 
 #### Login flow (post-bootstrap)
 
-`POST /api/auth/session`:
+`POST /api/v1/identity/auth/session`:
 
 ```ts
 // Request
@@ -493,7 +493,7 @@ For SSO providers, the flow is:
 2. web frontend navigates to the SSO provider and returns to `/login?code=...`
 3. Tauri desktop opens the authorize URL in the system browser and returns via
    `nessie://auth/callback?code=...`
-4. frontend calls `POST /api/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`
+4. frontend calls `POST /api/v1/identity/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`
 5. API exchanges code for user info, creates or matches the user, issues JWT
 
 The always-mounted callback owner handles web `/login`, Tauri deep links, and
@@ -516,7 +516,7 @@ recovery exchange and can never fall back to ordinary login.
 
 #### Authenticated team-switch recovery (`expectedTeam`)
 
-`POST /api/auth/session` also accepts an `expectedTeam { organizationId,
+`POST /api/v1/identity/auth/session` also accepts an `expectedTeam { organizationId,
 teamId }` discriminant for **team-switch reauthorization** — the browser
 re-runs hosted UOA login for the target team while holding a current
 Nessie session. It is valid ONLY as a complete `providerId: "uoa"` code
@@ -593,7 +593,7 @@ team into the one shared bootstrap Organization — chosen when UOA was
 one-org-per-user; UOA's ReBAC model made organisations first-class and
 multi-per-user, so per-org tenancy (budgets, policies, member directory,
 settings) now follows the UOA organisation. On exchange,
-`POST /api/auth/session` resolves-or-creates the Organization under a
+`POST /api/v1/identity/auth/session` resolves-or-creates the Organization under a
 per-external-org advisory lock (`api/src/services/external-organization.ts`) —
 never the old "oldest organization" lookup — then materializes the team
 target inside it. `Organization.name` is a non-authoritative mirror of UOA's
@@ -610,7 +610,7 @@ behaviour byte-for-byte, including the bootstrap seed, which creates a
 null-`externalOrgId` org.
 
 Users switch between teams they belong to via
-the authenticated `POST /api/auth/uoa/team` rescope route; the browser does
+the authenticated `POST /api/v1/identity/auth/uoa/team` rescope route; the browser does
 not leave Nessie or repeat hosted login. A **cross-org** switch is legitimate
 and lands in the target org's Organization — materializing it, and syncing its
 first-party account links, when the user has never entered it before
@@ -619,7 +619,7 @@ first-party account links, when the user has never entered it before
 binding advance requires, and the same system-agent bootstrap a login runs —
 the Personal Assistant and every global agent, ensured for that person in the
 target org, best-effort through `attemptSystemAgentsBootstrap` because the
-upstream credential is already consumed). `POST /api/auth/switch-context` remains
+upstream credential is already consumed). `POST /api/v1/identity/auth/switch-context` remains
 the local/non-UOA context route and still refuses to mint a UOA token for a
 different external tuple. The signed session/family proof, rather than
 `ProductAccountLink`, is authoritative for billing actors and delegated calls;
@@ -671,9 +671,9 @@ demotion propagates instead of freezing at first join:
 
 | Path | Claims come from | Effect |
 |---|---|---|
-| Login (`POST /api/auth/session`, `uoa` branch) | the exchanged access token | `resolveUoaTeamContext` → `ensureTeamPrincipal` → `projectUoaRoles` |
-| Team switch (`POST /api/auth/uoa/team`) | the **target** token UOA returned | `materializeUoaTeamSwitch` runs the same login path against the target claims, then the system-agent bootstrap for the person in the target org |
-| Refresh / rotation (`POST /api/auth/refresh`) | the refreshed access token, threaded through the rotation as `team` | `advanceUoaLocalSessionBinding` re-projects inside the family transaction, so the reissued token carries the new role |
+| Login (`POST /api/v1/identity/auth/session`, `uoa` branch) | the exchanged access token | `resolveUoaTeamContext` → `ensureTeamPrincipal` → `projectUoaRoles` |
+| Team switch (`POST /api/v1/identity/auth/uoa/team`) | the **target** token UOA returned | `materializeUoaTeamSwitch` runs the same login path against the target claims, then the system-agent bootstrap for the person in the target org |
+| Refresh / rotation (`POST /api/v1/identity/auth/refresh`) | the refreshed access token, threaded through the rotation as `team` | `advanceUoaLocalSessionBinding` re-projects inside the family transaction, so the reissued token carries the new role |
 
 Rules that make this safe to run on every session:
 
@@ -729,7 +729,7 @@ be rendered without a round trip per row. Three consequences:
   name the provider actually asserted or nothing at all — a candidate that
   merely echoes the email address is not an assertion — and a brand-new row is
   named by its email address until the provider supplies a name. The old
-  `/api/auth/me` synthesizer, which derived "Ada Lovelace" from
+  `/api/v1/identity/auth/me` synthesizer, which derived "Ada Lovelace" from
   `ada.lovelace@example.com` and persisted it on **every** call, is deleted;
   `buildMeResponse` now writes nothing at all.
 - **Every exchange that carries verified claims re-syncs the mirror**
@@ -746,9 +746,9 @@ be rendered without a round trip per row. Three consequences:
   chain and from the API contract entirely (it was derived from the email —
   UOA's data — and leaked a hash of every member's address to a third party for
   a fallback initials already cover). A UOA session's
-  `PATCH /api/auth/me/avatar` is refused with `403 PROFILE_MANAGED_BY_SSO`; it
+  `PATCH /api/v1/identity/auth/me/avatar` is refused with `403 PROFILE_MANAGED_BY_SSO`; it
   changes the photo at the source through
-  `PUT`/`DELETE /api/auth/me/avatar/uoa`, which relays multipart bytes to UOA
+  `PUT`/`DELETE /api/v1/identity/auth/me/avatar/uoa`, which relays multipart bytes to UOA
   `/domain/users/:uoaSub/avatar` using the acting user's own `User.uoaSub` —
   never a subject from the request, because the domain-hash bearer is full
   system trust and applies no per-person check upstream. The local-attachment
@@ -799,12 +799,12 @@ On every request:
 #### Public routes (no auth required)
 
 - `GET /api/health`
-- `GET /api/auth/providers`
-- `GET /api/auth/me` (during bootstrap mode only — returns bootstrap detection response)
-- `POST /api/auth/bootstrap`
-- `POST /api/auth/session`
-- `POST /api/auth/refresh` (identity comes from the httpOnly refresh cookie, not a Bearer token)
-- `DELETE /api/auth/session` (logout; exact signed Bearer `{sub, sid}`
+- `GET /api/v1/identity/auth/providers`
+- `GET /api/v1/identity/auth/me` (during bootstrap mode only — returns bootstrap detection response)
+- `POST /api/v1/identity/auth/bootstrap`
+- `POST /api/v1/identity/auth/session`
+- `POST /api/v1/identity/auth/refresh` (identity comes from the httpOnly refresh cookie, not a Bearer token)
+- `DELETE /api/v1/identity/auth/session` (logout; exact signed Bearer `{sub, sid}`
   revocation, falling back to revoking the presented refresh cookie's family
   when no usable Bearer is supplied)
 - `GET /api/mcp/oauth/callback` (provider redirect; it consumes a single-use,
@@ -834,7 +834,7 @@ Coverage is a property of the route, not of who remembered:
 
 - a route declaring `config.public` is limited — `publicRouteIp` is a generous
   per-IP flood ceiling that applies unless the table names something tighter;
-- routes the table names (`GET /api/auth/me`, thread message create, agent
+- routes the table names (`GET /api/v1/identity/auth/me`, thread message create, agent
   writes, mailbox discovery, the trigger / comms / board-source / agent-mail
   webhook intakes, the executor-daemon session routes) carry their own bucket;
 - a handler that guards itself as well (login, refresh, bootstrap, SSO
@@ -927,10 +927,10 @@ Do not do this:
 Required Phase 1 contract shape:
 
 - session token or equivalent credential
-- `GET /api/auth/me`
+- `GET /api/v1/identity/auth/me`
 - one shared frontend auth/session provider in `/admin`
 - one canonical actor context passed to agent/runtime calls
-- `GET /api/auth/me` returns `ApiResponse<MeResponse>` from [shared-type-contracts-spec.md](./shared-type-contracts-spec.md)
+- `GET /api/v1/identity/auth/me` returns `ApiResponse<MeResponse>` from [shared-type-contracts-spec.md](./shared-type-contracts-spec.md)
 
 ### 4.6 Rosters and invitations are UOA API features in UOA deployments
 
@@ -938,14 +938,14 @@ In a deployment whose provider is UnlikeOtherAI, UOA is the authority for human
 identity, organisation/team membership, team rosters, and invitations. Nessie
 persists none of it and offers no local substitute:
 
-- **The roster is a live read.** `GET /api/team/members` joins UOA's team
+- **The roster is a live read.** `GET /api/v1/identity/teams/members` joins UOA's team
   detail (`GET /org/organisations/:orgId/teams/:teamId`, which carries the team
   roles) with the organisation membership list
   (`GET /org/organisations/:orgId/members?status=all`, which carries names,
   emails, and lifecycle status). Every field is display-only; nothing is
   written to a local table.
 - **People are matched by UOA subject.** Every route takes the subject in the
-  path (`/api/team/members/:uoaSub/...`). Never a local user id, never an
+  path (`/api/v1/identity/teams/members/:uoaSub/...`). Never a local user id, never an
   email lookup against local rows — an IdP-asserted email is the documented
   account-takeover shape.
 - **The UOA team comes from the actor's own session team.** `Team.externalOrgId`
@@ -955,14 +955,14 @@ persists none of it and offers no local substitute:
   revokes, approves, and denies invitations; it never mints, stores, or renders
   an invitation token and has no accept page. `deny` covers the
   member-initiated invites still awaiting approval; **revoke**
-  (`POST /api/team/invitations/:inviteId/revoke` →
+  (`POST /api/v1/identity/teams/invitations/:inviteId/revoke` →
   `DELETE /org/organisations/:orgId/teams/:teamId/invitations/:inviteId`)
   withdraws one that was already sent — idempotent, so revoking twice is still a
   success, while an invitation that has already been accepted answers
   `409 INVITATION_ALREADY_ACCEPTED` (that person is a member now; removal is a
   different operation) and an unknown or foreign invite id a generic `404`.
 - **Local-mode deployments are unchanged.** Without a UOA session the Members
-  page keeps the local list and `POST /api/users`; §4.3a's password bootstrap
+  page keeps the local list and `POST /api/v1/identity/users`; §4.3a's password bootstrap
   still applies to installs with no IdP.
 
 **Backend mode, and why the local gate is load-bearing.** Nessie holds a bound

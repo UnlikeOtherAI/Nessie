@@ -51,7 +51,7 @@ existing install is in that state until it opts in, and nothing below applies.
 
 ## Resolution is a lookup, never an authorization
 
-`GET /api/hosts/resolve?host=` answers *which tenant a hostname means* and
+`GET /api/v1/identity/hosts/resolve?host=` answers *which tenant a hostname means* and
 nothing else. It grants no access. The client then runs the ordinary silent
 team-switch with the ids it got back, and **that** is where membership is
 checked — it fails closed for a team the person is not in.
@@ -73,7 +73,7 @@ one module, `admin/src/lib/tenant-navigation.ts`, and must keep doing so —
 
 | Entry point | Browser | Native shell |
 |---|---|---|
-| `TeamSwitcher`, `useAcceptTeamInvitation`, `useProvisionAndSwitch` — every in-app switch, through `facades/team/navigation.ts` | team's address from `GET /api/hosts/address?teamId=` when it is a different host; on the canonical origin with no address, in-app `/channels`; on a tenant host with no address, the canonical origin | in-app `/channels` on the canonical origin; the address is not even looked up |
+| `TeamSwitcher`, `useAcceptTeamInvitation`, `useProvisionAndSwitch` — every in-app switch, through `facades/team/navigation.ts` | team's address from `GET /api/v1/identity/hosts/address?teamId=` when it is a different host; on the canonical origin with no address, in-app `/channels`; on a tenant host with no address, the canonical origin | in-app `/channels` on the canonical origin; the address is not even looked up |
 | `OrgPortal` (team picked on `<org>.<base>`) | team's address; if there is none, the canonical origin; if neither is known, stays on the portal | the canonical origin |
 | `TenantReturnHandoff` (stored `?return=` after sign-in) | the stored tenant address | dropped: forgotten and not followed, so the person stays on the canonical origin |
 
@@ -90,8 +90,8 @@ below is about the teams that have no address at all.
 
 ### A team with no address leaves for the canonical origin
 
-Every lookup behind a tenant hostname — `/api/hosts/resolve`, the
-`tls-check` gate, `/api/hosts/address` — is a UOA `/domain/*` read, and those
+Every lookup behind a tenant hostname — `/api/v1/identity/hosts/resolve`, the
+`tls-check` gate, `/api/v1/identity/hosts/address` — is a UOA `/domain/*` read, and those
 are scoped to this deployment's own UOA client domain (`UOA_DOMAIN`, in
 production `api.nessie.works`). A person's teams are not: `/org/me` lists every
 organisation they belong to, including ones founded on **another product's**
@@ -164,7 +164,7 @@ of early returns, because **the bug was a missing branch**, and a missing
 branch is invisible in a chain and obvious in an enumeration. A team address
 draws the app only when the ids have answered, the session has answered, and
 the session is on the team the address names. Everything else waits or refuses
-— including `/api/hosts/team` failing or answering `{team: null}`, which on a
+— including `/api/v1/identity/hosts/team` failing or answering `{team: null}`, which on a
 hostname that already resolved as a team means UOA is unreachable or the team
 is no longer federated. **An address that cannot be verified is not served**,
 and the refusal is branded, names no team, and always offers a way out.
@@ -188,7 +188,7 @@ otherwise leave the curtain up over a working app.
 **A team host does not re-switch onto the team the session is already on.**
 `TenantHostGate` compares the host's `externalOrgId`/`externalTeamId` with the
 active `me.uoaTeams` entry (`tenantTeamSwitchNeeded`) and switches only when
-they differ. A redundant `POST /api/auth/uoa/team` races the page-load refresh,
+they differ. A redundant `POST /api/v1/identity/auth/uoa/team` races the page-load refresh,
 which rotates the same refresh-cookie family, and loses with
 `TEAM_SWITCH_CONFLICT`.
 
@@ -276,9 +276,9 @@ label (also measured: `*.nessie.works` matched `acme.nessie.works` and not
 So organisation portals keep one line each. An organisation is founded far less
 often than a team is created, which is why this is the acceptable half.
 
-#### The gate is `GET /api/hosts/tls-check`, and it is stricter than resolution
+#### The gate is `GET /api/v1/identity/hosts/tls-check`, and it is stricter than resolution
 
-Wiring the edge to `/api/hosts/resolve` would be the obvious shortcut and a
+Wiring the edge to `/api/v1/identity/hosts/resolve` would be the obvious shortcut and a
 serious bug. Two reasons, either one sufficient:
 
 - It answers **200 with `kind: null`** for a hostname it does not recognise.
@@ -313,7 +313,7 @@ certificate. A label added to the deployment later — a status page, a docs hos
 #### And it is authenticated, by `NESSIE_TLS_CHECK_KEY`
 
 The question it answers is *does this team exist* — which this product
-deliberately keeps behind authentication. `/api/hosts/team` is authenticated
+deliberately keeps behind authentication. `/api/v1/identity/hosts/team` is authenticated
 and the branded team page never names its team, precisely so a guessable
 address cannot be confirmed. An open gate would hand that back through the side
 door, so the edge presents a shared secret.
@@ -389,15 +389,15 @@ address, with a single sign-in action. Signed in, the portal lists **the teams
 that person belongs to, read from their own session** — never derived from the
 hostname, so a guessable address can never become a directory of a customer's
 internal structure. A team address never names its team to an anonymous
-visitor, which is why `/api/hosts/team` is authenticated while
-`/api/hosts/resolve` is public.
+visitor, which is why `/api/v1/identity/hosts/team` is authenticated while
+`/api/v1/identity/hosts/resolve` is public.
 
 **Authenticated is not the check — membership is.** Being signed in was
 standing in for having been let in, and those are not the same thing: with a
 signed-in caller alone as the gate, any account on the instance could walk
 `<guess>.<org>.<base>` and be told, per guess, whether that team exists and what
 its UOA ids are. That is the enumeration this route is authenticated to
-prevent, handed back through the side door. So `/api/hosts/team` checks the
+prevent, handed back through the side door. So `/api/v1/identity/hosts/team` checks the
 caller's membership in the team it resolved
 (`api/src/services/tenant-host-team-access.ts`) and a non-member gets
 `{ team: null }` — **the same answer, byte for byte, that a made-up hostname
@@ -408,7 +408,7 @@ card, which names no team either.
 That check is a **disclosure** gate, not an authorization one, and the
 distinction decides what it may read. The ids it guards grant nothing — the
 switch behind them re-resolves membership live with UOA and fails closed — so
-it reads the same bounded session directory `/api/auth/me` does, rather than
+it reads the same bounded session directory `/api/v1/identity/auth/me` does, rather than
 paying a live roster call on every cold load of a tenant host. The worst a
 minute-stale entry does is let somebody removed a minute ago confirm a team
 they were in; their switch is still refused. A *grant* may never be decided
@@ -438,7 +438,7 @@ byte-for-byte and these hostnames are created at runtime. So the visitor is
 handed to the product's canonical origin carrying a `return`, and returned
 afterwards. Because that address arrives in a URL, it is checked twice before
 it is ever stored — its shape (https, no credentials, not this origin), and
-then `/api/hosts/resolve`, which answers only for hostnames that really are
+then `/api/v1/identity/hosts/resolve`, which answers only for hostnames that really are
 tenants of this deployment. Never trust the parameter alone.
 
 ## The landing lists the teams you are signed into
@@ -448,8 +448,8 @@ teams" section before everything else: every team the person belongs to, its
 organisation, its avatar, and which one the session is on. Signed out, the
 section does not exist — no placeholder, nothing that moves.
 
-**The read is `GET /api/auth/landing-teams`, and it admits only the landing's
-own origins.** It lives under `/api/auth` because that is the refresh cookie's
+**The read is `GET /api/v1/identity/auth/landing-teams`, and it admits only the landing's
+own origins.** It lives under `/api/v1/identity/auth` because that is the refresh cookie's
 path. `NESSIE_LANDING_ORIGIN` is an exact-match list — production is
 `https://nessie.works,https://www.nessie.works`, because the landing answers on
 both — validated at config load: every entry must be a bare `http(s)` origin,
@@ -477,10 +477,10 @@ The reader is the one the app's account switcher uses
 (`services/signed-in-scope.ts`), so the two cannot disagree about what a
 sign-in reaches.
 
-**The list is the one `/api/auth/me` serves.** Under UOA it is
+**The list is the one `/api/v1/identity/auth/me` serves.** Under UOA it is
 `loadUoaTeamDirectory` — the bounded in-memory directory, freshness read and
 cold-cache fallback — so nothing new is stored. Each entry links to the team's
-address from the same UOA lookup `/api/hosts/address` uses, at `/channels`,
+address from the same UOA lookup `/api/v1/identity/hosts/address` uses, at `/channels`,
 where `TenantHostGate` runs the ordinary silent switch; with no address it
 links to the app's canonical origin (`NESSIE_ADMIN_PUBLIC_URL`). Without an
 IdP the teams are the local membership tree and the active one is the first
@@ -512,5 +512,5 @@ loopback by themselves; **Safari does not** and needs an `/etc/hosts` line per
 host you want to try.
 
 Leave `NESSIE_TEAM_HOST_BASE_DOMAIN` unset locally unless you are specifically
-working on host mode — with it unset, `/api/hosts/resolve` answers `null` and
+working on host mode — with it unset, `/api/v1/identity/hosts/resolve` answers `null` and
 the admin behaves exactly as it always has.

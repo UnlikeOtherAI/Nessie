@@ -64,7 +64,7 @@ for (const name of SIGNER_ENV) delete process.env[name]
 // The embedded worker's six-hourly sweep would sign as the sync identity over the network; keep it asleep.
 process.env.NESSIE_DEEPCRM_TOOLS_SYNC_INTERVAL_MS = String(30 * 24 * 60 * 60 * 1000)
 // The admin runs on this run's own port, which local mode's built-in origins do not name; the
-// session renewal (`/api/auth/refresh`) is refused from an origin the API does not know.
+// session renewal (`/api/v1/identity/auth/refresh`) is refused from an origin the API does not know.
 process.env.NESSIE_ADMIN_ORIGIN = ADMIN_URL
 
 const request = async (path, { body, method = 'GET', token } = {}) => {
@@ -97,8 +97,8 @@ const signInBrowser = async (browser, scope) => {
   const page = await context.newPage()
   await page.goto(`${ADMIN_URL}/`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
   const token = await page.evaluate(async (target) => {
-    const login = await (await fetch('/api/auth/dev-login', { credentials: 'include' })).json()
-    const switched = await fetch('/api/auth/switch-context', {
+    const login = await (await fetch('/api/v1/identity/auth/dev-login', { credentials: 'include' })).json()
+    const switched = await fetch('/api/v1/identity/auth/switch-context', {
       body: JSON.stringify(target), credentials: 'include', method: 'POST',
       headers: { authorization: `Bearer ${login.data.token}`, 'content-type': 'application/json' },
     })
@@ -168,12 +168,12 @@ const browser = await launchBrowser()
 try {
   const seed = await seedTeam(api)
   // Everything DeepCRM says is about the session's team: open the project's team, as the team switcher does.
-  const bootstrap = await read('/api/auth/me', seed.token)
+  const bootstrap = await read('/api/v1/identity/auth/me', seed.token)
   const scope = { organizationId: bootstrap.context.organizationId, projectId: seed.project.id,
     teamId: seed.team.id }
   const owner = await signInBrowser(browser, scope)
   seed.token = owner.token
-  const me = await read('/api/auth/me', seed.token)
+  const me = await read('/api/v1/identity/auth/me', seed.token)
   assert.equal(me.context.teamId, scope.teamId)
   const ownerId = me.user.id
   const teamName = (await prisma.team.findUniqueOrThrow({ where: { id: scope.teamId } })).name
@@ -399,7 +399,7 @@ try {
   // The owner's session in the team outlives the restart. (A fresh switch into a UOA-linked team
   // now asks for a UOA sign-in, which is the point: this session has none.)
   const token = seed.token
-  assert.equal((await read('/api/auth/me', token)).context.teamId, scope.teamId)
+  assert.equal((await read('/api/v1/identity/auth/me', token)).context.teamId, scope.teamId)
   const initial = await setSyncState(prisma, scope, 'ok')
   const STATES = [
     ['ready', 'ok', /^On for .+ 75 tools in 8 groups · synced .+$/u],

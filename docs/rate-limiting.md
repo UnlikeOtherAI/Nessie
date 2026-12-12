@@ -19,7 +19,7 @@ same table and the same statement; that is §5, not a second limiter.)
 There used to be two. A hard-coded in-process `Map` in `api/src/lib/rate-limit.ts`
 covered four routes with its own thresholds, its own per-replica store and its
 own IP canonicalisation, while this limiter covered the auth family — and both
-governed `POST /api/auth/session`. The in-process one is gone; its four routes
+governed `POST /api/v1/identity/auth/session`. The in-process one is gone; its four routes
 are buckets in the table below (`threadMessageIp`, `agentWriteIp`,
 `mailboxDiscoverIp`, and login, which already had one).
 
@@ -102,7 +102,7 @@ must not be its most expensive one. Actor resolution stays at `preHandler`.
 
 Which bucket governs a request is decided by `resolveGlobalRateLimitBucket`:
 
-1. `GET /api/auth/me` → `authMeIp`; `GET /api/auth/landing-teams` → `landingTeamsIp`.
+1. `GET /api/v1/identity/auth/me` → `authMeIp`; `GET /api/v1/identity/auth/landing-teams` → `landingTeamsIp`.
 2. A `POST` whose route pattern is named in the table → that bucket.
 3. A `POST` to one of the executor-daemon session routes →
    `executorDaemonSessionIp`. The daemon's image upload is not one of them: it
@@ -132,16 +132,16 @@ Applied by the handler:
 
 | Bucket | Surface | Env prefix | Default |
 |---|---|---|---|
-| `loginIp` | `POST /api/auth/session` | `NESSIE_RATE_LIMIT_LOGIN_IP_` | 10 / 10 min |
+| `loginIp` | `POST /api/v1/identity/auth/session` | `NESSIE_RATE_LIMIT_LOGIN_IP_` | 10 / 10 min |
 | `loginAccount` | same, per email | `NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_` | 5 / 10 min |
-| `refreshIp` | `POST /api/auth/refresh`, UOA team exchange | `NESSIE_RATE_LIMIT_REFRESH_IP_` | 30 / 10 min |
+| `refreshIp` | `POST /api/v1/identity/auth/refresh`, UOA team exchange | `NESSIE_RATE_LIMIT_REFRESH_IP_` | 30 / 10 min |
 | `refreshAccount` | same, per presented token's user | `NESSIE_RATE_LIMIT_REFRESH_ACCOUNT_` | 20 / 10 min |
-| `bootstrapIp` | `POST /api/auth/bootstrap` | `NESSIE_RATE_LIMIT_BOOTSTRAP_IP_` | 10 / 10 min |
-| `ssoAuthorizeIp` | `GET /api/auth/providers/:id/authorize` | `NESSIE_RATE_LIMIT_SSO_AUTHORIZE_IP_` | 20 / 10 min |
+| `bootstrapIp` | `POST /api/v1/identity/auth/bootstrap` | `NESSIE_RATE_LIMIT_BOOTSTRAP_IP_` | 10 / 10 min |
+| `ssoAuthorizeIp` | `GET /api/v1/identity/auth/providers/:id/authorize` | `NESSIE_RATE_LIMIT_SSO_AUTHORIZE_IP_` | 20 / 10 min |
 | `mcpOauthIp` | MCP OAuth start + callback, App connect | `NESSIE_RATE_LIMIT_MCP_OAUTH_IP_` | 20 / 10 min |
 | `mcpSecretWriteIp` | `PUT`/`DELETE /api/mcp/instances/:id/credentials…` | `NESSIE_RATE_LIMIT_MCP_SECRET_WRITE_IP_` | 20 / 10 min |
 | `mcpSecretWriteAccount` | same, per actor | `NESSIE_RATE_LIMIT_MCP_SECRET_WRITE_ACCOUNT_` | 10 / 10 min |
-| `stepUpIp` | current-password re-proof (`POST /api/auth/password`, executor access changes and workspace promotions) | `NESSIE_RATE_LIMIT_STEP_UP_IP_` | 10 / 10 min |
+| `stepUpIp` | current-password re-proof (`POST /api/v1/identity/auth/password`, executor access changes and workspace promotions) | `NESSIE_RATE_LIMIT_STEP_UP_IP_` | 10 / 10 min |
 | `stepUpAccount` | same, per actor | `NESSIE_RATE_LIMIT_STEP_UP_ACCOUNT_` | 5 / 10 min |
 | `subscriptionDeviceIp` | personal model-subscription device-code start/poll/confirm/cancel | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_` | 240 / 10 min |
 | `subscriptionDeviceAccount` | same, per actor | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_ACCOUNT_` | 120 / 10 min |
@@ -150,9 +150,9 @@ Applied by the global hook:
 
 | Bucket | Surface | Env prefix | Default |
 |---|---|---|---|
-| `authMeIp` | `GET /api/auth/me` | `NESSIE_RATE_LIMIT_AUTH_ME_IP_` | 600 / min |
-| `landingTeamsIp` | `GET /api/auth/landing-teams` | `NESSIE_RATE_LIMIT_LANDING_TEAMS_IP_` | 120 / min |
-| `hostsTeamIp` | `GET /api/hosts/team` | `NESSIE_RATE_LIMIT_HOSTS_TEAM_IP_` | 60 / min |
+| `authMeIp` | `GET /api/v1/identity/auth/me` | `NESSIE_RATE_LIMIT_AUTH_ME_IP_` | 600 / min |
+| `landingTeamsIp` | `GET /api/v1/identity/auth/landing-teams` | `NESSIE_RATE_LIMIT_LANDING_TEAMS_IP_` | 120 / min |
+| `hostsTeamIp` | `GET /api/v1/identity/hosts/team` | `NESSIE_RATE_LIMIT_HOSTS_TEAM_IP_` | 60 / min |
 | `threadMessageIp` | `POST /api/threads/:threadId/messages` | `NESSIE_RATE_LIMIT_THREAD_MESSAGE_IP_` | 60 / min |
 | `mailboxDiscoverIp` | `POST /api/mailbox-connections/discover` | `NESSIE_RATE_LIMIT_MAILBOX_DISCOVER_IP_` | 30 / min |
 | `agentWriteIp` | any `POST`/`PUT`/`PATCH`/`DELETE` under `/api/agents` | `NESSIE_RATE_LIMIT_AGENT_WRITE_IP_` | 60 / min |

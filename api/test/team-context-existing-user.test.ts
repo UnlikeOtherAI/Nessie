@@ -4,9 +4,9 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import type { ExternalAuthTeam } from '../src/services/identity-display.js'
-import { UoaRecoveryAccountLinkError } from '../src/services/uoa-recovery-link.js'
-import { resolveUoaTeamContext } from '../src/services/team-context.js'
+import type { ExternalAuthTeam } from '../src/sections/identity/services/identity-display.js'
+import { UoaRecoveryAccountLinkError } from '../src/sections/identity/services/uoa-recovery-link.js'
+import { resolveUoaTeamContext } from '../src/sections/identity/services/team-context.js'
 
 /**
  * Focused coverage for the account-bound recovery seam in

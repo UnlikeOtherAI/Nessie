@@ -45,6 +45,106 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
+  [
+    'api/src/sections/identity/routes/account-grant-write.ts -> api/src/routes/executor-agent-access-change',
+    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/identity/routes/account-grant-write.ts -> api/src/routes/executor-route-errors',
+    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/identity/routes/account-grant-write.ts -> api/src/routes/mailbox-connections',
+    'Moves to sections/comms/public.ts when the comms section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/identity/routes/account-grant-write.ts -> api/src/routes/mcp/shared',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/identity/routes/account-grant-write.ts -> api/src/services/agent-tool-policy',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/routes/auth-core.ts -> api/src/services/attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/identity/routes/auth-core.ts -> api/src/services/personal-assistant-avatar',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/routes/auth-core.ts -> api/src/services/system-agents-bootstrap',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/routes/auth-login.ts -> api/src/services/integrations',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/identity/routes/auth-login.ts -> api/src/services/personal-assistant-avatar',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/routes/auth-login.ts -> api/src/services/system-agents-bootstrap',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/routes/auth-login.ts -> api/src/services/uoa-billing-client',
+    'Moves to sections/billing-platform/public.ts when the billing-platform section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/identity/routes/auth-security.ts -> api/src/services/system-agents-bootstrap',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/routes/organizations.ts -> api/src/services/attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/identity/routes/users.ts -> api/src/services/personal-assistant-avatar',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/routes/users.ts -> api/src/services/system-agents-bootstrap',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/services/accounts/account-grants-read.ts -> api/src/services/executor-management-reads',
+    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/identity/services/local-password-login.ts -> api/src/services/personal-assistant-avatar',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/services/local-password-login.ts -> api/src/services/system-agents-bootstrap',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/services/team-context.ts -> api/src/services/policy-seed',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/services/team-principal.ts -> api/src/services/policy-seed',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/services/uoa-team-switch.ts -> api/src/services/integrations',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/identity/services/uoa-team-switch.ts -> api/src/services/system-agents-bootstrap',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/identity/services/uoa-team-switch.ts -> api/src/services/uoa-billing-client',
+    'Moves to sections/billing-platform/public.ts when the billing-platform section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/identity/services/users.ts -> api/src/services/private-agent-lifecycle',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
 ])
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?\s+from\s+['"](\.\.?\/[^'"]+)['"]|import\s*\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g

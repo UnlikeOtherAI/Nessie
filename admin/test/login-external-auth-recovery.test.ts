@@ -76,10 +76,10 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
 
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
-    if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
+    if (url.pathname === '/api/v1/identity/auth/me' || url.pathname === '/api/v1/identity/auth/refresh') {
       return new Response(null, { status: 401 })
     }
-    if (url.pathname === '/api/auth/providers') {
+    if (url.pathname === '/api/v1/identity/auth/providers') {
       return jsonResponse([{
         autoRedirect: true,
         enabled: true,
@@ -88,7 +88,7 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
         type: 'uoa',
       }])
     }
-    if (url.pathname === '/api/auth/providers/uoa/authorize') {
+    if (url.pathname === '/api/v1/identity/auth/providers/uoa/authorize') {
       authorizeRequests += 1
       return jsonResponse({ authorizeUrl: 'https://idp.example.test/authorize' })
     }
@@ -176,10 +176,10 @@ test('a native SSO launch releases the login button after posting to the shell',
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
-    if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
+    if (url.pathname === '/api/v1/identity/auth/me' || url.pathname === '/api/v1/identity/auth/refresh') {
       return new Response(null, { status: 401 })
     }
-    if (url.pathname === '/api/auth/providers') {
+    if (url.pathname === '/api/v1/identity/auth/providers') {
       return jsonResponse([{
         autoRedirect: false,
         enabled: true,
@@ -188,7 +188,7 @@ test('a native SSO launch releases the login button after posting to the shell',
         type: 'uoa',
       }])
     }
-    if (url.pathname === '/api/auth/providers/uoa/authorize') {
+    if (url.pathname === '/api/v1/identity/auth/providers/uoa/authorize') {
       return jsonResponse({ authorizeUrl: 'https://idp.example.test/authorize' })
     }
     return new Response('unexpected request', { status: 500 })
@@ -265,7 +265,7 @@ test('expired and malformed native callbacks show a terminal notice and settle t
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
-    if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
+    if (url.pathname === '/api/v1/identity/auth/me' || url.pathname === '/api/v1/identity/auth/refresh') {
       return new Response(null, { status: 401 })
     }
     return new Response('unexpected request', { status: 500 })
@@ -344,12 +344,12 @@ test('a back/forward restore retries a suspended session check instead of leavin
 
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
-    if (url.pathname === '/api/auth/me') {
+    if (url.pathname === '/api/v1/identity/auth/me') {
       meRequests += 1
       if (meRequests === 1) return new Promise<Response>(() => undefined)
       return new Response(null, { status: 401 })
     }
-    if (url.pathname === '/api/auth/refresh') return new Response(null, { status: 401 })
+    if (url.pathname === '/api/v1/identity/auth/refresh') return new Response(null, { status: 401 })
     return new Response('unexpected request', { status: 500 })
   }
 
@@ -412,10 +412,10 @@ test('a failed provider discovery explains the failure and lets the person retry
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
-    if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
+    if (url.pathname === '/api/v1/identity/auth/me' || url.pathname === '/api/v1/identity/auth/refresh') {
       return new Response(null, { status: 401 })
     }
-    if (url.pathname === '/api/auth/providers') {
+    if (url.pathname === '/api/v1/identity/auth/providers') {
       providerRequests += 1
       if (!providersAvailable) throw new Error('Network request failed')
       return jsonResponse([{

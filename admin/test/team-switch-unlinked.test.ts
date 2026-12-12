@@ -40,7 +40,7 @@ test('the two refusals are not the same sentence', () => {
 })
 
 test('the server refuses an unlinked team before it considers re-authentication', () => {
-  const source = readSource('../../api/src/services/actor-context-switch.ts')
+  const source = readSource('../../api/src/sections/identity/services/actor-context-switch.ts')
 
   // Order matters: a null externalTeamId would otherwise fall into the
   // credential-mismatch branch and be reported as a sign-in problem.

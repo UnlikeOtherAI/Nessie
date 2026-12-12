@@ -39,7 +39,7 @@ import { taskTypeFixture } from './task-types'
  * work (`ticketWorkFor`): the chip in the dialog and the dot on the card, in
  * each state T1 can reach, T3's reminder and question, and T4's machine
  * states. Bytes (`/api/attachments/…`,
- * `/api/uploads`) and the session (`/api/auth/me`) are answered by the
+ * `/api/uploads`) and the session (`/api/v1/identity/auth/me`) are answered by the
  * runner's `page.route`, because they leave through `fetch`/XHR, not the
  * ApiClient.
  *
@@ -63,7 +63,7 @@ try {
 // A remembered ticket destination belongs to a person, so Ticket signs in too.
 if (scenario === 'settings' || scenario === 'types' || scenario === 'ticket') {
   // Board settings gates its controls on the session: a stored token makes
-  // the provider restore one, and the runner answers `/api/auth/me` as an
+  // the provider restore one, and the runner answers `/api/v1/identity/auth/me` as an
   // organisation owner.
   try {
     window.localStorage.setItem('nessie.admin.token', 'task-dialog-fixture')
@@ -343,7 +343,7 @@ const get = async (path: string) => {
   const route = url.pathname
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
-  if (route === '/api/users' || route === '/api/tasks/assignees') return users
+  if (route === '/api/v1/identity/users' || route === '/api/tasks/assignees') return users
   if (route === '/api/agents') return agents
   if (route === '/api/personal-assistant') return null
   if (route === '/api/projects') return projects

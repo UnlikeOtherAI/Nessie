@@ -11,8 +11,8 @@ import {
 } from '../src/auth/session.js'
 import { hashPassword } from '../src/auth/password.js'
 import { createAuthSessionRevocationChecker } from '../src/services/auth-session-registry.js'
-import { hasActiveUserSession } from '../src/services/refresh-session-management.js'
-import { registerAuthSecurityRoutes } from '../src/routes/auth-security.js'
+import { hasActiveUserSession } from '../src/sections/identity/services/refresh-session-management.js'
+import { registerAuthSecurityRoutes } from '../src/sections/identity/routes/auth-security.js'
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -175,8 +175,9 @@ const buildAppWithActor = (prisma: PrismaClient) => {
     rateLimiter: { guard: async () => ({ allowed: true }) } as never,
     prisma,
   })
-  registerAuthSecurityRoutes(
-    app,
+  void app.register(async (scoped) => {
+    registerAuthSecurityRoutes(
+    scoped,
     {
       authSecret: AUTH_SECRET,
       buildSessionForUser: (() => {
@@ -206,6 +207,7 @@ const buildAppWithActor = (prisma: PrismaClient) => {
     } as unknown as RouteDeps,
     (async () => {}) as never,
   )
+  }, { prefix: '/api/v1/identity' })
   return { app }
 }
 
@@ -226,7 +228,7 @@ const withDb = async (
 
 const PASSWORD = 'old-password-1234'
 
-// ─── 1. DELETE /api/auth/sessions/:sessionId ────────────────────────────────
+// ─── 1. DELETE /api/v1/identity/auth/sessions/:sessionId ────────────────────────────────
 
 dbTest('revoking a session rejects its access token on the next request', async () => {
   await withDb(PASSWORD, async (prisma) => {
@@ -249,7 +251,7 @@ dbTest('revoking a session rejects its access token on the next request', async 
     // Sanity: both sessions authenticate before the revoke.
     const before = await app.inject({
       method: 'GET',
-      url: '/api/auth/sessions',
+      url: '/api/v1/identity/auth/sessions',
       headers: { authorization: `Bearer ${victimToken}` },
     })
     assert.equal(before.statusCode, 200, before.body)
@@ -257,7 +259,7 @@ dbTest('revoking a session rejects its access token on the next request', async 
     // The keeper (the "current" session) deletes the victim.
     const deleted = await app.inject({
       method: 'DELETE',
-      url: `/api/auth/sessions/${victimSid}`,
+      url: `/api/v1/identity/auth/sessions/${victimSid}`,
       headers: { authorization: `Bearer ${keeperToken}` },
     })
     assert.equal(deleted.statusCode, 200, deleted.body)
@@ -265,7 +267,7 @@ dbTest('revoking a session rejects its access token on the next request', async 
     // The victim's still-valid, still-signed access token is now rejected.
     const after = await app.inject({
       method: 'GET',
-      url: '/api/auth/sessions',
+      url: '/api/v1/identity/auth/sessions',
       headers: { authorization: `Bearer ${victimToken}` },
     })
     assert.equal(after.statusCode, 401, after.body)
@@ -274,7 +276,7 @@ dbTest('revoking a session rejects its access token on the next request', async 
     // The keeper's token still works.
     const keeperAfter = await app.inject({
       method: 'GET',
-      url: '/api/auth/sessions',
+      url: '/api/v1/identity/auth/sessions',
       headers: { authorization: `Bearer ${keeperToken}` },
     })
     assert.equal(keeperAfter.statusCode, 200, keeperAfter.body)
@@ -298,7 +300,7 @@ dbTest('a sid with no AuthSession row still authenticates (rollout safety)', asy
     const { app } = buildAppWithActor(prisma)
     const response = await app.inject({
       method: 'GET',
-      url: '/api/auth/sessions',
+      url: '/api/v1/identity/auth/sessions',
       headers: { authorization: `Bearer ${bearerFor(legacySid)}` },
     })
     assert.equal(response.statusCode, 200, response.body)
@@ -327,7 +329,7 @@ dbTest('password change revokes other sessions but not the current one', async (
 
     const changed = await app.inject({
       method: 'POST',
-      url: '/api/auth/password',
+      url: '/api/v1/identity/auth/password',
       headers: { authorization: `Bearer ${currentToken}` },
       payload: { currentPassword: PASSWORD, newPassword: 'new-password-5678' },
     })
@@ -336,7 +338,7 @@ dbTest('password change revokes other sessions but not the current one', async (
     // The other session's access token is rejected.
     const other = await app.inject({
       method: 'GET',
-      url: '/api/auth/sessions',
+      url: '/api/v1/identity/auth/sessions',
       headers: { authorization: `Bearer ${otherToken}` },
     })
     assert.equal(other.statusCode, 401, other.body)
@@ -345,7 +347,7 @@ dbTest('password change revokes other sessions but not the current one', async (
     // The current session — the one that proved the password — stays live.
     const current = await app.inject({
       method: 'GET',
-      url: '/api/auth/sessions',
+      url: '/api/v1/identity/auth/sessions',
       headers: { authorization: `Bearer ${currentToken}` },
     })
     assert.equal(current.statusCode, 200, current.body)
@@ -373,7 +375,7 @@ dbTest('a revoked AuthSession row alone rejects the token (refresh rows stay liv
     const { app } = buildAppWithActor(prisma)
     const response = await app.inject({
       method: 'GET',
-      url: '/api/auth/sessions',
+      url: '/api/v1/identity/auth/sessions',
       headers: { authorization: `Bearer ${bearerFor(sid)}` },
     })
     assert.equal(response.statusCode, 401, response.body)

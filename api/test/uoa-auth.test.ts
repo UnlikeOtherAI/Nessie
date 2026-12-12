@@ -6,14 +6,14 @@ import {
   buildConfigJwt,
   buildUoaAuthorizeUrl,
   loadUoaSettings,
-} from '../src/services/uoa-auth.js'
+} from '../src/sections/identity/services/uoa-auth.js'
 import type { SafeFetchOptions } from '@nessie/runtime'
 
 import {
   exchangeUoaCode,
   exchangeUoaSession,
   resolveUoaIdentityFromAccessToken,
-} from '../src/services/uoa-session.js'
+} from '../src/sections/identity/services/uoa-session.js'
 
 // The UOA login egress goes through safeFetch (validated + IP-pinned, no
 // redirect following); stub DNS at that seam so tests stay hermetic while the
@@ -21,7 +21,7 @@ import {
 const safeFetchTestOptions: SafeFetchOptions = {
   resolveHost: async () => ['93.184.216.34'],
 }
-import { resolveExternalTeamSelection } from '../src/services/identity-display.js'
+import { resolveExternalTeamSelection } from '../src/sections/identity/services/identity-display.js'
 
 const testPrivateKeyPem = String(
   generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
@@ -35,7 +35,7 @@ const uoaEnv = {
   UOA_CLIENT_SECRET: 'client-secret',
   UOA_CONFIG_JWT_KID: 'test-kid',
   UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(testPrivateKeyPem).toString('base64'),
-  UOA_CONFIG_URL: 'https://api.example.com/api/auth/sso/config',
+  UOA_CONFIG_URL: 'https://api.example.com/api/v1/identity/auth/sso/config',
   UOA_DOMAIN: 'api.example.com',
   UOA_JWKS_URL: 'https://api.example.com/.well-known/jwks.json',
   UOA_REDIRECT_URL: 'https://app.example.com/login',
@@ -379,7 +379,7 @@ test('buildUoaAuthorizeUrl passes the selected theme through config_url', async 
     }))
 
     const configUrl = authorizeUrl.searchParams.get('config_url')
-    assert.equal(configUrl, 'https://api.example.com/api/auth/sso/config?theme=rose')
+    assert.equal(configUrl, 'https://api.example.com/api/v1/identity/auth/sso/config?theme=rose')
   })
 })
 

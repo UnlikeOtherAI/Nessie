@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { resolveUoaTeamContext } from '../src/services/team-context.js'
+import { resolveUoaTeamContext } from '../src/sections/identity/services/team-context.js'
 
 // The first-ever logins into a fresh instance. A UOA login now materializes
 // its per-UOA-org Organization directly (1:1 by `Organization.externalOrgId`)

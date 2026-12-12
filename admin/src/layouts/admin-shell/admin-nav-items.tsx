@@ -15,7 +15,7 @@ export type AdminNavViewer = {
   canManageOrganization: boolean;
   /**
    * An UnlikeOtherAI session: UOA owns membership, and the team roster
-   * (`GET /api/team/members`) is entitlement-scoped to any active member
+   * (`GET /api/v1/identity/teams/members`) is entitlement-scoped to any active member
    * rather than to owners.
    */
   isUoaSession: boolean;

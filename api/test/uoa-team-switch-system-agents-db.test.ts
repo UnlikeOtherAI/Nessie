@@ -9,7 +9,7 @@ import {
   listGlobalAgentBlueprints,
 } from '@nessie/team-admin'
 
-import { materializeUoaTeam } from '../src/services/uoa-team-switch.js'
+import { materializeUoaTeam } from '../src/sections/identity/services/uoa-team-switch.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

@@ -8,7 +8,7 @@ import {
   issueSessionToken,
   verifySessionToken,
 } from '../src/auth/session.js'
-import { revokeRefreshTokenByRaw } from '../src/services/refresh-token.js'
+import { revokeRefreshTokenByRaw } from '../src/sections/identity/services/refresh-token.js'
 
 const SECRET = 'test-secret'
 const BASE = {

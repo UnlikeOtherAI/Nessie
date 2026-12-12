@@ -37,7 +37,7 @@ const only = new Set(process.argv.slice(2))
  * because the screenshot script forced it is not a theme anyone will see.
  */
 const chooseTheme = async (token, theme) => {
-  const response = await fetch(`${API_URL}/api/auth/me/preferences`, {
+  const response = await fetch(`${API_URL}/api/v1/identity/auth/me/preferences`, {
     body: JSON.stringify({ theme }),
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     method: 'PATCH',
@@ -47,7 +47,7 @@ const chooseTheme = async (token, theme) => {
 
 const signIn = async (api) => {
   const bootstrapToken = readBootstrapToken(api)
-  const response = await fetch(`${API_URL}/api/auth/${bootstrapToken ? 'bootstrap' : 'dev-login'}`, {
+  const response = await fetch(`${API_URL}/api/v1/identity/auth/${bootstrapToken ? 'bootstrap' : 'dev-login'}`, {
     ...(bootstrapToken
       ? {
         body: JSON.stringify({
@@ -86,7 +86,7 @@ const run = async () => {
     if (process.env.SHOTS_SKIP_SEED === '1') {
       console.log('  seed skipped — capturing the database as restored')
     } else {
-      const me = await (await fetch(`${API_URL}/api/auth/me`, { headers: { authorization: `Bearer ${token}` } })).json()
+      const me = await (await fetch(`${API_URL}/api/v1/identity/auth/me`, { headers: { authorization: `Bearer ${token}` } })).json()
       await seedMarketingOrganisation(databaseUrl(), me.data.user.id)
     }
 

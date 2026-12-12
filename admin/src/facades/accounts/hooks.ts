@@ -26,14 +26,14 @@ import { accountKeys } from './keys'
  * under this one's address while it loads.
  */
 
-const path = (accountId: string): string => `/api/accounts/${encodeURIComponent(accountId)}`
+const path = (accountId: string): string => `/api/v1/identity/accounts/${encodeURIComponent(accountId)}`
 
 /** `me`, `organisation` or `team:<id>`; `enabled` is the page's own gate for the scope. */
 export const useAccounts = (scope: string, enabled = true) => {
   const client = useApiClient()
   return useQuery({
     enabled,
-    queryFn: () => client.get(`/api/accounts?scope=${encodeURIComponent(scope)}`, AccountListResponseSchema),
+    queryFn: () => client.get(`/api/v1/identity/accounts?scope=${encodeURIComponent(scope)}`, AccountListResponseSchema),
     queryKey: accountKeys.list(scope),
   })
 }
@@ -68,7 +68,7 @@ export const useAgentAccountGrants = (agentId: string | null) => {
     // Another agent's switches must never stand in for this agent's.
     placeholderData: undefined,
     queryFn: () => client.get(
-      `/api/accounts/for-agent/${encodeURIComponent(agentId ?? '')}`,
+      `/api/v1/identity/accounts/for-agent/${encodeURIComponent(agentId ?? '')}`,
       AgentAccountGrantsSchema,
     ),
     queryKey: accountKeys.forAgent(agentId ?? 'none'),

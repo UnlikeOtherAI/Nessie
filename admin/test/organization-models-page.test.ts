@@ -45,7 +45,7 @@ test('the administration standing is the server’s one answer, local installs i
     'utf8',
   )
   const hook = /export const useOrganizationAdministration[\s\S]*?\n\n/.exec(`${facade}\n\n`)?.[0] ?? ''
-  // `/api/organizations/current` answers with the resolver the policy routes
+  // `/api/v1/identity/organizations/current` answers with the resolver the policy routes
   // use — on an unbound local install, the local owner or admin role — so the
   // client reads that status and never re-derives it from roles, which is how
   // a local admin would come to be refused a setting the API lets them change.

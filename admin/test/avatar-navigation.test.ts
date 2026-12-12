@@ -58,11 +58,11 @@ test('the team menu caps its own width in CSS, not from a window read', () => {
 })
 
 test('team pictures prefer the team relay and accept the UOA public fallback', () => {
-  assert.equal(teamAvatarPath(), '/api/team/avatar')
+  assert.equal(teamAvatarPath(), '/api/v1/identity/teams/avatar')
   assert.equal(teamAvatarPath(null), null)
   assert.equal(
     teamAvatarPath('team/with spaces'),
-    '/api/teams/team%2Fwith%20spaces/avatar',
+    '/api/v1/identity/teams/team%2Fwith%20spaces/avatar',
   )
 
   const avatar = readFileSync(`${sourceRoot}/components/primitives/TeamAvatar.tsx`, 'utf8')

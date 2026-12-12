@@ -279,7 +279,7 @@ export const LoginPage = () => {
               if (img.src.endsWith('/icon-1024.png')) return
               img.src = '/icon-1024.png'
             }}
-            src={`${getBaseUrl()}/api/brand/logo`}
+            src={`${getBaseUrl()}/api/v1/identity/brand/logo`}
           />
         )}
         productName="Nessie"

@@ -166,7 +166,7 @@ const peopleOrganisationReason = (viewer: PeopleViewer): string | undefined => {
 
 /**
  * Whether every team's roster is the viewer's to read: the organisation's
- * administrators read everybody (`GET /api/people?team=` — the provider's
+ * administrators read everybody (`GET /api/v1/identity/people?team=` — the provider's
  * standing on a bound organisation, a local owner or admin on an unbound one).
  */
 const readsEveryTeam = (viewer: PeopleViewer): boolean =>

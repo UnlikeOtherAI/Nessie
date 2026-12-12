@@ -56,7 +56,7 @@ const removeFixtureChannel = async (channelId) => {
 
 const main = async () => {
   const seed = await seedTeam({ output: () => '' })
-  const teams = await call('/api/teams', { token: seed.token })
+  const teams = await call('/api/v1/identity/teams', { token: seed.token })
   const team = teams.find((candidate) => candidate.projectIds.includes(seed.project.id))
   assert.ok(team, 'the local fixture provides the existing team that owns its initial project')
 
@@ -84,7 +84,7 @@ const main = async () => {
     assert.ok(firstProject && secondProject, 'both sidebar-created projects are returned by the live projects API')
     createdProjects = [firstProject, secondProject]
 
-    const refreshedTeam = (await call('/api/teams', { token: seed.token }))
+    const refreshedTeam = (await call('/api/v1/identity/teams', { token: seed.token }))
       .find((candidate) => candidate.id === team.id)
     assert.ok(refreshedTeam, 'the fixture team remains visible after creating projects')
     assert.ok(

@@ -45,7 +45,7 @@ const main = async () => {
       if (!response.ok) throw new Error(`${response.status} ${JSON.stringify(payload)}`)
       return payload.data
     }
-    const me = await call('/api/auth/me')
+    const me = await call('/api/v1/identity/auth/me')
     const organizationId = me.context.organizationId
     const agent = await call('/api/agents', {
       method: 'POST',

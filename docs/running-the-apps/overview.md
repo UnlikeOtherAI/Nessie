@@ -184,9 +184,9 @@ bundle without that explicit API origin calls the wrong local HTML shell and
 cannot complete session bootstrap.
 
 - `https://api.nessie.works` is the API and returns JSON for
-  `/api/auth/providers`.
+  `/api/v1/identity/auth/providers`.
 - `https://app.nessie.works` is the hosted admin web app. Do **not**
-  use it as `VITE_API_BASE_URL`; `/api/auth/providers` will return the admin
+  use it as `VITE_API_BASE_URL`; `/api/v1/identity/auth/providers` will return the admin
   HTML shell and the desktop login page will sit at "Loading providers...".
 
 Use `pnpm dev` to exercise un-deployed admin changes in the desktop shell. Its
@@ -237,7 +237,7 @@ If the installed app gets stuck at **Loading providers...**, check the API
 origin first:
 
 ```sh
-curl https://api.nessie.works/api/auth/providers
+curl https://api.nessie.works/api/v1/identity/auth/providers
 ```
 
 Expected result is JSON containing the SSO provider. If the response is HTML,

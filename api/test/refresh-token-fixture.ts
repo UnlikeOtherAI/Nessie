@@ -4,7 +4,7 @@ import type { UoaSessionIdentity } from '@nessie/schemas'
 import {
   consumeRefreshToken,
   issueRefreshToken,
-} from '../src/services/refresh-token.js'
+} from '../src/sections/identity/services/refresh-token.js'
 
 export type StoredRefreshToken = {
   id: string
@@ -318,7 +318,7 @@ export const TTL_SECONDS = 60 * 60
 export const USER_ID = '00000000-0000-4000-8000-000000000001'
 export const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000010'
 export const SESSION_ID = '00000000-0000-4000-8000-000000000002'
-export const UOA_CONFIG_URL = 'https://api.example.com/api/auth/sso/config'
+export const UOA_CONFIG_URL = 'https://api.example.com/api/v1/identity/auth/sso/config'
 export const UOA_IDENTITY = {
   organizationId: 'uoa-org',
   subject: 'uoa-user',

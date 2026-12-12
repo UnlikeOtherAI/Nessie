@@ -12,7 +12,7 @@ End-to-end verification of the memory system (thoughts, reasoning, outcome track
 
 ```bash
 # Local auth login
-TOKEN=$(curl -s http://localhost:4317/api/auth/session \
+TOKEN=$(curl -s http://localhost:4317/api/v1/identity/auth/session \
   -H 'Content-Type: application/json' \
   -d '{"email":"your@email.com","password":"your-password"}' \
   | jq -r '.data.token')
@@ -303,7 +303,7 @@ This requires two user accounts in different organizations. If you have them:
 
 ```bash
 # Login as user in org B
-TOKEN_B=$(curl -s http://localhost:4317/api/auth/session \
+TOKEN_B=$(curl -s http://localhost:4317/api/v1/identity/auth/session \
   -H 'Content-Type: application/json' \
   -d '{"email":"other@org-b.com","password":"password"}' \
   | jq -r '.data.token')

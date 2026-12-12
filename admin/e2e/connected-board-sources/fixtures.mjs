@@ -99,15 +99,15 @@ export const createConnectedBoardSourceFixtures = () => {
 
   const shell = (pathname) => {
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return teamAgents
-    if (pathname === '/api/users') return watcherPeople
-    if (pathname === '/api/channels' || pathname === '/api/teams' || pathname === '/api/favorites') return []
+    if (pathname === '/api/v1/identity/users') return watcherPeople
+    if (pathname === '/api/channels' || pathname === '/api/v1/identity/teams' || pathname === '/api/favorites') return []
     if (pathname === '/api/integrations/products') return []
     if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/workflow-runs') return []
     if (pathname === '/api/direct-messages/unread') return { items: [] }
     if (pathname === '/api/personal-assistant') return null
-    if (pathname === '/api/alerts' || pathname === '/api/presence') return []
+    if (pathname === '/api/alerts' || pathname === '/api/v1/identity/presence') return []
     // The shell's platform announcements: no banner, and a feed with nothing
     // in it.
     if (pathname === '/api/announcements/banner') return null
@@ -125,13 +125,13 @@ export const createConnectedBoardSourceFixtures = () => {
     })
     const shellResponse = shell(pathname)
 
-    if (pathname === '/api/auth/me') return json(me)
-    if (pathname === '/api/auth/providers') return json([])
-    if (pathname === '/api/organizations/current') return json(null)
-    if (pathname === '/api/presence/heartbeat' || pathname === '/api/push-surfaces/heartbeat') return json({})
-    if (pathname === '/api/auth/me/preferences' && method === 'PATCH') return json(me)
+    if (pathname === '/api/v1/identity/auth/me') return json(me)
+    if (pathname === '/api/v1/identity/auth/providers') return json([])
+    if (pathname === '/api/v1/identity/organizations/current') return json(null)
+    if (pathname === '/api/v1/identity/presence/heartbeat' || pathname === '/api/v1/identity/push-surfaces/heartbeat') return json({})
+    if (pathname === '/api/v1/identity/auth/me/preferences' && method === 'PATCH') return json(me)
     if (pathname === '/api/events/stream') return route.fulfill({ body: '', contentType: 'text/event-stream', status: 200 })
-    if (pathname.startsWith('/api/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
+    if (pathname.startsWith('/api/v1/identity/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
     if (shellResponse !== undefined) return json(shellResponse)
     if (pathname === '/api/projects') return json([project])
     if (pathname === `/api/projects/${ids.project}/members`) return json([])

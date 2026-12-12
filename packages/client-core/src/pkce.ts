@@ -212,7 +212,7 @@ export const beginExternalAuth = async ({
     // the same turn therefore cannot both create usable state-less UOA flows.
     const codeChallenge = await createCodeChallenge(codeVerifier)
     const authorizeUrl = new URL(
-      `${baseUrl}/api/auth/providers/${encodeURIComponent(providerId)}/authorize`,
+      `${baseUrl}/api/v1/identity/auth/providers/${encodeURIComponent(providerId)}/authorize`,
       origin,
     )
     authorizeUrl.searchParams.set('codeChallenge', codeChallenge)

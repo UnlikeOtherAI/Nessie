@@ -6,7 +6,7 @@ import {
   CreateChannelBodySchema,
   StartChannelConversationBodySchema,
   UpdateChannelBodySchema,
-} from '../contracts/team.js'
+} from '../sections/identity/public.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   findOrCreatePrivateConversationChannel,

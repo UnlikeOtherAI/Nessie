@@ -6,7 +6,7 @@ import type { TenantTeam } from '../../facades/team/tenant-host'
  * Whether the session still has to be moved onto the team the hostname names.
  *
  * Arriving after the switch has already happened must not switch again: a
- * second `POST /api/auth/uoa/team` for the team the session is on races the
+ * second `POST /api/v1/identity/auth/uoa/team` for the team the session is on races the
  * page-load refresh, which rotates the same refresh-cookie family, and loses
  * with `TEAM_SWITCH_CONFLICT`.
  *

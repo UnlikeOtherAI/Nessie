@@ -23,7 +23,7 @@ import {
   UoaRosterUnavailableError,
   withUoaOrgRosterSubjectAssertion,
   type UoaRosterDeps,
-} from './uoa-org-roster.js'
+} from '../sections/identity/public.js'
 
 /**
  * Admin › Overview's read (`GET /api/admin/overview`): only what needs a

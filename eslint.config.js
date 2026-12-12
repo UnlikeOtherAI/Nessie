@@ -454,7 +454,7 @@ export default [
       'packages/team-admin/src/ledger-agent-model-catalog.ts', // (b)+(c) catalog fetch default targets the fixed Ledger endpoint.
       'api/src/services/github.ts', // (b) fixed api.github.com host, path built from a validated owner/repo.
       'api/src/services/uoa-billing-client.ts', // (c) `fetchImpl?: PinnedFetch` type position; values are already pinned.
-      'api/src/services/uoa-avatar.ts', // (c) `fetchImpl?: PinnedFetch` type position; the dial itself goes through safeFetch.
+      'api/src/sections/identity/services/uoa-avatar.ts', // (c) `fetchImpl?: PinnedFetch` type position; the dial itself goes through safeFetch.
       'api/src/realtime/hub.ts', // (c) `import type { ServerResponse } from 'node:http'` — Fastify reply internals, not a request client.
       'executor/src/api-client.ts', // (b) executor daemon → our own configured API base URL only.
       'executor/src/egress-gateway.ts', // (a) the egress boundary itself: it HOSTS the allow/deny proxy with node:http.
@@ -574,16 +574,16 @@ export default [
       // --- (a) audited defects, each with the finding that owns its fix ---
       'worker/src/run/external-conversation-store.ts', // 5.11 — per-process thread locks; covered by the run-slot advisory lock above them.
       'worker/src/run/execute/tool-registry.ts', // 5.12 — per-process memo of seeded builtin-tool organisations; waste only.
-      'api/src/services/uoa-roster-subjects.ts', // 3.1 — 30 s roster-subject cache gating the avatar relay; documented trade-off.
+      'api/src/sections/identity/services/uoa-roster-subjects.ts', // 3.1 — 30 s roster-subject cache gating the avatar relay; documented trade-off.
       'api/src/services/knowledge-query-embedding.ts', // 4.4 — 15 min / 500-entry query-embedding cache; a cold replica recomputes.
       // --- (b) genuinely per process: a process-lifetime resource, or a
       //         lazily-built table any replica would rebuild identically ---
       'api/src/index.ts', // `sharedModelClient` — one ModelClient per process; its lifetime IS the process.
-      'api/src/routes/auth-core.ts', // `cachedBrandIcon` — the brand PNG baked into the image, read once.
+      'api/src/sections/identity/routes/auth-core.ts', // `cachedBrandIcon` — the brand PNG baked into the image, read once.
       'api/src/routes/agent-email-inbound.ts', // bounded read-through cache of Amazon's immutable SNS PEMs (audit: verified safe).
-      'api/src/services/automatic-membership/signin.ts', // memoised `loadConfig()` rollout flag; config is immutable per process.
-      'api/src/services/uoa-directory-cache.ts', // read-through LRU of UOA-verified directories; UOA stays the authority.
-      'api/src/services/uoa-directory-refresh.ts', // single-flight guard collapsing THIS process's concurrent /org/me freshness reads; a replica has its own, UOA stays the authority, and the worst N-instance outcome is N reads instead of one.
+      'api/src/sections/identity/services/automatic-membership/signin.ts', // memoised `loadConfig()` rollout flag; config is immutable per process.
+      'api/src/sections/identity/services/uoa-directory-cache.ts', // read-through LRU of UOA-verified directories; UOA stays the authority.
+      'api/src/sections/identity/services/uoa-directory-refresh.ts', // single-flight guard collapsing THIS process's concurrent /org/me freshness reads; a replica has its own, UOA stays the authority, and the worst N-instance outcome is N reads instead of one.
       'worker/src/control/knowledge-extract.ts', // `loggedSkips` — log-once dedupe; the worst N-instance outcome is N warnings.
       'worker/src/run/browser-cloud/release-hook.ts', // in-process wiring seam for the release chokepoint, set once at startup.
       'worker/src/run/browser-cloud/session-pool.ts', // 8.1 fixed in Phase 2.7 — now a read-through socket cache; the sealed capability on the session row is the authority, and a miss re-attaches from it.

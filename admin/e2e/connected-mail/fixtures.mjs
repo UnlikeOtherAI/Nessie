@@ -155,7 +155,7 @@ export const createMailFixtures = () => {
   const shellResponse = (pathname) => {
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
     if (pathname === '/api/channels') return [channel]
-    if (pathname === '/api/projects' || pathname === '/api/teams' || pathname === '/api/users' || pathname === '/api/favorites') return []
+    if (pathname === '/api/projects' || pathname === '/api/v1/identity/teams' || pathname === '/api/v1/identity/users' || pathname === '/api/favorites') return []
     if (pathname === '/api/integrations/products') return []
     if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
@@ -198,13 +198,13 @@ export const createMailFixtures = () => {
       contentType: 'application/json', body: JSON.stringify(envelope(data)), status,
     })
 
-    if (pathname === '/api/auth/me') return json(me)
-    if (pathname === '/api/auth/providers') return json([])
-    if (pathname === '/api/organizations/current') return json(null)
-    if (pathname === '/api/presence') return json([])
+    if (pathname === '/api/v1/identity/auth/me') return json(me)
+    if (pathname === '/api/v1/identity/auth/providers') return json([])
+    if (pathname === '/api/v1/identity/organizations/current') return json(null)
+    if (pathname === '/api/v1/identity/presence') return json([])
     if (pathname === '/api/tasks/assignees') return json([])
-    if (pathname === '/api/presence/heartbeat' || pathname === '/api/push-surfaces/heartbeat') return json({})
-    if (pathname === '/api/auth/me/preferences' && method === 'PATCH') return json(me)
+    if (pathname === '/api/v1/identity/presence/heartbeat' || pathname === '/api/v1/identity/push-surfaces/heartbeat') return json({})
+    if (pathname === '/api/v1/identity/auth/me/preferences' && method === 'PATCH') return json(me)
     if (pathname === '/api/approvals/pending/count') return json({ count: gmailApprovalVisible ? 1 : 0 })
     if (pathname === '/api/approvals') return route.fulfill({
       body: JSON.stringify({
@@ -218,9 +218,9 @@ export const createMailFixtures = () => {
       await new Promise((resolve) => { releaseGmailApprovalPreview = resolve })
       return json(gmailApprovalPreview)
     }
-    if (pathname.startsWith('/api/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
+    if (pathname.startsWith('/api/v1/identity/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
     if (pathname === '/api/voice/capability') return json({ available: false })
-    if (pathname === '/api/auth/accounts') return json({ accounts: [] })
+    if (pathname === '/api/v1/identity/auth/accounts') return json({ accounts: [] })
     if (pathname === '/api/comms/connections') return json({ connections: [] })
     // /mail sits in Clients, so its menu reads the open counts, the accounts
     // and the entitled teams beside every mail screen.

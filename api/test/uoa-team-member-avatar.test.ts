@@ -6,8 +6,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 
-import { registerTeamMembersRoutes } from '../src/routes/team-members.js'
-import { clearTeamRosterSubjectCache } from '../src/services/uoa-roster-subjects.js'
+import { registerTeamMembersRoutes } from '../src/sections/identity/routes/team-members.js'
+import { clearTeamRosterSubjectCache } from '../src/sections/identity/services/uoa-roster-subjects.js'
 
 /**
  * The subject-keyed avatar relay. The interesting property is the gate in front
@@ -169,14 +169,16 @@ const makeApp = (
   deps: Parameters<typeof registerTeamMembersRoutes>[2],
 ) => {
   const app = Fastify({ logger: false })
-  registerTeamMembersRoutes(
-    app,
+  void app.register(async (scoped) => {
+    registerTeamMembersRoutes(
+    scoped,
     {
       prisma: makePrisma(),
       requireActorContext: () => actorContext,
     } as unknown as Parameters<typeof registerTeamMembersRoutes>[1],
     deps,
   )
+  }, { prefix: '/api/v1/identity' })
   return app
 }
 
@@ -199,7 +201,7 @@ test('a roster member’s avatar is relayed to any member of the team', async ()
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/team/members/usr_grace/avatar',
+        url: '/api/v1/identity/teams/members/usr_grace/avatar',
       })
 
       assert.equal(response.statusCode, 200)
@@ -235,7 +237,7 @@ test('a subject outside the roster is a 404 and never reaches the avatar endpoin
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/team/members/usr_outsider/avatar',
+        url: '/api/v1/identity/teams/members/usr_outsider/avatar',
       })
 
       assert.equal(response.statusCode, 404)
@@ -264,7 +266,7 @@ test('the roster read behind the check is asked once per team, not once per row'
     try {
       const responses = await Promise.all(
         ['usr_ada', 'usr_grace'].map((uoaSub) =>
-          app.inject({ method: 'GET', url: `/api/team/members/${uoaSub}/avatar` })),
+          app.inject({ method: 'GET', url: `/api/v1/identity/teams/members/${uoaSub}/avatar` })),
       )
 
       for (const response of responses) assert.equal(response.statusCode, 200)
@@ -287,7 +289,7 @@ test('a team with no UOA team 404s the avatar without reaching UOA', async () =>
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/team/members/usr_ada/avatar',
+        url: '/api/v1/identity/teams/members/usr_ada/avatar',
       })
 
       assert.equal(response.statusCode, 404)
@@ -311,7 +313,7 @@ test('the member avatar route is inert when UOA is not configured', async () => 
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/team/members/usr_ada/avatar',
+      url: '/api/v1/identity/teams/members/usr_ada/avatar',
     })
 
     assert.equal(response.statusCode, 404)
@@ -336,7 +338,7 @@ test('an avatar upstream failure is a 502, not a missing picture', async () => {
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/team/members/usr_ada/avatar',
+        url: '/api/v1/identity/teams/members/usr_ada/avatar',
       })
 
       assert.equal(response.statusCode, 502)
@@ -361,7 +363,7 @@ test('an unreadable roster is a 502, never a silent "not a member"', async () =>
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/team/members/usr_ada/avatar',
+        url: '/api/v1/identity/teams/members/usr_ada/avatar',
       })
 
       assert.equal(response.statusCode, 502)
@@ -369,7 +371,7 @@ test('an unreadable roster is a 502, never a silent "not a member"', async () =>
 
       // A failed roster read is not cached: the next request tries again.
       const retryCalls = calls.length
-      await app.inject({ method: 'GET', url: '/api/team/members/usr_ada/avatar' })
+      await app.inject({ method: 'GET', url: '/api/v1/identity/teams/members/usr_ada/avatar' })
       assert.ok(calls.length > retryCalls)
     } finally {
       await app.close()
@@ -389,7 +391,7 @@ test('a subject UOA has no picture for falls back to initials via a cacheable 40
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/team/members/usr_ada/avatar',
+        url: '/api/v1/identity/teams/members/usr_ada/avatar',
       })
 
       assert.equal(response.statusCode, 404)

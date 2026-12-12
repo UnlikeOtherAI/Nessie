@@ -151,7 +151,7 @@ const get = async (path: string) => {
     }]
   }
   if (route === '/api/projects') return [{ id: PROJECT, memberCount: 2, name: 'Checkout', organizationId: ORG }]
-  if (route === '/api/tasks/assignees' || route === '/api/users') {
+  if (route === '/api/tasks/assignees' || route === '/api/v1/identity/users') {
     return [{ displayName: 'Jana Nováková', email: 'jana@example.test', id: 'b4000000-0000-4000-8000-000000000001' }]
   }
   if (route.endsWith('/labels')) return { labels: [] }

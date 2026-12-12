@@ -9,7 +9,7 @@ import { TenantBrandFrame, TenantSignInButton } from './tenant-brand'
  * them in. On a tenant hostname the tenant is the brand.
  *
  * It names the organisation and the address, and nothing else. The team's name
- * is deliberately absent: `/api/hosts/team` is authenticated precisely so that
+ * is deliberately absent: `/api/v1/identity/hosts/team` is authenticated precisely so that
  * a guessable address cannot confirm which team sits behind it, and rendering
  * the name here for an anonymous visitor would give that away by the back door.
  * The hostname is already on their screen — they typed it — so repeating it

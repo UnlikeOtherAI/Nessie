@@ -29,7 +29,7 @@ export const openPage = async (browser, options, scenario) => {
   // Nothing leaves for a real API: the session read is signed out, anything else is not in the fixture.
   await context.route('**/api/**', (route) => route.fulfill({
     body: '{"error":{"message":"not in fixture"}}', contentType: 'application/json',
-    status: new URL(route.request().url()).pathname === '/api/auth/me' ? 401 : 404,
+    status: new URL(route.request().url()).pathname === '/api/v1/identity/auth/me' ? 401 : 404,
   }))
   const page = await context.newPage()
   const errors = []

@@ -7,12 +7,12 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { createCorsOriginChecker } from '../src/lib/server-origin-policy.js'
-import { LANDING_TEAMS_PATH, registerAuthLandingTeamsRoute } from '../src/routes/auth-landing-teams.js'
+import { LANDING_TEAMS_PATH, registerAuthLandingTeamsRoute } from '../src/sections/identity/routes/auth-landing-teams.js'
 import {
   clearUoaTeamDirectoryCache,
   rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
-import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
+} from '../src/sections/identity/services/uoa-directory-cache.js'
+import { hashRefreshToken } from '../src/sections/identity/services/refresh-token-crypto.js'
 
 const LANDING = 'https://nessie.works'
 const LANDING_WWW = 'https://www.nessie.works'

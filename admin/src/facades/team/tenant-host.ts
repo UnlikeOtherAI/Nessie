@@ -96,7 +96,7 @@ export const useTenantHost = () => {
     retry: 1,
     placeholderData: keepPreviousData,
     queryFn: () =>
-      apiClient.get<TenantHost>(`/api/hosts/resolve?host=${encodeURIComponent(hostname)}`),
+      apiClient.get<TenantHost>(`/api/v1/identity/hosts/resolve?host=${encodeURIComponent(hostname)}`),
   })
 }
 
@@ -114,7 +114,7 @@ export const useTenantTeam = (enabled: boolean) => {
     placeholderData: keepPreviousData,
     queryFn: () =>
       apiClient.get<{ team: TenantTeam | null }>(
-        `/api/hosts/team?host=${encodeURIComponent(hostname)}`,
+        `/api/v1/identity/hosts/team?host=${encodeURIComponent(hostname)}`,
       ),
   })
 }
@@ -133,7 +133,7 @@ export const fetchTeamHostUrl = async (
 ): Promise<string | null> => {
   try {
     const { url } = await apiClient.get<{ url: string | null }>(
-      `/api/hosts/address?teamId=${encodeURIComponent(teamId)}`,
+      `/api/v1/identity/hosts/address?teamId=${encodeURIComponent(teamId)}`,
     )
     return url ?? null
   } catch {

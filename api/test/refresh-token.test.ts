@@ -9,7 +9,7 @@ import {
   issueRefreshToken,
   REFRESH_TOKEN_REPLAY_GRACE_MS,
   UoaRefreshBindingError,
-} from '../src/services/refresh-token.js'
+} from '../src/sections/identity/services/refresh-token.js'
 import {
   AUTH_SECRET,
   consume,

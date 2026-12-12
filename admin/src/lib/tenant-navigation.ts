@@ -83,7 +83,7 @@ export const teamSwitchDestination = ({
   /** False on an organisation portal, which renders the portal for every path. */
   currentHostServesApp: boolean
   inNativeShell: boolean
-  /** The team's own address from `/api/hosts/address`, or null. */
+  /** The team's own address from `/api/v1/identity/hosts/address`, or null. */
   teamUrl: string | null
 }): TeamSwitchDestination => {
   const team = inNativeShell ? null : parseHost(teamUrl)
@@ -153,7 +153,7 @@ export const nativeShellRecoveryHref = ({
   /** The product's own origin (`signInOrigin`). */
   canonicalOrigin: string | null
   currentUrl: string
-  /** What `/api/hosts/resolve` said this hostname is; null for an ordinary host. */
+  /** What `/api/v1/identity/hosts/resolve` said this hostname is; null for an ordinary host. */
   hostKind: 'organisation' | 'team' | null
   inNativeShell: boolean
 }): string | null => {

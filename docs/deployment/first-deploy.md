@@ -123,7 +123,7 @@ docker compose -f infrastructure/compose/docker-compose.prod.yml run --rm nessie
 
 ### Branding the sign-in screen
 
-`GET /api/brand/logo` is public and unauthenticated: it paints the sign-in
+`GET /api/v1/identity/brand/logo` is public and unauthenticated: it paints the sign-in
 screen for everybody reaching the instance, whatever organisation they belong
 to. That makes it **instance** state, so the organisation whose logo it carries
 is designated out of band by the instance operator — the same reasoning, and

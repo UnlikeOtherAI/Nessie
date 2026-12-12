@@ -4,7 +4,7 @@ import {
   AddChannelMemberBodySchema,
   ChannelMentionAudienceRecordSchema,
   ChannelMentionAudienceUserIdsSchema,
-} from '../contracts/team.js'
+} from '../sections/identity/public.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveChannelMentionAudience } from '../services/channel-mention-audience.js'
 import {

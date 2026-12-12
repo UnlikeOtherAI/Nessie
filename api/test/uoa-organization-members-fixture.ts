@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 
-import { registerOrganizationMembersRoutes } from '../src/routes/organization-members.js'
+import { registerOrganizationMembersRoutes } from '../src/sections/identity/routes/organization-members.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const teamId = '00000000-0000-4000-8000-000000000003'
@@ -84,9 +84,11 @@ export const makeApp = async (
   deps: Parameters<typeof registerOrganizationMembersRoutes>[2],
 ) => {
   const app = Fastify({ logger: false })
-  registerOrganizationMembersRoutes(app, {
+  void app.register(async (scoped) => {
+    registerOrganizationMembersRoutes(scoped, {
     prisma: makePrisma(), requireActorContext: () => actorContext,
   } as unknown as Parameters<typeof registerOrganizationMembersRoutes>[1], deps)
+  }, { prefix: '/api/v1/identity' })
   return app
 }
 export const base = `https://uoa.test/org/organisations/${externalOrgId}`

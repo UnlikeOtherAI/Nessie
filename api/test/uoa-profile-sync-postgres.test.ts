@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { resolveUoaTeamContext } from '../src/services/team-context.js'
+import { resolveUoaTeamContext } from '../src/sections/identity/services/team-context.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

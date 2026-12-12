@@ -50,7 +50,7 @@ if (params.has('signedIn')) {
   window.localStorage.setItem(TOKEN_KEY, 'member-management-e2e')
   window.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input), location.origin)
-    if (url.pathname === '/api/auth/me') return Response.json({ data: me })
+    if (url.pathname === '/api/v1/identity/auth/me') return Response.json({ data: me })
     return networkFetch(input, init)
   }
 } else {
@@ -154,7 +154,7 @@ const people = (url: URL) => {
 const getPage = async (path: string) => {
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
-  if (url.pathname === '/api/people') return people(url)
+  if (url.pathname === '/api/v1/identity/people') return people(url)
   if (url.pathname === '/api/alerts') return alerts
   if (url.pathname === '/api/alerts/summary') {
     return {

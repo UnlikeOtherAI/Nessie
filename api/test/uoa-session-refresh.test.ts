@@ -7,8 +7,8 @@ import {
   refreshUoaSession,
   UoaSessionRefreshError,
   writeUoaLocale,
-} from '../src/services/uoa-session.js'
-import { resolveExternalTeamSelection } from '../src/services/identity-display.js'
+} from '../src/sections/identity/services/uoa-session.js'
+import { resolveExternalTeamSelection } from '../src/sections/identity/services/identity-display.js'
 
 const testPrivateKeyPem = String(
   generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
@@ -22,7 +22,7 @@ const uoaEnv = {
   UOA_CLIENT_SECRET: 'client-secret',
   UOA_CONFIG_JWT_KID: 'test-kid',
   UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(testPrivateKeyPem).toString('base64'),
-  UOA_CONFIG_URL: 'https://api.example.com/api/auth/sso/config',
+  UOA_CONFIG_URL: 'https://api.example.com/api/v1/identity/auth/sso/config',
   UOA_DOMAIN: 'api.example.com',
   UOA_JWKS_URL: 'https://api.example.com/.well-known/jwks.json',
   UOA_REDIRECT_URL: 'https://app.example.com/login',

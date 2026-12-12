@@ -112,11 +112,11 @@ const uploadRelayedAvatar = async (
 }
 
 export const uploadTeamAvatar = (file: File, token: string | null): Promise<void> =>
-  uploadRelayedAvatar('/api/team/avatar', file, token)
+  uploadRelayedAvatar('/api/v1/identity/teams/avatar', file, token)
 
 /** Replace the signed-in person's UnlikeOtherAI-hosted profile photo. */
 export const uploadMyUoaAvatar = (file: File, token: string | null): Promise<void> =>
-  uploadRelayedAvatar('/api/auth/me/avatar/uoa', file, token)
+  uploadRelayedAvatar('/api/v1/identity/auth/me/avatar/uoa', file, token)
 
 // URL the browser can use to fetch attachment bytes (image preview / download).
 export const attachmentUrl = (id: string): string => `${getBaseUrl()}/api/attachments/${id}`

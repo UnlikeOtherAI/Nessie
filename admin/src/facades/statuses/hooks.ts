@@ -23,7 +23,7 @@ export const useStatuses = () => {
 
   return useQuery<UserStatusRecord[]>({
     queryKey: statusKeys.all,
-    queryFn: () => apiClient.get('/api/statuses'),
+    queryFn: () => apiClient.get('/api/v1/identity/statuses'),
   })
 }
 
@@ -38,7 +38,7 @@ export const useCreateStatus = () => {
       clearAfterMinutes?: number | null
       emoji?: string | null
       label: string
-    }) => apiClient.post<UserStatusRecord>('/api/statuses', input),
+    }) => apiClient.post<UserStatusRecord>('/api/v1/identity/statuses', input),
     onSuccess: invalidate,
   })
 }
@@ -57,7 +57,7 @@ export const useUpdateStatus = () => {
       statusId: string
     }) => {
       const { statusId, ...body } = input
-      return apiClient.patch<UserStatusRecord>(`/api/statuses/${statusId}`, body)
+      return apiClient.patch<UserStatusRecord>(`/api/v1/identity/statuses/${statusId}`, body)
     },
     onSuccess: invalidate,
   })
@@ -68,7 +68,7 @@ export const useDeleteStatus = () => {
   const invalidate = useStatusInvalidation()
 
   return useMutation({
-    mutationFn: (statusId: string) => apiClient.delete<{ ok: true }>(`/api/statuses/${statusId}`),
+    mutationFn: (statusId: string) => apiClient.delete<{ ok: true }>(`/api/v1/identity/statuses/${statusId}`),
     onSuccess: invalidate,
   })
 }
@@ -79,7 +79,7 @@ export const useActivateStatus = () => {
 
   return useMutation({
     mutationFn: (statusId: string) =>
-      apiClient.post<UserStatusRecord>(`/api/statuses/${statusId}/activate`),
+      apiClient.post<UserStatusRecord>(`/api/v1/identity/statuses/${statusId}/activate`),
     onSuccess: invalidate,
   })
 }
@@ -89,7 +89,7 @@ export const useClearActiveStatus = () => {
   const invalidate = useStatusInvalidation()
 
   return useMutation({
-    mutationFn: () => apiClient.delete<{ ok: true }>('/api/statuses/active'),
+    mutationFn: () => apiClient.delete<{ ok: true }>('/api/v1/identity/statuses/active'),
     onSuccess: invalidate,
   })
 }
@@ -112,7 +112,7 @@ export const useCreateStatusSchedule = () => {
       timezone?: string
     }) => {
       const { statusId, ...body } = input
-      return apiClient.post<UserStatusRecord>(`/api/statuses/${statusId}/schedules`, body)
+      return apiClient.post<UserStatusRecord>(`/api/v1/identity/statuses/${statusId}/schedules`, body)
     },
     onSuccess: invalidate,
   })
@@ -125,7 +125,7 @@ export const useDeleteStatusSchedule = () => {
   return useMutation({
     mutationFn: (input: { scheduleId: string; statusId: string }) =>
       apiClient.delete<UserStatusRecord>(
-        `/api/statuses/${input.statusId}/schedules/${input.scheduleId}`,
+        `/api/v1/identity/statuses/${input.statusId}/schedules/${input.scheduleId}`,
       ),
     onSuccess: invalidate,
   })

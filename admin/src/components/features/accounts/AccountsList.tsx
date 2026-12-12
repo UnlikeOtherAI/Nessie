@@ -13,7 +13,7 @@ import { accountPagePath, agentsSummary, ownerLine } from './account-presentatio
  * accounts, on Company connections and on an integration's page — service,
  * account, a status sentence in the five words, who may use it, and the row
  * opens the account's own page. It lists what it is given; which accounts a
- * surface shows is that surface's read of `GET /api/accounts`.
+ * surface shows is that surface's read of `GET /api/v1/identity/accounts`.
  */
 
 /**

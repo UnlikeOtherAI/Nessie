@@ -25,7 +25,7 @@ import { DEEP_CRM_GROUPS, type FixtureTool } from './fixture-tools'
  * read the fixture does not know lands on `unknown`, so a component that
  * starts asking for something new is noticed rather than silently 404'd.
  *
- * The session and the realtime stream are the browser's own: `/api/auth/me`
+ * The session and the realtime stream are the browser's own: `/api/v1/identity/auth/me`
  * and `/api/events/stream` are answered by `window.fetch`, so the shell's
  * stream reader carries an `integration.product.updated` frame to whatever
  * the admin mounts for it — case 46 needs no knowledge of that handler.
@@ -64,7 +64,7 @@ export const installSession = () => {
   window.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const path = new URL(url, window.location.origin).pathname
-    if (path === '/api/auth/me') return Response.json({ data: me })
+    if (path === '/api/v1/identity/auth/me') return Response.json({ data: me })
     if (path === '/api/events/stream') {
       // The shell's one stream: held open, fed by `announce`.
       const body = new ReadableStream<Uint8Array>({
@@ -392,8 +392,8 @@ const read = (rawPath: string): unknown => {
   }
   if (path === '/api/mcp/tools') return registryRows()
   if (path === '/api/mcp/tools/policy-targets') return [policyTarget(AGENT), policyTarget(PA)]
-  if (path === '/api/teams') return [{ id: SALES, name: 'Sales' }, { id: SUPPORT, name: 'Support' }]
-  if (path === '/api/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
+  if (path === '/api/v1/identity/teams') return [{ id: SALES, name: 'Sales' }, { id: SUPPORT, name: 'Support' }]
+  if (path === '/api/v1/identity/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
   if (path === '/api/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
   if (path.startsWith('/api/agents/')) return agentRecordFor(path.split('/')[3] ?? '')
   if (path === '/api/personal-assistant') return agentRecordFor(PA)

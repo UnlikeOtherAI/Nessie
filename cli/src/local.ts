@@ -757,7 +757,7 @@ const upLocalStack = async (args: string[]): Promise<void> => {
   writeState(state)
 
   try {
-    await waitForHttp(`${state.apiUrl}/api/auth/providers`)
+    await waitForHttp(`${state.apiUrl}/api/v1/identity/auth/providers`)
     await waitForHttp(`${state.adminUrl}/login`)
     const workerReady = await waitForLogMatch(
       state.services.worker.logFile,

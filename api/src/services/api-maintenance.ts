@@ -7,9 +7,8 @@ import {
   sweepExpiredTemporaryBrowserLoginCards,
 } from './agent-card-sweep.js'
 import { sweepExpiredApprovals } from './approvals.js'
-import { sweepStalePushSurfacePresence } from './push-surface-presence.js'
-import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.js'
 import { requestRunCancellation } from './runs.js'
+export { runRefreshCredentialSweep } from '../sections/identity/index.js'
 
 /**
  * Horizontal-scaling invariant 2 (docs/standards/horizontal-scaling/overview.md, audit
@@ -30,8 +29,6 @@ import { requestRunCancellation } from './runs.js'
  */
 const APPROVAL_SWEEP_LOCK = 'api-maintenance:expired-approvals'
 const AGENT_CARD_SWEEP_LOCK = 'api-maintenance:expired-agent-cards'
-const REFRESH_CREDENTIAL_SWEEP_LOCK = 'api-maintenance:expired-uoa-session-credentials'
-const PUSH_SURFACE_SWEEP_LOCK = 'api-maintenance:stale-push-surface-presence'
 
 const runApprovalSweep = async (
   prisma: PrismaClient,
@@ -41,23 +38,6 @@ const runApprovalSweep = async (
     await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, () => sweepExpiredApprovals(prisma))
   } catch {
     console.error('[approval-sweep] Failed to sweep expired approvals')
-  }
-}
-
-export const runRefreshCredentialSweep = async (
-  prisma: PrismaClient,
-  lockPool: SweepLockPool,
-  initial = false,
-): Promise<void> => {
-  try {
-    await withSweepLock(lockPool, REFRESH_CREDENTIAL_SWEEP_LOCK, () =>
-      sweepExpiredUoaSessionCredentials(prisma))
-  } catch {
-    console.error(
-      initial
-        ? '[refresh-credential-sweep] Initial credential cleanup failed'
-        : '[refresh-credential-sweep] Failed to erase expired credentials',
-    )
   }
 }
 
@@ -82,18 +62,6 @@ const runAgentCardSweep = async (
   }
 }
 
-const runPushSurfaceSweep = async (
-  prisma: PrismaClient,
-  lockPool: SweepLockPool,
-): Promise<void> => {
-  try {
-    await withSweepLock(lockPool, PUSH_SURFACE_SWEEP_LOCK, () =>
-      sweepStalePushSurfacePresence(prisma))
-  } catch {
-    console.error('[push-surface-sweep] Failed to remove stale push surfaces')
-  }
-}
-
 /** Start bounded API housekeeping and return one shutdown callback. */
 export const startApiMaintenance = (
   prisma: PrismaClient,
@@ -106,16 +74,8 @@ export const startApiMaintenance = (
   const agentCardInterval = setInterval(() => {
     void runAgentCardSweep(prisma, lockPool, { ...browserDeps, prisma })
   }, 60_000)
-  const refreshCredentialInterval = setInterval(() => {
-    void runRefreshCredentialSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  const pushSurfaceInterval = setInterval(() => {
-    void runPushSurfaceSweep(prisma, lockPool)
-  }, 5 * 60_000)
   return () => {
     clearInterval(agentCardInterval)
     clearInterval(approvalInterval)
-    clearInterval(refreshCredentialInterval)
-    clearInterval(pushSurfaceInterval)
   }
 }

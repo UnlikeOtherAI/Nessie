@@ -7,7 +7,7 @@
 // (Classic) or in the menu on the left (Tree). This walks it through the
 // screens a person meets it on, over the sidebar-menus fixture organisation
 // (`../sidebar-menus/fixtures.mjs`), which answers the API and takes the
-// preference back through `PATCH /api/auth/me/preferences` as an account would:
+// preference back through `PATCH /api/v1/identity/auth/me/preferences` as an account would:
 //
 //   Appearance   the card is first, saves the moment the dropdown changes and
 //                says so; someone who never chose is on Classic.
@@ -49,7 +49,7 @@ const TOTAL = 20
 const stylePatches = (fixture) => fixture.patches.filter((body) => 'navigationStyle' in body)
 
 const preferencesPatch = (response) => response.request().method() === 'PATCH'
-  && new URL(response.url()).pathname === '/api/auth/me/preferences'
+  && new URL(response.url()).pathname === '/api/v1/identity/auth/me/preferences'
 
 const openContext = async (browser, viewportName, fixture) => {
   const context = await browser.newContext({

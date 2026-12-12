@@ -103,7 +103,7 @@ export const desktopBrowserPushTenant = {
     await page.getByText('Notification preferences saved.').waitFor()
     checks.equal('the preview choice is saved for the signed-in person', await page.evaluate(async () => {
       const token = window.localStorage.getItem('nessie.admin.token')
-      const response = await fetch('/api/auth/me', {
+      const response = await fetch('/api/v1/identity/auth/me', {
         headers: { authorization: `Bearer ${token}` },
       })
       const payload = await response.json()

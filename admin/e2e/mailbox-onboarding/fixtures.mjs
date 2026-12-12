@@ -65,7 +65,7 @@ export const createOnboardingFixtures = () => {
   const empty = (pathname, method) => {
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
     if (pathname === '/api/channels' || pathname === '/api/projects') return []
-    if (pathname === '/api/teams' || pathname === '/api/users' || pathname === '/api/favorites') return []
+    if (pathname === '/api/v1/identity/teams' || pathname === '/api/v1/identity/users' || pathname === '/api/favorites') return []
     if (pathname === '/api/alerts') return []
     if (pathname === '/api/workflow-runs') return []
     if (pathname === '/api/alerts/summary') {
@@ -97,11 +97,11 @@ export const createOnboardingFixtures = () => {
       status,
     })
 
-    if (pathname === '/api/auth/me') return json(me)
-    if (pathname === '/api/auth/providers') return json([])
-    if (pathname === '/api/organizations/current') return json(null)
-    if (pathname === '/api/presence') return json([])
-    if (pathname === '/api/presence/heartbeat' || pathname === '/api/push-surfaces/heartbeat') return json({})
+    if (pathname === '/api/v1/identity/auth/me') return json(me)
+    if (pathname === '/api/v1/identity/auth/providers') return json([])
+    if (pathname === '/api/v1/identity/organizations/current') return json(null)
+    if (pathname === '/api/v1/identity/presence') return json([])
+    if (pathname === '/api/v1/identity/presence/heartbeat' || pathname === '/api/v1/identity/push-surfaces/heartbeat') return json({})
     if (pathname === '/api/voice/capability') return json({ available: false })
     if (pathname === '/api/comms/connections') return json({ connections: [] })
     if (pathname === '/api/comms/providers') {
@@ -114,7 +114,7 @@ export const createOnboardingFixtures = () => {
     }
     if (pathname === '/api/browser-cloud/connections') return json({ connections: [] })
     // Connected accounts lists every tab from the one accounts read.
-    if (pathname === '/api/accounts') return json({ accounts: [] })
+    if (pathname === '/api/v1/identity/accounts') return json({ accounts: [] })
     if (pathname === '/api/mailbox-connections' && method === 'GET') return json({ connections: [] })
 
     if (pathname === '/api/mailbox-connections/discover') {
@@ -161,10 +161,10 @@ export const createOnboardingFixtures = () => {
       })
     }
 
-    if (pathname.startsWith('/api/users/') && pathname.endsWith('/avatar')) {
+    if (pathname.startsWith('/api/v1/identity/users/') && pathname.endsWith('/avatar')) {
       return route.fulfill({ status: 204 })
     }
-    if (pathname === '/api/auth/me/preferences' && method === 'PATCH') return json(me)
+    if (pathname === '/api/v1/identity/auth/me/preferences' && method === 'PATCH') return json(me)
 
     const fallback = empty(pathname, method)
     if (fallback !== undefined) return json(fallback)

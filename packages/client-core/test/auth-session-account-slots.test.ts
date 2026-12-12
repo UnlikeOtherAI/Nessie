@@ -98,7 +98,7 @@ test('the accounts list is one credentialed read of every sign-in', async () => 
   const accounts = [{ slot: null }, { slot: OTHER }]
   await recordingFetch(() => Response.json({ data: { accounts } }), async (seen) => {
     assert.deepEqual(await api.listAccounts(), accounts)
-    assert.equal(seen[0]?.url, 'https://api.example.test/api/auth/accounts')
+    assert.equal(seen[0]?.url, 'https://api.example.test/api/v1/identity/auth/accounts')
     assert.equal(seen[0]?.credentials, 'include')
     // Reading the list is about every sign-in, so it names none of them.
     assert.equal(seen[0]?.slot, null)

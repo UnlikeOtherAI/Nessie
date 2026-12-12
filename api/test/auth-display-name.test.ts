@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { PrismaClient, User } from '@prisma/client'
 
 import type { SessionTokenClaims } from '../src/auth/session.js'
-import { buildMeResponse } from '../src/services/auth.js'
+import { buildMeResponse } from '../src/sections/identity/services/auth.js'
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
