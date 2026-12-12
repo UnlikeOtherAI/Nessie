@@ -94,7 +94,8 @@ export const updateOutboxAddressingOrTracking = async (
     trackOpens?: boolean
   },
 ) => {
-  if (input.trackOpens !== undefined && input.endpointId === undefined && input.to === undefined && input.cc === undefined) {
+  if (input.trackOpens !== undefined
+    && input.endpointId === undefined && input.to === undefined && input.cc === undefined) {
     return withOutreach(context, 'clients_write', async (_, scope) => {
       return context.prisma.$transaction(async (tx) => {
         const row = await loadOutboxItem(tx, scope, input.itemId)
@@ -191,7 +192,9 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
       const scope = await outboxMcpScope(context)
       if (!scope) return NOT_IN_CLIENTS
       const senders = await listOutboxEmailSenders(context.prisma, scope)
-      return { senders: senders.map(({ id, address, label, privateMailbox }) => ({ id, address, label, privateMailbox })) }
+      return {
+        senders: senders.map(({ id, address, label, privateMailbox }) => ({ id, address, label, privateMailbox })),
+      }
     },
   },
   {

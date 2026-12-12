@@ -92,8 +92,7 @@ export const clientsNewsletterContentTools = (): McpToolDefinition[] => [
           baseRevision, start: { kind: 'campaign', campaignId: z.string().uuid().parse(input.fromCampaignId) },
         })
       }
-      const { source: _s, campaignId: _c, baseRevision: _b, templateId: _t, fromCampaignId: _f, ...designArgs } = input
-      const request = NewsletterDesignRequestSchema.parse(designArgs)
+      const request = NewsletterDesignRequestSchema.strip().parse(input)
       const campaign = await readNewsletterCampaign(context.prisma, scope, campaignId)
       if (campaign.status !== 'draft') throw new NewsletterError('NEWSLETTER_NOT_DRAFT', 'Only a draft can be changed')
       const { brand } = await readNewsletterSettings(context.prisma, scope)

@@ -144,8 +144,8 @@ runDatabaseTest('effect runners read, create and delete labels with direct-call 
   const remove = 'nessie_label_write'
 
   for (const [effect, name, args, runner] of [
-    ['read', write, { action: 'create' }, 'nessie_tool_run_write'],
-    ['write', remove, { action: 'delete' }, 'nessie_tool_run_delete'],
+    ['read', write, { ...project, action: 'create' }, 'nessie_tool_run_write'],
+    ['write', remove, { ...project, action: 'delete' }, 'nessie_tool_run_delete'],
     ['delete', read, {}, 'nessie_tool_run_read'],
   ] as const) {
     const wrong = await run(effect, name, { ...args })

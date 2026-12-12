@@ -33,7 +33,7 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_agent_triggers_list', title: 'List an agent\'s triggers', effect: 'read',
     description: 'List the agent’s team-wide triggers and your own private triggers, with scope, settings and timing. '
-      + 'Set live to leave out finished one-off schedules.',
+      + 'Set live to leave out finished one-off schedules. Use the page path to open the trigger in Nessie.',
     inputSchema: { agentId, live: z.boolean().optional() },
     outputSchema: { agentId, triggers: z.array(TriggerResultSchema) },
     run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {

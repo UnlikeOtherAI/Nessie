@@ -46,8 +46,8 @@ export const financeNativeProposalTools = (): McpToolDefinition[] => [
       action: SettlementProposeActionSchema,
       command: z.union([
         FinanceNativeSettlementCommitSchema, FinanceNativeAllocationCreateSchema, FinanceNativeAllocationReverseSchema,
-        FinanceNativeRefundRecordSchema, FinanceNativeDisputeRecordCommandSchema, FinanceNativeDisputeResolveCommandSchema,
-        FinanceAssociationProposalCommandSchema,
+        FinanceNativeRefundRecordSchema, FinanceNativeDisputeRecordCommandSchema,
+        FinanceNativeDisputeResolveCommandSchema, FinanceAssociationProposalCommandSchema,
       ]),
     },
     scopes: (input) => (input.action === 'settlement.record' || input.action === 'association.remap')
@@ -60,7 +60,8 @@ export const financeNativeProposalTools = (): McpToolDefinition[] => [
         return guardFinance(session, [settlementProposalView], async () => {
           const command = FinanceNativeSettlementCommitSchema.parse(input.command)
           const service = settlementRecordingProposals(() => session.finance.reviewed().settlements)
-          const proposal = FinanceNativeSettlementProposalSchema.parse(await service.open(prisma, actor, command.key, command))
+          const opened = await service.open(prisma, actor, command.key, command)
+          const proposal = FinanceNativeSettlementProposalSchema.parse(opened)
           const page = await financePageUrl(session, 'settlements')
           return { operation: action, completedBy: 'person', performed: proposal.status === 'completed', handoff: 'approval',
             page: `${page}?proposal=${proposal.id}`, proposal,

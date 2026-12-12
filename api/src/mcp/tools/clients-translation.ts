@@ -101,10 +101,10 @@ export const clientsTranslationTools = (): McpToolDefinition[] => [
       scope: TranslationWriteScope,
       conversationId: ConversationIdSchema.optional(),
       contactId: ContactIdSchema.optional(),
-      ...Object.fromEntries(Object.entries(UpdateCommsTranslationSettingsSchema.innerType().shape).map(([k, v]) => [k, v.optional()])),
+      ...UpdateCommsTranslationSettingsSchema.innerType().partial().shape,
       ...ClientsLanguagePreferencesSchema.shape,
-      ...Object.fromEntries(Object.entries(UpdateCommsConversationTranslationStateSchema.innerType().shape).map(([k, v]) => [k, v.optional()])),
-      ...Object.fromEntries(Object.entries(UpdateCommsContactLanguagePolicySchema.innerType().shape).map(([k, v]) => [k, v.optional()])),
+      ...UpdateCommsConversationTranslationStateSchema.innerType().partial().shape,
+      ...UpdateCommsContactLanguagePolicySchema.innerType().partial().shape,
     },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')

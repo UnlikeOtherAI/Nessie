@@ -131,7 +131,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
       action: LifecycleAction,
       campaignId: CampaignIdSchema,
       name: NewsletterDuplicateSchema.shape.name.optional(),
-      ...Object.fromEntries(Object.entries(NewsletterResendSchema.innerType().shape).map(([k, v]) => [k, v.optional()])),
+      ...NewsletterResendSchema.innerType().partial().shape,
     },
     run: (context, { action: rawAction, campaignId, ...rest }) => withNewsletter(context, 'clients_write', async (scope) => {
       const action = LifecycleAction.parse(rawAction)

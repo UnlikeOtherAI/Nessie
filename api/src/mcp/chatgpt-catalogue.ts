@@ -186,7 +186,9 @@ const tighterSchemas: Partial<Record<keyof typeof catalogue, z.ZodRawShape>> = {
   nessie_clients_contactlist_members_add: { recordIds: z.array(z.string().min(1).max(200)).min(1).max(20) },
   nessie_clients_contactlist_members_remove: { recordIds: z.array(z.string().min(1).max(200)).min(1).max(20) },
   nessie_clients_contact_language_policy_get: { contactId: z.string().uuid() },
-  nessie_clients_contact_language_policy_set: { contactId: z.string().uuid(), revision: z.number().int().nonnegative() },
+  nessie_clients_contact_language_policy_set: {
+    contactId: z.string().uuid(), revision: z.number().int().nonnegative(),
+  },
   nessie_clients_channel_rename: { label: z.string().trim().min(1).max(120) },
   nessie_newsletter_content_set: { blocks: z.array(z.object({
     type: z.literal('Text'), text: z.string().min(1).max(4_000),

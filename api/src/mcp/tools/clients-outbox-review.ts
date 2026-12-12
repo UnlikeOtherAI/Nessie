@@ -44,7 +44,7 @@ const OutboxTransitionInput = z.object({
   itemId: ItemIdSchema,
   expectedRevision: OutboxItemRevisionSchema.shape.expectedRevision,
   note: OutboxItemSendBackSchema.shape.note.optional(),
-  everyWaiting: OutboxItemSendBackSchema.shape.everyWaiting,
+  everyWaiting: OutboxItemSendBackSchema.shape.everyWaiting.optional(),
 })
 
 export const outboxMcpScope = async (context: McpToolContext) => {
@@ -128,7 +128,7 @@ export const clientsOutboxReviewTools = (): McpToolDefinition[] => [
       if (!personDisplays) return CLIENTS_UNAVAILABLE
       if (action === 'send_back') {
         if (!clients?.outbox) return CLIENTS_UNAVAILABLE
-        const answer = OutboxItemSendBackSchema.parse({ expectedRevision, note, everyWaiting })
+        const answer = OutboxItemSendBackSchema.parse({ expectedRevision, note, everyWaiting: everyWaiting ?? false })
         const admitted = await admitClientsPerson(context)
         if ('error' in admitted) return admitted
         return sendOutboxItemBack({

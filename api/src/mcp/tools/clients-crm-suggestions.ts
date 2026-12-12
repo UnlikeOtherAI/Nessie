@@ -47,27 +47,31 @@ export const clientsCrmSuggestionTools = (): McpToolDefinition[] => [
       suggestionId: suggestionIdSchema.optional(),
       target: CommsCrmSuggestionDecisionInputSchema.shape.target,
       continuation: CommsCrmSuggestionConfirmInputSchema.shape.continuation.optional(),
+      confirmed: CommsCrmSuggestionConfirmInputSchema.shape.confirmed.optional(),
       recordId: CommsCrmSuggestionReconcileInputSchema.shape.recordId.optional(),
     },
     description: 'Act on CRM suggestion cards (`action`: retry with `conversationId` + optional `messageId`; '
-      + 'create or cancel with `suggestionId` + optional `target`; confirm with `suggestionId` + `continuation`; '
-      + 'reconcile with `suggestionId` + `recordId`).',
+      + 'create or cancel with `suggestionId` + optional `target`; reconcile with `suggestionId` + `recordId`). '
+      + 'Show the request to the person before calling confirm with `suggestionId`, `continuation` and `confirmed: true`.',
   }, (service, actor, input) => {
     const action = SuggestionActAction.parse(input.action)
     if (action === 'retry') {
-      return readCrmMessageSuggestions(service, actor, Conversation.parse({ conversationId: input.conversationId }).conversationId,
+      const { conversationId } = Conversation.parse({ conversationId: input.conversationId })
+      return readCrmMessageSuggestions(service, actor, conversationId,
         CommsCrmSuggestionRetryInputSchema.parse({ messageId: input.messageId }))
     }
     const id = suggestionIdSchema.parse(input.suggestionId)
     if (action === 'create' || action === 'cancel') {
-      return decideCrmMessageSuggestion(service, actor, id,
-        CommsCrmSuggestionDecisionInputSchema.parse({ action, ...(input.target !== undefined ? { target: input.target } : {}) }),
-        actor.actionContext.requestId)
+      const decision = CommsCrmSuggestionDecisionInputSchema.parse({
+        action, ...(input.target !== undefined ? { target: input.target } : {}),
+      })
+      return decideCrmMessageSuggestion(service, actor, id, decision, actor.actionContext.requestId)
     }
     if (action === 'confirm') {
-      return confirmCrmMessageSuggestion(service, actor, id,
-        CommsCrmSuggestionConfirmInputSchema.parse({ continuation: input.continuation }).continuation,
-        actor.actionContext.requestId)
+      const { continuation } = CommsCrmSuggestionConfirmInputSchema.parse({
+        continuation: input.continuation, confirmed: input.confirmed,
+      })
+      return confirmCrmMessageSuggestion(service, actor, id, continuation, actor.actionContext.requestId)
     }
     return reconcileCrmMessageSuggestion(service, actor, id,
       CommsCrmSuggestionReconcileInputSchema.parse({ recordId: input.recordId }).recordId)

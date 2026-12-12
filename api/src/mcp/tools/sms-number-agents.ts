@@ -103,7 +103,7 @@ export const smsNumberAgentTools = (): McpToolDefinition[] => [
       reserveCredits: SmsPrepaidConsentSchema.shape.reserveCredits.optional(),
       authorizeAgent: SmsPrepaidConsentSchema.shape.authorizeAgent.optional(),
     },
-    run: (context, input) => {
+    run: async (context, input) => {
       const scope = input.action === 'reconcile' || !(input.authorizeAgent === false && input.reserveCredits === null)
         ? 'clients_send' : 'clients_write'
       requireScope(context.scopes, scope)

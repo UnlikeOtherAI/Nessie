@@ -81,7 +81,7 @@ export const phoneCallTools = (): McpToolDefinition[] => [
       to: PhoneCallTransferInput.shape.to.optional(),
       idempotencyKey: PhoneCallTransferInput.shape.idempotencyKey.optional(),
     },
-    run: (context, input) => {
+    run: async (context, input) => {
       requireScope(context.scopes, input.action === 'transfer' ? 'clients_send' : 'clients_write')
       const action = CallControlActionSchema.parse(input.action)
       if (action === 'end') {
@@ -89,8 +89,7 @@ export const phoneCallTools = (): McpToolDefinition[] => [
           endPhoneCall(deps, sms, actor, call.parse({ callId: input.callId }).callId))
       }
       return withCalls(context, 'clients_send', true, ({ deps, sms }, { actor }) => {
-        const { action: _action, ...rest } = input
-        const { callId, ...body } = transfer.parse(rest)
+        const { callId, ...body } = transfer.strip().parse(input)
         return dispatchCall(() => transferPhoneCall(deps, sms, actor, callId, body), 'VOICE_TRANSFER_UNAVAILABLE')
       })
     },

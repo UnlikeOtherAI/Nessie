@@ -69,7 +69,8 @@ export const emailSignatureTools = (): McpToolDefinition[] => [
       const mode = SignatureGetMode.parse(input.mode)
       if (mode === 'company') return services.company.overview(context.actorContext)
       if (mode === 'values') {
-        return services.company.values(context.actorContext, userId.parse(input.userId) ?? context.actorContext.actor.actorId)
+        const target = userId.parse(input.userId) ?? context.actorContext.actor.actorId
+        return services.company.values(context.actorContext, target)
       }
       const target = address.parse(input.address)
       return services.addresses.get(context.actorContext, target, await privateAddressSelection(context))

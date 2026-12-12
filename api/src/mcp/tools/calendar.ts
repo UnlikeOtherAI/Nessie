@@ -99,7 +99,8 @@ const teamCalendarTools = (): McpToolDefinition[] => [
         return { error: 'Provide exactly one of workingHours, timeZone or sharing.' }
       }
       if (input.timeZone !== undefined) {
-        const outcome = await calendar.setTimeZone(context.actorContext, z.string().min(1).max(100).parse(input.timeZone))
+        const timeZone = z.string().min(1).max(100).parse(input.timeZone)
+        const outcome = await calendar.setTimeZone(context.actorContext, timeZone)
         return outcome.ok ? { timeZone: outcome.timeZone } : refused(outcome)
       }
       if (input.workingHours !== undefined) {
@@ -108,7 +109,9 @@ const teamCalendarTools = (): McpToolDefinition[] => [
         if (!given.success || !week.success) return { error: 'For each day worked, give a start and a later end.' }
         const outcome = await calendar.setWorkingHours(context.actorContext, { ...week.data,
           ...(given.data.timeZone ? { timeZone: given.data.timeZone } : {}) })
-        return outcome.ok ? { workingHours: (await calendar.availability(context.actorContext)).workingHours } : refused(outcome)
+        if (!outcome.ok) return refused(outcome)
+        const { workingHours } = await calendar.availability(context.actorContext)
+        return { workingHours }
       }
       const sharing = CalendarVisibilitySchema.parse(input.sharing)
       const outcome = await calendar.setSharing(context.actorContext, sharing)

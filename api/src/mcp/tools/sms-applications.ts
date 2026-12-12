@@ -82,7 +82,10 @@ export const smsApplicationTools = (): McpToolDefinition[] => [
       return { code: 'INVALID_INPUT', error: 'Supply revision for this action.' }
     }
     if (input.action === 'cancel') {
-      return { id: (await cancelSmsApplication(sms, actor, { applicationId: input.applicationId, revision: input.revision })).id }
+      const { id } = await cancelSmsApplication(sms, actor, {
+        applicationId: input.applicationId, revision: input.revision,
+      })
+      return { id }
     }
     if (input.action === 'verification_start') {
       return startSmsApplicationVerification(sms, actor, input.applicationId, input.revision)

@@ -65,13 +65,13 @@ dbTest('paired tools start a draft again, edit it a block at a time, and keep th
 
   // Write the email on a draft that exists: a template's, then another campaign's, over the revision read.
   const draft = await call('campaign_create', { name: 'Draft' })
-  const started = await call('content_apply', { campaignId: draft.id, baseRevision: draft.contentRevision,
+  const started = await call('content_apply', { source: 'template', campaignId: draft.id, baseRevision: draft.contentRevision,
     templateId: template.id })
   assert.equal(started.contentRevision, draft.contentRevision + 1, JSON.stringify(started))
   assert.deepEqual((await f.get(`${ROOT}/campaigns/${draft.id}`)).json().data.content, template.content)
-  assert.equal((await call('content_apply', { campaignId: draft.id, baseRevision: draft.contentRevision,
+  assert.equal((await call('content_apply', { source: 'campaign', campaignId: draft.id, baseRevision: draft.contentRevision,
     fromCampaignId: source.id })).code, 'NEWSLETTER_CONTENT_CONFLICT')
-  assert.equal((await call('content_apply', { campaignId: draft.id, baseRevision: started.contentRevision }))
+  assert.equal((await call('content_apply', { source: 'template', campaignId: draft.id, baseRevision: started.contentRevision }))
     .code, 'VALIDATION_ERROR')
 
   // What the draft still needs, and its block ids, then one change at a time.

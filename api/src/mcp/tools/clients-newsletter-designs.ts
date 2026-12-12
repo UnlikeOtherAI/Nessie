@@ -55,7 +55,8 @@ export const clientsNewsletterDesignTools = (): McpToolDefinition[] => [
           organizationId: scope.organizationId,
           spaceId: folder.spaceId,
         })
-        return { pictures: (await listNewsletterPictures(prisma, scope, folder, listed)).map(({ id, name }) => ({ id, name })) }
+        const pictures = await listNewsletterPictures(prisma, scope, folder, listed)
+        return { pictures: pictures.map(({ id, name }) => ({ id, name })) }
       }
       if (kind === 'stock') {
         const origin = context.clients?.newsletter?.adminOrigin() ?? ''
