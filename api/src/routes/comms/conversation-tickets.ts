@@ -11,7 +11,7 @@ import { taskEventOriginFor } from '../../lib/task-event-origin.js'
 import { CommsTicketError } from '../../services/comms/conversation-ticket-context.js'
 import { createConversationTicketActions } from '../../services/comms/conversation-ticket-actions.js'
 import { listConversationTickets } from '../../services/comms/conversation-tickets.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 
 /*

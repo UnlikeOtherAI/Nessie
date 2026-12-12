@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import type { isAgentCoreDocumentPage } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { agentCoreDocumentEditRefusal } from '../routes/knowledge-base-access.js'
+import { agentCoreDocumentEditRefusal } from './knowledge-document-policy.js'
 
 export class LocalCorePublicationRefused extends Error {
   constructor(readonly code: string, message: string) { super(message) }

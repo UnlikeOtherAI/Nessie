@@ -22,7 +22,7 @@ import {
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
-import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
+import { apiKnowledgeProviderOptions } from '../services/knowledge-provider-options.js'
 import {
   finishTransferCopy,
   runTransferTransaction,

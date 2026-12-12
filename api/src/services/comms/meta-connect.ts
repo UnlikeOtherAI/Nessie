@@ -8,7 +8,7 @@ import {
 import { commsMetaAccountAvailability, completeCommsMetaConnect, openCommsMetaDiscovery } from '@nessie/team-admin'
 import { PublicOriginConfigError } from '../../lib/public-origin.js'
 import type { CommsMetaRuntime } from '../../routes/comms/meta-runtime.js'
-import { generateOAuthStateToken } from '../../routes/comms/oauth-config.js'
+import { generateOAuthStateToken } from './oauth-config.js'
 import { visibleCommsTeamIds } from './access.js'
 import { CommsChannelError } from './channel-error.js'
 import { WHATSAPP_NATIVE_STATE_PREFIX } from './whatsapp-native-session.js'

@@ -6,7 +6,7 @@ import { configureEmailTrigger, EmailTriggerSetupError, CommsEndpointAgentError,
   readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
-import { accountViewer } from './accounts.js'
+import { accountViewer } from '../services/accounts/account-viewer.js'
 
 const Params = z.object({ agentId: z.string().uuid() }).strict()
 const handleSetupError = (reply: FastifyReply, error: unknown): boolean => {

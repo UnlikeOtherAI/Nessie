@@ -1,3 +1,4 @@
+import { canViewerReachProject } from '../services/knowledge-document-policy.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import {
@@ -34,7 +35,6 @@ import { provisionVisibleAgentCoreDocuments } from '../services/agent-core-docum
 import {
   attachSpaceEnvelope,
   canManageKnowledgeSpaceAccess,
-  canViewerReachProject,
   createKnowledgeAccess,
   requireKnowledgePolicy,
   requireProjectId,

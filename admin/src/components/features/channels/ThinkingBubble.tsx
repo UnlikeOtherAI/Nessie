@@ -1,6 +1,6 @@
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AgentIdentity } from '../../shared/agent-identity'
+import type { AgentIdentity } from '../../../lib/agent-identity'
 import {
   toThinkingLines,
   type PendingStreamMessage,

@@ -8,7 +8,7 @@ import { resolveCommsConversationScope } from '../../services/comms/conversation
 import { OutreachForbiddenError } from '../../services/comms/outreach/authority.js'
 import type { OutreachServices } from '../../services/comms/outreach/services.js'
 import { CommsTranslationError } from '../../services/comms/translation.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 import { sendCustomerProviderError } from './customer-read.js'
 

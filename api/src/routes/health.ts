@@ -6,7 +6,10 @@ import { isDraining } from '../lifecycle.js'
 import { getOpsHealth, getReadiness } from '../services/ops-health.js'
 import type { RouteDeps } from './types.js'
 
-export const registerHealthRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+type HealthRouteDeps = Pick<RouteDeps,
+  'config' | 'lifecycle' | 'prisma' | 'rateLimiter' | 'requireActorContext' | 'requireSuperAdmin'>
+
+export const registerHealthRoutes = (app: FastifyInstance, deps: HealthRouteDeps): void => {
   const {
     config,
     lifecycle,

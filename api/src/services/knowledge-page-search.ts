@@ -1,7 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   createDocumentSearchGenerator,
-  htmlToPlainText,
   searchDocumentsOnce,
   type DocumentSearchScope,
   type KnowledgeProvider,
@@ -9,13 +8,12 @@ import {
   type SpaceViewer,
 } from '@nessie/knowledge'
 import type { EntitySearchGenerator, NotOfferedGenerator } from '@nessie/retrieval'
-import { attributionFromActorContext } from '@nessie/runtime'
+import { attributionFromActorContext, type ModelClient } from '@nessie/runtime'
 import { ENTITY_SEARCH_LIMIT_MAX, type AuthorizedActionContext } from '@nessie/schemas'
 import type { SearchKnowledgePagesBody } from '../contracts/knowledge-base.js'
-import type { KnowledgeAccess } from '../mcp/tool-context.js'
-import { createKnowledgeAccess, type KnowledgeRouteDeps } from '../routes/knowledge-base-access.js'
-import type { RouteDeps } from '../routes/types.js'
+import { createKnowledgeReader, type KnowledgeAccess, type KnowledgeReaderDeps } from './knowledge-reader.js'
 import { searchKnowledgePagesByKeyword } from './knowledge-keyword-search.js'
+import { publishedKnowledgeSnippet } from './knowledge-search-snippet.js'
 import { checkPolicy } from './policy.js'
 import { getQueryEmbedding } from './search-query-embedding.js'
 
@@ -25,7 +23,6 @@ export type KnowledgePageSearchResult = {
 }
 
 const DEFAULT_LIMIT = 20
-const SNIPPET_MAX_LENGTH = 280
 
 /**
  * Documents in `GET /api/search` for a signed-in person: offered only when
@@ -34,12 +31,12 @@ const SNIPPET_MAX_LENGTH = 280
  * viewer is built once, on the first search that asks for documents.
  */
 export const personDocumentSearchGenerator = async (
-  deps: KnowledgeRouteDeps, actor: AuthorizedActionContext,
+  deps: KnowledgeReaderDeps, actor: AuthorizedActionContext,
 ): Promise<EntitySearchGenerator<'document'> | NotOfferedGenerator> => {
   if (!(await checkPolicy(deps.prisma, actor, 'knowledge_page', 'search')).allowed) {
     return { notOffered: 'section_disabled' }
   }
-  const access = createKnowledgeAccess(deps)
+  const access = createKnowledgeReader(deps)
   let scope: Promise<DocumentSearchScope> | null = null
   const scopeOf = () => scope ??= access.buildViewer(actor).then((viewer) => ({
     organizationId: actor.tenant.organizationId,
@@ -68,7 +65,7 @@ export const personDocumentSearchGenerator = async (
  * is unchanged.
  */
 export const searchKnowledgePages = async (
-  prisma: PrismaClient, access: KnowledgeAccess, modelClient: RouteDeps['sharedModelClient'] | undefined,
+  prisma: PrismaClient, access: KnowledgeAccess, modelClient: ModelClient | null | undefined,
   actor: AuthorizedActionContext, viewer: SpaceViewer, body: SearchKnowledgePagesBody,
 ): Promise<KnowledgePageSearchResult> => {
   const query = body.query?.trim()
@@ -101,7 +98,7 @@ export const searchKnowledgePages = async (
       // sees the published words, never a draft's passages or the score they earned.
       if (match.restricted) return { page, snippet: '' }
       return page.publishedReadOnly
-        ? { page, snippet: htmlToPlainText(page.publishedVersion?.body ?? '').slice(0, SNIPPET_MAX_LENGTH) }
+        ? { page, snippet: publishedKnowledgeSnippet(page) }
         : { page, snippet, passages: match.passages, score: match.score }
     }),
   }

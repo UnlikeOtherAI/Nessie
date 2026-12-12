@@ -16,7 +16,8 @@ import { organisationHasTenantHost } from '../services/team-app-address.js'
 import { LEGAL_TENANT_LABEL } from '../services/tenant-host-parser.js'
 import { resolveTenantHostOrganisation } from '../services/tenant-host-resolution.js'
 import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
 type ResolvedLink = NonNullable<Awaited<ReturnType<typeof resolveDocumentPublicLink>>>

@@ -25,7 +25,8 @@ import {
   PublicOriginConfigError,
   resolvePublicOrigin,
 } from '../../lib/public-origin.js'
-import { guardAuthRequest, rateLimitFor } from '../auth-rate-limit.js'
+import { rateLimitFor } from '../../services/rate-limit-rules.js'
+import { guardAuthRequest } from '../auth-rate-limit.js'
 
 import { sendMcpError, type McpSubRegistrarContext } from './shared.js'
 

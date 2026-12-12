@@ -14,8 +14,7 @@ import { OverlayPortal } from './OverlayPortal'
 import { useOverlayOwner } from './overlay-owner'
 import { useOverlay } from './useOverlay'
 import { usePopoverOutsidePress } from './usePopoverOutsidePress'
-import { placePopover, viewportBounds } from './placePopover'
-import type { PopoverAnchorRect, PopoverPlacement } from './placePopover'
+import { placePopover, viewportBounds, type PopoverAnchorRect, type PopoverPlacement } from '../../lib/popover-placement'
 
 /**
  * The admin's one anchored overlay (docs/navigation/overview.md §7).

@@ -17,7 +17,7 @@ import {
 import { applySpreadsheetBatch, type ApplySpreadsheetBatchResult } from './apply.js'
 import { invalidRequest, tooLarge } from './errors.js'
 import { restructureSpreadsheet, type SpreadsheetAction } from './writes.js'
-import { spreadsheetStepOpId } from './agent-tools.js'
+import { spreadsheetStepOpId } from './operation-id.js'
 import {
   resolveRangeArgument,
   resolveSheetIndexByName,

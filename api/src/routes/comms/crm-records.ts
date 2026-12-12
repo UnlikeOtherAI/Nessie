@@ -13,7 +13,7 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { createCrmRecordService } from '../../services/comms/crm-records/service.js'
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import type { RouteDeps } from '../types.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import { registerCrmProfileRoutes } from './crm-profiles.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 

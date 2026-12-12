@@ -11,7 +11,7 @@ import { sealSecureEntry } from '@nessie/browser-cloud'
 
 import { SECURE_ENTRY_UNCHECKABLE, scrubVerbOutput } from '../src/run/browser-cloud/secure-entry-output.js'
 import { secureEntryNotes } from '../src/run/browser-cloud/secure-entry-note.js'
-import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from '../src/run/execute/ticket-work-standing-gate.js'
+import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from '../src/run/execute/run-tool-restrictions.js'
 import { runCardPostTool } from '../src/run/pa-tools/cards.js'
 
 /**

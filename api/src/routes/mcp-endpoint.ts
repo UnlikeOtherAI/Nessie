@@ -10,7 +10,6 @@ import { createMailRuntime } from '../mcp/mail-runtime.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
-import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { createMcpAgentsRuntime, type McpAgentsRuntime } from '../mcp/agents-runtime.js'
@@ -27,14 +26,15 @@ import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { credentialMatchesMcpRoute, resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
 import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
 import { createMcpFinanceRuntime, type McpFinanceRuntime } from '../mcp/finance-runtime.js'
-import { commsAdminBaseUrl } from './comms/oauth-config.js'
+import { commsAdminBaseUrl } from '../services/comms/oauth-config.js'
 import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
 import { admitAgentTeam, agentConnectionTeams, type AgentConnectionTeam } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
 import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
 import { getTask } from '../services/tasks.js'
-import type { KnowledgeAccess, McpToolContext } from '../mcp/tool-context.js'
+import { createKnowledgeReader, type KnowledgeAccess } from '../services/knowledge-reader.js'
+import type { McpToolContext } from '../mcp/tool-context.js'
 import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
 import type { RouteDeps } from './types.js'
 
@@ -125,7 +125,7 @@ export const registerMcpEndpointRoutes = (
   // The agent tools write instruction documents through the same provider.
   let agents: McpAgentsRuntime | null = null
   try {
-    const access = createKnowledgeAccess(deps)
+    const access = createKnowledgeReader(deps)
     agents = createMcpAgentsRuntime(deps, access, { log: app.log, memories })
     knowledge = {
       buildDisclosureViewer: access.buildDisclosureViewer,

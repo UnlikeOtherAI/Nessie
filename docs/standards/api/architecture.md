@@ -68,10 +68,24 @@ required in `voice-tools.ts`. Polling, streaming and delegation share
 `voice-replies.ts` for viewer-scoped reads. Import session access checks from
 `voice-session-access.ts` and session errors from `voice-session-caps.ts`.
 
-The API tests `comms-contact-dependencies.test.ts` and `voice-dependencies.test.ts`
-check static runtime imports and re-exports among sibling modules. They reject
-cycles, dependencies on HTTP handlers and paths back from reads to writes or
-from configuration to execution.
+### Enforced dependency direction
+
+Run `pnpm lint:module-dependencies` to check the API, worker, admin and
+knowledge package. The check follows static value imports and re-exports
+within each source tree. It rejects cycles and runtime dependencies from API
+services into routes. It also checks the contact and voice rules above through
+intermediate modules. A type-only reference does not load a module.
+
+HTTP registration, request parsing and error responses belong in `routes`.
+The T3 gateway and broker register there. Mailbox routes share their refusal
+mapper and import request checks directly from the mail route context. Rate
+limit rules and model catalogue sources can be used without loading handlers.
+
+Document search, mail, reference lists and imports use `createKnowledgeReader`.
+It builds the viewer and provider, then checks spaces, shares and versions.
+`createKnowledgeAccess` adapts those decisions for Fastify. Publication and
+agent document edit rules live in `knowledge-document-policy.ts` so HTTP
+routes, approvals and paired tools use the same decisions.
 
 ## Naming and module shape
 

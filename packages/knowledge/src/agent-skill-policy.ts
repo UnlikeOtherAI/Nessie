@@ -6,7 +6,8 @@ import {
 } from '@nessie/schemas'
 import { assertAgentEditAuthority, isAgentAccessibleToActor, resolveAgentEditAuthority,
   resolveOriginalActorEntitlements } from '@nessie/runtime'
-import { PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill } from './platform-skill-read.js'
+import { PlatformSkillError } from './platform-skill-release.js'
+import { listPlatformSkills, readPublishedPlatformSkill } from './platform-skill-read.js'
 import { assertPlatformSkillReleaseReview } from './platform-skill-review.js'
 
 type Db = PrismaClient | Prisma.TransactionClient

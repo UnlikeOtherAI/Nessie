@@ -5,7 +5,7 @@ import { scopesForCapabilities, usableCapabilities } from '@nessie/schemas/googl
 import { deleteProgramMailboxGrants, prepareCommsSourceAuthority } from '@nessie/team-admin'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
-import type { RouteDeps } from '../types.js'
+import type { ServerContext } from '../../lib/server-context.js'
 
 type Scope = { organizationId: string; teamId: string; userId: string }
 const strings = (value: Prisma.JsonValue): string[] =>
@@ -44,7 +44,8 @@ export const recipientTransfer = async (prisma: PrismaClient, actor: Scope, id: 
 
 /** A fresh grant for the named recipient. Neither ordinary reconnect nor a token refresh can complete a transfer. */
 export const prepareGmailCutover = async (
-  deps: RouteDeps, recipient: Scope, transferId: string, connect: ConnectResult,
+  deps: Pick<ServerContext, 'prisma' | 'humanAuthority'>,
+  recipient: Scope, transferId: string, connect: ConnectResult,
 ) => {
   const transfer = await recipientTransfer(deps.prisma, recipient, transferId)
   const source = transfer.source

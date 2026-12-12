@@ -7,7 +7,8 @@ import { RetainedIssuerEnrollmentInputSchema, RetainedIssuerApproveSchema,
   ExecutorVerificationChallengeSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { sendExecutorError } from './executor-route-errors.js'
-import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
+import { rateLimitForRules } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
 const Params = z.object({ enrollmentId: z.string().uuid() }).strict()

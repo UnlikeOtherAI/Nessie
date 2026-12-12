@@ -27,7 +27,7 @@ import { exposedRecord, HubSpotSyncError, otherSide } from '../services/hubspot-
 import { startSyncRun, transitionSyncRun, resolveSyncRun } from '../services/hubspot-sync/runs.js'
 import { prepareSyncFields, readSyncSchemas, stepSyncRun } from '../services/hubspot-sync/runner.js'
 import { resolveSyncScope, runDto } from '../services/hubspot-sync/scope.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { deepCrmConnectionFor } from './comms/customer-read.js'
 import type { RouteDeps } from './types.js'
 

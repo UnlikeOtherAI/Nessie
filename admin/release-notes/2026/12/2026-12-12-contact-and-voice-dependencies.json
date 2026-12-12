@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "title": "Simplified contact and voice services",
+  "title": "Simplified internal dependencies",
   "changes": [
-    "Contact lookups reuse the identities already loaded. Voice calls share one set of configuration and tool definitions. These internal changes have no visible effect."
+    "Contact lookups reuse the identities already loaded. Voice calls share one set of configuration and tool definitions. Document readers and popovers now share more of their existing code. These changes have no visible effect."
   ]
 }

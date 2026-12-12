@@ -1,4 +1,4 @@
-import type { AgentIdentity } from '../../../shared/agent-identity'
+import type { AgentIdentity } from '../../../../lib/agent-identity'
 
 /** A reply, as the channel feed sees it: who wrote one, and where a copy of
  * one landed. */

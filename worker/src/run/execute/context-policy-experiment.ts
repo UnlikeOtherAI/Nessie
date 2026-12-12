@@ -5,7 +5,7 @@ import { ContextPolicySchema, contextPolicyHash, evaluateContextPolicyGate, hash
   type PolicyTrial } from '@deep/agent'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AgentEditActor } from '@nessie/runtime'
-import { DEFAULT_CONTEXT_POLICY, requireContextPolicyOwner } from './context-policy-store.js'
+import { DEFAULT_CONTEXT_POLICY, requireContextPolicyOwner } from './context-policy-read.js'
 import { contextPolicyFixtureProgram, PolicyExperimentConfig, PolicyOutcome, PolicyRunReceipt,
   type PolicyRunResult, type ContextPolicyTrainingReceipt } from './context-policy-contract.js'
 import { readRootPolicyUsage, verifyPolicyUsageScope } from './context-policy-accounting.js'

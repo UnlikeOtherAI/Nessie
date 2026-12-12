@@ -10,7 +10,7 @@ import { createMessageCardText } from '../services/message-card-text.js'
 import { cardTextSource } from '../services/message-card-text-source.js'
 import { mapMessageRecordWithAttachments, messageInclude } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
-import { createModelTierSources } from './model-tier-sources.js'
+import { createModelTierSources } from '../services/model-tier-sources.js'
 import type { RouteDeps } from './types.js'
 
 const Params = z.object({ threadId: z.string().uuid(), messageId: z.string().uuid() }).strict()

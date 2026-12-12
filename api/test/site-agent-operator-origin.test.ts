@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
-import { requireMailMutationRequest } from '../src/routes/connected-mail.js'
+import { requireMailMutationRequest } from '../src/routes/connected-mail-route-context.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 test('operator mutations accept configured organization/team hosts and reject foreign origins', async () => {

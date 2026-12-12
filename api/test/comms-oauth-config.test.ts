@@ -14,7 +14,7 @@ import {
   getCommsOAuthConfig,
   isCommsProviderConnectable,
   SLACK_POSTING_SCOPE,
-} from '../src/routes/comms/oauth-config.js'
+} from '../src/services/comms/oauth-config.js'
 import {
   callbackErrorCode,
   callbackQueryErrorCode,

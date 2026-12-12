@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
 import { PlatformSkillCategorySchema, type UpdatePlatformSkillCategorySchema } from '@nessie/schemas'
-import { PlatformSkillError } from './platform-skill-read.js'
+import { PlatformSkillError } from './platform-skill-release.js'
 
 type Tx = Prisma.TransactionClient
 export const categoryRecord = (row: { id: string; slug: string; name: string; position: number;
