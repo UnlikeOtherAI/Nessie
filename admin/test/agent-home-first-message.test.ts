@@ -31,7 +31,7 @@ test('the agent home has a message box in place of a New conversation button', (
   assert.match(surface, /\(sessionHome \? phoneLayout : roomControls\.canPost/)
 
   const box = readSource('../src/components/features/channels/workspace/ConversationSurfaceComposer.tsx')
-  assert.match(box, /<ChannelComposer /)
+  assert.match(box, /<ChannelComposer\s/)
   // In the middle of a page it stands open, so focus moves nothing under it.
   assert.match(box, /alwaysOpen=\{inline\}/)
   // What needs a conversation to exist first is not offered before one does.
@@ -57,7 +57,7 @@ test('a first message is the composer’s own draft, sent through the two existi
   // before the page opens — never the room's name while a read is in flight.
   const sends = readSource('../src/facades/messages/hooks.ts')
   assert.match(sends, /setQueryData<AgentConversationRecord>\(\s+threadKeys\.conversation\(input\.threadId\),/)
-  assert.match(sends, /applyConversationTitle\(conversation, response\.conversationTitle\)/)
+  assert.match(sends, /applyConversationTitle\(input\.opening\.conversation, response\.conversationTitle\)/)
   // A conversation opened for an attempt is remembered before the message goes.
   assert.match(hook, /await known\.opened\?\.\(threadId\)\s+\}\s+try \{\s+await sendMessage/)
   // Each failure is said beside the box, so it is claimed from the app-wide toast.

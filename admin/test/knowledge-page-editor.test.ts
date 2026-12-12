@@ -15,7 +15,6 @@ const form = read('PageEditorForm.tsx')
 const autosaving = read('PageAutosaveEditor.tsx') + read('usePageAutosave.ts')
 const preview = read('PagePreview.tsx')
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
-const kbStyles = read('kb-prose.css')
 const workspace = read('KnowledgeWorkspace.tsx')
 
 test('the page editor is a borderless writing canvas with descriptive placeholders', () => {
@@ -28,10 +27,10 @@ test('the page editor is a borderless writing canvas with descriptive placeholde
   assert.match(editor, /label: pending \? t\('saving'\) : t\('saveDraft'\)/)
   assert.match(editor, /mode === 'create' && createAction === 'publish' && publishOnCreate\.current/)
   assert.match(editor, /createAction = 'publish'/)
-  assert.match(kbStyles, /\.kb-reader,\s*\.kb-editor-body\s*\{[^}]*container-type: inline-size/)
+  assert.match(styles, /\.kb-reader,\s*\.kb-editor-body\s*\{[^}]*container-type: inline-size/)
   assert.match(form, /className="[^"]*kb-editor-body/)
-  assert.match(kbStyles, /\.kb-document-title\s*\{[^}]*font-size: clamp\(1\.5rem, 8cqi, 4rem\)/)
-  assert.match(kbStyles, /\.kb-document-title\s*\{[^}]*overflow-wrap: anywhere/)
+  assert.match(styles, /\.kb-document-title\s*\{[^}]*font-size: clamp\(1\.5rem, 8cqi, 4rem\)/)
+  assert.match(styles, /\.kb-document-title\s*\{[^}]*overflow-wrap: anywhere/)
   assert.doesNotMatch(editor + form + autosaving, /Create page|New page|Edit page/)
   assert.match(form, /placeholder=\{t\('editorPlaceholder'\)\}/)
   assert.match(form, /placeholder=\{committedLabels\.length \? t\('addAnotherLabel'\) : t\('addLabels'\)\}/)
@@ -46,8 +45,8 @@ test('document title uses self-hosted Source Serif 4 and the rich-text toolbar u
   const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8')
   assert.match(main, /import '@fontsource-variable\/source-serif-4\/wght\.css'/)
   assert.match(styles, /--font-family-document-title: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif/)
-  assert.match(kbStyles, /\.kb-document-title\s*\{[^}]*font-family: var\(--font-family-document-title\)/)
-  assert.match(kbStyles, /\.kb-document-title\s*\{[^}]*font-weight: 400/)
+  assert.match(styles, /\.kb-document-title\s*\{[^}]*font-family: var\(--font-family-document-title\)/)
+  assert.match(styles, /\.kb-document-title\s*\{[^}]*font-weight: 400/)
   assert.match(preview, /<h1 className="kb-document-title mt-3">/)
   assert.match(toolbar, /admin-compose-action flex h-7 w-7/)
   for (const icon of ['bold', 'italic', 'heading', 'list', 'listOrdered', 'quote', 'code', 'fileCode', 'link']) {
@@ -85,7 +84,8 @@ test('published pages use a three-dot actions menu instead of redundant publicat
 test('archiving returns to the parent only when the deleted page is in the open path', () => {
   const hooks = read('../../../facades/knowledge/hooks.ts')
   const mutations = read('useKnowledgeMutations.ts')
-  assert.match(hooks, /apiClient\.delete<KnowledgePageRecord>/)
+  assert.match(hooks,
+    /useArchiveKnowledgePage[\s\S]*?api\.delete\(`\/api\/knowledge-base\/pages\/\$\{input\.pageId\}`\)/)
   assert.match(mutations,
     /if \(pageIndex >= 0\) \{\s*browseTo\(currentPath\.slice\(0, pageIndex\)\)\s*closeOverlays\(\)/)
   assert.doesNotMatch(mutations, /pageIndex >= 0 \? currentPath\.slice\(0, pageIndex\) : \[\]/)
