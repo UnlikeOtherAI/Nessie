@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
-import { createApiResponse } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { createApiResponse } from '../../../platform/http.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 import { ensureLibrarianAgent } from '../services/librarian.js'
 import {
   requireKnowledgePolicy,
@@ -18,7 +18,7 @@ export const registerKnowledgeLibrarianRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
 
-  app.post('/api/knowledge-base/librarian', async (request, reply) => {
+  app.post('/librarian', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // Same gate as creating a knowledge space: bootstrapping the org's

@@ -38,7 +38,7 @@ export type AttachmentRecord = {
   width?: number
   height?: number
   createdAt: string
-  // Small WebP preview at /api/attachments/:id/thumbnail. Absent for
+  // Small WebP preview at /api/v1/knowledge/attachments/:id/thumbnail. Absent for
   // attachments stored before thumbnails existed (never backfilled) and for
   // kinds with no preview — render the original or a download chip instead.
   hasThumbnail?: boolean
@@ -50,7 +50,7 @@ export type AttachmentRecord = {
 }
 
 // Multipart upload helper. The shared JSON ApiClient cannot send FormData, so
-// attachments POST to /api/uploads with a raw fetch carrying the bearer token.
+// attachments POST to /api/v1/knowledge/uploads with a raw fetch carrying the bearer token.
 export const uploadAttachment = async (
   file: File,
   token: string | null,
@@ -63,7 +63,7 @@ export const uploadAttachment = async (
     headers.set('authorization', `Bearer ${token}`)
   }
 
-  const response = await fetch(`${getBaseUrl()}/api/uploads`, {
+  const response = await fetch(`${getBaseUrl()}/api/v1/knowledge/uploads`, {
     body: form,
     headers,
     method: 'POST',
@@ -119,12 +119,12 @@ export const uploadMyUoaAvatar = (file: File, token: string | null): Promise<voi
   uploadRelayedAvatar('/api/auth/me/avatar/uoa', file, token)
 
 // URL the browser can use to fetch attachment bytes (image preview / download).
-export const attachmentUrl = (id: string): string => `${getBaseUrl()}/api/attachments/${id}`
+export const attachmentUrl = (id: string): string => `${getBaseUrl()}/api/v1/knowledge/attachments/${id}`
 
 // Paths (not absolute URLs) for the authed-fetch hooks below.
-export const attachmentPath = (id: string): string => `/api/attachments/${id}`
+export const attachmentPath = (id: string): string => `/api/v1/knowledge/attachments/${id}`
 export const attachmentThumbnailPath = (id: string): string =>
-  `/api/attachments/${id}/thumbnail`
+  `/api/v1/knowledge/attachments/${id}/thumbnail`
 
 // Fetch a download path with the bearer token and expose it as an object URL so
 // authenticated previews work (a bare <img>/<iframe> src cannot send an auth
@@ -248,7 +248,7 @@ export const useAuthedTextFromPath = (
 
 // Authenticated image/preview by attachment id (chat attachments).
 export const useAuthedObjectUrl = (id: string | null, token: string | null): string | null =>
-  useAuthedObjectUrlFromPath(id ? `/api/attachments/${id}` : null, token)
+  useAuthedObjectUrlFromPath(id ? `/api/v1/knowledge/attachments/${id}` : null, token)
 
 // Trigger a browser download of an authed path (bytes fetched with the token,
 // then handed to a transient <a download> link).

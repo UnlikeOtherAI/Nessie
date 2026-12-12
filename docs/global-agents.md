@@ -416,7 +416,7 @@ comment, attachment and label routes call, and comments reach a mirrored
 ticket's provider through the same `createTaskCommentWriteBackFromSource`
 collaborator. A file reaches a ticket by `attachment_upload` then
 `ticket_attachment_add`; an image is shown inline as
-`![alt](/api/attachments/<attachmentId>)`. Label rename, recolour and delete
+`![alt](/api/v1/knowledge/attachments/<attachmentId>)`. Label rename, recolour and delete
 stay on the project's settings page. The invariants are in
 [ticket activity](standards/ticket-activity.md).
 

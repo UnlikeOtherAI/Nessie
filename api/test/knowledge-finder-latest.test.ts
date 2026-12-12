@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { AuthorizedActionContext, KnowledgeVirtualRow } from '@nessie/schemas'
 
-import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
+import { registerKnowledgeFinderRoutes } from '../src/sections/knowledge/routes/knowledge-finder.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
@@ -137,21 +137,23 @@ dbTest('Latest shows a person only the pages they may open', async (t) => {
     ['alice', contextFor(seeded, seeded.aliceId)],
     ['bob', contextFor(seeded, seeded.bobId)],
   ])
-  registerKnowledgeFinderRoutes(app, {
-    prisma: seeded.prisma,
-    knowledgeProvider: provider,
-    fileService: { usageForScope: async () => 0n },
-    isProjectAccessibleToActor: async () => true,
-    requireActorContext: (request: { headers: Record<string, unknown> }) => {
-      const actor = request.headers['x-kb-latest-actor']
-      return typeof actor === 'string' ? actors.get(actor) : undefined
-    },
-  } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
+  await app.register(async (scoped) => {
+    registerKnowledgeFinderRoutes(scoped, {
+      prisma: seeded.prisma,
+      knowledgeProvider: provider,
+      fileService: { usageForScope: async () => 0n },
+      isProjectAccessibleToActor: async () => true,
+      requireActorContext: (request: { headers: Record<string, unknown> }) => {
+        const actor = request.headers['x-kb-latest-actor']
+        return typeof actor === 'string' ? actors.get(actor) : undefined
+      },
+    } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
 
   const latestAs = async (actor: 'alice' | 'bob', query = '') => {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/knowledge-base/latest${query}`,
+      url: `/api/v1/knowledge/latest${query}`,
       headers: { 'x-kb-latest-actor': actor },
     })
     assert.equal(response.statusCode, 200, response.body)

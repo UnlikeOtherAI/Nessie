@@ -125,7 +125,7 @@ reads say who made the change and how the call was authenticated.
 
 ## Files: one upload door, several link doors
 
-- **Bytes enter only through `POST /api/uploads`** (25 MiB, secret scan,
+- **Bytes enter only through `POST /api/v1/knowledge/uploads`** (25 MiB, secret scan,
   thumbnail job, readable by the uploader alone until linked) and leave only
   through `FileService.delete` — the [file-storage](file-storage.md)
   chokepoint. There is no ticket multipart route. Tickets **link** uploads:
@@ -149,7 +149,7 @@ reads say who made the change and how the call was authenticated.
   and the uploader fallback: a ticket's file is readable by exactly whoever
   `isTaskAccessibleToUser` admits — nobody else, the uploader included once
   they lose the ticket. Comment files carry `taskId` too, so the one arm covers
-  them. `DELETE /api/attachments/:id` (discard my unused upload) keeps refusing
+  them. `DELETE /api/v1/knowledge/attachments/:id` (discard my unused upload) keeps refusing
   a linked file; a ticket's file is removed through
   `DELETE /api/tasks/:taskId/attachments/:attachmentId` (optional `reason` in
   the body), the door that marks, audits and publishes.
@@ -176,7 +176,7 @@ reads say who made the change and how the call was authenticated.
 ## The inline-image URL form
 
 - **An image in a description or comment is Markdown
-  `![alt](/api/attachments/<id>)`**, exactly `INLINE_ATTACHMENT_PATH` /
+  `![alt](/api/v1/knowledge/attachments/<id>)`**, exactly `INLINE_ATTACHMENT_PATH` /
   `inlineAttachmentPath` in `@nessie/schemas`. No `nessie://` scheme, no data
   URIs, no unauthenticated image route: the bytes stay behind the ticket's ACL,
   and the admin resolves the path through its authed blob hook because a bare

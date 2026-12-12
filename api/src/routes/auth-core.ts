@@ -32,7 +32,7 @@ import {
   listAuthProviders,
   resolveConfiguredAuthProvider,
 } from '../services/auth.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../services/attachments.js'
+import { canAccessAttachment, isRelinkableAttachment } from '../sections/knowledge/public.js'
 import { buildExternalAuthAuthorizeUrl } from '../services/external-auth.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'

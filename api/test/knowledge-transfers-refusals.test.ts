@@ -347,7 +347,7 @@ dbTest('the status of another tenant\'s transfer is indistinguishable from none'
     `)
     const response = await app.inject({
       method: 'GET',
-      url: `/api/knowledge-base/transfers/${transferId}`,
+      url: `/api/v1/knowledge/transfers/${transferId}`,
       headers: { 'x-transfer-actor': 'owner' },
     })
     assert.equal(response.statusCode, 404)

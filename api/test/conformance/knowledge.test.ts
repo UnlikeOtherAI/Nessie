@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { registerKnowledgeBaseRoutes } from '../../src/routes/knowledge-base.js'
+import { registerKnowledgeBaseRoutes } from '../../src/sections/knowledge/routes/knowledge-base.js'
 import { IDS, foreignOwner } from './harness.js'
 
 /**
@@ -14,7 +14,7 @@ import { IDS, foreignOwner } from './harness.js'
  * is always the authenticated caller's tenant, never a value a client could
  * influence. A foreign owner therefore can only ever query their own org.
  */
-test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider', async () => {
+test('GET /api/v1/knowledge/spaces forwards the caller\'s org to the provider', async () => {
   const seenOrgIds: string[] = []
   const actor: AuthorizedActionContext = foreignOwner()
 
@@ -58,17 +58,19 @@ test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider'
   }
 
   const app = Fastify({ logger: false })
-  registerKnowledgeBaseRoutes(app, {
-    prisma,
-    knowledgeProvider: provider,
-    requireActorContext: () => actor,
-  } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
+  await app.register(async (scoped) => {
+    registerKnowledgeBaseRoutes(scoped, {
+      prisma,
+      knowledgeProvider: provider,
+      requireActorContext: () => actor,
+    } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
 
   // Even if a client tries to smuggle a foreign org in the query, the route must
   // ignore it and use the authenticated tenant.
   const res = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/spaces?organizationId=${IDS.orgA}`,
+    url: `/api/v1/knowledge/spaces?organizationId=${IDS.orgA}`,
   })
 
   assert.equal(res.statusCode, 200)

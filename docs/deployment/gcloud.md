@@ -136,7 +136,7 @@ all four are here.
 | `NESSIE_STORAGE_FORCE_PATH_STYLE` | plain | `true`; the XML API is path-style |
 | `NESSIE_STORAGE_BUCKET` | plain | From the storage module |
 | `NESSIE_STORAGE_PUBLIC_ENDPOINT` | plain | The store's address **as a browser sees it**, and the switch for signed-URL downloads. On GCS interop it is the same string as `NESSIE_STORAGE_ENDPOINT`, and still stated rather than inferred: on a deployment where the store is private (Hetzner's MinIO) the two differ and a signed URL would name an unreachable host |
-| `NESSIE_STORAGE_SIGNED_DOWNLOAD_MIN_BYTES` | plain | Above this, `GET /api/attachments/:id` answers `302` to a signed URL instead of proxying. 8 MiB by default; the budget is the drain, not the request timeout |
+| `NESSIE_STORAGE_SIGNED_DOWNLOAD_MIN_BYTES` | plain | Above this, `GET /api/v1/knowledge/attachments/:id` answers `302` to a signed URL instead of proxying. 8 MiB by default; the budget is the drain, not the request timeout |
 | `NESSIE_MAX_UPLOAD_BYTES` | plain | Also pins the API multipart limit |
 | `NESSIE_MODEL_PROVIDER` / `_BASE_URL` / `_SERVICE_ID` / `_NAME` | plain | Ledger routing; `_BASE_URL` is derived as `<ledger_public_url>/v1/openai` |
 | `NESSIE_EMBEDDING_PROVIDER` / `_SERVICE_ID` / `_MODEL` | plain | Embeddings do not follow chat. Without these, memory recall and `kb_search` degrade to lexical-only |

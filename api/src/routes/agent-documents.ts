@@ -12,7 +12,7 @@ import { AgentDocumentsResponseSchema } from '@nessie/schemas'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
-import { createKnowledgeAccess } from './knowledge-base-access.js'
+import { createKnowledgeAccess } from '../sections/knowledge/public.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
 
 type AgentDocumentRouteDeps = RouteDeps & {

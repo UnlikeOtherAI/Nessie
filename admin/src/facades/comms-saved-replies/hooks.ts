@@ -18,7 +18,7 @@ export const useTeamReplySpaces = (teamId: string, enabled = true) => {
       do {
         const params = new URLSearchParams({ limit: '200' })
         if (cursor) params.set('cursor', cursor)
-        const page = await api.getPage(`/api/knowledge-base/spaces?${params}`,
+        const page = await api.getPage(`/api/v1/knowledge/spaces?${params}`,
           KnowledgeSpaceResponseSchema.array())
         spaces.push(...page.data.filter((space) => space.teamId === teamId))
         cursor = page.meta?.nextCursor ?? null
@@ -39,7 +39,7 @@ export const useSavedReplies = (spaceId: string, query: string) => {
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.nextCursor,
     queryFn: async ({ pageParam }) => {
-      const response = await api.postPage<SavedReplyHit[]>('/api/knowledge-base/search', {
+      const response = await api.postPage<SavedReplyHit[]>('/api/v1/knowledge/search', {
         spaceId,
         labels: [SAVED_REPLY_LABEL],
         query: query.trim() || undefined,
@@ -61,7 +61,7 @@ export const useCreateSavedReply = () => {
   return useMutation({
     mutationFn: async (input: { space: KnowledgeSpaceRecord; page: SavePageInput }) => {
       if (!input.space.canWrite || !input.space.teamId) throw new Error('A writable team Knowledge space is required')
-      return api.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${input.space.id}/pages`, {
+      return api.post<KnowledgePageRecord>(`/api/v1/knowledge/spaces/${input.space.id}/pages`, {
         ...input.page,
         labels: [...new Set([...(input.page.labels ?? []), SAVED_REPLY_LABEL])],
       })

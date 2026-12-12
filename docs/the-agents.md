@@ -166,7 +166,7 @@ function (advisory-lock upsert-by-kind — find-by-kind-and-name, else create):
   first original cartoon headshot through Ledger; later users retain that
   assistant avatar rather than replacing it.
 - **Librarian** (`api/src/services/librarian.ts`, `ensureLibrarianAgent`,
-  bootstrapped via `POST /api/knowledge-base/librarian`) — `agentKind:
+  bootstrapped via `POST /api/v1/knowledge/librarian`) — `agentKind:
   'shared'`, read-only knowledge-base research today (`kb_search`,
   `kb_page_read`, `kb_list`, `send_message`); see
   [knowledge-base-requirements.md §9d](knowledge-base-requirements.md#9d-retrieval-tools--librarian-agent-implemented-read-path)

@@ -1,14 +1,16 @@
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { FastifyInstance } from 'fastify'
 
-import { createKnowledgeAccess } from './knowledge-base-access.js'
+import {
+  createKnowledgeAccess,
+  type SpreadsheetRouteContext,
+} from '../sections/knowledge/public.js'
 import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import { checkPolicy } from '../services/policy.js'
 import { getTask } from '../services/tasks.js'
 import type { KnowledgeAccess } from '../mcp/tool-context.js'
-import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
 import type { RouteDeps } from './types.js'
 
 /**

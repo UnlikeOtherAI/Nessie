@@ -28,10 +28,10 @@ import {
   KnowledgeLatestQuerySchema,
   KnowledgeRootSchema,
 } from '../contracts/knowledge-base.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { createApiResponse, parseInput, sendApiError } from '../../../platform/http.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 import { requireApiKnowledgeInferenceOrigin } from '../services/knowledge-inference-origin.js'
-import { provisionVisibleAgentCoreDocuments } from '../services/agent-core-documents.js'
+import { provisionVisibleAgentCoreDocuments } from '../../../services/agent-core-documents.js'
 import {
   attachSpaceEnvelope,
   canManageKnowledgeSpaceAccess,
@@ -53,12 +53,12 @@ import {
  *
  * Contract: docs/plans/2026-09-16-documents-finder-ui/data-and-api.md §3, §5–7.
  *
- *   GET  /api/knowledge-base/root
- *   GET  /api/knowledge-base/latest
- *   GET  /api/knowledge-base/pages/:pageId/info
- *   GET  /api/knowledge-base/spaces/:spaceId/info
- *   POST /api/knowledge-base/pages/:pageId/reindex
- *   POST /api/knowledge-base/projects/:projectId/documents
+ *   GET  /api/v1/knowledge/root
+ *   GET  /api/v1/knowledge/latest
+ *   GET  /api/v1/knowledge/pages/:pageId/info
+ *   GET  /api/v1/knowledge/spaces/:spaceId/info
+ *   POST /api/v1/knowledge/pages/:pageId/reindex
+ *   POST /api/v1/knowledge/projects/:projectId/documents
  */
 
 // Path ids are guarded before they reach a uuid-typed query: a malformed id is
@@ -86,7 +86,7 @@ export const registerKnowledgeFinderRoutes = (
     filterReadablePages,
   } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/root', async (request, reply) => {
+  app.get('/root', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // The root is a person's view of their own documents: My Documents, their
@@ -147,7 +147,7 @@ export const registerKnowledgeFinderRoutes = (
     return createApiResponse(KnowledgeRootSchema.parse(root))
   })
 
-  app.get('/api/knowledge-base/latest', async (request, reply) => {
+  app.get('/latest', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeLatestQuerySchema, request.query, reply, 'query')
@@ -224,7 +224,7 @@ export const registerKnowledgeFinderRoutes = (
     return { actorContext, page, space, viewer }
   }
 
-  app.get('/api/knowledge-base/pages/:pageId/info', async (request, reply) => {
+  app.get('/pages/:pageId/info', async (request, reply) => {
     const loaded = await loadPageForInfo(request, reply)
     if (!loaded) return reply
     const info = await getKnowledgePageInfo(prisma, {
@@ -241,7 +241,7 @@ export const registerKnowledgeFinderRoutes = (
     return createApiResponse(KnowledgeItemInfoSchema.parse(info))
   })
 
-  app.get('/api/knowledge-base/spaces/:spaceId/info', async (request, reply) => {
+  app.get('/spaces/:spaceId/info', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(SpaceParamsSchema, request.params, reply, 'params')
@@ -350,7 +350,7 @@ export const registerKnowledgeFinderRoutes = (
     })
   }
 
-  app.post('/api/knowledge-base/pages/:pageId/reindex', async (request, reply) => {
+  app.post('/pages/:pageId/reindex', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(PageParamsSchema, request.params, reply, 'params')
@@ -434,7 +434,7 @@ export const registerKnowledgeFinderRoutes = (
     return reply.code(202).send(createApiResponse({ indexing: after }))
   })
 
-  app.post('/api/knowledge-base/projects/:projectId/documents', async (request, reply) => {
+  app.post('/projects/:projectId/documents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(ProjectParamsSchema, request.params, reply, 'params')

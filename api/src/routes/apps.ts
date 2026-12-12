@@ -15,7 +15,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 
-import { sendAttachmentDownload } from './uploads.js'
+import { sendAttachmentDownload } from '../sections/knowledge/public.js'
 import type { RouteDeps } from './types.js'
 
 /**

@@ -177,7 +177,7 @@ export const useMessageAttachments = (messageId: string | null): AttachmentRecor
       return
     }
     apiClient
-      .get<AttachmentRecord[]>(`/api/messages/${messageId}/attachments`)
+      .get<AttachmentRecord[]>(`/api/v1/knowledge/messages/${messageId}/attachments`)
       .then((records) => {
         if (!cancelled) setAttachments(records)
       })

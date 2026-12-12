@@ -9,9 +9,10 @@ import {
 import { enqueueQueueJob } from '@nessie/db'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { readStreamCapped } from '../lib/markdown.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import { createApiResponse, parseInput, parseRequest, sendApiError } from '../../../platform/http.js'
+import { readStreamCapped } from '../../../platform/lib.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 import {
   attachPageEnvelope,
   requireKnowledgePolicy,
@@ -51,6 +52,9 @@ import {
  * `worker/src/control/spreadsheet-import.ts` is its only consumer.
  */
 export const SPREADSHEET_IMPORT_TOPIC = 'spreadsheet.import'
+
+const SpaceParamsSchema = z.object({ spaceId: NonEmptyStringSchema })
+const PageParamsSchema = z.object({ pageId: NonEmptyStringSchema })
 
 const ImportQuerySchema = z.object({
   title: z.string().min(1).max(512).optional(),
@@ -102,14 +106,18 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     })
   }
 
-  app.post('/api/knowledge-base/spaces/:spaceId/spreadsheets/import', async (request, reply) => {
+  app.post('/spaces/:spaceId/spreadsheets/import', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const query = parseInput(ImportQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
+    const parsed = parseRequest(
+      { params: SpaceParamsSchema, query: ImportQuerySchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { params: { spaceId }, query } = parsed
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
     const viewer = await buildViewer(actorContext)
     // Same rule as creating an empty one: the space's write grant, or an `edit`
     // share on the parent the workbook is being filed under.
@@ -174,14 +182,16 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/convert-to-spreadsheet', async (request, reply) => {
+  app.post('/pages/:pageId/convert-to-spreadsheet', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const params = parseInput(PageParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
     const body = parseInput(ConvertBodySchema, request.body ?? {}, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = params
     const source = await access.provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!source) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -239,13 +249,17 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     }
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/export', async (request, reply) => {
+  app.get('/pages/:pageId/spreadsheet/export', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const query = parseInput(ExportQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const parsed = parseRequest(
+      { params: PageParamsSchema, query: ExportQuerySchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { params: { pageId }, query } = parsed
     const page = await access.provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page || page.kind !== 'spreadsheet') {
       return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Spreadsheet not found')

@@ -79,7 +79,7 @@ const artifactForViewer = async (
     href = `/projects/${encodeURIComponent(task.projectId)}/board?task=${encodeURIComponent(artifact.resourceId)}`
   } else if (artifact.kind === 'attachment') {
     if (!options.canReadAttachment || !await options.canReadAttachment(artifact.resourceId)) return null
-    href = `/api/attachments/${encodeURIComponent(artifact.resourceId)}`
+    href = `/api/v1/knowledge/attachments/${encodeURIComponent(artifact.resourceId)}`
   } else {
     try {
       const url = new URL(artifact.resourceId)

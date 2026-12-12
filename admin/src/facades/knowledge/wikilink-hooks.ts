@@ -6,7 +6,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 const WIKILINK_SUGGESTION_LIMIT = 6
 
 // Keyword-search suggestions for the `[[` wikilink popup. ACL filtering
-// happens server-side (POST /api/knowledge-base/search), so the client never
+// happens server-side (POST /api/v1/knowledge/search), so the client never
 // needs to scope by space itself.
 export const useWikilinkSuggestions = (query: string, enabled: boolean) => {
   const apiClient = useApiClient()
@@ -15,7 +15,7 @@ export const useWikilinkSuggestions = (query: string, enabled: boolean) => {
   return useQuery<KnowledgeSearchHit[]>({
     queryKey: knowledgeKeys.wikilinkSuggestions(trimmed),
     queryFn: () =>
-      apiClient.post<KnowledgeSearchHit[]>('/api/knowledge-base/search', {
+      apiClient.post<KnowledgeSearchHit[]>('/api/v1/knowledge/search', {
         query: trimmed,
         mode: 'keyword',
         limit: WIKILINK_SUGGESTION_LIMIT,

@@ -1,11 +1,15 @@
 import type { FastifyInstance } from 'fastify'
 import { listBacklinks } from '@nessie/knowledge'
-import { createApiResponse, sendApiError } from '../lib/api.js'
+import { z } from 'zod'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import { createApiResponse, parseInput, sendApiError } from '../../../platform/http.js'
 import {
   createKnowledgeAccess,
   requireKnowledgePolicy,
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
+
+const PageParamsSchema = z.object({ pageId: NonEmptyStringSchema })
 
 // Read-only wikilink surface for a page: who explicitly links to it (backlinks).
 // Split out from knowledge-base.ts (already at the 500-line file cap),
@@ -29,12 +33,14 @@ export const registerKnowledgeLinkRoutes = (
     return rows.filter((row) => ids.has(row.pageId))
   }
 
-  app.get('/api/knowledge-base/pages/:pageId/backlinks', async (request, reply) => {
+  app.get('/pages/:pageId/backlinks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const params = parseInput(PageParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { pageId } = params
     const organizationId = actorContext.tenant.organizationId
     const page = await provider.getPage(organizationId, pageId)
     if (!page) {

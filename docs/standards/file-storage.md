@@ -21,7 +21,7 @@ Details beyond the rules above:
   animated image previews as frame 0; PDF first pages rasterize via
   `@hyzyla/pdfium` (MIT wrapper over BSD-3/Apache-2.0 PDFium — MuPDF/Poppler
   are AGPL/GPL and ffmpeg is GPL-3.0, so all are disqualified). Served at
-  `GET /api/attachments/:id/thumbnail`. `ThreadMessageRecord.attachmentCount`
+  `GET /api/v1/knowledge/attachments/:id/thumbnail`. `ThreadMessageRecord.attachmentCount`
   exists so the feed does not fetch an attachment list per message.
 - Images in agent context: the inventory line looks like
   `[attached: gallus.png (image/png, 812 KB, id=att-1)]`; inlined images are

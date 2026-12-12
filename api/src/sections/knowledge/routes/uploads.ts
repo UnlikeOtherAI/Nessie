@@ -2,7 +2,14 @@ import { Readable } from 'node:stream'
 
 import type { Attachment } from '@prisma/client'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { ATTACHMENT_THUMBNAIL_TOPIC, detectSecrets, isAdminActor, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
+import { z } from 'zod'
+import {
+  ATTACHMENT_THUMBNAIL_TOPIC,
+  detectSecrets,
+  isAdminActor,
+  MESSAGE_UPLOAD_MAX_BYTES,
+  type AuthorizedActionContext,
+} from '@nessie/schemas'
 import {
   type AttachmentDownload,
   attachmentDisposition,
@@ -14,12 +21,31 @@ import {
   recordStorageTransferUsage,
 } from '@nessie/runtime'
 
-import { createApiResponse, sendApiError } from '../lib/api.js'
-import { readStreamCapped } from '../lib/markdown.js'
-import { toAttachmentRecord } from '../contracts/messaging.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import { createApiResponse, parseInput, sendApiError, sendCreated, sendNoContent } from '../../../platform/http.js'
+import { readStreamCapped } from '../../../platform/lib.js'
+import { toAttachmentRecord } from '../../../contracts/messaging.js'
 import { enqueueQueueJob } from '@nessie/db'
 import { canAccessAttachment, canAccessMessageAttachment } from '../services/attachments.js'
-import type { RouteDeps } from './types.js'
+import type { KnowledgeSectionDeps } from '../deps.js'
+
+const MessageAttachmentParamsSchema = z.object({ messageId: NonEmptyStringSchema })
+const AttachmentIdParamsSchema = z.object({ attachmentId: NonEmptyStringSchema })
+
+export type UploadRouteOptions = {
+  /**
+   * Optional handler for deleting a knowledge-page drawer attachment on the
+   * unified `DELETE /attachments/:attachmentId` route. When provided, an
+   * attachment linked to a knowledge page routes through knowledge page access
+   * checks instead of staged-upload discard.
+   */
+  deleteKnowledgePageAttachment?: (
+    request: FastifyRequest,
+    reply: FastifyReply,
+    actorContext: AuthorizedActionContext,
+    attachmentId: string,
+  ) => Promise<FastifyReply>
+}
 
 // Chat/avatar uploads keep a 25 MB ceiling even though the global multipart
 // limit is the (much larger) configured max — large files belong in the KB.
@@ -53,7 +79,7 @@ const matchesETag = (header: string | undefined, etag: string): boolean => {
 // Who is downloading and where from, so the shared helper can write the
 // transfer-usage event itself — and skip it on a 304, where no bytes move.
 export type AttachmentTransferUsage = {
-  prisma: RouteDeps['prisma']
+  prisma: KnowledgeSectionDeps['prisma']
   attribution: LedgerAttribution
   startedAt: number
   // Route identifier recorded on the usage event (e.g. `api.attachments`).
@@ -136,7 +162,7 @@ export const sendAttachmentDownload = (
 // The executor daemon's image upload asks the same (a GIF, or an organisation
 // opted out of stripping, has no inline preview).
 export const enqueueAttachmentThumbnail = async (
-  prisma: RouteDeps['prisma'],
+  prisma: KnowledgeSectionDeps['prisma'],
   attachment: Attachment,
 ): Promise<Attachment> => {
   if (attachment.thumbnailKey || !isThumbnailableMime(attachment.mime)) {
@@ -182,10 +208,14 @@ export const sendFileServiceError = (reply: FastifyReply, error: unknown): boole
   return false
 }
 
-export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerUploadRoutes = (
+  app: FastifyInstance,
+  deps: Pick<KnowledgeSectionDeps, 'prisma' | 'requireActorContext' | 'fileService'>,
+  options: UploadRouteOptions = {},
+): void => {
   const { prisma, requireActorContext, fileService } = deps
 
-  app.post('/api/uploads', async (request, reply) => {
+  app.post('/uploads', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
@@ -241,7 +271,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
       const stored = await enqueueAttachmentThumbnail(prisma, attachment)
 
-      return reply.code(201).send(createApiResponse(toAttachmentRecord(stored)))
+      return sendCreated(reply, toAttachmentRecord(stored))
     } catch (error) {
       if (sendFileServiceError(reply, error)) {
         return reply
@@ -250,13 +280,17 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.get('/api/messages/:messageId/attachments', async (request, reply) => {
+  app.get('/messages/:messageId/attachments', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { messageId } = request.params as { messageId: string }
+    const params = parseInput(MessageAttachmentParamsSchema, request.params, reply, 'params')
+    if (!params) {
+      return reply
+    }
+    const { messageId } = params
     const canAccess = await canAccessMessageAttachment(prisma, {
       messageId,
       organizationId: actorContext.tenant.organizationId,
@@ -275,14 +309,18 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(attachments.map(toAttachmentRecord))
   })
 
-  app.get('/api/attachments/:id', async (request, reply) => {
+  app.get('/attachments/:attachmentId', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { id } = request.params as { id: string }
+    const params = parseInput(AttachmentIdParamsSchema, request.params, reply, 'params')
+    if (!params) {
+      return reply
+    }
+    const { attachmentId: id } = params
     const attachment = await prisma.attachment.findUnique({ where: { id } })
     if (
       !attachment ||
@@ -319,14 +357,18 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // deliberately reusing canAccessAttachment, which denies KB blobs here — and
   // the same immutable caching. 404 when there is no thumbnail so the client
   // falls back to the original (or a download chip).
-  app.get('/api/attachments/:id/thumbnail', async (request, reply) => {
+  app.get('/attachments/:attachmentId/thumbnail', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { id } = request.params as { id: string }
+    const params = parseInput(AttachmentIdParamsSchema, request.params, reply, 'params')
+    if (!params) {
+      return reply
+    }
+    const { attachmentId: id } = params
     const attachment = await prisma.attachment.findUnique({ where: { id } })
     if (
       !attachment ||
@@ -368,14 +410,27 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // ticket is removed through the task's own route, which audits and publishes.
   // An executor command's image is the command's, although its uploader is
   // the person the command ran for: a run's result still references it.
-  app.delete('/api/attachments/:id', async (request, reply) => {
+  app.delete('/attachments/:attachmentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { id } = request.params as { id: string }
+    const params = parseInput(AttachmentIdParamsSchema, request.params, reply, 'params')
+    if (!params) {
+      return reply
+    }
+    const { attachmentId: id } = params
     const organizationId = actorContext.tenant.organizationId
+    if (options.deleteKnowledgePageAttachment) {
+      const existing = await prisma.attachment.findUnique({
+        where: { id },
+        select: { knowledgePageId: true, organizationId: true },
+      })
+      if (existing?.knowledgePageId && existing.organizationId === organizationId) {
+        return options.deleteKnowledgePageAttachment(request, reply, actorContext, id)
+      }
+    }
     const deletable = await prisma.attachment.findFirst({
       where: {
         id,
@@ -418,6 +473,6 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       throw error
     }
 
-    return reply.code(204).send()
+    return sendNoContent(reply)
   })
 }

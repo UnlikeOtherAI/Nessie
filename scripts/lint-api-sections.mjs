@@ -45,6 +45,42 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
+  [
+    'api/src/sections/knowledge/routes/knowledge-base-access.ts -> api/src/services/policy',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/routes/knowledge-page-attachments.ts -> api/src/contracts/messaging',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/knowledge/routes/knowledge-finder.ts -> api/src/services/agent-core-documents',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/routes/knowledge-provider-options.ts -> api/src/services/push-attention',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/knowledge/routes/uploads.ts -> api/src/contracts/messaging',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/knowledge/services/attachments.ts -> api/src/services/agent-read-primitives',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/services/attachments.ts -> api/src/services/run-derived-read',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/services/document-streams.ts -> api/src/services/run-disclosure',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/services/librarian.ts -> api/src/services/tool-grants',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
 ])
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?\s+from\s+['"](\.\.?\/[^'"]+)['"]|import\s*\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g

@@ -160,7 +160,7 @@ const openCase = async (browser, surface, contextOptions) => {
       state.unexpected.push(`${request.method()} ${path}`)
       return route.fulfill({ json: { error: { code: 'NOT_FOUND', message: 'Not in this fixture' } }, status: 404 })
     }
-    const bytes = /^\/api\/attachments\/([^/]+)(\/thumbnail)?$/.exec(path)
+    const bytes = /^\/api\/v1\/knowledge\/attachments\/([^/]+)(\/thumbnail)?$/.exec(path)
     if (bytes) {
       state.bytes.push(path)
       return route.fulfill({ body: PNG, contentType: 'image/png', status: 200 })
@@ -249,7 +249,7 @@ const thoughtSurface = async (browser, contextOptions) => {
   assert.equal(await toolLines.nth(0).getByTestId('tool-screenshot').count(), 0, 'a call without images shows none')
   assert.deepEqual(
     [...new Set(state.bytes)].sort(),
-    [`/api/attachments/${ORIGINAL_ONLY}`, `/api/attachments/${WITH_THUMBNAIL}/thumbnail`].sort(),
+    [`/api/v1/knowledge/attachments/${ORIGINAL_ONLY}`, `/api/v1/knowledge/attachments/${WITH_THUMBNAIL}/thumbnail`].sort(),
     'the thumbnail where there is one, else the original',
   )
   return { ...opened, dialog, thumbnails }
@@ -264,7 +264,7 @@ const openViewer = async (page, thumbnail, state) => {
   await full.waitFor()
   await assert.doesNotReject(full.evaluate((node) => node.decode()))
   assert.equal(await viewer.locator('#attachment-viewer-title').innerText(), 'kelpie-screenshot-1.png')
-  assert.ok(state.bytes.includes(`/api/attachments/${WITH_THUMBNAIL}`), 'the viewer shows the original')
+  assert.ok(state.bytes.includes(`/api/v1/knowledge/attachments/${WITH_THUMBNAIL}`), 'the viewer shows the original')
   // Screenshot it once its open motion has played out, not mid-fade.
   await viewer.evaluate((panel) => Promise.all(panel.getAnimations().map((animation) => animation.finished)))
   return viewer

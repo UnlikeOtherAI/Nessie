@@ -113,8 +113,8 @@ export const client = {
     if (path === '/api/task-sets/processors') return clone(processors)
     if (path.startsWith('/api/agents')) return [{ id: ids.agent, name: 'Report writer' }]
     if (path === '/api/channels') return [{ id: ids.channel, label: 'Research team' }]
-    if (path.startsWith('/api/knowledge-base/spaces/') && path.includes('/pages')) return [file]
-    if (path.startsWith('/api/knowledge-base/pages/')) return file
+    if (path.startsWith('/api/v1/knowledge/spaces/') && path.includes('/pages')) return [file]
+    if (path.startsWith('/api/v1/knowledge/pages/')) return file
     if (path.includes('/items/')) return clone(items.find((item) => path.endsWith(item.id)))
     if (path === `/api/task-sets/${ids.set}`) return clone(set)
     throw new Error(`Unexpected GET ${path}`)
@@ -122,7 +122,7 @@ export const client = {
   getPage: async (path: string) => {
     calls.push({ method: 'GET', path })
     if (path === '/api/v1/inference/local/hosts') return responsePage([host()], path)
-    if (path.startsWith('/api/knowledge-base/spaces')) return responsePage([{ id: ids.space, name: 'Research' }], path)
+    if (path.startsWith('/api/v1/knowledge/spaces')) return responsePage([{ id: ids.space, name: 'Research' }], path)
     return path.includes('/items') ? responsePage(items, path) : responsePage([set], path)
   },
   post,

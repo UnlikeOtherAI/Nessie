@@ -13,6 +13,7 @@ import type { createRealtimeHub } from '../realtime/hub.js'
 import type { createThoughtService } from '../services/thoughts.js'
 import type { SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
+import type { SpreadsheetRouteContext } from '../sections/knowledge/public.js'
 
 export type RealtimeHub = Awaited<ReturnType<typeof createRealtimeHub>>
 
@@ -63,4 +64,9 @@ export type RouteDeps = ServerContext & {
    * connector UI does.
    */
   mcpSecretStore: SecretStore
+  /**
+   * Process-wide spreadsheet context shared between the `knowledge` section
+   * and the MCP endpoint so both read the same model cache and presence budget.
+   */
+  spreadsheetContext?: SpreadsheetRouteContext
 }

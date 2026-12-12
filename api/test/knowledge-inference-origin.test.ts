@@ -4,13 +4,13 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { KnowledgeInferenceOriginError } from '@nessie/knowledge'
 
-import { enqueueKnowledgeExtract } from '../src/routes/knowledge-base-file-extract.js'
+import { enqueueKnowledgeExtract } from '../src/sections/knowledge/routes/knowledge-base-file-extract.js'
 import {
   enterKnowledgeInferenceActorContext,
   requireApiKnowledgeInferenceOrigin,
   runKnowledgeInferenceRequestContext,
   withKnowledgeInferenceActorContext,
-} from '../src/services/knowledge-inference-origin.js'
+} from '../src/sections/knowledge/services/knowledge-inference-origin.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const PROJECT_ID = '22222222-2222-4222-8222-222222222222'

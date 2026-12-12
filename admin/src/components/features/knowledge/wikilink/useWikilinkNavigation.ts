@@ -18,7 +18,7 @@ const resolvePageSpaceId = async (apiClient: ApiClient, pageId: string): Promise
   const cached = spaceIdCache.get(pageId)
   if (cached) return cached
   try {
-    const page = await apiClient.get<{ spaceId: string }>(`/api/knowledge-base/pages/${pageId}`)
+    const page = await apiClient.get<{ spaceId: string }>(`/api/v1/knowledge/pages/${pageId}`)
     spaceIdCache.set(pageId, page.spaceId)
     return page.spaceId
   } catch {

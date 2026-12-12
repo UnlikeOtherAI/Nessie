@@ -2,8 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import { isAgentVisibleToUser, isTaskAccessibleToUser } from '@nessie/team-admin'
 
-import { buildDisclosureReadableThreadWhere } from './agent-read-primitives.js'
-import { canUserReadRunDerivedRecord } from './run-derived-read.js'
+import { buildDisclosureReadableThreadWhere } from '../../../services/agent-read-primitives.js'
+import { canUserReadRunDerivedRecord } from '../../../services/run-derived-read.js'
 
 type AttachmentAccessRow = {
   id: string

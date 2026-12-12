@@ -8,7 +8,7 @@ import { createFileService, getStorage, type FileService } from '@nessie/runtime
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
-import { registerUploadRoutes } from '../src/routes/uploads.js'
+import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
 
 /**
  * Shared database harness for the attachment route tests: a seeded team, a
@@ -108,7 +108,9 @@ export const buildApp = (
     messageMemoryCaptureConfig: null,
   } as unknown as Parameters<typeof registerCreateThreadMessageRoute>[1]
   registerCreateThreadMessageRoute(app, deps)
-  registerUploadRoutes(app, deps as unknown as Parameters<typeof registerUploadRoutes>[1])
+  void app.register(async (scoped) => {
+    registerUploadRoutes(scoped, deps as unknown as Parameters<typeof registerUploadRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
   return app
 }
 

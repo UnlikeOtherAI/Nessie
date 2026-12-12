@@ -1,21 +1,29 @@
 import { Readable } from 'node:stream'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { attributionFromActorContext, recordStorageTransferUsage } from '@nessie/runtime'
-import type { FileService } from '@nessie/runtime'
+import { attributionFromActorContext } from '@nessie/runtime'
 import {
   coreDocumentFilename,
   isAgentCoreDocumentPage,
   isMarkdownAttachment,
   MARKDOWN_IMPORT_MAX_BYTES,
 } from '@nessie/knowledge'
-import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { toAttachmentRecord } from '../contracts/messaging.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { readStreamCapped } from '../lib/markdown.js'
-import { ZIP_LIST_MAX_BYTES, listZipEntries, readZipEntryText } from '../lib/zip.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import {
+  createApiResponse,
+  parseInput,
+  parseRequest,
+  sendApiError,
+  sendCreated,
+} from '../../../platform/http.js'
+import {
+  ZIP_LIST_MAX_BYTES,
+  listZipEntries,
+  readStreamCapped,
+  readZipEntryText,
+} from '../../../platform/lib.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 import { KnowledgeFileRowError, storeFileWithRollback } from '../services/knowledge-file-store.js'
 import {
   actorAuthorType,
@@ -28,7 +36,20 @@ import {
 } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
 import { enqueueKnowledgeExtract } from './knowledge-base-file-extract.js'
+import {
+  createKnowledgePageAttachmentDeleter,
+  registerKnowledgePageAttachmentRoutes,
+} from './knowledge-page-attachments.js'
 import { sendAttachmentDownload, sendFileServiceError } from './uploads.js'
+
+export { createKnowledgePageAttachmentDeleter }
+
+const SpaceParamsSchema = z.object({ spaceId: NonEmptyStringSchema })
+const PageParamsSchema = z.object({ pageId: NonEmptyStringSchema })
+const PageVersionParamsSchema = z.object({
+  pageId: NonEmptyStringSchema,
+  versionId: NonEmptyStringSchema,
+})
 
 const CreateFileNodeQuerySchema = z.object({
   parentPageId: z.string().uuid().optional(),
@@ -36,46 +57,6 @@ const CreateFileNodeQuerySchema = z.object({
 })
 
 const ZipEntryQuerySchema = z.object({ path: z.string().min(1).max(4096) })
-
-const StorageUsageQuerySchema = z.object({
-  scopeType: z.enum(['organization', 'project', 'team', 'space', 'uploader']).default('organization'),
-  scopeId: z.string().uuid().optional(),
-})
-
-const usageScopeId = (
-  actorContext: AuthorizedActionContext,
-  scopeType: string,
-  scopeId: string | undefined,
-): string | null => {
-  if (scopeType === 'organization') return actorContext.tenant.organizationId
-  return scopeId ?? null
-}
-
-const readUsage = async (
-  fileService: FileService,
-  organizationId: string,
-  scopeType: string,
-  scopeId: string,
-): Promise<{ usedBytes: string; limitBytes: string | null }> => {
-  if (scopeType === 'project') {
-    const u = await fileService.currentUsage({ organizationId, projectId: scopeId })
-    return { usedBytes: u.usedBytes.toString(), limitBytes: u.limitBytes?.toString() ?? null }
-  }
-  if (scopeType === 'team') {
-    const u = await fileService.currentUsage({ organizationId, teamId: scopeId })
-    return { usedBytes: u.usedBytes.toString(), limitBytes: u.limitBytes?.toString() ?? null }
-  }
-  if (scopeType === 'space') {
-    const used = await fileService.usageForScope({ organizationId, spaceId: scopeId })
-    return { usedBytes: used.toString(), limitBytes: null }
-  }
-  if (scopeType === 'uploader') {
-    const used = await fileService.usageForScope({ organizationId, uploaderId: scopeId })
-    return { usedBytes: used.toString(), limitBytes: null }
-  }
-  const u = await fileService.currentUsage({ organizationId })
-  return { usedBytes: u.usedBytes.toString(), limitBytes: u.limitBytes?.toString() ?? null }
-}
 
 export const registerKnowledgeBaseFileRoutes = (
   app: FastifyInstance,
@@ -105,14 +86,18 @@ export const registerKnowledgeBaseFileRoutes = (
   }
 
   // ─── Create a file node in a space ────────────────────────────────────────
-  app.post('/api/knowledge-base/spaces/:spaceId/files', async (request, reply) => {
+  app.post('/spaces/:spaceId/files', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const query = parseInput(CreateFileNodeQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
+    const parsed = parseRequest(
+      { params: SpaceParamsSchema, query: CreateFileNodeQuerySchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { params: { spaceId }, query } = parsed
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
     const viewer = await buildViewer(actorContext)
     const space = await accessSpace(actorContext, spaceId, viewer, 'write', reply)
     if (!space) return reply
@@ -172,7 +157,7 @@ export const registerKnowledgeBaseFileRoutes = (
           metadata: { spaceId, title: page.title, kind: 'file', importedFrom: 'markdown' },
           ...requestIds(request),
         })
-        return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
+        return sendCreated(reply, attachPageEnvelope(page, decision))
       } catch (error) {
         if (error instanceof KnowledgeFileRowError) {
           return sendKnowledgeMutationError(request, reply, error.cause, {
@@ -253,16 +238,18 @@ export const registerKnowledgeBaseFileRoutes = (
         mime,
       })
     }
-    return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
+    return sendCreated(reply, attachPageEnvelope(page, decision))
   })
 
   // ─── Upload a new version of a file node ──────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/file-version', async (request, reply) => {
+  app.post('/pages/:pageId/file-version', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const params = parseInput(PageParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { pageId } = params
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     if (page.kind !== 'file') {
@@ -374,17 +361,19 @@ export const registerKnowledgeBaseFileRoutes = (
         mime,
       })
     }
-    return reply.code(201).send(createApiResponse(version))
+    return sendCreated(reply, version)
   })
 
   // ─── Download a specific version's file ───────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/download', async (request, reply) => {
+  app.get('/pages/:pageId/versions/:versionId/download', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const params = parseInput(PageVersionParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { pageId, versionId } = params
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -416,12 +405,14 @@ export const registerKnowledgeBaseFileRoutes = (
   })
 
   // ─── List the contents of a zip file node (no extraction to disk) ─────────
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/zip', async (request, reply) => {
+  app.get('/pages/:pageId/versions/:versionId/zip', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const params = parseInput(PageVersionParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { pageId, versionId } = params
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -449,14 +440,18 @@ export const registerKnowledgeBaseFileRoutes = (
   })
 
   // ─── Peek a single text entry inside a zip ────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/zip/entry', async (request, reply) => {
+  app.get('/pages/:pageId/versions/:versionId/zip/entry', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const query = parseInput(ZipEntryQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const parsed = parseRequest(
+      { params: PageVersionParamsSchema, query: ZipEntryQuerySchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { params: { pageId, versionId }, query } = parsed
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -486,145 +481,5 @@ export const registerKnowledgeBaseFileRoutes = (
     return createApiResponse(result)
   })
 
-  // ─── List a page's drawer attachments ─────────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/attachments', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
-    if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
-    const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
-    if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
-    const attachments = await prisma.attachment.findMany({
-      where: { knowledgePageId: pageId, organizationId: actorContext.tenant.organizationId },
-      orderBy: { createdAt: 'asc' },
-    })
-    return createApiResponse(attachments.map(toAttachmentRecord))
-  })
-
-  // ─── Upload a drawer attachment to a page ─────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/attachments', async (request, reply) => {
-    const startedAt = Date.now()
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
-    if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
-    const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
-    if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'write', reply))) return reply
-
-    const file = await requireFilePart(request, reply)
-    if (!file) return reply
-    const mime = file.mimetype || 'application/octet-stream'
-    const filename = file.filename || 'upload.bin'
-
-    try {
-      const { attachment, bytesWritten } = await fileService.store({
-        attribution: attributionFromActorContext(actorContext),
-        organizationId: actorContext.tenant.organizationId,
-        uploaderId: actorContext.actor.actorId,
-        filename,
-        mime,
-        body: file.file,
-        knowledgePageId: pageId,
-        scope: { projectId: page.projectId, teamId: page.teamId, spaceId: page.spaceId },
-      })
-      if (file.file.truncated) {
-        await fileService.delete(
-          attachment.id,
-          actorContext.tenant.organizationId,
-          attributionFromActorContext(actorContext),
-        )
-        sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
-        return reply
-      }
-      void recordStorageTransferUsage(prisma, {
-        attribution: attributionFromActorContext(actorContext),
-        bytes: bytesWritten,
-        latencyMs: Date.now() - startedAt,
-        metadata: { attachmentId: attachment.id, source: 'api.kb.attachment' },
-        operation: 'upload',
-      }).catch(() => undefined)
-      return reply.code(201).send(createApiResponse(toAttachmentRecord(attachment)))
-    } catch (error) {
-      if (sendFileServiceError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  // ─── Download a page attachment ───────────────────────────────────────────
-  app.get('/api/knowledge-base/attachments/:attachmentId/download', async (request, reply) => {
-    const startedAt = Date.now()
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
-    if (!decision) return reply
-    const { attachmentId } = request.params as { attachmentId: string }
-    const row = await prisma.attachment.findUnique({ where: { id: attachmentId } })
-    if (!row?.knowledgePageId || row.organizationId !== actorContext.tenant.organizationId) {
-      return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
-    }
-    const page = await provider.getPage(actorContext.tenant.organizationId, row.knowledgePageId)
-    if (!page) return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
-    const download = await fileService.openDownload(
-      attachmentId,
-      actorContext.tenant.organizationId,
-    )
-    if (!download) {
-      return sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'Attachment bytes not found')
-    }
-    return sendAttachmentDownload(request, reply, download, {
-      attribution: attributionFromActorContext(actorContext),
-      prisma,
-      source: 'api.kb.attachment',
-      startedAt,
-    })
-  })
-
-  // ─── Delete a page attachment ─────────────────────────────────────────────
-  app.delete('/api/knowledge-base/attachments/:attachmentId', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
-    if (!decision) return reply
-    const { attachmentId } = request.params as { attachmentId: string }
-    const row = await prisma.attachment.findUnique({ where: { id: attachmentId } })
-    if (!row?.knowledgePageId || row.organizationId !== actorContext.tenant.organizationId) {
-      return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
-    }
-    const page = await provider.getPage(actorContext.tenant.organizationId, row.knowledgePageId)
-    if (!page) return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'write', reply))) return reply
-    await fileService.delete(
-      attachmentId,
-      actorContext.tenant.organizationId,
-      attributionFromActorContext(actorContext),
-      { projectId: page.projectId, teamId: page.teamId, spaceId: page.spaceId },
-    )
-    return reply.code(204).send()
-  })
-
-  // ─── Storage usage (reporting) ────────────────────────────────────────────
-  app.get('/api/knowledge-base/storage-usage', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const query = parseInput(StorageUsageQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_space', 'view')
-    if (!decision) return reply
-    const scopeType = query.scopeType ?? 'organization'
-    const scopeId = usageScopeId(actorContext, scopeType, query.scopeId)
-    if (!scopeId) {
-      return sendApiError(reply, 400, 'SCOPE_ID_REQUIRED', 'scopeId is required for this scope')
-    }
-    const usage = await readUsage(fileService, actorContext.tenant.organizationId, scopeType, scopeId)
-    return createApiResponse(usage)
-  })
+  registerKnowledgePageAttachmentRoutes(app, deps)
 }

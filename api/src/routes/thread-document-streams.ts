@@ -8,12 +8,12 @@ import {
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
+  createKnowledgeAccess,
   getThreadDocumentStream,
   listThreadDocumentStreams,
   retargetDocumentStream,
-} from '../services/document-streams.js'
+} from '../sections/knowledge/public.js'
 import { findThreadForUser } from '../services/message-read-state.js'
-import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
 
 // Live document composition: bootstrap reads for the popup plus the address

@@ -8,7 +8,7 @@ import { createNativeKnowledgeProvider, knowledgeExtractJobKey } from '@nessie/k
 import { KNOWLEDGE_EXTRACT_TOPIC } from '@nessie/schemas'
 import type { AuthorizedActionContext, KnowledgeIndexingState } from '@nessie/schemas'
 
-import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
+import { registerKnowledgeFinderRoutes } from '../src/sections/knowledge/routes/knowledge-finder.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
@@ -124,17 +124,19 @@ dbTest('reindex retries an exhausted job and refuses what it cannot help', async
     actor: { actorId: user.id, actorType: 'user', roles: ['owner'] },
     tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   } as unknown as AuthorizedActionContext
-  registerKnowledgeFinderRoutes(app, {
-    prisma,
-    knowledgeProvider: provider,
-    fileService: { usageForScope: async () => 0n },
-    isProjectAccessibleToActor: async () => true,
-    requireActorContext: () => actorContext,
-  } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
+  await app.register(async (scoped) => {
+    registerKnowledgeFinderRoutes(scoped, {
+      prisma,
+      knowledgeProvider: provider,
+      fileService: { usageForScope: async () => 0n },
+      isProjectAccessibleToActor: async () => true,
+      requireActorContext: () => actorContext,
+    } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
 
   const reindex = (pageId: string) => app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/pages/${pageId}/reindex`,
+    url: `/api/v1/knowledge/pages/${pageId}/reindex`,
   })
 
   // A folder has nothing to index, and an image never will be searchable.

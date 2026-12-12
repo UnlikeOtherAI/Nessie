@@ -12,8 +12,9 @@ import {
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import { createApiResponse, parseInput, parseRequest, sendApiError, sendCreated } from '../../../platform/http.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 import {
   requestIds,
   requireKnowledgePolicy,
@@ -34,6 +35,13 @@ import {
  * `openPage` helper, which is handed in so there is exactly one definition of
  * "load a spreadsheet and enforce its space".
  */
+
+const PageParamsSchema = z.object({ pageId: NonEmptyStringSchema })
+const FilterParamsSchema = z.object({
+  pageId: NonEmptyStringSchema,
+  sheet: NonEmptyStringSchema,
+})
+const PresenceDeleteQuerySchema = z.object({ clientId: z.string().optional() })
 
 const NamedVersionBodySchema = z.object({
   changeComment: z.string().min(1).max(500),
@@ -61,16 +69,19 @@ export const registerKnowledgeSpreadsheetFilterRoutes = (
   const { service } = context
 
   // ─── Filters ──────────────────────────────────────────────────────────────
-  const filterParams = (request: { params: unknown }) => {
-    const { pageId, sheet } = request.params as { pageId: string; sheet: string }
-    return { pageId, sheet: Number(sheet) }
+  const parseFilterParams = (request: FastifyRequest, reply: FastifyReply) => {
+    const params = parseInput(FilterParamsSchema, request.params, reply, 'params')
+    if (!params) return null
+    return { pageId: params.pageId, sheet: Number(params.sheet) }
   }
 
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/filters/:sheet', async (request, reply) => {
+  app.get('/pages/:pageId/spreadsheet/filters/:sheet', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const { pageId, sheet } = filterParams(request)
+    const parsed = parseFilterParams(request, reply)
+    if (!parsed) return reply
+    const { pageId, sheet } = parsed
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     try {
       const filters = await getSpreadsheetFilters(service, {
@@ -102,7 +113,9 @@ export const registerKnowledgeSpreadsheetFilterRoutes = (
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit'))) return reply
-      const { pageId, sheet } = filterParams(request)
+      const parsed = parseFilterParams(request, reply)
+      if (!parsed) return reply
+      const { pageId, sheet } = parsed
       if (!(await openPage(actorContext, pageId, 'write', reply))) return reply
       try {
         return createApiResponse(
@@ -125,26 +138,30 @@ export const registerKnowledgeSpreadsheetFilterRoutes = (
     }
 
   app.put(
-    '/api/knowledge-base/pages/:pageId/spreadsheet/filters/:sheet',
+    '/pages/:pageId/spreadsheet/filters/:sheet',
     filterWriter((input, body) => setSpreadsheetFilter(service, { ...input, model: body })),
   )
   app.delete(
-    '/api/knowledge-base/pages/:pageId/spreadsheet/filters/:sheet',
+    '/pages/:pageId/spreadsheet/filters/:sheet',
     filterWriter((input) => clearSpreadsheetFilter(service, input)),
   )
   app.post(
-    '/api/knowledge-base/pages/:pageId/spreadsheet/filters/:sheet/reapply',
+    '/pages/:pageId/spreadsheet/filters/:sheet/reapply',
     filterWriter((input) => reapplySpreadsheetFilter(service, input)),
   )
 
   // ─── Named versions ───────────────────────────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/spreadsheet/versions', async (request, reply) => {
+  app.post('/pages/:pageId/spreadsheet/versions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit'))) return reply
-    const body = parseInput(NamedVersionBodySchema, request.body, reply)
-    if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const parsed = parseRequest(
+      { body: NamedVersionBodySchema, params: PageParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { body, params: { pageId } } = parsed
     if (!(await openPage(actorContext, pageId, 'write', reply))) return reply
     try {
       const snapshot = await createSpreadsheetSnapshot(service, {
@@ -164,20 +181,24 @@ export const registerKnowledgeSpreadsheetFilterRoutes = (
         metadata: { versionId: snapshot.versionId, seq: snapshot.seq, reason: 'named' },
         ...requestIds(request),
       })
-      return reply.code(201).send(createApiResponse(snapshot))
+      return sendCreated(reply, snapshot)
     } catch (error) {
       return sendSpreadsheetError(reply, error)
     }
   })
 
   // ─── Presence ─────────────────────────────────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/presence', async (request, reply) => {
+  app.post('/pages/:pageId/presence', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const body = parseInput(PresenceBodySchema, request.body, reply)
-    if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const parsed = parseRequest(
+      { body: PresenceBodySchema, params: PageParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { body, params: { pageId } } = parsed
     // Read access is enough to say where you are; a draft needs write, and
     // `publishSpreadsheetPresence` is what refuses one without it.
     const opened = await openPage(actorContext, pageId, 'read', reply)
@@ -197,12 +218,17 @@ export const registerKnowledgeSpreadsheetFilterRoutes = (
     }
   })
 
-  app.delete('/api/knowledge-base/pages/:pageId/presence', async (request, reply) => {
+  app.delete('/pages/:pageId/presence', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const { pageId } = request.params as { pageId: string }
-    const { clientId } = request.query as { clientId?: string }
+    const parsed = parseRequest(
+      { params: PageParamsSchema, query: PresenceDeleteQuerySchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { params: { pageId }, query: { clientId } } = parsed
     if (!clientId) return sendApiError(reply, 400, 'CLIENT_ID_REQUIRED', 'A clientId is required')
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     await publishSpreadsheetPresenceLeave(service, {

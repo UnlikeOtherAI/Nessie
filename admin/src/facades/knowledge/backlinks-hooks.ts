@@ -19,7 +19,7 @@ export const useKnowledgeBacklinks = (pageId?: string) => {
     // documents the new page never references.
     placeholderData: undefined,
     queryKey: knowledgeKeys.backlinks(pageId),
-    queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}/backlinks`),
+    queryFn: () => apiClient.get(`/api/v1/knowledge/pages/${pageId}/backlinks`),
     enabled: Boolean(pageId),
   })
 }
