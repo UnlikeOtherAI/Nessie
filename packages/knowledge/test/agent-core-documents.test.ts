@@ -57,7 +57,7 @@ const coreRow = (
 
 const prismaWith = (rows: unknown[]): PrismaClient => ({
   agentCoreDocument: { findMany: async () => rows },
-  agentCoreDocumentMigration: { findUnique: async () => ({ documentCount: 2 }) },
+  operationReceipt: { findUnique: async () => ({ id: 'migration-1', payload: { documentCount: 2 } }) },
 } as unknown as PrismaClient)
 
 test('core files are authorized and stamped before their bytes are opened', async () => {

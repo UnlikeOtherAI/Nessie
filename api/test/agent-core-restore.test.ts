@@ -62,8 +62,9 @@ dbTest('an archived required source is read-only until an explicit, idempotent h
   await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
   await f.prisma.knowledgePage.update({ where: { id: f.style.pageId }, data: { status: 'archived' } })
   const run = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id, status: 'running' } })
-  const snapshot = await f.prisma.runCoreDocumentSnapshot.create({ data: { runId: run.id,
-    versionId: f.version.id, role: 'working_rules' } })
+  const snapshot = { id: randomUUID(), versionId: f.version.id, role: 'working_rules', createdAt: new Date().toISOString() }
+  await f.prisma.run.update({ where: { id: run.id }, data: {
+    coreDocumentSnapshots: [snapshot], coreDocumentVersionIds: [f.version.id] } })
   const before = await f.prisma.knowledgePage.findUniqueOrThrow({ where: { id: f.style.pageId } })
   const oldVersions = await f.prisma.knowledgePageVersion.findMany({ where: { pageId: f.style.pageId } })
   const attachments = await f.prisma.attachment.count({ where: { organizationId: f.org.id } })
@@ -96,7 +97,7 @@ dbTest('an archived required source is read-only until an explicit, idempotent h
   assert.equal(loaded.json().data.coreDocuments.find((row: { role: string }) => row.role === 'working_rules').markdown, '')
   assert.equal(await f.prisma.knowledgePageVersion.count({ where: { pageId: f.style.pageId } }), 2,
     'only the subsequent normal read repairs the provably empty source')
-  assert.deepEqual(await f.prisma.runCoreDocumentSnapshot.findUniqueOrThrow({ where: { id: snapshot.id } }), snapshot)
+  assert.deepEqual((await f.prisma.run.findUniqueOrThrow({ where: { id: run.id }, select: { coreDocumentSnapshots: true } })).coreDocumentSnapshots, [snapshot])
 })
 
 dbTest('restore keeps original human authority, current team membership, exact role and retained-page boundaries', async t => {

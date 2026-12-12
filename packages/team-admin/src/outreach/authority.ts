@@ -30,7 +30,7 @@ export const outreachSenderUsable = async (
   db: OutreachDb, scope: OutreachScope, endpointId: string, options: { managersOnly?: boolean } = {},
 ) => {
   const endpoint = await db.commsEndpoint.findFirst({ where: { id: endpointId, organizationId: scope.organizationId,
-    status: 'active', teamId: scope.teamId, provider: { in: [...OUTREACH_CHANNELS] }, whatsAppConnection: null },
+    status: 'active', teamId: scope.teamId, provider: { in: [...OUTREACH_CHANNELS] }, whatsappPhoneId: null },
   select: { address: true, externalAccountId: true, id: true, organizationId: true, provider: true, teamId: true } })
   const grant = endpoint ? await db.commsEndpointGrant.findUnique({ where: { endpointId_userId: {
     endpointId: endpoint.id, userId: scope.userId } }, select: { role: true } }) : null

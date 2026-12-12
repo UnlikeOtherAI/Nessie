@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseWhatsAppConnection, serializeWhatsAppConnection } from '@nessie/db'
 import { advanceCommsEndpointFences, removeCommsEndpointAgents } from '@nessie/team-admin'
 
 /*
@@ -34,23 +35,44 @@ const endChannel = async (
  * lock orders this against a completion of the same number.
  */
 export const disconnectClientsWhatsApp = async (prisma: PrismaClient, input: Input): Promise<boolean> => {
-  const binding = await prisma.commsWhatsAppConnection.findUnique({ where: { endpointId: input.endpointId },
-    select: { phoneId: true } })
-  if (!binding) return false
+  const initial = await prisma.commsEndpoint.findUnique({
+    where: { id: input.endpointId },
+    select: { whatsappPhoneId: true },
+  })
+  if (!initial?.whatsappPhoneId) return false
+  const phoneId = initial.whatsappPhoneId
   return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'whatsapp:' + binding.phoneId}, 0))`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'whatsapp:' + phoneId}, 0))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
     await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${input.endpointId}::uuid FOR UPDATE`
     // Sharing a personal number may have moved its connection to the Team channel meanwhile.
-    const endpoint = await tx.commsEndpoint.findFirst({ where: { id: input.endpointId,
-      organizationId: input.organizationId, provider: 'whatsapp', audience: { not: null },
-      whatsAppConnection: { is: { phoneId: binding.phoneId } } }, select: { status: true, roomChannelId: true } })
-    if (!endpoint) return false
-    await tx.commsWhatsAppConnection.update({ where: { endpointId: input.endpointId }, data: {
-      tokenCiphertext: null, subscribedAt: null, setupClaimId: null, setupRetryAt: null,
-    } })
+    const endpoint = await tx.commsEndpoint.findFirst({
+      where: {
+        id: input.endpointId,
+        organizationId: input.organizationId,
+        provider: 'whatsapp',
+        audience: { not: null },
+        whatsappPhoneId: phoneId,
+      },
+      select: { status: true, roomChannelId: true, whatsappConnection: true },
+    })
+    const conn = parseWhatsAppConnection(endpoint?.whatsappConnection)
+    if (!endpoint || !conn) return false
+    const cleared = serializeWhatsAppConnection({
+      ...conn,
+      tokenCiphertext: null,
+      subscribedAt: null,
+      setupClaimId: null,
+      setupRetryAt: null,
+    })
+    await tx.commsEndpoint.update({
+      where: { id: input.endpointId },
+      data: {
+        whatsappConnection: cleared,
+        ...(endpoint.status === 'disconnected' ? {} : { status: 'disconnected' }),
+      },
+    })
     if (endpoint.status === 'disconnected') return true
-    await tx.commsEndpoint.update({ where: { id: input.endpointId }, data: { status: 'disconnected' } })
     await endChannel(tx, input, { roomChannelId: endpoint.roomChannelId, provider: 'whatsapp' })
     return true
   })

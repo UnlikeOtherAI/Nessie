@@ -45,7 +45,10 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
         `sms-financial:${row.id}`, `sms-prepaid-retire:${row.id}`,
       ]) } } })
       await prisma.smsOperation.deleteMany({ where: { organizationId: org.id } })
-      await prisma.phoneVoiceBinding.deleteMany({ where: { allocation: { endpoint: { organizationId: org.id } } } })
+      await prisma.smsAllocation.updateMany({
+        where: { endpoint: { organizationId: org.id } },
+        data: { voiceBindingAgentId: null, voiceBinding: undefined },
+      })
       await prisma.smsAllocation.deleteMany({ where: { endpoint: { organizationId: org.id } } })
       await prisma.smsNumber.deleteMany({ where: { organizationId: org.id } })
       await prisma.smsApplication.deleteMany({ where: { business: { organizationId: org.id } } })

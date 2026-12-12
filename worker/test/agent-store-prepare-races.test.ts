@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { parseAgentListingFindingDecisions } from '@nessie/db'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { parseStoredFindings, preparedTextDigest } from '@nessie/team-admin'
 
@@ -154,16 +155,20 @@ dbTest('a draft is re-checked without changing its status, and decisions about o
   const seed = await seedVersion(prisma, { items: [{ kind: 'memory', preparedText: text, state: 'checking', title: 'm' }], status: 'draft' })
   try {
     const item = seed.items.find((row) => row.title === 'm')!
-    await prisma.agentListingFindingDecision.createMany({
-      data: [
-        { decidedByUserId: seed.userId, findingId: 'stale', itemDigest: preparedTextDigest('Thank Jana by name.'), itemId: item.id, versionId: seed.versionId },
-        { decidedByUserId: seed.userId, findingId: 'current', itemDigest: preparedTextDigest(text), itemId: item.id, versionId: seed.versionId },
-      ],
+    await prisma.agentListingVersion.update({
+      where: { id: seed.versionId },
+      data: {
+        findingDecisions: [
+          { id: 'dec-stale', decidedByUserId: seed.userId, findingId: 'stale', itemDigest: preparedTextDigest('Thank Jana by name.'), itemId: item.id, decision: 'accepted', decidedAt: new Date().toISOString() },
+          { id: 'dec-current', decidedByUserId: seed.userId, findingId: 'current', itemDigest: preparedTextDigest(text), itemId: item.id, decision: 'accepted', decidedAt: new Date().toISOString() },
+        ],
+      },
     })
     await executeAgentStorePrepareJob(scriptedModel((call) => judgeAnswer(call.items)).deps(prisma), job(payloadOf(seed)))
-    assert.equal((await prisma.agentListingVersion.findUniqueOrThrow({ where: { id: seed.versionId } })).status, 'draft')
+    const updatedVersion = await prisma.agentListingVersion.findUniqueOrThrow({ where: { id: seed.versionId } })
+    assert.equal(updatedVersion.status, 'draft')
     assert.deepEqual((await itemsOf(seed.versionId)).map((row) => row.state), ['checked', 'checked'])
-    const decisions = await prisma.agentListingFindingDecision.findMany({ where: { itemId: item.id } })
+    const decisions = parseAgentListingFindingDecisions(updatedVersion.findingDecisions).filter((d) => d.itemId === item.id)
     assert.deepEqual(decisions.map((decision) => decision.findingId), ['current'])
   } finally {
     await removeSeed(prisma, seed)

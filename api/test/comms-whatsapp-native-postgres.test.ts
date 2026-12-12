@@ -83,12 +83,14 @@ dbTest('WhatsApp browser completion is single-use and bound to the initiating me
       const { receipt } = saved.json()
       assert.deepEqual(Object.keys(saved.json()), ['receipt'])
       assert.equal((await postBrowserResult(origin)).statusCode, 409)
-      const stored = await prisma.commsMetaConnectSession.findFirstOrThrow({ where: { organizationId } })
-      assert.equal(stored.status, 'authorized')
-      assert.ok(stored.discoveryCiphertext && !stored.discoveryCiphertext.includes(code))
-      assert.equal((await app.inject({ method: 'GET', url: '/api/comms/meta/connect/' + stored.id })).statusCode, 404)
+      const stored = await prisma.ephemeralAuthToken.findFirstOrThrow({
+        where: { kind: 'comms_meta_connect_session', organizationId },
+      })
+      assert.equal((stored.payload as Record<string, unknown>).status, 'authorized')
+      assert.ok(stored.secretCiphertext && !stored.secretCiphertext.includes(code))
+      assert.equal((await app.inject({ method: 'GET', url: '/api/comms/meta/connect/' + stored.subjectId })).statusCode, 404)
       const wrongCallback = await app.inject({
-        method: 'GET', url: '/api/comms/meta/callback?' + new URLSearchParams({ state: stored.stateToken, code }),
+        method: 'GET', url: '/api/comms/meta/callback?' + new URLSearchParams({ state: stored.lookupKey, code }),
       })
       assert.match(String(wrongCallback.headers.location), /error=state_invalid$/)
 
@@ -106,9 +108,10 @@ dbTest('WhatsApp browser completion is single-use and bound to the initiating me
       const { proof, address, needsRegistration } = reviewed.json().data
       assert.equal(address, '+15550001234')
       assert.equal(needsRegistration, false)
-      assert.equal((await prisma.commsMetaConnectSession.findUniqueOrThrow({ where: { id: stored.id } }))
-        .discoveryCiphertext, null)
-      assert.equal(await prisma.commsWhatsAppConnection.count({ where: { phoneId } }), 0)
+      assert.equal((await prisma.ephemeralAuthToken.findUniqueOrThrow({
+        where: { kind_lookupKey: { kind: stored.kind, lookupKey: stored.lookupKey } },
+      })).secretCiphertext, null)
+      assert.equal(await prisma.commsEndpoint.count({ where: { whatsappPhoneId: phoneId } }), 0)
       assert.equal((await app.inject(nativeMutation(complete, { proof, audience: 'team' }))).statusCode, 409)
       assert.equal(subscriptions, 0)
       const connected = await app.inject(nativeMutation(complete, { proof, audience: 'personal' }))

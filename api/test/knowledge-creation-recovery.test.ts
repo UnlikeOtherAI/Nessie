@@ -74,7 +74,9 @@ dbTest('failed creation rolls back its receipt and hooks; retained tombstones re
   } })
   const key = randomUUID(), body = { title: 'Recoverable', body: '<p>Keep this</p>' }
   assert.equal((await create(key, body)).statusCode, 400)
-  assert.equal(await prisma.knowledgePageCreationReceipt.count({ where: { organizationId: org.id } }), 0)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: 'knowledge_page_creation', organizationId: org.id },
+  }), 0)
   assert.equal(await prisma.knowledgePage.count({ where: { organizationId: org.id } }), 0)
   fail = false
   const created = await create(key, body)
@@ -84,8 +86,10 @@ dbTest('failed creation rolls back its receipt and hooks; retained tombstones re
   assert.equal((await receipt(key)).statusCode, 410)
   assert.equal((await create(key, body)).statusCode, 410)
   await prisma.knowledgePage.delete({ where: { id: pageId } })
-  await prisma.knowledgePageCreationReceipt.updateMany({ where: { organizationId: org.id },
-    data: { createdAt: new Date('2000-01-01') } })
+  await prisma.operationReceipt.updateMany({
+    where: { scopeKind: 'knowledge_page_creation', organizationId: org.id },
+    data: { createdAt: new Date('2000-01-01') },
+  })
   assert.equal((await receipt(key)).statusCode, 410)
   assert.equal((await create(key, body)).statusCode, 410)
   assert.equal(await prisma.knowledgePage.count({ where: { organizationId: org.id } }), 0)

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { loadConfig, type ModelConfig } from '@nessie/config'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { recordInferenceUsage, type LedgerIdentityService } from '@nessie/runtime'
 import {
   CONTACT_JUDGE_PROMPT_VERSION,
@@ -188,8 +189,15 @@ export const executeCommsContactJudgeJob = async (
     const input: JudgeInput = { a: await judgeSide(prisma, low), b: await judgeSide(prisma, high) }
     if (input.a.names.length === 0 || input.b.names.length === 0) continue
     const inputHash = contactJudgeInputHash(input)
-    const judged = await prisma.commsContactJudgement.findUnique({
-      where: { pairKey_inputHash: { pairKey, inputHash } }, select: { id: true },
+    const judged = await prisma.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONTACT_JUDGEMENT,
+          scopeId: pairKey,
+          operationKey: inputHash,
+        },
+      },
+      select: { id: true },
     })
     if (judged) continue
 
@@ -226,22 +234,27 @@ export const executeCommsContactJudgeJob = async (
     if (!verdict) continue
     const invocation = result.invocations.at(-1)
     const model = invocation?.model ?? target.model ?? 'unknown'
-    const created = await prisma.commsContactJudgement.createMany({
+    const judgedAt = now()
+    const created = await prisma.operationReceipt.createMany({
       data: [{
+        scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONTACT_JUDGEMENT,
+        scopeId: pairKey,
+        operationKey: inputHash,
         id: judgementId,
         organizationId: identity.organizationId,
-        teamId: identity.teamId,
-        pairKey,
-        inputHash,
-        contactId: low,
-        otherContactId: high,
-        verdict: verdict.verdict,
-        reason: verdict.reason,
-        model,
-        provider: invocation?.provider ?? target.provider,
-        promptVersion: CONTACT_JUDGE_PROMPT_VERSION,
-        originUserId: payload.origin?.userId ?? null,
-        judgedAt: now(),
+        status: verdict.verdict,
+        createdAt: judgedAt,
+        payload: {
+          teamId: identity.teamId,
+          contactId: low,
+          otherContactId: high,
+          reason: verdict.reason,
+          model,
+          provider: invocation?.provider ?? target.provider,
+          promptVersion: CONTACT_JUDGE_PROMPT_VERSION,
+          originUserId: payload.origin?.userId ?? null,
+          judgedAt: judgedAt.toISOString(),
+        },
       }],
       skipDuplicates: true,
     })

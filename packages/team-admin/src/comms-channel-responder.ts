@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import type { CommsAgentMode } from '@nessie/schemas'
 
@@ -123,7 +123,12 @@ const connectedChannel = (organizationId: string, teamId: string,
   organizationId,
   teamId,
   OR: [{ provider: { in: ['facebook', 'instagram', 'sms', 'email', 'web', 'apple_business'] } },
-    { provider: 'whatsapp', audience: 'team', status: 'active', whatsAppConnection: { subscribedAt: { not: null } } }],
+    {
+      provider: 'whatsapp',
+      audience: 'team',
+      status: 'active',
+      whatsappConnection: { path: ['subscribedAt'], not: Prisma.JsonNull },
+    }],
   status: { not: 'disconnected' as const },
   AND: [audience, { personalOwnerUserId: null }, { smsAllocations: { none: { personalOwnerSub: { not: null },
     messagingSharedAt: null } } }],

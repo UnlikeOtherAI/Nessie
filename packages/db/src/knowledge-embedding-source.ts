@@ -49,8 +49,8 @@ export const admitKnowledgeEmbeddingSourceInTransaction = async (
         AND cardinality(${agents.map(a => a.id)}::text[]) = 0)
       OR EXISTS (SELECT 1 FROM knowledge_page_versions previous
         WHERE previous.page_id = v.page_id AND previous.embedding_source = 'omitted_private_source')
-      OR EXISTS (SELECT 1 FROM run_core_document_snapshots snap JOIN runs r ON r.id = snap.run_id
-        WHERE snap.version_id = v.id AND r.personal_inference_snapshot IS NOT NULL)
+      OR EXISTS (SELECT 1 FROM runs r
+        WHERE r.core_document_version_ids @> ARRAY[v.id] AND r.personal_inference_snapshot IS NOT NULL)
       OR EXISTS (SELECT 1 FROM agents a WHERE a.id::text = ANY(${agents.map(a => a.id)}::text[])
         AND (a.provider IN ('executor/chatgpt', 'local/ollama') OR a.local_inference_binding_id IS NOT NULL
           OR EXISTS (SELECT 1 FROM model_subscription_agent_grants g WHERE g.agent_id = a.id

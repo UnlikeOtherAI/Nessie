@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
+import { parseWhatsAppConnection, serializeWhatsAppConnection } from '@nessie/db'
 import { CommsStoredAttachmentsSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { advanceCommsEndpointFences, captureCommsSourceAuthority, hasPendingCommsAttachment,
   queueCommsAttachmentSync, resolveContactIdentity } from '@nessie/team-admin'
@@ -60,11 +61,10 @@ export const shareWhatsAppNumber = async (deps: RouteDeps, actor: AuthorizedActi
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.id}))`
     await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${input.id}::uuid FOR UPDATE`
     const source = await tx.commsEndpoint.findFirst({ where: { id: input.id, organizationId: scope.organizationId,
-      teamId: scope.teamId, personalOwnerUserId: scope.userId, provider: 'whatsapp', audience: 'personal', address: input.address },
-      include: { whatsAppConnection: true } })
+      teamId: scope.teamId, personalOwnerUserId: scope.userId, provider: 'whatsapp', audience: 'personal', address: input.address } })
     if (!source || !await canShareMailboxInTeam(tx, actor)) throw new WhatsAppSetupError('NUMBER_UNAVAILABLE')
     if (source.promotedToEndpointId) return { endpointId: source.promotedToEndpointId }
-    const binding = source.whatsAppConnection
+    const binding = parseWhatsAppConnection(source.whatsappConnection)
     if (!binding?.subscribedAt || !binding.tokenCiphertext || source.status !== 'active' || source.monitorUserId !== scope.userId)
       throw new WhatsAppSetupError('NUMBER_UNAVAILABLE')
     if (await tx.commsMessage.count({ where: { stream: { endpointId: source.id },
@@ -73,14 +73,15 @@ export const shareWhatsAppNumber = async (deps: RouteDeps, actor: AuthorizedActi
     const now = new Date()
     await advanceCommsEndpointFences(tx, source.id)
     await tx.commsEndpoint.update({ where: { id: source.id }, data: { status: 'disconnected',
-      externalAccountId: 'archived:' + source.id, monitorAuthorityRevision: { increment: 1 } } })
+      externalAccountId: 'archived:' + source.id, monitorAuthorityRevision: { increment: 1 },
+      whatsappPhoneId: null, whatsappConnection: Prisma.DbNull } })
     const endpoint = await tx.commsEndpoint.create({ data: { id: targetId, organizationId: scope.organizationId,
       teamId: scope.teamId,
       label: source.label, address: source.address, provider: 'whatsapp', externalAccountId: binding.phoneId,
+      whatsappPhoneId: binding.phoneId, whatsappConnection: serializeWhatsAppConnection(binding),
       audience: 'team', sharedAt: now, senderActivatedAt: now, senderActivatedByUserId: scope.userId, status: 'active',
       syncHealthCode: 'healthy', monitorUserId: scope.userId, monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, scope, actor),
       grants: { create: { userId: scope.userId, grantedByUserId: scope.userId, role: 'manager' } } } })
-    await tx.commsWhatsAppConnection.update({ where: { endpointId: source.id }, data: { endpointId: targetId } })
     await publishWhatsAppHistory(tx, source.id, endpoint, now)
     await tx.commsEndpoint.update({ where: { id: source.id }, data: { promotedToEndpointId: targetId } })
     return { endpointId: targetId }

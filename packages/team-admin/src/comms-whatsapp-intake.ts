@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseWhatsAppConnection } from '@nessie/db'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
 import type { WhatsAppInboundEvent } from '@nessie/comms-meta'
 import { pendingCommsAttachments } from '@nessie/schemas'
@@ -73,12 +74,16 @@ export const importWhatsAppEvent = async (prisma: PrismaClient, event: WhatsAppI
   deps: CommsSourceAuthorityDeps,
   prepareArrival?: (endpointId: string) => Promise<(tx: Prisma.TransactionClient, arrival: CommsAgentArrival) =>
     Promise<void>>) => {
-  const binding = await prisma.commsWhatsAppConnection.findUnique({ where: { phoneId: event.phoneId },
-    select: { businessId: true, endpoint: { select: { id: true, organizationId: true, teamId: true,
-      audience: true, monitorUserId: true, monitorAuthorizationOrigin: true, monitorAuthorityRevision: true,
-        status: true } } } })
-  if (!binding || binding.businessId !== event.businessId || binding.endpoint.status === 'disconnected') return
-  const source = binding.endpoint
+  const source = await prisma.commsEndpoint.findUnique({
+    where: { whatsappPhoneId: event.phoneId },
+    select: {
+      id: true, organizationId: true, teamId: true, audience: true,
+      monitorUserId: true, monitorAuthorizationOrigin: true, monitorAuthorityRevision: true,
+      status: true, whatsappConnection: true,
+    },
+  })
+  const binding = parseWhatsAppConnection(source?.whatsappConnection)
+  if (!source || !binding || binding.businessId !== event.businessId || source.status === 'disconnected') return
   if (!source.monitorUserId) return
   try {
     const consume = await prepareCommsSourceAuthority(prisma, { organizationId: source.organizationId,
@@ -89,17 +94,19 @@ export const importWhatsAppEvent = async (prisma: PrismaClient, event: WhatsAppI
       await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${source.id}::uuid FOR UPDATE`
       const current = await tx.commsEndpoint.findFirst({ where: { id: source.id, provider: 'whatsapp', status: 'active',
         monitorUserId: source.monitorUserId, monitorAuthorityRevision: source.monitorAuthorityRevision,
-        whatsAppConnection: { businessId: event.businessId, phoneId: event.phoneId, tokenCiphertext: { not: null } } },
+        whatsappPhoneId: event.phoneId },
         select: { id: true, organizationId: true, teamId: true, externalAccountId: true, audience: true,
-          personalOwnerUserId: true, monitorAuthorizationOrigin: true,
-          whatsAppConnection: { select: { subscribedAt: true } } } })
-      if (!current || !current.audience
+          personalOwnerUserId: true, monitorAuthorizationOrigin: true, whatsappConnection: true } })
+      const currentConn = parseWhatsAppConnection(current?.whatsappConnection)
+      if (!current || !currentConn || currentConn.businessId !== event.businessId
+        || currentConn.phoneId !== event.phoneId || !currentConn.tokenCiphertext
+        || !current.audience
         || (current.audience === 'personal' && current.personalOwnerUserId !== source.monitorUserId)) return
       await consume(tx, current.monitorAuthorizationOrigin)
       if (event.kind === 'message') {
         const stored = await storeInbound(tx, current, event)
         // A number waiting to be reconnected keeps its messages but wakes no agent until Meta confirms it again.
-        if (stored && current.audience === 'team' && current.whatsAppConnection?.subscribedAt) {
+        if (stored && current.audience === 'team' && currentConn.subscribedAt) {
           await onArrival?.(tx, { ...stored, endpointId: current.id, organizationId: current.organizationId })
         }
         return stored

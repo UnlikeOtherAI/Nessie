@@ -11,10 +11,10 @@ import {
 
 import { AgentStoreError } from '../errors.js'
 import {
-  FINDING_DECISION_SELECT,
   FINDING_ITEM_SELECT,
   gateItemsOf,
   keptFindingsOf,
+  loadVersionFindingDecisions,
   type FindingItemRow,
   type ItemDecisionRow,
 } from './findings.js'
@@ -77,7 +77,7 @@ export const gateDigestOf = (
 export const loadGateRows = async (db: Db, versionId: string) => {
   const [items, decisions] = await Promise.all([
     db.agentListingItem.findMany({ orderBy: { position: 'asc' }, select: FINDING_ITEM_SELECT, where: { versionId } }),
-    db.agentListingFindingDecision.findMany({ select: FINDING_DECISION_SELECT, where: { versionId } }),
+    loadVersionFindingDecisions(db, versionId),
   ])
   return { decisions, items }
 }

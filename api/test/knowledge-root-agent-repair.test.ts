@@ -44,8 +44,10 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
   const common = { organizationId: organization.id, projectId: project.id, teamId: team.id }
   const completeIds = Array.from({ length: 24 }, () => randomUUID())
   await prisma.agent.createMany({ data: completeIds.map((id, index) => ({ ...common, id, name: `Complete ${index}` })) })
-  await prisma.agentCoreDocumentMigration.createMany({ data: completeIds.map(agentId => ({
-    agentId, organizationId: organization.id, documentCount: 2, sourceHash: 'fixture-complete-marker',
+  await prisma.operationReceipt.createMany({ data: completeIds.map(agentId => ({
+    scopeKind: 'agent_core_document_migration', scopeId: 'agent', operationKey: agentId, id: randomUUID(),
+    organizationId: organization.id, inputHash: 'fixture-complete-marker',
+    payload: { documentCount: 2, migratedAt: new Date().toISOString() },
   })) })
   // Even an organisation owner cannot repair another team's or somebody else's
   // private agent; a system agent must never acquire editable tenant files.
@@ -87,8 +89,10 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
   const catalogue = await listAgentsForUser(prisma, userId, organization.id, team.id, true)
   const visible = await prisma.agent.findMany({ where: { id: { in: catalogue.map(agent => agent.id) },
     organizationId: organization.id, systemManaged: false }, select: { id: true } })
-  await prisma.agentCoreDocumentMigration.findMany({ where: { agentId: { in: visible.map(agent => agent.id) } },
-    select: { agentId: true, documentCount: true } })
+  await prisma.operationReceipt.findMany({
+    where: { scopeKind: 'agent_core_document_migration', scopeId: 'agent', operationKey: { in: visible.map(agent => agent.id) } },
+    select: { operationKey: true, payload: true },
+  })
   const beforeMs = performance.now() - beforeStart
   await drain()
   const beforeQueries = statements.length
@@ -109,12 +113,16 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
   const failed = await run()
   assert.deepEqual(failed.map(failure => failure.agentId), [incomplete.id])
   assert.equal(stores, 1)
-  assert.equal(await prisma.agentCoreDocumentMigration.findUnique({ where: { agentId: incomplete.id } }), null)
+  assert.equal(await prisma.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: { scopeKind: 'agent_core_document_migration', scopeId: 'agent', operationKey: incomplete.id } },
+  }), null)
   failStore = false
   assert.deepEqual(await run(), [], 'the next doorway resumes the failed first-use repair')
   assert.equal(await prisma.agentCoreDocument.count({ where: { agentId: incomplete.id } }), 2)
-  const repaired = await prisma.agentCoreDocumentMigration.findUnique({ where: { agentId: incomplete.id } })
-  assert.equal(repaired?.documentCount, 2)
+  const repaired = await prisma.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: { scopeKind: 'agent_core_document_migration', scopeId: 'agent', operationKey: incomplete.id } },
+  })
+  assert.equal((repaired?.payload as Record<string, unknown> | null)?.documentCount, 2)
   assert.equal(stores, 3)
   assert.deepEqual(await run(), [])
   assert.equal(stores, 3, 'a completed retry never stages files again')
@@ -122,11 +130,16 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
   // A count of one with two files is not a valid atomic migration state and
   // must retain the writer's fail-closed integrity check.
   const pending = await prisma.agent.create({ data: { ...common, name: 'Pending canonical files' } })
-  await prisma.agentCoreDocumentMigration.create({ data: { agentId: pending.id,
-    organizationId: organization.id, sourceHash: 'fixture-empty-cutover', documentCount: 0 } })
+  await prisma.operationReceipt.create({ data: {
+    scopeKind: 'agent_core_document_migration', scopeId: 'agent', operationKey: pending.id, id: randomUUID(),
+    organizationId: organization.id, inputHash: 'fixture-empty-cutover',
+    payload: { documentCount: 0, migratedAt: new Date().toISOString() },
+  } })
   assert.deepEqual(await run(), [], 'a pending cutover receives its two required files')
-  const repairedPending = await prisma.agentCoreDocumentMigration.findUnique({ where: { agentId: pending.id } })
-  assert.equal(repairedPending?.documentCount, 2)
+  const repairedPending = await prisma.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: { scopeKind: 'agent_core_document_migration', scopeId: 'agent', operationKey: pending.id } },
+  })
+  assert.equal((repairedPending?.payload as Record<string, unknown> | null)?.documentCount, 2)
   assert.equal(await prisma.agentCoreDocument.count({ where: { agentId: pending.id } }), 2)
   assert.equal(stores, 5)
   assert.deepEqual(await run(), [])

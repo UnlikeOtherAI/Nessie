@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client'
 import { advanceCommsEndpointFences } from './comms-reply-admission.js'
 import { removeCommsEndpointAgents } from './comms-endpoint-agents.js'
 import { lockSmsNumber, SmsDomainError, smsAudit } from './sms-domain.js'
@@ -38,9 +39,10 @@ export const setPhoneNumberOwner = async (deps: SmsDomainDeps, actor: SmsActor, 
     await removeCommsEndpointAgents(tx, { endpointId: allocation.endpointId,
       roomChannelId: allocation.endpoint.roomChannelId })
     await advanceCommsEndpointFences(tx, allocation.endpointId)
-    await tx.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })
     await tx.smsAllocation.update({ where: { id: allocation.id }, data: {
       personalOwnerSub: input.ownerSubject,
+      voiceBindingAgentId: null,
+      voiceBinding: Prisma.DbNull,
     } })
     await tx.smsNumber.update({ where: { id: number.id }, data: {
       voiceAllowed: false, revision: { increment: 1 },

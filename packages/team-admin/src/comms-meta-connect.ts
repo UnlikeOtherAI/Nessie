@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { MetaGraphError, type MetaGraphClient, type MetaPage, type MetaProvider } from '@nessie/comms-meta'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import {
   AT_REST_SECRET_PURPOSE,
   openSecret,
@@ -424,12 +424,20 @@ export const completeCommsMetaConnect = async (
   deps: { encryptionSecret: EncryptionKeyRingInput; client: MetaGraphClient },
 ): Promise<{ endpoints: Array<{ id: string; provider: MetaProvider; label: string }> }> => {
   const now = input.now ?? new Date()
-  const session = await prisma.commsMetaConnectSession.findFirst({
-    where: { id: input.sessionId, organizationId: input.organizationId, userId: input.actorUserId },
+  const session = await prisma.ephemeralAuthToken.findFirst({
+    where: {
+      kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+      subjectId: input.sessionId,
+      organizationId: input.organizationId,
+      userId: input.actorUserId,
+    },
   })
   if (!session) throw new CommsMetaConnectionError('NOT_FOUND', 404, 'Connect session not found')
-  const discovery = session.status === 'authorized' && session.expiresAt > now
-    ? openCommsMetaDiscovery(deps.encryptionSecret, session.discoveryCiphertext) : null
+  const metaPayload = (session.payload && typeof session.payload === 'object' && !Array.isArray(session.payload))
+    ? session.payload as Record<string, unknown>
+    : {}
+  const discovery = metaPayload.status === 'authorized' && session.expiresAt > now
+    ? openCommsMetaDiscovery(deps.encryptionSecret, session.secretCiphertext) : null
   if (!discovery) {
     throw new CommsMetaConnectionError('SESSION_NOT_READY', 409, 'This connect attempt cannot be completed')
   }
@@ -440,12 +448,23 @@ export const completeCommsMetaConnect = async (
   let endpoints: CreatedEndpoint[]
   try {
     endpoints = await prisma.$transaction(async (tx) => {
-      const claimed = await tx.commsMetaConnectSession.updateMany({
+      const completedPayload = { ...metaPayload, status: 'completed', updatedAt: now.toISOString() }
+      const claimed = await tx.ephemeralAuthToken.updateMany({
         where: {
-          id: input.sessionId, organizationId: input.organizationId, userId: input.actorUserId,
-          status: 'authorized', expiresAt: { gt: now },
+          kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+          lookupKey: session.lookupKey,
+          subjectId: input.sessionId,
+          organizationId: input.organizationId,
+          userId: input.actorUserId,
+          consumedAt: null,
+          expiresAt: { gt: now },
+          payload: { path: ['status'], equals: 'authorized' },
         },
-        data: { status: 'completed', discoveryCiphertext: null },
+        data: {
+          consumedAt: now,
+          secretCiphertext: null,
+          payload: completedPayload as Prisma.InputJsonValue,
+        },
       })
       if (claimed.count !== 1) {
         throw new CommsMetaConnectionError('SESSION_NOT_READY', 409, 'This connect attempt cannot be completed')

@@ -11,8 +11,9 @@ import { authorizeExecutorDaemonControlCall, ExecutorError } from '@nessie/execu
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { canonicalExecutorJson, UoaSessionIdentitySchema } from '@nessie/schemas'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
 import {
   BrowserCookieImportPendingBodySchema,
@@ -74,6 +75,35 @@ type BrowserCookieImportRouteDeps = RouteDeps & {
   privateImportTargetLoader?: typeof loadFreshPrivateImportTarget
 }
 
+type BrowserCookieImportPayload = {
+  actorId: string
+  agentId: string
+  threadId: string
+  teamId: string | null
+  origins: string[]
+  billingIdentity: unknown
+  claimedAt: string | null
+  importedAt: string | null
+  errorCode: string | null
+}
+
+const parseImportPayload = (value: Prisma.JsonValue | null): BrowserCookieImportPayload => {
+  const obj = (value && typeof value === 'object' && !Array.isArray(value))
+    ? value as Record<string, unknown>
+    : {}
+  return {
+    actorId: typeof obj.actorId === 'string' ? obj.actorId : '',
+    agentId: typeof obj.agentId === 'string' ? obj.agentId : '',
+    threadId: typeof obj.threadId === 'string' ? obj.threadId : '',
+    teamId: typeof obj.teamId === 'string' ? obj.teamId : null,
+    origins: Array.isArray(obj.origins) ? obj.origins.filter((v): v is string => typeof v === 'string') : [],
+    billingIdentity: obj.billingIdentity ?? null,
+    claimedAt: typeof obj.claimedAt === 'string' ? obj.claimedAt : null,
+    importedAt: typeof obj.importedAt === 'string' ? obj.importedAt : null,
+    errorCode: typeof obj.errorCode === 'string' ? obj.errorCode : null,
+  }
+}
+
 export const registerBrowserCookieImportRoutes = (
   app: FastifyInstance,
   deps: BrowserCookieImportRouteDeps,
@@ -114,22 +144,34 @@ export const registerBrowserCookieImportRoutes = (
       sendApiError(reply, 404, 'NOT_FOUND', 'Private browser import is not available.')
       return reply
     }
-    const created = await deps.prisma.browserCookieImport.create({
+    const importId = randomUUID()
+    const expiresAt = new Date(Date.now() + MAX_IMPORT_TTL_MS)
+    const initialPayload: BrowserCookieImportPayload = {
+      actorId: actor.actor.actorId,
+      agentId: body.agentId,
+      threadId: body.threadId,
+      teamId,
+      origins: body.origins,
+      billingIdentity: actor.actionContext.uoaIdentity ?? null,
+      claimedAt: null,
+      importedAt: null,
+      errorCode: null,
+    }
+    const created = await deps.prisma.operationReceipt.create({
       data: {
-        actorId: actor.actor.actorId,
-        billingIdentity: actor.actionContext.uoaIdentity ?? Prisma.DbNull,
-        agentId: body.agentId,
-        executorId: body.executorId,
-        expiresAt: new Date(Date.now() + MAX_IMPORT_TTL_MS),
+        scopeKind: OPERATION_RECEIPT_SCOPE.BROWSER_COOKIE_IMPORT,
+        scopeId: body.executorId,
+        operationKey: importId,
+        id: importId,
         organizationId: actor.tenant.organizationId,
-        origins: body.origins,
-        teamId,
-        threadId: body.threadId,
+        status: 'pending',
+        expiresAt,
+        payload: initialPayload as unknown as Prisma.InputJsonValue,
       },
-      select: { expiresAt: true, id: true, state: true },
+      select: { expiresAt: true, id: true, status: true },
     })
     return reply.code(201).send(createApiResponse({
-      expiresAt: created.expiresAt.toISOString(), id: created.id, state: created.state,
+      expiresAt: (created.expiresAt ?? expiresAt).toISOString(), id: created.id ?? importId, state: created.status ?? 'pending',
     }))
   })
 
@@ -137,16 +179,22 @@ export const registerBrowserCookieImportRoutes = (
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const { importId } = request.params as { importId: string }
-    const row = await deps.prisma.browserCookieImport.findFirst({
-      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId },
-      select: { errorCode: true, expiresAt: true, id: true, state: true },
+    const row = await deps.prisma.operationReceipt.findFirst({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.BROWSER_COOKIE_IMPORT,
+        id: importId,
+        organizationId: actor.tenant.organizationId,
+        payload: { path: ['actorId'], equals: actor.actor.actorId },
+      },
+      select: { id: true, expiresAt: true, status: true, payload: true },
     })
-    if (!row) {
+    if (!row || !row.expiresAt) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Browser import not found.')
       return reply
     }
+    const payload = parseImportPayload(row.payload)
     return createApiResponse({
-      errorCode: row.errorCode, expiresAt: row.expiresAt.toISOString(), id: row.id, state: row.state,
+      errorCode: payload.errorCode, expiresAt: row.expiresAt.toISOString(), id: row.id ?? importId, state: row.status ?? 'pending',
     })
   })
 
@@ -154,9 +202,15 @@ export const registerBrowserCookieImportRoutes = (
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const { importId } = request.params as { importId: string }
-    const cancelled = await deps.prisma.browserCookieImport.updateMany({
-      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId, state: 'pending' },
-      data: { state: 'cancelled' },
+    const cancelled = await deps.prisma.operationReceipt.updateMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.BROWSER_COOKIE_IMPORT,
+        id: importId,
+        organizationId: actor.tenant.organizationId,
+        status: 'pending',
+        payload: { path: ['actorId'], equals: actor.actor.actorId },
+      },
+      data: { status: 'cancelled' },
     })
     if (cancelled.count !== 1) {
       sendApiError(reply, 409, 'BROWSER_COOKIE_IMPORT_UNAVAILABLE', 'This import can no longer be cancelled.')
@@ -180,26 +234,31 @@ export const registerBrowserCookieImportRoutes = (
         signature: body.signature,
         type: 'browser_cookie_import.poll',
       }, async (tx) => {
-        const row = await tx.browserCookieImport.findFirst({
-          where: { executorId: body.executorId, expiresAt: { gt: new Date() }, state: 'pending' },
-          include: { agent: { select: { name: true } } },
+        const row = await tx.operationReceipt.findFirst({
+          where: {
+            scopeKind: OPERATION_RECEIPT_SCOPE.BROWSER_COOKIE_IMPORT,
+            scopeId: body.executorId,
+            expiresAt: { gt: new Date() },
+            status: 'pending',
+          },
           orderBy: { createdAt: 'asc' },
         })
-        if (!row) return null
+        if (!row || !row.id || !row.organizationId || !row.expiresAt) return null
+        const payload = parseImportPayload(row.payload)
         const target = await loadTarget(tx, {
-          agentId: row.agentId,
+          agentId: payload.agentId,
           organizationId: row.organizationId,
-          threadId: row.threadId,
-          userId: row.actorId,
+          threadId: payload.threadId,
+          userId: payload.actorId,
         })
         if (!target) return null
         return {
           destination: {
-            agentName: row.agent.name,
+            agentName: target.agentName,
             retention: 'Kept in your private browser until you revoke it.',
             userName: 'You',
           },
-          expiresAt: row.expiresAt.toISOString(), origins: row.origins, requestId: row.id,
+          expiresAt: row.expiresAt.toISOString(), origins: payload.origins, requestId: row.id,
         }
       })
       return createApiResponse({ offer })
@@ -234,29 +293,58 @@ export const registerBrowserCookieImportRoutes = (
         signature: body.signature,
         type: 'browser_cookie_import.upload',
       }, async (tx) => {
-        const row = await tx.browserCookieImport.findFirst({
+        const row = await tx.operationReceipt.findFirst({
           where: {
-            executorId: body.executorId, id: body.requestId, expiresAt: { gt: new Date() }, state: 'pending',
-          },
-          include: {
-            executor: { select: { organizationId: true, pairingOwnerUserId: true, scopeKind: true } },
+            scopeKind: OPERATION_RECEIPT_SCOPE.BROWSER_COOKIE_IMPORT,
+            scopeId: body.executorId,
+            operationKey: body.requestId,
+            expiresAt: { gt: new Date() },
+            status: 'pending',
           },
         })
-        if (!row || !row.teamId || row.executor.organizationId !== row.organizationId
-          || row.executor.scopeKind !== 'private' || row.executor.pairingOwnerUserId !== row.actorId) return null
+        if (!row || !row.id || !row.organizationId || !row.expiresAt) return null
+        const payload = parseImportPayload(row.payload)
+        const executor = await tx.executor.findUnique({
+          where: { id: body.executorId },
+          select: { organizationId: true, pairingOwnerUserId: true, scopeKind: true },
+        })
+        if (!executor || !payload.teamId || executor.organizationId !== row.organizationId
+          || executor.scopeKind !== 'private' || executor.pairingOwnerUserId !== payload.actorId) return null
         const target = await loadTarget(tx, {
-          agentId: row.agentId,
+          agentId: payload.agentId,
           organizationId: row.organizationId,
-          threadId: row.threadId,
-          userId: row.actorId,
+          threadId: payload.threadId,
+          userId: payload.actorId,
         })
-        if (!target || !body.selectedOrigins.every((origin) => row.origins.includes(origin))
+        if (!target || !body.selectedOrigins.every((origin) => payload.origins.includes(origin))
           || body.cookies.imports.some((entry) => !body.selectedOrigins.includes(entry.origin))) return null
-        const won = await tx.browserCookieImport.updateMany({
-          where: { id: row.id, state: 'pending' },
-          data: { claimedAt: new Date(), state: 'importing' },
+        const nextPayload: BrowserCookieImportPayload = { ...payload, claimedAt: new Date().toISOString() }
+        const won = await tx.operationReceipt.updateMany({
+          where: {
+            scopeKind: OPERATION_RECEIPT_SCOPE.BROWSER_COOKIE_IMPORT,
+            scopeId: body.executorId,
+            operationKey: body.requestId,
+            status: 'pending',
+          },
+          data: {
+            status: 'importing',
+            payload: nextPayload as unknown as Prisma.InputJsonValue,
+          },
         })
-        return won.count === 1 ? { ...row, agentOwnerUserId: target.agentOwnerUserId, teamId: row.teamId } : null
+        return won.count === 1
+          ? {
+            id: row.id,
+            organizationId: row.organizationId,
+            expiresAt: row.expiresAt,
+            payload: nextPayload,
+            actorId: payload.actorId,
+            agentId: payload.agentId,
+            billingIdentity: payload.billingIdentity,
+            threadId: payload.threadId,
+            agentOwnerUserId: target.agentOwnerUserId,
+            teamId: payload.teamId,
+          }
+          : null
       })
       if (!claimed) {
         sendApiError(reply, 409, 'BROWSER_COOKIE_IMPORT_UNAVAILABLE', 'This import is no longer available.')
@@ -282,20 +370,25 @@ export const registerBrowserCookieImportRoutes = (
           threadId: claimed.threadId,
           userId: claimed.actorId,
         })
-        await deps.prisma.browserCookieImport.update({
-          where: { id: claimed.id }, data: { importedAt: new Date(), state: 'imported' },
+        await deps.prisma.operationReceipt.update({
+          where: { id: claimed.id },
+          data: {
+            status: 'imported',
+            payload: { ...claimed.payload, importedAt: new Date().toISOString() } as unknown as Prisma.InputJsonValue,
+          },
         })
         return createApiResponse({ status: 'imported' as const })
       } catch (error) {
         const unknown = error instanceof CloudBrowserUnknownOutcomeError
-        await deps.prisma.browserCookieImport.update({
+        const errorCode = unknown ? 'BROWSER_COOKIE_IMPORT_UNKNOWN' : 'BROWSER_COOKIE_IMPORT_FAILED'
+        await deps.prisma.operationReceipt.update({
           where: { id: claimed.id },
           data: {
-            errorCode: unknown ? 'BROWSER_COOKIE_IMPORT_UNKNOWN' : 'BROWSER_COOKIE_IMPORT_FAILED',
-            state: unknown ? 'unknown' : 'failed',
+            status: unknown ? 'unknown' : 'failed',
+            payload: { ...claimed.payload, errorCode } as unknown as Prisma.InputJsonValue,
           },
         })
-        sendApiError(reply, 409, unknown ? 'BROWSER_COOKIE_IMPORT_UNKNOWN' : 'BROWSER_COOKIE_IMPORT_FAILED', unknown
+        sendApiError(reply, 409, errorCode, unknown
           ? 'The site may have received the import. Check the private browser before starting another.'
           : 'The site may require a manual sign-in.')
         return reply

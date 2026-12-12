@@ -54,10 +54,9 @@ const isChannel = (provider: string): provider is OutreachChannel =>
  */
 export const requireOutreachEndpoint = async (db: OutreachDb, scope: OutreachTeamScope, endpointId: string) => {
   const endpoint = await db.commsEndpoint.findFirst({ where: { id: endpointId, organizationId: scope.organizationId,
-    teamId: scope.teamId }, select: { id: true, provider: true, status: true,
-    whatsAppConnection: { select: { endpointId: true } } } })
+    teamId: scope.teamId }, select: { id: true, provider: true, status: true, whatsappPhoneId: true } })
   if (!endpoint) throw new OutreachError('OUTREACH_SENDER_UNAVAILABLE', 'Choose a channel of this team')
-  if (!isChannel(endpoint.provider) || endpoint.whatsAppConnection) {
+  if (!isChannel(endpoint.provider) || endpoint.whatsappPhoneId !== null) {
     throw new OutreachError('OUTREACH_CHANNEL_UNSUPPORTED', 'Batches go out by SMS, email or a WhatsApp template sender')
   }
   if (endpoint.status !== 'active') {
@@ -190,12 +189,12 @@ export const updateOutreachBatch = async (
   const reworded = Object.values(rest).some((value) => value !== undefined)
   if (reworded) {
     await resetOutreachAudience(tx, batch.id)
-    await tx.outreachRendering.deleteMany({ where: { batchId: batch.id } })
   }
   await tx.outreachBatch.update({ where: { id: batch.id }, data: {
     ...(name ? { name: name.trim() } : {}),
     ...(scheduledFor !== undefined ? { scheduledFor: next.scheduledFor ?? null } : {}),
     ...(reworded ? {
+      renderings: [],
       audience: (rest.audience ?? batch.audience) as Prisma.InputJsonValue,
       body: next.templateId ? '' : next.body ?? '',
       estimate: Prisma.DbNull,

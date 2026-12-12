@@ -1,12 +1,12 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import type { KnowledgePageCreationReceipt } from '@prisma/client'
 import type { AuthorizedActionContext, PolicyDecision } from '@nessie/schemas'
 import { supportsKnowledgeCreationReceipts, type KnowledgePageRecord } from '@nessie/knowledge'
 import { CreateKnowledgePageBodySchema, KnowledgePageCreationKeySchema } from '../contracts/knowledge-base.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { createKnowledgePageWithReceipt, findKnowledgeCreationReceipt,
-  readKnowledgeCreationReceipt, knowledgeCreationEnvelope, knowledgeCreationHashes } from '../services/knowledge-page-creations.js'
+  readKnowledgeCreationReceipt, knowledgeCreationEnvelope, knowledgeCreationHashes,
+  type KnowledgePageCreationReceiptRecord } from '../services/knowledge-page-creations.js'
 import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy,
   requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
@@ -17,7 +17,7 @@ export const registerKnowledgePageCreationRoutes = (
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessPageSpace, accessSpaceForPageCreate } = access
   const sendReceipt = async (
-    actor: AuthorizedActionContext, receipt: KnowledgePageCreationReceipt, decision: PolicyDecision,
+    actor: AuthorizedActionContext, receipt: KnowledgePageCreationReceiptRecord, decision: PolicyDecision,
     reply: FastifyReply, body?: Record<string, unknown>, suppliedPage?: KnowledgePageRecord | null,
   ) => {
     const page = suppliedPage === undefined

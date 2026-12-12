@@ -13,7 +13,7 @@ import {
 import { publishAudiencesFor, type AgentStoreAuthorityDeps } from '../authority.js'
 import { ITEM_SUMMARY_SELECT, loadItemLengths, presentItemSummary } from '../catalogue/items.js'
 import { AgentStoreError } from '../errors.js'
-import { FINDING_DECISION_SELECT, FINDING_ITEM_SELECT, wireFindingDetailsOf, wireFindingsOf } from './findings.js'
+import { FINDING_ITEM_SELECT, loadVersionFindingDecisions, wireFindingDetailsOf, wireFindingsOf } from './findings.js'
 import { evaluateGateOver } from './gate.js'
 import { loadManagedVersion, type ManagedVersion } from './version-rows.js'
 
@@ -55,7 +55,7 @@ export const presentVersionDetail = async (
       select: { ...ITEM_SUMMARY_SELECT, ...FINDING_ITEM_SELECT, edited: true, removed: true },
       where: { versionId: version.id },
     }),
-    prisma.agentListingFindingDecision.findMany({ select: FINDING_DECISION_SELECT, where: { versionId: version.id } }),
+    loadVersionFindingDecisions(prisma, version.id),
     managed.authority.sourceAgentAlive && listing.sourceAgentId
       ? prisma.agent.findUnique({ select: { name: true }, where: { id: listing.sourceAgentId } })
       : null,
@@ -136,9 +136,7 @@ export const readVersionItem = async (
       select: { ...FINDING_ITEM_SELECT, preparedText: true, sourceText: true },
       where: { id: itemId, versionId: version.id },
     }),
-    prisma.agentListingFindingDecision.findMany({
-      select: FINDING_DECISION_SELECT, where: { itemId, versionId: version.id },
-    }),
+    loadVersionFindingDecisions(prisma, version.id, itemId),
   ])
   if (!item) throw new AgentStoreError('AGENT_STORE_ITEM_NOT_FOUND', 'Item not found')
   return {

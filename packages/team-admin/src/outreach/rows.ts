@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { parseOutreachRenderings, type OutreachRenderingEntry } from '@nessie/db'
 import {
   ClientLanguageTagSchema,
   OutreachAudienceDefinitionSchema,
@@ -17,10 +18,14 @@ import { outreachBatchNotFound, type OutreachDb, type OutreachTeamScope } from '
 
 export const outreachBatchInclude = {
   endpoint: { select: { address: true, id: true, label: true, provider: true, status: true, teamId: true } },
-  renderings: true,
 } satisfies Prisma.OutreachBatchInclude
 
-export type OutreachBatchRow = Prisma.OutreachBatchGetPayload<{ include: typeof outreachBatchInclude }>
+export type OutreachBatchRow = Omit<
+  Prisma.OutreachBatchGetPayload<{ include: typeof outreachBatchInclude }>,
+  'renderings'
+> & {
+  renderings: OutreachRenderingEntry[]
+}
 
 export const outreachBatchWhere = (scope: OutreachTeamScope, id: string): Prisma.OutreachBatchWhereInput =>
   ({ id, organizationId: scope.organizationId, teamId: scope.teamId })
@@ -36,7 +41,7 @@ export const loadOutreachBatch = async (db: OutreachDb, scope: OutreachTeamScope
 Promise<OutreachBatchRow> => {
   const row = await db.outreachBatch.findFirst({ where: outreachBatchWhere(scope, id), include: outreachBatchInclude })
   if (!row) throw outreachBatchNotFound()
-  return row
+  return { ...row, renderings: parseOutreachRenderings(row.renderings) }
 }
 
 /**

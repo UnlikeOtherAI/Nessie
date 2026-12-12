@@ -1,5 +1,6 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { randomUUID } from 'node:crypto'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { buildVisibleAgentWhere, parsePhoneVoiceBinding, serializePhoneVoiceBinding } from '@nessie/db'
 
 import { lockSmsNumber, SmsDomainError, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
@@ -54,8 +55,9 @@ export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, i
       } }, select: { id: true, personalOwnerSub: true, voiceBinding: true },
     })
     if (!allocation) throw new SmsDomainError('NOT_FOUND', 404)
+    const existingBinding = parsePhoneVoiceBinding(allocation.voiceBinding)
     if (input.allowed && !input.agentId && !allocation.personalOwnerSub) {
-      throw new SmsDomainError(allocation.voiceBinding ? 'PERSONAL_OWNER_REQUIRED' : 'VOICE_DESTINATION_REQUIRED')
+      throw new SmsDomainError(existingBinding ? 'PERSONAL_OWNER_REQUIRED' : 'VOICE_DESTINATION_REQUIRED')
     }
     if (input.agentId) {
       const agent = await tx.agent.findFirst({ where: {
@@ -64,18 +66,32 @@ export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, i
       }, select: { id: true } })
       if (!agent) throw new SmsDomainError('AGENT_NOT_ELIGIBLE')
       // Retrying grant or webhook setup must reuse the saved binding and its grant key.
-      if (current.voiceAllowed && allocation.voiceBinding?.agentId === agent.id
-        && allocation.voiceBinding.inboundEnabled && allocation.voiceBinding.outboundEnabled) return
-      await tx.phoneVoiceBinding.upsert({
-        where: { allocationId: allocation.id },
-        create: { allocationId: allocation.id, agentId: agent.id, inboundEnabled: true,
-          outboundEnabled: true, providerVerifiedAt: new Date() },
-        update: { agentId: agent.id, inboundEnabled: true, outboundEnabled: true,
-          providerVerifiedAt: new Date(), revision: { increment: 1 } },
+      if (current.voiceAllowed && existingBinding?.agentId === agent.id
+        && existingBinding.inboundEnabled && existingBinding.outboundEnabled) return
+      const now = new Date()
+      await tx.smsAllocation.update({
+        where: { id: allocation.id },
+        data: {
+          voiceBindingAgentId: agent.id,
+          voiceBinding: serializePhoneVoiceBinding({
+            id: existingBinding?.id || randomUUID(),
+            agentId: agent.id,
+            revision: existingBinding ? existingBinding.revision + 1 : 0,
+            inboundEnabled: true,
+            outboundEnabled: true,
+            transferNumber: existingBinding?.transferNumber ?? null,
+            providerVerifiedAt: now,
+            createdAt: existingBinding?.createdAt ?? now,
+            updatedAt: now,
+          }),
+        },
       })
     } else {
-      if (current.voiceAllowed === input.allowed && !allocation.voiceBinding) return
-      await tx.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })
+      if (current.voiceAllowed === input.allowed && !existingBinding) return
+      await tx.smsAllocation.update({
+        where: { id: allocation.id },
+        data: { voiceBindingAgentId: null, voiceBinding: Prisma.DbNull },
+      })
     }
     await tx.smsNumber.update({ where: { id: number.id }, data: {
       voiceAllowed: input.allowed,

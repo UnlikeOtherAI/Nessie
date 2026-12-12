@@ -6,6 +6,7 @@ import { packedReplacement, rotatePages, countsFor,
   type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 export { AtRestSecretRotationError, type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 import type { PrismaClient } from '@prisma/client'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import { withMcpOAuthSecretLock } from '@nessie/mcp-manage'
 import {
   AT_REST_SECRET_PURPOSE,
@@ -327,24 +328,29 @@ export const rotateDurableAtRestSecrets = async (
 
   await rotatePages(
     'comms_meta_connect_sessions',
-    async (after) => (await prisma.commsMetaConnectSession.findMany({
-      orderBy: { id: 'asc' },
-      select: { discoveryCiphertext: true, id: true },
+    async (after) => (await prisma.ephemeralAuthToken.findMany({
+      orderBy: { lookupKey: 'asc' },
+      select: { secretCiphertext: true, lookupKey: true },
       take: batchSize,
       where: {
-        ...(after ? { id: { gt: after } } : {}),
-        discoveryCiphertext: { not: null },
+        kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+        ...(after ? { lookupKey: { gt: after } } : {}),
+        secretCiphertext: { not: null },
       },
-    })).map((row) => ({ id: row.id, row })),
+    })).map((row) => ({ id: row.lookupKey, row })),
     async (row) => {
-      const current = row.discoveryCiphertext
+      const current = row.secretCiphertext
       if (!current) return true
-      const discoveryCiphertext = packedReplacement(
+      const secretCiphertext = packedReplacement(
         encryption, AT_REST_SECRET_PURPOSE.commsMetaDiscovery, current,
       )
-      const update = await prisma.commsMetaConnectSession.updateMany({
-        where: { id: row.id, discoveryCiphertext: current },
-        data: { discoveryCiphertext, keyVersion: keyRing.activeVersion },
+      const update = await prisma.ephemeralAuthToken.updateMany({
+        where: {
+          kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+          lookupKey: row.lookupKey,
+          secretCiphertext: current,
+        },
+        data: { secretCiphertext, keyVersion: keyRing.activeVersion },
       })
       return update.count === 1
     },

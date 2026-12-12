@@ -1,4 +1,5 @@
 import type { PhoneCall, PrismaClient } from '@prisma/client'
+import { parsePhoneVoiceBinding } from '@nessie/db'
 import type { LedgerIdentityService, LedgerAttribution } from '@nessie/runtime'
 import { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
@@ -38,12 +39,13 @@ export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall,
   const allocation = await prisma.smsAllocation.findFirst({ where: { id: call.allocationId,
     endedAt: null, number: { voiceAllowed: true, voiceCapable: true, status: { in: ['setup', 'active'] } },
     endpoint: { organizationId: call.organizationId, teamId: call.teamId } },
-  include: { number: true, voiceBinding: true } })
+  include: { number: true } })
+  const voiceBinding = parsePhoneVoiceBinding(allocation?.voiceBinding)
   if (!allocation || !call.agentId || call.endedAt
-    || (allocation.voiceBinding && (allocation.voiceBinding.agentId !== call.agentId
-      || allocation.voiceBinding.revision !== call.bindingRevision
-      || (call.direction === 'inbound' && !allocation.voiceBinding.inboundEnabled)
-      || (call.direction === 'outbound' && !allocation.voiceBinding.outboundEnabled)))) {
+    || (voiceBinding && (voiceBinding.agentId !== call.agentId
+      || voiceBinding.revision !== call.bindingRevision
+      || (call.direction === 'inbound' && !voiceBinding.inboundEnabled)
+      || (call.direction === 'outbound' && !voiceBinding.outboundEnabled)))) {
     throw new Error('Telephone allocation unavailable')
   }
   const operations = await prisma.smsOperation.findMany({ where: { numberId: allocation.numberId,
@@ -54,7 +56,7 @@ export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall,
   const candidates = operations.map(operation => ({ operation, stored: StoredVoiceGrant.parse(operation.input) }))
   const selected = candidates.find(({ stored: item }) =>
     item.allocationId === call.allocationId && item.agentId === call.agentId
-    && item.bindingRevision === (allocation.voiceBinding?.revision ?? null)
+    && item.bindingRevision === (voiceBinding?.revision ?? null)
     && item.ownerSubject === allocation.personalOwnerSub && item.direction === call.direction
     && (call.direction === 'inbound' || item.destinations.includes(call.toNumber)) && item.grantId)
   const stored = selected?.stored

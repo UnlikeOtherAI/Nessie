@@ -1,4 +1,5 @@
 import type { PhoneCall, PrismaClient } from '@prisma/client'
+import { parsePhoneVoiceBinding } from '@nessie/db'
 
 import { twilioCreateVoiceCall } from './voice-provider-calls.js'
 import { smsDestinationCountry } from './sms-provider-lookup.js'
@@ -30,7 +31,7 @@ export const dispatchOutboundPhoneCall = async (input: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
   }, select: { toNumber: true, agentId: true, bindingRevision: true, organizationId: true, teamId: true,
-    allocation: { select: { personalOwnerSub: true, voiceBinding: { select: { id: true } }, number: { select: {
+    allocation: { select: { personalOwnerSub: true, voiceBindingAgentId: true, voiceBinding: true, number: { select: {
     country: true, voiceAllowed: true,
   } } } } } })
   if (!beforeClaim) {
@@ -53,19 +54,26 @@ export const dispatchOutboundPhoneCall = async (input: {
     || !dialingReady) {
     return { state: 'unavailable', call: await readCall(prisma, callId) }
   }
-  const personal = beforeClaim.allocation.personalOwnerSub && !beforeClaim.allocation.voiceBinding
+  const binding = parsePhoneVoiceBinding(beforeClaim.allocation.voiceBinding)
+  const personal = beforeClaim.allocation.personalOwnerSub && !binding
     ? await personalSmsOwnerHome(prisma, { organizationId: beforeClaim.organizationId,
       teamId: beforeClaim.teamId, ownerSubject: beforeClaim.allocation.personalOwnerSub }) : null
-  if (!beforeClaim.allocation.voiceBinding && personal?.agentId !== beforeClaim.agentId) {
+  if (!binding && personal?.agentId !== beforeClaim.agentId) {
     return { state: 'unavailable', call: await readCall(prisma, callId) }
   }
   const claimed = await prisma.phoneCall.updateMany({ where: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
     allocation: { endedAt: null,
-      ...(personal ? { personalOwnerSub: beforeClaim.allocation.personalOwnerSub, voiceBinding: { is: null } }
-        : { voiceBinding: { is: { agentId: beforeClaim.agentId, revision: beforeClaim.bindingRevision,
-          outboundEnabled: true } } }),
+      ...(personal
+        ? { personalOwnerSub: beforeClaim.allocation.personalOwnerSub, voiceBindingAgentId: null }
+        : {
+            voiceBindingAgentId: beforeClaim.agentId,
+            AND: [
+              { voiceBinding: { path: ['revision'], equals: beforeClaim.bindingRevision } },
+              { voiceBinding: { path: ['outboundEnabled'], equals: true } },
+            ],
+          }),
       number: { voiceAllowed: true, country: destinationCountry, status: { in: ['setup', 'active'] } } },
   }, data: { dispatchState: 'claimed' } })
   if (claimed.count !== 1) {

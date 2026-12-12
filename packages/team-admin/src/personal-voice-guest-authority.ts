@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { parsePhoneVoiceBinding } from '@nessie/db'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { personalSmsOwnerHome } from './personal-sms-scope.js'
 import { captureRunBillingOrigin } from './run-billing-origin.js'
@@ -27,12 +28,12 @@ export const resolvePersonalVoiceGuest = async (prisma: PrismaClient, input: {
     || (input.active && (call.endedAt || call.billingState !== 'reserved' || !call.streamSid
       || !call.callerProofExpiresAt || call.callerProofExpiresAt <= new Date()))) return null
   const allocation = await prisma.smsAllocation.findFirst({ where: { id: binding.allocationId,
-    endedAt: null, endpoint: { organizationId: input.organizationId, teamId: input.teamId } },
-  include: { voiceBinding: true } })
+    endedAt: null, endpoint: { organizationId: input.organizationId, teamId: input.teamId } } })
+  const voiceBinding = parsePhoneVoiceBinding(allocation?.voiceBinding)
   if (!allocation || allocation.personalOwnerSub !== binding.ownerSubject
     || binding.ownerSubject === binding.callerSubject
-    || (allocation.voiceBinding && (allocation.voiceBinding.agentId !== binding.responderId
-      || allocation.voiceBinding.revision !== binding.bindingRevision || !allocation.voiceBinding.inboundEnabled))) {
+    || (voiceBinding && (voiceBinding.agentId !== binding.responderId
+      || voiceBinding.revision !== binding.bindingRevision || !voiceBinding.inboundEnabled))) {
     return null
   }
   const admission = await (deps.admission ?? createTelephoneCallAdmission(loadTelephoneRoutingSettings()))({
@@ -43,7 +44,7 @@ export const resolvePersonalVoiceGuest = async (prisma: PrismaClient, input: {
     || admission.subject !== binding.callerSubject || admission.tokenVersion !== binding.callerTokenVersion) return null
   const home = await personalSmsOwnerHome(prisma, { organizationId: input.organizationId,
     teamId: input.teamId, ownerSubject: binding.ownerSubject })
-  if (!home || (!allocation.voiceBinding && binding.responderId !== home.agentId)) return null
+  if (!home || (!voiceBinding && binding.responderId !== home.agentId)) return null
   const responder = await prisma.agent.findFirst({ where: { id: binding.responderId,
     organizationId: input.organizationId, deletedAt: null, OR: [
       { id: home.agentId }, { teamId: input.teamId, agentKind: 'shared', visibility: 'team' },

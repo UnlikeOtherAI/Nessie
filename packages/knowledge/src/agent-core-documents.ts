@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
 import { readCanonicalMarkdownAttachment, type MarkdownAttachmentReader } from './markdown-projection.js'
 import {
@@ -49,13 +50,19 @@ export type ActiveCoreDocumentSource = {
 
 /** Validate the complete canonical pair before opening or repairing any source. */
 export const readActiveAgentCoreSources = async (
-  prisma: Pick<PrismaClient, 'agentCoreDocumentMigration' | 'agentCoreDocument'>,
+  prisma: Pick<PrismaClient, 'operationReceipt' | 'agentCoreDocument'>,
   input: { agentId: string; organizationId: string },
 ): Promise<ActiveCoreDocumentSource[]> => {
-  const [marker, rows] = await Promise.all([
-    prisma.agentCoreDocumentMigration.findUnique({
-      where: { agentId: input.agentId },
-      select: { documentCount: true },
+  const [markerRow, rows] = await Promise.all([
+    prisma.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+          scopeId: 'agent',
+          operationKey: input.agentId,
+        },
+      },
+      select: { payload: true },
     }),
     prisma.agentCoreDocument.findMany({
       where: {
@@ -105,6 +112,10 @@ export const readActiveAgentCoreSources = async (
       },
     }),
   ])
+  const markerPayload = (markerRow?.payload && typeof markerRow.payload === 'object' && !Array.isArray(markerRow.payload))
+    ? markerRow.payload as { documentCount?: number }
+    : null
+  const marker = markerRow ? { documentCount: typeof markerPayload?.documentCount === 'number' ? markerPayload.documentCount : 0 } : null
   if (rows.length === 0) {
     if (!marker || marker.documentCount === 0) return []
     throw new CoreDocumentIntegrityError('Agent core instructions were removed; publish both required documents')

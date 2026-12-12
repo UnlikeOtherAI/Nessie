@@ -139,7 +139,7 @@ test('each language is rendered once from the contact’s language, with its fie
 test('a translation that drops a field stores nothing', async (t) => {
   const f = await outreachFixture(t)
   const contact = await f.prisma.commsContact.create({ data: { organizationId: f.organization.id, teamId: f.team.id,
-    languagePolicy: { create: { languages: ['de'], preferredLanguage: 'de' } } } })
+    languagePolicy: { languages: ['de'], preferredLanguage: 'de', updatedAt: new Date().toISOString() } } })
   await f.prisma.commsContactIdentity.create({ data: { contactId: contact.id, firstSeenAt: new Date(),
     lastSeenAt: new Date(), organizationId: f.organization.id, provider: 'sms', senderKey: '+4915100000001',
     teamId: f.team.id } })
@@ -147,7 +147,7 @@ test('a translation that drops a field stores nothing', async (t) => {
     translate: true })
   await assert.rejects(prepareOutreachRenderings(f.prisma, f.scope, batch.id,
     { translate: scripted({ de: 'Hallo, der Raum ist geschlossen.' }) }), { code: 'OUTREACH_TRANSLATION_FIELDS_CHANGED' })
-  assert.equal(await f.prisma.outreachRendering.count({ where: { batchId: batch.id } }), 0)
+  assert.equal(((await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batch.id }, select: { renderings: true } })).renderings as unknown[]).length, 0)
   await assert.rejects(prepareOutreachRenderings(f.prisma, f.scope, batch.id, {}),
     { code: 'OUTREACH_TRANSLATION_UNAVAILABLE' })
 })

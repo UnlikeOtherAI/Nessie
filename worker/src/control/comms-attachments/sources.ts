@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { parseWhatsAppConnection } from '@nessie/db'
 import { parseMailboxThreadToken, readMailboxMessageParts, type MailboxMessagePart } from '@nessie/agent-mail'
 import { MetaGraphError, type MetaGraphClient, type MetaMessageFile } from '@nessie/comms-meta'
 import { AT_REST_SECRET_PURPOSE, openSecret, safeFetch, type EncryptionKeyRingInput } from '@nessie/runtime'
@@ -75,13 +76,20 @@ const whatsAppSource = (deps: CommsSourceDeps, endpointId: string, mediaId: stri
         const consume = await prepareCommsSourceAuthority(deps.prisma, scope, endpoint.monitorAuthorizationOrigin,
           { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
         return await deps.prisma.$transaction(async tx => {
-          const binding = await tx.commsWhatsAppConnection.findFirst({ where: { endpointId, subscribedAt: { not: null },
-            endpoint: { status: 'active', audience: endpoint.audience, personalOwnerUserId: endpoint.personalOwnerUserId,
-              monitorUserId: scope.userId, monitorAuthorityRevision: endpoint.monitorAuthorityRevision } },
-            select: { phoneId: true, tokenCiphertext: true,
-              endpoint: { select: { monitorAuthorizationOrigin: true } } } })
-          if (!binding?.tokenCiphertext) throw gone()
-          await consume(tx, binding.endpoint.monitorAuthorizationOrigin)
+          const ep = await tx.commsEndpoint.findFirst({
+            where: {
+              id: endpointId,
+              status: 'active',
+              audience: endpoint.audience,
+              personalOwnerUserId: endpoint.personalOwnerUserId,
+              monitorUserId: scope.userId,
+              monitorAuthorityRevision: endpoint.monitorAuthorityRevision,
+            },
+            select: { whatsappConnection: true, monitorAuthorizationOrigin: true },
+          })
+          const binding = parseWhatsAppConnection(ep?.whatsappConnection)
+          if (!ep || !binding?.subscribedAt || !binding.tokenCiphertext) throw gone()
+          await consume(tx, ep.monitorAuthorizationOrigin)
           return { phoneId: binding.phoneId,
             token: openSecret(deps.encryptionKeyRing, binding.tokenCiphertext,
               AT_REST_SECRET_PURPOSE.whatsAppCredential) }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { HumanAuthorityAdmission, HumanAuthorityDecision } from '@nessie/runtime'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { PushPayload } from '@nessie/push'
@@ -99,7 +100,9 @@ runDatabaseTest('a native retry rechecks its original endpoint proof after a tra
   assert.equal(calls, 1)
   assert.equal(admissions, 2)
   assert.equal(result.sent, 0)
-  assert.equal(await prisma.pushSendClaim.count({ where: { organizationId: fixture.org.id } }), 0)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM, organizationId: fixture.org.id },
+  }), 0)
   assert.equal(await prisma.deviceToken.count({ where: { id: fixture.token.id, inactiveAt: null } }), 1)
 })
 
@@ -112,7 +115,9 @@ runDatabaseTest('an authority outage releases the native claim and leaves the no
   } }
   await assert.rejects(deliverToRecipients({ ...request, senders }), HumanAuthorityDeferredError)
   assert.equal(calls, 0)
-  assert.equal(await prisma.pushSendClaim.count({ where: { organizationId: fixture.org.id } }), 0)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM, organizationId: fixture.org.id },
+  }), 0)
   const result = await deliverToRecipients({ ...request, senders,
     humanAuthorityAdmission: admission(async () => allowed(fixture)) })
   assert.equal(result.sent, 1)
@@ -136,7 +141,9 @@ runDatabaseTest('web pushes refuse withdrawn original proof without pruning a va
   }, sender: async () => { sent = true; return { ok: true, status: 201, deadToken: false } } })
   assert.equal(sent, false)
   assert.deepEqual(result, { sent: 0, failed: 0, pruned: 0 })
-  assert.equal(await prisma.pushSendClaim.count({ where: { organizationId: fixture.org.id } }), 0)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM, organizationId: fixture.org.id },
+  }), 0)
   assert.equal(await prisma.webPushSubscription.count({ where: { id: subscription.id } }), 1)
 })
 
@@ -161,7 +168,9 @@ runDatabaseTest('deactivation during a remote admission prevents the native prov
   } } })
   assert.equal(sent, false)
   assert.equal(result.sent, 0)
-  assert.equal(await prisma.pushSendClaim.count({ where: { organizationId: fixture.org.id } }), 0)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM, organizationId: fixture.org.id },
+  }), 0)
 })
 
 runDatabaseTest('an old provider failure cannot delete a concurrently renewed native registration', async t => {

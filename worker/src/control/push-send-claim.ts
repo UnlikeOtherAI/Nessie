@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
 import type { PushRetryProvider } from './push-retry.js'
 
@@ -139,32 +140,41 @@ export const claimPushSend = async (
   input: ClaimPushSendInput,
 ): Promise<boolean> => {
   const staleAfterSeconds = PUSH_SEND_CLAIM_STALE_MS / 1000
+  const scopeId = `${input.organizationId}:${input.notificationKey}`
+  const payload = JSON.stringify({ provider: input.provider })
   const claimed = await prisma.$executeRaw(
     Prisma.sql`
-      INSERT INTO push_send_claims (
+      INSERT INTO operation_receipts (
+        scope_kind,
+        scope_id,
+        operation_key,
         id,
         organization_id,
-        notification_key,
-        endpoint_key,
-        provider,
-        state,
-        claimed_at
+        status,
+        payload,
+        expires_at,
+        created_at,
+        updated_at
       )
       VALUES (
+        ${OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM},
+        ${scopeId},
+        ${input.endpointKey},
         gen_random_uuid(),
         ${input.organizationId}::uuid,
-        ${input.notificationKey},
-        ${input.endpointKey},
-        ${input.provider}::"PushProvider",
-        'sending'::"PushSendClaimState",
+        'sending',
+        ${payload}::jsonb,
+        now(),
+        now(),
         now()
       )
-      ON CONFLICT (organization_id, notification_key, endpoint_key) DO UPDATE
-        SET state = 'sending'::"PushSendClaimState",
-            provider = EXCLUDED.provider,
-            claimed_at = now()
-        WHERE push_send_claims.state = 'sending'::"PushSendClaimState"
-          AND push_send_claims.claimed_at
+      ON CONFLICT (scope_kind, scope_id, operation_key) DO UPDATE
+        SET status = 'sending',
+            payload = EXCLUDED.payload,
+            expires_at = now(),
+            updated_at = now()
+        WHERE operation_receipts.status = 'sending'
+          AND operation_receipts.expires_at
               < now() - make_interval(secs => ${staleAfterSeconds}::double precision)
     `,
   )
@@ -181,13 +191,15 @@ export const markPushSendSent = async (
   prisma: PushSendClaimPrisma,
   ref: PushSendClaimRef,
 ): Promise<void> => {
+  const scopeId = `${ref.organizationId}:${ref.notificationKey}`
   await prisma.$executeRaw(
     Prisma.sql`
-      UPDATE push_send_claims
-      SET state = 'sent'::"PushSendClaimState"
-      WHERE organization_id = ${ref.organizationId}::uuid
-        AND notification_key = ${ref.notificationKey}
-        AND endpoint_key = ${ref.endpointKey}
+      UPDATE operation_receipts
+      SET status = 'sent',
+          updated_at = now()
+      WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM}
+        AND scope_id = ${scopeId}
+        AND operation_key = ${ref.endpointKey}
     `,
   )
 }
@@ -209,13 +221,14 @@ export const releasePushSendClaim = async (
   prisma: PushSendClaimPrisma,
   ref: PushSendClaimRef,
 ): Promise<void> => {
+  const scopeId = `${ref.organizationId}:${ref.notificationKey}`
   await prisma.$executeRaw(
     Prisma.sql`
-      DELETE FROM push_send_claims
-      WHERE organization_id = ${ref.organizationId}::uuid
-        AND notification_key = ${ref.notificationKey}
-        AND endpoint_key = ${ref.endpointKey}
-        AND state = 'sending'::"PushSendClaimState"
+      DELETE FROM operation_receipts
+      WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM}
+        AND scope_id = ${scopeId}
+        AND operation_key = ${ref.endpointKey}
+        AND status = 'sending'
     `,
   )
 }

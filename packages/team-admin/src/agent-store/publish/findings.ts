@@ -1,4 +1,5 @@
-import type { Prisma } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseAgentListingFindingDecisions } from '@nessie/db'
 import type {
   AgentStoreAudience,
   AgentStoreFinding,
@@ -47,13 +48,18 @@ export type FindingItemRow = {
 
 export type ItemDecisionRow = AgentStoreFindingDecisionRow & { itemId: string }
 
-export const FINDING_DECISION_SELECT = {
-  decidedAt: true,
-  decidedByUserId: true,
-  findingId: true,
-  itemDigest: true,
-  itemId: true,
-} satisfies Prisma.AgentListingFindingDecisionSelect
+export const loadVersionFindingDecisions = async (
+  db: PrismaClient | Prisma.TransactionClient,
+  versionId: string,
+  itemId?: string,
+): Promise<ItemDecisionRow[]> => {
+  const row = await db.agentListingVersion.findUnique({
+    where: { id: versionId },
+    select: { findingDecisions: true },
+  })
+  const all = parseAgentListingFindingDecisions(row?.findingDecisions)
+  return itemId ? all.filter((decision) => decision.itemId === itemId) : all
+}
 
 const decisionsFor = (item: FindingItemRow, decisions: readonly ItemDecisionRow[]) =>
   currentFindingDecisions(item, decisions.filter((decision) => decision.itemId === item.id))

@@ -22,10 +22,10 @@ import { resolveCrmRecordProvider } from './resolution.js'
 import { resolveCrmAuthorityProvider } from './resolution.js'
 import { readProfileMapping } from './access.js'
 import { validateProfileValues } from './profile-values.js'
-import { createCrmCreateAttempts, type CrmCreateDispatch } from './create-attempt.js'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
+import { createCrmCreateAttempts, crmCreateAttemptPayload, crmCreateAuthorityHash, toCrmCreateAttemptRecord, type CrmCreateDispatch } from './create-attempt.js'
 import { fieldPresentationAfterMutation, openingHoursDefinitionMatches } from './field-presentation.js'
 import { createCrmConfirmation } from './confirmation.js'
-import { crmCreateAuthorityHash } from './create-attempt.js'
 import { CRM_CONFIRMATION_PURPOSE, type CrmFinishInput } from './confirmation-state.js'
 import { createCrmProfileProvisioning } from './profile-provisioning.js'
 import { createCrmBulkRecords } from './bulk.js'
@@ -136,10 +136,33 @@ export const createCrmRecordService = (deps: {
         CRM_CONFIRMATION_PURPOSE,
       )
       if (input.createAttemptId) {
-        const saved = await deps.prisma.commsCrmCreateAttempt.updateMany({
-          where: { id: input.createAttemptId, organizationId: actor.tenant.organizationId,
-            teamId: scope.teamId, actorId: actor.actor.actorId, authorityId: authority.id },
-          data: { state: 'awaiting_human', pendingToken: continuation, pendingTokenExpiresAt: new Date(expires) } })
+        const existingRow = await deps.prisma.operationReceipt.findFirst({
+          where: {
+            id: input.createAttemptId,
+            scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CRM_CREATE_ATTEMPT,
+            organizationId: actor.tenant.organizationId,
+            AND: [
+              { payload: { path: ['teamId'], equals: scope.teamId } },
+              { payload: { path: ['actorId'], equals: actor.actor.actorId } },
+              { payload: { path: ['authorityId'], equals: authority.id } },
+            ],
+          },
+        })
+        if (!existingRow) throw new CrmRecordError(409, 'CRM_CONFIRMATION_INVALID')
+        const nextRecord = {
+          ...toCrmCreateAttemptRecord(existingRow),
+          state: 'awaiting_human',
+          pendingToken: continuation,
+          pendingTokenExpiresAt: new Date(expires),
+        }
+        const saved = await deps.prisma.operationReceipt.updateMany({
+          where: { id: input.createAttemptId, scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CRM_CREATE_ATTEMPT },
+          data: {
+            status: 'awaiting_human',
+            expiresAt: nextRecord.pendingTokenExpiresAt,
+            payload: crmCreateAttemptPayload(nextRecord),
+          },
+        })
         if (saved.count !== 1) throw new CrmRecordError(409, 'CRM_CONFIRMATION_INVALID')
       }
       return { state: 'confirmation', message: result.message, continuation }
@@ -169,11 +192,38 @@ export const createCrmRecordService = (deps: {
           ...(actor.actionContext.agentId ? { agentId: actor.actionContext.agentId } : {}),
         },
       })
-      if (input.createAttemptId && result.recordId) await deps.prisma.commsCrmCreateAttempt.updateMany({
-        where: { id: input.createAttemptId, organizationId: actor.tenant.organizationId,
-          teamId: scope.teamId, actorId: actor.actor.actorId, authorityId: authority.id },
-        data: { state: 'done', recordId: result.recordId, finishedAt: new Date(),
-          pendingToken: null, pendingTokenExpiresAt: null } })
+      if (input.createAttemptId && result.recordId) {
+        const existingRow = await deps.prisma.operationReceipt.findFirst({
+          where: {
+            id: input.createAttemptId,
+            scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CRM_CREATE_ATTEMPT,
+            organizationId: actor.tenant.organizationId,
+            AND: [
+              { payload: { path: ['teamId'], equals: scope.teamId } },
+              { payload: { path: ['actorId'], equals: actor.actor.actorId } },
+              { payload: { path: ['authorityId'], equals: authority.id } },
+            ],
+          },
+        })
+        if (existingRow) {
+          const nextRecord = {
+            ...toCrmCreateAttemptRecord(existingRow),
+            state: 'done',
+            recordId: result.recordId,
+            finishedAt: new Date(),
+            pendingToken: null,
+            pendingTokenExpiresAt: null,
+          }
+          await deps.prisma.operationReceipt.updateMany({
+            where: { id: input.createAttemptId, scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CRM_CREATE_ATTEMPT },
+            data: {
+              status: 'done',
+              expiresAt: null,
+              payload: crmCreateAttemptPayload(nextRecord),
+            },
+          })
+        }
+      }
     }
     return result
   }

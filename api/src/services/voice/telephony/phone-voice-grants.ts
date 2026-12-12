@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { parsePhoneVoiceBinding } from '@nessie/db'
 import { captureHumanAuthorityReference } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
@@ -45,13 +46,14 @@ export const configurePhoneVoiceGrants = async (input: {
   }
   const allocation = await prisma.smsAllocation.findFirst({ where: { numberId, endedAt: null,
     endpoint: { organizationId: actor.tenant.organizationId, teamId } },
-  include: { number: true, voiceBinding: true } })
+  include: { number: true } })
   if (!allocation?.number.providerSid) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   const number = allocation.number
-  const home = allocation.personalOwnerSub && !allocation.voiceBinding
+  const voiceBinding = parsePhoneVoiceBinding(allocation.voiceBinding)
+  const home = allocation.personalOwnerSub && !voiceBinding
     ? await personalSmsOwnerHome(prisma, { organizationId: actor.tenant.organizationId,
       teamId, ownerSubject: allocation.personalOwnerSub }) : null
-  const agentId = allocation.voiceBinding?.agentId ?? home?.agentId
+  const agentId = voiceBinding?.agentId ?? home?.agentId
   const revision = number.revision
   const existing = await prisma.smsOperation.findMany({ where: { numberId, kind: 'voice_grant',
     state: { in: ['active', 'pending', 'retiring'] } } })
@@ -64,7 +66,7 @@ export const configurePhoneVoiceGrants = async (input: {
   for (const operation of existing) {
     const frozen = StoredVoiceGrant.parse(operation.input)
     if (number.voiceAllowed && frozen.allocationId === allocation.id
-      && frozen.bindingRevision === (allocation.voiceBinding?.revision ?? null)
+      && frozen.bindingRevision === (voiceBinding?.revision ?? null)
       && frozen.ownerSubject === allocation.personalOwnerSub && frozen.agentId === agentId
       && !replacing(frozen)) continue
     await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'retiring' } })
@@ -85,7 +87,7 @@ export const configurePhoneVoiceGrants = async (input: {
     const key = grantKey(allocation.id, revision, `${direction}:${input.outboundDestination ?? ''}`)
     const frozen = { sponsorOrigin: captureHumanAuthorityReference(actor), allocationId: allocation.id,
       numberId, resourceId: acquired.id,
-      agentId, revision, bindingRevision: allocation.voiceBinding?.revision ?? null,
+      agentId, revision, bindingRevision: voiceBinding?.revision ?? null,
       ownerSubject: allocation.personalOwnerSub, direction,
       destinations: input.outboundDestination ? [input.outboundDestination] : [], grantId: null,
       maxDurationSeconds: PHONE_CALL_MAX_SECONDS }

@@ -67,15 +67,18 @@ const makeFake = (seed: {
       updateMany: async () => ({ count: 1 }),
       upsert: async () => state.credential,
     },
-    modelSubscriptionVaultTombstone: {
+    operationReceipt: {
       create: async ({ data }: { data: Row }) => {
-        const row = { ...data, deletedAt: null, id: `t-${state.tombstones.length}` }
+        const row = { ...data, id: data.id ?? `t-${state.tombstones.length}` }
         state.tombstones.push(row)
         return row
       },
-      findMany: async () => state.tombstones.filter((row) => row.deletedAt === null),
+      findMany: async () => state.tombstones.filter((row) => row.status === 'pending'),
       update: async ({ data, where }: { data: Row; where: Row }) => {
-        const row = state.tombstones.find((entry) => entry.id === where.id)
+        const key = (where.scopeKind_scopeId_operationKey as Row | undefined)
+        const row = state.tombstones.find((entry) =>
+          key ? entry.operationKey === key.operationKey : entry.id === where.id,
+        )
         if (row) Object.assign(row, data)
         return row
       },

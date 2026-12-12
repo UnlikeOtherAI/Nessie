@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import {
   assertServerSubscriptionProvider,
   deviceFlowForAdapter,
@@ -307,11 +309,22 @@ export const confirmDeviceAuthorization = async (
 
   // The real secret now holds the credential; the pending copy is tombstoned
   // rather than deleted inline so a vault hiccup cannot strand it.
-  await deps.prisma.modelSubscriptionVaultTombstone.create({
+  const tombstoneId = randomUUID()
+  await deps.prisma.operationReceipt.create({
     data: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.MODEL_SUBSCRIPTION_VAULT_TOMBSTONE,
+      scopeId: input.organizationId,
+      operationKey: tombstoneId,
+      id: tombstoneId,
       organizationId: input.organizationId,
-      userId: input.userId,
-      vaultSecretName: payload.pendingSecretName,
+      status: 'pending',
+      payload: {
+        userId: input.userId,
+        vaultSecretName: payload.pendingSecretName,
+        attempts: 0,
+        lastError: null,
+        deletedAt: null,
+      },
     },
   })
   await consumeState(deps, input.stateToken)
@@ -334,11 +347,22 @@ export const cancelDeviceAuthorization = async (
   if (!state) return
   const payload = readPayload(state.payload)
   if (payload.pendingSecretName) {
-    await deps.prisma.modelSubscriptionVaultTombstone.create({
+    const tombstoneId = randomUUID()
+    await deps.prisma.operationReceipt.create({
       data: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.MODEL_SUBSCRIPTION_VAULT_TOMBSTONE,
+        scopeId: input.organizationId,
+        operationKey: tombstoneId,
+        id: tombstoneId,
         organizationId: input.organizationId,
-        userId: input.userId,
-        vaultSecretName: payload.pendingSecretName,
+        status: 'pending',
+        payload: {
+          userId: input.userId,
+          vaultSecretName: payload.pendingSecretName,
+          attempts: 0,
+          lastError: null,
+          deletedAt: null,
+        },
       },
     })
   }

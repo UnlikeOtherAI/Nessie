@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
+import { parseAgentTodoSteps } from '@nessie/db'
 import {
   cancelAgentTodo, releaseAgentTodosForTerminalRun, startAgentTodoForRun, updateAgentTodoStep,
 } from '@nessie/team-admin'
@@ -122,9 +123,11 @@ for (const personal of [false, true]) {
           assert.equal(persisted.activeRunId, fixture.run.id)
           assert.equal(persisted.principalUserId, fixture.identity.principalUserId)
           assert.equal(persisted.teamId, fixture.team.id)
-          assert.equal((await fixture.prisma.agentTodoStep.findFirstOrThrow({
-            where: { todoId: earlier.id },
-          })).note, 'Evidence saved.')
+          const earlierRow = await fixture.prisma.agentTodo.findUniqueOrThrow({
+            where: { id: earlier.id },
+            select: { steps: true },
+          })
+          assert.equal(parseAgentTodoSteps(earlierRow.steps)[0]?.note, 'Evidence saved.')
         })
       }))
   }

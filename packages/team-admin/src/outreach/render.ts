@@ -1,4 +1,5 @@
 import type { MessageTemplateVariant, PrismaClient } from '@prisma/client'
+import { serializeOutreachRenderings } from '@nessie/db'
 import {
   mergeOutreachText,
   outreachOptOutLine,
@@ -119,17 +120,30 @@ export const prepareOutreachRenderings = async (
       throw new OutreachError('OUTREACH_REVISION_CONFLICT', 'The batch changed while it was being prepared',
         { revision: locked.revision })
     }
-    await tx.outreachRendering.deleteMany({ where: { batchId, OR: [{ language: { notIn: languages } },
-      { translatedFromRevision: { not: locked.revision } }] } })
+    const languageSet = new Set(languages)
+    const kept = locked.renderings.filter((row) =>
+      languageSet.has(row.language) && row.translatedFromRevision === locked.revision)
     // A concurrent review may have frozen this language while translation
     // ran outside the lock. Keep its exact wording and return the same row.
-    const frozen = new Set(locked.renderings.filter((row) => row.translatedFromRevision === locked.revision)
-      .map((row) => row.language))
+    const frozen = new Set(kept.map((row) => row.language))
+    const now = new Date()
+    const nextRenderings = [...kept]
     for (const { language, wording } of made) {
       if (frozen.has(language)) continue
-      await tx.outreachRendering.create({ data: { batchId, body: wording.body, language, subject: wording.subject,
-        translatedFromRevision: locked.revision, variantId: wording.variantId } })
+      nextRenderings.push({
+        language,
+        subject: wording.subject,
+        body: wording.body,
+        translatedFromRevision: locked.revision,
+        variantId: wording.variantId,
+        createdAt: now,
+      })
     }
+    nextRenderings.sort((a, b) => a.language.localeCompare(b.language))
+    await tx.outreachBatch.update({
+      where: { id: batchId },
+      data: { renderings: serializeOutreachRenderings(nextRenderings) },
+    })
     return lockOutreachBatch(tx, scope, batchId)
   })
 }

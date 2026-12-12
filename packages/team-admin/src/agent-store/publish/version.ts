@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import { auditAgentStoreMutation } from '../audit.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { parseAgentListingFindingDecisions, serializeAgentListingFindingDecisions } from '@nessie/db'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
   agentStoreDetectorRequirement,
@@ -193,8 +195,17 @@ export const decideFinding = async (
       .filter((finding) => finding.id === findingId)
       .map((finding) => ({ finding, item })))[0]
     if (!found) throw new AgentStoreError('AGENT_STORE_ITEM_NOT_FOUND', 'Finding not found', { findingId })
+    const versionRow = await tx.agentListingVersion.findUnique({
+      where: { id: versionId },
+      select: { findingDecisions: true },
+    })
+    const existingDecisions = parseAgentListingFindingDecisions(versionRow?.findingDecisions)
     if (!body.keep) {
-      await tx.agentListingFindingDecision.deleteMany({ where: { findingId, itemId: found.item.id } })
+      const next = existingDecisions.filter((d) => !(d.itemId === found.item.id && d.findingId === findingId))
+      await tx.agentListingVersion.update({
+        where: { id: versionId },
+        data: { findingDecisions: serializeAgentListingFindingDecisions(next) },
+      })
       return
     }
     const requirement = agentStoreDetectorRequirement(found.finding.detector, managed.version.audience)
@@ -203,15 +214,23 @@ export const decideFinding = async (
         'AGENT_STORE_GATE_NOT_PASSED', 'This finding cannot be kept; the text must change.', { requirement },
       )
     }
-    const decision = {
-      decidedAt: new Date(),
-      decidedByUserId: actor.actor.actorId,
+    const now = new Date()
+    const prior = existingDecisions.find((d) => d.itemId === found.item.id && d.findingId === findingId)
+    const updatedDecision = {
+      id: prior?.id || randomUUID(),
+      itemId: found.item.id,
+      findingId,
       itemDigest: found.item.preparedDigest,
+      decidedByUserId: actor.actor.actorId,
+      decidedAt: now,
     }
-    await tx.agentListingFindingDecision.upsert({
-      create: { ...decision, findingId, itemId: found.item.id, versionId },
-      update: decision,
-      where: { itemId_findingId: { findingId, itemId: found.item.id } },
+    const next = [
+      ...existingDecisions.filter((d) => !(d.itemId === found.item.id && d.findingId === findingId)),
+      updatedDecision,
+    ]
+    await tx.agentListingVersion.update({
+      where: { id: versionId },
+      data: { findingDecisions: serializeAgentListingFindingDecisions(next) },
     })
   })
   return reread(prisma, deps, actor, versionId)

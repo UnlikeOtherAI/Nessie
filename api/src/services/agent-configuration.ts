@@ -1,3 +1,4 @@
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
@@ -153,8 +154,15 @@ export const updateAgentForPerson = async (
   // action before FileService stages its new canonical Markdown bytes.
   if (body.systemPrompt !== undefined || body.speakingStyle !== undefined || body.instructionsVersion) {
     await coreKnowledge.buildViewer(actorContext)
-    const marker = await prisma.agentCoreDocumentMigration.findUnique({
-      where: { agentId }, select: { id: true },
+    const marker = await prisma.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+          scopeId: 'agent',
+          operationKey: agentId,
+        },
+      },
+      select: { id: true },
     })
     if (!marker) {
       await migrateLegacyAgentCoreDocuments(

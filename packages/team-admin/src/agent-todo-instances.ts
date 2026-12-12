@@ -1,4 +1,5 @@
-import { lockRunTriggerContributors } from '@nessie/db'
+import { randomUUID } from 'node:crypto'
+import { lockRunTriggerContributors, serializeAgentTodoSteps } from '@nessie/db'
 import { agentTodoInventoryWhere, agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
@@ -191,14 +192,21 @@ export const createAgentTodoFromTemplate = async (
         title: input.title === undefined
           ? template.name
           : AgentTodoTemplateRecordSchema.shape.name.parse(input.title),
-        steps: {
-          create: steps.map((step, sequence) => ({
+        steps: serializeAgentTodoSteps(
+          steps.map((step, sequence) => ({
+            id: randomUUID(),
             instructions: step.instructions,
             key: step.key,
             sequence,
             title: step.title,
+            status: 'pending' as const,
+            note: null,
+            progress: null,
+            updatedByActorType: null,
+            updatedByActorId: null,
+            completedAt: null,
           })),
-        },
+        ),
       },
       include: agentTodoWithOrderedSteps,
     })
@@ -222,14 +230,21 @@ export const createStandaloneAgentTodo = async (
       principalUserId: input.principalUserId ?? null,
       teamId: input.teamId,
       title: AgentTodoTemplateRecordSchema.shape.name.parse(input.title),
-      steps: {
-        create: steps.map((step, sequence) => ({
+      steps: serializeAgentTodoSteps(
+        steps.map((step, sequence) => ({
+          id: randomUUID(),
           instructions: step.instructions,
           key: step.key,
           sequence,
           title: step.title,
+          status: 'pending' as const,
+          note: null,
+          progress: null,
+          updatedByActorType: null,
+          updatedByActorId: null,
+          completedAt: null,
         })),
-      },
+      ),
     },
     include: agentTodoWithOrderedSteps,
   })

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { parseOutreachRenderings, type OutreachRenderingEntry } from '@nessie/db'
 import type { HumanAuthorityAdmission, PreparedSavedActorAuthority } from '@nessie/runtime'
 import {
   OUTREACH_LIMITS,
@@ -68,13 +69,17 @@ export type OutreachSendDeps = {
 
 const batchInclude = {
   endpoint: { select: { status: true } },
-  renderings: true,
 } satisfies Prisma.OutreachBatchInclude
 
-type Batch = Prisma.OutreachBatchGetPayload<{ include: typeof batchInclude }>
+type Batch = Omit<Prisma.OutreachBatchGetPayload<{ include: typeof batchInclude }>, 'renderings'> & {
+  renderings: OutreachRenderingEntry[]
+}
 
-const readBatch = (prisma: PrismaClient, id: string): Promise<Batch | null> =>
-  prisma.outreachBatch.findUnique({ where: { id }, include: batchInclude })
+const readBatch = async (prisma: PrismaClient, id: string): Promise<Batch | null> => {
+  const row = await prisma.outreachBatch.findUnique({ where: { id }, include: batchInclude })
+  if (!row) return null
+  return { ...row, renderings: parseOutreachRenderings(row.renderings) }
+}
 
 /** A pause, and for one the worker ends itself, the job that ends it, in one transaction. */
 const pauseBatch = async (

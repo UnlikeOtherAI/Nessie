@@ -54,8 +54,11 @@ dbTest('a missing empty instruction is restored exactly as a new canonical versi
     organizationId: f.org.id, projectId: f.project.id, teamId: f.team.id, visibility: 'public' } })
   const thread = await f.prisma.thread.create({ data: { channelId: channel.id } })
   const run = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: thread.id, status: 'running' } })
-  const pinned = await f.prisma.runCoreDocumentSnapshot.create({ data: {
-    role: 'working_rules', runId: run.id, versionId: f.version.id } })
+  const pinned = { id: randomUUID(), role: 'working_rules', versionId: f.version.id, createdAt: new Date().toISOString() }
+  await f.prisma.run.update({
+    where: { id: run.id },
+    data: { coreDocumentSnapshots: [pinned], coreDocumentVersionIds: [f.version.id] },
+  })
   await f.prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: f.org.id,
     versionId: f.version.id, scopeType: 'project', scopeId: f.project.id } })
   await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
@@ -70,7 +73,7 @@ dbTest('a missing empty instruction is restored exactly as a new canonical versi
   assert.deepEqual(repaired.basisScopes, [{ scopeType: 'project', scopeId: f.project.id }])
   const retained = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: f.version.id } })
   assert.equal(retained.attachmentId, f.version.attachmentId, 'broken history is retained as evidence')
-  assert.deepEqual(await f.prisma.runCoreDocumentSnapshot.findUnique({ where: { id: pinned.id } }), pinned,
+  assert.deepEqual((await f.prisma.run.findUniqueOrThrow({ where: { id: run.id }, select: { coreDocumentSnapshots: true } })).coreDocumentSnapshots, [pinned],
     'existing admitted runs keep their exact old snapshot')
   const current = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: repaired.versionId } })
   assert.equal(current.sourceContentHash, retained.sourceContentHash)

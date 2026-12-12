@@ -73,7 +73,7 @@ const makeApp = async (t: TestContext, deadlineAt: Date) => {
     },
     $queryRaw: async () => [],
     run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
-    localInferenceChallenge: { updateMany: async () => ({ count: 1 }) },
+    ephemeralAuthToken: { updateMany: async () => ({ count: 1 }) },
     localInferenceHost: { findFirst: async () => ({ id: hostId }) },
     localInferenceAttempt: {
       findFirst: async ({ where }: { where: { dispatchFence?: number } }) =>

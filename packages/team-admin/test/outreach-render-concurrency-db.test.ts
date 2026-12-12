@@ -21,7 +21,7 @@ test('overlapping reviews keep one frozen rendering per language and both return
   const prepared = await Promise.all([1, 2].map(() =>
     prepareOutreachRenderings(f.prisma, f.scope, batch.id, { translate })))
   assert.equal(arrived, 2, 'both reviews prepared outside the write lock')
-  const renderings = await f.prisma.outreachRendering.findMany({ where: { batchId: batch.id } })
+  const renderings = (await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batch.id }, select: { renderings: true } })).renderings as Array<{ language: string; body: string; translatedFromRevision: number }>
   assert.equal(renderings.length, 1)
   assert.equal(renderings[0]!.translatedFromRevision, batch.revision)
   const frozen = ['de', 'Hallo {{first_name}}, der Raum ist geschlossen.', batch.revision]

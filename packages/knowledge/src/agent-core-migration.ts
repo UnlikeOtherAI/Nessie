@@ -1,7 +1,7 @@
 import { knowledgePageSourcePolicyAgentIdsInTransaction, lockAttachmentOwnershipInTransaction,
-  lockKnowledgeSourcePolicyAgentIdsInTransaction } from '@nessie/db'
+  lockKnowledgeSourcePolicyAgentIdsInTransaction, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
@@ -91,8 +91,15 @@ export const migrateAgentCoreDocuments = async (
     if (!agent || !documentProject) {
       throw new KnowledgeConflictError('Agent document project is outside its organization')
     }
-    const marker = await tx.agentCoreDocumentMigration.findUnique({
-      where: { agentId: input.agentId }, select: { id: true },
+    const marker = await tx.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+          scopeId: 'agent',
+          operationKey: input.agentId,
+        },
+      },
+      select: { id: true },
     })
     if (marker) {
       if (agent.systemPrompt === null && agent.speakingStyle === null) return { kind: 'already_migrated' }
@@ -106,12 +113,15 @@ export const migrateAgentCoreDocuments = async (
       if (agent.systemPrompt !== null || agent.speakingStyle !== null) {
         throw new KnowledgeConflictError('Agent core migration is incomplete and needs repair')
       }
-      await tx.agentCoreDocumentMigration.create({
+      await tx.operationReceipt.create({
         data: {
-          agentId: input.agentId,
-          documentCount: REQUIRED_ROLES.length,
+          scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+          scopeId: 'agent',
+          operationKey: input.agentId,
+          id: randomUUID(),
           organizationId: input.organizationId,
-          sourceHash: sourceHash('', ''),
+          inputHash: sourceHash('', ''),
+          payload: { documentCount: REQUIRED_ROLES.length, migratedAt: new Date().toISOString() },
         },
       })
       return { kind: 'already_migrated' }
@@ -217,12 +227,15 @@ export const migrateAgentCoreDocuments = async (
       data: { speakingStyle: null, systemPrompt: null },
     })
     if (cutover.count !== 1) throw new KnowledgeConflictError('Agent instructions changed during migration')
-    await tx.agentCoreDocumentMigration.create({
+    await tx.operationReceipt.create({
       data: {
-        agentId: input.agentId,
-        documentCount: pageIds.length,
+        scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+        scopeId: 'agent',
+        operationKey: input.agentId,
+        id: randomUUID(),
         organizationId: input.organizationId,
-        sourceHash: sourceHash(identity, workingRules),
+        inputHash: sourceHash(identity, workingRules),
+        payload: { documentCount: pageIds.length, migratedAt: new Date().toISOString() },
       },
     })
     await recordKnowledgeChanges(tx, changes)
@@ -282,9 +295,20 @@ export const updateAgentCoreDocuments = async (
     if (agent.systemPrompt !== null || agent.speakingStyle !== null) {
       throw new KnowledgeConflictError('Agent core migration is not complete')
     }
-    const marker = await tx.agentCoreDocumentMigration.findUnique({
-      where: { agentId: input.agentId }, select: { documentCount: true },
+    const markerRow = await tx.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+          scopeId: 'agent',
+          operationKey: input.agentId,
+        },
+      },
+      select: { payload: true },
     })
+    const markerPayload = (markerRow?.payload && typeof markerRow.payload === 'object' && !Array.isArray(markerRow.payload))
+      ? markerRow.payload as { documentCount?: number; migratedAt?: string }
+      : null
+    const marker = markerRow ? { documentCount: typeof markerPayload?.documentCount === 'number' ? markerPayload.documentCount : 0 } : null
     if (!marker) throw new KnowledgeConflictError('Agent core migration is not complete')
     const mappingsQuery = {
       where: { agentId: input.agentId },
@@ -383,8 +407,20 @@ export const updateAgentCoreDocuments = async (
         pageIds.push(page.id)
         changes.push(createdCoreChange(input, page, version.id))
       }
-      await tx.agentCoreDocumentMigration.update({
-        where: { agentId: input.agentId }, data: { documentCount: pageIds.length },
+      await tx.operationReceipt.update({
+        where: {
+          scopeKind_scopeId_operationKey: {
+            scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+            scopeId: 'agent',
+            operationKey: input.agentId,
+          },
+        },
+        data: {
+          payload: {
+            ...(markerPayload ?? {}),
+            documentCount: pageIds.length,
+          },
+        },
       })
       await recordKnowledgeChanges(tx, changes)
       return { kind: 'updated', pageIds }

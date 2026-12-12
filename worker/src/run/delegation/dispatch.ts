@@ -13,7 +13,7 @@ import {
   AuthorizedActionContextSchema, globalAgentHomeKey, parseAgentId, parseRunId, parseTaskId, parseThreadId,
   GenericWorkerAssignmentSchema, type GenericWorkerAssignment,
 } from '@nessie/schemas'
-import { channelRoomTeamId } from '@nessie/db'
+import { channelRoomTeamId, parseRunCoreDocumentSnapshots } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
 import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
@@ -242,16 +242,17 @@ export const startDelegationRun = async (
     ...lineage, content: brief, clientMessageId: `delegation-brief:${record.id}`,
     organizationId: record.organizationId, threadId: thread.id,
   })
-  const parentSnapshots = record.kind === 'temporary' ? await tx.runCoreDocumentSnapshot.findMany({
-    where: { runId: record.parentRunId }, select: { role: true, versionId: true },
-  }) : null
-  const parentBudget = await tx.run.findUniqueOrThrow({
-    where: { id: record.parentRunId }, select: { goalBudgetRootRunId: true },
+  const parentRun = await tx.run.findUniqueOrThrow({
+    where: { id: record.parentRunId },
+    select: { goalBudgetRootRunId: true, coreDocumentSnapshots: true, coreDocumentVersionIds: true },
   })
+  const parentSnapshots = record.kind === 'temporary'
+    ? parseRunCoreDocumentSnapshots(parentRun.coreDocumentSnapshots)
+    : null
   const run = await tx.run.create({ data: {
     agentId: record.targetAgentId, delegationRootRunId: record.rootRunId,
     outcomeJobId: record.outcomeJobId,
-    goalBudgetRootRunId: parentBudget.goalBudgetRootRunId,
+    goalBudgetRootRunId: parentRun.goalBudgetRootRunId,
     outcomeProfileRevisionId: route?.revisionId ?? null,
     outcomeModelProvider: route?.provider ?? (assignment?.model.lane === 'cloud' ? assignment.model.provider : null),
     outcomeModel: route?.model ?? (assignment?.model.lane === 'cloud' ? assignment.model.model : null),
@@ -272,11 +273,17 @@ export const startDelegationRun = async (
     delegationInvocationId: record.id, delegationDepth: record.depth,
     status: 'pending', threadId: thread.id, triggerMessageId: message.id,
     principalUserId,
-    ...(parentSnapshots ? { coreDocumentCount: parentSnapshots.length, coreDocumentsAdmittedAt: new Date() } : {}),
+    ...(parentSnapshots ? {
+      coreDocumentCount: parentSnapshots.length,
+      coreDocumentsAdmittedAt: new Date(),
+      coreDocumentSnapshots: parentSnapshots.map((s) => ({
+        ...s,
+        id: randomUUID(),
+        createdAt: new Date().toISOString(),
+      })) as unknown as Prisma.InputJsonValue,
+      coreDocumentVersionIds: [...new Set(parentSnapshots.map((s) => s.versionId))],
+    } : {}),
   } })
-  if (parentSnapshots?.length) await tx.runCoreDocumentSnapshot.createMany({
-    data: parentSnapshots.map((snapshot) => ({ ...snapshot, runId: run.id })),
-  })
   const task = await tx.task.create({ data: {
     agentId: record.targetAgentId, organizationId: record.organizationId,
     purpose: record.kind === 'temporary' ? 'Temporary delegated assignment' : 'Specialist assignment',

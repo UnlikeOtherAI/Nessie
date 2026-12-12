@@ -64,8 +64,9 @@ databaseTest('a connect session belongs to the person who started it, and expire
         method: 'GET', url: '/api/comms/meta/connect/00000000-0000-4000-8000-000000000000',
       })
       assert.equal(unknown.statusCode, 404)
-      await fixture.prisma.commsMetaConnectSession.update({
-        where: { id: sessionId }, data: { expiresAt: new Date(Date.now() - 1000) },
+      await fixture.prisma.ephemeralAuthToken.updateMany({
+        where: { kind: 'comms_meta_connect_session', subjectId: sessionId },
+        data: { expiresAt: new Date(Date.now() - 1000) },
       })
       const expired = await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })
       assert.equal(expired.json().data.status, 'expired')
@@ -176,8 +177,8 @@ databaseTest('a refused, empty or failed sign-in is read from the session', asyn
       exchangeCode: async () => { throw new MetaGraphError({ code: 'PROVIDER_REJECTED', httpStatus: 400 }) },
     }), 'code=abc')
     assert.deepEqual([broken.status, broken.failureCode], ['failed', 'provider_error'])
-    const stored = await fixture.prisma.commsMetaConnectSession.findMany({
-      where: { organizationId: fixture.organizationId },
+    const stored = await fixture.prisma.ephemeralAuthToken.findMany({
+      where: { kind: 'comms_meta_connect_session', organizationId: fixture.organizationId },
     })
     assert.ok(stored.every((row) => !JSON.stringify(row).includes('User said no')),
       "Facebook's description is never stored")
@@ -234,8 +235,10 @@ databaseTest('completing creates the channels, the sealed credential, the grants
       }
       assert.deepEqual(meta.callsTo('subscribePage').map((call) => call.input),
         [{ pageId: page.pageId, pageToken: page.accessToken }])
-      const session = await fixture.prisma.commsMetaConnectSession.findUniqueOrThrow({ where: { id: sessionId } })
-      assert.deepEqual([session.status, session.discoveryCiphertext], ['completed', null])
+      const session = await fixture.prisma.ephemeralAuthToken.findFirstOrThrow({
+        where: { kind: 'comms_meta_connect_session', subjectId: sessionId },
+      })
+      assert.deepEqual([(session.payload as Record<string, unknown>).status, session.secretCiphertext], ['completed', null])
       const again = await app.inject(mutation('POST', `/api/comms/meta/connect/${sessionId}/complete`, {
         teamId: fixture.teamId, selections: [{ pageId: page.pageId, facebook: true, instagram: false }],
         repliesEnabled: false,
@@ -270,8 +273,10 @@ databaseTest('a Page another organisation holds is refused, and a refusal keeps 
       assert.equal(refused.json().error.code, 'ACCOUNT_CONNECTED_ELSEWHERE')
       assert.deepEqual(refused.json().error.details, { accounts: [{ pageId: fixture.pageId, provider: 'facebook' }] })
       assert.equal(await fixture.prisma.commsEndpoint.count({ where: { organizationId: other.organizationId } }), 0)
-      const kept = await fixture.prisma.commsMetaConnectSession.findUniqueOrThrow({ where: { id: sessionId } })
-      assert.equal(kept.status, 'authorized', 'the person can change the selection and try again')
+      const kept = await fixture.prisma.ephemeralAuthToken.findFirstOrThrow({
+        where: { kind: 'comms_meta_connect_session', subjectId: sessionId },
+      })
+      assert.equal((kept.payload as Record<string, unknown>).status, 'authorized', 'the person can change the selection and try again')
       const foreignTeam = await app.inject(mutation('POST', `/api/comms/meta/connect/${sessionId}/complete`, {
         teamId: fixture.teamId, selections: [{ pageId: fixture.pageId, facebook: true, instagram: false }],
         repliesEnabled: true,

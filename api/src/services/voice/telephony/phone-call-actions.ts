@@ -1,4 +1,5 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { parsePhoneVoiceBinding } from '@nessie/db'
 import { z } from 'zod'
 import {
   smsDestinationCountry, dispatchOutboundPhoneCall, assertExternalPhoneDestination,
@@ -29,22 +30,23 @@ export const placePhoneCall = async (deps: RouteDeps, sms: CommsSmsRuntime | nul
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId: body.numberId, endedAt: null,
       endpoint: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId },
       number: { voiceAllowed: true, voiceCapable: true, accountSid: sms.provider.config.accountSid,
-        status: { in: ['setup', 'active'] } } }, include: { number: true, voiceBinding: { include: { agent: true } } } })
+        status: { in: ['setup', 'active'] } } }, include: { number: true, voiceBindingAgent: true } })
     if (!allocation) throw new SmsDomainError('VOICE_NUMBER_UNAVAILABLE', 404)
     if (allocation.number.country !== country) throw new SmsDomainError('VOICE_DOMESTIC_ONLY', 400)
     await assertExternalPhoneDestination(tx, body.to)
     if (allocation.personalOwnerSub && actor.actionContext.uoaIdentity?.subject !== allocation.personalOwnerSub) {
       throw new SmsDomainError('VOICE_PERSONAL_OWNER_REQUIRED', 403)
     }
-    const binding = allocation.voiceBinding
+    const binding = parsePhoneVoiceBinding(allocation.voiceBinding)
+    const bindingAgent = allocation.voiceBindingAgent
     const home = !binding && allocation.personalOwnerSub ? await personalSmsOwnerHome(tx, {
       organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
       ownerSubject: allocation.personalOwnerSub,
     }) : null
-    if (binding && (!binding.outboundEnabled || binding.agent.deletedAt
-      || binding.agent.organizationId !== actor.tenant.organizationId
-      || binding.agent.teamId !== actor.tenant.teamId || binding.agent.visibility !== 'team'
-      || binding.agent.executionMode === 'external_mcp')) throw new SmsDomainError('VOICE_AGENT_UNAVAILABLE', 409)
+    if (binding && (!binding.outboundEnabled || !bindingAgent || bindingAgent.deletedAt
+      || bindingAgent.organizationId !== actor.tenant.organizationId
+      || bindingAgent.teamId !== actor.tenant.teamId || bindingAgent.visibility !== 'team'
+      || bindingAgent.executionMode === 'external_mcp')) throw new SmsDomainError('VOICE_AGENT_UNAVAILABLE', 409)
     const agentId = binding?.agentId ?? home?.agentId
     if (!agentId) throw new SmsDomainError('VOICE_AGENT_UNAVAILABLE', 409)
     if (prior) {

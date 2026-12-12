@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto'
 import { prepareCheckpointEvidence } from '../../checkpoint-admission.js'
 import { specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
 import { Prisma, type AgentDelegation, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
 import { claimCheckpointForRun, admitGoalResume, inheritRunContextFields } from '@nessie/team-admin'
-import { channelRoomTeamId } from '@nessie/db'
+import { channelRoomTeamId, parseRunCoreDocumentSnapshots } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy } from '../thread-serialization.js'
 import { delegationBudgetState } from './budget.js'
@@ -175,9 +176,12 @@ export const returnDelegationResults = async (
       ].join('\n\n'),
       organizationId: source.organizationId, threadId: parent.threadId,
     })
-    const snapshots = await tx.runCoreDocumentSnapshot.findMany({
-      where: { runId: parent.id }, select: { role: true, versionId: true },
+    const parentSnapshotRow = await tx.run.findUnique({
+      where: { id: parent.id },
+      select: { coreDocumentSnapshots: true },
     })
+    const snapshots = parseRunCoreDocumentSnapshots(parentSnapshotRow?.coreDocumentSnapshots)
+    const nowIso = new Date().toISOString()
     const run = await tx.run.create({ data: {
       ...inheritRunContextFields(parent, parent.id),
       ...goalBinding,
@@ -192,12 +196,15 @@ export const returnDelegationResults = async (
       delegationInvocationId: parent.delegationInvocationId,
       principalUserId: parent.principalUserId,
       coreDocumentCount: snapshots.length, coreDocumentsAdmittedAt: new Date(),
+      coreDocumentSnapshots: snapshots.map((s) => ({
+        ...s,
+        id: randomUUID(),
+        createdAt: nowIso,
+      })) as unknown as Prisma.InputJsonValue,
+      coreDocumentVersionIds: [...new Set(snapshots.map((s) => s.versionId))],
       status: 'pending', threadId: parent.threadId, triggerMessageId: message.id,
       replyPlacement: parent.replyPlacement, replyRootMessageId: parent.replyRootMessageId,
     } })
-    if (snapshots.length) await tx.runCoreDocumentSnapshot.createMany({
-      data: snapshots.map((snapshot) => ({ ...snapshot, runId: run.id })),
-    })
     const task = await tx.task.create({ data: {
       agentId: parent.agentId, organizationId: source.organizationId, purpose: 'Review delegated results', runId: run.id, status: 'inbox',
     } })

@@ -99,7 +99,7 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
         return null
       },
     },
-    agentCoreDocumentMigration: { findUnique: async () => null },
+    operationReceipt: { findUnique: async () => null },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
       findMany: async () => [],

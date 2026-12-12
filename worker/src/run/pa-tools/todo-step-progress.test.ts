@@ -52,7 +52,7 @@ dbTest('todo_step_update records bounded counts and refuses private measurements
     })).outputPreview)
     const update = (sinkContext: BuiltinToolRuntimeContext, args: Record<string, unknown>) =>
       runTodoStepUpdateTool(sinkContext, { stepKey: 'ebay', todoId: started.id, ...args })
-    const stored = async () => (await prisma.agentTodoStep.findFirstOrThrow({ where: { todoId: started.id } })).progress
+    const stored = async () => ((await prisma.agentTodo.findUniqueOrThrow({ where: { id: started.id }, select: { steps: true } })).steps as Array<{ progress: unknown }>)[0]?.progress
 
     const counted = JSON.parse((await update(context, {
       progress: { done: 37, failed: 3, total: 61, unit: 'orders' }, status: 'running',

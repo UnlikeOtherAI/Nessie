@@ -28,9 +28,19 @@ dbTest('immutable cutover retires active/pending grants and epochs, preserves se
     await client.query('BEGIN')
     await client.query(`CREATE SCHEMA ${schema}`)
     for (const table of ['model_subscriptions', 'model_subscription_credentials',
-      'model_subscription_auth_states', 'model_subscription_vault_tombstones']) {
+      'model_subscription_auth_states']) {
       await client.query(`CREATE TABLE ${schema}.${table} (LIKE public.${table} INCLUDING DEFAULTS INCLUDING CONSTRAINTS)`)
     }
+    await client.query(`CREATE TABLE ${schema}.model_subscription_vault_tombstones (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      organization_id uuid NOT NULL,
+      user_id uuid NOT NULL,
+      vault_secret_name text NOT NULL,
+      attempts integer NOT NULL DEFAULT 0,
+      last_error text,
+      created_at timestamptz(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at timestamptz(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )`)
     await client.query(`SET LOCAL search_path = ${schema}, public`)
     const account = randomUUID(), kimi = randomUUID(), organization = randomUUID(), owner = randomUUID()
     await client.query(`INSERT INTO model_subscriptions

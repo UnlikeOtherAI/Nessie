@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream'
 
 import type { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import {
   assertAgentFieldAuthority,
   type AgentEditActor,
@@ -155,8 +156,15 @@ export const readCanonicalAgentCore = async (
     organizationId: string
   },
 ): Promise<CanonicalAgentCore | null> => {
-  const marker = await prisma.agentCoreDocumentMigration.findUnique({
-    where: { agentId: input.agentId }, select: { id: true },
+  const marker = await prisma.operationReceipt.findUnique({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+        scopeId: 'agent',
+        operationKey: input.agentId,
+      },
+    },
+    select: { id: true },
   })
   if (!marker) return null
   return toCanonical(await readCore(
@@ -199,9 +207,20 @@ export const ensureCanonicalAgentCore = async (
     if (!agent) throw new Error('Agent is unavailable for core document provisioning')
     if (agent.systemManaged) return null
 
-    const marker = await prisma.agentCoreDocumentMigration.findUnique({
-      where: { agentId: agent.id }, select: { documentCount: true },
+    const markerRow = await prisma.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+          scopeId: 'agent',
+          operationKey: agent.id,
+        },
+      },
+      select: { payload: true },
     })
+    const markerPayload = (markerRow?.payload && typeof markerRow.payload === 'object' && !Array.isArray(markerRow.payload))
+      ? markerRow.payload as { documentCount?: number }
+      : null
+    const marker = markerRow ? { documentCount: typeof markerPayload?.documentCount === 'number' ? markerPayload.documentCount : 0 } : null
     if (marker?.documentCount === CORE_DOCUMENT_ROLES.length) {
       await recoverEmptyAgentCoreSources(prisma, provider, files, input)
       if (input.provisionOnly) return null

@@ -4,6 +4,7 @@ import test, { type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CrmField, CrmRecord } from '@nessie/schemas'
 import { createCrmRecordService } from '../src/services/comms/crm-records/service.js'
+import { toCrmCreateAttemptRecord } from '../src/services/comms/crm-records/create-attempt.js'
 import { CrmRecordError, type CrmRecordProvider } from '../src/services/comms/crm-records/provider.js'
 import { sweepExpiredCrmCreateChallenges } from '../src/services/comms/crm-records/create-attempt-cleanup.js'
 import { clientOpeningHoursJsonSchema } from '../src/services/comms/crm-records/profile-definitions.js'
@@ -20,7 +21,9 @@ const world = async (t: TestContext) => {
     teamId: team.id, provider: 'deepcrm', connectionRef: 'recovery', externalOrgId: organization.externalOrgId,
     externalTeamId: team.externalTeamId, objectType: 'person', displayNameAttribute: 'name' } })
   t.after(async () => {
-    await prisma.commsCrmCreateAttempt.deleteMany({ where: { organizationId: organization.id } })
+    await prisma.operationReceipt.deleteMany({
+      where: { scopeKind: 'comms_crm_create_attempt', organizationId: organization.id },
+    })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.$disconnect()
   })
@@ -74,7 +77,9 @@ dbTest('lost native and canonical finish responses reconcile the original accept
   const f = await world(t)
   f.state.loseNativeResponse = true
   await assert.rejects(f.service.write(f.actor, f.scope, f.body), /accepted response lost/)
-  const pending = await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })
+  const pending = toCrmCreateAttemptRecord(await f.prisma.operationReceipt.findFirstOrThrow({
+    where: { scopeKind: 'comms_crm_create_attempt', payload: { path: ['teamId'], equals: f.scope.teamId } },
+  }))
   assert.equal(pending.state, 'pending')
   assert.equal(f.state.creates, 1)
   const recovered = await f.service.write(f.actor, f.scope, f.body)
@@ -87,7 +92,7 @@ dbTest('lost native and canonical finish responses reconcile the original accept
   // The caller lost `recovered` after canonical finish. Its exact original body still works.
   assert.deepEqual(await f.service.write(f.actor, f.scope, f.body), recovered)
   assert.equal(f.state.nativeKeys.length, 2, 'completed receipt uses a fresh native read, not another create')
-  const receipt = await f.prisma.commsCrmCreateAttempt.findUniqueOrThrow({ where: { id: pending.id } })
+  const receipt = toCrmCreateAttemptRecord(await f.prisma.operationReceipt.findUniqueOrThrow({ where: { id: pending.id } }))
   assert.equal(receipt.state, 'done')
   assert.ok(!JSON.stringify(receipt).includes(f.body.values.name), 'receipt stores no CRM field values')
 })
@@ -120,7 +125,9 @@ dbTest('only a proved pre-dispatch refusal releases an attempt; pending native w
   await assert.rejects(f.service.write(f.actor, f.scope, { ...f.body, values: { unknown_field: 'invalid' } }),
     { code: 'CRM_FIELD_NOT_WRITABLE', createAttemptState: 'not_applied' })
   assert.equal(f.state.creates, 0)
-  const terminal = await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })
+  const terminal = toCrmCreateAttemptRecord(await f.prisma.operationReceipt.findFirstOrThrow({
+    where: { scopeKind: 'comms_crm_create_attempt', payload: { path: ['teamId'], equals: f.scope.teamId } },
+  }))
   assert.equal(terminal.state, 'not_applied')
   f.state.loseNativeResponse = true
   await assert.rejects(f.service.write(f.actor, f.scope, { ...f.body, idempotencyKey: randomUUID() }),
@@ -144,7 +151,9 @@ dbTest('a lost initial challenge returns the same bounded token across cache rev
   }
   const first = await f.service.write(f.actor, f.scope, f.body)
   assert.equal(first.state, 'confirmation')
-  const pending = await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })
+  const pending = toCrmCreateAttemptRecord(await f.prisma.operationReceipt.findFirstOrThrow({
+    where: { scopeKind: 'comms_crm_create_attempt', payload: { path: ['teamId'], equals: f.scope.teamId } },
+  }))
   assert.ok(pending.pendingToken && !pending.pendingToken.includes(f.body.values.name))
   const recovered = await f.service.write(f.actor, f.scope, f.body)
   assert.deepEqual(recovered, first, 'response loss does not create another challenge or renew expiry')
@@ -158,7 +167,7 @@ dbTest('a lost initial challenge returns the same bounded token across cache rev
   assert.deepEqual(done, { state: 'done', recordId: 'record-1' })
   assert.equal(confirmations, 1); assert.equal(f.state.creates, 1)
   assert.deepEqual(await f.service.write(f.actor, f.scope, f.body), done)
-  const settled = await f.prisma.commsCrmCreateAttempt.findUniqueOrThrow({ where: { id: pending.id } })
+  const settled = toCrmCreateAttemptRecord(await f.prisma.operationReceipt.findUniqueOrThrow({ where: { id: pending.id } }))
   assert.equal(settled.pendingToken, null)
   assert.equal(settled.pendingTokenExpiresAt, null)
 })
@@ -168,11 +177,13 @@ dbTest('expired pending intent is cleared without deleting its receipt or replay
   f.provider.create = async (values, key) => ({ state: 'confirmation', message: 'Confirm', tool: 'crm_record_create',
     args: { object_type: 'company', data: values, idempotency_key: key }, requestState: 'opaque' })
   await f.service.write(f.actor, f.scope, f.body)
-  const pending = await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })
-  await f.prisma.commsCrmCreateAttempt.update({ where: { id: pending.id },
-    data: { pendingTokenExpiresAt: new Date(Date.now() - 1000) } })
+  const pending = toCrmCreateAttemptRecord(await f.prisma.operationReceipt.findFirstOrThrow({
+    where: { scopeKind: 'comms_crm_create_attempt', payload: { path: ['teamId'], equals: f.scope.teamId } },
+  }))
+  await f.prisma.operationReceipt.update({ where: { id: pending.id },
+    data: { expiresAt: new Date(Date.now() - 1000) } })
   await sweepExpiredCrmCreateChallenges(f.prisma, { organizationId: f.actor.tenant.organizationId })
-  const expired = await f.prisma.commsCrmCreateAttempt.findUniqueOrThrow({ where: { id: pending.id } })
+  const expired = toCrmCreateAttemptRecord(await f.prisma.operationReceipt.findUniqueOrThrow({ where: { id: pending.id } }))
   assert.equal(expired.pendingToken, null)
   assert.equal(expired.state, 'awaiting_human')
   await assert.rejects(f.service.write(f.actor, f.scope, f.body), { code: 'CRM_CONFIRMATION_EXPIRED' })
@@ -198,8 +209,9 @@ dbTest('a lost accepted Confirm reconciles its persisted continuation before unc
   const pending = await f.service.write(f.actor, f.scope, f.body)
   if (pending.state !== 'confirmation') throw new Error('Expected confirmation')
   await assert.rejects(f.service.confirm(f.actor, f.scope, pending.continuation), /accepted Confirm response lost/)
-  assert.equal((await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })).state,
-    'confirming')
+  assert.equal((await f.prisma.operationReceipt.findFirstOrThrow({
+    where: { scopeKind: 'comms_crm_create_attempt', payload: { path: ['teamId'], equals: f.scope.teamId } },
+  })).status, 'confirming')
   assert.deepEqual(await f.service.write(f.actor, f.scope, f.body), { state: 'done', recordId: 'record-1' })
   assert.equal(challenges, 1, 'unconfirmed preflight must not issue another challenge or renew its expiry')
   assert.equal(continuations.length, 2)

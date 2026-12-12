@@ -1,7 +1,8 @@
 import { requireVoiceOccurrence } from './voice-occurrence.js'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 import type { Prisma, PrismaClient, VoiceSession } from '@prisma/client'
+import { parseVoiceToolCalls, type VoiceToolCallEntry } from '@nessie/db'
 import type { UoaRosterDeps } from '@nessie/team-admin'
 import {
   attributionFromActorContext,
@@ -299,12 +300,24 @@ const voiceCatalogStateForSession = async (
   prisma: PrismaClient | Prisma.TransactionClient, sessionId: string, preloadAll = false,
 ): Promise<{ catalog: ToolCatalog; sequence: number }> => {
   const catalog = createVoiceToolCatalog()
-  const [last] = await prisma.$queryRaw<Array<{ result: Prisma.JsonValue }>>`
-    SELECT result FROM voice_tool_calls
-    WHERE voice_session_id = ${sessionId}::uuid AND tool_name = ${TOOL_CATALOG_NAME}
-    ORDER BY COALESCE((result->>'catalogSequence')::integer, 0) DESC,
-      created_at DESC, id DESC LIMIT 1
-  `
+  const sessionRow = await prisma.voiceSession.findUnique({
+    where: { id: sessionId },
+    select: { toolCalls: true },
+  })
+  const calls = parseVoiceToolCalls(sessionRow?.toolCalls)
+    .filter((entry) => entry.toolName === TOOL_CATALOG_NAME)
+  calls.sort((a, b) => {
+    const aRes = a.result && typeof a.result === 'object' && !Array.isArray(a.result)
+      ? a.result as Record<string, unknown> : null
+    const bRes = b.result && typeof b.result === 'object' && !Array.isArray(b.result)
+      ? b.result as Record<string, unknown> : null
+    const aSeq = typeof aRes?.['catalogSequence'] === 'number' ? aRes['catalogSequence'] : 0
+    const bSeq = typeof bRes?.['catalogSequence'] === 'number' ? bRes['catalogSequence'] : 0
+    if (bSeq !== aSeq) return bSeq - aSeq
+    if (b.createdAt !== a.createdAt) return b.createdAt.localeCompare(a.createdAt)
+    return b.id.localeCompare(a.id)
+  })
+  const last = calls[0]
   const result = last?.result && typeof last.result === 'object' && !Array.isArray(last.result)
     ? last.result as Record<string, unknown> : null
   const ids = Array.isArray(result?.['activeIds'])
@@ -442,18 +455,16 @@ export const runVoiceToolCall = async (
     // is never used as an event sequence.
     return prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${input.session.id}::uuid FOR UPDATE`
-      const prior = await tx.voiceToolCall.findUnique({ where: {
-        voiceSessionId_providerCallId: { voiceSessionId: input.session.id,
-          providerCallId: input.providerCallId },
-      } })
+      const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: input.session.id },
+        select: { model: true, toolCallCount: true, maxToolCalls: true, status: true, toolCalls: true } })
+      const calls = parseVoiceToolCalls(session.toolCalls)
+      const prior = calls.find((entry) => entry.providerCallId === input.providerCallId)
       if (prior) {
         if (prior.toolName !== input.name || prior.argumentsHash !== argumentsHash) throw new VoiceSessionError(
           'VOICE_TOOL_CALL_MISMATCH', 'That call id was already used with different arguments.', 409)
         return { result: (prior.result ?? {}) as Record<string, unknown>, replayed: true,
           catalog: await voiceSessionCatalog(tx, input.session.id, input.session.model) }
       }
-      const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: input.session.id },
-        select: { model: true, toolCallCount: true, maxToolCalls: true, status: true } })
       if (session.status !== 'active') throw new VoiceSessionError(
         'VOICE_SESSION_ENDED', 'This call has ended.', 409)
       const openAi = isOpenAiVoiceModel(session.model)
@@ -463,11 +474,24 @@ export const runVoiceToolCall = async (
       const result = { ok: answer.success, output: answer.output,
         activeIds: state.activeIds, catalogRevision: state.revision,
         catalogSequence: session.toolCallCount + 1 }
-      await tx.voiceToolCall.create({ data: { voiceSessionId: input.session.id,
-        providerCallId: input.providerCallId, toolName: input.name,
-        argumentsHash, result: result as Prisma.InputJsonValue } })
-      await tx.voiceSession.update({ where: { id: input.session.id },
-        data: { toolCallCount: { increment: 1 } } })
+      const nextCalls: VoiceToolCallEntry[] = [
+        ...calls,
+        {
+          id: randomUUID(),
+          providerCallId: input.providerCallId,
+          toolName: input.name,
+          argumentsHash,
+          result: result as Prisma.JsonValue,
+          createdAt: new Date().toISOString(),
+        },
+      ]
+      await tx.voiceSession.update({
+        where: { id: input.session.id },
+        data: {
+          toolCallCount: { increment: 1 },
+          toolCalls: nextCalls as unknown as Prisma.InputJsonValue,
+        },
+      })
       return { result, replayed: false, catalog: {
         functionDeclarations: openAi
           ? openAiVoiceToolDeclarations(state.activeIds)
@@ -481,10 +505,10 @@ export const runVoiceToolCall = async (
   // must wait for that invocation or report uncertainty, never run it again.
   const claim = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${input.session.id}::uuid FOR UPDATE`
-    const prior = await tx.voiceToolCall.findUnique({ where: {
-      voiceSessionId_providerCallId: { voiceSessionId: input.session.id,
-        providerCallId: input.providerCallId },
-    } })
+    const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: input.session.id },
+      select: { model: true, status: true, toolCalls: true } })
+    const calls = parseVoiceToolCalls(session.toolCalls)
+    const prior = calls.find((entry) => entry.providerCallId === input.providerCallId)
     if (prior) {
       if (prior.toolName !== input.name || prior.argumentsHash !== argumentsHash) throw new VoiceSessionError(
         'VOICE_TOOL_CALL_MISMATCH', 'That call id was already used with different arguments.', 409)
@@ -492,21 +516,29 @@ export const runVoiceToolCall = async (
         'VOICE_TOOL_CALL_PENDING', 'This tool call is still being resolved.', 409)
       return { replayed: true as const, result: prior.result as Record<string, unknown> }
     }
-    const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: input.session.id },
-      select: { model: true, status: true } })
     if (session.status !== 'active') throw new VoiceSessionError(
       'VOICE_SESSION_ENDED', 'This call has ended.', 409)
     const catalog = await voiceCatalogForSession(tx, input.session.id, isOpenAiVoiceModel(session.model))
     if (!catalog.isActive(input.name)) throw new VoiceSessionError(
       'VOICE_TOOL_NOT_LOADED', 'Open and load this operation first.', 409)
-    await tx.voiceToolCall.create({ data: {
-      voiceSessionId: input.session.id,
-      providerCallId: input.providerCallId,
-      toolName: input.name,
-      argumentsHash,
-    } })
-    await tx.voiceSession.update({ where: { id: input.session.id },
-      data: { toolCallCount: { increment: 1 } } })
+    const nextCalls: VoiceToolCallEntry[] = [
+      ...calls,
+      {
+        id: randomUUID(),
+        providerCallId: input.providerCallId,
+        toolName: input.name,
+        argumentsHash,
+        result: null,
+        createdAt: new Date().toISOString(),
+      },
+    ]
+    await tx.voiceSession.update({
+      where: { id: input.session.id },
+      data: {
+        toolCallCount: { increment: 1 },
+        toolCalls: nextCalls as unknown as Prisma.InputJsonValue,
+      },
+    })
     return { replayed: false as const }
   })
   if (claim.replayed) {
@@ -521,8 +553,18 @@ export const runVoiceToolCall = async (
   // outcome. A process loss or unknown failure leaves the claim unresolved.
   const result = await runVoiceTool(input.name, input.args,
     { ...input.context, providerCallId: input.providerCallId })
-  await prisma.voiceToolCall.update({ where: { voiceSessionId_providerCallId: {
-    voiceSessionId: input.session.id, providerCallId: input.providerCallId,
-  } }, data: { result: result as Prisma.InputJsonValue } })
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${input.session.id}::uuid FOR UPDATE`
+    const row = await tx.voiceSession.findUnique({ where: { id: input.session.id }, select: { toolCalls: true } })
+    const nextCalls = parseVoiceToolCalls(row?.toolCalls).map((entry) =>
+      entry.providerCallId === input.providerCallId
+        ? { ...entry, result: result as Prisma.JsonValue }
+        : entry,
+    )
+    await tx.voiceSession.update({
+      where: { id: input.session.id },
+      data: { toolCalls: nextCalls as unknown as Prisma.InputJsonValue },
+    })
+  })
   return { result, replayed: false }
 }

@@ -1,8 +1,56 @@
-import { createHash } from 'node:crypto'
-import type { Prisma, PrismaClient, KnowledgePageCreationReceipt } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { createHash, randomUUID } from 'node:crypto'
+import type { OperationReceipt, Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE, selectedTeamIdOf } from '@nessie/db'
 import { canonicalExecutorJson, type AuthorizedActionContext } from '@nessie/schemas'
 import type { CreatePageInput, KnowledgePageRecord, NativeKnowledgeProvider } from '@nessie/knowledge'
+
+export type KnowledgePageCreationReceiptRecord = {
+  id: string
+  organizationId: string
+  teamId: string
+  actorType: string
+  actorId: string
+  spaceId: string
+  key: string
+  inputHash: string
+  contentHash: string
+  pageId: string | null
+  parentPageId: string | null
+  createdRevision: number
+  createdVersionId: string | null
+  createdAt: Date
+}
+
+export const knowledgeCreationReceiptScopeId = (scope: {
+  organizationId: string
+  teamId: string
+  actorType: string
+  actorId: string
+  spaceId: string
+}): string =>
+  `${scope.organizationId}:${scope.teamId}:${scope.actorType}:${scope.actorId}:${scope.spaceId}`
+
+const toKnowledgeCreationReceipt = (row: OperationReceipt): KnowledgePageCreationReceiptRecord => {
+  const payload = (row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload))
+    ? row.payload as Record<string, unknown>
+    : {}
+  return {
+    id: row.id ?? '',
+    organizationId: row.organizationId ?? '',
+    teamId: typeof payload.teamId === 'string' ? payload.teamId : '',
+    actorType: typeof payload.actorType === 'string' ? payload.actorType : '',
+    actorId: typeof payload.actorId === 'string' ? payload.actorId : '',
+    spaceId: typeof payload.spaceId === 'string' ? payload.spaceId : '',
+    key: row.operationKey,
+    inputHash: row.inputHash ?? '',
+    contentHash: typeof payload.contentHash === 'string' ? payload.contentHash : '',
+    pageId: typeof payload.pageId === 'string' ? payload.pageId : null,
+    parentPageId: typeof payload.parentPageId === 'string' ? payload.parentPageId : null,
+    createdRevision: typeof payload.createdRevision === 'number' ? payload.createdRevision : 0,
+    createdVersionId: typeof payload.createdVersionId === 'string' ? payload.createdVersionId : (row.status ?? null),
+    createdAt: row.createdAt,
+  }
+}
 
 export const knowledgeCreationHashes = (body: Record<string, unknown>) => {
   const parsed = JSON.parse(JSON.stringify(body)) as Record<string, unknown>
@@ -19,14 +67,30 @@ export const knowledgeCreationScope = (actor: AuthorizedActionContext, spaceId: 
   spaceId: spaceId.toLowerCase(), key: key.toLowerCase(),
 })
 
-export const knowledgeCreationEnvelope = (receipt: KnowledgePageCreationReceipt) => ({
+export const knowledgeCreationEnvelope = (receipt: KnowledgePageCreationReceiptRecord) => ({
   key: receipt.key, contentHash: receipt.contentHash, parentPageId: receipt.parentPageId,
   createdRevision: receipt.createdRevision, createdVersionId: receipt.createdVersionId,
 })
 
+const findByScope = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  scope: ReturnType<typeof knowledgeCreationScope>,
+): Promise<KnowledgePageCreationReceiptRecord | null> => {
+  const row = await prisma.operationReceipt.findUnique({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.KNOWLEDGE_PAGE_CREATION,
+        scopeId: knowledgeCreationReceiptScopeId(scope),
+        operationKey: scope.key,
+      },
+    },
+  })
+  return row ? toKnowledgeCreationReceipt(row) : null
+}
+
 export const findKnowledgeCreationReceipt = (
   prisma: PrismaClient | Prisma.TransactionClient, actor: AuthorizedActionContext, spaceId: string, key: string,
-) => prisma.knowledgePageCreationReceipt.findFirst({ where: knowledgeCreationScope(actor, spaceId, key) })
+) => findByScope(prisma, knowledgeCreationScope(actor, spaceId, key))
 
 const lockCreationScope = async (
   tx: Prisma.TransactionClient, scope: ReturnType<typeof knowledgeCreationScope>,
@@ -40,11 +104,11 @@ export const readKnowledgeCreationReceipt = (
 ) => prisma.$transaction(async (tx) => {
   const scope = knowledgeCreationScope(actor, spaceId, key)
   await lockCreationScope(tx, scope)
-  return tx.knowledgePageCreationReceipt.findFirst({ where: scope })
+  return findByScope(tx, scope)
 })
 
 export type KnowledgeCreationResult = {
-  receipt: KnowledgePageCreationReceipt
+  receipt: KnowledgePageCreationReceiptRecord
   page: KnowledgePageRecord | null
   kind: 'created' | 'replayed' | 'conflict'
 }
@@ -62,14 +126,34 @@ export const createKnowledgePageWithReceiptInTransaction = async (
   const scope = knowledgeCreationScope(actor, input.spaceId, key)
   const hashes = knowledgeCreationHashes(body)
   await lockCreationScope(tx, scope)
-  const existing = await tx.knowledgePageCreationReceipt.findFirst({ where: scope })
+  const existing = await findByScope(tx, scope)
   if (existing) return { receipt: existing, page: null,
     kind: existing.inputHash === hashes.inputHash ? 'replayed' : 'conflict' }
   const page = await provider.createPageInTransaction(tx, input)
-  const receipt = await tx.knowledgePageCreationReceipt.create({ data: {
-    ...scope, ...hashes, pageId: page.id, parentPageId: page.parentPageId,
-    createdRevision: page.revision, createdVersionId: page.latestVersion?.id ?? null,
-  } })
+  const createdVersionId = page.latestVersion?.id ?? null
+  const created = await tx.operationReceipt.create({
+    data: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.KNOWLEDGE_PAGE_CREATION,
+      scopeId: knowledgeCreationReceiptScopeId(scope),
+      operationKey: scope.key,
+      id: randomUUID(),
+      organizationId: scope.organizationId,
+      inputHash: hashes.inputHash,
+      status: createdVersionId,
+      payload: {
+        teamId: scope.teamId,
+        actorType: scope.actorType,
+        actorId: scope.actorId,
+        spaceId: scope.spaceId,
+        contentHash: hashes.contentHash,
+        pageId: page.id,
+        parentPageId: page.parentPageId,
+        createdRevision: page.revision,
+        createdVersionId,
+      },
+    },
+  })
+  const receipt = toKnowledgeCreationReceipt(created)
   await onCreated(tx, page)
   return { receipt, page, kind: 'created' }
 }

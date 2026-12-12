@@ -118,7 +118,9 @@ dbTest('concurrent retries converge on one file, page and receipt; source and fo
   for (const response of responses) assert.equal(response.statusCode, 201, response.body)
   assert.deepEqual(responses[0]!.json().data, responses[1]!.json().data)
   assert.equal(await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id } }), 1)
-  assert.equal(await f.prisma.knowledgePageCreationReceipt.count({ where: { organizationId: f.org.id } }), 1)
+  assert.equal(await f.prisma.operationReceipt.count({
+    where: { scopeKind: 'knowledge_page_creation', organizationId: f.org.id },
+  }), 1)
   assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 2)
   const other = await f.upload('other.txt')
   const collision = await f.save(other.id, payload)
@@ -179,7 +181,9 @@ dbTest('a failed owning write rolls back page, receipt, copied blob and storage 
   const response = await f.save(source.id, { spaceId: f.space.id, key: randomUUID() })
   assert.equal(response.statusCode, 500, response.body)
   assert.equal(await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id } }), 0)
-  assert.equal(await f.prisma.knowledgePageCreationReceipt.count({ where: { organizationId: f.org.id } }), 0)
+  assert.equal(await f.prisma.operationReceipt.count({
+    where: { scopeKind: 'knowledge_page_creation', organizationId: f.org.id },
+  }), 0)
   assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 1)
   const ledger = await f.prisma.storageUsageEvent.aggregate({ _sum: { deltaBytes: true },
     where: { organizationId: f.org.id } })

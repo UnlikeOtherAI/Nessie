@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { parsePhoneVoiceBinding } from '@nessie/db'
 import { SmsBusinessSchema, SmsApplicationSchema, SmsNumberSchema } from '@nessie/schemas'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { requireSmsAdmin } from './sms-domain.js'
@@ -21,13 +22,14 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       endedAt: null, endpoint: { teamId: { not: acquisitionTeamId } },
     } } } : {}),
   }, include: { business: true, allocations: { where: { endedAt: null }, include: {
-    voiceBinding: { include: { agent: { select: { id: true, name: true } } } },
+    voiceBindingAgent: { select: { id: true, name: true } },
     endpoint: { include: { agentAccess: { include: { agent: true }, orderBy: { updatedAt: 'desc' }, take: 1 } } },
   } }, operations: { where: { kind: { in: ['acquire', 'release', 'routing'] } },
     orderBy: { createdAt: 'desc' }, take: 1 } } })
   const projectedNumbers = await Promise.all(numbers.map(async (number) => {
     const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
-    const voice = allocation?.voiceBinding
+    const voice = parsePhoneVoiceBinding(allocation?.voiceBinding)
+    const voiceAgent = allocation?.voiceBindingAgent
     const business = strings.parse(number.business.details)
     let serviceName = '', serviceNumbers: string[] = []
     if (number.serviceSid && number.accountSid === deps.provider.config.accountSid) {
@@ -56,7 +58,7 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       personalOwnerSubject: allocation?.personalOwnerSub ?? null,
       personalOwnerName: null,
       voiceAgentId: teamId ? voice?.agentId ?? null : null,
-      voiceAgentName: teamId ? voice?.agent.name ?? null : null,
+      voiceAgentName: teamId ? voiceAgent?.name ?? null : null,
       voiceInboundEnabled: Boolean(teamId && voice?.inboundEnabled),
       voiceOutboundEnabled: Boolean(teamId && voice?.outboundEnabled),
       voiceRevision: teamId ? voice?.revision ?? null : null,

@@ -53,8 +53,11 @@ test('signed guest SMS and voice intake each create one private owner booking re
       assert.ok(resolvedHome)
       const delegate = await prisma.commsEndpointAgentAccess.create({ data: { organizationId,
         endpointId: allocation.endpointId, agentId: specialist.id, grantedByUserId: owner.id, mode: 'auto' } })
-      const voiceBinding = await prisma.phoneVoiceBinding.create({ data: { allocationId: allocation.id,
-        agentId: specialist.id, inboundEnabled: true, providerVerifiedAt: new Date() } })
+      const voiceBinding = { id: randomUUID(), agentId: specialist.id, revision: 0, inboundEnabled: true,
+        outboundEnabled: false, transferNumber: null, providerVerifiedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      await prisma.smsAllocation.update({ where: { id: allocation.id },
+        data: { voiceBindingAgentId: specialist.id, voiceBinding } })
       const from = '+447700900456'
       const sign = (publicUrl: string, fields: Record<string, string>) => {
         const authToken = f.deps.provider.config.webhookAuthToken
@@ -153,7 +156,8 @@ test('signed guest SMS and voice intake each create one private owner booking re
       const newReceipt = { ...sms, receiptId: await capture() }
       await assert.rejects(requestPersonalGuestBooking(prisma, { ...input, origin: newReceipt }),
         { code: 'GUEST_BOOKING_BINDING_CHANGED' })
-      await prisma.phoneVoiceBinding.update({ where: { id: voiceBinding.id }, data: { inboundEnabled: false } })
+      await prisma.smsAllocation.update({ where: { id: allocation.id },
+        data: { voiceBinding: { ...voiceBinding, inboundEnabled: false } } })
       const newVoiceRequest = { ...voice, toolCallId: randomUUID() }
       await assert.rejects(requestPersonalGuestBooking(prisma, { ...input, origin: newVoiceRequest }),
         { code: 'GUEST_BOOKING_BINDING_CHANGED' })
@@ -166,7 +170,7 @@ test('signed guest SMS and voice intake each create one private owner booking re
       })
       await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: runs.map(run => `run:${run.id}`) } } })
       await prisma.phoneCall.deleteMany({ where: { organizationId } })
-      await prisma.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })
+      await prisma.smsAllocation.update({ where: { id: allocation.id }, data: { voiceBindingAgentId: null, voiceBinding: undefined } })
       await prisma.productAccountLink.deleteMany({ where: { organizationId, userId: owner.id } })
       await prisma.channelMember.deleteMany({ where: { channel: { organizationId }, userId: owner.id } })
       await prisma.user.delete({ where: { id: owner.id } })
@@ -255,8 +259,11 @@ test('inbound calls on a calls-only allocation require its active agent grant', 
     const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id } })
     const agent = await f.prisma.agent.create({ data: { organizationId: f.organizationId, teamId, name: 'Call agent' } })
     try {
-      const binding = await f.prisma.phoneVoiceBinding.create({ data: { allocationId: allocation.id,
-        agentId: agent.id, inboundEnabled: true, providerVerifiedAt: new Date() } })
+      const binding = { id: randomUUID(), agentId: agent.id, revision: 0, inboundEnabled: true,
+        outboundEnabled: false, transferNumber: null, providerVerifiedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      await f.prisma.smsAllocation.update({ where: { id: allocation.id },
+        data: { voiceBindingAgentId: agent.id, voiceBinding: binding } })
       const call = await admitIncomingPhoneCall(f.prisma, { accountSid: f.number.accountSid, fields: {
         AccountSid: f.number.accountSid, CallSid: 'CA' + randomUUID().replaceAll('-', ''),
         From: '+447700900456', To: f.number.number,
@@ -282,7 +289,7 @@ test('inbound calls on a calls-only allocation require its active agent grant', 
       assert.equal(result.grant.id, grantId)
     } finally {
       await f.prisma.phoneCall.deleteMany({ where: { allocationId: allocation.id } })
-      await f.prisma.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })
+      await f.prisma.smsAllocation.update({ where: { id: allocation.id }, data: { voiceBindingAgentId: null, voiceBinding: undefined } })
       await f.prisma.agent.delete({ where: { id: agent.id } })
     }
   }))

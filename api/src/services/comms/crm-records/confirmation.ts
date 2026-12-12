@@ -8,7 +8,8 @@ import type { CrmAuthorityProvider } from './authority-provider.js'
 import type { CrmScope } from './service.js'
 import { readProfileMapping } from './access.js'
 import { validateProfileValues } from './profile-values.js'
-import { crmCreateAuthorityHash } from './create-attempt.js'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
+import { crmCreateAuthorityHash, toCrmCreateAttemptRecord } from './create-attempt.js'
 import { readCrmConfirmation, type CrmConfirmation, type CrmFinishInput } from './confirmation-state.js'
 type Deps = {
   prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput
@@ -79,9 +80,17 @@ export const createCrmConfirmation = (deps: Deps) => async (
       }
     }
     if (!provider.continue) throw new CrmRecordError(400, 'CRM_CONFIRMATION_INVALID')
-    if (pending.createAttemptId) await deps.prisma.commsCrmCreateAttempt.updateMany({
-      where: { id: pending.createAttemptId, actorId: actor.actor.actorId, authorityId: authority.id },
-      data: { state: 'confirming' } })
+    if (pending.createAttemptId) await deps.prisma.operationReceipt.updateMany({
+      where: {
+        id: pending.createAttemptId,
+        scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CRM_CREATE_ATTEMPT,
+        AND: [
+          { payload: { path: ['actorId'], equals: actor.actor.actorId } },
+          { payload: { path: ['authorityId'], equals: authority.id } },
+        ],
+      },
+      data: { status: 'confirming' },
+    })
     return deps.finish(actor, scope, authority, pending, await provider.continue(pending.tool, pending.args, {
       requestState: pending.requestState,
       inputResponses: { confirm: { action: 'accept', content: { confirmed: true } } },
@@ -89,8 +98,18 @@ export const createCrmConfirmation = (deps: Deps) => async (
   }
   if (!pending.createAttemptId) return deps.locked(actor, scope, pending.authorityVersion, perform)
   const continueKnownCreate = async (authority: CommsCrmAuthority): Promise<CrmMutationResult> => {
-      const receipt = await deps.prisma.commsCrmCreateAttempt.findFirst({ where: { id: pending.createAttemptId,
-        organizationId: actor.tenant.organizationId, teamId: scope.teamId, actorId: actor.actor.actorId } })
+      const receiptRow = await deps.prisma.operationReceipt.findFirst({
+        where: {
+          id: pending.createAttemptId,
+          scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CRM_CREATE_ATTEMPT,
+          organizationId: actor.tenant.organizationId,
+          AND: [
+            { payload: { path: ['teamId'], equals: scope.teamId } },
+            { payload: { path: ['actorId'], equals: actor.actor.actorId } },
+          ],
+        },
+      })
+      const receipt = receiptRow ? toCrmCreateAttemptRecord(receiptRow) : null
       const schema = await deps.schemaFor(actor, scope, authority)
       if (!receipt || receipt.subject !== pending.subject || receipt.authorityId !== authority.id
         || receipt.inputHash !== pending.createInputHash

@@ -242,11 +242,16 @@ test('legacy delegation retries keep the original claim and withhold cached repl
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>) =>
       fn({
         $queryRaw: async () => [{ id: sessionRow.id }],
-        voiceToolCall: {
+        voiceSession: {
           findUnique: async () => ({
-            argumentsHash: argsHash,
-            toolName: 'gpt_live_delegation',
-            result: { status: 'completed', content: 'I found the invoice report in your workspace.' },
+            toolCalls: [{
+              id: 'tc-1',
+              providerCallId: 'del-1',
+              argumentsHash: argsHash,
+              toolName: 'gpt_live_delegation',
+              result: { status: 'completed', content: 'I found the invoice report in your workspace.' },
+              createdAt: new Date().toISOString(),
+            }],
           }),
         },
       }),

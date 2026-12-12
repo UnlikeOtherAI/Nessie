@@ -7,39 +7,31 @@ import { buildSetupPayload } from '../../admin/src/facades/voice/gemini-live-pro
 
 const fake = (holdResult?: Promise<void>) => {
   const rows: Array<{ id: string; providerCallId: string; toolName: string;
-    argumentsHash: string; result: unknown }> = []
-  const session = { id: 'session-1', maxToolCalls: 12, toolCallCount: 0, status: 'active' }
+    argumentsHash: string; result: unknown; createdAt: string }> = []
+  const session = { id: 'session-1', maxToolCalls: 12, toolCallCount: 0, status: 'active', toolCalls: rows }
   let transactionQueue: Promise<unknown> = Promise.resolve()
   const prisma = {
     voiceInstallation: { findFirst: async () => ({ id: 'installed' }) },
-    voiceToolCall: {
-      findUnique: async ({ where }: { where: { voiceSessionId_providerCallId: { providerCallId: string } } }) =>
-        rows.find((row) => row.providerCallId === where.voiceSessionId_providerCallId.providerCallId) ?? null,
-      create: async ({ data }: { data: typeof rows[number] }) => {
-        const row = { ...data, result: data.result ?? null }
-        rows.push(row)
-        return row
-      },
-      update: async ({ where, data }: { where: { voiceSessionId_providerCallId: { providerCallId: string } };
-        data: { result: unknown } }) => {
-        await holdResult
-        const row = rows.find((item) => item.providerCallId === where.voiceSessionId_providerCallId.providerCallId)
-        if (!row) throw new Error('Missing claimed call')
-        row.result = data.result
-        return row
-      },
-    },
     voiceSession: {
-      findUniqueOrThrow: async () => session,
-      update: async () => { session.toolCallCount += 1; return session },
+      findUnique: async () => ({ ...session, toolCalls: rows.map((row) => ({ ...row })) }),
+      findUniqueOrThrow: async () => ({ ...session, toolCalls: rows.map((row) => ({ ...row })) }),
+      update: async ({ data }: { data: { toolCallCount?: { increment?: number }; toolCalls?: typeof rows } }) => {
+        if (data.toolCallCount?.increment) {
+          session.toolCallCount += data.toolCallCount.increment
+        } else if (holdResult) {
+          await holdResult
+        }
+        if (Array.isArray(data.toolCalls)) {
+          rows.splice(0, rows.length, ...data.toolCalls.map((row) => ({ ...row })))
+        }
+        return session
+      },
     },
     $queryRaw: async (query: TemplateStringsArray) => query.join('').includes('launch_delivery_is_current')
-      ? [{ admitted: true }] : [...rows].filter((row) => row.toolName === 'tool_catalog')
-      .sort((left, right) => Number((right.result as { catalogSequence?: number }).catalogSequence ?? 0)
-        - Number((left.result as { catalogSequence?: number }).catalogSequence ?? 0))
-      .slice(0, 1).map((row) => ({ result: row.result })),
+      ? [{ admitted: true }] : [{ id: session.id }],
     $transaction: (work: ((tx: unknown) => Promise<unknown>) | Array<Promise<unknown>>) => {
       if (Array.isArray(work)) return Promise.all(work)
+      if (holdResult) return work(prisma)
       const next = transactionQueue.then(() => work(prisma))
       transactionQueue = next.catch(() => undefined)
       return next

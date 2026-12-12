@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { parseAgentAuthMailboxes } from '@nessie/db'
 import { isLiveCommsTeamMember } from '@nessie/runtime'
 import type { AgentAccessScope, Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -193,10 +194,12 @@ export const mintMailboxGrants = async (
   input: { credentialId: string; requestId: string; scopes: readonly AgentAccessScope[]; teamIds: readonly string[] },
 ): Promise<number> => {
   if (!hasAnyMailAccessScope(input.scopes) || input.teamIds.length === 0) return 0
-  const staged = await tx.agentAuthorizationMailbox.findMany({
-    select: { ...grantSelect, teamId: true },
-    where: { requestId: input.requestId, teamId: { in: [...input.teamIds] } },
+  const req = await tx.agentAuthorizationRequest.findUnique({
+    where: { id: input.requestId },
+    select: { mailboxes: true },
   })
+  const teamSet = new Set(input.teamIds)
+  const staged = parseAgentAuthMailboxes(req?.mailboxes).filter((row) => teamSet.has(row.teamId))
   if (staged.length === 0) return 0
   const mailboxIds = staged.flatMap((row) => (row.mailboxConnectionId ? [row.mailboxConnectionId] : []))
   const commsIds = staged.flatMap((row) => (row.commsConnectionId ? [row.commsConnectionId] : []))

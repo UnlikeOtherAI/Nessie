@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
 import type { PushSendClaimPrisma } from './push-send-claim.js'
 
@@ -46,8 +47,9 @@ export const sweepExpiredPushSendClaims = async (
   const retentionSeconds = PUSH_SEND_CLAIM_RETENTION_MS / 1000
   const deleted = await prisma.$executeRaw(
     Prisma.sql`
-      DELETE FROM push_send_claims
-      WHERE claimed_at < now() - make_interval(secs => ${retentionSeconds}::double precision)
+      DELETE FROM operation_receipts
+      WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM}
+        AND expires_at < now() - make_interval(secs => ${retentionSeconds}::double precision)
     `,
   )
   return Number(deleted)

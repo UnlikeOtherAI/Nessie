@@ -32,7 +32,7 @@ export const completedCoreDocuments = () => {
       sourceContentHash: createHash('sha256').update('').digest('hex'), basisScopes: [], disclosureSources: [] },
   } }))
   return {
-    agentCoreDocumentMigration: { findUnique: async () => ({ documentCount: rows.length }) },
+    operationReceipt: { findUnique: async () => ({ id: 'migration-1', payload: { documentCount: rows.length } }) },
     agentCoreDocument: { findMany: async ({ where }: {
       where: { agentId: string; agent: { organizationId: string } }
     }) => where.agentId === AGENT_ID && where.agent.organizationId === ORG_ID ? rows : [] },

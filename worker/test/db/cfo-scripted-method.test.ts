@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createMockRunInference, parseScenario } from '@nessie/mock-llm'
 import { globalAgentHomeKey } from '@nessie/schemas'
-import { captureRunAuthorityOrigin } from '@nessie/db'
+import { captureRunAuthorityOrigin, parseAgentTodoSteps } from '@nessie/db'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { CFO_SLUG } from '@nessie/team-admin'
 import { callXeroTool } from '@nessie/xero-connect'
@@ -199,7 +199,8 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
     { text: 'One receipt drafted with evidence. Nothing approved or paid.' },
   ], 'Card answer: account 429 — Tools and equipment.')
   assert.equal(attached, true)
-  const counted = await f.prisma.agentTodoStep.findFirstOrThrow({ where: { todoId, key: 'draft' } })
+  const todoRow = await f.prisma.agentTodo.findUniqueOrThrow({ where: { id: todoId }, select: { steps: true } })
+  const counted = parseAgentTodoSteps(todoRow.steps).find((step) => step.key === 'draft')!
   assert.deepEqual(counted.progress, { done: 1, total: 1, failed: 0, unit: 'receipts' })
   assert.equal(counted.status, 'completed')
   const second = await f.prisma.thread.create({ data: { channelId: context.channel.id } })

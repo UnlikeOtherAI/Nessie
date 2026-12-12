@@ -1,5 +1,6 @@
-import { selectedTeamIdOf } from '@nessie/db'
-import type { VoiceSession } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import { parseVoiceToolCalls, selectedTeamIdOf, type VoiceToolCallEntry } from '@nessie/db'
+import type { Prisma, VoiceSession } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { readAssistantReplies } from '../../routes/voice-conversation.js'
@@ -118,11 +119,9 @@ export const handleVoiceDelegation = async (
 
   const claim = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${session.id}::uuid FOR UPDATE`
-    const prior = await tx.voiceToolCall.findUnique({
-      where: {
-        voiceSessionId_providerCallId: { voiceSessionId: session.id, providerCallId: delegationId },
-      },
-    })
+    const row = await tx.voiceSession.findUnique({ where: { id: session.id }, select: { toolCalls: true } })
+    const calls = parseVoiceToolCalls(row?.toolCalls)
+    const prior = calls.find((entry) => entry.providerCallId === delegationId)
     if (prior) {
       if (prior.toolName !== DELEGATION_TOOL_NAME || prior.argumentsHash !== argumentsHash) {
         throw new VoiceSessionError('VOICE_TOOL_CALL_MISMATCH',
@@ -134,13 +133,20 @@ export const handleVoiceDelegation = async (
         replyId: typeof result?.['replyId'] === 'string' ? result['replyId'] : null,
       }
     }
-    await tx.voiceToolCall.create({
-      data: {
-        voiceSessionId: session.id,
+    const nextCalls: VoiceToolCallEntry[] = [
+      ...calls,
+      {
+        id: randomUUID(),
         providerCallId: delegationId,
         toolName: DELEGATION_TOOL_NAME,
         argumentsHash,
+        result: null,
+        createdAt: new Date().toISOString(),
       },
+    ]
+    await tx.voiceSession.update({
+      where: { id: session.id },
+      data: { toolCalls: nextCalls as unknown as Prisma.InputJsonValue },
     })
     return { kind: 'claimed' as const }
   })
@@ -182,11 +188,16 @@ export const handleVoiceDelegation = async (
     input.onStatus('working')
   } catch (error) {
     const detail = error instanceof VoiceSessionError ? error.message : 'Could not run the delegated request.'
-    await prisma.voiceToolCall.update({
-      where: {
-        voiceSessionId_providerCallId: { voiceSessionId: session.id, providerCallId: delegationId },
-      },
-      data: { result: { status: 'failed' } },
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${session.id}::uuid FOR UPDATE`
+      const row = await tx.voiceSession.findUnique({ where: { id: session.id }, select: { toolCalls: true } })
+      const nextCalls = parseVoiceToolCalls(row?.toolCalls).map((entry) =>
+        entry.providerCallId === delegationId ? { ...entry, result: { status: 'failed' } as Prisma.JsonValue } : entry,
+      )
+      await tx.voiceSession.update({
+        where: { id: session.id },
+        data: { toolCalls: nextCalls as unknown as Prisma.InputJsonValue },
+      })
     }).catch(() => undefined)
     input.onStatus('failed', detail)
     input.onResult(detail)
@@ -226,11 +237,18 @@ export const handleVoiceDelegation = async (
       const reply = replies.find((item) => item.text.trim().length > 0)
       const outcomeText = reply?.text.trim() || (approval.hasApproval ? approval.summary : '')
       if (outcomeText && !input.signal?.aborted) {
-        await prisma.voiceToolCall.update({
-          where: {
-            voiceSessionId_providerCallId: { voiceSessionId: session.id, providerCallId: delegationId },
-          },
-          data: { result: { status: 'completed', replyId: reply?.messageId ?? null } },
+        await prisma.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${session.id}::uuid FOR UPDATE`
+          const row = await tx.voiceSession.findUnique({ where: { id: session.id }, select: { toolCalls: true } })
+          const nextCalls = parseVoiceToolCalls(row?.toolCalls).map((entry) =>
+            entry.providerCallId === delegationId
+              ? { ...entry, result: { status: 'completed', replyId: reply?.messageId ?? null } as Prisma.JsonValue }
+              : entry,
+          )
+          await tx.voiceSession.update({
+            where: { id: session.id },
+            data: { toolCalls: nextCalls as unknown as Prisma.InputJsonValue },
+          })
         }).catch(() => undefined)
         input.onChatUpdated(session.threadId)
         input.onResult(outcomeText)

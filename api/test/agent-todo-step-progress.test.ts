@@ -82,7 +82,8 @@ dbTest('a step’s counts round-trip through the to-do read API', async () => {
     assert.equal(cleared.json().data.steps[0].status, 'completed')
     const clearedRead = await app.inject({ method: 'GET', url: `/api/agents/${seed.agentId}/todos/${todo.id}` })
     assert.equal(clearedRead.json().data.steps[0].progress, null)
-    const persisted = await prisma.agentTodoStep.findUniqueOrThrow({ where: { id: todo.steps[0]!.id } })
+    const persistedTodo = await prisma.agentTodo.findUniqueOrThrow({ where: { id: todo.id }, select: { steps: true } })
+    const persisted = (persistedTodo.steps as Array<{ id: string; progress: unknown }>).find((s) => s.id === todo.steps[0]!.id)!
     assert.equal(persisted.progress, null)
     await assert.rejects(updateAgentTodoStep(prisma, {
       actor: { id: seed.agentId, type: 'agent' }, agentId: seed.agentId, key: 'ebay',

@@ -10,8 +10,8 @@ const hostId = '00000000-0000-4000-8000-000000000101'
 const organizationId = '00000000-0000-4000-8000-000000000102'
 const executorId = '00000000-0000-4000-8000-000000000103'
 const ownerId = '00000000-0000-4000-8000-000000000104'
-type Challenge = { connectionEpoch: number; consumedAt: Date | null; digest: string; expiresAt: Date;
-  hostId: string; organizationId: string; purpose: string }
+type Challenge = { kind: string; lookupKey: string; subjectId: string; organizationId: string;
+  consumedAt: Date | null; expiresAt: Date; payload: Record<string, unknown> }
 
 const fixture = (t: TestContext, transport: 'executor' | 'desktop' = 'executor') => {
   const keys = generateKeyPairSync('ed25519')
@@ -28,7 +28,16 @@ const fixture = (t: TestContext, transport: 'executor' | 'desktop' = 'executor')
   let sequenceResets = 0
   const matches = (row: object, where: Record<string, unknown>): boolean =>
     Object.entries(where).every(([key, value]) => {
+      if (key === 'AND' && Array.isArray(value)) {
+        return value.every((sub) => matches(row, sub as Record<string, unknown>))
+      }
       const actual = (row as Record<string, unknown>)[key]
+      if (value && typeof value === 'object' && 'path' in value && 'equals' in value) {
+        const path = (value as { path: string[]; equals: unknown }).path
+        let cur: unknown = actual
+        for (const seg of path) cur = (cur as Record<string, unknown> | null | undefined)?.[seg]
+        return cur === (value as { equals: unknown }).equals
+      }
       if (value && typeof value === 'object' && 'gt' in value) return actual instanceof Date
         && actual > (value as { gt: Date }).gt
       if (value && typeof value === 'object' && 'not' in value) return actual !== (value as { not: unknown }).not
@@ -47,7 +56,7 @@ const fixture = (t: TestContext, transport: 'executor' | 'desktop' = 'executor')
     },
     executor: { findFirst: async ({ where }: { where: Record<string, unknown> }) =>
       matches(parent, where) ? { ...parent } : null },
-    localInferenceChallenge: {
+    ephemeralAuthToken: {
       create: async ({ data: value }: { data: Omit<Challenge, 'consumedAt'> }) => {
         const row = { ...value, consumedAt: null }
         challenges.push(row)

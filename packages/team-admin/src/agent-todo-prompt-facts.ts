@@ -1,5 +1,6 @@
 import { agentTodoInventoryWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseAgentTodoSteps } from '@nessie/db'
 import {
   AGENT_TODO_PROMPT_INSTANCE_LIMIT,
   AGENT_TODO_PROMPT_TEMPLATE_LIMIT,
@@ -67,7 +68,7 @@ export const loadAgentTodoPromptFacts = async (
     prisma.agentTodoTemplate.count({ where: templateWhere }),
     prisma.agentTodo.findMany({
       orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-      select: { id: true, steps: { select: { status: true } }, title: true },
+      select: { id: true, steps: true, title: true },
       take: AGENT_TODO_PROMPT_INSTANCE_LIMIT,
       where: instanceWhere,
     }),
@@ -78,13 +79,16 @@ export const loadAgentTodoPromptFacts = async (
     activeTemplateCount,
     activeTemplates,
     openInstanceCount,
-    openInstances: openInstances.map((todo) => ({
-      completedStepCount: todo.steps.filter((step) => TERMINAL_STEP_STATUSES.has(step.status))
-        .length,
-      id: todo.id,
-      stepCount: todo.steps.length,
-      title: todo.title,
-    })),
+    openInstances: openInstances.map((todo) => {
+      const steps = parseAgentTodoSteps(todo.steps)
+      return {
+        completedStepCount: steps.filter((step) => TERMINAL_STEP_STATUSES.has(step.status))
+          .length,
+        id: todo.id,
+        stepCount: steps.length,
+        title: todo.title,
+      }
+    }),
     // Chunk 3 owns both proposal creation and the approval state that makes a
     // draft pending or rejected. Until then, expose no proposal facts rather
     // than fabricating an approval state from an ordinary draft row.

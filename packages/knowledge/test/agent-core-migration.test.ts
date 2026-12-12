@@ -90,12 +90,15 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
     })
     initialVersions.set(role, version.id)
   }
-  await prisma.agentCoreDocumentMigration.create({
+  await prisma.operationReceipt.create({
     data: {
-      agentId: agent.id,
-      documentCount: 2,
+      scopeKind: 'agent_core_document_migration',
+      scopeId: 'agent',
+      operationKey: agent.id,
+      id: randomUUID(),
       organizationId: organization.id,
-      sourceHash: randomUUID().replaceAll('-', ''),
+      inputHash: randomUUID().replaceAll('-', ''),
+      payload: { documentCount: 2, migratedAt: new Date().toISOString() },
     },
   })
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing } from '@nessie/runtime'
 import type { PushPayload, PushResult, PushTarget } from '@nessie/push'
 
@@ -179,9 +180,10 @@ runDatabaseTest('a redelivered push.dispatch job sends once and logs one deliver
     })
     assert.equal(deliveries, 1, 'push_deliveries keeps exactly one outcome row')
 
-    const claims = await prisma.pushSendClaim.count({
+    const claims = await prisma.operationReceipt.count({
       where: {
-        notificationKey: `push:message:${state.messageId}`,
+        scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM,
+        scopeId: `${state.organizationId}:push:message:${state.messageId}`,
         organizationId: state.organizationId,
       },
     })
@@ -230,8 +232,11 @@ runDatabaseTest('a different notification to the same device still sends', async
     assert.equal(calls.length, 2, 'a second message is a second notification')
     assert.equal(second.sent, 1)
 
-    const claims = await prisma.pushSendClaim.count({
-      where: { organizationId: state.organizationId },
+    const claims = await prisma.operationReceipt.count({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM,
+        organizationId: state.organizationId,
+      },
     })
     assert.equal(claims, 2, 'one claim per notification, not one per device')
   } finally {
@@ -322,9 +327,10 @@ runDatabaseTest('a send the provider rejected is retried by the next delivery', 
     const first = await handlePushDispatch(deps(prisma, rejecting), jobPayload(state, state.messageId))
     assert.equal(first.failed, 1, 'the first delivery reached the provider and was refused')
 
-    const claimsAfterFailure = await prisma.pushSendClaim.count({
+    const claimsAfterFailure = await prisma.operationReceipt.count({
       where: {
-        notificationKey: `push:message:${state.messageId}`,
+        scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM,
+        scopeId: `${state.organizationId}:push:message:${state.messageId}`,
         organizationId: state.organizationId,
       },
     })
@@ -337,13 +343,14 @@ runDatabaseTest('a send the provider rejected is retried by the next delivery', 
     assert.equal(calls.length, 2, 'the redelivery reaches the provider a second time')
     assert.equal(second.sent, 1, 'and the notification is actually delivered')
 
-    const claim = await prisma.pushSendClaim.findFirst({
+    const claim = await prisma.operationReceipt.findFirst({
       where: {
-        notificationKey: `push:message:${state.messageId}`,
+        scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM,
+        scopeId: `${state.organizationId}:push:message:${state.messageId}`,
         organizationId: state.organizationId,
       },
     })
-    assert.equal(claim?.state, 'sent', 'only the accepted send leaves a permanent claim')
+    assert.equal(claim?.status, 'sent', 'only the accepted send leaves a permanent claim')
   } finally {
     await cleanup(prisma, state)
     await prisma.$disconnect()
@@ -361,16 +368,19 @@ runDatabaseTest('a claim left mid-flight is taken over only once it is stale', a
     // A worker claimed this endpoint and was killed before the provider
     // answered: the row stays `sending` and nothing else ever clears it.
     await prisma.$executeRaw(Prisma.sql`
-      INSERT INTO push_send_claims (
-        id, organization_id, notification_key, endpoint_key, provider, state, claimed_at
+      INSERT INTO operation_receipts (
+        scope_kind, scope_id, operation_key, id, organization_id, status, payload, expires_at, created_at, updated_at
       )
       VALUES (
+        ${OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM},
+        ${`${state.organizationId}:${notificationKey}`},
+        ${pushEndpointKey('apns', state.deviceToken)},
         gen_random_uuid(),
         ${state.organizationId}::uuid,
-        ${notificationKey},
-        ${pushEndpointKey('apns', state.deviceToken)},
-        'apns'::"PushProvider",
-        'sending'::"PushSendClaimState",
+        'sending',
+        '{"provider":"apns"}'::jsonb,
+        now(),
+        now(),
         now()
       )
     `)
@@ -382,21 +392,26 @@ runDatabaseTest('a claim left mid-flight is taken over only once it is stale', a
     // Age the abandoned claim just past the horizon. Nothing else changes.
     const staleSeconds = PUSH_SEND_CLAIM_STALE_MS / 1000 + 1
     await prisma.$executeRaw(Prisma.sql`
-      UPDATE push_send_claims
-      SET claimed_at = now() - make_interval(secs => ${staleSeconds}::double precision)
-      WHERE organization_id = ${state.organizationId}::uuid
-        AND notification_key = ${notificationKey}
+      UPDATE operation_receipts
+      SET expires_at = now() - make_interval(secs => ${staleSeconds}::double precision)
+      WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM}
+        AND organization_id = ${state.organizationId}::uuid
+        AND scope_id = ${`${state.organizationId}:${notificationKey}`}
     `)
 
     const takeover = await handlePushDispatch(deps(prisma, senders), jobPayload(state, state.messageId))
     assert.equal(calls.length, 1, 'the stale claim is taken over and the device is finally rung')
     assert.equal(takeover.sent, 1)
 
-    const claims = await prisma.pushSendClaim.findMany({
-      where: { notificationKey, organizationId: state.organizationId },
+    const claims = await prisma.operationReceipt.findMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM,
+        scopeId: `${state.organizationId}:${notificationKey}`,
+        organizationId: state.organizationId,
+      },
     })
     assert.equal(claims.length, 1, 'the take-over reuses the row rather than adding one')
-    assert.equal(claims[0]?.state, 'sent')
+    assert.equal(claims[0]?.status, 'sent')
   } finally {
     await cleanup(prisma, state)
     await prisma.$disconnect()

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
+import { parseWhatsAppConnection, serializeWhatsAppConnection } from '@nessie/db'
 import { exchangeWhatsAppCode, MetaGraphError, registerWhatsAppPhone, subscribeWhatsAppAccount, verifyWhatsAppPhone } from '@nessie/comms-meta'
 import { AT_REST_SECRET_PURPOSE, openSecret, sealSecret } from '@nessie/comms-connect'
 import { captureCommsSourceAuthority } from '@nessie/team-admin'
@@ -62,11 +63,40 @@ export const previewWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionCo
     proof: sealSecret(deps.encryptionKeyRing, JSON.stringify(proof), AT_REST_SECRET_PURPOSE.whatsAppSetupProof) }
 }
 
-const findBinding = (tx: Prisma.TransactionClient, phoneId: string) => tx.commsWhatsAppConnection.findUnique({
-  where: { phoneId },
-  select: { endpointId: true, businessId: true, subscribedAt: true, setupRetryAt: true, endpoint: { select: {
-    status: true, audience: true, monitorUserId: true, organizationId: true, teamId: true, syncHealthCode: true } } },
-})
+const findBinding = async (tx: Prisma.TransactionClient, phoneId: string) => {
+  const endpoint = await tx.commsEndpoint.findUnique({
+    where: { whatsappPhoneId: phoneId },
+    select: {
+      id: true,
+      whatsappConnection: true,
+      status: true,
+      audience: true,
+      monitorUserId: true,
+      organizationId: true,
+      teamId: true,
+      syncHealthCode: true,
+    },
+  })
+  const conn = parseWhatsAppConnection(endpoint?.whatsappConnection)
+  if (!endpoint || !conn) return null
+  return {
+    endpointId: endpoint.id,
+    businessId: conn.businessId,
+    phoneId: conn.phoneId,
+    tokenCiphertext: conn.tokenCiphertext,
+    subscribedAt: conn.subscribedAt,
+    setupClaimId: conn.setupClaimId,
+    setupRetryAt: conn.setupRetryAt,
+    endpoint: {
+      status: endpoint.status,
+      audience: endpoint.audience,
+      monitorUserId: endpoint.monitorUserId,
+      organizationId: endpoint.organizationId,
+      teamId: endpoint.teamId,
+      syncHealthCode: endpoint.syncHealthCode,
+    },
+  }
+}
 
 type Binding = NonNullable<Awaited<ReturnType<typeof findBinding>>>
 type Choice = { id: string; businessId: string; audience: WhatsAppAudience }
@@ -112,8 +142,19 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
     const lease = { setupClaimId: claimed, setupRetryAt: new Date(Date.now() + 120_000) }
     const credential = sealSecret(deps.encryptionKeyRing, proof.token, AT_REST_SECRET_PURPOSE.whatsAppCredential)
     if (existing) {
-      await tx.commsWhatsAppConnection.update({ where: { endpointId: id },
-        data: { ...lease, tokenCiphertext: credential, ...(reconnecting ? { subscribedAt: null } : {}) } })
+      await tx.commsEndpoint.update({
+        where: { id },
+        data: {
+          whatsappConnection: serializeWhatsAppConnection({
+            businessId: existing.businessId,
+            phoneId: existing.phoneId,
+            tokenCiphertext: credential,
+            subscribedAt: reconnecting ? null : existing.subscribedAt,
+            setupClaimId: lease.setupClaimId,
+            setupRetryAt: lease.setupRetryAt,
+          }),
+        },
+      })
     }
     if (existing && reconnecting) {
       // A fresh decision by whoever reconnects; replies and agents wait for Meta to confirm the number again.
@@ -131,9 +172,16 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
         audience: input.audience, grantRequired: input.audience === 'personal',
         personalOwnerUserId: input.audience === 'personal' ? scope.userId : null, monitorUserId: scope.userId,
         monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, scope, actor), syncHealthCode: 'catching_up',
+        whatsappPhoneId: proof.phoneId,
+        whatsappConnection: serializeWhatsAppConnection({
+          businessId: proof.businessId,
+          phoneId: proof.phoneId,
+          tokenCiphertext: credential,
+          subscribedAt: null,
+          setupClaimId: lease.setupClaimId,
+          setupRetryAt: lease.setupRetryAt,
+        }),
         grants: { create: { role: 'manager', userId: scope.userId, grantedByUserId: scope.userId } },
-        whatsAppConnection: { create: { ...lease, businessId: proof.businessId, phoneId: proof.phoneId,
-          tokenCiphertext: credential } },
       } })
     }
     return { id, active: false }
@@ -156,21 +204,55 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
       await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${pending.id}::uuid FOR UPDATE`
       assertScope(await membership(tx, actor), proof)
       // A number Meta stopped accepting keeps receiving while it is reconnected, so it may still be active.
-      const result = await tx.commsWhatsAppConnection.updateMany({ where: { endpointId: pending.id,
-        setupClaimId: claimed,
-        endpoint: { status: { in: ['read_only', 'active'] }, audience: input.audience, monitorUserId: scope.userId } },
-        data: { subscribedAt: new Date(), setupRetryAt: null, setupClaimId: null } })
-      if (!result.count) throw new WhatsAppSetupError('SETUP_EXPIRED')
-      await tx.commsEndpoint.update({ where: { id: pending.id }, data: { status: 'active', syncHealthCode: 'healthy',
-        senderActivatedAt: new Date(), senderActivatedByUserId: scope.userId } })
+      const ep = await tx.commsEndpoint.findFirst({
+        where: {
+          id: pending.id,
+          status: { in: ['read_only', 'active'] },
+          audience: input.audience,
+          monitorUserId: scope.userId,
+        },
+        select: { whatsappConnection: true },
+      })
+      const conn = parseWhatsAppConnection(ep?.whatsappConnection)
+      if (!conn || conn.setupClaimId !== claimed) throw new WhatsAppSetupError('SETUP_EXPIRED')
+      await tx.commsEndpoint.update({
+        where: { id: pending.id },
+        data: {
+          status: 'active',
+          syncHealthCode: 'healthy',
+          senderActivatedAt: new Date(),
+          senderActivatedByUserId: scope.userId,
+          whatsappConnection: serializeWhatsAppConnection({
+            ...conn,
+            subscribedAt: new Date(),
+            setupRetryAt: null,
+            setupClaimId: null,
+          }),
+        },
+      })
     })
     return { endpointId: pending.id }
   } catch (error) {
     const limited = error instanceof MetaGraphError && error.graphCode === 133016
     const uncertain = error instanceof MetaGraphError && error.code === 'DELIVERY_UNKNOWN'
-    await deps.prisma.commsWhatsAppConnection.updateMany({ where: { endpointId: pending.id, setupClaimId: claimed },
-      data: { setupClaimId: null, setupRetryAt: limited ? new Date(Date.now() + 24 * 3600_000)
-        : uncertain ? new Date(Date.now() + 120_000) : null } })
+    const retryAt = limited ? new Date(Date.now() + 24 * 3600_000)
+      : uncertain ? new Date(Date.now() + 120_000) : null
+    await deps.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${pending.id}::uuid FOR UPDATE`
+      const ep = await tx.commsEndpoint.findUnique({ where: { id: pending.id }, select: { whatsappConnection: true } })
+      const conn = parseWhatsAppConnection(ep?.whatsappConnection)
+      if (!conn || conn.setupClaimId !== claimed) return
+      await tx.commsEndpoint.update({
+        where: { id: pending.id },
+        data: {
+          whatsappConnection: serializeWhatsAppConnection({
+            ...conn,
+            setupClaimId: null,
+            setupRetryAt: retryAt,
+          }),
+        },
+      })
+    })
     if (limited) throw new WhatsAppSetupError('TRY_LATER')
     if (error instanceof MetaGraphError && error.graphCode === 133005) throw new WhatsAppSetupError('PIN_MISMATCH')
     if (error instanceof MetaGraphError) throw new WhatsAppSetupError('SETUP_PENDING')

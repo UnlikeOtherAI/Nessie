@@ -169,12 +169,10 @@ export const outreachWorld = async (t: test.TestContext) => {
     /** A Clients contact on this channel who prefers a language, as the contact page records it. */
     speaks: async (provider: 'email' | 'sms', address: string, language: string) => {
       const contact = await prisma.commsContact.create({ data: { organizationId: seed.organizationId,
-        teamId: seed.teamA } })
+        teamId: seed.teamA, languagePolicy: { languages: [language], preferredLanguage: language, updatedAt: new Date().toISOString() } } })
       await prisma.commsContactIdentity.create({ data: { contactId: contact.id, firstSeenAt: new Date(),
         lastSeenAt: new Date(), organizationId: seed.organizationId, provider, senderKey: address,
         teamId: seed.teamA } })
-      await prisma.commsContactLanguagePolicy.create({ data: { contactId: contact.id, languages: [language],
-        preferredLanguage: language } })
       return contact
     },
     create: async (input: Record<string, unknown>): Promise<OutreachBatch> => {

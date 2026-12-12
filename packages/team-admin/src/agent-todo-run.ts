@@ -1,7 +1,7 @@
 import { agentTodoScopeWhere, isOrdinaryAgentTodoHome,
   isPersonalAgentTodoHome, type AgentTodoScope } from './agent-todo-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, parseAgentTodoSteps } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -140,7 +140,7 @@ export const startAgentTodoRun = async (
     const threadId = await ensureDefaultThread(tx, input.channelId)
     const message = await tx.message.create({
       data: {
-        content: buildAgentTodoKickoff(todo),
+        content: buildAgentTodoKickoff({ ...todo, steps: parseAgentTodoSteps(todo.steps) }),
         metadata: agentTodoKickoffMetadata(todo.id),
         // The visible assistant reply carries `todoRef`; this internal
         // server-authored kickoff remains out of the channel feed.

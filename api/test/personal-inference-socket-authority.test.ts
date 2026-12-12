@@ -20,9 +20,11 @@ dbTest('a signed socket keeps its epoch and original queued attempt through an i
   const { app } = await socketApp(t, { prisma: f.prisma, config: f.config,
     humanAuthority: admission, encryptionKeyRing: f.ring })
   const challenge = randomBytes(32).toString('base64url')
-  await f.prisma.localInferenceChallenge.create({ data: { hostId: f.host.id, organizationId: f.seed.organizationId,
-    purpose: 'daemon', connectionEpoch: 1, expiresAt: new Date(Date.now() + 60_000),
-    digest: createHash('sha256').update(challenge).digest('hex'), subjectDigest: 'socket-authority-test' } })
+  await f.prisma.ephemeralAuthToken.create({ data: {
+    kind: 'local_inference_challenge', lookupKey: createHash('sha256').update(challenge).digest('hex'),
+    subjectId: f.host.id, organizationId: f.seed.organizationId, expiresAt: new Date(Date.now() + 60_000),
+    payload: { id: randomUUID(), bindingId: null, connectionEpoch: 1, purpose: 'daemon', subjectDigest: 'socket-authority-test' },
+  } })
   const host = await connectHost(app, { hostId: f.host.id, organizationId: f.seed.organizationId,
     privateKey: f.companion.privateKey, challenge, executorConnectionEpoch: '1' })
   t.after(() => { host.socket.close() })

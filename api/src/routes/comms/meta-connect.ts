@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { Prisma } from '@prisma/client'
 import { MetaGraphError } from '@nessie/comms-meta'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import {
   CommsMetaConnectCompleteInputSchema,
   CommsMetaStatusSchema,
@@ -68,20 +70,41 @@ export const registerCommsMetaConnectRoutes = (
     const state = typeof query.state === 'string' ? query.state : null
     const invalid = (): FastifyReply => reply.redirect(`${connectScreen}?error=state_invalid`)
     if (!meta || !state || state.startsWith(WHATSAPP_NATIVE_STATE_PREFIX)) return invalid()
-    const session = await prisma.commsMetaConnectSession.findUnique({
-      where: { stateToken: state }, select: { id: true, redirectUri: true },
+    const session = await prisma.ephemeralAuthToken.findUnique({
+      where: { kind_lookupKey: { kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION, lookupKey: state } },
+      select: { lookupKey: true, subjectId: true, payload: true },
     })
+    const payload = (session?.payload && typeof session.payload === 'object' && !Array.isArray(session.payload))
+      ? session.payload as Record<string, unknown>
+      : {}
+    const sessionId = session?.subjectId ?? (typeof payload.id === 'string' ? payload.id : '')
+    const redirectUri = typeof payload.redirectUri === 'string' ? payload.redirectUri : ''
     // Single use: only the first unexpired claim of a pending session wins.
-    const claimed = session ? await prisma.commsMetaConnectSession.updateMany({
-      where: { id: session.id, status: 'pending', expiresAt: { gt: new Date() } },
-      data: { status: 'authorized' },
+    const claimed = session ? await prisma.ephemeralAuthToken.updateMany({
+      where: {
+        kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+        lookupKey: state,
+        expiresAt: { gt: new Date() },
+        payload: { path: ['status'], equals: 'pending' },
+      },
+      data: {
+        payload: { ...payload, status: 'authorized', updatedAt: new Date().toISOString() } as Prisma.InputJsonValue,
+      },
     }) : { count: 0 }
     if (!session || claimed.count !== 1) return invalid()
-    const landing = (): FastifyReply => reply.redirect(`${connectScreen}?session=${session.id}`)
+    const landing = (): FastifyReply => reply.redirect(`${connectScreen}?session=${sessionId}`)
     const fail = async (failureCode: CommsMetaConnectFailureCode): Promise<FastifyReply> => {
-      await prisma.commsMetaConnectSession.update({
-        where: { id: session.id },
-        data: { status: 'failed', failureCode, discoveryCiphertext: null },
+      await prisma.ephemeralAuthToken.update({
+        where: { kind_lookupKey: { kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION, lookupKey: state } },
+        data: {
+          secretCiphertext: null,
+          payload: {
+            ...payload,
+            status: 'failed',
+            failureCode,
+            updatedAt: new Date().toISOString(),
+          } as Prisma.InputJsonValue,
+        },
       })
       return landing()
     }
@@ -90,7 +113,7 @@ export const registerCommsMetaConnectRoutes = (
     if (typeof query.code !== 'string' || query.code.length === 0) return fail('provider_error')
     let discovery
     try {
-      const { userToken } = await meta.client.exchangeCode({ code: query.code, redirectUri: session.redirectUri })
+      const { userToken } = await meta.client.exchangeCode({ code: query.code, redirectUri })
       const [pages, grantedScopes] = await Promise.all([
         meta.client.listPages({ userToken }),
         meta.client.grantedScopes({ userToken }),
@@ -102,9 +125,9 @@ export const registerCommsMetaConnectRoutes = (
     }
     if (discovery.pages.length === 0) return fail('no_pages')
     const sealed = sealCommsMetaDiscovery(encryptionKeyRing, discovery)
-    await prisma.commsMetaConnectSession.update({
-      where: { id: session.id },
-      data: { discoveryCiphertext: sealed.ciphertext, keyVersion: sealed.keyVersion },
+    await prisma.ephemeralAuthToken.update({
+      where: { kind_lookupKey: { kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION, lookupKey: state } },
+      data: { secretCiphertext: sealed.ciphertext, keyVersion: sealed.keyVersion },
     })
     return landing()
   })

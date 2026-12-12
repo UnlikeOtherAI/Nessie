@@ -177,8 +177,9 @@ dbTest('an older tab cannot resolve Send after the same manager reviewed newer C
   await f.speaks('email', 'r1@example.test', 'cs')
   const reviewB = await reviewAsManager(f, batch.id)
   assert.ok(reviewB.expectedRevision > reviewA.expectedRevision)
-  assert.ok(await f.prisma.outreachRendering.findFirst({ where: { batchId: batch.id,
-    translatedFromRevision: reviewB.expectedRevision, language: 'cs' } }), 'the newer review includes different wording')
+  assert.ok(((await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batch.id }, select: { renderings: true } })).renderings as Array<{ translatedFromRevision: number; language: string }>).some(
+    (r) => r.translatedFromRevision === reviewB.expectedRevision && r.language === 'cs',
+  ), 'the newer review includes different wording')
   const refused = await resolveApprovalRequest(f.prisma, approval.id,
     actorFor(f.seed.organizationId, f.seed.manager.id), 'approved', undefined, undefined,
     { outreach: f.services }, reviewA)

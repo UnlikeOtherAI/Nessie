@@ -1,6 +1,7 @@
 import type { PhoneCall, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
+import { parsePhoneVoiceBinding } from '@nessie/db'
 import { lockSmsNumber, SmsDomainError } from './sms-domain.js'
 import { assertExternalPhoneDestination } from './phone-call-destination.js'
 import { smsDestinationCountry } from './sms-provider-lookup.js'
@@ -66,16 +67,17 @@ export const claimOutboundPhoneCall = async (prisma: PrismaClient, provider: Sms
         where: { endedAt: null, endpoint: {
           organizationId: input.organizationId, teamId: input.teamId,
         } },
-        select: { id: true, voiceBinding: { select: {
-          agentId: true, revision: true, outboundEnabled: true,
-          agent: { select: { organizationId: true, teamId: true, deletedAt: true,
+        select: {
+          id: true,
+          voiceBinding: true,
+          voiceBindingAgent: { select: { organizationId: true, teamId: true, deletedAt: true,
             visibility: true, agentKind: true, systemManaged: true, executionMode: true } },
-        } } },
+        },
       } },
     })
     const allocation = number?.allocations[0]
-    const binding = allocation?.voiceBinding
-    const agent = binding?.agent
+    const binding = parsePhoneVoiceBinding(allocation?.voiceBinding)
+    const agent = allocation?.voiceBindingAgent
     if (!number || number.accountSid !== input.providerAccountSid
       || number.country !== destinationCountry
       || !allocation || !binding?.outboundEnabled || !agent

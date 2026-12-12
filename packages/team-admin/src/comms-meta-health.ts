@@ -126,9 +126,12 @@ const claimInTransaction = async (
   // A WhatsApp number's subscription is no longer confirmed: replies, agent work and media wait for
   // the same member, team and number to reconnect (`completeWhatsApp`), which confirms it again.
   if (whatsApp) {
-    await tx.commsWhatsAppConnection.updateMany({
-      where: { endpointId: input.endpointId }, data: { subscribedAt: null },
-    })
+    await tx.$executeRaw(Prisma.sql`
+      UPDATE comms_endpoints
+      SET whatsapp_connection = jsonb_set(whatsapp_connection, '{subscribedAt}', 'null'::jsonb, true)
+      WHERE id = ${input.endpointId}::uuid
+        AND whatsapp_connection IS NOT NULL
+    `)
   }
   const siblings = connectionId ? await claimOne(tx, Prisma.sql`
     "meta_page_connection_id" = ${connectionId}::uuid

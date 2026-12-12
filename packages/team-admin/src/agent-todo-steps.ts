@@ -1,5 +1,6 @@
 import { agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { parseAgentTodoSteps, serializeAgentTodoSteps } from '@nessie/db'
 import {
   type AgentTodoActorType,
   type AgentTodoRecord,
@@ -56,7 +57,7 @@ export const updateAgentTodoStep = async (
     await acquireAgentTodoLock(tx, input.todoId)
 
     const todo = await tx.agentTodo.findFirst({
-      select: { id: true, status: true },
+      select: { id: true, status: true, steps: true },
       where: {
         ...(input.requiredLiveRunId !== undefined
           ? {
@@ -89,13 +90,11 @@ export const updateAgentTodoStep = async (
       )
     }
 
-    const step = await tx.agentTodoStep.findFirst({
-      select: { id: true },
-      where: {
-        todoId: input.todoId,
-        ...(input.stepId ? { id: input.stepId } : { key: input.key }),
-      },
-    })
+    const steps = parseAgentTodoSteps(todo.steps)
+    const stepIndex = steps.findIndex((candidate) =>
+      input.stepId ? candidate.id === input.stepId : candidate.key === input.key,
+    )
+    const step = stepIndex >= 0 ? steps[stepIndex] : undefined
     if (!step) {
       throw new AgentTodoError(
         AGENT_TODO_ERROR_CODES.STEP_NOT_FOUND,
@@ -103,59 +102,46 @@ export const updateAgentTodoStep = async (
       )
     }
 
+    if (
+      input.actor.type === 'agent'
+      && TERMINAL_STEP_STATUSES.includes(step.status)
+      && step.updatedByActorType === 'user'
+    ) {
+      throw new AgentTodoError(
+        AGENT_TODO_ERROR_CODES.HUMAN_TERMINAL_STATUS,
+        'A person set this step\'s terminal status; the agent cannot overwrite it.',
+      )
+    }
+
     const completedAt = TERMINAL_STEP_STATUSES.includes(input.status)
       ? new Date()
       : null
-    const data = {
+    const updatedStep = {
+      ...step,
       completedAt,
       ...(input.note !== undefined ? { note: input.note } : {}),
-      ...(input.progress !== undefined ? {
-        progress: input.progress === null ? Prisma.DbNull : input.progress as Prisma.InputJsonValue,
-      } : {}),
+      ...(input.progress !== undefined
+        ? { progress: input.progress as Prisma.JsonValue | null }
+        : {}),
       status: input.status,
       updatedByActorId: input.actor.id,
       updatedByActorType: input.actor.type,
     }
-
-    if (input.actor.type === 'agent') {
-      const changed = await tx.agentTodoStep.updateMany({
-        data,
-        where: {
-          id: step.id,
-          NOT: {
-            status: { in: TERMINAL_STEP_STATUSES },
-            updatedByActorType: 'user',
-          },
-          todoId: input.todoId,
-        },
-      })
-      if (changed.count === 0) {
-        throw new AgentTodoError(
-          AGENT_TODO_ERROR_CODES.HUMAN_TERMINAL_STATUS,
-          'A person set this step\'s terminal status; the agent cannot overwrite it.',
-        )
-      }
-    } else {
-      await tx.agentTodoStep.update({ where: { id: step.id }, data })
-    }
-
-    const unfinishedSteps = await tx.agentTodoStep.count({
-      where: {
-        status: { notIn: TERMINAL_STEP_STATUSES },
-        todoId: input.todoId,
+    const nextSteps = steps.map((candidate, idx) => (idx === stepIndex ? updatedStep : candidate))
+    const unfinishedSteps = nextSteps.filter((candidate) => !TERMINAL_STEP_STATUSES.includes(candidate.status)).length
+    const todoStatusPatch =
+      unfinishedSteps === 0
+        ? { completedAt: new Date(), status: 'completed' as const }
+        : todo.status === 'completed'
+          ? { completedAt: null, status: 'open' as const }
+          : {}
+    await tx.agentTodo.update({
+      data: {
+        steps: serializeAgentTodoSteps(nextSteps),
+        ...todoStatusPatch,
       },
+      where: { id: input.todoId },
     })
-    if (unfinishedSteps === 0) {
-      await tx.agentTodo.update({
-        data: { completedAt: new Date(), status: 'completed' },
-        where: { id: input.todoId },
-      })
-    } else if (todo.status === 'completed') {
-      await tx.agentTodo.update({
-        data: { completedAt: null, status: 'open' },
-        where: { id: input.todoId },
-      })
-    }
 
     const current = await getAgentTodo(tx, input)
     if (!current) {

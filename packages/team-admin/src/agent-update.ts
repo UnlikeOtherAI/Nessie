@@ -7,7 +7,7 @@ import type { AgentContextStrategy } from '@nessie/schemas'
 
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { conversableSiteAgentFilter } from '@nessie/db'
+import { conversableSiteAgentFilter, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import type {
   AgentEffort,
@@ -178,8 +178,15 @@ export const updateAgentRecord = async (
     // fields removed. Keeping this refusal here prevents a new caller from
     // silently creating a second active prompt representation.
     if (input.systemPrompt !== undefined || input.speakingStyle !== undefined) {
-      const migrated = await tx.agentCoreDocumentMigration.findUnique({
-        where: { agentId }, select: { id: true },
+      const migrated = await tx.operationReceipt.findUnique({
+        where: {
+          scopeKind_scopeId_operationKey: {
+            scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CORE_DOCUMENT_MIGRATION,
+            scopeId: 'agent',
+            operationKey: agentId,
+          },
+        },
+        select: { id: true },
       })
       if (migrated) {
         throw new AgentEditAuthorityError(

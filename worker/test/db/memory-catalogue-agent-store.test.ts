@@ -5,6 +5,7 @@ import { forgetThoughtOfRecord, thoughtRecordId } from '@nessie/memory'
 import type { ModelClient } from '@nessie/runtime'
 import { buildAgentActorContext } from '@nessie/team-admin/agent-run-start'
 import { PrismaClient } from '@prisma/client'
+import { parseAgentListingFindingDecisions } from '@nessie/db'
 import { Pool } from 'pg'
 
 import { createThoughtService } from '../../../api/src/services/thoughts.js'
@@ -114,7 +115,11 @@ runDatabaseTest('K20 installed learning stays with its version, receiving agent 
   assert.deepEqual(await copies(), loaded)
   const sourceItem = await prisma.agentListingItem.findUniqueOrThrow({ where: { id: itemId } })
   assert.equal(sourceItem.sourceText, ORIGINAL_TEXT)
-  assert.equal(await prisma.agentListingFindingDecision.count({ where: { itemId, versionId: version.id } }), 1)
+  const versionRow = await prisma.agentListingVersion.findUniqueOrThrow({
+    where: { id: version.id },
+    select: { findingDecisions: true },
+  })
+  assert.equal(parseAgentListingFindingDecisions(versionRow.findingDecisions).filter((d) => d.itemId === itemId).length, 1)
 
   const room = async (teamId: string, memberId: string) => {
     const team = await prisma.team.findUniqueOrThrow({ where: { id: teamId }, select: { projectId: true } })

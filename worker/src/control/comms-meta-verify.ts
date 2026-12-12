@@ -6,6 +6,7 @@ import {
 } from '@nessie/schemas'
 import { claimCommsEndpointHealth, openCommsMetaPageToken } from '@nessie/team-admin'
 
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import { enqueueQueueJob } from '../queue.js'
 import type { CommsMetaJobDeps } from './comms-meta-webhook.js'
 
@@ -43,8 +44,11 @@ export const sweepCommsMetaConnections = async (
     afterId = page.at(-1)?.id
     if (page.length < PAGE_SIZE) break
   }
-  await prisma.commsMetaConnectSession.deleteMany({
-    where: { expiresAt: { lt: new Date(now.getTime() - SESSION_RETENTION_MS) } },
+  await prisma.ephemeralAuthToken.deleteMany({
+    where: {
+      kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+      expiresAt: { lt: new Date(now.getTime() - SESSION_RETENTION_MS) },
+    },
   })
   return queued
 }

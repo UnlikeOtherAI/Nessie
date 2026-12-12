@@ -180,8 +180,12 @@ dbTest('account-wide mail consent finishes even when an older client submits eve
   const approval = await f.prisma.agentAuthorizationRequest.findUniqueOrThrow({ where: { id: requestId } })
   assert.equal(approval.allTeams, true)
   assert.equal(approval.status, 'approved')
-  assert.deepEqual(await f.prisma.agentAuthorizationMailbox.findMany({ where: { requestId },
-    select: { mailboxConnectionId: true, teamId: true } }), [{ mailboxConnectionId: f.shared.id, teamId: f.team.id }])
+  assert.deepEqual(
+    (approval.mailboxes as Array<{ mailboxConnectionId: string | null; teamId: string }>).map(
+      ({ mailboxConnectionId, teamId }) => ({ mailboxConnectionId, teamId }),
+    ),
+    [{ mailboxConnectionId: f.shared.id, teamId: f.team.id }],
+  )
 })
 
 dbTest('OAuth decide and the extra team step each take their own team\'s selections', async (t) => {
@@ -209,8 +213,8 @@ dbTest('OAuth decide and the extra team step each take their own team\'s selecti
   const recorded = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/teams',
     payload: { mailboxSelections: [tokenFor(secondList, f.personal.id)], requestId } })
   assert.equal(recorded.statusCode, 200)
-  const staged = await f.prisma.agentAuthorizationMailbox.findMany({ where: { requestId },
-    select: { mailboxConnectionId: true, teamId: true } })
+  const stagedReq = await f.prisma.agentAuthorizationRequest.findUniqueOrThrow({ where: { id: requestId } })
+  const staged = stagedReq.mailboxes as Array<{ mailboxConnectionId: string | null; teamId: string }>
   assert.deepEqual(staged.map((row) => `${row.teamId}:${row.mailboxConnectionId}`).sort(), [
     `${f.team.id}:${f.shared.id}`, `${f.secondTeam.id}:${f.personal.id}`,
   ].sort())

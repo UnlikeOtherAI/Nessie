@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { VERSION_QUIET_WINDOW_MS } from '@nessie/schemas'
 
 import type { KnowledgeAuthorType, UpdatePageInput } from './types.js'
@@ -64,12 +65,16 @@ export const isCollapsibleVersion = async (
   if (!input.republishes && page.publishedVersionId === latest.id) return false
   const pinned = await tx.$queryRaw<Array<{ pinned: boolean }>>(Prisma.sql`
     SELECT (
-      EXISTS (SELECT 1 FROM run_core_document_snapshots WHERE version_id = ${latest.id}::uuid)
+      EXISTS (SELECT 1 FROM runs WHERE core_document_version_ids @> ARRAY[${latest.id}::uuid])
       OR EXISTS (SELECT 1 FROM disclosure_grants WHERE knowledge_version_id = ${latest.id}::uuid)
       OR EXISTS (SELECT 1 FROM knowledge_document_evidence WHERE version_id = ${latest.id}::uuid)
       OR EXISTS (SELECT 1 FROM knowledge_page_annotations WHERE anchor_version_id = ${latest.id}::uuid)
       OR EXISTS (SELECT 1 FROM task_sets WHERE source_version_id = ${latest.id}::uuid)
-      OR EXISTS (SELECT 1 FROM knowledge_page_creation_receipts WHERE created_version_id = ${latest.id}::uuid)
+      OR EXISTS (
+        SELECT 1 FROM operation_receipts
+        WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.KNOWLEDGE_PAGE_CREATION}
+          AND status = ${latest.id}
+      )
     ) AS pinned
   `)
   return pinned[0]?.pinned === false

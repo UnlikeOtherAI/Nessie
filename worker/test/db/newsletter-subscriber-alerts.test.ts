@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 
+import type { OperationReceipt, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { privateAgentHomeKey } from '@nessie/schemas'
 
 import { dispatchSubscriberAlerts, materializeSubscriberAlerts,
@@ -7,6 +9,65 @@ import { dispatchSubscriberAlerts, materializeSubscriberAlerts,
 import { subscriberLocalMinute } from '../../src/control/newsletter/subscriber-alert-time.js'
 import { NEWSLETTER_ENCRYPTION, withNewsletter, type NewsletterFixture } from './newsletter-fixture.js'
 import { runDatabaseTest } from './support.js'
+
+const toAlertDelivery = (row: OperationReceipt) => {
+  const payload = (row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload))
+    ? row.payload as Record<string, unknown>
+    : {}
+  return {
+    id: row.id ?? '',
+    scopeId: row.scopeId,
+    operationKey: row.operationKey,
+    eventId: typeof payload.eventId === 'string' ? payload.eventId : null,
+    count: typeof payload.count === 'number' ? payload.count : 0,
+    dueAt: row.expiresAt ?? row.createdAt,
+    state: row.status ?? 'pending',
+  }
+}
+
+const findAlertDeliveries = async (prisma: PrismaClient, preferenceId: string) => {
+  const rows = await prisma.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+      scopeId: preferenceId,
+    },
+    orderBy: { createdAt: 'asc' },
+  })
+  return rows.map(toAlertDelivery)
+}
+
+const findAlertDeliveryByEvent = async (prisma: PrismaClient, preferenceId: string, eventId: string) => {
+  const row = await prisma.operationReceipt.findUniqueOrThrow({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+        scopeId: preferenceId,
+        operationKey: `event:${eventId}`,
+      },
+    },
+  })
+  return toAlertDelivery(row)
+}
+
+const findAlertDeliveryById = async (prisma: PrismaClient, id: string) => {
+  const row = await prisma.operationReceipt.findFirstOrThrow({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+      id,
+    },
+  })
+  return toAlertDelivery(row)
+}
+
+const updateAlertDeliveryDueAt = async (prisma: PrismaClient, id: string, dueAt: Date) => {
+  await prisma.operationReceipt.updateMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+      id,
+    },
+    data: { expiresAt: dueAt },
+  })
+}
 
 const formFor = async (fixture: NewsletterFixture) => fixture.prisma.newsletterSignupForm.create({
   data: {
@@ -35,23 +96,17 @@ runDatabaseTest('concurrent sweeps materialize one receipt; opt-out suppresses a
       teamId: fixture.teamId, timezone: 'Europe/London', userId: fixture.memberId,
     } })
     await Promise.all([materializeSubscriberAlerts(fixture.prisma), materializeSubscriberAlerts(fixture.prisma)])
-    const receipts = await fixture.prisma.newsletterSubscriberAlertDelivery.findMany({
-      where: { preferenceId: preference.id },
-    })
+    const receipts = await findAlertDeliveries(fixture.prisma, preference.id)
     assert.equal(receipts.length, 1)
     assert.equal(receipts[0]?.eventId, event.id)
-    await fixture.prisma.newsletterSubscriberAlertDelivery.update({
-      where: { id: receipts[0]!.id }, data: { dueAt: new Date(0) },
-    })
+    await updateAlertDeliveryDueAt(fixture.prisma, receipts[0]!.id, new Date(0))
     await fixture.prisma.newsletterSubscriberAlertPreference.update({
       where: { id: preference.id }, data: { channel: 'off' },
     })
     await dispatchSubscriberAlerts({ prisma: fixture.prisma, encryptionSecret: NEWSLETTER_ENCRYPTION },
       new Date('2026-10-19T06:00:00Z'))
     assert.equal(await fixture.prisma.message.count({ where: { id: receipts[0]!.id } }), 0)
-    assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
-      where: { id: receipts[0]!.id },
-    })).state, 'skipped')
+    assert.equal((await findAlertDeliveryById(fixture.prisma, receipts[0]!.id)).state, 'skipped')
   })
 })
 
@@ -66,9 +121,7 @@ runDatabaseTest('a weekday subscriber before 07:00 is due immediately while acti
       teamId: fixture.teamId, timezone: 'Europe/London', userId: fixture.memberId,
     } })
     await materializeSubscriberAlerts(fixture.prisma)
-    const receipt = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id, eventId: event.id },
-    })
+    const receipt = await findAlertDeliveryByEvent(fixture.prisma, preference.id, event.id)
     assert.equal(receipt.dueAt.toISOString(), joinedAt.toISOString())
   })
 })
@@ -89,16 +142,12 @@ runDatabaseTest('Monday daily digest folds Friday through Sunday and skips an em
       timezone: 'Europe/London', userId: fixture.memberId,
     } })
     await materializeSubscriberDigests(fixture.prisma, new Date('2026-10-19T00:00:00Z'))
-    const first = await fixture.prisma.newsletterSubscriberAlertDelivery.findMany({
-      where: { preferenceId: preference.id },
-    })
+    const first = await findAlertDeliveries(fixture.prisma, preference.id)
     assert.equal(first.length, 1)
     assert.equal(first[0]?.count, 3)
     assert.equal(first[0]?.dueAt.toISOString(), monday.toISOString())
     await materializeSubscriberDigests(fixture.prisma, new Date('2026-10-20T01:00:00Z'))
-    assert.equal(await fixture.prisma.newsletterSubscriberAlertDelivery.count({
-      where: { preferenceId: preference.id },
-    }), 1)
+    assert.equal((await findAlertDeliveries(fixture.prisma, preference.id)).length, 1)
 
   })
 })
@@ -117,15 +166,11 @@ runDatabaseTest('Monday weekly digest includes Friday and the full weekend once'
       timezone: 'Europe/London', userId: fixture.memberId,
     } })
     await materializeSubscriberDigests(fixture.prisma, new Date('2026-10-19T00:00:00Z'))
-    const receipt = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id },
-    })
+    const receipt = (await findAlertDeliveries(fixture.prisma, preference.id))[0]!
     assert.equal(receipt.count, 3)
     assert.equal(receipt.dueAt.toISOString(), monday.toISOString())
     await materializeSubscriberDigests(fixture.prisma, new Date('2026-10-20T00:00:00Z'))
-    assert.equal(await fixture.prisma.newsletterSubscriberAlertDelivery.count({
-      where: { preferenceId: preference.id },
-    }), 1, 'the same Monday digest is not repeated')
+    assert.equal((await findAlertDeliveries(fixture.prisma, preference.id)).length, 1, 'the same Monday digest is not repeated')
   })
 })
 
@@ -139,21 +184,15 @@ runDatabaseTest('team membership revoked before due prevents a subscriber messag
       teamId: fixture.teamId, timezone: 'Europe/London', userId: fixture.memberId,
     } })
     await materializeSubscriberAlerts(fixture.prisma)
-    const delivery = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id },
-    })
-    await fixture.prisma.newsletterSubscriberAlertDelivery.update({
-      where: { id: delivery.id }, data: { dueAt: new Date(0) },
-    })
+    const delivery = (await findAlertDeliveries(fixture.prisma, preference.id))[0]!
+    await updateAlertDeliveryDueAt(fixture.prisma, delivery.id, new Date(0))
     await fixture.prisma.teamMember.deleteMany({
       where: { teamId: fixture.teamId, userId: fixture.memberId },
     })
     await dispatchSubscriberAlerts({ prisma: fixture.prisma, encryptionSecret: NEWSLETTER_ENCRYPTION },
       new Date('2026-10-19T06:00:00Z'))
     assert.equal(await fixture.prisma.message.count({ where: { id: delivery.id } }), 0)
-    assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
-      where: { id: delivery.id },
-    })).state, 'skipped')
+    assert.equal((await findAlertDeliveryById(fixture.prisma, delivery.id)).state, 'skipped')
   })
 })
 
@@ -182,9 +221,7 @@ runDatabaseTest('an active member receives a quiet PA message overnight; an offl
       dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION }, monday),
       dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION }, monday),
     ])
-    const first = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id }, orderBy: { createdAt: 'asc' },
-    })
+    const first = (await findAlertDeliveries(prisma, preference.id))[0]!
     const overnight = await prisma.message.findUniqueOrThrow({ where: { id: first.id },
       include: { basisScopes: true, thread: { include: { channel: true } } },
     })
@@ -204,18 +241,14 @@ runDatabaseTest('an active member receives a quiet PA message overnight; an offl
       'a sleeping member receives no second message before 07:00')
     const seven = new Date('2026-10-19T06:00:00Z')
     await dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION }, seven)
-    const second = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id, id: { not: first.id } },
-    })
+    const second = (await findAlertDeliveries(prisma, preference.id)).find((row) => row.id !== first.id)!
     assert.equal(await prisma.message.count({ where: { id: second.id, agentId: assistant.id } }), 1)
     assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `push:${second.id}` } }), 1)
     await eventFor(fixture, form.id, 'late@example.test', new Date('2026-10-18T11:00:00Z'))
     await materializeSubscriberAlerts(prisma)
     await dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION },
       new Date('2026-10-19T13:00:00Z'))
-    const late = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id, id: { notIn: [first.id, second.id] } },
-    })
+    const late = (await findAlertDeliveries(prisma, preference.id)).find((row) => row.id !== first.id && row.id !== second.id)!
     assert.equal(await prisma.message.count({ where: { id: late.id } }), 0)
     assert.equal(late.dueAt.toISOString(), '2026-10-19T23:00:00.000Z',
       'a late worker defers the first message to Tuesday local midnight')
@@ -246,9 +279,7 @@ runDatabaseTest('a selected team or private agent writes only in the recipient D
     await materializeSubscriberAlerts(prisma)
     const seven = new Date('2026-10-19T06:00:00Z')
     await dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION }, seven)
-    const sharedReceipt = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id, eventId: firstEvent.id },
-    })
+    const sharedReceipt = await findAlertDeliveryByEvent(prisma, preference.id, firstEvent.id)
     const sharedMessage = await prisma.message.findUniqueOrThrow({ where: { id: sharedReceipt.id },
       include: { thread: { include: { channel: { include: { members: true } } } } },
     })
@@ -275,9 +306,7 @@ runDatabaseTest('a selected team or private agent writes only in the recipient D
       new Date('2026-10-18T10:00:00Z'))
     await materializeSubscriberAlerts(prisma)
     await dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION }, seven)
-    const privateReceipt = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id, eventId: privateEvent.id },
-    })
+    const privateReceipt = await findAlertDeliveryByEvent(prisma, preference.id, privateEvent.id)
     const privateMessage = await prisma.message.findUniqueOrThrow({ where: { id: privateReceipt.id },
       include: { thread: true },
     })
@@ -289,9 +318,7 @@ runDatabaseTest('a selected team or private agent writes only in the recipient D
       new Date('2026-10-18T11:00:00Z'))
     await materializeSubscriberAlerts(prisma)
     await dispatchSubscriberAlerts({ prisma, encryptionSecret: NEWSLETTER_ENCRYPTION }, seven)
-    const revoked = await prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id, eventId: revokedEvent.id },
-    })
+    const revoked = await findAlertDeliveryByEvent(prisma, preference.id, revokedEvent.id)
     assert.equal(revoked.state, 'skipped')
     assert.equal(await prisma.message.count({ where: { id: revoked.id } }), 0)
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: [
@@ -326,9 +353,7 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
     const event = await eventFor(fixture, form.id, 'batch@example.test',
       new Date('2026-10-16T10:00:00Z'))
     await materializeSubscriberAlerts(fixture.prisma)
-    const delivery = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id, eventId: event.id },
-    })
+    const delivery = await findAlertDeliveryByEvent(fixture.prisma, preference.id, event.id)
     await fixture.prisma.newsletterSignupForm.update({ where: { id: form.id },
       data: { senderConnectionId: null } })
     const local = subscriberLocalMinute(delivery.dueAt, 'Europe/London')
@@ -346,30 +371,22 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
     }
     await dispatchSubscriberAlerts(deps, delivery.dueAt, 'email')
     await dispatchSubscriberAlerts(deps, delivery.dueAt, 'email')
-    assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: notificationPreference.id, eventId: event.id },
-    })).state, 'pending', 'SMTP work does not claim notification receipts')
+    assert.equal((await findAlertDeliveryByEvent(fixture.prisma, notificationPreference.id, event.id)).state, 'pending', 'SMTP work does not claim notification receipts')
     const member = await fixture.prisma.user.findUniqueOrThrow({
       where: { id: fixture.memberId }, select: { email: true },
     })
     assert.deepEqual(recipients, [member.email])
-    assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
-      where: { id: delivery.id },
-    })).state, 'sent')
+    assert.equal((await findAlertDeliveryById(fixture.prisma, delivery.id)).state, 'sent')
 
     const secondEvent = await eventFor(fixture, form.id, 'recovered@example.test',
       new Date('2026-10-16T10:01:00Z'))
     await materializeSubscriberAlerts(fixture.prisma)
-    const second = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id, eventId: secondEvent.id },
-    })
+    const second = await findAlertDeliveryByEvent(fixture.prisma, preference.id, secondEvent.id)
     await fixture.prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
       data: { status: 'disabled' } })
     at = second.dueAt
     await dispatchSubscriberAlerts(deps, at, 'email')
-    const waiting = await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
-      where: { id: second.id },
-    })
+    const waiting = await findAlertDeliveryById(fixture.prisma, second.id)
     assert.equal(waiting.state, 'pending')
     assert.ok(waiting.dueAt > second.dueAt)
     assert.equal(recipients.length, 1)
@@ -378,9 +395,7 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
     at = waiting.dueAt
     await dispatchSubscriberAlerts(deps, at, 'email')
     assert.deepEqual(recipients, [member.email, member.email])
-    assert.equal((await fixture.prisma.newsletterSubscriberAlertDelivery.findUniqueOrThrow({
-      where: { id: second.id },
-    })).state, 'sent')
+    assert.equal((await findAlertDeliveryById(fixture.prisma, second.id)).state, 'sent')
 
     const original = await fixture.prisma.mailboxConnection.findUniqueOrThrow({
       where: { id: fixture.mailboxId },
@@ -402,9 +417,7 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
     const thirdEvent = await eventFor(fixture, form.id, 'broken-source@example.test',
       new Date('2026-10-16T10:02:00Z'))
     await materializeSubscriberAlerts(fixture.prisma)
-    const third = await fixture.prisma.newsletterSubscriberAlertDelivery.findFirstOrThrow({
-      where: { preferenceId: preference.id, eventId: thirdEvent.id },
-    })
+    const third = await findAlertDeliveryByEvent(fixture.prisma, preference.id, thirdEvent.id)
     at = third.dueAt
     await dispatchSubscriberAlerts(deps, at, 'email')
     assert.deepEqual(recipients, [member.email, member.email, member.email])

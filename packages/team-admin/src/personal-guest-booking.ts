@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { parsePhoneVoiceBinding } from '@nessie/db'
 import { personalSmsOwnerHome, personalSmsScope } from './personal-sms-scope.js'
 import { SmsDomainError, lockSmsNumber } from './sms-domain.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
@@ -75,7 +76,7 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
       where: { id: input.allocationId, numberId: input.numberId, endedAt: null,
         personalOwnerSub: identity.subject,
         endpoint: { organizationId: input.organizationId, teamId: input.teamId } },
-      include: { endpoint: true, number: true, voiceBinding: true },
+      include: { endpoint: true, number: true },
     })
     if (!allocation) throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
     const origin = input.origin
@@ -98,7 +99,7 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
         bindingRevision: origin.bindingRevision,
         endedAt: null, billingState: 'reserved', callerProofExpiresAt: { gt: new Date() } },
       select: { id: true } })
-      const binding = allocation.voiceBinding
+      const binding = parsePhoneVoiceBinding(allocation.voiceBinding)
       if (!call || !allocation.number.voiceAllowed || (binding
         ? !binding.inboundEnabled || binding.agentId !== input.responderId
           || binding.revision !== origin.bindingRevision

@@ -49,7 +49,9 @@ const fixture = async (t: TestContext) => {
   t.after(async () => {
     const resources = await prisma.localInferenceResource.findMany({ where: { publicKey }, select: { id: true } })
     await prisma.inferenceResourceAdmission.deleteMany({ where: { resourceId: { in: resources.map(row => row.id) } } })
-    await prisma.localInferenceChallenge.deleteMany({ where: { hostId: { in: hosts.map(host => host.id) } } })
+    await prisma.ephemeralAuthToken.deleteMany({
+      where: { kind: 'local_inference_challenge', subjectId: { in: hosts.map(host => host.id) } },
+    })
     await prisma.systemCursor.deleteMany({
       where: { namespace: 'local_inference_host_sequence', groupKey: { in: hosts.map(host => host.id) } },
     })
@@ -165,10 +167,11 @@ dbTest('signed wire fixture publishes on existing host retry and live revocation
   const host = f.hosts[1]!
   const { app } = await socketApp(t, { prisma: f.prisma, config })
   const challenge = randomUUID()
-  await f.prisma.localInferenceChallenge.create({ data: { hostId: host.id,
-    organizationId: host.organizationId, connectionEpoch: host.connectionEpoch, purpose: 'daemon',
-    digest: createHash('sha256').update(challenge).digest('hex'), subjectDigest: 'fixture',
-    expiresAt: new Date(Date.now() + 60_000) } })
+  await f.prisma.ephemeralAuthToken.create({ data: {
+    kind: 'local_inference_challenge', lookupKey: createHash('sha256').update(challenge).digest('hex'),
+    subjectId: host.id, organizationId: host.organizationId, expiresAt: new Date(Date.now() + 60_000),
+    payload: { id: randomUUID(), bindingId: null, connectionEpoch: host.connectionEpoch, purpose: 'daemon', subjectDigest: 'fixture' },
+  } })
   const connection = await connectHost(app, { hostId: host.id, organizationId: host.organizationId,
     challenge, privateKey: f.privateKey, executorConnectionEpoch: '1' })
   const attachment = { hostId: host.id, organizationId: host.organizationId,

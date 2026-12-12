@@ -23,39 +23,45 @@ const protocolHarness = (connectionEpoch = '7') => {
   let authenticateCalls = 0
   let state: ImportState = 'pending'
   const row = {
-    actorId: 'user-1',
-    billingIdentity: { subject: 'subject-1', organizationId: 'org-1', teamId: 'team-1', tokenVersion: 1,
-      assuranceCredentialId: '33333333-3333-4333-8333-333333333333' },
-    agent: { name: 'Private agent' },
-    agentId: 'agent-1',
-    createdAt: new Date(),
-    executor: {
-      organizationId: 'org-1', pairingOwnerUserId: 'user-1', scopeKind: 'private',
-    },
-    executorId,
-    expiresAt: new Date(Date.now() + 60_000),
+    scopeKind: 'browser_cookie_import',
+    scopeId: executorId,
+    operationKey: requestId,
     id: requestId,
     organizationId: 'org-1',
-    origins: [origin],
-    // The personal store's team, recorded when the import was offered.
-    teamId: 'team-1',
-    threadId: 'thread-1',
+    status: 'pending' as ImportState,
+    expiresAt: new Date(Date.now() + 60_000),
+    createdAt: new Date(),
+    payload: {
+      actorId: 'user-1',
+      billingIdentity: { subject: 'subject-1', organizationId: 'org-1', teamId: 'team-1', tokenVersion: 1,
+        assuranceCredentialId: '33333333-3333-4333-8333-333333333333' },
+      agentId: 'agent-1',
+      origins: [origin],
+      // The personal store's team, recorded when the import was offered.
+      teamId: 'team-1' as string | null,
+      threadId: 'thread-1',
+      claimedAt: null as string | null,
+      importedAt: null as string | null,
+      errorCode: null as string | null,
+    },
   }
   const prisma = {
     $executeRaw: async (): Promise<number> => 1,
     $transaction: async <Result>(action: (tx: unknown) => Promise<Result>): Promise<Result> => action(prisma),
-    browserCookieImport: {
-      findFirst: async (input: { where: { id?: string; state: ImportState } }) => {
-        if (input.where.id && input.where.id !== requestId) return null
-        return input.where.state === state ? row : null
+    operationReceipt: {
+      findFirst: async (input: { where: { operationKey?: string; status: ImportState } }) => {
+        if (input.where.operationKey && input.where.operationKey !== requestId) return null
+        return input.where.status === state ? row : null
       },
-      update: async (input: { data: { state?: ImportState } }) => {
-        if (input.data.state) state = input.data.state
+      update: async (input: { data: { status?: ImportState; payload?: typeof row.payload } }) => {
+        if (input.data.status) state = input.data.status
+        if (input.data.payload) row.payload = input.data.payload
         return row
       },
-      updateMany: async (input: { data: { state?: ImportState }; where: { state: ImportState } }) => {
-        if (input.where.state !== state) return { count: 0 }
-        if (input.data.state) state = input.data.state
+      updateMany: async (input: { data: { status?: ImportState; payload?: typeof row.payload }; where: { status: ImportState } }) => {
+        if (input.where.status !== state) return { count: 0 }
+        if (input.data.status) state = input.data.status
+        if (input.data.payload) row.payload = input.data.payload
         return { count: 1 }
       },
     },
@@ -65,6 +71,9 @@ const protocolHarness = (connectionEpoch = '7') => {
         id: executorId,
         lastSeenAt: new Date(),
         machinePublicKey: publicDer.subarray(-32).toString('base64url'),
+        organizationId: 'org-1',
+        pairingOwnerUserId: 'user-1',
+        scopeKind: 'private',
         status: 'online',
       }),
       update: async () => ({ id: executorId }),
@@ -174,8 +183,8 @@ test('signed cookie import daemon calls bypass global session auth and can be us
 
 test('an offer that recorded no team never reaches a store', async () => {
   const harness = protocolHarness()
-  const offer = await harness.prisma.browserCookieImport.findFirst({ where: { state: 'pending' } })
-  if (offer) Object.assign(offer, { teamId: null })
+  const offer = await harness.prisma.operationReceipt.findFirst({ where: { status: 'pending' } })
+  if (offer) Object.assign(offer.payload, { teamId: null })
   const app = await appWithProtocol(harness)
   try {
     const upload = await app.inject({

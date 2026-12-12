@@ -27,8 +27,11 @@ test('outbound voice intent requires the current team binding and one paid reser
         'read_only')
       await f.prisma.smsNumber.update({ where: { id: f.number.id },
         data: { voiceCapable: true, voiceAllowed: true } })
-      const binding = await f.prisma.phoneVoiceBinding.create({ data: { allocationId: allocation.id,
-        agentId: agent.id, outboundEnabled: true, providerVerifiedAt: new Date() } })
+      const bindingPayload = { id: randomUUID(), agentId: agent.id, revision: 0, inboundEnabled: false,
+        outboundEnabled: true, transferNumber: null, providerVerifiedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      await f.prisma.smsAllocation.update({ where: { id: allocation.id },
+        data: { voiceBindingAgentId: agent.id, voiceBinding: bindingPayload } })
       const key = randomUUID(), reservation = randomUUID()
       const input = { organizationId: f.organizationId, teamId: f.teams[0]!.id,
         numberId: f.number.id, idempotencyKey: key, destination: '+447700900456',
@@ -162,15 +165,16 @@ test('outbound voice intent requires the current team binding and one paid reser
         billingReservationId: randomUUID() }),
       (error: unknown) => error instanceof SmsDomainError && error.code === 'VOICE_CALL_UNAVAILABLE')
       await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { voiceAllowed: true } })
-      await f.prisma.phoneVoiceBinding.update({ where: { id: binding.id },
-        data: { outboundEnabled: false } })
+      await f.prisma.smsAllocation.update({ where: { id: allocation.id },
+        data: { voiceBinding: { ...bindingPayload, outboundEnabled: false } } })
       await assert.rejects(claim({ ...input,
         idempotencyKey: randomUUID(), billingReservationId: randomUUID() }),
       (error: unknown) => error instanceof SmsDomainError && error.code === 'VOICE_CALL_UNAVAILABLE')
     } finally {
       await f.prisma.phoneCall.deleteMany({ where: { organizationId: f.organizationId } })
       if (managedNumberId) await f.prisma.smsNumber.delete({ where: { id: managedNumberId } })
-      await f.prisma.phoneVoiceBinding.deleteMany({ where: { agentId: agent.id } })
+      await f.prisma.smsAllocation.updateMany({ where: { voiceBindingAgentId: agent.id },
+        data: { voiceBindingAgentId: null, voiceBinding: undefined } })
       await f.prisma.agent.delete({ where: { id: agent.id } })
     }
   }))

@@ -26,5 +26,9 @@
   {
     "migration": "20261212153000_wave2e_consolidate_15_tables",
     "reason": "Inlines 9 zero-trigger satellite/leaf tables onto their parents (including GIN-indexed organization locks on mcp_catalog_entries), moves 5 tables into operation_receipts, and moves executor_enrollments into ephemeral_auth_tokens (-15 net tables, -1 unused enum); old replicas query the dropped legacy tables."
+  },
+  {
+    "migration": "20261212160000_wave2f_consolidate_18_tables",
+    "reason": "Inlines 8 zero-trigger satellite/leaf tables onto their parents (including GIN-indexed core_document_version_ids on runs), moves 8 tables into operation_receipts, and moves 2 tables into ephemeral_auth_tokens (-18 net tables, -4 unused enums); old replicas query the dropped legacy tables."
   }
 ]

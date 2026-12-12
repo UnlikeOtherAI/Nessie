@@ -13,9 +13,9 @@ import { ITEM_SUMMARY_SELECT, loadItemLengths, presentItemSummary } from '../cat
 import { presentSubmissionListing, submissionAvatarPath } from '../catalogue/presenter.js'
 import { AgentStoreError } from '../errors.js'
 import {
-  FINDING_DECISION_SELECT,
   FINDING_ITEM_SELECT,
   keptFindingsOf,
+  loadVersionFindingDecisions,
   wireFindingDetailsOf,
   wireFindingsOf,
 } from '../publish/findings.js'
@@ -95,7 +95,7 @@ const senderOf = (names: ReadonlyMap<string, string | null>, row: SubmissionRow)
 const keptCountOf = async (prisma: PrismaClient, row: SubmissionRow): Promise<number> => {
   const [items, decisions] = await Promise.all([
     prisma.agentListingItem.findMany({ select: FINDING_ITEM_SELECT, where: { versionId: row.id } }),
-    prisma.agentListingFindingDecision.findMany({ select: FINDING_DECISION_SELECT, where: { versionId: row.id } }),
+    loadVersionFindingDecisions(prisma, row.id),
   ])
   return keptFindingsOf(items, decisions, row.audience).length
 }
@@ -168,7 +168,7 @@ export const getSubmission = async (
       select: { ...ITEM_SUMMARY_SELECT, ...FINDING_ITEM_SELECT },
       where: { included: true, versionId: row.id },
     }),
-    prisma.agentListingFindingDecision.findMany({ select: FINDING_DECISION_SELECT, where: { versionId: row.id } }),
+    loadVersionFindingDecisions(prisma, row.id),
   ])
   const config = AgentSnapshotConfigSchema.parse(row.config)
   const [lengths, apps, names] = await Promise.all([
@@ -225,9 +225,7 @@ export const readSubmissionItem = async (
       select: { ...FINDING_ITEM_SELECT, preparedText: true },
       where: { id: itemId, included: true, versionId: row.id },
     }),
-    prisma.agentListingFindingDecision.findMany({
-      select: FINDING_DECISION_SELECT, where: { itemId, versionId: row.id },
-    }),
+    loadVersionFindingDecisions(prisma, row.id, itemId),
   ])
   if (!item) throw new AgentStoreError('AGENT_STORE_ITEM_NOT_FOUND', 'Item not found')
   return {

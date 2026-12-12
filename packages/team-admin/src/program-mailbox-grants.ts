@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 
 /**
  * Remove every connected program's mailbox grant and staged selection on one
@@ -9,9 +9,31 @@ import type { Prisma } from '@prisma/client'
  * program's detail truthful and leaves nothing for a later revision to match.
  */
 export const deleteProgramMailboxGrants = async (
-  tx: Pick<Prisma.TransactionClient, 'agentAccessCredentialMailbox' | 'agentAuthorizationMailbox'>,
+  tx: Pick<Prisma.TransactionClient, 'agentAccessCredentialMailbox' | '$executeRaw'>,
   source: { commsConnectionId: string } | { mailboxConnectionId: string },
 ): Promise<void> => {
   await tx.agentAccessCredentialMailbox.deleteMany({ where: source })
-  await tx.agentAuthorizationMailbox.deleteMany({ where: source })
+  if ('commsConnectionId' in source) {
+    await tx.$executeRaw(Prisma.sql`
+      UPDATE agent_authorization_requests
+      SET mailboxes = COALESCE((
+        SELECT jsonb_agg(elem)
+        FROM jsonb_array_elements(mailboxes) elem
+        WHERE elem->>'commsConnectionId' IS DISTINCT FROM ${source.commsConnectionId}
+      ), '[]'::jsonb)
+      WHERE mailboxes <> '[]'::jsonb
+        AND mailboxes @> ${JSON.stringify([{ commsConnectionId: source.commsConnectionId }])}::jsonb
+    `)
+  } else {
+    await tx.$executeRaw(Prisma.sql`
+      UPDATE agent_authorization_requests
+      SET mailboxes = COALESCE((
+        SELECT jsonb_agg(elem)
+        FROM jsonb_array_elements(mailboxes) elem
+        WHERE elem->>'mailboxConnectionId' IS DISTINCT FROM ${source.mailboxConnectionId}
+      ), '[]'::jsonb)
+      WHERE mailboxes <> '[]'::jsonb
+        AND mailboxes @> ${JSON.stringify([{ mailboxConnectionId: source.mailboxConnectionId }])}::jsonb
+    `)
+  }
 }

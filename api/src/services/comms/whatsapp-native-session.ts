@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import type { Prisma } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, openSecret, sealSecret, toEncryptionKeyRing } from '@nessie/comms-connect'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
 import { z } from 'zod'
@@ -22,29 +24,72 @@ export const startNativeWhatsApp = async (
 ) => {
   const { attempt, sealed } = await prepareWhatsAppAttempt(deps, actor, input.audience)
   // The existing Meta session sweep expires abandoned browser results too.
-  await deps.prisma.commsMetaConnectSession.create({ data: {
-    id: attempt.id, organizationId: attempt.organizationId, userId: attempt.userId,
-    stateToken: stateToken(input.state), expiresAt: new Date(attempt.expiresAt),
-    redirectUri: nativeConsentCallbackUrl(input.app),
+  const redirectUri = nativeConsentCallbackUrl(input.app)
+  await deps.prisma.ephemeralAuthToken.create({ data: {
+    kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+    lookupKey: stateToken(input.state),
+    subjectId: attempt.id,
+    organizationId: attempt.organizationId,
+    userId: attempt.userId,
+    keyVersion: 'legacy',
+    expiresAt: new Date(attempt.expiresAt),
+    payload: {
+      id: attempt.id,
+      redirectUri,
+      status: 'pending',
+      failureCode: null,
+      updatedAt: new Date().toISOString(),
+    },
   } })
   return sealed
 }
 
-export const pendingNativeWhatsApp = (deps: RouteDeps, state: string) =>
-  deps.prisma.commsMetaConnectSession.findFirst({
-    where: { stateToken: stateToken(state), status: 'pending', expiresAt: { gt: new Date() } },
-    select: { redirectUri: true },
+export const pendingNativeWhatsApp = async (deps: RouteDeps, state: string) => {
+  const row = await deps.prisma.ephemeralAuthToken.findFirst({
+    where: {
+      kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+      lookupKey: stateToken(state),
+      expiresAt: { gt: new Date() },
+      payload: { path: ['status'], equals: 'pending' },
+    },
+    select: { payload: true },
   })
+  if (!row) return null
+  const payload = (row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload))
+    ? row.payload as Record<string, unknown>
+    : {}
+  return typeof payload.redirectUri === 'string' ? { redirectUri: payload.redirectUri } : null
+}
 
 export const saveNativeWhatsAppResult = async (
   deps: RouteDeps, state: string, result: z.infer<typeof WhatsAppSignupResult>,
 ) => {
   const receipt = randomUUID()
   const ring = toEncryptionKeyRing(deps.encryptionKeyRing)
-  const saved = await deps.prisma.commsMetaConnectSession.updateMany({
-    where: { stateToken: stateToken(state), status: 'pending', expiresAt: { gt: new Date() } },
-    data: { status: 'authorized', discoveryCiphertext: sealSecret(ring, JSON.stringify({ ...result, receipt }), purpose),
-      keyVersion: ring.activeVersion },
+  const existing = await deps.prisma.ephemeralAuthToken.findUnique({
+    where: {
+      kind_lookupKey: {
+        kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+        lookupKey: stateToken(state),
+      },
+    },
+    select: { payload: true },
+  })
+  const prevPayload = (existing?.payload && typeof existing.payload === 'object' && !Array.isArray(existing.payload))
+    ? existing.payload as Record<string, unknown>
+    : {}
+  const saved = await deps.prisma.ephemeralAuthToken.updateMany({
+    where: {
+      kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+      lookupKey: stateToken(state),
+      expiresAt: { gt: new Date() },
+      payload: { path: ['status'], equals: 'pending' },
+    },
+    data: {
+      secretCiphertext: sealSecret(ring, JSON.stringify({ ...result, receipt }), purpose),
+      keyVersion: ring.activeVersion,
+      payload: { ...prevPayload, status: 'authorized', updatedAt: new Date().toISOString() } as Prisma.InputJsonValue,
+    },
   })
   return saved.count === 1 ? receipt : null
 }
@@ -54,18 +99,33 @@ export const claimNativeWhatsAppResult = async (
 ) => {
   const attempt = await readWhatsAppAttempt(deps, actor, input.attempt)
   const where = {
-    id: attempt.id, organizationId: attempt.organizationId, userId: attempt.userId,
-    stateToken: stateToken(input.state), status: 'authorized' as const, expiresAt: { gt: new Date() },
+    kind: EPHEMERAL_TOKEN_KIND.COMMS_META_CONNECT_SESSION,
+    lookupKey: stateToken(input.state),
+    subjectId: attempt.id,
+    organizationId: attempt.organizationId,
+    userId: attempt.userId,
+    consumedAt: null,
+    expiresAt: { gt: new Date() },
+    payload: { path: ['status'], equals: 'authorized' },
   }
-  const session = await deps.prisma.commsMetaConnectSession.findFirst({
-    where, select: { discoveryCiphertext: true },
+  const session = await deps.prisma.ephemeralAuthToken.findFirst({
+    where, select: { secretCiphertext: true, payload: true },
   })
-  if (!session?.discoveryCiphertext) throw new WhatsAppSetupError('SETUP_EXPIRED')
-  const plaintext = openSecret(deps.encryptionKeyRing, session.discoveryCiphertext, purpose)
+  if (!session?.secretCiphertext) throw new WhatsAppSetupError('SETUP_EXPIRED')
+  const plaintext = openSecret(deps.encryptionKeyRing, session.secretCiphertext, purpose)
   const result = StoredResult.parse(JSON.parse(plaintext))
   if (result.receipt !== input.receipt) throw new WhatsAppSetupError('SETUP_EXPIRED')
-  const claimed = await deps.prisma.commsMetaConnectSession.updateMany({
-    where, data: { status: 'completed', discoveryCiphertext: null },
+  const prevPayload = (session.payload && typeof session.payload === 'object' && !Array.isArray(session.payload))
+    ? session.payload as Record<string, unknown>
+    : {}
+  const now = new Date()
+  const claimed = await deps.prisma.ephemeralAuthToken.updateMany({
+    where,
+    data: {
+      consumedAt: now,
+      secretCiphertext: null,
+      payload: { ...prevPayload, status: 'completed', updatedAt: now.toISOString() } as Prisma.InputJsonValue,
+    },
   })
   if (claimed.count !== 1) throw new WhatsAppSetupError('SETUP_EXPIRED')
   return { code: result.code, businessId: result.businessId, phoneId: result.phoneId }

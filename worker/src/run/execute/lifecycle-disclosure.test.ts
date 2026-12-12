@@ -23,11 +23,7 @@ const coreDocumentAdmissionDelegates = {
     return [{ authorization_origin: captureActorAuthorityReference(contextPayload.actorContext) }]
   },
   agentCoreDocument: { findMany: async () => [] },
-  agentCoreDocumentMigration: { findUnique: async () => null },
-  runCoreDocumentSnapshot: {
-    createMany: async () => ({ count: 0 }),
-    findMany: async () => [],
-  },
+  operationReceipt: { findUnique: async () => null },
 }
 
 // Every delegate `loadRunContext` touches needs a stub in these fakes, and the

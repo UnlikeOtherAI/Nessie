@@ -238,8 +238,10 @@ dbTest('agent instruction autosaves collapse into the published version unless a
     await s.prisma.agentCoreDocument.create({ data: { agentId: agent.id, pageId: page.id, role } })
     pages.set(role, page.id)
   }
-  await s.prisma.agentCoreDocumentMigration.create({ data: { agentId: agent.id, documentCount: 2,
-    organizationId: s.organization.id, sourceHash: randomUUID() } })
+  await s.prisma.operationReceipt.create({ data: {
+    scopeKind: 'agent_core_document_migration', scopeId: 'agent', operationKey: agent.id, id: randomUUID(),
+    organizationId: s.organization.id, inputHash: randomUUID(), payload: { documentCount: 2, migratedAt: new Date().toISOString() },
+  } })
   const identityPage = pages.get('identity')!
   const edit = async (text: string) => {
     const attachmentId = await s.prisma.attachment.create({ data: { filename: 'AGENTS.md', kind: 'file',
@@ -267,7 +269,13 @@ dbTest('agent instruction autosaves collapse into the published version unless a
     organizationId: s.organization.id, projectId: s.project.id, teamId: team.id, visibility: 'public' } })
   const thread = await s.prisma.thread.create({ data: { channelId: channel.id, title: 'general' } })
   const run = await s.prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId: thread.id } })
-  await s.prisma.runCoreDocumentSnapshot.create({ data: { role: 'identity', runId: run.id, versionId: collapsed[1]!.id } })
+  await s.prisma.run.update({
+    where: { id: run.id },
+    data: {
+      coreDocumentSnapshots: [{ id: randomUUID(), role: 'identity', versionId: collapsed[1]!.id, createdAt: new Date().toISOString() }],
+      coreDocumentVersionIds: [collapsed[1]!.id],
+    },
+  })
   assert.deepEqual(await edit('Be brief, kind and exact.'), [])
   const afterRun = await s.versions(identityPage)
   assert.equal(afterRun[1]!.id, collapsed[1]!.id, 'the version an admitted run pinned is never replaced')

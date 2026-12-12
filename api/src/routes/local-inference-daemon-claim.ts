@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 
 import {
@@ -46,15 +47,20 @@ export const registerLocalInferenceDaemonClaimRoutes = (
     if (!host) return daemonUnavailable(reply)
     const challenge = crypto.randomBytes(32).toString('base64url')
     const expiresAt = new Date(Date.now() + 60_000)
-    await prisma.localInferenceChallenge.create({
+    await prisma.ephemeralAuthToken.create({
       data: {
-        connectionEpoch: host.connectionEpoch,
-        digest: challengeDigest(challenge),
-        expiresAt,
-        hostId: host.id,
+        kind: EPHEMERAL_TOKEN_KIND.LOCAL_INFERENCE_CHALLENGE,
+        lookupKey: challengeDigest(challenge),
         organizationId: host.organizationId,
-        purpose: 'daemon',
-        subjectDigest: challengeDigest(`host:${host.id}:${host.connectionEpoch}`),
+        subjectId: host.id,
+        expiresAt,
+        payload: {
+          id: crypto.randomUUID(),
+          bindingId: null,
+          connectionEpoch: host.connectionEpoch,
+          purpose: 'daemon',
+          subjectDigest: challengeDigest(`host:${host.id}:${host.connectionEpoch}`),
+        },
       },
     })
     reply.header('Cache-Control', 'no-store')
@@ -70,14 +76,21 @@ export const registerLocalInferenceDaemonClaimRoutes = (
     // A lost claim response leaves an installed host holding the previous epoch.
     // The fresh one-use challenge names the current epoch; the signed parent
     // connection and machine key still decide who may replace this host.
-    const challenge = await prisma.localInferenceChallenge.findFirst({ where: {
-      digest: challengeDigest(body.challenge), hostId: body.envelope.hostId,
-      organizationId: body.envelope.organizationId, purpose: 'daemon',
-      consumedAt: null, expiresAt: { gt: new Date() },
-    }, select: { connectionEpoch: true } })
-    if (!challenge) return daemonUnavailable(reply)
+    const challengeRow = await prisma.ephemeralAuthToken.findFirst({ where: {
+      kind: EPHEMERAL_TOKEN_KIND.LOCAL_INFERENCE_CHALLENGE,
+      lookupKey: challengeDigest(body.challenge),
+      subjectId: body.envelope.hostId,
+      organizationId: body.envelope.organizationId,
+      consumedAt: null,
+      expiresAt: { gt: new Date() },
+      payload: { path: ['purpose'], equals: 'daemon' },
+    }, select: { payload: true } })
+    const challengePayload = (challengeRow?.payload && typeof challengeRow.payload === 'object' && !Array.isArray(challengeRow.payload))
+      ? challengeRow.payload as { connectionEpoch?: number | null }
+      : null
+    if (!challengeRow || challengePayload?.connectionEpoch === undefined) return daemonUnavailable(reply)
     const authorization = await authorizeLocalInferenceDaemon(prisma, { ...body.envelope,
-      connectionEpoch: String(challenge.connectionEpoch) }, { config, humanAuthority })
+      connectionEpoch: String(challengePayload.connectionEpoch) }, { config, humanAuthority })
     const host = authorization?.host
     const verified = authorization
       ? verifyLocalInferenceEnvelope({
@@ -100,11 +113,17 @@ export const registerLocalInferenceDaemonClaimRoutes = (
       await tx.$executeRaw`
         SELECT pg_advisory_xact_lock(hashtextextended(${`local-inference-host:${host.id}:claim`}::text, 0))
       `
-      const consumed = await tx.localInferenceChallenge.updateMany({
+      const consumed = await tx.ephemeralAuthToken.updateMany({
         where: {
-          connectionEpoch: host.connectionEpoch, consumedAt: null,
-          digest: challengeDigest(body.challenge), expiresAt: { gt: new Date() },
-          hostId: host.id, purpose: 'daemon',
+          kind: EPHEMERAL_TOKEN_KIND.LOCAL_INFERENCE_CHALLENGE,
+          lookupKey: challengeDigest(body.challenge),
+          subjectId: host.id,
+          consumedAt: null,
+          expiresAt: { gt: new Date() },
+          AND: [
+            { payload: { path: ['purpose'], equals: 'daemon' } },
+            { payload: { path: ['connectionEpoch'], equals: host.connectionEpoch } },
+          ],
         },
         data: { consumedAt: new Date() },
       })

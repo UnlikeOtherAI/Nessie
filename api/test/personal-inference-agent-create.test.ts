@@ -189,8 +189,9 @@ dbTest('actual POST private executor creation reaches no paid catalogue, avatar 
       await assert.rejects(f.prisma.knowledgePageVersion.update({ where: { id: version.id },
         data: { embeddingSource: 'deployment' } }))
     }
-    assert.equal((await f.prisma.agentCoreDocumentMigration.findUniqueOrThrow({
-      where: { agentId: created.id } })).documentCount, 2)
+    assert.equal(((await f.prisma.operationReceipt.findUniqueOrThrow({
+      where: { scopeKind_scopeId_operationKey: { scopeKind: 'agent_core_document_migration', scopeId: 'agent', operationKey: created.id } },
+    })).payload as Record<string, unknown>).documentCount, 2)
   } catch (error) { failures.push(error) }
   // Cleanup completes before the fixture's teardown hook; failures preserve the original assertions.
   try {

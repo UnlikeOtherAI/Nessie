@@ -236,8 +236,8 @@ const makeApp = (input: {
         coreRow('working_rules', stylePageId, styleVersionId),
       ],
     },
-    agentCoreDocumentMigration: {
-      findUnique: async () => ({ documentCount: 2, id: 'migration-1' }),
+    operationReceipt: {
+      findUnique: async () => ({ id: 'migration-1', payload: { documentCount: 2 } }),
     },
     // Both published empty sources exist. Recovery must not restage them.
     attachment: { findMany: async () => [

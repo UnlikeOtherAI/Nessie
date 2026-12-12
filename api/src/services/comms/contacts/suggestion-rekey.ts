@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { CommsContactEvidence } from '@nessie/schemas'
 import {
   linkSuggestionPairKey,
@@ -126,26 +127,60 @@ export const rekeyAfterMerge = async (
       data: { pairKey: nextKey, contactId: low, otherContactId: high },
     })
   }
-  const judgements = await tx.commsContactJudgement.findMany({
-    where: { OR: [{ contactId: mergedId }, { otherContactId: mergedId }] },
+  const judgements = await tx.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONTACT_JUDGEMENT,
+      OR: [
+        { payload: { path: ['contactId'], equals: mergedId } },
+        { payload: { path: ['otherContactId'], equals: mergedId } },
+      ],
+    },
   })
   for (const judgement of judgements) {
-    const other = judgement.contactId === mergedId ? judgement.otherContactId : judgement.contactId
+    const payload = (judgement.payload && typeof judgement.payload === 'object' && !Array.isArray(judgement.payload))
+      ? judgement.payload as Record<string, unknown>
+      : {}
+    const contactId = typeof payload.contactId === 'string' ? payload.contactId : ''
+    const otherContactId = typeof payload.otherContactId === 'string' ? payload.otherContactId : ''
+    const other = contactId === mergedId ? otherContactId : contactId
     // The merge is the person's own answer for this pair; its verdict stays as it was.
-    if (other === survivorId) continue
+    if (!other || other === survivorId) continue
     const nextKey = mergeSuggestionPairKey(teamId, survivorId, other)
-    const clash = await tx.commsContactJudgement.findUnique({
-      where: { pairKey_inputHash: { pairKey: nextKey, inputHash: judgement.inputHash } },
+    const clash = await tx.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONTACT_JUDGEMENT,
+          scopeId: nextKey,
+          operationKey: judgement.operationKey,
+        },
+      },
       select: { id: true },
     })
     if (clash) {
-      await tx.commsContactJudgement.delete({ where: { id: judgement.id } })
+      await tx.operationReceipt.delete({
+        where: {
+          scopeKind_scopeId_operationKey: {
+            scopeKind: judgement.scopeKind,
+            scopeId: judgement.scopeId,
+            operationKey: judgement.operationKey,
+          },
+        },
+      })
       continue
     }
     const [low, high] = survivorId < other ? [survivorId, other] : [other, survivorId]
-    await tx.commsContactJudgement.update({
-      where: { id: judgement.id },
-      data: { pairKey: nextKey, contactId: low, otherContactId: high },
+    await tx.operationReceipt.update({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: judgement.scopeKind,
+          scopeId: judgement.scopeId,
+          operationKey: judgement.operationKey,
+        },
+      },
+      data: {
+        scopeId: nextKey,
+        payload: { ...payload, contactId: low, otherContactId: high } as Prisma.InputJsonValue,
+      },
     })
   }
 }

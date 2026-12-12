@@ -1,4 +1,6 @@
-import type { PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseRunCoreDocumentSnapshots } from '@nessie/db'
 import {
   canReadKnowledgePageVersion,
   canReadSpace,
@@ -174,53 +176,64 @@ export const admitRunAgentCore = async (input: {
     if (!sourceSystemManaged && admittedCore.length !== 2) {
       throw new Error('Every ordinary agent requires AGENTS.md and personality.md before a run can start')
     }
-    await prisma.runCoreDocumentSnapshot.createMany({
-      data: admittedCore.map((document) => ({
-        role: document.role,
-        runId: run.id,
-        versionId: document.versionId,
-      })),
-      skipDuplicates: true,
-    })
+    const nowIso = new Date().toISOString()
+    const snapshots = admittedCore.map((document) => ({
+      id: randomUUID(),
+      role: document.role,
+      versionId: document.versionId,
+      createdAt: nowIso,
+    }))
+    const versionIds = [...new Set(snapshots.map((s) => s.versionId))]
     await prisma.run.update({
       where: { id: run.id },
-      data: { coreDocumentCount: admittedCore.length, coreDocumentsAdmittedAt: new Date() },
+      data: {
+        coreDocumentCount: admittedCore.length,
+        coreDocumentsAdmittedAt: new Date(),
+        coreDocumentSnapshots: snapshots as unknown as Prisma.InputJsonValue,
+        coreDocumentVersionIds: versionIds,
+      },
     })
     admittedCoreDocumentCount = admittedCore.length
   }
 
-  const coreSnapshots = await prisma.runCoreDocumentSnapshot.findMany({
-    where: { runId: run.id },
-    orderBy: { role: 'asc' },
+  const runSnapshotRow = await prisma.run.findUnique({
+    where: { id: run.id },
+    select: { coreDocumentSnapshots: true },
+  })
+  const parsedSnapshots = parseRunCoreDocumentSnapshots(runSnapshotRow?.coreDocumentSnapshots)
+    .sort((a, b) => a.role.localeCompare(b.role))
+  const snapshotVersionIds = [...new Set(parsedSnapshots.map((s) => s.versionId))]
+  const versionRows = snapshotVersionIds.length === 0 ? [] : await prisma.knowledgePageVersion.findMany({
+    where: { id: { in: snapshotVersionIds } },
     select: {
-      role: true,
-      version: {
+      attachmentId: true,
+      basisScopes: { select: { scopeId: true, scopeType: true } },
+      disclosureSources: {
+        select: { sourceAuthorUserId: true, sourceChannelId: true },
+      },
+      id: true,
+      page: {
         select: {
-          attachmentId: true,
-          basisScopes: { select: { scopeId: true, scopeType: true } },
-          disclosureSources: {
-            select: { sourceAuthorUserId: true, sourceChannelId: true },
-          },
-          id: true,
-          page: {
-            select: {
-              coreDocumentFor: { select: { agentId: true, role: true } },
-              deletedAt: true,
-              documentRole: true,
-              kind: true,
-              parentPageId: true,
-              projectId: true,
-              sensitivityTier: true,
-              spaceId: true,
-              title: true,
-              visibility: true,
-            },
-          },
-          sourceContentHash: true,
-          versionNumber: true,
+          coreDocumentFor: { select: { agentId: true, role: true } },
+          deletedAt: true,
+          documentRole: true,
+          kind: true,
+          parentPageId: true,
+          projectId: true,
+          sensitivityTier: true,
+          spaceId: true,
+          title: true,
+          visibility: true,
         },
       },
+      sourceContentHash: true,
+      versionNumber: true,
     },
+  })
+  const versionById = new Map(versionRows.map((row) => [row.id, row]))
+  const coreSnapshots = parsedSnapshots.flatMap((snap) => {
+    const version = versionById.get(snap.versionId)
+    return version ? [{ role: snap.role, version }] : []
   })
   if (coreSnapshots.length !== admittedCoreDocumentCount) {
     throw new Error('A core instruction source was deleted or revoked; start a new run after resolving it')

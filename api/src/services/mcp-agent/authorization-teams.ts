@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { parseAgentAuthMailboxes, type AgentAuthMailboxEntry } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -152,7 +154,7 @@ export const recordAuthorizationTeam = async (
       SELECT id FROM agent_authorization_requests WHERE id = ${input.requestId}::uuid FOR UPDATE
     `)
     const request = await tx.agentAuthorizationRequest.findFirst({
-      select: { approvedScopes: true, approvedTeamId: true, pendingTeams: true, teams: true },
+      select: { approvedScopes: true, approvedTeamId: true, mailboxes: true, pendingTeams: true, teams: true },
       where: {
         approvedByUserId: actorContext.actor.actorId,
         expiresAt: { gt: new Date() },
@@ -186,14 +188,36 @@ export const recordAuthorizationTeam = async (
     const mailboxes = hasAnyMailAccessScope(request.approvedScopes)
       ? (input.mailboxes ?? []).filter((mailbox) => mailbox.teamId === teamId)
       : []
+    const existingMailboxes = parseAgentAuthMailboxes(request.mailboxes)
+    const seenMailboxKeys = new Set(
+      existingMailboxes.map((m) => `${m.teamId}:${m.mailboxConnectionId ?? ''}:${m.commsConnectionId ?? ''}`),
+    )
+    const nextMailboxes: AgentAuthMailboxEntry[] = [...existingMailboxes]
     if (mailboxes.length > 0) {
-      await tx.agentAuthorizationMailbox.createMany({
-        data: stagedMailboxRows(input.requestId, mailboxes),
-        skipDuplicates: true,
-      })
+      const nowIso = new Date().toISOString()
+      for (const row of stagedMailboxRows(input.requestId, mailboxes)) {
+        const key = `${row.teamId}:${row.mailboxConnectionId ?? ''}:${row.commsConnectionId ?? ''}`
+        if (seenMailboxKeys.has(key)) continue
+        seenMailboxKeys.add(key)
+        nextMailboxes.push({
+          id: randomUUID(),
+          teamId: row.teamId,
+          source: row.source,
+          mailboxConnectionId: row.mailboxConnectionId ?? null,
+          commsConnectionId: row.commsConnectionId ?? null,
+          ownerUserId: row.ownerUserId ?? null,
+          sourceRevision: row.sourceRevision,
+          providerAccountId: row.providerAccountId ?? null,
+          createdAt: nowIso,
+        })
+      }
     }
     await tx.agentAuthorizationRequest.update({
-      data: { pendingTeams: remaining as never, teams: nextTeams as never },
+      data: {
+        pendingTeams: remaining as never,
+        teams: nextTeams as never,
+        ...(mailboxes.length > 0 ? { mailboxes: nextMailboxes as never } : {}),
+      },
       where: { id: input.requestId },
     })
     return { kind: 'recorded' as const, remaining }

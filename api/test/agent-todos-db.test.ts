@@ -437,83 +437,7 @@ dbTest('the database rejects a template to-do without its pinned version', async
   })
 })
 
-dbTest('the database rejects duplicate AgentTodo step keys', async () => {
-  await withDatabase(async (prisma, value) => {
-    const todo = await prisma.agentTodo.create({
-      data: {
-        agentId: value.agentId,
-        organizationId: value.organizationId,
-        teamId: value.teamId,
-        title: 'Unique step keys',
-      },
-    })
-
-    await prisma.agentTodoStep.create({
-      data: {
-        instructions: 'Do this first.',
-        key: 'same-key',
-        sequence: 0,
-        title: 'First',
-        todoId: todo.id,
-      },
-    })
-
-    await assert.rejects(
-      () =>
-        prisma.agentTodoStep.create({
-          data: {
-            instructions: 'This must not be accepted.',
-            key: 'same-key',
-            sequence: 1,
-            title: 'Second',
-            todoId: todo.id,
-          },
-        }),
-      isUniqueViolation,
-      'the per-to-do step key constraint must reject duplicate keys',
-    )
-  })
-})
-
-dbTest('the database rejects duplicate AgentTodo step sequences', async () => {
-  await withDatabase(async (prisma, value) => {
-    const todo = await prisma.agentTodo.create({
-      data: {
-        agentId: value.agentId,
-        organizationId: value.organizationId,
-        teamId: value.teamId,
-        title: 'Unique step sequences',
-      },
-    })
-
-    await prisma.agentTodoStep.create({
-      data: {
-        instructions: 'Do this first.',
-        key: 'first-step',
-        sequence: 0,
-        title: 'First',
-        todoId: todo.id,
-      },
-    })
-
-    await assert.rejects(
-      () =>
-        prisma.agentTodoStep.create({
-          data: {
-            instructions: 'This must not occupy the same position.',
-            key: 'second-step',
-            sequence: 0,
-            title: 'Second',
-            todoId: todo.id,
-          },
-        }),
-      isUniqueViolation,
-      'the per-to-do sequence constraint must reject duplicate positions',
-    )
-  })
-})
-
-dbTest('deleting an AgentTodo cascades to its steps', async () => {
+dbTest('deleting an AgentTodo removes its inlined steps atomically', async () => {
   await withDatabase(async (prisma, value) => {
     const todo = await prisma.agentTodo.create({
       data: {
@@ -521,24 +445,30 @@ dbTest('deleting an AgentTodo cascades to its steps', async () => {
         organizationId: value.organizationId,
         teamId: value.teamId,
         title: 'Cascade steps',
-      },
-    })
-    const step = await prisma.agentTodoStep.create({
-      data: {
-        instructions: 'This row must be removed with its to-do.',
-        key: 'cascade-step',
-        sequence: 0,
-        title: 'Cascade step',
-        todoId: todo.id,
+        steps: [
+          {
+            id: randomUUID(),
+            instructions: 'This step lives on its parent to-do.',
+            key: 'cascade-step',
+            sequence: 0,
+            title: 'Cascade step',
+            status: 'pending',
+            note: null,
+            progress: null,
+            updatedByActorType: null,
+            updatedByActorId: null,
+            completedAt: null,
+          },
+        ],
       },
     })
 
     await prisma.agentTodo.delete({ where: { id: todo.id } })
 
     assert.equal(
-      await prisma.agentTodoStep.findUnique({ where: { id: step.id } }),
+      await prisma.agentTodo.findUnique({ where: { id: todo.id } }),
       null,
-      'the step must not survive deletion of its parent to-do',
+      'deleting a to-do removes its inlined steps atomically',
     )
   })
 })

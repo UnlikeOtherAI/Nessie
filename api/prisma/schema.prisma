@@ -1444,7 +1444,6 @@ model User {
   scopedSettings              ScopedSetting[]              @relation("ScopedSettingOwner")
   agentBrowserLogins          AgentBrowserLogin[]          @relation("AgentBrowserLoginMember")
   agentBrowsers               AgentBrowser[]               @relation("AgentBrowserPrincipal")
-  browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
   organizationMembers                   OrganizationMember[]
   projectMembers                        ProjectMember[]
   teamMembers                           TeamMember[]
@@ -1760,7 +1759,6 @@ model Organization {
   financeBooksBindings FinanceBooksBinding[]
   financeBooksPreparations FinanceBooksPreparation[]
   financeClientBindings FinanceClientBinding[]
-  commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
   namedEmailSignatures NamedEmailSignature[]
@@ -1800,10 +1798,8 @@ model Organization {
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
-  commsContactJudgements CommsContactJudgement[]
   commsMetaPageConnections CommsMetaPageConnection[]
   commsMetaComments CommsMetaComment[]
-  commsMetaConnectSessions CommsMetaConnectSession[]
   commsEndpointAgentAccess CommsEndpointAgentAccess[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   // Local organization label only; null for UOA-owned organization references
@@ -1942,7 +1938,6 @@ model Organization {
   pushSurfacePresences             UserPushSurfacePresence[]
   webPushSubscriptions             WebPushSubscription[]
   pushDeliverys                    PushDelivery[]
-  pushSendClaims                   PushSendClaim[]
   commsConnections                 CommsConnection[]
   modelSubscriptions               ModelSubscription[]
   commsEvents                      CommsEvent[]
@@ -1971,7 +1966,6 @@ model Organization {
   cloudBrowserSessions        CloudBrowserSession[]
   cloudBrowsers               CloudBrowser[]
   agentBrowsers               AgentBrowser[]
-  browserCookieImports        BrowserCookieImport[]
   agentBrowserTabs            AgentBrowserTab[]
   agentBrowserLogins          AgentBrowserLogin[]
 
@@ -3082,7 +3076,6 @@ model Team {
   financeBooksBindings FinanceBooksBinding[]
   financeBooksPreparations FinanceBooksPreparation[]
   financeClientBindings FinanceClientBinding[]
-  commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   phoneCalls PhoneCall[]
   siteAgentInstallations SiteAgentInstallation[]
@@ -3140,7 +3133,6 @@ model Team {
   productEnablements       ProductTeamEnablement[]
   billingAlerts            UserAlert[]               @relation("BillingTeamAlert")
   agentBrowsers            AgentBrowser[]
-  browserCookieImports     BrowserCookieImport[]
   productIntegrationRuns   ProductIntegrationRun[]
   mailboxConnections       MailboxConnection[]
   commsConnections         CommsConnection[]
@@ -3361,7 +3353,6 @@ model Thread {
   agentCards AgentCard[]
 
   cloudBrowserSessions        CloudBrowserSession[]
-  browserCookieImports        BrowserCookieImport[]
 
   /// A supervised member's conversation: what its runs were judged to need
   /// (docs/standards/safeguarding-review.md). A case that withholds the
@@ -4431,7 +4422,6 @@ model Agent {
   knowledgeSpaceMemberships      KnowledgeSpaceMember[]          @relation("KnowledgeSpaceAgentMembers")
   docsSpaces                     KnowledgeSpace[]                @relation("AgentDocsSpaces")
   coreDocuments                  AgentCoreDocument[]
-  coreDocumentMigration          AgentCoreDocumentMigration?
   userAlertActivity              UserAlert[]
   callsCreatedVia                Call[]                          @relation("CallCreatedViaAgent")
   runThreadPendingMessages       RunThreadPendingMessage[]
@@ -4456,14 +4446,13 @@ model Agent {
 
   cloudBrowserSessions        CloudBrowserSession[]
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwner")
-  browserCookieImports        BrowserCookieImport[]
   sendAuthorizationGrants     SendAuthorizationGrant[]
   mailboxAccess               MailboxConnectionAgentAccess[]
   gmailMailboxAccess          GmailMailboxAgentAccess[]
   commsEndpointAccess         CommsEndpointAgentAccess[]
   commsServiceRequests        CommsServiceRequest[]
   commsRecordEntries          CommsRecordEntry[]
-  phoneVoiceBindings          PhoneVoiceBinding[]
+  voiceBindingAllocations     SmsAllocation[]              @relation("SmsAllocationVoiceBindingAgent")
   phoneCalls                  PhoneCall[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
   conversationThreads         Thread[]                       @relation("AgentConversationThreads")
@@ -5295,7 +5284,8 @@ model Run {
   originAppConnectionRequests         AgentAppConnectionRequest[]     @relation("AgentAppConnectionRequestOriginRun")
   continuationForAppConnectionRequest AgentAppConnectionRequest?      @relation("AgentAppConnectionRequestContinuationRun")
   originAgentHandoffRequests          AgentHandoffRequest[]
-  coreDocumentSnapshots               RunCoreDocumentSnapshot[]
+  coreDocumentSnapshots               Json                            @default("[]") @map("core_document_snapshots") @db.JsonB
+  coreDocumentVersionIds              String[]                        @default([]) @map("core_document_version_ids") @db.Uuid
 
   postedAgentCards     AgentCard[] @relation("AgentCardPostingRun")
   waitingAgentCard     AgentCard?  @relation("AgentCardWaitRun")
@@ -5314,6 +5304,7 @@ model Run {
   @@index([triggerId, createdAt])
   @@index([taskSetControllerDeliveryId])
   @@index([drainedTriggerDeliveryIds], type: Gin, map: "runs_drained_trigger_delivery_ids_idx")
+  @@index([coreDocumentVersionIds], type: Gin, map: "runs_core_document_version_ids_gin_idx")
   @@index([ticketWorkId])
   @@index([restartOfRunId])
   @@index([continuationOfRunId])
@@ -6380,7 +6371,7 @@ model AgentTodo {
   trigger         AgentTrigger?      @relation(fields: [triggerId], references: [id], onDelete: SetNull)
   thread          Thread?            @relation(fields: [threadId], references: [id], onDelete: SetNull)
   activeRun       Run?               @relation("AgentTodoActiveRun", fields: [activeRunId], references: [id], onDelete: SetNull)
-  steps           AgentTodoStep[]
+  steps           Json               @default("[]") @db.JsonB
   team            Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, agentId, principalUserId, status], map: "agent_todos_principal_inventory_idx")
@@ -6393,28 +6384,6 @@ model AgentTodo {
   @@map("agent_todos")
 }
 
-model AgentTodoStep {
-  id                 String              @id @default(uuid()) @db.Uuid
-  todoId             String              @map("todo_id") @db.Uuid
-  sequence           Int
-  key                String
-  title              String
-  instructions       String
-  status             AgentTodoStepStatus @default(pending)
-  note               String?
-  /// `AgentTodoStepProgress` — `{ done, total?, failed?, unit? }`, written by
-  /// `todo_step_update`; null until a run counts the step's work.
-  progress           Json?
-  updatedByActorType AgentTodoActorType? @map("updated_by_actor_type")
-  updatedByActorId   String?             @map("updated_by_actor_id") @db.Uuid
-  completedAt        DateTime?           @map("completed_at")
-  todo               AgentTodo           @relation(fields: [todoId], references: [id], onDelete: Cascade)
-
-  @@unique([todoId, sequence])
-  @@unique([todoId, key])
-  @@index([todoId])
-  @@map("agent_todo_steps")
-}
 
 model PlanStep {
   id              String         @id @default(uuid()) @db.Uuid
@@ -7313,7 +7282,7 @@ model AgentListingVersion {
   publishedFor     AgentListing?                 @relation("AgentListingPublishedVersion")
   avatarAttachment Attachment?                   @relation("AgentListingVersionAvatar", fields: [avatarAttachmentId], references: [id], onDelete: SetNull)
   items            AgentListingItem[]
-  decisions        AgentListingFindingDecision[]
+  findingDecisions Json @default("[]") @map("finding_decisions") @db.JsonB
   installs         AgentListingInstall[]
   alerts           UserAlert[]                   @relation("AgentStoreAlert")
 
@@ -7358,30 +7327,11 @@ model AgentListingItem {
   updatedAt      DateTime              @updatedAt @map("updated_at")
 
   version   AgentListingVersion           @relation(fields: [versionId], references: [id], onDelete: Cascade)
-  decisions AgentListingFindingDecision[]
 
   @@index([versionId, position])
   @@map("agent_listing_items")
 }
 
-/// A publisher's decision to keep a `decide` finding, bound to the text it was
-/// about: valid only while `itemDigest` equals the item's `preparedDigest`.
-model AgentListingFindingDecision {
-  id              String   @id @default(uuid()) @db.Uuid
-  versionId       String   @map("version_id") @db.Uuid
-  itemId          String   @map("item_id") @db.Uuid
-  findingId       String   @map("finding_id")
-  itemDigest      String   @map("item_digest")
-  decidedByUserId String   @map("decided_by_user_id") @db.Uuid
-  decidedAt       DateTime @default(now()) @map("decided_at")
-
-  version AgentListingVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
-  item    AgentListingItem    @relation(fields: [itemId], references: [id], onDelete: Cascade)
-
-  @@unique([itemId, findingId])
-  @@index([versionId])
-  @@map("agent_listing_finding_decisions")
-}
 
 /// The agent a team got by adding a listing, and which version it came from.
 /// Team content of the installing team. The listing and version are history:
@@ -7970,7 +7920,6 @@ model Executor {
   codingCloseInventory   Json?                           @map("coding_close_inventory") @db.JsonB
   codingSessionSources   ExecutorCodingSessionSource[]
   sessionViews           ExecutorHostSession[]
-  browserCookieImports   BrowserCookieImport[]
   folderSync             ExecutorFolderSync?
   folderSyncConflicts    ExecutorFolderSyncConflict[]
   folderSyncUploads      ExecutorFolderSyncUpload[]
@@ -10044,7 +9993,6 @@ model KnowledgePage {
   spreadsheetHead        SpreadsheetHead?
   spreadsheetOpBatches   SpreadsheetOpBatch[]
   boardSharedResources   BoardSharedResource[]
-  creationReceipts       KnowledgePageCreationReceipt[]
   ticketLinks            TaskDocumentLink[]
 
   @@unique([id, projectId, organizationId])
@@ -10081,27 +10029,6 @@ model TaskDocumentLink {
 }
 
 // Immutable scoped creation proof survives page deletion and has no expiry.
-model KnowledgePageCreationReceipt {
-  id               String   @id @default(uuid()) @db.Uuid
-  organizationId   String   @map("organization_id") @db.Uuid
-  teamId           String   @map("team_id") @db.Uuid
-  actorType        String   @map("actor_type")
-  actorId          String   @map("actor_id")
-  spaceId          String   @map("space_id") @db.Uuid
-  key              String   @db.Uuid
-  inputHash        String   @map("input_hash")
-  contentHash      String   @map("content_hash")
-  pageId           String?  @map("page_id") @db.Uuid
-  parentPageId     String?  @map("parent_page_id") @db.Uuid
-  createdRevision  Int      @map("created_revision")
-  createdVersionId String?  @map("created_version_id") @db.Uuid
-  createdAt        DateTime @default(now()) @map("created_at")
-  page             KnowledgePage? @relation(fields: [pageId], references: [id], onDelete: SetNull, map: "knowledge_creation_page_fk")
-
-  @@unique([organizationId, teamId, actorType, actorId, spaceId, key], map: "knowledge_creation_scope_key")
-  @@index([createdVersionId], map: "knowledge_creation_receipts_version_idx")
-  @@map("knowledge_page_creation_receipts")
-}
 
 /// Per spreadsheet page: the live head and the hot snapshot. The canonical
 /// state is the IronCalc workbook itself — `hotSnapshot` plus every journal
@@ -10230,7 +10157,6 @@ model KnowledgePageVersion {
   publishedForPage      KnowledgePage?                         @relation("KnowledgePagePublishedVersion")
   chunks                KnowledgePageChunk[]
   evidence              KnowledgeDocumentEvidence[]
-  coreDocumentSnapshots RunCoreDocumentSnapshot[]
   basisScopes           KnowledgePageVersionBasisScope[]
   disclosureSources     KnowledgePageVersionDisclosureSource[]
 
@@ -10320,36 +10246,9 @@ model AgentCoreDocument {
 
 // Admission pins exact published revisions. A continuation may use this same
 // snapshot only after its sources remain readable; it never re-resolves drafts.
-model RunCoreDocumentSnapshot {
-  id        String                @id @default(uuid()) @db.Uuid
-  runId     String                @map("run_id") @db.Uuid
-  versionId String                @map("version_id") @db.Uuid
-  role      AgentCoreDocumentRole
-  createdAt DateTime              @default(now()) @map("created_at")
-
-  run     Run                  @relation(fields: [runId], references: [id], onDelete: Cascade)
-  version KnowledgePageVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
-
-  @@unique([runId, role])
-  @@index([versionId])
-  @@map("run_core_document_snapshots")
-}
 
 // A marker makes a blank legacy configuration a durable cutover too. Without
 // it, a concurrent request could mistake no mappings for an unfinished import.
-model AgentCoreDocumentMigration {
-  id             String   @id @default(uuid()) @db.Uuid
-  agentId        String   @unique @map("agent_id") @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  documentCount  Int      @map("document_count")
-  sourceHash     String   @map("source_hash")
-  migratedAt     DateTime @default(now()) @map("migrated_at")
-
-  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId])
-  @@map("agent_core_document_migrations")
-}
 
 model KnowledgePageVersionBasisScope {
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -11120,10 +11019,6 @@ enum PushApnsEnvironment {
 // the state that makes a duplicate impossible. A send that definitively failed
 // has no state at all: its row is deleted, so the next redelivery genuinely
 // retries. See `worker/src/control/push-send-claim.ts`.
-enum PushSendClaimState {
-  sending
-  sent
-}
 
 model PushCredential {
   id              String               @id @default(uuid()) @db.Uuid
@@ -11179,24 +11074,6 @@ model PushDelivery {
 // `endpoint_key` is a SHA-256 over the transport + device token / subscription
 // endpoint, so the credential itself is never copied into this table and the
 // claim survives a token row being pruned and re-registered.
-model PushSendClaim {
-  id              String             @id @default(uuid()) @db.Uuid
-  organizationId  String             @map("organization_id") @db.Uuid
-  notificationKey String             @map("notification_key")
-  endpointKey     String             @map("endpoint_key")
-  provider        PushProvider
-  state           PushSendClaimState @default(sending)
-  // Set on every claim and on every stale take-over, so it is the age of the
-  // CURRENT attempt — both the stale horizon and the reaper read it.
-  claimedAt       DateTime           @default(now()) @map("claimed_at")
-  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  // Named explicitly: the generated name would exceed Postgres' 63-character
-  // identifier limit and be silently truncated.
-  @@unique([organizationId, notificationKey, endpointKey], map: "push_send_claims_notification_endpoint_key")
-  @@index([claimedAt])
-  @@map("push_send_claims")
-}
 
 // ─── Individual Communications Connectors ───────────────────────────────────
 // Per-user connections to Slack / Google (Gmail) / Microsoft (Teams+Outlook).
@@ -11300,7 +11177,6 @@ model CommsConnection {
   microsoftDraftActions MicrosoftDraftAction[]
   mailboxAgentAccess    GmailMailboxAgentAccess[]
   programMailboxGrants  AgentAccessCredentialMailbox[]
-  programMailboxStaging AgentAuthorizationMailbox[]
   pendingTransfer          Json?     @map("pending_transfer")
   pendingTransferExpiresAt DateTime? @map("pending_transfer_expires_at")
   /// Changes to the user's provider authorization invalidate pending handovers.
@@ -12451,7 +12327,7 @@ model VoiceSession {
 
   organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   installation      VoiceInstallation      @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  toolCalls         VoiceToolCall[]
+  toolCalls         Json               @default("[]") @map("tool_calls") @db.JsonB
   transcriptBatches Json                   @default("[]") @map("transcript_batches") @db.JsonB
 
   @@index([organizationId, status])
@@ -12581,24 +12457,6 @@ model ModelSubscriptionCredential {
   @@map("model_subscription_credentials")
 }
 
-/// A vault secret whose PostgreSQL pointer is gone (disconnect, owner
-/// deactivation, organization deletion) and which still has to be deleted from
-/// the vault. Without this, a cascade would strand a live refresh token that
-/// nothing can address any more. Swept idempotently; `deletedAt` closes it.
-model ModelSubscriptionVaultTombstone {
-  id              String    @id @default(uuid()) @db.Uuid
-  organizationId  String    @map("organization_id") @db.Uuid
-  userId          String    @map("user_id") @db.Uuid
-  vaultSecretName String    @map("vault_secret_name")
-  attempts        Int       @default(0)
-  lastError       String?   @map("last_error")
-  deletedAt       DateTime? @map("deleted_at")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
-
-  @@index([deletedAt, createdAt])
-  @@map("model_subscription_vault_tombstones")
-}
 
 /// One-shot OAuth / device-code flow state. Flow state is not a durable secret
 /// value — it is single-use and expires in minutes — so it follows the standing
@@ -12852,25 +12710,6 @@ model AgentLocalInferenceBinding {
   @@map("agent_local_inference_bindings")
 }
 
-/// A hashed, one-use, short-lived daemon connection challenge.
-model LocalInferenceChallenge {
-  id                String   @id @default(uuid()) @db.Uuid
-  organizationId    String   @map("organization_id") @db.Uuid
-  hostId            String   @map("host_id") @db.Uuid
-  bindingId         String?  @map("binding_id") @db.Uuid
-  digest            String   @unique
-  subjectDigest     String   @map("subject_digest")
-  /// Only `daemon` (a 60-second connection claim) is issued; `binding` was the
-  /// retired machine-side model approval and remains only as the column default.
-  purpose           String   @default("binding")
-  connectionEpoch   Int?     @map("connection_epoch")
-  expiresAt         DateTime @map("expires_at")
-  consumedAt        DateTime? @map("consumed_at")
-  createdAt         DateTime @default(now()) @map("created_at")
-
-  @@index([hostId, expiresAt])
-  @@map("local_inference_challenges")
-}
 
 /// Encrypted, bounded transport state.  Prompt/result bytes are never normal
 /// transcript rows and are swept after acknowledgement or hard expiry.
@@ -13195,60 +13034,12 @@ enum AgentBrowserStatus {
   deleting
 }
 
-enum BrowserCookieImportState {
-  pending
-  importing
-  imported
-  failed
-  unknown
-  cancelled
-}
 
 enum CloudBrowserInteractionTransport {
   legacy
   mediated
 }
 
-/// A short-lived, one-use request to copy selected Chrome cookies into one
-/// person's existing private agent browser. Cookie values never enter this
-/// row: the dedicated upload route streams them directly to Browserbase.
-model BrowserCookieImport {
-  /// Original billing identity references captured at the human request, never refreshed by the uploading computer.
-  billingIdentity Json? @map("billing_identity")
-  id             String                   @id @default(uuid()) @db.Uuid
-  organizationId String                   @map("organization_id") @db.Uuid
-  actorId        String                   @map("actor_id") @db.Uuid
-  agentId        String                   @map("agent_id") @db.Uuid
-  /// The owner's private thread where this agent is reachable. This prevents
-  /// a system-managed agent's per-user jar being seeded from a shared channel.
-  threadId       String                   @map("thread_id") @db.Uuid
-  /// The team whose personal store receives the cookies, resolved from the
-  /// thread and the person's selected team when the import is offered — the
-  /// executor's upload carries no selected team. NULL only on an offer made
-  /// before stores belonged to teams, which the upload refuses.
-  teamId         String?                  @map("team_id") @db.Uuid
-  executorId     String                   @map("executor_id") @db.Uuid
-  origins        String[]
-  state          BrowserCookieImportState @default(pending)
-  expiresAt      DateTime                 @map("expires_at")
-  claimedAt      DateTime?                @map("claimed_at")
-  importedAt     DateTime?                @map("imported_at")
-  errorCode      String?                  @map("error_code")
-  createdAt      DateTime                 @default(now()) @map("created_at")
-  updatedAt      DateTime                 @updatedAt @map("updated_at")
-
-  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  actorPrincipal User @relation("BrowserCookieImportActor", fields: [actorId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "browser_cookie_imports_actor_id_fkey")
-  agent           Agent              @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
-  thread          Thread             @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  team            Team?              @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  executor        Executor           @relation(fields: [organizationId, executorId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@index([organizationId, actorId, state])
-  @@index([executorId, state, expiresAt])
-  @@index([threadId, state])
-  @@map("browser_cookie_imports")
-}
 
 /// Which kind of browser session a login store is
 /// (docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md).
@@ -13517,7 +13308,6 @@ model MailboxConnection {
   healthAlerts    UserAlert[]                    @relation("ConnectionHealthAlert")
   agentAccess     MailboxConnectionAgentAccess[]
   programMailboxGrants   AgentAccessCredentialMailbox[]
-  programMailboxStaging  AgentAuthorizationMailbox[]
   sendActions     MailboxSendAction[]
   commsEndpoint   CommsEndpoint?
   newsletterCampaigns NewsletterCampaign[]
@@ -13616,30 +13406,6 @@ model MailboxConnectionAgentAccess {
   @@map("mailbox_connection_agent_access")
 }
 
-/// One tool call inside a voice conversation.
-///
-/// Gemini retries a tool call it did not see answered, and a retry must not
-/// run the work twice — so the provider's own call id is the claim, with the
-/// argument hash beside it: a replay carrying different arguments is a
-/// different action wearing the same id and is refused rather than served
-/// from cache.
-model VoiceToolCall {
-  id             String   @id @default(uuid()) @db.Uuid
-  voiceSessionId String   @map("voice_session_id") @db.Uuid
-  /// The id Gemini assigned the call; unique per session.
-  providerCallId String   @map("provider_call_id")
-  toolName       String   @map("tool_name")
-  argumentsHash  String   @map("arguments_hash")
-  /// The response already returned, replayed verbatim to a retry.
-  result         Json?
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  session VoiceSession @relation(fields: [voiceSessionId], references: [id], onDelete: Cascade)
-
-  @@unique([voiceSessionId, providerCallId])
-  @@index([voiceSessionId])
-  @@map("voice_tool_calls")
-}
 
 // ---------------------------------------------------------------------------
 // Automatic team access after sign-in, by DNS-verified email domain.
@@ -14002,7 +13768,7 @@ model AgentAuthorizationRequest {
   oauthClient    AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: Cascade)
   teams          Json              @default("[]")
   /// Mailboxes the approver selected, staged per team until the credential is minted.
-  mailboxes      AgentAuthorizationMailbox[]
+  mailboxes      Json @default("[]") @db.JsonB
 
   /// Further teams the approver chose and the approval has not recorded yet,
   /// as `[{ organizationRef, teamRef }]` — `teamRef` is the id the team picker showed
@@ -14141,35 +13907,6 @@ model AgentAccessCredentialTeam {
   @@map("agent_access_credential_teams")
 }
 
-/// A mailbox the approver selected on a pending program approval, in one of
-/// its teams. Copied onto the credential at mint (`AgentAccessCredentialMailbox`)
-/// only while the source's identity and generation still match what was shown.
-model AgentAuthorizationMailbox {
-  id                  String             @id @default(uuid()) @db.Uuid
-  requestId           String             @map("request_id") @db.Uuid
-  teamId              String             @map("team_id") @db.Uuid
-  source              AgentMailboxSource
-  /// Exactly one of these names the source, matching `source` (CHECK constraint).
-  mailboxConnectionId String?            @map("mailbox_connection_id") @db.Uuid
-  commsConnectionId   String?            @map("comms_connection_id") @db.Uuid
-  /// The private owner at selection; null for a team-shared mailbox.
-  ownerUserId         String?            @map("owner_user_id") @db.Uuid
-  /// `MailboxConnection.ownershipRevision` or `CommsConnection.authorizationRevision`.
-  sourceRevision      Int                @map("source_revision")
-  /// Google's immutable subject for a Gmail source; never the address.
-  providerAccountId   String?            @map("provider_account_id")
-  createdAt           DateTime           @default(now()) @map("created_at")
-
-  request           AgentAuthorizationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  mailboxConnection MailboxConnection?        @relation(fields: [mailboxConnectionId], references: [id], onDelete: Cascade)
-  commsConnection   CommsConnection?          @relation(fields: [commsConnectionId], references: [id], onDelete: Cascade)
-
-  @@unique([requestId, teamId, mailboxConnectionId], map: "agent_auth_mailboxes_request_team_mailbox_key")
-  @@unique([requestId, teamId, commsConnectionId], map: "agent_auth_mailboxes_request_team_comms_key")
-  @@index([mailboxConnectionId], map: "agent_auth_mailboxes_mailbox_idx")
-  @@index([commsConnectionId], map: "agent_auth_mailboxes_comms_idx")
-  @@map("agent_authorization_mailboxes")
-}
 
 /// One live mailbox a program may read in one of its teams. A grant is usable
 /// only while the source's owner, provider identity and generation equal the
@@ -14466,12 +14203,6 @@ enum CommsMetaConnectionStatus {
   disconnected
 }
 
-enum CommsMetaConnectStatus {
-  pending
-  authorized
-  completed
-  failed
-}
 
 /// How far an agent on a Clients channel may go alone: `read` reads it and
 /// never answers, prepares or proposes, `on_request` helps when asked, `draft`
@@ -14546,7 +14277,8 @@ model CommsEndpoint {
   /// Null preserves the admission rules in force before a member chose an audience.
   audience            ClientsChannelAudience?
   personalOwnerUserId String? @map("personal_owner_user_id") @db.Uuid
-  whatsAppConnection  CommsWhatsAppConnection?
+  whatsappPhoneId     String? @unique @map("whatsapp_phone_id")
+  whatsappConnection  Json?   @map("whatsapp_connection") @db.JsonB
   /// Private history, notes and approval links remain on the original channel after promotion.
   promotedToEndpointId String? @unique @map("promoted_to_endpoint_id") @db.Uuid
   promotedTo CommsEndpoint? @relation("PromotedClientsChannel", fields: [promotedToEndpointId], references: [id], onDelete: SetNull)
@@ -14848,31 +14580,16 @@ model SmsAllocation {
   number SmsNumber @relation(fields: [numberId], references: [id], onDelete: Restrict)
   endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Restrict)
   receipts SmsReceipt[]
-  voiceBinding PhoneVoiceBinding?
+  voiceBindingAgentId String? @map("voice_binding_agent_id") @db.Uuid
+  voiceBinding Json? @map("voice_binding") @db.JsonB
+  voiceBindingAgent Agent? @relation("SmsAllocationVoiceBindingAgent", fields: [voiceBindingAgentId], references: [id], onDelete: Restrict)
   phoneCalls PhoneCall[]
   guestBookingTriggers AgentTrigger[]
   @@index([numberId, endedAt])
+  @@index([voiceBindingAgentId])
   @@map("sms_allocations")
 }
 
-/// Voice assignment belongs to one number allocation. Reallocation never moves
-/// the old team's call identity or makes the new team inherit an agent.
-model PhoneVoiceBinding {
-  id String @id @default(uuid()) @db.Uuid
-  allocationId String @unique @map("allocation_id") @db.Uuid
-  agentId String @map("agent_id") @db.Uuid
-  revision Int @default(0)
-  inboundEnabled Boolean @default(false) @map("inbound_enabled")
-  outboundEnabled Boolean @default(false) @map("outbound_enabled")
-  transferNumber String? @map("transfer_number")
-  providerVerifiedAt DateTime @map("provider_verified_at")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
-  agent Agent @relation(fields: [agentId], references: [id], onDelete: Restrict)
-  @@index([agentId])
-  @@map("phone_voice_bindings")
-}
 
 /// A telephone call keeps its selected-team and agent snapshot even if the
 /// number is later reassigned. Incoming callers have no UOA user identity.
@@ -14991,17 +14708,6 @@ enum CommsEndpointGrantRole {
   manager
 }
 
-model CommsWhatsAppConnection {
-  endpointId      String @id @map("endpoint_id") @db.Uuid
-  businessId      String @map("business_id")
-  phoneId         String @unique @map("phone_id")
-  tokenCiphertext String? @map("token_ciphertext")
-  subscribedAt    DateTime? @map("subscribed_at")
-  setupClaimId    String?   @map("setup_claim_id") @db.Uuid
-  setupRetryAt    DateTime? @map("setup_retry_at")
-  endpoint        CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
-  @@map("comms_whatsapp_connections")
-}
 
 model CommsEndpointGrant {
   id String @id @default(uuid()) @db.Uuid
@@ -15379,30 +15085,6 @@ model CommsMetaComment {
   @@map("comms_meta_comments")
 }
 
-/// One attempt to connect: the OAuth state, then what Facebook returned, until
-/// the person confirms. Single use, 15 minutes.
-model CommsMetaConnectSession {
-  id                  String   @id @default(uuid()) @db.Uuid
-  organizationId      String   @map("organization_id") @db.Uuid
-  userId              String   @map("user_id") @db.Uuid
-  stateToken          String   @unique @map("state_token")
-  redirectUri         String   @map("redirect_uri")
-  status              CommsMetaConnectStatus @default(pending)
-  failureCode         String?  @map("failure_code")
-  /// `sealSecret` of the discovered Pages and their tokens, with purpose
-  /// `comms.meta.discovery`. Cleared on completion and on expiry.
-  discoveryCiphertext String?  @map("discovery_ciphertext")
-  keyVersion          String   @default("legacy") @map("key_version")
-  expiresAt           DateTime @map("expires_at")
-  createdAt           DateTime @default(now()) @map("created_at")
-  updatedAt           DateTime @updatedAt @map("updated_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId, userId])
-  @@index([expiresAt])
-  @@map("comms_meta_connect_sessions")
-}
 
 /// Which agent may work on which channel, and how far it may go alone.
 ///
@@ -15722,34 +15404,6 @@ model CommsCrmAuthority {
   @@map("comms_crm_authorities")
 }
 
-/// Exact-create metadata plus expiring encrypted operation intent, never a record/profile authority.
-/// Retained across authority changes so an old key can never become a fresh create.
-model CommsCrmCreateAttempt {
-  id               String   @id @default(uuid()) @db.Uuid
-  organizationId   String   @map("organization_id") @db.Uuid
-  teamId           String   @map("team_id") @db.Uuid
-  actorId          String   @map("actor_id")
-  subject          String
-  key              String
-  inputHash        String   @map("input_hash")
-  authorityId      String   @map("authority_id") @db.Uuid
-  authorityHash    String   @map("authority_hash")
-  objectId         String   @map("object_id")
-  schemaVersion    String   @map("schema_version")
-  state            String   @default("pending")
-  /// Encrypted original pending-operation arguments, cleared after original expiry; never a record cache.
-  pendingToken     String?  @map("pending_token")
-  pendingTokenExpiresAt DateTime? @map("pending_token_expires_at")
-  recordId         String?  @map("record_id")
-  createdAt        DateTime @default(now()) @map("created_at")
-  finishedAt       DateTime? @map("finished_at")
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "crm_create_attempt_org_fk")
-  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade, map: "crm_create_attempt_team_fk")
-
-  @@unique([organizationId, teamId, actorId, key], map: "crm_create_attempt_scope_key")
-  @@index([pendingTokenExpiresAt], map: "crm_create_pending_token_expiry_idx")
-  @@map("comms_crm_create_attempts")
-}
 
 // Contact identities (docs/plans/2026-09-28-comms/contact-identities/).
 // Nessie owns the channel identities it ingests, the contact that groups
@@ -15776,11 +15430,6 @@ enum CommsContactSuggestionStatus {
   stale
 }
 
-enum CommsContactJudgementVerdict {
-  same
-  not_same
-  unsure
-}
 
 enum CommsContactMergeCrmState {
   not_requested
@@ -16016,30 +15665,6 @@ model CommsContactSuggestion {
 
 // One model verdict per pair and input. The row is what makes a pair "judged
 // once": a later job finds it and asks nothing.
-model CommsContactJudgement {
-  id             String                       @id @default(uuid()) @db.Uuid
-  organizationId String                       @map("organization_id") @db.Uuid
-  teamId         String                       @map("team_id") @db.Uuid
-  pairKey        String                       @map("pair_key")
-  inputHash      String                       @map("input_hash")
-  contactId      String                       @map("contact_id") @db.Uuid
-  otherContactId String                       @map("other_contact_id") @db.Uuid
-  verdict        CommsContactJudgementVerdict
-  reason         String
-  model          String
-  provider       String?
-  promptVersion  String                       @map("prompt_version")
-  originUserId   String?                      @map("origin_user_id") @db.Uuid
-  judgedAt       DateTime                     @default(now()) @map("judged_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([pairKey, inputHash])
-  @@index([organizationId, teamId, judgedAt])
-  @@index([contactId])
-  @@index([otherContactId])
-  @@map("comms_contact_judgements")
-}
 
 // A merge of one contact into another: local first, then (by choice) the CRM.
 model CommsContactMerge {
@@ -16970,7 +16595,6 @@ model NewsletterSubscriberAlertPreference {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  deliveries   NewsletterSubscriberAlertDelivery[]
 
   @@unique([teamId, userId])
   @@index([channel, cadence, nextDigestAt])
@@ -16992,41 +16616,12 @@ model NewsletterSubscriberEvent {
   contactSubmission ContactFormSubmission? @relation(fields: [contactSubmissionId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  deliveries   NewsletterSubscriberAlertDelivery[]
 
   @@index([teamId, createdAt])
   @@index([materializedAt, createdAt])
   @@map("newsletter_subscriber_events")
 }
 
-/// A stable delivery receipt for one subscriber or one digest window. A
-/// worker claims it before any external send and never retries ambiguity.
-model NewsletterSubscriberAlertDelivery {
-  id           String   @id @default(uuid()) @db.Uuid
-  preferenceId String   @map("preference_id") @db.Uuid
-  eventId      String?  @map("event_id") @db.Uuid
-  /// immediate | daily | weekly
-  cadence      String
-  channel      String
-  dueAt        DateTime @map("due_at")
-  /// Digest window end, null for one-event delivery.
-  windowEnd    DateTime? @map("window_end")
-  count        Int
-  latestEventId String @map("latest_event_id") @db.Uuid
-  /// pending | sending | sent | unknown | skipped
-  state        String   @default("pending")
-  claimedAt    DateTime? @map("claimed_at")
-  deliveredAt  DateTime? @map("delivered_at")
-  createdAt    DateTime @default(now()) @map("created_at")
-
-  preference NewsletterSubscriberAlertPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
-  event      NewsletterSubscriberEvent? @relation(fields: [eventId], references: [id], onDelete: Cascade)
-
-  @@unique([preferenceId, eventId])
-  @@unique([preferenceId, windowEnd])
-  @@index([state, dueAt])
-  @@map("newsletter_subscriber_alert_deliveries")
-}
 
 /// A team's reusable short message: named merge fields and one variant per
 /// channel and language (docs/standards/outreach.md → "Templates").
@@ -17158,7 +16753,7 @@ model OutreachBatch {
   proposedByAgent  Agent?                       @relation("OutreachBatchProposer", fields: [proposedByAgentId], references: [id], onDelete: SetNull)
   currentAuthority OutreachSendAuthorityEpoch?  @relation("CurrentOutreachSendAuthority", fields: [currentAuthorityId], references: [id], onDelete: SetNull)
   authorities      OutreachSendAuthorityEpoch[] @relation("OutreachSendAuthorityHistory")
-  renderings       OutreachRendering[]
+  renderings       Json @default("[]") @db.JsonB
   recipients       OutreachRecipient[]
 
   @@index([organizationId, teamId, status, createdAt])
@@ -17167,23 +16762,6 @@ model OutreachBatch {
   @@map("outreach_batches")
 }
 
-/// One rendered message per (batch, language): the text the approver saw, merge fields unmerged.
-model OutreachRendering {
-  batchId                String   @map("batch_id") @db.Uuid
-  language               String
-  subject                String?
-  body                   String
-  /// The batch revision it was made from; an older one is not what a person approved.
-  translatedFromRevision Int      @map("translated_from_revision")
-  /// The template variant it was taken from, when it was not the batch's own body.
-  variantId              String?  @map("variant_id") @db.Uuid
-  createdAt              DateTime @default(now()) @map("created_at")
-
-  batch OutreachBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
-
-  @@id([batchId, language])
-  @@map("outreach_renderings")
-}
 
 /// One person one batch goes to: the delivery record, not a contact.
 model OutreachRecipient {

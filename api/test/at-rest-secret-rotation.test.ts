@@ -204,7 +204,7 @@ test('writes the active string version to every credential progress mirror', asy
   const comms = { accessTokenCiphertext: packed('comms-token'), id: 'comms-a', refreshTokenCiphertext: null }
   const mailbox = { id: 'mailbox-a', secretCiphertext: packed('mailbox-password') }
   const metaPage = { id: 'meta-page-a', pageTokenCiphertext: packed('page-token') }
-  const metaSession = { discoveryCiphertext: packed('{"pages":[]}'), id: 'meta-session-a' }
+  const metaSession = { secretCiphertext: packed('{"pages":[]}'), lookupKey: 'meta-session-a' }
   const written: Array<Record<string, unknown>> = []
   const page = <T extends { id: string }>(row: T) =>
     async (args: { where?: { id?: { gt: string } } }) => args.where?.id ? [] : [row]
@@ -237,8 +237,8 @@ test('writes the active string version to every credential progress mirror', asy
         return { count: 1 }
       },
     },
-    commsMetaConnectSession: {
-      findMany: page(metaSession),
+    ephemeralAuthToken: {
+      findMany: async (args: { where?: { lookupKey?: { gt: string } } }) => args.where?.lookupKey ? [] : [metaSession],
       updateMany: async (args: { data: Record<string, unknown> }) => {
         written.push(args.data)
         return { count: 1 }
@@ -286,8 +286,9 @@ test('re-seals Meta Page tokens and connect discoveries under their own purposes
       findMany: page({ id: 'credential-a', pageTokenCiphertext: pageToken }),
       updateMany: capture('credential'),
     },
-    commsMetaConnectSession: {
-      findMany: page({ discoveryCiphertext: discovery, id: 'session-a' }),
+    ephemeralAuthToken: {
+      findMany: async (args: { where?: { lookupKey?: { gt: string } } }) =>
+        args.where?.lookupKey ? [] : [{ secretCiphertext: discovery, lookupKey: 'session-a' }],
       updateMany: capture('session'),
     },
   })
@@ -295,12 +296,16 @@ test('re-seals Meta Page tokens and connect discoveries under their own purposes
   await rotateDurableAtRestSecrets(prisma as never, rotationRing)
 
   assert.deepEqual(where.credential, { id: 'credential-a', pageTokenCiphertext: pageToken })
-  assert.deepEqual(where.session, { id: 'session-a', discoveryCiphertext: discovery })
+  assert.deepEqual(where.session, {
+    kind: 'comms_meta_connect_session',
+    lookupKey: 'session-a',
+    secretCiphertext: discovery,
+  })
   assert.equal(writes.credential?.keyVersion, rotationRing.activeVersion)
   assert.equal(writes.session?.keyVersion, rotationRing.activeVersion)
   assert.equal(openSecret(ring, String(writes.credential?.pageTokenCiphertext),
     AT_REST_SECRET_PURPOSE.commsMetaCredential), 'page-token-101', 'the prior root is no longer needed')
-  assert.equal(openSecret(ring, String(writes.session?.discoveryCiphertext),
+  assert.equal(openSecret(ring, String(writes.session?.secretCiphertext),
     AT_REST_SECRET_PURPOSE.commsMetaDiscovery), '{"pages":[{"pageId":"101"}]}')
 
   const crossed = basePrisma({ findMany: emptyFindMany }, {

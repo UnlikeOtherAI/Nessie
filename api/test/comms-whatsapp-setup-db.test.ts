@@ -47,7 +47,7 @@ dbTest('a member connects a private number, retries subscription without repeati
     await assert.rejects(previewWhatsApp(deps, teammate, graph, input), { code: 'SETUP_EXPIRED' })
     const preview = await previewWhatsApp(deps, owner, graph, input)
     assert.equal(preview.needsRegistration, true)
-    assert.equal(await prisma.commsWhatsAppConnection.count({ where: { phoneId } }), 0)
+    assert.equal(await prisma.commsEndpoint.count({ where: { whatsappPhoneId: phoneId } }), 0)
     assert.deepEqual(mutations, [])
     const review = { proof: preview.proof, audience: 'personal' as const }
     await assert.rejects(completeWhatsApp(deps, teammate, graph, review), { code: 'SETUP_EXPIRED' })
@@ -56,10 +56,9 @@ dbTest('a member connects a private number, retries subscription without repeati
     await assert.rejects(completeWhatsApp(deps, owner, graph, { ...review, pin }), { code: 'PIN_MISMATCH' })
     wrongPin = false
     await assert.rejects(completeWhatsApp(deps, owner, graph, { ...review, pin }), { code: 'SETUP_PENDING' })
-    const pending = await prisma.commsWhatsAppConnection.findUniqueOrThrow({ where: { phoneId },
-      include: { endpoint: true } })
-    assert.equal(pending.subscribedAt, null)
-    assert.equal(pending.endpoint.status, 'read_only')
+    const pending = await prisma.commsEndpoint.findUniqueOrThrow({ where: { whatsappPhoneId: phoneId } })
+    assert.equal((pending.whatsappConnection as Record<string, unknown> | null)?.subscribedAt ?? null, null)
+    assert.equal(pending.status, 'read_only')
     const incoming = { kind: 'message' as const, phoneId, businessId, customerId, messageId: 'wamid.' + randomUUID(),
       occurredAt: new Date().toISOString(), text: 'Test inquiry', media: null }
     assert.equal(await importWhatsAppEvent(prisma, incoming, {}), undefined)

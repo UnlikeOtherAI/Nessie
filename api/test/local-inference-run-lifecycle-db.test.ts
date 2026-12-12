@@ -65,7 +65,9 @@ const fixture = async (t: TestContext) => {
   t.after(async () => {
     await prisma.localInferenceAttempt.deleteMany({ where: { hostId: { in: [host.id, sibling.id] } } })
     await prisma.inferenceResourceAdmission.deleteMany({ where: { resourceId: resource.id } })
-    await prisma.localInferenceChallenge.deleteMany({ where: { hostId: { in: [host.id, sibling.id] } } })
+    await prisma.ephemeralAuthToken.deleteMany({
+      where: { kind: 'local_inference_challenge', subjectId: { in: [host.id, sibling.id] } },
+    })
     await prisma.localInferenceHost.deleteMany({ where: { id: { in: [host.id, sibling.id] } } })
     await prisma.localInferenceResource.delete({ where: { id: resource.id } })
     await prisma.organization.delete({ where: { id: org.id } })
@@ -74,9 +76,10 @@ const fixture = async (t: TestContext) => {
   })
   const connect = async (hostId: string, key: string) => {
     const challenge = randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', '')
-    await prisma.localInferenceChallenge.create({ data: {
-      connectionEpoch: 1, digest: createHash('sha256').update(challenge).digest('hex'), expiresAt: new Date(Date.now() + 60_000),
-      hostId, organizationId: org.id, purpose: 'daemon', subjectDigest: 'fixture',
+    await prisma.ephemeralAuthToken.create({ data: {
+      kind: 'local_inference_challenge', lookupKey: createHash('sha256').update(challenge).digest('hex'),
+      subjectId: hostId, organizationId: org.id, expiresAt: new Date(Date.now() + 60_000),
+      payload: { id: randomUUID(), bindingId: null, connectionEpoch: 1, purpose: 'daemon', subjectDigest: 'fixture' },
     } })
     return connectHost(app, { challenge, hostId, organizationId: org.id, privateKey: key })
   }

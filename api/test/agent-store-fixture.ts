@@ -101,8 +101,20 @@ export const createAgentStoreRouteHarness = async (prisma: PrismaClient, options
         versionId: version.id,
       },
     })
-    await prisma.agentListingFindingDecision.create({
-      data: { decidedByUserId: people.owner.id, findingId, itemDigest: digest, itemId, versionId: version.id },
+    await prisma.agentListingVersion.update({
+      where: { id: version.id },
+      data: {
+        findingDecisions: [
+          {
+            id: randomUUID(),
+            decidedByUserId: people.owner.id,
+            decidedAt: new Date().toISOString(),
+            findingId,
+            itemDigest: digest,
+            itemId,
+          },
+        ],
+      },
     })
     await prisma.agentListing.update({
       data: { audience, publishedVersionId: version.id, status: 'listed' }, where: { id: listing.id },

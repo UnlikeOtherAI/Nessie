@@ -132,7 +132,7 @@ dbTest('the owner prepares a model on their own computer and Save pins it, with 
     assert.deepEqual(Object.keys(prepared.json().data), ['bindingId'], 'no challenge or command to hand to a computer')
     const pending = await prisma.agentLocalInferenceBinding.findUniqueOrThrow({ where: { id: bindingId } })
     assert.equal(pending.status, 'pending')
-    assert.equal(await prisma.localInferenceChallenge.count({ where: { organizationId: f.organizationId } }), 0)
+    assert.equal(await prisma.ephemeralAuthToken.count({ where: { kind: 'local_inference_challenge', organizationId: f.organizationId } }), 0)
 
     const saved = await updateAgentRecord(prisma, f.agent.id, { organizationId: f.organizationId, userId: f.ownerId }, {
       localInferenceBindingId: bindingId, organizationId: f.organizationId,

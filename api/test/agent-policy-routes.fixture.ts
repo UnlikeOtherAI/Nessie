@@ -175,7 +175,7 @@ export const makeApp = (
     // no legacy instructions and no migration marker yet, so preparing that
     // home finds it and asks the provider for the (empty) migration.
     agentBinding: { findMany: async () => [] },
-    agentCoreDocumentMigration: { findUnique: async () => null },
+    operationReceipt: { findUnique: async () => null },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
       findMany: async () => [],

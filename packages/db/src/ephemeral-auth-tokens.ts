@@ -21,6 +21,8 @@ export const EPHEMERAL_TOKEN_KIND = {
   SITE_AGENT_HOST_HANDOFF: 'site_agent_host_handoff',
   SITE_AGENT_HOST_ASSERTION: 'site_agent_host_assertion',
   EXECUTOR_ENROLLMENT: 'executor_enrollment',
+  COMMS_META_CONNECT_SESSION: 'comms_meta_connect_session',
+  LOCAL_INFERENCE_CHALLENGE: 'local_inference_challenge',
 } as const
 
 export type EphemeralTokenKind =

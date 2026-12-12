@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { parseAgentTodoSteps } from '@nessie/db'
 import {
   AGENT_TODO_MAX_STEPS,
   AgentTodoRecordSchema,
@@ -19,7 +20,6 @@ export const agentTodoWithOrderedSteps = {
   // the status beside the link so list, detail, and the chat card all derive
   // liveness from one joined row instead of trusting a stale pointer.
   activeRun: { select: { status: true, threadId: true } },
-  steps: { orderBy: { sequence: 'asc' as const } },
 } satisfies Prisma.AgentTodoInclude
 
 export type AgentTodoWithOrderedSteps = Prisma.AgentTodoGetPayload<{
@@ -58,7 +58,7 @@ export const mapAgentTodoRecord = (
         : null,
     completedAt: row.completedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
-    steps: row.steps.map((step) => ({
+    steps: parseAgentTodoSteps(row.steps).map((step) => ({
       ...step,
       completedAt: step.completedAt?.toISOString() ?? null,
     })),

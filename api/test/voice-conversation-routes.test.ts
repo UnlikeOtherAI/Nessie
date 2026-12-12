@@ -243,17 +243,22 @@ dbTest('concurrent catalog loads serialize on the real voice row and replay exac
     const catalogNames = replay.catalog?.functionDeclarations.map((item) => item['name'])
     assert.ok(catalogNames?.includes('web_search'))
     assert.ok(catalogNames?.includes('conversation_history'))
-    assert.equal(await seeded.prisma.voiceToolCall.count({
-      where: { voiceSessionId: seeded.sessionId },
-    }), 2)
+    const voiceToolCallCount = async (voiceSessionId: string): Promise<number> => {
+      const row = await seeded.prisma.voiceSession.findUniqueOrThrow({
+        where: { id: voiceSessionId },
+        select: { toolCalls: true },
+      })
+      return Array.isArray(row.toolCalls) ? row.toolCalls.length : 0
+    }
+    assert.equal(await voiceToolCallCount(seeded.sessionId), 2)
     assert.equal((await seeded.prisma.voiceSession.findUniqueOrThrow({
       where: { id: seeded.sessionId },
     })).toolCallCount, 2)
     await seeded.prisma.agentTriggerDelivery.update({ where: { id: session.id }, data: { status: 'skipped' } })
-    const count = await seeded.prisma.voiceToolCall.count({ where: { voiceSessionId: session.id } })
+    const count = await voiceToolCallCount(session.id)
     await assert.rejects(runVoiceToolCall(second, input('after-revocation', 'web_search')),
       (error: unknown) => (error as { code?: string }).code === 'VOICE_SESSION_AUTHORITY_REQUIRED')
-    assert.equal(await seeded.prisma.voiceToolCall.count({ where: { voiceSessionId: session.id } }), count)
+    assert.equal(await voiceToolCallCount(session.id), count)
   } finally {
     await second.$disconnect()
     await teardown(seeded)

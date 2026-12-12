@@ -2,6 +2,7 @@ import crypto from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import { acknowledgeNeverAcceptedPersonalTermination } from './personal-inference-termination-disposal.js'
 import type { PersonalReceiptScope } from './executor-personal-receipt-auth.js'
 import { settleLocalInferenceAttemptAdmission, type HumanAuthorityAdmission } from '@nessie/runtime'
@@ -49,10 +50,17 @@ export const openLocalInferenceDaemonSocket = async (
   if (!verified.ok) return null
   const opened = await prisma.$transaction(async (tx) => {
     if (!await executorLocalInferenceDaemonStillAuthorized(tx, authorization)) return false
-    const consumed = await tx.localInferenceChallenge.updateMany({
+    const consumed = await tx.ephemeralAuthToken.updateMany({
       where: {
-        connectionEpoch: host.connectionEpoch, consumedAt: null, digest: challengeDigest(input.challenge),
-        expiresAt: { gt: new Date() }, hostId: host.id, purpose: 'daemon',
+        kind: EPHEMERAL_TOKEN_KIND.LOCAL_INFERENCE_CHALLENGE,
+        lookupKey: challengeDigest(input.challenge),
+        subjectId: host.id,
+        consumedAt: null,
+        expiresAt: { gt: new Date() },
+        AND: [
+          { payload: { path: ['purpose'], equals: 'daemon' } },
+          { payload: { path: ['connectionEpoch'], equals: host.connectionEpoch } },
+        ],
       },
       data: { consumedAt: new Date() },
     })

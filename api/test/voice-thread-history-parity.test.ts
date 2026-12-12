@@ -97,7 +97,11 @@ dbTest('a replayed native voice history call rechecks the message returned by th
       assert.equal(answer.replayed, !allow)
       assert.equal(answer.result.found, allow ? 1 : 0)
       assert.equal(JSON.stringify(answer.result).includes(content), allow)
-      assert.equal(await prisma.voiceToolCall.count({ where: { voiceSessionId: sessionId } }), 2)
+      const sessionToolCalls = (await prisma.voiceSession.findUniqueOrThrow({
+        where: { id: sessionId },
+        select: { toolCalls: true },
+      })).toolCalls
+      assert.equal(Array.isArray(sessionToolCalls) ? sessionToolCalls.length : 0, 2)
     }
   } finally {
     await app.close()

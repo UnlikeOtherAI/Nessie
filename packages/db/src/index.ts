@@ -345,3 +345,4 @@ export {
   websiteChatWelcomeClaimOperationKey,
   type OperationReceiptScope,
 } from './operation-receipts.js'
+export * from './inlined-json.js'

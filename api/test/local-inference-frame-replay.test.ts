@@ -23,7 +23,7 @@ const fixture = async (t: TestContext, options: { workerSecret?: string | null }
     transport: 'desktop', custodianUserId: randomUUID() }
   const tx = {
     $executeRaw: count('$executeRaw')(0),
-    localInferenceChallenge: { updateMany: count('challenge.updateMany')({ count: 1 }) },
+    ephemeralAuthToken: { updateMany: count('challenge.updateMany')({ count: 1 }) },
     localInferenceHost: { findFirst: count('host.findFirst')({ id: hostId }) },
   }
   const prisma = {

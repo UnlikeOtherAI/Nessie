@@ -19,7 +19,7 @@ export const seedKnowledgeCreation = async (
     try {
       if (!successful) { retained(); return }
       await prisma.$transaction([
-        prisma.knowledgePageCreationReceipt.deleteMany({ where: { organizationId: ids.organizationId } }),
+        prisma.operationReceipt.deleteMany({ where: { scopeKind: 'knowledge_page_creation', organizationId: ids.organizationId } }),
         prisma.organization.deleteMany({ where: { id: ids.organizationId } }),
         prisma.user.deleteMany({ where: { id: ids.userId } }),
       ])

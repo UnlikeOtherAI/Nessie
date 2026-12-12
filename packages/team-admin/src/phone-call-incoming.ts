@@ -1,4 +1,5 @@
 import type { PhoneCall, PrismaClient } from '@prisma/client'
+import { parsePhoneVoiceBinding } from '@nessie/db'
 import { z } from 'zod'
 import { lockSmsNumber } from './sms-domain.js'
 import { SmsE164, smsSid } from './sms-provider-request.js'
@@ -26,9 +27,7 @@ export const admitIncomingPhoneCall = async (prisma: PrismaClient, raw: {
       status: { in: ['setup', 'active'] }, voiceCapable: true, voiceAllowed: true,
       providerSid: { not: null },
     }, select: { organizationId: true, allocations: { where: { endedAt: null },
-      select: { id: true, endpoint: { select: { teamId: true } },
-        voiceBinding: { select: { agentId: true, revision: true,
-          inboundEnabled: true } } } } } })
+      select: { id: true, endpoint: { select: { teamId: true } }, voiceBinding: true } } } })
     const allocation = current?.allocations[0]
     if (!current || current.allocations.length !== 1 || !allocation) return null
     const existing = await tx.phoneCall.findUnique({ where: { providerCallSid: input.CallSid } })
@@ -38,7 +37,7 @@ export const admitIncomingPhoneCall = async (prisma: PrismaClient, raw: {
       && existing.allocationId === allocation.id && existing.direction === 'inbound'
       && existing.fromNumber === input.From && existing.toNumber === input.To
       && !existing.endedAt ? existing : null
-    const binding = allocation.voiceBinding
+    const binding = parsePhoneVoiceBinding(allocation.voiceBinding)
     return tx.phoneCall.create({ data: {
       organizationId: current.organizationId, teamId: allocation.endpoint.teamId,
       allocationId: allocation.id,

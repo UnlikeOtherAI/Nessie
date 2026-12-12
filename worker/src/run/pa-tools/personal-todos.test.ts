@@ -215,7 +215,8 @@ dbTest('private agent tools persist progress and reusable templates only for the
     await assert.rejects(runTodoStepUpdateTool(foreignContext, {
       todoId: started.id, stepKey: started.steps[0].key, status: 'pending', note: 'Restricted copied note.',
     }), /Private checklist text/)
-    const unchangedStep = await prisma.agentTodoStep.findFirstOrThrow({ where: { todoId: started.id } })
+    const unchangedSteps = (await prisma.agentTodo.findUniqueOrThrow({ where: { id: started.id }, select: { steps: true } })).steps as Array<{ status: string; note: string | null }>
+    const unchangedStep = unchangedSteps[0]!
     assert.equal(unchangedStep.status, 'completed')
     assert.equal(unchangedStep.note, 'Draft ready.')
     await runTodoStepUpdateTool(foreignContext, {

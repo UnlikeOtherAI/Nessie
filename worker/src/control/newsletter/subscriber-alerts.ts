@@ -1,6 +1,7 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import { Prisma, type OperationReceipt, type PrismaClient } from '@prisma/client'
 import { MailDialError, SmtpError } from '@nessie/agent-mail'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { ensurePersonalAssistantHomeInTransaction, resolveAgentConversation, type LivePersonDisplayResolver } from '@nessie/team-admin'
 
@@ -46,18 +47,33 @@ export const materializeSubscriberAlerts = async (prisma: PrismaClient): Promise
           startedAt: { lte: event.createdAt } },
         select: preferenceSelect,
       })
-      await tx.newsletterSubscriberAlertDelivery.createMany({
+      await tx.operationReceipt.createMany({
         data: preferences.flatMap((preference) => {
           const channel = channelOf(preference.channel)
           if (!channel) return []
+          const dueAt = channel === 'notification'
+            && subscriberAlertWindowOpen(event.createdAt, preference.timezone, 'notification')
+            ? event.createdAt
+            : nextSubscriberAlertSlot(event.createdAt, preference.timezone, channel,
+              `${preference.id}:${event.id}`)
           return [{
-            preferenceId: preference.id, eventId: event.id, latestEventId: event.id,
-            cadence: 'immediate', channel, count: 1,
-            dueAt: channel === 'notification'
-              && subscriberAlertWindowOpen(event.createdAt, preference.timezone, 'notification')
-              ? event.createdAt
-              : nextSubscriberAlertSlot(event.createdAt, preference.timezone, channel,
-                `${preference.id}:${event.id}`),
+            scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+            scopeId: preference.id,
+            operationKey: `event:${event.id}`,
+            id: randomUUID(),
+            organizationId: preference.organizationId,
+            status: 'pending',
+            expiresAt: dueAt,
+            payload: {
+              eventId: event.id,
+              cadence: 'immediate',
+              channel,
+              windowEnd: null,
+              count: 1,
+              latestEventId: event.id,
+              claimedAt: null,
+              deliveredAt: null,
+            },
           }]
         }),
         skipDuplicates: true,
@@ -112,10 +128,25 @@ export const materializeSubscriberDigests = async (prisma: PrismaClient, now = n
           where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { id: true },
         }),
       ])
-      if (count > 0 && latest) await tx.newsletterSubscriberAlertDelivery.createMany({
+      if (count > 0 && latest) await tx.operationReceipt.createMany({
         data: [{
-          preferenceId: preference.id, latestEventId: latest.id, cadence, channel, count,
-          windowEnd: next, dueAt: next,
+          scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+          scopeId: preference.id,
+          operationKey: `window:${next.toISOString()}`,
+          id: randomUUID(),
+          organizationId: preference.organizationId,
+          status: 'pending',
+          expiresAt: next,
+          payload: {
+            eventId: null,
+            cadence,
+            channel,
+            windowEnd: next.toISOString(),
+            count,
+            latestEventId: latest.id,
+            claimedAt: null,
+            deliveredAt: null,
+          },
         }],
         skipDuplicates: true,
       })
@@ -124,11 +155,71 @@ export const materializeSubscriberDigests = async (prisma: PrismaClient, now = n
   return preferences.length
 }
 
-type Delivery = Prisma.NewsletterSubscriberAlertDeliveryGetPayload<{
-  include: {
-    preference: { select: typeof preferenceSelect }
+type DeliveryPayload = {
+  eventId: string | null
+  cadence: string
+  channel: string
+  windowEnd: string | null
+  count: number
+  latestEventId: string
+  claimedAt: string | null
+  deliveredAt: string | null
+}
+
+type Delivery = {
+  id: string
+  preferenceId: string
+  eventId: string | null
+  cadence: string
+  channel: string
+  dueAt: Date
+  windowEnd: Date | null
+  count: number
+  latestEventId: string
+  state: string
+  claimedAt: Date | null
+  deliveredAt: Date | null
+  createdAt: Date
+  rawPayload: DeliveryPayload
+  preference: Preference
+}
+
+const parseDeliveryPayload = (value: Prisma.JsonValue | null): DeliveryPayload => {
+  const obj = (value && typeof value === 'object' && !Array.isArray(value))
+    ? value as Record<string, unknown>
+    : {}
+  return {
+    eventId: typeof obj.eventId === 'string' ? obj.eventId : null,
+    cadence: typeof obj.cadence === 'string' ? obj.cadence : 'immediate',
+    channel: typeof obj.channel === 'string' ? obj.channel : 'notification',
+    windowEnd: typeof obj.windowEnd === 'string' ? obj.windowEnd : null,
+    count: typeof obj.count === 'number' ? obj.count : 0,
+    latestEventId: typeof obj.latestEventId === 'string' ? obj.latestEventId : '',
+    claimedAt: typeof obj.claimedAt === 'string' ? obj.claimedAt : null,
+    deliveredAt: typeof obj.deliveredAt === 'string' ? obj.deliveredAt : null,
   }
-}>
+}
+
+const toDelivery = (row: OperationReceipt, preference: Preference): Delivery => {
+  const p = parseDeliveryPayload(row.payload)
+  return {
+    id: row.id ?? '',
+    preferenceId: row.scopeId,
+    eventId: p.eventId,
+    cadence: p.cadence,
+    channel: p.channel,
+    dueAt: row.expiresAt ?? row.createdAt,
+    windowEnd: p.windowEnd ? new Date(p.windowEnd) : null,
+    count: p.count,
+    latestEventId: p.latestEventId,
+    state: row.status ?? 'pending',
+    claimedAt: p.claimedAt ? new Date(p.claimedAt) : null,
+    deliveredAt: p.deliveredAt ? new Date(p.deliveredAt) : null,
+    createdAt: row.createdAt,
+    rawPayload: p,
+    preference,
+  }
+}
 
 const latestSource = async (prisma: PrismaClient, delivery: Delivery) => {
   const event = await prisma.newsletterSubscriberEvent.findUnique({
@@ -243,18 +334,38 @@ const subscriberMessageTarget = async (tx: Prisma.TransactionClient, preference:
 
 /** A claim is the only point from which a worker may perform a side effect. */
 const claim = async (prisma: PrismaClient, delivery: Delivery, now: Date): Promise<boolean> => {
-  const changed = await prisma.newsletterSubscriberAlertDelivery.updateMany({
-    where: { id: delivery.id, state: 'pending', dueAt: { lte: now } },
-    data: { state: 'sending', claimedAt: now },
+  const changed = await prisma.operationReceipt.updateMany({
+    where: {
+      id: delivery.id,
+      scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+      status: 'pending',
+      expiresAt: { lte: now },
+    },
+    data: {
+      status: 'sending',
+      payload: { ...delivery.rawPayload, claimedAt: now.toISOString() },
+    },
   })
   return changed.count === 1
 }
 
-const settle = (prisma: PrismaClient, id: string, state: 'pending' | 'sent' | 'skipped' | 'unknown',
+const settle = async (prisma: PrismaClient, delivery: Delivery, state: 'pending' | 'sent' | 'skipped' | 'unknown',
   dueAt?: Date): Promise<unknown> =>
-  prisma.newsletterSubscriberAlertDelivery.updateMany({
-    where: { id, state: 'sending' }, data: { state, claimedAt: null, ...(dueAt ? { dueAt } : {}),
-      ...(state === 'sent' ? { deliveredAt: new Date() } : {}) },
+  prisma.operationReceipt.updateMany({
+    where: {
+      id: delivery.id,
+      scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+      status: 'sending',
+    },
+    data: {
+      status: state,
+      ...(dueAt ? { expiresAt: dueAt } : {}),
+      payload: {
+        ...delivery.rawPayload,
+        claimedAt: null,
+        ...(state === 'sent' ? { deliveredAt: new Date().toISOString() } : {}),
+      },
+    },
   })
 
 const retryAt = (delivery: Delivery, now = new Date()): Date => delivery.channel === 'notification'
@@ -281,10 +392,25 @@ export const dispatchSubscriberAlerts = async (
   channelFilter?: Channel,
 ): Promise<number> => {
   const { prisma } = deps
-  const pending = await prisma.newsletterSubscriberAlertDelivery.findMany({
-    where: { state: 'pending', dueAt: { lte: now }, ...(channelFilter ? { channel: channelFilter } : {}) },
-    orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: BATCH,
-    include: { preference: { select: preferenceSelect } },
+  const rawPending = await prisma.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+      status: 'pending',
+      expiresAt: { lte: now },
+      ...(channelFilter ? { payload: { path: ['channel'], equals: channelFilter } } : {}),
+    },
+    orderBy: [{ expiresAt: 'asc' }, { id: 'asc' }],
+    take: BATCH,
+  })
+  const prefIds = [...new Set(rawPending.map((row) => row.scopeId))]
+  const prefRows = prefIds.length === 0 ? [] : await prisma.newsletterSubscriberAlertPreference.findMany({
+    where: { id: { in: prefIds } },
+    select: preferenceSelect,
+  })
+  const prefMap = new Map(prefRows.map((p) => [p.id, p]))
+  const pending: Delivery[] = rawPending.flatMap((row) => {
+    const preference = prefMap.get(row.scopeId)
+    return preference ? [toDelivery(row, preference)] : []
   })
   for (const delivery of pending) {
     const preference = delivery.preference
@@ -293,47 +419,52 @@ export const dispatchSubscriberAlerts = async (
     if (!await claim(prisma, delivery, now)) continue
     if (preference.channel !== channel || preference.cadence !== delivery.cadence
       || preference.startedAt > delivery.createdAt) {
-      await settle(prisma, delivery.id, 'skipped')
+      await settle(prisma, delivery, 'skipped')
       continue
     }
     if (!subscriberAlertWindowOpen(channel === 'email' ? (deps.clock?.() ?? new Date()) : now,
       preference.timezone, channel)) {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+      await settle(prisma, delivery, 'pending', retryAt(delivery, now))
       continue
     }
     let authority: Awaited<ReturnType<typeof prepareSubscriberAlertAuthority>>
     try { authority = await prepareSubscriberAlertAuthority(prisma, preference, deps.humanAuthorityAdmission) } catch {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+      await settle(prisma, delivery, 'pending', retryAt(delivery, now))
       continue
     }
-    if (authority.decision.status === 'denied') { await settle(prisma, delivery.id, 'skipped'); continue }
+    if (authority.decision.status === 'denied') { await settle(prisma, delivery, 'skipped'); continue }
     if (authority.decision.status !== 'allowed') {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+      await settle(prisma, delivery, 'pending', retryAt(delivery, now))
       continue
     }
     let source: Awaited<ReturnType<typeof latestSource>>
     try { source = await latestSource(prisma, delivery) } catch {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+      await settle(prisma, delivery, 'pending', retryAt(delivery, now))
       continue
     }
-    if (!source) { await settle(prisma, delivery.id, 'skipped'); continue }
+    if (!source) { await settle(prisma, delivery, 'skipped'); continue }
     if (channel === 'notification') {
       let mode: ReturnType<typeof subscriberNotificationMode>
       try {
         mode = subscriberNotificationMode(now, preference.timezone,
           await recipientOnline(prisma, preference, now))
       } catch {
-        await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+        await settle(prisma, delivery, 'pending', retryAt(delivery, now))
         continue
       }
       if (mode === 'hold') {
-        await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+        await settle(prisma, delivery, 'pending', retryAt(delivery, now))
         continue
       }
       try {
         const result = await prisma.$transaction(async (tx) => {
-          const receipt = await tx.newsletterSubscriberAlertDelivery.findFirst({
-            where: { id: delivery.id, state: 'sending' }, select: { id: true },
+          const receipt = await tx.operationReceipt.findFirst({
+            where: {
+              id: delivery.id,
+              scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
+              status: 'sending',
+            },
+            select: { id: true },
           })
           if (!receipt) return 'missing'
           if (!await consumeSubscriberAlertAuthority(tx, preference, authority)) return 'unavailable'
@@ -350,23 +481,28 @@ export const dispatchSubscriberAlerts = async (
               formId: source.formId, contactFormId: source.contactFormId } },
             push: mode === 'silent' ? 'none' : 'normal',
           })
-          await tx.newsletterSubscriberAlertDelivery.update({ where: { id: delivery.id },
-            data: { state: 'sent', claimedAt: null, deliveredAt: new Date() } })
+          await tx.operationReceipt.update({
+            where: { id: delivery.id },
+            data: {
+              status: 'sent',
+              payload: { ...delivery.rawPayload, claimedAt: null, deliveredAt: new Date().toISOString() },
+            },
+          })
           return 'sent'
         })
-        if (result === 'unavailable') await settle(prisma, delivery.id, 'skipped')
+        if (result === 'unavailable') await settle(prisma, delivery, 'skipped')
       } catch {
-        await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+        await settle(prisma, delivery, 'pending', retryAt(delivery, now))
       }
       continue
     }
     let to: string | null
     try { to = await subscriberRecipientAddress(prisma, preference, authority, deps.personDisplays) } catch {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery))
+      await settle(prisma, delivery, 'pending', retryAt(delivery))
       continue
     }
     if (!to) {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery))
+      await settle(prisma, delivery, 'pending', retryAt(delivery))
       continue
     }
     let sender: Awaited<ReturnType<typeof resolveNewsletterSender>>
@@ -374,16 +510,16 @@ export const dispatchSubscriberAlerts = async (
       sender = await subscriberEmailSender(prisma, preference,
         source.senderConnectionId, deps.encryptionSecret)
     } catch {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery))
+      await settle(prisma, delivery, 'pending', retryAt(delivery))
       continue
     }
     if (!sender) {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery))
+      await settle(prisma, delivery, 'pending', retryAt(delivery))
       continue
     }
     // Recheck the hard 04:00 local cutoff immediately before SMTP.
     if (!subscriberAlertWindowOpen(deps.clock?.() ?? new Date(), preference.timezone, 'email')) {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery))
+      await settle(prisma, delivery, 'pending', retryAt(delivery))
       continue
     }
     const team = await prisma.team.findUnique({ where: { id: preference.teamId }, select: { name: true } })
@@ -394,7 +530,7 @@ export const dispatchSubscriberAlerts = async (
       ? `${source.email} joined your subscriber list through ${source.title}.\n\nOpen Clients → Newsletter in Nessie to view the subscriber.`
       : `${delivery.count} people joined your subscriber lists.\n\nOpen Clients → Newsletter in Nessie to view them.`
     if (!await prisma.$transaction(tx => consumeSubscriberAlertAuthority(tx, preference, authority))) {
-      await settle(prisma, delivery.id, 'pending', retryAt(delivery, now))
+      await settle(prisma, delivery, 'pending', retryAt(delivery, now))
       continue
     }
     try {
@@ -405,20 +541,20 @@ export const dispatchSubscriberAlerts = async (
       })
     } catch (error) {
       const failure = await readMailboxFailure(prisma, sender, error)
-      if (failure === 'refused') { await settle(prisma, delivery.id, 'skipped'); continue }
+      if (failure === 'refused') { await settle(prisma, delivery, 'skipped'); continue }
       if (failure === 'later' && (error instanceof MailDialError
         || (error instanceof SmtpError && error.code !== null))) {
-        await settle(prisma, delivery.id, 'pending', nextSubscriberAlertSlot(
+        await settle(prisma, delivery, 'pending', nextSubscriberAlertSlot(
           new Date(), preference.timezone, 'email', delivery.id, delivery.cadence as Cadence))
         continue
       }
       // A failed SMTP handover can be ambiguous. Never send this message
       // twice; leave an explicit receipt for inspection instead.
-      await settle(prisma, delivery.id, 'unknown')
+      await settle(prisma, delivery, 'unknown')
       console.error('[worker.newsletter] subscriber alert email outcome unknown', { deliveryId: delivery.id, error })
       continue
     }
-    await settle(prisma, delivery.id, 'sent')
+    await settle(prisma, delivery, 'sent')
   }
   return pending.length
 }
@@ -426,12 +562,24 @@ export const dispatchSubscriberAlerts = async (
 /** A worker crash during SMTP may have sent; neither sweep nor retry resends. */
 export const settleStaleSubscriberClaims = async (prisma: PrismaClient, now = new Date()): Promise<void> => {
   const stale = new Date(now.getTime() - 10 * 60_000)
-  await prisma.newsletterSubscriberAlertDelivery.updateMany({
-    where: { channel: 'notification', state: 'sending', claimedAt: { lt: stale } },
-    data: { state: 'pending', claimedAt: null },
-  })
-  await prisma.newsletterSubscriberAlertDelivery.updateMany({
-    where: { channel: 'email', state: 'sending', claimedAt: { lt: stale } },
-    data: { state: 'unknown', claimedAt: null },
-  })
+  await prisma.$executeRaw(Prisma.sql`
+    UPDATE operation_receipts
+    SET status = 'pending',
+        payload = jsonb_set(COALESCE(payload, '{}'::jsonb), '{claimedAt}', 'null'::jsonb, true),
+        updated_at = now()
+    WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY}
+      AND status = 'sending'
+      AND payload->>'channel' = 'notification'
+      AND (payload->>'claimedAt')::timestamptz < ${stale}
+  `)
+  await prisma.$executeRaw(Prisma.sql`
+    UPDATE operation_receipts
+    SET status = 'unknown',
+        payload = jsonb_set(COALESCE(payload, '{}'::jsonb), '{claimedAt}', 'null'::jsonb, true),
+        updated_at = now()
+    WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY}
+      AND status = 'sending'
+      AND payload->>'channel' = 'email'
+      AND (payload->>'claimedAt')::timestamptz < ${stale}
+  `)
 }

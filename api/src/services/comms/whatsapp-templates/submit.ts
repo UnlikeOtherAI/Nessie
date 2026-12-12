@@ -69,7 +69,7 @@ const submissionChannel = async (
 ) => {
   const channels = await prisma.commsEndpoint.findMany({
     where: { organizationId: scope.organizationId, provider: 'whatsapp', status: 'active', teamId: scope.teamId,
-      whatsAppConnection: null, personalOwnerUserId: null,
+      whatsappPhoneId: null, personalOwnerUserId: null,
       ...(endpointId ? { id: endpointId } : {}) },
     select: { externalAccountId: true, id: true },
   })

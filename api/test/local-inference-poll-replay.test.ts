@@ -21,7 +21,7 @@ test('a claim replayed by request id settles identically, including a paused no-
     $executeRaw: async () => 0,
     $queryRaw: async () => [],
     run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
-    localInferenceChallenge: { updateMany: async () => ({ count: 1 }) },
+    ephemeralAuthToken: { updateMany: async () => ({ count: 1 }) },
     localInferenceHost: { findFirst: async () => paused ? null : host },
     localInferenceResource: { findUnique: async () => ({ pausedAt: paused ? new Date() : null, healthReason: null }) },
     inferenceResourceAdmission: { findUnique: async () => admission },

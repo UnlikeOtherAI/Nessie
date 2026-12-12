@@ -16,7 +16,7 @@ import {
 } from '../authority.js'
 import { resolveAgentAvatarStyleSafely } from '../../agent-avatar-style.js'
 import { AgentStoreError } from '../errors.js'
-import { FINDING_DECISION_SELECT, FINDING_ITEM_SELECT, keptFindingsOf } from '../publish/findings.js'
+import { FINDING_ITEM_SELECT, keptFindingsOf, loadVersionFindingDecisions } from '../publish/findings.js'
 import { AgentSnapshotConfigSchema } from '../snapshot-config.js'
 import { agentStoreViewerOf } from '../visibility.js'
 import { ITEM_SUMMARY_SELECT, loadItemLengths, presentItemSummary } from './items.js'
@@ -64,9 +64,7 @@ const checksOf = async (
   if (!published) return { checkedAt: null, kept: [], reviewedAt: null }
   const [items, decisions] = await Promise.all([
     prisma.agentListingItem.findMany({ select: FINDING_ITEM_SELECT, where: { versionId: published.id } }),
-    prisma.agentListingFindingDecision.findMany({
-      select: FINDING_DECISION_SELECT, where: { versionId: published.id },
-    }),
+    loadVersionFindingDecisions(prisma, published.id),
   ])
   const checkedAt = published.submittedAt ?? published.publishedAt
   return {

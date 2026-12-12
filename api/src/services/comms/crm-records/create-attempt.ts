@@ -1,4 +1,6 @@
-import type { CommsCrmAuthority, CommsCrmCreateAttempt, PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import type { CommsCrmAuthority, OperationReceipt, Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { deepCrmArgumentsSha256, deepCrmToolArguments, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { AuthorizedActionContext, CrmMutationResult, CrmObject } from '@nessie/schemas'
 import { withCustomerAuthorityLock } from '@nessie/team-admin'
@@ -29,6 +31,67 @@ export const crmCreateAuthorityHash = (authority: CommsCrmAuthority) => hash({
   displayNameAttribute: authority.displayNameAttribute, emailAttribute: authority.emailAttribute,
   phoneAttribute: authority.phoneAttribute, profileModel: authority.profileModel })
 
+export type CrmCreateAttemptRecord = {
+  id: string
+  organizationId: string
+  teamId: string
+  actorId: string
+  subject: string
+  key: string
+  inputHash: string
+  authorityId: string
+  authorityHash: string
+  objectId: string
+  schemaVersion: string
+  state: string
+  pendingToken: string | null
+  pendingTokenExpiresAt: Date | null
+  recordId: string | null
+  createdAt: Date
+  finishedAt: Date | null
+}
+
+export const crmCreateAttemptScopeId = (organizationId: string, teamId: string, actorId: string): string =>
+  `${organizationId}:${teamId}:${actorId}`
+
+export const toCrmCreateAttemptRecord = (row: OperationReceipt): CrmCreateAttemptRecord => {
+  const payload = (row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload))
+    ? row.payload as Record<string, unknown>
+    : {}
+  return {
+    id: row.id ?? '',
+    organizationId: row.organizationId ?? '',
+    teamId: typeof payload.teamId === 'string' ? payload.teamId : '',
+    actorId: typeof payload.actorId === 'string' ? payload.actorId : '',
+    subject: typeof payload.subject === 'string' ? payload.subject : '',
+    key: row.operationKey,
+    inputHash: row.inputHash ?? '',
+    authorityId: typeof payload.authorityId === 'string' ? payload.authorityId : '',
+    authorityHash: typeof payload.authorityHash === 'string' ? payload.authorityHash : '',
+    objectId: typeof payload.objectId === 'string' ? payload.objectId : '',
+    schemaVersion: typeof payload.schemaVersion === 'string' ? payload.schemaVersion : '',
+    state: row.status ?? 'pending',
+    pendingToken: typeof payload.pendingToken === 'string' ? payload.pendingToken : null,
+    pendingTokenExpiresAt: row.expiresAt ?? null,
+    recordId: typeof payload.recordId === 'string' ? payload.recordId : null,
+    createdAt: row.createdAt,
+    finishedAt: typeof payload.finishedAt === 'string' ? new Date(payload.finishedAt) : null,
+  }
+}
+
+export const crmCreateAttemptPayload = (record: CrmCreateAttemptRecord): Prisma.InputJsonValue => ({
+  teamId: record.teamId,
+  actorId: record.actorId,
+  subject: record.subject,
+  authorityId: record.authorityId,
+  authorityHash: record.authorityHash,
+  objectId: record.objectId,
+  schemaVersion: record.schemaVersion,
+  pendingToken: record.pendingToken,
+  recordId: record.recordId,
+  finishedAt: record.finishedAt ? record.finishedAt.toISOString() : null,
+})
+
 /** Metadata receipts and expiring encrypted operation intent distinguish exact retries from fresh stale writes. */
 export const createCrmCreateAttempts = (deps: Callbacks) => async (
   actor: AuthorizedActionContext, scope: CrmScope, input: CreateInput, effectId: string | undefined,
@@ -41,12 +104,32 @@ export const createCrmCreateAttempts = (deps: Callbacks) => async (
   const key = effectId ? `effect:${effectId}` : `client:${input.idempotencyKey}`
   const identity = { organizationId: actor.tenant.organizationId, teamId: scope.teamId,
     actorId: actor.actor.actorId, key }
+  const scopeId = crmCreateAttemptScopeId(identity.organizationId, identity.teamId, identity.actorId)
   const inputHash = hash({ scope, input })
   return withCustomerAuthorityLock(deps.prisma, identity, async () => {
-    let receipt: CommsCrmCreateAttempt | null = await deps.prisma.commsCrmCreateAttempt.findUnique({ where: {
-      organizationId_teamId_actorId_key: identity } })
+    const existingRow = await deps.prisma.operationReceipt.findUnique({ where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CRM_CREATE_ATTEMPT,
+        scopeId,
+        operationKey: key,
+      },
+    } })
+    let receipt: CrmCreateAttemptRecord | null = existingRow ? toCrmCreateAttemptRecord(existingRow) : null
     const knownAttempt = receipt !== null
     let dispatched = false
+    const updateReceipt = async (patch: Partial<CrmCreateAttemptRecord>) => {
+      if (!receipt) return
+      const next: CrmCreateAttemptRecord = { ...receipt, ...patch }
+      receipt = next
+      await deps.prisma.operationReceipt.update({
+        where: { id: next.id },
+        data: {
+          status: next.state,
+          expiresAt: next.pendingTokenExpiresAt,
+          payload: crmCreateAttemptPayload(next),
+        },
+      })
+    }
     try {
       if (receipt && (receipt.inputHash !== inputHash
         || receipt.subject !== (actor.actionContext.uoaIdentity?.subject ?? '')))
@@ -93,25 +176,64 @@ export const createCrmCreateAttempts = (deps: Callbacks) => async (
       }
       if (receipt && Date.now() - receipt.createdAt.getTime() >= MAX_PENDING_REPLAY_MS)
         throw new CrmRecordError(409, 'CRM_CREATE_OUTCOME_UNKNOWN')
-      receipt ??= await deps.prisma.commsCrmCreateAttempt.create({ data: { ...identity, inputHash,
-        subject: actor.actionContext.uoaIdentity?.subject ?? '', authorityId: authority.id,
-        authorityHash: crmCreateAuthorityHash(authority), objectId: schema.objectId,
-        schemaVersion: schema.schemaVersion } })
+      if (!receipt) {
+        const id = randomUUID()
+        const initial: CrmCreateAttemptRecord = {
+          id,
+          organizationId: identity.organizationId,
+          teamId: identity.teamId,
+          actorId: identity.actorId,
+          subject: actor.actionContext.uoaIdentity?.subject ?? '',
+          key: identity.key,
+          inputHash,
+          authorityId: authority.id,
+          authorityHash: crmCreateAuthorityHash(authority),
+          objectId: schema.objectId,
+          schemaVersion: schema.schemaVersion,
+          state: 'pending',
+          pendingToken: null,
+          pendingTokenExpiresAt: null,
+          recordId: null,
+          createdAt: new Date(),
+          finishedAt: null,
+        }
+        const created = await deps.prisma.operationReceipt.create({
+          data: {
+            scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CRM_CREATE_ATTEMPT,
+            scopeId,
+            operationKey: key,
+            id,
+            organizationId: identity.organizationId,
+            inputHash,
+            status: 'pending',
+            expiresAt: null,
+            payload: crmCreateAttemptPayload(initial),
+          },
+        })
+        receipt = toCrmCreateAttemptRecord(created)
+      }
       const result = await perform(authority, { key: `nessie:crm:create:${receipt.id}`, receiptId: receipt.id,
         inputHash: receipt.inputHash, beforeDispatch: () => { dispatched = true } })
       if (result.state === 'done' && !result.recordId) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
-      if (result.state !== 'partial') await deps.prisma.commsCrmCreateAttempt.update({ where: { id: receipt.id },
-        data: result.state === 'done' ? { state: 'done', recordId: result.recordId, finishedAt: new Date(),
-          pendingToken: null, pendingTokenExpiresAt: null }
-          : result.state === 'confirmation' ? { state: 'awaiting_human' }
-            : { state: 'awaiting_human', pendingToken: null, pendingTokenExpiresAt: null } })
+      if (result.state !== 'partial') {
+        // Reload in case finish() already stored pendingToken/pendingTokenExpiresAt
+        const latestRow = await deps.prisma.operationReceipt.findUnique({ where: { id: receipt.id } })
+        if (latestRow) receipt = toCrmCreateAttemptRecord(latestRow)
+        await updateReceipt(
+          result.state === 'done'
+            ? { state: 'done', recordId: result.recordId ?? null, finishedAt: new Date(),
+              pendingToken: null, pendingTokenExpiresAt: null }
+            : result.state === 'confirmation'
+              ? { state: 'awaiting_human' }
+              : { state: 'awaiting_human', pendingToken: null, pendingTokenExpiresAt: null },
+        )
+      }
       return result
     } catch (error) {
       // Only a new attempt that never reached its native dispatch can be released.
       // A known pending attempt remains uncertain even if this recovery lost access.
       if (!dispatched && !knownAttempt) {
-        if (receipt) await deps.prisma.commsCrmCreateAttempt.update({ where: { id: receipt.id },
-          data: { state: 'not_applied', finishedAt: new Date() } })
+        if (receipt) await updateReceipt({ state: 'not_applied', finishedAt: new Date() })
         if (error instanceof CrmRecordError) throw new CrmRecordError(error.status, error.code, 'not_applied')
       }
       throw error

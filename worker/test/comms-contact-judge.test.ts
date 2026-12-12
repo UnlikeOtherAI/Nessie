@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { ModelConfig } from '@nessie/config'
 import { createMockRunInference, parseScenario, type MockScenario } from '@nessie/mock-llm'
 import type { LedgerAttribution, ModelClient, ProviderMessage, recordInferenceUsage } from '@nessie/runtime'
@@ -333,9 +334,14 @@ dbTest('the judge walks each fixture pair once: same makes a claim, not_same and
     await judgeAll(seed, harness.deps())
     assert.equal(harness.calls.length, pairs.length, 'each pair is asked exactly once across both identities')
     for (const { pair, team, a, b } of seeded) {
-      const judgements = await prisma.commsContactJudgement.findMany({ where: { teamId: team.id } })
+      const judgements = await prisma.operationReceipt.findMany({
+        where: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONTACT_JUDGEMENT,
+          scopeId: { startsWith: `merge:${team.id}:` },
+        },
+      })
       assert.equal(judgements.length, 1, `${pair.a} / ${pair.b} has one verdict`)
-      assert.equal(judgements[0]!.verdict, pair.verdict)
+      assert.equal(judgements[0]!.status, pair.verdict)
       const rows = await suggestionsIn(team.id)
       if (pair.verdict === 'same') {
         assert.equal(rows.length, 1)
@@ -369,7 +375,12 @@ dbTest('the judge walks each fixture pair once: same makes a claim, not_same and
     await embedAll(seed)
     await judgeAll(seed, harness.deps())
     assert.equal(harness.calls.length, pairs.length + 1, 'the new input hash is asked once')
-    assert.equal(await prisma.commsContactJudgement.count({ where: { teamId: first.team.id } }), 2)
+    assert.equal(await prisma.operationReceipt.count({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONTACT_JUDGEMENT,
+        scopeId: { startsWith: `merge:${first.team.id}:` },
+      },
+    }), 2)
   } finally {
     await seed.cleanup()
   }
@@ -393,7 +404,12 @@ dbTest('a pair with a suggestion row in any status is never sent to the judge', 
     await embedAll(seed)
     await judgeAll(seed, harness.deps())
     assert.equal(harness.calls.length, 0, 'the dismissed pair was not asked')
-    assert.equal(await prisma.commsContactJudgement.count({ where: { teamId: team.id } }), 0)
+    assert.equal(await prisma.operationReceipt.count({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONTACT_JUDGEMENT,
+        scopeId: { startsWith: `merge:${team.id}:` },
+      },
+    }), 0)
     assert.equal((await prisma.commsContactSuggestion.findUniqueOrThrow({
       where: { pairKey: mergeSuggestionPairKey(team.id, a.contactId, b.contactId) },
     })).status, 'dismissed')
@@ -444,14 +460,28 @@ dbTest('a team that judged many names this hour is asked at once, like any other
     const busy = await seed.addTeam()
     const quiet = await seed.addTeam()
     // More judgements in the last hour than the former hourly team limit allowed.
-    await prisma.commsContactJudgement.createMany({
-      data: Array.from({ length: 250 }, (_, index) => ({
-        organizationId: seed.organizationId, teamId: busy.id,
-        pairKey: `merge:${busy.id}:${index}`, inputHash: String(index),
-        contactId: randomUUID(), otherContactId: randomUUID(),
-        verdict: 'not_same' as const, reason: 'seeded', model: 'seed', promptVersion: 'seed',
-        judgedAt: new Date(Date.now() - 30 * 60 * 1000),
-      })),
+    await prisma.operationReceipt.createMany({
+      data: Array.from({ length: 250 }, (_, index) => {
+        const judgedAt = new Date(Date.now() - 30 * 60 * 1000)
+        return {
+          scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONTACT_JUDGEMENT,
+          scopeId: `merge:${busy.id}:${index}`,
+          operationKey: String(index),
+          id: randomUUID(),
+          organizationId: seed.organizationId,
+          status: 'not_same',
+          createdAt: judgedAt,
+          payload: {
+            teamId: busy.id,
+            contactId: randomUUID(),
+            otherContactId: randomUUID(),
+            reason: 'seeded',
+            model: 'seed',
+            promptVersion: 'seed',
+            judgedAt: judgedAt.toISOString(),
+          },
+        }
+      }),
     })
     const a = await hear(seed, busy, email(same.a))
     await hear(seed, busy, whatsapp(same.b))

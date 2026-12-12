@@ -30,6 +30,14 @@ export const OPERATION_RECEIPT_SCOPE = {
   EMAIL_SIGNATURE_CHOICE: 'email_signature_choice',
   EMAIL_SIGNATURE_VALUES: 'email_signature_values',
   EMAIL_SUPPRESSION: 'email_suppression',
+  COMMS_CRM_CREATE_ATTEMPT: 'comms_crm_create_attempt',
+  KNOWLEDGE_PAGE_CREATION: 'knowledge_page_creation',
+  PUSH_SEND_CLAIM: 'push_send_claim',
+  AGENT_CORE_DOCUMENT_MIGRATION: 'agent_core_document_migration',
+  COMMS_CONTACT_JUDGEMENT: 'comms_contact_judgement',
+  BROWSER_COOKIE_IMPORT: 'browser_cookie_import',
+  NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY: 'newsletter_subscriber_alert_delivery',
+  MODEL_SUBSCRIPTION_VAULT_TOMBSTONE: 'model_subscription_vault_tombstone',
 } as const
 
 export type OperationReceiptScope =

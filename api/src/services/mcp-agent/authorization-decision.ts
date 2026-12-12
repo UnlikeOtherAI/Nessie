@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import type { AgentAccessScope, AgentAuthorizationGrant, PrismaClient } from '@prisma/client'
 
 import { hasAnyMailAccessScope } from '../../mcp/scopes.js'
@@ -135,6 +136,21 @@ export const decideAgentAuthorization = async (
             // With further teams to record the request stays pending, held by
             // `approvedByUserId`: no credential can come of it until the
             // approver finishes.
+            ...(mailboxes.length > 0
+              ? {
+                  mailboxes: stagedMailboxRows(input.requestId, mailboxes).map((row) => ({
+                    id: randomUUID(),
+                    teamId: row.teamId,
+                    source: row.source,
+                    mailboxConnectionId: row.mailboxConnectionId ?? null,
+                    commsConnectionId: row.commsConnectionId ?? null,
+                    ownerUserId: row.ownerUserId ?? null,
+                    sourceRevision: row.sourceRevision,
+                    providerAccountId: row.providerAccountId ?? null,
+                    createdAt: new Date().toISOString(),
+                  })) as never,
+                }
+              : {}),
             ...(morePending
               ? { pendingTeams: input.pendingTeams as never, status: 'pending' as const }
               : { status: 'approved' as const }),
@@ -151,9 +167,6 @@ export const decideAgentAuthorization = async (
         approvedByUserId: null,
       },
     })
-    if (changed.count === 1 && mailboxes.length > 0) {
-      await tx.agentAuthorizationMailbox.createMany({ data: stagedMailboxRows(input.requestId, mailboxes) })
-    }
     return changed
   })
 

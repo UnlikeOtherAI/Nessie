@@ -68,11 +68,10 @@ dbTest('a Team number Meta stops accepting needs reconnecting once, then reconne
       await assert.rejects(sendCommsMetaReply(prisma, reply, transport), { code: 'CHANNEL_NEEDS_RECONNECTING' })
 
       // The transition is claimed once: one alert job, the subscription no longer confirmed, the state on the record.
-      const broken = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId },
-        include: { whatsAppConnection: true } })
+      const broken = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
       assert.equal(broken.syncHealthCode, 'provider_needs_reauthorization')
       assert.equal(broken.lastSyncError, COMMS_WHATSAPP_REFUSED_SENTENCE)
-      assert.equal(broken.whatsAppConnection?.subscribedAt, null)
+      assert.equal((broken.whatsappConnection as Record<string, unknown> | null)?.subscribedAt ?? null, null)
       assert.deepEqual((await alerts()).map(job => job.idempotencyKey),
         [`clients-attention:endpoint:${endpointId}:${broken.healthRevision}`])
       assert.equal(await claimCommsEndpointHealth(prisma, { endpointId, next: 'provider_needs_reauthorization' }), null)
@@ -99,10 +98,10 @@ dbTest('a Team number Meta stops accepting needs reconnecting once, then reconne
       await assert.rejects(connect(owner, 'personal'), { code: 'NUMBER_IN_USE' })
       assert.equal((await connect(owner)).endpointId, endpointId)
       const healed = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId },
-        include: { whatsAppConnection: true, streams: true } })
+        include: { streams: true } })
       assert.deepEqual([healed.status, healed.syncHealthCode, healed.audience, healed.streams.length],
         ['active', 'healthy', 'team', 1])
-      assert.ok(healed.whatsAppConnection?.subscribedAt)
+      assert.ok((healed.whatsappConnection as Record<string, unknown> | null)?.subscribedAt)
       assert.equal((await recordFor(prisma, endpointId, memberId)).connection?.status, 'active')
       tokenRejected = false
 
@@ -113,9 +112,10 @@ dbTest('a Team number Meta stops accepting needs reconnecting once, then reconne
       assert.equal(off.statusCode, 200)
       await app.close()
       const gone = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId },
-        include: { whatsAppConnection: true, streams: { include: { messages: true } } } })
+        include: { streams: { include: { messages: true } } } })
       assert.equal(gone.status, 'disconnected')
-      assert.deepEqual([gone.whatsAppConnection?.tokenCiphertext, gone.whatsAppConnection?.subscribedAt], [null, null])
+      const goneWa = gone.whatsappConnection as Record<string, unknown> | null
+      assert.deepEqual([goneWa?.tokenCiphertext ?? null, goneWa?.subscribedAt ?? null], [null, null])
       assert.equal(gone.streams[0]?.messages.filter(message => message.kind === 'inbound').length, 2)
       assert.equal(await importWhatsAppEvent(prisma, { ...incoming, messageId: 'wamid.after-off' }, {}), undefined)
       const disconnected = await recordFor(prisma, endpointId, memberId)

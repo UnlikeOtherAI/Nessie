@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
 import {
   PUSH_SEND_CLAIM_RETENTION_MS,
@@ -31,16 +32,19 @@ const insertClaim = async (
   },
 ): Promise<void> => {
   await prisma.$executeRaw(Prisma.sql`
-    INSERT INTO push_send_claims (
-      id, organization_id, notification_key, endpoint_key, provider, state, claimed_at
+    INSERT INTO operation_receipts (
+      scope_kind, scope_id, operation_key, id, organization_id, status, payload, expires_at, created_at, updated_at
     )
     VALUES (
+      ${OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM},
+      ${`${input.organizationId}:${input.notificationKey}`},
+      ${`endpoint-${randomUUID()}`},
       gen_random_uuid(),
       ${input.organizationId}::uuid,
-      ${input.notificationKey},
-      ${`endpoint-${randomUUID()}`},
-      'apns'::"PushProvider",
-      ${input.state}::"PushSendClaimState",
+      ${input.state},
+      '{"provider":"apns"}'::jsonb,
+      now() - make_interval(hours => ${input.ageHours}::int),
+      now() - make_interval(hours => ${input.ageHours}::int),
       now() - make_interval(hours => ${input.ageHours}::int)
     )
   `)
@@ -83,13 +87,16 @@ runDatabaseTest('the reaper removes only claims past the retention horizon', asy
 
     await sweepExpiredPushSendClaims(prisma)
 
-    const surviving = await prisma.pushSendClaim.findMany({
-      where: { organizationId: organization.id },
-      orderBy: { notificationKey: 'asc' },
-      select: { notificationKey: true },
+    const surviving = await prisma.operationReceipt.findMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.PUSH_SEND_CLAIM,
+        organizationId: organization.id,
+      },
+      orderBy: { scopeId: 'asc' },
+      select: { scopeId: true },
     })
     assert.deepEqual(
-      surviving.map((claim) => claim.notificationKey),
+      surviving.map((claim) => claim.scopeId.slice(`${organization.id}:`.length)),
       ['push:message:fresh', 'push:message:inside-horizon'],
       'only claims past the horizon are removed, whatever state they are in',
     )

@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import { assertServerSubscriptionProvider } from './retirement.js'
 import { Prisma } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type {
   ModelSubscription,
   ModelSubscriptionHealthReason,
@@ -485,12 +487,23 @@ export const disconnectSubscription = async (
     )
   }
   const name = subscriptionSecretName(subscription.id)
+  const tombstoneId = randomUUID()
   await deps.prisma.$transaction([
-    deps.prisma.modelSubscriptionVaultTombstone.create({
+    deps.prisma.operationReceipt.create({
       data: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.MODEL_SUBSCRIPTION_VAULT_TOMBSTONE,
+        scopeId: subscription.organizationId,
+        operationKey: tombstoneId,
+        id: tombstoneId,
         organizationId: subscription.organizationId,
-        userId: subscription.userId,
-        vaultSecretName: name,
+        status: 'pending',
+        payload: {
+          userId: subscription.userId,
+          vaultSecretName: name,
+          attempts: 0,
+          lastError: null,
+          deletedAt: null,
+        },
       },
     }),
     // Agents keep their row and lose the pointer (SetNull). The run-time gate
@@ -516,30 +529,57 @@ export const sweepSubscriptionVaultTombstones = async (
   options: { limit?: number } = {},
 ): Promise<{ deleted: number }> => {
   if (!deps.secretStore) return { deleted: 0 }
-  const pending = await deps.prisma.modelSubscriptionVaultTombstone.findMany({
+  const pending = await deps.prisma.operationReceipt.findMany({
     orderBy: { createdAt: 'asc' },
     take: options.limit ?? 50,
-    where: { deletedAt: null },
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.MODEL_SUBSCRIPTION_VAULT_TOMBSTONE,
+      status: 'pending',
+    },
   })
   let deleted = 0
-  for (const tombstone of pending) {
+  for (const row of pending) {
+    const payload = (row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload))
+      ? row.payload as Record<string, unknown>
+      : {}
+    const vaultSecretName = typeof payload.vaultSecretName === 'string' ? payload.vaultSecretName : ''
+    const prevLastError = typeof payload.lastError === 'string' ? payload.lastError : null
+    const prevAttempts = typeof payload.attempts === 'number' ? payload.attempts : 0
     try {
-      await deps.secretStore.remove(tombstone.vaultSecretName)
-      await deps.prisma.modelSubscriptionVaultTombstone.update({
-        data: { deletedAt: nowOf(deps) },
-        where: { id: tombstone.id },
+      await deps.secretStore.remove(vaultSecretName)
+      await deps.prisma.operationReceipt.update({
+        data: {
+          status: 'deleted',
+          payload: { ...payload, deletedAt: nowOf(deps).toISOString() } as Prisma.InputJsonValue,
+        },
+        where: {
+          scopeKind_scopeId_operationKey: {
+            scopeKind: row.scopeKind,
+            scopeId: row.scopeId,
+            operationKey: row.operationKey,
+          },
+        },
       })
       deleted += 1
     } catch (error) {
-      await deps.prisma.modelSubscriptionVaultTombstone
+      await deps.prisma.operationReceipt
         .update({
           data: {
-            attempts: { increment: 1 },
-            lastError: tombstone.lastError?.startsWith('server_codex_retirement:')
-              ? 'server_codex_retirement: deletion failed; retry reconciliation.'
-              : error instanceof Error ? error.message.slice(0, 500) : 'unknown',
+            payload: {
+              ...payload,
+              attempts: prevAttempts + 1,
+              lastError: prevLastError?.startsWith('server_codex_retirement:')
+                ? 'server_codex_retirement: deletion failed; retry reconciliation.'
+                : error instanceof Error ? error.message.slice(0, 500) : 'unknown',
+            } as Prisma.InputJsonValue,
           },
-          where: { id: tombstone.id },
+          where: {
+            scopeKind_scopeId_operationKey: {
+              scopeKind: row.scopeKind,
+              scopeId: row.scopeId,
+              operationKey: row.operationKey,
+            },
+          },
         })
         .catch(() => undefined)
     }
@@ -581,7 +621,7 @@ export const subscriptionTombstoneCount = async (
   deps: SubscriptionCoordinatorDeps,
 ): Promise<number> => {
   const rows = await deps.prisma.$queryRaw<Array<{ count: bigint }>>(
-    Prisma.sql`SELECT COUNT(*)::bigint AS count FROM model_subscription_vault_tombstones WHERE deleted_at IS NULL`,
+    Prisma.sql`SELECT COUNT(*)::bigint AS count FROM operation_receipts WHERE scope_kind = ${OPERATION_RECEIPT_SCOPE.MODEL_SUBSCRIPTION_VAULT_TOMBSTONE} AND status = 'pending'`,
   )
   return Number(rows[0]?.count ?? 0)
 }

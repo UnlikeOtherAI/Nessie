@@ -130,8 +130,15 @@ export const writeAgentStoreRewrite = async (
       RETURNING id
     ),
     stale AS (
-      DELETE FROM agent_listing_finding_decisions
-      WHERE item_id IN (SELECT id FROM item) AND item_digest <> ${digest}
+      UPDATE agent_listing_versions v
+      SET finding_decisions = COALESCE((
+        SELECT jsonb_agg(elem)
+        FROM jsonb_array_elements(v.finding_decisions) elem
+        WHERE NOT (elem->>'itemId' = ${input.itemId} AND elem->>'itemDigest' <> ${digest})
+      ), '[]'::jsonb)
+      WHERE v.id = ${input.versionId}::uuid
+        AND EXISTS (SELECT 1 FROM item)
+        AND v.finding_decisions <> '[]'::jsonb
     )
     SELECT count(*)::int AS written FROM item
   `)
@@ -164,8 +171,15 @@ export const writeAgentStoreFindings = async (
       RETURNING id
     ),
     stale AS (
-      DELETE FROM agent_listing_finding_decisions
-      WHERE item_id IN (SELECT id FROM item) AND item_digest <> ${input.preparedDigest}
+      UPDATE agent_listing_versions v
+      SET finding_decisions = COALESCE((
+        SELECT jsonb_agg(elem)
+        FROM jsonb_array_elements(v.finding_decisions) elem
+        WHERE NOT (elem->>'itemId' = ${input.itemId} AND elem->>'itemDigest' <> ${input.preparedDigest})
+      ), '[]'::jsonb)
+      WHERE v.id = ${input.versionId}::uuid
+        AND EXISTS (SELECT 1 FROM item)
+        AND v.finding_decisions <> '[]'::jsonb
     )
     SELECT count(*)::int AS written FROM item
   `)

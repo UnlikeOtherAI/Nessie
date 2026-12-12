@@ -26,8 +26,21 @@ runDatabaseTest("a marketing email leaves with the newsletter's footer and one-c
     await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { purpose: 'marketing' } })
     // The German reader, with the German text the approver saw.
     const { revision } = await f.batchOf(batch.id)
-    await f.prisma.outreachRendering.create({ data: { batchId: batch.id, body: 'Hallo {{first_name}}, dieses Wochenende 20 % Rabatt.',
-      language: 'de', subject: 'Wochenendangebot', translatedFromRevision: revision } })
+    const nowIso = new Date().toISOString()
+    await f.prisma.outreachBatch.update({
+      where: { id: batch.id },
+      data: {
+        renderings: [{
+          id: 'rendering-de',
+          language: 'de',
+          subject: 'Wochenendangebot',
+          body: 'Hallo {{first_name}}, dieses Wochenende 20 % Rabatt.',
+          translatedFromRevision: revision,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        }],
+      },
+    })
     await f.prisma.outreachRecipient.updateMany({ where: { address: 'kunde@beispiel.de', batchId: batch.id },
       data: { language: 'de' } })
     const mailbox = mailboxSpy()

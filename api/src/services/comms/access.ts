@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { commsEndpointAudienceWhere } from '@nessie/runtime'
+import { parseWhatsAppConnection } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   isLiveCommsTeamMember,
@@ -163,7 +164,6 @@ export const loadCommsConversationAccess = async (
         include: {
           mailboxConnection: { select: { status: true, teamId: true, organizationId: true } },
           gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
-          whatsAppConnection: { select: { subscribedAt: true } },
           metaPageConnection: { select: { status: true } },
           smsAllocations: { where: { endedAt: null }, select: { number: {
             select: { status: true, routingReady: true, registrationReady: true },
@@ -202,7 +202,7 @@ export const loadCommsConversationAccess = async (
             && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady
           : endpoint.provider === 'web' || (endpoint.provider === 'apple_business' && !stream.appleClosedAt
             && endpoint.grants.some(grant => grant.role === 'responder' || grant.role === 'manager'))
-            || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt)
+            || (endpoint.provider === 'whatsapp' && !!parseWhatsAppConnection(endpoint.whatsappConnection)?.subscribedAt)
             // A website chat has no provider credential: an active one sends.
             || ((endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
               && endpoint.metaPageConnection?.status === 'active'))

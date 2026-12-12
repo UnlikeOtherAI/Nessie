@@ -1,11 +1,11 @@
 import type { Prisma } from '@prisma/client'
+import { parseWhatsAppConnection } from '@nessie/db'
 import type { CommsEndpoint } from '@nessie/schemas'
 import { connectionAllowsComments, mailboxEditAuthority, sharedMailboxIsActive } from '@nessie/team-admin'
 
 /** What the endpoint list reads beside each endpoint: its credential stores and the viewer's grant. */
 export const commsEndpointRecordInclude = (viewerUserId: string) => ({
   gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
-  whatsAppConnection: { select: { subscribedAt: true } },
   mailboxConnection: { select: {
     status: true, teamId: true, ownerUserId: true, clientsOnly: true, createdByUserId: true,
   } },
@@ -20,7 +20,6 @@ export const commsEndpointRecordInclude = (viewerUserId: string) => ({
 export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
   include: {
     gmailConnection: { select: { status: true; ownerUserId: true; teamId: true; providerAccountId: true } }
-    whatsAppConnection: { select: { subscribedAt: true } }
     mailboxConnection: { select: {
       status: true; teamId: true; ownerUserId: true; clientsOnly: true; createdByUserId: true
     } }
@@ -37,7 +36,8 @@ const sourceConnection = (endpoint: CommsEndpointRecordRow, senderActive: boolea
     status: endpoint.metaPageConnection.status,
     lastVerifiedAt: endpoint.metaPageConnection.lastVerifiedAt?.toISOString() ?? null,
   }
-  const whatsApp = endpoint.provider === 'whatsapp' && endpoint.whatsAppConnection !== null
+  const whatsAppConn = parseWhatsAppConnection(endpoint.whatsappConnection)
+  const whatsApp = endpoint.provider === 'whatsapp' && whatsAppConn !== null
   if (!whatsApp && !(endpoint.provider === 'email' && sharedGmail(endpoint))) return null
   if (endpoint.status === 'disconnected') return { status: 'disconnected', lastVerifiedAt: null }
   // Meta refused the number's token; a shared Gmail lost its grant, or the sync found its owner without team access.
@@ -78,11 +78,12 @@ export const commsEndpointRecord = (
   const apple = endpoint.provider === 'apple_business'
   // An SMS endpoint's sender is its current number, ready to send exactly when a conversation's reply is.
   const number = endpoint.smsAllocations[0]?.number
+  const whatsAppConn = parseWhatsAppConnection(endpoint.whatsappConnection)
   const senderActive = meta
     ? endpoint.metaPageConnection?.status === 'active'
     : endpoint.provider === 'sms'
       ? number?.status === 'active' && number.routingReady && number.registrationReady
-      : apple || web || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt) || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
+      : apple || web || (endpoint.provider === 'whatsapp' && !!whatsAppConn?.subscribedAt) || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
   const manages = (endpoint.audience === 'team' && viewer.isAdmin) || role === 'manager' && (viewer.isAdmin || endpoint.audience !== null || web || (endpoint.provider === 'email' && endpoint.grantRequired))
   const source = sourceConnection(endpoint, senderActive)
   return {
@@ -120,7 +121,7 @@ export const commsEndpointRecord = (
     repliesEnabled: endpoint.status === 'active',
     // A shared personal number's channel handed its connection to the Team channel, so it has none to disconnect.
     canDisconnect: (apple || meta || (endpoint.provider === 'email' && (endpoint.grantRequired || sharedGmail(endpoint)))
-      || (endpoint.provider === 'whatsapp' && endpoint.whatsAppConnection !== null)) && manages,
+      || (endpoint.provider === 'whatsapp' && whatsAppConn !== null)) && manages,
     canManageAgents: (apple || meta || web || endpoint.provider === 'email' || (endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && senderActive)) && manages && endpoint.status !== 'disconnected',
     connection: source,
     roomChannelId: endpoint.roomChannelId,
