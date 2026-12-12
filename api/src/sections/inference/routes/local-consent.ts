@@ -1,51 +1,76 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
-
 import { assertAgentEditAuthority } from '@nessie/team-admin'
 
+import {
+  createApiResponse,
+  parseRequest,
+  sendAck,
+  sendApiError,
+  UuidSchema,
+} from '../../../platform/http.js'
 import {
   ConfirmLocalInferenceBindingBodySchema,
   LocalInferenceBindingStatusResponseSchema,
   PrepareLocalInferenceBindingBodySchema,
 } from '../contracts/local-inference.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import type { InferenceSectionDeps } from '../deps.js'
 import {
   confirmLocalInferenceBinding,
   LocalInferenceBindingError,
   prepareLocalInferenceBinding,
 } from '../services/local-inference-bindings.js'
-import type { RouteDeps } from './types.js'
 import { controlLocalInferenceResource } from '../services/local-inference-resource.js'
 
-const HostIdParamsSchema = z.object({ hostId: z.string().uuid() })
-const AgentIdParamsSchema = z.object({ agentId: z.string().uuid() })
-const BindingStatusParamsSchema = AgentIdParamsSchema.extend({ bindingId: z.string().uuid() })
+export type LocalInferenceConsentRouteDeps = Pick<
+  InferenceSectionDeps,
+  'prisma' | 'requireActorContext' | 'requireUserActor'
+>
+
+const HostIdParamsSchema = z.object({ hostId: UuidSchema })
+const AgentIdParamsSchema = z.object({ agentId: UuidSchema })
+const BindingStatusParamsSchema = AgentIdParamsSchema.extend({ bindingId: UuidSchema })
 
 const sendBindingError = (reply: FastifyReply, error: unknown): boolean => {
   if (!(error instanceof LocalInferenceBindingError)) return false
-  const status = error.code === 'NOT_FOUND' ? 404
-    : error.code === 'ENTITLEMENT_UNAVAILABLE' ? 503
-      : error.code.endsWith('CONFLICT') || error.code === 'CHALLENGE_INVALID' ? 409
+  const status = error.code === 'NOT_FOUND'
+    ? 404
+    : error.code === 'ENTITLEMENT_UNAVAILABLE'
+      ? 503
+      : error.code.endsWith('CONFLICT') || error.code === 'CHALLENGE_INVALID'
+        ? 409
         : 403
   sendApiError(reply, status, error.code, error.message)
   return true
 }
 
-/** Browser preparation and signed native consent, with Save deliberately absent. */
+/**
+ * Local-inference agent binding preparation, signed machine consent, and
+ * custodian host lifecycle actions, mounted under `/api/v1/inference`.
+ */
 export const registerLocalInferenceConsentRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: LocalInferenceConsentRouteDeps,
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.post('/api/agents/:agentId/local-inference/prepare', async (request, reply) => {
+  app.post('/local/agents/:agentId/prepare', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const params = parseInput(AgentIdParamsSchema, request.params, reply, 'params')
-    const body = parseInput(PrepareLocalInferenceBindingBodySchema, request.body, reply)
-    if (!params || !body) return reply
+
+    const parsed = parseRequest(
+      { body: PrepareLocalInferenceBindingBodySchema, params: AgentIdParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+
     const agent = await prisma.agent.findFirst({
-      where: { id: params.agentId, organizationId: actor.tenant.organizationId, deletedAt: null },
+      where: {
+        deletedAt: null,
+        id: parsed.params.agentId,
+        organizationId: actor.tenant.organizationId,
+      },
       select: { id: true, organizationId: true, ownerUserId: true, systemManaged: true, visibility: true },
     })
     if (!agent) {
@@ -62,16 +87,16 @@ export const registerLocalInferenceConsentRoutes = (
         agentId: agent.id,
         ...(actor.actionContext.uoaIdentity
           ? {
-            editorUoaIdentity: {
-              subject: actor.actionContext.uoaIdentity.subject,
-              tokenVersion: actor.actionContext.uoaIdentity.tokenVersion,
-            },
-          }
+              editorUoaIdentity: {
+                subject: actor.actionContext.uoaIdentity.subject,
+                tokenVersion: actor.actionContext.uoaIdentity.tokenVersion,
+              },
+            }
           : {}),
         editorUserId: actor.actor.actorId,
-        hostId: body.hostId,
-        manifestDigest: body.manifestDigest,
-        modelName: body.modelName,
+        hostId: parsed.body.hostId,
+        manifestDigest: parsed.body.manifestDigest,
+        modelName: parsed.body.modelName,
         organizationId: actor.tenant.organizationId,
       })
       reply.header('Cache-Control', 'no-store')
@@ -86,19 +111,20 @@ export const registerLocalInferenceConsentRoutes = (
     }
   })
 
-  // The signed machine consent is addressed to the exact agent, not merely the
-  // host. The server derives the host solely from the prepared one-use
-  // challenge and Save remains the only activation commit.
-  app.post('/api/agents/:agentId/local-inference/confirm', { config: { public: true } }, async (request, reply) => {
-    const params = parseInput(AgentIdParamsSchema, request.params, reply, 'params')
-    const body = parseInput(ConfirmLocalInferenceBindingBodySchema, request.body, reply)
-    if (!params || !body) return reply
+  app.post('/local/agents/:agentId/confirm', { config: { public: true } }, async (request, reply) => {
+    const parsed = parseRequest(
+      { body: ConfirmLocalInferenceBindingBodySchema, params: AgentIdParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+
     try {
       reply.header('Cache-Control', 'no-store')
       return createApiResponse(await confirmLocalInferenceBinding(prisma, {
-        agentId: params.agentId,
-        challengeId: body.challengeId,
-        signature: body.signature,
+        agentId: parsed.params.agentId,
+        challengeId: parsed.body.challengeId,
+        signature: parsed.body.signature,
       }))
     } catch (error) {
       if (sendBindingError(reply, error)) return reply
@@ -106,16 +132,19 @@ export const registerLocalInferenceConsentRoutes = (
     }
   })
 
-  // The executor confirms out of band. The Designer is allowed to select the
-  // resulting binding only after this owner-authorized read observes the exact
-  // server transition; a local button or copied command output cannot do it.
-  app.get('/api/agents/:agentId/local-inference/bindings/:bindingId/status', async (request, reply) => {
+  app.get('/local/agents/:agentId/bindings/:bindingId/status', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const params = parseInput(BindingStatusParamsSchema, request.params, reply, 'params')
-    if (!params) return reply
+
+    const parsed = parseRequest({ params: BindingStatusParamsSchema }, request, reply)
+    if (!parsed) return reply
+
     const agent = await prisma.agent.findFirst({
-      where: { id: params.agentId, organizationId: actor.tenant.organizationId, deletedAt: null },
+      where: {
+        deletedAt: null,
+        id: parsed.params.agentId,
+        organizationId: actor.tenant.organizationId,
+      },
       select: { id: true, organizationId: true, ownerUserId: true, systemManaged: true, visibility: true },
     })
     if (!agent) {
@@ -135,7 +164,7 @@ export const registerLocalInferenceConsentRoutes = (
     const binding = await prisma.agentLocalInferenceBinding.findFirst({
       where: {
         agentId: agent.id,
-        id: params.bindingId,
+        id: parsed.params.bindingId,
         organizationId: actor.tenant.organizationId,
       },
       select: { id: true, status: true },
@@ -151,18 +180,19 @@ export const registerLocalInferenceConsentRoutes = (
     }))
   })
 
-  // Compatibility for the headless executor command. It is equally
-  // machine-signed and cannot activate a lane; new direct Desktop code uses
-  // the canonical agent path above.
-  app.post('/api/local-inference/hosts/:hostId/confirm', async (request, reply) => {
-    const params = parseInput(HostIdParamsSchema, request.params, reply, 'params')
-    const body = parseInput(ConfirmLocalInferenceBindingBodySchema, request.body, reply)
-    if (!params || !body) return reply
+  app.post('/local/hosts/:hostId/confirm', async (request, reply) => {
+    const parsed = parseRequest(
+      { body: ConfirmLocalInferenceBindingBodySchema, params: HostIdParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+
     try {
       return createApiResponse(await confirmLocalInferenceBinding(prisma, {
-        challengeId: body.challengeId,
-        hostId: params.hostId,
-        signature: body.signature,
+        challengeId: parsed.body.challengeId,
+        hostId: parsed.params.hostId,
+        signature: parsed.body.signature,
       }))
     } catch (error) {
       if (sendBindingError(reply, error)) return reply
@@ -171,37 +201,47 @@ export const registerLocalInferenceConsentRoutes = (
   })
 
   for (const action of ['pause', 'resume', 'revoke'] as const) {
-    app.post(`/api/local-inference/hosts/:hostId/${action}`, async (request, reply) => {
+    app.post(`/local/hosts/:hostId/${action}`, async (request, reply) => {
       const actor = requireActorContext(request, reply)
       if (!actor || !requireUserActor(actor, reply)) return reply
-      const params = parseInput(HostIdParamsSchema, request.params, reply, 'params')
-      if (!params) return reply
+
+      const parsed = parseRequest({ params: HostIdParamsSchema }, request, reply)
+      if (!parsed) return reply
+
       if (action !== 'revoke') {
         const updated = await prisma.$transaction((tx) => controlLocalInferenceResource(tx, {
-          action, custodianUserId: actor.actor.actorId,
-          hostId: params.hostId, organizationId: actor.tenant.organizationId,
+          action,
+          custodianUserId: actor.actor.actorId,
+          hostId: parsed.params.hostId,
+          organizationId: actor.tenant.organizationId,
         }))
-        if (!updated) { sendApiError(reply, 404, 'NOT_FOUND', 'Local host not found.'); return reply }
-        return createApiResponse({ ok: true })
+        if (!updated) {
+          sendApiError(reply, 404, 'NOT_FOUND', 'Local host not found.')
+          return reply
+        }
+        return sendAck(reply)
       }
-      const where = {
-        custodianUserId: actor.actor.actorId,
-        id: params.hostId,
-        organizationId: actor.tenant.organizationId,
-      }
-      const data = { authorizationRevision: { increment: 1 }, revokedAt: new Date() }
-      const updated = await prisma.localInferenceHost.updateMany({ where, data })
+
+      const updated = await prisma.localInferenceHost.updateMany({
+        where: {
+          custodianUserId: actor.actor.actorId,
+          id: parsed.params.hostId,
+          organizationId: actor.tenant.organizationId,
+        },
+        data: { authorizationRevision: { increment: 1 }, revokedAt: new Date() },
+      })
       if (updated.count === 0) {
         sendApiError(reply, 404, 'NOT_FOUND', 'Local host not found.')
         return reply
       }
-      if (action === 'revoke') {
-        await prisma.agentLocalInferenceBinding.updateMany({
-          where: { hostId: params.hostId, status: { in: ['active', 'consented_pending_activation', 'pending'] } },
-          data: { reason: 'host_revoked', status: 'revoked' },
-        })
-      }
-      return createApiResponse({ ok: true })
+      await prisma.agentLocalInferenceBinding.updateMany({
+        where: {
+          hostId: parsed.params.hostId,
+          status: { in: ['active', 'consented_pending_activation', 'pending'] },
+        },
+        data: { reason: 'host_revoked', status: 'revoked' },
+      })
+      return sendAck(reply)
     })
   }
 }

@@ -7,7 +7,7 @@ import {
   MAX_OUTPUT_TOKENS,
   runInferenceModelTest,
   TEST_PROMPT,
-} from '../src/services/inference-model-test.js'
+} from '../src/sections/inference/services/inference-model-test.js'
 
 type Call = { messages: Array<{ content: string; role: string }>; options: { maxTokens?: number } }
 

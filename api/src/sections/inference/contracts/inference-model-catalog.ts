@@ -1,7 +1,7 @@
 import { PaginationParamsSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { NonEmptyStringSchema } from './shared.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
 
 /**
  * The deployment's model catalogue as an owner governs it.

@@ -17,7 +17,6 @@ import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
 import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
 import { registerBrowserPersonalAccessRoutes } from './routes/browser-personal-access.js'
 import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
-import { registerLocalInferenceRoutes } from './routes/local-inference.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
 import { registerApprovalRoutes } from './routes/approvals.js'
 import { registerAuditLogRoutes } from './routes/audit-log.js'
@@ -59,8 +58,6 @@ import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js
 import { registerAccountRoutes } from './routes/accounts.js'
 import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
-import { registerModelSubscriptionRoutes } from './routes/model-subscriptions.js'
-import { registerModelTierRoutes } from './routes/model-tiers.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
 import { registerDashboardRoutes } from './routes/dashboards.js'
@@ -205,7 +202,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
-  registerModelSubscriptionRoutes(app, deps)
   registerGmailDraftRoutes(app, deps)
   registerCommsWebhookRoutes(app, deps)
   registerCommsMetaWebhookRoutes(app, deps, commsMeta)
@@ -279,8 +275,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAgentCardRoutes(app, { ...deps, dashboardCredentials })
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
-  registerModelTierRoutes(app, deps)
-  registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
   registerKnowledgeBaseFileRoutes(app, deps)
   registerKnowledgeCommentRoutes(app, deps)

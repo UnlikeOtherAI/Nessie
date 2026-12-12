@@ -20,7 +20,7 @@ import {
   ProviderMessageSchema as ApiProviderMessageSchema,
   ProviderStreamEventSchema as ApiProviderStreamEventSchema,
   ToolSchemaDescriptorSchema as ApiToolSchemaDescriptorSchema,
-} from '../src/contracts/inference-core.js'
+} from '../src/sections/inference/contracts/inference-core.js'
 
 /**
  * Contract-unification conformance (security-boundary hardening, Workstream 6, S14).

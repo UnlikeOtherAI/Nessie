@@ -157,7 +157,7 @@ Facts not restated there:
   miss: `NESSIE_UTILITY_MODEL` names a Ledger-catalogue model a subscription
   backend may not serve.
 - Package `@nessie/model-subscriptions` (adapters, vault store, coordinator);
-  routes `/api/model-subscriptions*`; surfaces are the Your AI plans
+  routes `/api/v1/inference/subscriptions*`; surfaces are the Your AI plans
   section on Connected accounts' AI plans tab (`/settings/accounts?tab=ai`),
   whose plans are rows of the one accounts list ([accounts](accounts.md)),
   each opening its account page (`/settings/accounts/ai-plan:<id>`) with Link

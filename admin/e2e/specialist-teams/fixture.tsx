@@ -74,7 +74,7 @@ const project = (value: AgentSpecialistGraph) => !revoked ? value : {
 }
 const client = {
   getPage: async (path: string) => {
-    if (path.startsWith('/api/inference/model-catalog')) return {
+    if (path.startsWith('/api/v1/inference/model-catalog')) return {
       data: [{ provider: 'configured-provider', model: 'economical-model',
         providerDisplayName: 'Configured provider', displayName: 'Economical model', enabled: true,
         hasLocalDecision: true, agentCount: 0 }], meta: { total: 1, hasMore: false },
@@ -82,7 +82,7 @@ const client = {
     return { data: [], meta: { total: 0, hasMore: false } }
   },
   get: async (path: string) => {
-    if (path === '/api/inference/routing-profiles') return []
+    if (path === '/api/v1/inference/routing-profiles') return []
     if (path === `/api/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
     if (path === `/api/outcome-jobs/${id(91)}/graph`) return project({ ...current,
       rootRunId: id(90), canEdit: false,

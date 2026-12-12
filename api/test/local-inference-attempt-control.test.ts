@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { controlLocalInferenceAttempt } from '../src/services/local-inference-attempt-control.js'
+import { controlLocalInferenceAttempt } from '../src/sections/inference/services/local-inference-attempt-control.js'
 
 const now = new Date('2026-09-20T12:00:00.000Z')
 

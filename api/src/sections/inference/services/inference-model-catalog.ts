@@ -13,7 +13,7 @@ import type {
   SetDeploymentModelsEnabledResult,
 } from '../contracts/inference-model-catalog.js'
 import { asJsonValue, type PrismaClient } from './inference-control-plane-core.js'
-import { countedAgentWhere } from './agent-model-pins.js'
+import { countedAgentWhere } from '../../../services/agent-model-pins.js'
 
 /**
  * The deployment's model catalogue, as the owner-facing Models page reads and

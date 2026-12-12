@@ -10,7 +10,7 @@ import type {
 } from '../contracts/inference-control-plane.js'
 import {
   toJsonRecord,
-} from './contract-helpers.js'
+} from '../../../platform/contracts.js'
 
 // The generated Prisma client lags the schema surface during local typechecking.
 // We widen it here so the control-plane modules can compile against the current

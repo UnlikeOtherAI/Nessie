@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-import { PaginationMetaSchema } from './api.js'
 import { LocalInferenceResourceControlSchema } from './local-inference-resource.js'
 import {
   ModelCapabilitySnapshotSchema,
@@ -141,10 +140,8 @@ export const LocalInferenceHostSchema = z.object({
 })
 export type LocalInferenceHost = z.infer<typeof LocalInferenceHostSchema>
 
-export const LocalInferenceHostListSchema = z.object({
-  hosts: z.array(LocalInferenceHostSchema),
-  meta: PaginationMetaSchema,
-})
+/** Canonical response payload for `GET /api/v1/inference/local/hosts`. */
+export const LocalInferenceHostListSchema = z.array(LocalInferenceHostSchema)
 
 export const LocalInferenceMessageSchema = ProviderMessageSchema
 

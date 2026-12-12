@@ -7,7 +7,7 @@ import type {
   UpdateInferenceRoutingProfileBody,
 } from '../contracts/inference-control-plane.js'
 import type { InferenceRoutingMode, RouteGraph } from '../contracts/inference-core.js'
-import { toJsonRecord } from './contract-helpers.js'
+import { toJsonRecord } from '../../../platform/contracts.js'
 import {
   approveInferenceEntity,
   asJsonValue,

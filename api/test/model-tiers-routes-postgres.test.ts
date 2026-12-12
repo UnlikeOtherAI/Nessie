@@ -13,7 +13,7 @@ import {
   type ModelTiersSettings,
 } from '@nessie/schemas'
 
-import { registerModelTierRoutes } from '../src/routes/model-tiers.js'
+import { registerModelTierRoutes } from '../src/sections/inference/routes/model-tiers.js'
 import { registerScopedSettingsRoutes } from '../src/routes/scoped-settings.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -187,7 +187,9 @@ const withApp = async (
   try {
     await cleanup(prisma)
     await seed(prisma)
-    registerModelTierRoutes(app, deps)
+    await app.register(async (scoped) => {
+      registerModelTierRoutes(scoped, deps)
+    }, { prefix: '/api/v1/inference' })
     registerScopedSettingsRoutes(app, deps)
     await run(async (as, method, url, payload) => {
       actor = as
@@ -204,7 +206,7 @@ const withApp = async (
   }
 }
 
-const SETTINGS = '/api/inference/model-tiers/settings'
+const SETTINGS = '/api/v1/inference/model-tiers/settings'
 const orgSettings = `${SETTINGS}?scope=organization`
 const teamSettings = (teamId: string) => `${SETTINGS}?scope=team&teamId=${teamId}`
 const tier = (level: number, provider: string, model: string, label: string | null = null) =>
@@ -272,7 +274,7 @@ dbTest('a team inherits the organisation’s ladder, overrides it, and clears ba
     assert.deepEqual(inherited.body.data.resolved, {
       lockedAtScope: null, setAtScope: 'organization', value: organizationLadder,
     })
-    assert.deepEqual((await call(member, 'GET', '/api/inference/model-tiers')).body.data, organizationLadder)
+    assert.deepEqual((await call(member, 'GET', '/api/v1/inference/model-tiers')).body.data, organizationLadder)
 
     const teamLadder = ladder(tier(2, OPENAI, 'gpt-5-mini', 'Everyday'))
     const override = await call(admin, 'PUT', SETTINGS, {
@@ -284,9 +286,9 @@ dbTest('a team inherits the organisation’s ladder, overrides it, and clears ba
     assert.equal(override.body.data.resolved.setAtScope, 'team')
 
     // The member's session team is Design; an agent in Sales answers for Sales.
-    assert.deepEqual((await call(member, 'GET', '/api/inference/model-tiers')).body.data, teamLadder)
+    assert.deepEqual((await call(member, 'GET', '/api/v1/inference/model-tiers')).body.data, teamLadder)
     assert.deepEqual(
-      (await call(member, 'GET', `/api/inference/model-tiers?agentId=${salesAgentId}`)).body.data,
+      (await call(member, 'GET', `/api/v1/inference/model-tiers?agentId=${salesAgentId}`)).body.data,
       organizationLadder,
     )
 
@@ -294,24 +296,24 @@ dbTest('a team inherits the organisation’s ladder, overrides it, and clears ba
     assert.equal(cleared.status, 200)
     assert.deepEqual(cleared.body.data.own, { locked: false, value: null })
     assert.equal(cleared.body.data.resolved.setAtScope, 'organization')
-    assert.deepEqual((await call(member, 'GET', '/api/inference/model-tiers')).body.data, organizationLadder)
+    assert.deepEqual((await call(member, 'GET', '/api/v1/inference/model-tiers')).body.data, organizationLadder)
   })
 })
 
 dbTest('switched off, the effective ladder is empty, and an agent the caller may not see is not disclosed', async () => {
   await withApp(async (call) => {
-    assert.deepEqual((await call(member, 'GET', '/api/inference/model-tiers')).body.data, {
+    assert.deepEqual((await call(member, 'GET', '/api/v1/inference/model-tiers')).body.data, {
       enabled: false, tiers: [],
     })
     await call(owner, 'PUT', SETTINGS, {
       scope: 'organization', value: { enabled: false, tiers: [tier(1, OPENAI, 'gpt-5-nano')] },
     })
-    assert.deepEqual((await call(member, 'GET', '/api/inference/model-tiers')).body.data, {
+    assert.deepEqual((await call(member, 'GET', '/api/v1/inference/model-tiers')).body.data, {
       enabled: false, tiers: [],
     })
 
     for (const agentId of [hiddenAgentId, id('00000099')]) {
-      const refused = await call(member, 'GET', `/api/inference/model-tiers?agentId=${agentId}`)
+      const refused = await call(member, 'GET', `/api/v1/inference/model-tiers?agentId=${agentId}`)
       assert.equal(refused.status, 404)
       assert.equal(refused.body.error.code, 'AGENT_NOT_FOUND')
     }

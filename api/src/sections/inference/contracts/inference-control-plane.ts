@@ -16,7 +16,7 @@ import {
   ModelCapabilitySnapshotSchema,
   RouteGraphSchema,
 } from './inference-core.js'
-import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
+import { NonEmptyStringSchema, TimestampSchema } from '../../../platform/contracts.js'
 
 export const InferenceProviderRecordSchema = z.object({
   id: z.string().uuid(),

@@ -26,14 +26,14 @@ Consequences that are not negotiable:
 
 ## Filtering and catalogue-wide decisions
 
-`GET /api/inference/model-catalog` accepts optional `provider` and `model`
+`GET /api/v1/inference/model-catalog` accepts optional `provider` and `model`
 filters. Both are case-insensitive partial matches; provider searches Ledger's
 stable service key **and** its display name, while model searches the Ledger
 model identifier. Filtering happens against the freshly read Ledger catalogue
 *before* cursor pagination, so `meta.total`, the page rows, and the cursor all
 describe the same filtered set.
 
-`PATCH /api/inference/model-catalog/bulk` accepts `{ enabled, provider?,
+`PATCH /api/v1/inference/model-catalog/bulk` accepts `{ enabled, provider?,
 model? }` and applies the decision to every matching pair in that same kind of
 live catalogue read — never only the page of rows currently visible. Omitting
 both filters means every currently offered Ledger pair. Its response reports
@@ -149,7 +149,7 @@ listed, cannot receive a team decision, and cannot be re-enabled by a team.
 Team routes also verify that the route’s `teamId` belongs to the acting
 organization; their agent counts are scoped to that exact team.
 
-`GET /api/teams/:teamId/inference/model-catalog` and its single-pair and bulk
+`GET /api/v1/inference/teams/:teamId/model-catalog` and its single-pair and bulk
 `PATCH` variants use the same provider/model partial filters, cursor page
 contract, and `{ enabled, updatedCount }` bulk result as the organization
 catalogue. They use the existing Team Settings organization-admin gate
@@ -175,7 +175,7 @@ to one Ledger pair and optionally renamed. Plan, contract and surfaces:
   and how a model is named to people; they authorize nothing. Availability
   stays the only authorization: `assertAgentModelSelection` is unchanged, and an
   agent already on a model that is not a level keeps it and shows its real
-  name. So the effective read (`GET /api/inference/model-tiers`,
+  name. So the effective read (`GET /api/v1/inference/model-tiers`,
   `resolveEffectiveModelTiers`) is deliberately **not** filtered by
   availability — the picker intersects the levels with its own already
   filtered options, which is how a switched-off level stops being offered, and
@@ -191,7 +191,7 @@ to one Ledger pair and optionally renamed. Plan, contract and surfaces:
   level ([scoped-settings.md](scoped-settings.md)). A team with no row uses the
   organisation's ladder; `locked` is the organisation's alone, and under it a
   team's own ladder is refused with 409 `SETTING_LOCKED_ABOVE`. The key is read
-  and written through `GET`/`PUT /api/inference/model-tiers/settings`
+  and written through `GET`/`PUT /api/v1/inference/model-tiers/settings`
   (`packages/team-admin/src/model-tiers.ts`), gated like the catalogues: the
   organisation is its owner's, a team is an owner's or admin's for a team of
   the organisation. The generic `PUT /api/settings/scoped/:key` refuses the key
@@ -219,7 +219,7 @@ to one Ledger pair and optionally renamed. Plan, contract and surfaces:
 
 ## The test button
 
-`POST /api/inference/models/test` sends `Hi` as the only message to one exact
+`POST /api/v1/inference/models/test` sends `Hi` as the only message to one exact
 pair and reports the reply verbatim, the latency, or a structured failure
 carrying the provider's own words.
 
@@ -265,7 +265,7 @@ carrying the provider's own words.
 and every team's narrowing of it, chosen by `?scope=organisation|team:<id>`
 (the Organisation pages' switch, [scoped-settings.md](scoped-settings.md)).
 The scopes follow the routes' gates, not the session's team: the organisation
-is offered to its owner (`GET /api/inference/model-catalog` is `requireOwner`)
+is offered to its owner (`GET /api/v1/inference/model-catalog` is `requireOwner`)
 and every team of the organisation to any owner or admin (the team routes are
 `requireOrgAdmin`). An admin therefore sees the organisation listed disabled,
 with the reason, and lands on a team — which is written into the address, so a

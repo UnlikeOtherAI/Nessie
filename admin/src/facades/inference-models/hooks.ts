@@ -67,8 +67,8 @@ export const useDeploymentModelCatalog = (
   usePagedList<DeploymentModelRecord>({
     enabled,
     path: teamId
-      ? `/api/teams/${encodeURIComponent(teamId)}/inference/model-catalog`
-      : '/api/inference/model-catalog',
+      ? `/api/v1/inference/teams/${encodeURIComponent(teamId)}/model-catalog`
+      : '/api/v1/inference/model-catalog',
     params: filters,
     queryKey: teamId
       ? inferenceModelKeys.teamCatalog(teamId)
@@ -83,8 +83,8 @@ export const useSetDeploymentModelEnabled = (teamId?: string) => {
     mutationFn: (input: { enabled: boolean; model: string; provider: string }) =>
       apiClient.patch<DeploymentModelRecord>(
         teamId
-          ? `/api/teams/${encodeURIComponent(teamId)}/inference/model-catalog`
-          : '/api/inference/model-catalog',
+          ? `/api/v1/inference/teams/${encodeURIComponent(teamId)}/model-catalog`
+          : '/api/v1/inference/model-catalog',
         input,
       ),
     onSuccess: () => {
@@ -106,8 +106,8 @@ export const useSetDeploymentModelsEnabled = (teamId?: string) => {
     mutationFn: (input: DeploymentModelCatalogFilters & { enabled: boolean }) =>
       apiClient.patch<SetDeploymentModelsEnabledResult>(
         teamId
-          ? `/api/teams/${encodeURIComponent(teamId)}/inference/model-catalog/bulk`
-          : '/api/inference/model-catalog/bulk',
+          ? `/api/v1/inference/teams/${encodeURIComponent(teamId)}/model-catalog/bulk`
+          : '/api/v1/inference/model-catalog/bulk',
         input,
       ),
     onSuccess: () => {
@@ -130,6 +130,6 @@ export const useTestDeploymentModel = () => {
 
   return useMutation({
     mutationFn: (input: { model: string; provider: string }) =>
-      apiClient.post<InferenceModelTestResult>('/api/inference/models/test', input),
+      apiClient.post<InferenceModelTestResult>('/api/v1/inference/models/test', input),
   })
 }

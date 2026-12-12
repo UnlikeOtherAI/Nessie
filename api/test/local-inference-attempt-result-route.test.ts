@@ -7,7 +7,7 @@ import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import type { LocalInferenceAttemptResultReceipt, LocalInferenceResult } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerLocalInferenceAttemptRoutes } from '../src/routes/local-inference-attempt-routes.js'
+import { registerLocalInferenceAttemptRoutes } from '../src/sections/inference/routes/local-attempts.js'
 
 const attemptId = '00000000-0000-4000-8000-0000000000a1'
 const hostId = '00000000-0000-4000-8000-0000000000a2'
@@ -104,10 +104,12 @@ const makeApp = (deadlineAt: Date) => {
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  registerLocalInferenceAttemptRoutes(app, {
-    encryptionKeyRing: { activeVersion: 'test', keys: { test: 'test-secret' } },
-    prisma,
-  } as never)
+  void app.register(async (scoped) => {
+    registerLocalInferenceAttemptRoutes(scoped, {
+      encryptionKeyRing: { activeVersion: 'test', keys: { test: 'test-secret' } },
+      prisma,
+    })
+  }, { prefix: '/api/v1/inference' })
   let requestSequence = 0
   const submit = async (receiptResult: LocalInferenceResult) => {
     requestSequence += 1
@@ -132,7 +134,7 @@ const makeApp = (deadlineAt: Date) => {
     return app.inject({
       method: 'POST',
       payload: { envelope, receipt },
-      url: '/api/local-inference/daemon/attempts/result',
+      url: '/api/v1/inference/local/daemon/attempts/result',
     })
   }
   return { attempt, submit }

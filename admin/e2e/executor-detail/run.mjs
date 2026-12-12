@@ -116,10 +116,10 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     if (path === '/api/executor-workspace-reviews/mine') return respond([])
     if (path === '/api/users') return respond([{ id: userId, displayName: 'Alex' }])
     if (path === '/api/agents') return respond([])
-    if (path === '/api/local-inference/hosts') return respond({ hosts: [{
+    if (path === '/api/v1/inference/local/hosts') return route.fulfill({ json: { data: [{
       id: userId, executorId, availability: 'offline', status: 'active', paused: false,
       transport: 'executor', models: [], lastSeenAt: timestamp,
-    }], meta: { total: 1 } })
+    }], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } } })
     if (path === '/api/executor-access-changes') {
       state.prepared = route.request().postDataJSON().change
       return respond({ accessChangeId: changeId, executorId, confirmationToken: 'a'.repeat(43), expiresAt: new Date(Date.now() + 600000).toISOString(), requiresFreshVerification: true })

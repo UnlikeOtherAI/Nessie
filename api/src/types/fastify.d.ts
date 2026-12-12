@@ -1,9 +1,17 @@
 import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { RateLimitBucketName } from '../routes/auth-rate-limit.js'
 
 declare module 'fastify' {
   interface FastifyContextConfig {
     public?: boolean
+    /**
+     * Declarative rate-limit bucket for this route. When set, the global
+     * `onRequest` rate-limit hook applies this bucket directly instead of
+     * matching a central URL string table, so renaming a route or splitting a
+     * section into its own server cannot drift from its rate limit.
+     */
+    rateLimitBucket?: RateLimitBucketName
     /**
      * This route also accepts the voice-scoped device credential.
      *

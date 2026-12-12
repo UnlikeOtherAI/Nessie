@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { signLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 import {
   attachLocalInferenceResource, controlLocalInferenceResource, setLocalInferenceResourceCapacity,
-} from '../src/services/local-inference-resource.js'
+} from '../src/sections/inference/services/local-inference-resource.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 

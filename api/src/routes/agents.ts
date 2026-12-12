@@ -72,8 +72,10 @@ import { registerAgentDocumentRoutes } from './agent-documents.js'
 import { registerAgentSpecialistRoutes } from './agent-specialists.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
-import { projectAgentLocalInferenceAvailability } from '../services/local-inference-availability.js'
-import { listLocalInferenceModelOptions } from '../services/local-inference-model-options.js'
+import {
+  listLocalInferenceModelOptions,
+  projectAgentLocalInferenceAvailability,
+} from '../sections/inference/public.js'
 
 const AgentMessagesQuerySchema = z.object({
   cursor: z.string().min(1).max(2048).optional(),

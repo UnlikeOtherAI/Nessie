@@ -56,7 +56,7 @@ try {
   await designer.getByRole('button', { name: 'Check executor approval', exact: true }).waitFor()
   assert.equal(await save.isDisabled(), true)
   const prepareCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
-  const prepare = prepareCalls.find((call) => call.path.endsWith('/agents/agent-exact/local-inference/prepare'))
+  const prepare = prepareCalls.find((call) => call.path.endsWith('/local/agents/agent-exact/prepare'))
   assert.deepEqual(prepare?.body, {
     hostId: '00000000-0000-4000-8000-0000000000e1', manifestDigest: 'b'.repeat(64), modelName: 'gemma4:12b',
   })

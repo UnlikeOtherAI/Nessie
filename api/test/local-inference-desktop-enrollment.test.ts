@@ -7,7 +7,7 @@ import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerLocalInferenceDesktopEnrollmentRoute } from '../src/routes/local-inference-desktop-enrollment.js'
+import { registerLocalInferenceDesktopEnrollmentRoute } from '../src/sections/inference/routes/local-desktop-enrollment.js'
 
 const organizationId = '00000000-0000-4000-8000-0000000000d1'
 const ownerId = '00000000-0000-4000-8000-0000000000d2'
@@ -57,22 +57,24 @@ const makeApp = (initial: Host | null = null) => {
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  registerLocalInferenceDesktopEnrollmentRoute(app, {
-    prisma,
-    requireActorContext: () => ({
-      actionContext: { requestId: 'local-inference-enrollment' },
-      actor: { actorId: ownerId, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId },
-    }) as unknown as AuthorizedActionContext,
-    requireUserActor: () => true,
-  } as never)
+  void app.register(async (scoped) => {
+    registerLocalInferenceDesktopEnrollmentRoute(scoped, {
+      prisma,
+      requireActorContext: () => ({
+        actionContext: { requestId: 'local-inference-enrollment' },
+        actor: { actorId: ownerId, actorType: 'user', roles: ['owner'] },
+        tenant: { organizationId },
+      }) as unknown as AuthorizedActionContext,
+      requireUserActor: () => true,
+    })
+  }, { prefix: '/api/v1/inference' })
   return { app, creates: () => creates }
 }
 
 const enroll = (app: ReturnType<typeof makeApp>['app'], key: string) => app.inject({
   method: 'POST',
   payload: { displayLabel: 'Nessie Desktop', publicKey: key },
-  url: '/api/local-inference/hosts/enroll',
+  url: '/api/v1/inference/local/hosts/enroll',
 })
 
 test('repeated Desktop Prepare reuses the exact active owner host', async () => {

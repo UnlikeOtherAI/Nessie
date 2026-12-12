@@ -143,6 +143,10 @@ const mountHostStatus = async () => {
   const client = {
     delete: unavailable,
     get: async () => ({ hosts: [host({})], meta: { total: 1 } }),
+    getPage: async () => ({
+      data: [host({})],
+      meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 },
+    }),
     patch: unavailable,
     post: async (path: string, body: unknown) => { calls.push({ body, path }) },
     put: unavailable,
@@ -223,7 +227,7 @@ test('revocation remains a shared repair but only reaches the server after expli
   try {
     await confirmed.click(confirmed.revoke())
     await confirmed.click(confirmed.confirm())
-    assert.deepEqual(confirmed.calls, [{ body: {}, path: '/api/local-inference/hosts/host-a/revoke' }])
+    assert.deepEqual(confirmed.calls, [{ body: {}, path: '/api/v1/inference/local/hosts/host-a/revoke' }])
   } finally {
     await confirmed.close()
   }
