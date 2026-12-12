@@ -398,12 +398,11 @@ export const searchChannelsForViewer = async (
   const channelById = new Map(channels.map((channel) => [channel.id, channel]))
   const pendingIds = new Set(pending.map((message) => message.thread.channelId))
   const defaultThreadByChannelId = new Map<string, string>()
-  const missingThreadChannels: typeof channels = []
   for (const channel of channels) {
     const existing = channel.threads[0]?.id
     if (existing) defaultThreadByChannelId.set(channel.id, existing)
-    else missingThreadChannels.push(channel)
   }
+  const missingThreadChannels = channels.filter((channel) => !defaultThreadByChannelId.has(channel.id))
   if (missingThreadChannels.length > 0) {
     const created = await Promise.all(
       missingThreadChannels.map(async (channel) => [
