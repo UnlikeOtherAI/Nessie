@@ -1,12 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
 import type { AgentTodoListItem, AgentTodoRecord, AgentTodoTemplateRecord } from '@nessie/schemas'
-
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiQuery } from '../shared/api-hooks'
 import { agentTodoKeys } from './keys'
 import { usePagedList } from '../pagination/usePagedList'
 
 export const useAgentTodoItems = (agentId?: string, enabled = true) => usePagedList<AgentTodoListItem>({
-    preferenceKey: 'agent-todos',
+  preferenceKey: 'agent-todos',
   enabled: enabled && Boolean(agentId),
   path: `/api/agents/${agentId}/todo-items`,
   queryKey: agentTodoKeys.items(agentId),
@@ -16,48 +14,31 @@ export const useAgentTodoTemplates = (
   agentId?: string,
   options?: { enabled?: boolean; includeArchived?: boolean },
 ) => {
-  const apiClient = useApiClient()
   const includeArchived = options?.includeArchived ?? false
-
-  return useQuery<AgentTodoTemplateRecord[]>({
-    placeholderData: undefined,
-    queryKey: agentTodoKeys.templates(agentId, includeArchived),
-    queryFn: () => apiClient.get(
-      `/api/agents/${agentId}/todo-templates${includeArchived ? '?includeArchived=true' : ''}`,
-    ),
+  return useApiQuery<AgentTodoTemplateRecord[]>({
     enabled: (options?.enabled ?? true) && Boolean(agentId),
+    path: `/api/agents/${agentId}/todo-templates${includeArchived ? '?includeArchived=true' : ''}`,
+    queryKey: agentTodoKeys.templates(agentId, includeArchived),
   })
 }
 
-export const useAgentTodos = (agentId?: string, enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentTodoRecord[]>({
-    placeholderData: undefined,
-    queryKey: agentTodoKeys.instances(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/todos`),
+export const useAgentTodos = (agentId?: string, enabled = true) =>
+  useApiQuery<AgentTodoRecord[]>({
     enabled: enabled && Boolean(agentId),
+    path: `/api/agents/${agentId}/todos`,
+    queryKey: agentTodoKeys.instances(agentId),
   })
-}
 
-export const useAgentTodoById = (todoId?: string, agentId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<AgentTodoRecord>({
-    placeholderData: undefined,
-    queryKey: agentId ? agentTodoKeys.instance(agentId, todoId) : agentTodoKeys.card(todoId),
-    queryFn: () => apiClient.get(agentId
-      ? `/api/agents/${agentId}/todos/${todoId}`
-      : `/api/todos/${todoId}`),
+export const useAgentTodoById = (todoId?: string, agentId?: string) =>
+  useApiQuery<AgentTodoRecord>({
     enabled: Boolean(todoId),
+    path: agentId ? `/api/agents/${agentId}/todos/${todoId}` : `/api/todos/${todoId}`,
+    queryKey: agentId ? agentTodoKeys.instance(agentId, todoId) : agentTodoKeys.card(todoId),
   })
-}
 
-export const useAgentTodoTemplateById = (agentId?: string, templateId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<AgentTodoTemplateRecord>({
-    placeholderData: undefined,
-    queryKey: agentTodoKeys.template(agentId, templateId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/todo-templates/${templateId}`),
+export const useAgentTodoTemplateById = (agentId?: string, templateId?: string) =>
+  useApiQuery<AgentTodoTemplateRecord>({
     enabled: Boolean(agentId && templateId),
+    path: `/api/agents/${agentId}/todo-templates/${templateId}`,
+    queryKey: agentTodoKeys.template(agentId, templateId),
   })
-}

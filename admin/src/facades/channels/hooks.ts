@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
   ChannelRecordSchema,
@@ -14,115 +14,90 @@ import { agentKeys } from '../agents/keys'
 import { userKeys } from '../users/keys'
 import { channelKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { upsertChannel } from './channel-cache'
 import { cacheDirectoryChannel, refreshDirectoryRecord } from '../navigation-directory/refresh'
 
-export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) => {
-  const apiClient = useApiClient()
-
-  return useQuery<ChannelRecord[]>({
+export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) =>
+  useApiQuery<ChannelRecord[]>({
     enabled,
+    path: '/api/channels',
     queryKey: channelKeys.all,
-    queryFn: () => apiClient.get('/api/channels', ChannelRecordSchema.array()),
-    staleTime: 60_000,
     refetchOnWindowFocus: true,
+    schema: ChannelRecordSchema.array(),
+    staleTime: 60_000,
   })
-}
 
-export const useLockedChannelDoors = () => {
-  const client = useApiClient()
-  return useQuery({ queryKey: channelKeys.locked, staleTime: 60_000,
-    queryFn: () => client.get('/api/channels/locked', LockedChannelDoorSchema.array()) })
-}
+export const useLockedChannelDoors = () =>
+  useApiQuery({
+    path: '/api/channels/locked',
+    queryKey: channelKeys.locked,
+    schema: LockedChannelDoorSchema.array(),
+    staleTime: 60_000,
+  })
 
 /** Direct doorways may address an integrated channel omitted from the channel directory. */
-export const useChannelById = (id: string | undefined) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useChannelById = (id: string | undefined) =>
+  useApiQuery({
     enabled: Boolean(id),
-    queryKey: channelKeys.detail(id),
-    // Never replay another channel's entitlement or posting authority.
-    placeholderData: (previous, query) => query?.queryKey[2] === id ? previous : undefined,
-    queryFn: async () => {
+    placeholderData: (previous, query) => (query?.queryKey[2] === id ? previous : undefined),
+    queryFn: async (apiClient) => {
       const entry = await apiClient.get(`/api/channels/${id}`, ChannelDirectoryEntrySchema)
       return entry.access === 'full' ? entry.channel : entry
     },
-    refetchInterval: query => query.state.data && 'access' in query.state.data
+    queryKey: channelKeys.detail(id),
+    refetchInterval: (query) =>
+      query.state.data && 'access' in query.state.data
       && query.state.data.accessRequestState === 'pending' ? 5000 : false,
     retry: false,
   })
-}
 
-export const useOpenDm = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (userId: string) =>
-      apiClient.post<ChannelRecord>(`/api/dm/${userId}`, undefined, undefined, ChannelRecordSchema),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-      void queryClient.invalidateQueries({ queryKey: userKeys.all })
-    },
+export const useOpenDm = () =>
+  useApiMutation<ChannelRecord, string>({
+    invalidate: [channelKeys.all, userKeys.all],
+    mutationFn: (api, userId) => api.post(`/api/dm/${userId}`, undefined, undefined, ChannelRecordSchema),
   })
-}
 
-export const useStartChannelConversation = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { agentIds?: string[]; userIds?: string[] }) =>
-      apiClient.post<ChannelRecord>('/api/channels/conversations', {
-        agentIds: input.agentIds ?? [],
-        userIds: input.userIds ?? [],
-      }, undefined, ChannelRecordSchema),
-    onSuccess: (channel) => {
+export const useStartChannelConversation = () =>
+  useApiMutation<ChannelRecord, { agentIds?: string[]; userIds?: string[] }>({
+    invalidate: [agentKeys.all, channelKeys.all, userKeys.all],
+    mutationFn: (api, input) => api.post('/api/channels/conversations', {
+      agentIds: input.agentIds ?? [],
+      userIds: input.userIds ?? [],
+    }, undefined, ChannelRecordSchema),
+    onSuccess: (channel, _vars, { queryClient }) => {
       queryClient.setQueryData<ChannelRecord[] | undefined>(
         channelKeys.all,
         (current) => upsertChannel(current, channel),
       )
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-      void queryClient.invalidateQueries({ queryKey: userKeys.all })
     },
   })
-}
 
-export const useCreateChannel = () => {
+const useChannelDirectoryMutation = <TInput>(
+  mutationFn: (api: ReturnType<typeof useApiClient>, input: TInput) => Promise<ChannelRecord>,
+) => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      label: string
-      projectId?: string
-      scope?: 'standalone'
-      teamId?: string
-      visibility?: ChannelRecord['visibility']
-    }) =>
-      apiClient.post<ChannelRecord>('/api/channels', input, undefined, ChannelRecordSchema),
-    onSuccess: (channel) => {
-      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'channel', id: channel.id }).catch(() => undefined)
-    },
+  return useApiMutation<ChannelRecord, TInput>({
+    mutationFn,
+    onSuccess: (channel, _vars, { queryClient }) =>
+      refreshDirectoryRecord(queryClient, apiClient, { kind: 'channel', id: channel.id }).catch(() => undefined),
   })
 }
 
-export const useAddChannelMember = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+export const useCreateChannel = () =>
+  useChannelDirectoryMutation<{
+    label: string
+    projectId?: string
+    scope?: 'standalone'
+    teamId?: string
+    visibility?: ChannelRecord['visibility']
+  }>((api, input) => api.post('/api/channels', input, undefined, ChannelRecordSchema))
 
-  return useMutation({
-    mutationFn: (input: { channelId: string; userId: string }) =>
-      apiClient.post<void>(`/api/channels/${input.channelId}/members`, {
-        userId: input.userId,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: userKeys.all })
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-    },
+export const useAddChannelMember = () =>
+  useApiMutation<void, { channelId: string; userId: string }>({
+    invalidate: [userKeys.all, channelKeys.all],
+    mutationFn: (api, input) => api.post<void>(`/api/channels/${input.channelId}/members`, { userId: input.userId }),
   })
-}
 
 export type ChannelMentionAudience = {
   unavailable?: true
@@ -130,11 +105,6 @@ export type ChannelMentionAudience = {
   viewerCanAddMembers: boolean
 }
 
-/**
- * Asked at send time, never cached: which of the people a draft @mentions
- * have not joined this channel, and whether the author may add them. The answer
- * belongs to the moment of sending — membership can change between two sends.
- */
 export const useChannelMentionAudienceCheck = () => {
   const apiClient = useApiClient()
   return useCallback(
@@ -146,127 +116,50 @@ export const useChannelMentionAudienceCheck = () => {
   )
 }
 
-export const useRemoveChannelMember = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { channelId: string; userId: string }) =>
-      apiClient.delete(
-        `/api/channels/${input.channelId}/members/${input.userId}`,
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: userKeys.all })
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-    },
+export const useRemoveChannelMember = () =>
+  useApiMutation<unknown, { channelId: string; userId: string }>({
+    invalidate: [userKeys.all, channelKeys.all],
+    mutationFn: (api, input) => api.delete(`/api/channels/${input.channelId}/members/${input.userId}`),
   })
-}
 
-// sp-channels: channel lifecycle hooks
+export const useUpdateChannel = () =>
+  useChannelDirectoryMutation<{
+    channelId: string
+    label?: string
+    topic?: string | null
+    description?: string | null
+    decisionPolicy?: ChannelDecisionPolicy | null
+    visibility?: 'public' | 'protected'
+    adminOnlyPosting?: boolean
+    mandatoryAnnouncements?: boolean
+  }>((api, { channelId, ...body }) => api.patch(`/api/channels/${channelId}`, body, undefined, ChannelRecordSchema))
 
-export const useUpdateChannel = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+export const useArchiveChannel = () =>
+  useChannelDirectoryMutation<{ channelId: string; archived: boolean }>((api, input) =>
+    api.post(`/api/channels/${input.channelId}/${input.archived ? 'archive' : 'unarchive'}`, undefined, undefined, ChannelRecordSchema),
+  )
 
-  return useMutation({
-    mutationFn: (input: {
-      channelId: string
-      label?: string
-      topic?: string | null
-      description?: string | null
-      decisionPolicy?: ChannelDecisionPolicy | null
-      // A standard room's only; the server refuses it on a direct message.
-      visibility?: 'public' | 'protected'
-      // The announcement gate's (`viewerCanConfigureAnnouncements`), not the
-      // room's ordinary management.
-      adminOnlyPosting?: boolean
-      mandatoryAnnouncements?: boolean
-    }) => {
-      const { channelId, ...body } = input
-      return apiClient.patch<ChannelRecord>(
-        `/api/channels/${channelId}`,
-        body,
-        undefined,
-        ChannelRecordSchema,
-      )
-    },
-    onSuccess: (channel) => {
-      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'channel', id: channel.id }).catch(() => undefined)
-    },
+export const useDeleteChannel = () =>
+  useApiMutation<void, string>({
+    invalidate: [channelKeys.all],
+    mutationFn: (api, channelId) => api.delete<void>(`/api/channels/${channelId}`),
   })
-}
 
-export const useArchiveChannel = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { channelId: string; archived: boolean }) =>
-      apiClient.post<ChannelRecord>(
-        `/api/channels/${input.channelId}/${input.archived ? 'archive' : 'unarchive'}`,
-        undefined,
-        undefined,
-        ChannelRecordSchema,
-      ),
-    onSuccess: (channel) => {
-      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'channel', id: channel.id }).catch(() => undefined)
-    },
-  })
-}
-
-/**
- * `DELETE /api/channels/:channelId` — a soft delete (`deletedAt` with
- * `archivedAt`), gated by `canModifyChannel`. Unlike archiving, nothing in the
- * admin brings a deleted channel back; the old settings dialog's Delete only
- * archived, so this is the first caller of the route.
- */
-export const useDeleteChannel = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (channelId: string) => apiClient.delete<void>(`/api/channels/${channelId}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-    },
-  })
-}
-
-export const useJoinChannel = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { channelId: string }) =>
-      apiClient.post<ChannelRecord>(
-        `/api/channels/${input.channelId}/join`,
-        undefined,
-        undefined,
-        ChannelRecordSchema,
-      ),
-    onSuccess: (channel) => {
+export const useJoinChannel = () =>
+  useApiMutation<ChannelRecord, { channelId: string }>({
+    invalidate: [channelKeys.all],
+    mutationFn: (api, input) => api.post(`/api/channels/${input.channelId}/join`, undefined, undefined, ChannelRecordSchema),
+    onSuccess: (channel, _vars, { queryClient }) => {
       cacheDirectoryChannel(queryClient, channel.id, channel)
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
   })
-}
 
-export const useSetChannelMute = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation<{ muted: boolean }, Error, SetChannelMuteRequest & { channelId: string }>({
-    mutationFn: ({ channelId, muted }) =>
-      apiClient.patch<{ muted: boolean }>(`/api/channels/${channelId}/notifications`, {
-        muted,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-    },
+export const useSetChannelMute = () =>
+  useApiMutation<{ muted: boolean }, SetChannelMuteRequest & { channelId: string }>({
+    invalidate: [channelKeys.all],
+    mutationFn: (api, { channelId, muted }) => api.patch(`/api/channels/${channelId}/notifications`, { muted }),
   })
-}
 
-/** Write one channel's `startWithLatestConversation` into the cached list. */
 const patchConversationStart = (
   channels: ChannelRecord[] | undefined,
   channelId: string,
@@ -275,12 +168,6 @@ const patchConversationStart = (
   channel.id === channelId ? { ...channel, startWithLatestConversation } : channel
 ))
 
-/**
- * The agent home's "Start with the latest conversation" switch: the reader's
- * own choice for one agent DM, read back by the DM's sidebar entry
- * (`useOpenAgentDm`). Applied to the cached list at once so the switch moves
- * under the finger, and put back if the server refuses it.
- */
 export const useSetConversationStart = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()

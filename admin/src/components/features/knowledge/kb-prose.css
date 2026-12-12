@@ -109,7 +109,7 @@
 .kb-editor > .kb-editor-toolbar {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--layer-widget-overlay);
   flex-shrink: 0;
   background: var(--main);
 }
@@ -154,7 +154,7 @@
 
 .knowledge-floating-action-bar {
   position: absolute;
-  z-index: 20;
+  z-index: var(--layer-card);
   inset-inline: 12px;
   bottom: 12px;
   display: flex;

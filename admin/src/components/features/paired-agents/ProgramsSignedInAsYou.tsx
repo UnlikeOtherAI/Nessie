@@ -1,12 +1,10 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { usePageSizePreference } from '../../../facades/pagination/usePageSizePreference'
+import { useClientPagination } from '../../../facades/pagination/useClientPagination'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
-
+import { Icon } from '../../primitives/icons'
 import { Switch } from '../../primitives/Switch'
 import { SettingsRow } from '../../shared/SettingsRows'
 import { FormError } from '../../shared/FormActions'
@@ -109,20 +107,7 @@ export const ProgramsSignedInAsYou = ({
   }, [hasAuthorizationLink, inProgress.data?.requestId, inProgress.isFetchedAfterMount])
 
   const rows = credentials.data?.credentials ?? []
-
-  const [initialState] = useState(pairedAgentsListStore.load)
-  const [pageSize, setPageSize] = usePageSizePreference('personal-programs')
-  const [requestedPage, setRequestedPage] = useState(initialState.page)
-
-  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
-  const page = Math.min(requestedPage, totalPages - 1)
-  const pageRows = rows.slice(page * pageSize, page * pageSize + pageSize)
-  const rangeStart = rows.length === 0 ? 0 : page * pageSize + 1
-  const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
-
-  useEffect(() => {
-    pairedAgentsListStore.save({ page })
-  }, [page])
+  const pagination = useClientPagination(rows, 'personal-programs', pairedAgentsListStore)
 
   return (
     <SettingsPanel
@@ -131,17 +116,14 @@ export const ProgramsSignedInAsYou = ({
       title={t('pairedAgents.programsSignedInAsYou')}
       footer={(
         <PaginationFooter
-          canNext={page < totalPages - 1}
-          canPrevious={page > 0}
-          label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
-          onPageChange={setRequestedPage}
-          onPageSizeChange={(next) => {
-            setPageSize(next)
-            setRequestedPage(0)
-          }}
-          page={page}
-          pageCount={totalPages}
-          pageSize={pageSize}
+          canNext={pagination.canNext}
+          canPrevious={pagination.canPrevious}
+          label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: pagination.rangeStart, end: pagination.rangeEnd, total: rows.length })}
+          onPageChange={pagination.setPage}
+          onPageSizeChange={pagination.setPageSize}
+          page={pagination.page}
+          pageCount={pagination.pageCount}
+          pageSize={pagination.pageSize}
         />
       )}
     >
@@ -162,7 +144,7 @@ export const ProgramsSignedInAsYou = ({
             onClick={() => setPairOpen(true)}
             type="button"
           >
-            <FontAwesomeIcon className="h-3 w-3" icon={faPlus} />
+            <Icon className="h-3 w-3" name="plus" size="xs" />
             {t('pairedAgents.pairAgent')}
           </button>
         )}
@@ -172,7 +154,7 @@ export const ProgramsSignedInAsYou = ({
         <FormError>{actionError}</FormError>
 
         <PairedAgentsTable
-          credentials={pageRows}
+          credentials={pagination.pageRows}
           emptyMessage={t('pairedAgents.nothingPairedDescription')}
           isLoading={credentials.isPending}
           onOpen={(credentialId) => void navigate(detailPath
