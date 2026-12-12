@@ -89,9 +89,8 @@ test('Labels are a tab of Board → Settings, and never a section of the project
   assert.match(field, /\/boards\/\$\{boardId\}\/settings\?tab=labels/)
   assert.doesNotMatch(field, /section=labels/)
   // The field reads and creates on the board, never on the project.
-  // …and reads the list when the field is entered, not when the dialog opens
-  // (`task-labels-field-lazy.test.tsx` renders it).
-  assert.match(field, /useBoardLabels\(projectId, boardId, \{ enabled: entered \}\)/)
+  // Read the list on entry or when a restored draft contains a label the ticket cannot name.
+  assert.match(field, /useBoardLabels\(projectId, boardId, \{ enabled: entered \|\| hasUnresolvedLabel \}\)/)
   assert.match(meta, /boardId=\{labelsBoardId\}/)
 })
 
