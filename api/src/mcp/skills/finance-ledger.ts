@@ -4,7 +4,7 @@ export const financeLedgerSkill: SectionSkill = {
   id: 'finance-ledger',
   section: 'finance-ledger',
   title: 'Finance · General ledger and books',
-  when: 'Read the general ledger, accounting statements and invoice ledger events; propose journals, closes and Xero ownership.',
+  when: 'Read ledger events and statements. Propose journals, closes and Xero ownership changes.',
   scopes: { read: ['finance_read'], change: ['finance_read', 'finance_write'] },
   things: [
     'journal `id`, account `accountId` ← nessie_finance_ledger_get',
@@ -19,5 +19,5 @@ export const financeLedgerSkill: SectionSkill = {
     { section: 'finance-cash', for: 'Finance overview and checking proposals' },
     { section: 'finance-reports', for: 'Cash reports and reporting settings' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: '89363a4b14ea804a',
 }

@@ -19,5 +19,5 @@ export const financeReportsSkill: SectionSkill = {
     { section: 'finance-cash', for: 'Finance overview and cash book movements' },
     { section: 'finance-ledger', for: 'General ledger accounting statements' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: '4c238881a4f597b9',
 }

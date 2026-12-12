@@ -27,8 +27,8 @@ export const clientsInboxSkill: SectionSkill = {
   ],
   elsewhere: [
     { section: 'clients-outbox', for: 'Prepared replies and file uploads' },
-    { section: 'clients-contacts', for: 'Contacts and contact lists' },
+    { section: 'clients-channels', for: 'Channels and their ids' },
     { section: 'projects', for: 'Projects for tickets made from a conversation' },
   ],
-  toolSetHash: '200739e5af358617',
+  toolSetHash: 'bc42e56a516915d3',
 }

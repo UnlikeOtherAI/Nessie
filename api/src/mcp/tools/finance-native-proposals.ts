@@ -44,7 +44,11 @@ export const financeNativeProposalTools = (): McpToolDefinition[] => [
       + 'with the action’s `command` payload. Keep the same command key on retry.',
     inputSchema: {
       action: SettlementProposeActionSchema,
-      command: z.record(z.unknown()),
+      command: z.union([
+        FinanceNativeSettlementCommitSchema, FinanceNativeAllocationCreateSchema, FinanceNativeAllocationReverseSchema,
+        FinanceNativeRefundRecordSchema, FinanceNativeDisputeRecordCommandSchema, FinanceNativeDisputeResolveCommandSchema,
+        FinanceAssociationProposalCommandSchema,
+      ]),
     },
     scopes: (input) => (input.action === 'settlement.record' || input.action === 'association.remap')
       ? ['finance_read', 'finance_write', 'clients_read'] : ['finance_read', 'finance_write'],

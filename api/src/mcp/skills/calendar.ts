@@ -26,5 +26,5 @@ export const calendarSkill: SectionSkill = {
     { section: 'projects', for: 'Projects and the tickets due' },
     { section: 'mail', for: 'Answering a calendar invite received by mail (nessie_mail_calendar_rsvp)' },
   ],
-  toolSetHash: '72ed6ea039cfd2fe',
+  toolSetHash: '7ae267ed82532404',
 }

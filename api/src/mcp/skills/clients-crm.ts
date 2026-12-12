@@ -4,13 +4,13 @@ export const clientsCrmSkill: SectionSkill = {
   id: 'clients-crm',
   section: 'clients-crm',
   title: 'Clients · CRM',
-  when: 'Read and edit DeepCRM records, schemas, custom fields, relations, journals, profiles, decisions and suggestions.',
+  when: 'Read and edit DeepCRM records, fields, relations, journals, profiles, decisions and suggestions.',
   scopes: { read: ['clients_read'], change: ['clients_write'] },
   things: [
     'CRM object `objectId` ← nessie_clients_crm_catalog_get',
     { kind: 'crm_record', text: '`recordId` ← nessie_clients_crm_record_list, nessie_clients_crm_record_create' },
     'field `fieldId` ← nessie_clients_crm_schema_get',
-    'profile `profileId` ← nessie_clients_crm_profile_list',
+    'profile setup `setupId` ← nessie_clients_crm_profile_status_get',
     'decision `decisionId` ← nessie_clients_crm_decision_list',
     'suggestion `suggestionId` ← nessie_clients_crm_suggestion_list',
   ],
@@ -26,5 +26,5 @@ export const clientsCrmSkill: SectionSkill = {
     { section: 'clients-followups', for: 'Follow-ups linked to CRM records' },
     { section: 'finance-billing', for: 'Billing clients bound to the CRM' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: '242760155ce20b4f',
 }

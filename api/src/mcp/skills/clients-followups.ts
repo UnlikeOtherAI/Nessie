@@ -8,8 +8,8 @@ export const clientsFollowupsSkill: SectionSkill = {
   scopes: { read: ['clients_read'], change: ['clients_write'] },
   things: [
     'follow-up `taskId` ← nessie_clients_task_list, nessie_clients_task_create',
-    'CRM reference ← nessie_clients_task_search',
-    'assignee `userId` ← nessie_clients_task_people',
+    'CRM reference `clientReference` ← nessie_clients_task_search',
+    'assignee `assigneeUserId` ← nessie_clients_task_people',
   ],
   rules: [
     'Find the target CRM reference with nessie_clients_task_search before creating a follow-up.',
@@ -21,5 +21,5 @@ export const clientsFollowupsSkill: SectionSkill = {
     { section: 'clients-inbox', for: 'Customer conversations' },
     { section: 'projects', for: 'Project board tickets' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: '1a8b4c3213925c33',
 }

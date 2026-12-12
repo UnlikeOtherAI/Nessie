@@ -10,7 +10,7 @@ export const clientsOutboxSkill: SectionSkill = {
     'Outbox item `itemId` ← nessie_clients_outbox_list',
     'request `requestId` ← nessie_clients_outbox_list (with summary)',
     'From address `endpointId` ← nessie_clients_outbox_email_senders_list',
-    'saved version `version` ← nessie_clients_outbox_get (mode history)',
+    'saved version `version` ← nessie_clients_outbox_get (history true)',
     'conversation `conversationId` ← nessie_clients_conversation_list',
   ],
   rules: [
@@ -25,5 +25,5 @@ export const clientsOutboxSkill: SectionSkill = {
     { section: 'clients-signatures', for: 'Company and mailbox email signatures' },
     { section: 'documents', for: 'Documents linked from an email' },
   ],
-  toolSetHash: '2a9d12c5cbd122e9',
+  toolSetHash: '5300fbdf672d4c39',
 }

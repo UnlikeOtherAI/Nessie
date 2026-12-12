@@ -4,7 +4,7 @@ export const financeCashSkill: SectionSkill = {
   id: 'finance-cash',
   section: 'finance-cash',
   title: 'Finance · Cash and receipts',
-  when: 'Read the Finance overview, cash book, receipts, bank statements, categories and proposals; prepare cash changes.',
+  when: 'Read cash movements, receipts, bank statements and categories. Prepare cash changes and check proposals.',
   scopes: { read: ['finance_read'], change: ['finance_read', 'finance_write'] },
   things: [
     'invoice ledger `ledgerId` ← nessie_finance_overview',
@@ -23,5 +23,5 @@ export const financeCashSkill: SectionSkill = {
     { section: 'finance-payables', for: 'Supplier bills and payable proposals' },
     { section: 'mail', for: 'Receipts and invoices received by mail (nessie_mail_send_to_finance)' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: '8e9f82f5f545295e',
 }

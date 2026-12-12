@@ -4,11 +4,11 @@ export const clientsNewslettersSkill: SectionSkill = {
   id: 'clients-newsletters',
   section: 'clients-newsletters',
   title: 'Clients · Newsletters',
-  when: 'Create, design, resolve audiences, send, schedule and manage newsletter campaigns, assets, templates and settings.',
+  when: 'Design, send and schedule newsletters. Manage audiences, assets, templates and settings.',
   scopes: { read: ['clients_read'], change: ['clients_send', 'clients_write'] },
   things: [
     'newsletter `campaignId` ← nessie_newsletter_campaign_list, nessie_newsletter_campaign_create',
-    'design or picture ← nessie_newsletter_assets_list',
+    'design `designId` ← nessie_newsletter_assets_list (kind designs)',
     'sender `senderConnectionId` ← nessie_newsletter_settings_get',
     'contact list `listId` ← nessie_clients_contactlists_list',
   ],
@@ -23,5 +23,5 @@ export const clientsNewslettersSkill: SectionSkill = {
     { section: 'clients-contacts', for: 'Subscriber contact lists' },
     { section: 'clients-forms', for: 'Signup forms feeding newsletter lists' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: '29530bab7a56088e',
 }

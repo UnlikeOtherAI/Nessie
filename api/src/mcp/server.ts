@@ -30,7 +30,7 @@ import {
 import { McpScopeError, requireScope } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { renderSkill, renderSkillResource } from './skills/render.js'
-import type { DomainId, SectionId } from './skills/skill.js'
+import type { SectionId } from './skills/skill.js'
 import { McpImageResult, type McpToolDefinition, type McpToolEffect } from './tool-context.js'
 import { nessieMcpToolSections } from './tool-sections.js'
 
@@ -309,12 +309,14 @@ export const buildNessieMcpServer = (
     }
     if (domainId !== undefined) {
       const domain = TOOL_DOMAINS.find(entry => entry.id === String(domainId))
-      if (!domain) return toolResult(domainNotFound(String(domainId)), true)
+      if (!domain || !sections.some(section => section.domain === domain.id)) {
+        return toolResult(domainNotFound(String(domainId)), true)
+      }
       return toolResult({
         domain: domain.id,
         title: domain.title,
         when: domain.when,
-        sections: sectionCatalogue(sections, connection.scopes, domain.id as DomainId),
+        sections: sectionCatalogue(sections, connection.scopes, domain.id),
       })
     }
     if (sectionId === undefined) {

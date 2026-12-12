@@ -19,5 +19,5 @@ export const financePayablesSkill: SectionSkill = {
     { section: 'finance-cash', for: 'Suppliers list, cash book and proposal checks' },
     { section: 'finance-reports', for: 'Cash reports including payables' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: 'a0925ed8d5d4ff0b',
 }

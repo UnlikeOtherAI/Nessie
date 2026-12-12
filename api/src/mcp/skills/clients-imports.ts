@@ -21,5 +21,5 @@ export const clientsImportsSkill: SectionSkill = {
     { section: 'clients-contacts', for: 'Imported contacts and contact lists' },
     { section: 'spreadsheets', for: 'Spreadsheets to import contacts from' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: 'a124924527b9098d',
 }

@@ -213,7 +213,8 @@ export const agentTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_agent_update', title: 'Change an agent', effect: 'write',
     description: 'Change an agent this account may edit: name, job, instructions, personality, model level and '
-      + 'thinking, reasoning effort, working context, call voice, to-dos, default credit cap, or `memoryEnabled`. '
+      + 'thinking, reasoning effort, working context, call voice, to-dos or default credit cap. '
+      + 'Change `memoryEnabled` in a separate call. '
       + 'Omit a field to keep it. Tools/browser use nessie_agent_access_set; computers use nessie_agent_computer_access_set.',
     inputSchema: {
       agentId,
@@ -247,21 +248,19 @@ export const agentTools = (): McpToolDefinition[] => [
         ...(input.defaultRunCreditCap === undefined ? {}
           : { defaultRunCreditCap: defaultRunCreditCap.parse(input.defaultRunCreditCap) }),
       }
-      let memoryResult: Record<string, unknown> | undefined
       if (input.memoryEnabled !== undefined) {
+        if (Object.keys(patch).length > 0) return { error: 'Set memoryEnabled in a separate call.' }
         const memories = context.agents?.memories ?? null
         if (!memories) {
           return { code: 'MEMORY_UNAVAILABLE', error: 'Memories are not available on this deployment.' }
         }
         if (!await isAgentAccessibleToActor(context.prisma, actor, id)) return NOT_FOUND
-        memoryResult = await writeAgentMemorySettings(memories, actor, id, memoryEnabled.parse(input.memoryEnabled))
-        if (Object.keys(patch).length === 0) {
-          return { agentId: id, saved: true, ...memoryResult }
-        }
+        const memory = await writeAgentMemorySettings(memories, actor, id, memoryEnabled.parse(input.memoryEnabled))
+        return { agentId: id, saved: true, ...memory }
       }
       const agent = await runtime.update(actor, id, patch)
       return agent
-        ? { updated: true, ...summary(actor, agent), ...settings(agent), ...(memoryResult ? { memory: memoryResult } : {}) }
+        ? { updated: true, ...summary(actor, agent), ...settings(agent) }
         : NOT_FOUND
     }),
   },

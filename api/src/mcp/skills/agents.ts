@@ -32,5 +32,5 @@ export const agentsSkill: SectionSkill = {
     { section: 'documents', for: 'An agent’s instruction files' },
     { section: 'clients-channels', for: 'The customer channels an agent answers' },
   ],
-  toolSetHash: '9086b120412a8ba6',
+  toolSetHash: '55aa4b3edfe3ecf6',
 }

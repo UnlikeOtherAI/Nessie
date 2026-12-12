@@ -14,12 +14,12 @@ export const spreadsheetsSkill: SectionSkill = {
   rules: [
     'Start with nessie_sheet_describe to read sheet names, dimensions and used ranges before reading or writing cells.',
     'nessie_sheet_write_range writes literal values or formulas; pass a caller-generated `requestId` for safe retries.',
-    'Use nessie_sheet_mutate for structural sheet, row, column, merge, freeze and formatting operations.',
+    'Use nessie_sheet_structure for sheet, row, column, merge and freeze operations, and nessie_sheet_format_range for cell formatting.',
     'Export a spreadsheet snapshot with nessie_sheet_export when a person needs a downloadable file.',
   ],
   elsewhere: [
     { section: 'documents', for: 'Finding spreadsheet pages in spaces (nessie_doc_search)' },
     { section: 'tables', for: 'Structured team tables and CSV/Excel imports' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: '2b2423d7a9bd8a26',
 }

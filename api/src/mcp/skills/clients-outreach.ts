@@ -22,5 +22,5 @@ export const clientsOutreachSkill: SectionSkill = {
     { section: 'clients-channels', for: 'Channels to send outreach on (nessie_clients_channel_list)' },
     { section: 'clients-newsletters', for: 'Newsletter campaigns' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: 'b633950003dd86ec',
 }
