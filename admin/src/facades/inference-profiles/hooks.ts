@@ -1,6 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { inferenceProfileKeys } from './keys'
 
 export type CuratedProfile = {
@@ -31,36 +29,42 @@ export type ProfileDraft = {
 }
 
 const bodyFor = (draft: ProfileDraft, profile?: CuratedProfile) => ({
-  label: draft.label.trim(),
+  dataHandling: draft.dataHandling.trim(),
   enabled: draft.enabled,
   guidance: draft.guidance.trim(),
-  limitations: draft.limitations.trim(),
   intendedUses: draft.intendedUses.trim(),
+  label: draft.label.trim(),
   latencyExpectation: draft.latencyExpectation.trim(),
-  dataHandling: draft.dataHandling.trim(),
-  ...(!profile ? { mode: 'single', streamPolicy: 'primary-only', exposure: 'standard' } : {}),
-  ...(!profile || (profile.mode === 'single' && profile.routeGraph.stages.length === 1) ? {
-    routeGraph: { stages: [{ ...(profile?.routeGraph.stages[0] ?? { id: 'answer', role: 'executor' }),
-      provider: draft.provider, model: draft.model, userVisible: true }] },
-  } : {}),
+  limitations: draft.limitations.trim(),
+  ...(!profile ? { exposure: 'standard', mode: 'single', streamPolicy: 'primary-only' } : {}),
+  ...(!profile || (profile.mode === 'single' && profile.routeGraph.stages.length === 1)
+    ? {
+        routeGraph: {
+          stages: [
+            {
+              ...(profile?.routeGraph.stages[0] ?? { id: 'answer', role: 'executor' }),
+              model: draft.model,
+              provider: draft.provider,
+              userVisible: true,
+            },
+          ],
+        },
+      }
+    : {}),
 })
 
-export const useCuratedProfiles = (enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery({
+export const useCuratedProfiles = (enabled: boolean) =>
+  useApiQuery<CuratedProfile[]>({
     enabled,
+    path: '/api/inference/routing-profiles',
     queryKey: inferenceProfileKeys.all,
-    queryFn: () => api.get<CuratedProfile[]>('/api/inference/routing-profiles'),
   })
-}
 
-export const useSaveCuratedProfile = () => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: ({ profile, draft }: { profile?: CuratedProfile; draft: ProfileDraft }) =>
-      profile ? api.patch<CuratedProfile>(`/api/inference/routing-profiles/${profile.id}`, bodyFor(draft, profile))
+export const useSaveCuratedProfile = () =>
+  useApiMutation<CuratedProfile, { profile?: CuratedProfile; draft: ProfileDraft }>({
+    invalidate: [inferenceProfileKeys.all],
+    mutationFn: (api, { profile, draft }) =>
+      profile
+        ? api.patch<CuratedProfile>(`/api/inference/routing-profiles/${profile.id}`, bodyFor(draft, profile))
         : api.post<CuratedProfile>('/api/inference/routing-profiles', bodyFor(draft)),
-    onSuccess: () => cache.invalidateQueries({ queryKey: inferenceProfileKeys.all }),
   })
-}
