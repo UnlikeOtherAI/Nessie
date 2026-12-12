@@ -1,5 +1,5 @@
 import { assertCurrentTeamContent, readTeamContentContext, type TeamContentContext } from './team-content-context'
-import { AttachmentRecordSchema, createApiResponseSchema, type AttachmentRecord } from '@nessie/schemas'
+import { AttachmentRecordSchema, createApiResponseSchema, type ApiResponse, type AttachmentRecord } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 import {
   downloadNativeFile, readNativeDownloadBlob, usesNativeFileDownload,
@@ -22,70 +22,69 @@ import {
 
 export type { AttachmentRecord } from '@nessie/schemas'
 
-// Multipart upload helper. The shared JSON ApiClient cannot send FormData, so
-// attachments POST to /api/uploads with a raw fetch carrying the bearer token.
-export const uploadAttachment = async (
+const sendMultipart = async (
+  method: 'POST' | 'PUT',
+  path: string,
   file: File,
   token: string | null,
-): Promise<AttachmentRecord> => {
+  fields?: Record<string, string>,
+): Promise<{ context: TeamContentContext; response: Response }> => {
   const context = readTeamContentContext()
   const form = new FormData()
   form.append('file', file)
-
-  const headers = new Headers()
-  if (token) {
-    headers.set('authorization', `Bearer ${token}`)
+  if (fields) {
+    for (const [key, value] of Object.entries(fields)) form.append(key, value)
   }
-
-  const response = await fetch(`${getBaseUrl()}/api/uploads`, {
+  const headers = new Headers()
+  if (token) headers.set('authorization', `Bearer ${token}`)
+  const response = await fetch(`${getBaseUrl()}${path}`, {
     body: form,
     headers,
-    method: 'POST',
+    method,
     signal: context.signal,
   })
+  return { context, response }
+}
 
+export const putMultipart = async <TData>(
+  path: string,
+  file: File,
+  fields: Record<string, string>,
+  token: string | null,
+): Promise<TData> => {
+  const { context, response } = await sendMultipart('PUT', path, file, token, fields)
   if (!response.ok) {
     const text = await response.text()
     throw new Error(text || `${response.status} ${response.statusText}`)
   }
+  const payload = (await response.json()) as ApiResponse<TData>
+  assertCurrentTeamContent(context)
+  return payload.data
+}
 
+export const uploadAttachment = async (
+  file: File,
+  token: string | null,
+): Promise<AttachmentRecord> => {
+  const { context, response } = await sendMultipart('POST', '/api/uploads', file, token)
+  if (!response.ok) {
+    const text = await response.text()
+    throw new Error(text || `${response.status} ${response.statusText}`)
+  }
   const payload = createApiResponseSchema(AttachmentRecordSchema).parse(await response.json())
   assertCurrentTeamContent(context)
   return payload.data
 }
 
-// Multipart PUT of an UnlikeOtherAI-hosted avatar — the team ("company")
-// picture or the signed-in person's own profile photo. Like uploadAttachment
-// this bypasses the JSON ApiClient because it cannot send FormData; unlike it,
-// the bytes are relayed straight to UnlikeOtherAI and never stored by Nessie.
 const uploadRelayedAvatar = async (
   path: string,
   file: File,
   token: string | null,
 ): Promise<void> => {
-  const context = readTeamContentContext()
-  const form = new FormData()
-  form.append('file', file)
-
-  const headers = new Headers()
-  if (token) {
-    headers.set('authorization', `Bearer ${token}`)
-  }
-
-  const response = await fetch(`${getBaseUrl()}${path}`, {
-    body: form,
-    headers,
-    method: 'PUT',
-    signal: context.signal,
-  })
-
+  const { response } = await sendMultipart('PUT', path, file, token)
   if (!response.ok) {
-    const payload = (await response.json().catch(() => null)) as
-      | { error?: { message?: string } }
-      | null
-    throw new Error(
-      payload?.error?.message || `${response.status} ${response.statusText}`,
-    )
+    const payload = (await response.json().catch(() => null)) as { error?: { message?: string } } | null
+    throw new Error(payload?.error?.message || `${response.status} ${response.statusText}`)
   }
 }
 

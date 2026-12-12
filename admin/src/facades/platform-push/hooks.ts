@@ -6,7 +6,7 @@ import type {
   PushTestResult,
   UiLanguage,
 } from '@nessie/schemas'
-import { putMultipart } from '../../lib/multipart'
+import { putMultipart } from '../../lib/uploads'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { platformPushKeys } from './keys'
