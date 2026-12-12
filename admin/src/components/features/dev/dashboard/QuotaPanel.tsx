@@ -1,15 +1,39 @@
 import type { ExecutorSubscription, ExecutorUsageWindow } from '@nessie/schemas'
-import { faClaude, faGoogle, faOpenai, faXTwitter } from '@fortawesome/free-brands-svg-icons'
-import { faArrowPointer, faK, faTerminal } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
+import type { BrandMarkName } from '../../../../lib/brand-marks'
 import { formatDateTime, formatRelativeTime } from '../../../../i18n/formatters'
+import { Icon, type IconName } from '../../../primitives/icons'
+import { BrandGlyph } from '../../brand-marks'
 import { dashboardAccounts, headlineWindow, metricColor, type DashboardLayout, type DashboardReading } from './dashboard-model'
 import { MonitorBar, MonitorRing } from './MonitorVisuals'
 import { QuotaSkeleton } from './ComputerDashboardSkeleton'
 
-const PROVIDER_GLYPHS = { claude: faClaude, codex: faOpenai, kimi: faK, grok: faXTwitter,
-  grok_build: faXTwitter, cursor: faArrowPointer, antigravity: faGoogle, opencode: faTerminal }
+type ProviderGlyph =
+  | { kind: 'brand'; name: BrandMarkName }
+  | { kind: 'icon'; name: IconName }
+  | { kind: 'letter'; text: string }
+
+const PROVIDER_GLYPHS: Record<ExecutorSubscription['provider'], ProviderGlyph> = {
+  claude: { kind: 'brand', name: 'claude' },
+  codex: { kind: 'brand', name: 'openai' },
+  kimi: { kind: 'letter', text: 'K' },
+  grok: { kind: 'brand', name: 'x' },
+  grok_build: { kind: 'brand', name: 'x' },
+  cursor: { kind: 'icon', name: 'pointer' },
+  antigravity: { kind: 'brand', name: 'google' },
+  opencode: { kind: 'icon', name: 'terminal' },
+}
+
+const ProviderMark = ({ provider }: { provider: ExecutorSubscription['provider'] }) => {
+  const glyph = PROVIDER_GLYPHS[provider]
+  if (glyph.kind === 'brand') {
+    return <BrandGlyph className="monitor-provider-glyph" name={glyph.name} />
+  }
+  if (glyph.kind === 'letter') {
+    return <span aria-hidden="true" className="monitor-provider-glyph font-bold leading-none">{glyph.text}</span>
+  }
+  return <Icon aria-hidden="true" className="monitor-provider-glyph" name={glyph.name} size="md" />
+}
 
 export const QuotaPanel = ({ readings, layout, now }: {
   readings: DashboardReading[]; layout: DashboardLayout; now: number
@@ -72,8 +96,7 @@ export const QuotaPanel = ({ readings, layout, now }: {
           <p className="monitor-account-computers">{account.computers.map(computer => computer.label).join(' · ')}</p>
           <div className="monitor-quota-primary">
             {layout === '1a' ? <MonitorRing label={t('dashboard.left')} value={left} remaining>
-              <FontAwesomeIcon aria-hidden="true" className="monitor-provider-glyph"
-                icon={PROVIDER_GLYPHS[subscription.provider]} />
+              <ProviderMark provider={subscription.provider} />
             </MonitorRing> : null}
             {layout === '1c' && primary?.resetsAt ? <div className="monitor-reset-countdown"
               title={formatDateTime(primary.resetsAt, locale)}>

@@ -1,13 +1,8 @@
 import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {
-  faMicrophone,
-  faMicrophoneSlash,
-  faPhoneSlash,
-} from '@fortawesome/free-solid-svg-icons'
 
+import { Icon } from '../../primitives/icons'
 import { Dialog } from '../../shared/Dialog'
 import type { VoiceCallState } from '../../../facades/voice/voice-call-client'
 
@@ -172,11 +167,11 @@ const VoiceCallDialog = ({
                 onClick={onToggleMute}
                 type="button"
               >
-                <FontAwesomeIcon icon={state.muted ? faMicrophoneSlash : faMicrophone} />
+                <Icon name={state.muted ? 'micOff' : 'mic'} size="sm" />
                 <span className="ml-2">{state.muted ? t('child.voice.unmute') : t('child.voice.mute')}</span>
               </button>
               <button className="admin-button admin-button-danger" onClick={onEnd} type="button">
-                <FontAwesomeIcon icon={faPhoneSlash} />
+                <Icon name="phoneOff" size="sm" />
                 <span className="ml-2">{t('child.voice.endCall')}</span>
               </button>
             </>

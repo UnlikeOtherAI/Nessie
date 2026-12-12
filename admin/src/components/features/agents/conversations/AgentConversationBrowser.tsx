@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { CONVERSATION_SEARCH_MAX_CHARS } from '@nessie/schemas'
+
+import { Icon } from '../../../primitives/icons'
 
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue'
 import type { AgentRecord } from '../../../../lib/api-client'
@@ -77,7 +77,7 @@ export const AgentConversationBrowser = ({
         testIds={{ button: 'agent-conversations-browser-start', nudge: 'agent-conversations-browser-nudge' }}
       /> : null}
       <label className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[color:var(--tx)] hover:bg-[color:var(--conversations-row-hover)] focus-within:bg-[color:var(--conversations-row-hover)]">
-        <FontAwesomeIcon aria-hidden className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx2)]" icon={faMagnifyingGlass} />
+        <Icon className="text-[color:var(--tx2)]" name="search" size="sm" />
         <input
           aria-label={t('browser.searchLabel', { name })}
           autoComplete="off"

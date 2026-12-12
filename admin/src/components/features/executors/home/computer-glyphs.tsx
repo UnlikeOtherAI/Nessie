@@ -1,16 +1,16 @@
-import { faApple, faLinux, faWindows } from '@fortawesome/free-brands-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import type { BrandMarkName } from '../../../../lib/brand-marks'
 import { Icon } from '../../../primitives/icons'
+import { BrandGlyph } from '../../brand-marks'
 import type { ComputerOs } from './computers-home-model'
 
-const OS_ICONS = { linux: faLinux, macos: faApple, windows: faWindows } as const
+const OS_ICONS: Record<ComputerOs, BrandMarkName> = { linux: 'linux', macos: 'apple', windows: 'windows' }
 
 /**
  * The platform's own mark, used wherever a computer is named; a plain
  * computer before the machine has said which platform it is.
  */
 export const OsGlyph = ({ className, os }: { className?: string; os: ComputerOs | null | undefined }) => (
-  os ? <FontAwesomeIcon aria-hidden className={className} icon={OS_ICONS[os]} />
+  os ? <BrandGlyph className={className} name={OS_ICONS[os]} />
     : <span aria-hidden className={`inline-flex items-center justify-center ${className ?? ''}`}>
       <Icon name="computer" size="md" />
     </span>

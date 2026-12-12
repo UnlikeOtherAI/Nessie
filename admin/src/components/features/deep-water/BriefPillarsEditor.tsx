@@ -1,6 +1,5 @@
-import { faArrowDown, faArrowUp, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../../primitives/icons'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Input } from '../../shared/FormControls'
 import { PILLAR_MAX_LENGTH, PILLARS_MAX, pillarsProblem } from './brief-edits'
@@ -82,7 +81,7 @@ export const BriefPillarsEditor = ({
                   onClick={() => onChange(move(pillars, index, index - 1))}
                   type="button"
                 >
-                  <FontAwesomeIcon className="h-3 w-3" icon={faArrowUp} />
+                  <Icon className="h-3 w-3" name="arrowUp" size="xs" />
                 </button>
                 <button
                   aria-label={t('brief.movePillarDown', { number: index + 1 })}
@@ -91,7 +90,7 @@ export const BriefPillarsEditor = ({
                   onClick={() => onChange(move(pillars, index, index + 1))}
                   type="button"
                 >
-                  <FontAwesomeIcon className="h-3 w-3" icon={faArrowDown} />
+                  <Icon className="h-3 w-3" name="arrowDown" size="xs" />
                 </button>
                 <button
                   aria-label={t('brief.removePillar', { number: index + 1 })}
@@ -99,7 +98,7 @@ export const BriefPillarsEditor = ({
                   onClick={() => onChange(pillars.filter((_, at) => at !== index))}
                   type="button"
                 >
-                  <FontAwesomeIcon className="h-3 w-3" icon={faXmark} />
+                  <Icon className="h-3 w-3" name="x" size="xs" />
                 </button>
               </div>
             </li>

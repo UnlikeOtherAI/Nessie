@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MailAutomationAction, MailAutomationSettings as Settings } from '@nessie/schemas'
+import { Icon } from '../../primitives/icons'
 import { useMailAutomationSettings, useSetMailAutomationSettings } from '../../../facades/accounts/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -32,7 +31,7 @@ const ReaderState = ({ state, id }: { state: ReaderStateValue | undefined; id?: 
     : state.status === 'needs_reauthorization' ? triggerText('status.needsReauthorization')
       : triggerText(`status.${state.status}`)
   return <span id={id} className="inline-flex items-center gap-1.5 text-[color:var(--danger-text)]">
-    <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+    <Icon name="x" size="sm" />
     {state.triggerId ? <Link to={triggerUrl(state.triggerId)} className="underline">{reason}</Link> : reason}
   </span>
 }
