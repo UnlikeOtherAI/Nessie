@@ -45,6 +45,22 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
+  [
+    'api/src/sections/comms/routes/comms/customer-authorities.ts -> api/src/db/seed-connectors',
+    'Moves to platform/db.ts or sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/comms/routes/comms/customer-authorities.ts -> api/src/services/deepcrm-activation',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/comms/routes/comms/customer-authorities.ts -> api/src/services/deepcrm-readiness',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/comms/routes/comms/customer-authorities.ts -> api/src/services/deepcrm-sync',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
 ])
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?\s+from\s+['"](\.\.?\/[^'"]+)['"]|import\s*\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g

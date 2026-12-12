@@ -85,7 +85,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 ## One team switch: the Clients CRM choice
 
 - **Choosing DeepCRM in Clients › CRM settings is the only way on.**
-  `PUT /api/comms/crm-authorities/:teamId` with `provider: 'deepcrm'` (a UOA
+  `PUT /api/v1/comms/crm-authorities/:teamId` with `provider: 'deepcrm'` (a UOA
   team owner or admin, or an organisation owner or admin, on a UOA-linked team)
   first reads DeepCRM's list as the saving person, then, inside the authority
   lock, upserts the authority and runs `enableDeepCrmForTeam`: it provisions the

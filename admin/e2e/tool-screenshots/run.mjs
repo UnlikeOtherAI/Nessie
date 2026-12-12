@@ -180,7 +180,7 @@ const openCase = async (browser, surface, contextOptions) => {
     if (path === `/api/agents/${AGENT_ID}/messages`) return route.fulfill({ json: pagedEmpty })
     if (path === `/api/agents/${AGENT_ID}/conversations`) return route.fulfill({ json: pagedEmpty })
     // The agent has no email address: the Activity tab reads that as no Mailbox section.
-    if (path === `/api/agents/${AGENT_ID}/mailbox`) {
+    if (path === `/api/v1/comms/agents/${AGENT_ID}/mailbox`) {
       return route.fulfill({ json: { error: { code: 'MAILBOX_NOT_FOUND', message: 'No mailbox' } }, status: 404 })
     }
     state.unexpected.push(`GET ${path}`)

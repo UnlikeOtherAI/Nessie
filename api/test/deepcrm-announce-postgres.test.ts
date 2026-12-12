@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 
 import { DeepCrmToolGroupsResponseSchema, UserAlertRecordSchema } from '@nessie/schemas'
 
-import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
+import { registerCommsCustomerAuthorityRoutes } from '../src/sections/comms/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
 import { listUserAlerts } from '../src/services/alerts.js'
-import type { CustomerProvider } from '../src/services/comms/customer-provider.js'
+import type { CustomerProvider } from '../src/sections/comms/services/comms/customer-provider.js'
 import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
 import {
   actorFor,
@@ -57,11 +57,13 @@ const toolsChangedAlerts = (s: DeepCrmSeed) => s.prisma.userAlert.findMany({
 withDeepCrmSeed('choosing DeepCRM, and leaving it, redraws open pages and rings nobody', async (s) => {
   const owner = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
   const { app, deps, published } = routeApp(s, owner)
-  registerCommsCustomerAuthorityRoutes(app, deps, async () => '123456', {
-    resolveProvider: preparedProvider, readTools: scriptedProbe(async () => freshList()),
-  })
+  await app.register(async (scoped) => {
+    registerCommsCustomerAuthorityRoutes(scoped, deps, async () => '123456', {
+      resolveProvider: preparedProvider, readTools: scriptedProbe(async () => freshList()),
+    })
+  }, { prefix: '/api/v1/comms' })
   const saved = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
   })
   assert.equal(saved.statusCode, 200, saved.body)
   assert.deepEqual(productFrames(published), [expectedFrame(s)])
@@ -69,7 +71,7 @@ withDeepCrmSeed('choosing DeepCRM, and leaving it, redraws open pages and rings 
     'the person who chose DeepCRM is looking at its tools; the first projection rings nobody')
 
   const hubspot = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
     payload: { provider: 'hubspot', accessToken: 'a-hubspot-token-long-enough', dedicatedScopeConfirmed: true },
   })
   assert.equal(hubspot.statusCode, 200, hubspot.body)

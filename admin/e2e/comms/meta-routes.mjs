@@ -15,12 +15,12 @@ export const refuse = (route, { code, status, details }) => route.fulfill({
   status,
 })
 
-const endpointRoute = /^\/api\/comms\/endpoints\/([^/]+)(?:\/(.+))?$/
-const conversationRoute = /^\/api\/comms\/conversations\/([^/]+)(?:\/(.+))?$/
+const endpointRoute = /^\/api\/v1\/comms\/endpoints\/([^/]+)(?:\/(.+))?$/
+const conversationRoute = /^\/api\/v1\/comms\/conversations\/([^/]+)(?:\/(.+))?$/
 
 export const respondMeta = ({ body, method, pathname, route, state }) => {
-  if (pathname === '/api/comms/meta/status' && method === 'GET') return json(route, state.status())
-  if (pathname === '/api/comms/meta/connect' && method === 'POST') {
+  if (pathname === '/api/v1/comms/meta/status' && method === 'GET') return json(route, state.status())
+  if (pathname === '/api/v1/comms/meta/connect' && method === 'POST') {
     const refusal = state.takeStartRefusal()
     if (refusal || !state.status().configured) {
       return refuse(route, refusal ?? { code: 'META_NOT_CONFIGURED', status: 503 })
@@ -30,7 +30,7 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
       sessionId: metaIds.session,
     })
   }
-  const connect = pathname.match(/^\/api\/comms\/meta\/connect\/([^/]+)(\/complete)?$/)
+  const connect = pathname.match(/^\/api\/v1\/comms\/meta\/connect\/([^/]+)(\/complete)?$/)
   if (connect) {
     const session = state.session()
     if (connect[1] !== session.id) return refuse(route, { code: 'NOT_FOUND', status: 404 })

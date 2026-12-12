@@ -117,16 +117,16 @@ dbTest('contacts never cross a team: one address in two teams is two contacts, e
     const b = await seed.hear(seed.endpoints.sales, { provider: 'email', from: 'shared@example.cz' })
     assert.notEqual(a.contactId, b.contactId)
 
-    const listed = await api.get('/api/comms/contacts')
+    const listed = await api.get('/api/v1/comms/contacts')
     assert.equal(listed.statusCode, 200, listed.body)
     const rows = CommsContactListResponseSchema.parse(listed.json().data).rows
     assert.deepEqual(rows.map((row) => row.kind === 'contact' && row.id), [a.contactId])
-    assert.equal((await api.get(`/api/comms/contacts?teamId=${seed.teamB}`)).statusCode, 404)
-    assert.equal((await api.get(`/api/comms/contacts/${b.contactId}`)).statusCode, 404)
+    assert.equal((await api.get(`/api/v1/comms/contacts?teamId=${seed.teamB}`)).statusCode, 404)
+    assert.equal((await api.get(`/api/v1/comms/contacts/${b.contactId}`)).statusCode, 404)
 
     const contact = await prisma.commsContact.findUniqueOrThrow({ where: { id: a.contactId } })
     const other = await prisma.commsContact.findUniqueOrThrow({ where: { id: b.contactId } })
-    const merge = await api.send('POST', `/api/comms/contacts/${a.contactId}/merge`, {
+    const merge = await api.send('POST', `/api/v1/comms/contacts/${a.contactId}/merge`, {
       mergedContactId: b.contactId, survivorRevision: contact.revision, mergedRevision: other.revision,
     })
     assert.equal(merge.statusCode, 404, 'a contact in a team the caller cannot see is not found, not in conflict')

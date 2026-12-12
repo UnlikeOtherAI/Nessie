@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
-import { registerMailboxRoutes } from '../src/routes/mailbox.js'
+import { registerMailboxRoutes } from '../src/sections/comms/routes/mailbox.js'
 import { registerPlanRoutes } from '../src/routes/plans.js'
 import { registerToolRoutes } from '../src/routes/tools.js'
 import { registerExecutionEnvironmentRoutes } from '../src/routes/execution-environments.js'
@@ -98,12 +98,20 @@ const buildApp = <T extends (app: FastifyInstance, deps: unknown) => void>(
 dbTest('mailbox: a message for a thread outside the org maps to 404 MAILBOX_THREAD_NOT_FOUND', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerMailboxRoutes, prisma, actorFor(s))
+  const app = buildApp(
+    (instance, deps) => {
+      void instance.register(async (scoped) => {
+        registerMailboxRoutes(scoped, deps as never)
+      }, { prefix: '/api/v1/comms' })
+    },
+    prisma,
+    actorFor(s),
+  )
   try {
     const response = await app.inject({
       method: 'POST',
       payload: { body: 'hello', threadId: randomUUID() },
-      url: '/api/mailbox',
+      url: '/api/v1/comms/mailbox',
     })
     assert.equal(response.statusCode, 404)
     assert.equal(
@@ -120,12 +128,20 @@ dbTest('mailbox: a message for a thread outside the org maps to 404 MAILBOX_THRE
 dbTest('mailbox: a channelId that does not match the thread maps to 400 MAILBOX_THREAD_CHANNEL_MISMATCH', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerMailboxRoutes, prisma, actorFor(s))
+  const app = buildApp(
+    (instance, deps) => {
+      void instance.register(async (scoped) => {
+        registerMailboxRoutes(scoped, deps as never)
+      }, { prefix: '/api/v1/comms' })
+    },
+    prisma,
+    actorFor(s),
+  )
   try {
     const response = await app.inject({
       method: 'POST',
       payload: { body: 'hello', channelId: randomUUID(), threadId: s.threadId },
-      url: '/api/mailbox',
+      url: '/api/v1/comms/mailbox',
     })
     assert.equal(response.statusCode, 400)
     assert.equal(

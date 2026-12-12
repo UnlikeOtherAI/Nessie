@@ -87,7 +87,7 @@ const listAndDialog = async (h) => {
   dialog = await openAddChannel(page)
   await dialog.locator('[data-testid="add-channel-meta"]').click()
   await page.waitForURL('https://www.facebook.com/v26.0/dialog/oauth**')
-  sameJson(h.posted('POST', '/api/comms/meta/connect').at(-1), {}, 'the connect start body')
+  sameJson(h.posted('POST', '/api/v1/comms/meta/connect').at(-1), {}, 'the connect start body')
 }
 
 const connectForm = async (h) => {
@@ -153,7 +153,7 @@ const connectForm = async (h) => {
   await page.getByRole('switch', { name: 'Send replies from Nessie' }).click()
   await connect.click()
   await page.waitForURL(`**${FACEBOOK}`)
-  sameJson(h.posted('POST', `/api/comms/meta/connect/${metaIds.session}/complete`).at(-1), {
+  sameJson(h.posted('POST', `/api/v1/comms/meta/connect/${metaIds.session}/complete`).at(-1), {
     teamId: metaIds.teamSales,
     selections: [
       { pageId: '100200300', facebook: true, instagram: false },

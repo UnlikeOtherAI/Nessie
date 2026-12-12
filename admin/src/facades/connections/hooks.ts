@@ -22,7 +22,7 @@ export const useCommsConnections = () => {
   const apiClient = useApiClient()
   return useQuery<CommsConnectionListResponse>({
     queryKey: commsKeys.connections,
-    queryFn: () => apiClient.get('/api/comms/connections'),
+    queryFn: () => apiClient.get('/api/v1/comms/connections'),
   })
 }
 
@@ -37,7 +37,7 @@ export const useCommsProviders = () => {
   const apiClient = useApiClient()
   return useQuery<CommsProvidersResponse>({
     queryKey: commsKeys.providers,
-    queryFn: () => apiClient.get('/api/comms/providers'),
+    queryFn: () => apiClient.get('/api/v1/comms/providers'),
     staleTime: Infinity,
   })
 }
@@ -47,7 +47,7 @@ export const useCommsConnection = (id: string | null) => {
   return useQuery<CommsConnectionDetail>({
     placeholderData: keepPreviousData,
     queryKey: commsKeys.connection(id ?? 'none'),
-    queryFn: () => apiClient.get(`/api/comms/connections/${id}`),
+    queryFn: () => apiClient.get(`/api/v1/comms/connections/${id}`),
     enabled: id !== null,
   })
 }
@@ -81,7 +81,7 @@ export const useStartCommsConnection = () => {
       if (normalized.connectionId) body.connectionId = normalized.connectionId
       if (normalized.loginHint) body.loginHint = normalized.loginHint
       return apiClient.post<CommsConnectionStartResponse>(
-        `/api/comms/connections/${normalized.provider}/start`,
+        `/api/v1/comms/connections/${normalized.provider}/start`,
         body,
       )
     },
@@ -99,7 +99,7 @@ export const useUpdateCommsCapabilities = () => {
   return useMutation({
     mutationFn: (input: { id: string; disabledCapabilities: GoogleCapabilityId[] }) =>
       apiClient.patch<CommsConnectionDetail>(
-        `/api/comms/connections/${input.id}/capabilities`,
+        `/api/v1/comms/connections/${input.id}/capabilities`,
         { disabledCapabilities: input.disabledCapabilities },
       ),
     onSuccess: (_data, input) => {
@@ -116,7 +116,7 @@ export const useUpdateCommsResources = () => {
   return useMutation({
     mutationFn: (input: { id: string; resources: CommsResourceToggle[] }) =>
       apiClient.patch<CommsConnectionDetail>(
-        `/api/comms/connections/${input.id}/resources`,
+        `/api/v1/comms/connections/${input.id}/resources`,
         { resources: input.resources },
       ),
     onSuccess: (_data, input) => {
@@ -132,7 +132,7 @@ export const useResyncCommsConnection = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) =>
-      apiClient.post<{ queued: boolean }>(`/api/comms/connections/${id}/resync`),
+      apiClient.post<{ queued: boolean }>(`/api/v1/comms/connections/${id}/resync`),
     onSuccess: (_data, id) => {
       void queryClient.invalidateQueries({ queryKey: commsKeys.connection(id) })
     },
@@ -144,7 +144,7 @@ export const useDisconnectCommsConnection = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) =>
-      apiClient.delete<void>(`/api/comms/connections/${id}`),
+      apiClient.delete<void>(`/api/v1/comms/connections/${id}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: commsKeys.connections })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
@@ -157,7 +157,7 @@ export const useDeleteCommsData = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) =>
-      apiClient.delete<void>(`/api/comms/connections/${id}/data`),
+      apiClient.delete<void>(`/api/v1/comms/connections/${id}/data`),
     onSuccess: (_data, id) => {
       void queryClient.invalidateQueries({ queryKey: commsKeys.connection(id) })
       void queryClient.invalidateQueries({ queryKey: commsKeys.connections })

@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerConnectedMailRoutes } from '../src/routes/connected-mail.js'
+import { registerConnectedMailRoutes } from '../src/sections/comms/routes/connected-mail.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const USER_ID = '22222222-2222-4222-8222-222222222222'
@@ -46,34 +46,36 @@ const makeApp = (input: {
     mailboxSendAction: { findFirst: async () => input.sendActionFindFirst?.() ?? null },
   } as unknown as PrismaClient
   const app = Fastify()
-  registerConnectedMailRoutes(app, {
-    allowedCorsOrigins: new Set(),
-    authSecret: 'test-secret',
-    config: { mode: 'local' },
-    isJsonContentType: (request: { headers: Record<string, string | undefined> }) =>
-      /^application\/json(?:;|$)/i.test(request.headers['content-type'] ?? ''),
-    parseHeaderValue: (value: string | string[] | undefined) =>
-      typeof value === 'string' ? value.trim() || undefined : undefined,
-    prisma,
-    requireActorContext: (
-      _request: unknown,
-      reply: { code: (status: number) => { send: (body: unknown) => void } },
-    ) => {
-      if (input.authenticated === false) {
-        reply.code(401).send({ error: { code: 'UNAUTHORIZED' } })
-        return null
-      }
-      return context(input.actorType)
-    },
-    requireUserActor: (
-      value: AuthorizedActionContext,
-      reply: { code: (status: number) => { send: (body: unknown) => void } },
-    ) => {
-      if (value.actor.actorType === 'user') return true
-      reply.code(403).send({ error: { code: 'FORBIDDEN' } })
-      return false
-    },
-  } as never)
+  void app.register(async (scoped) => {
+    registerConnectedMailRoutes(scoped, {
+      allowedCorsOrigins: new Set(),
+      authSecret: 'test-secret',
+      config: { mode: 'local' },
+      isJsonContentType: (request: { headers: Record<string, string | undefined> }) =>
+        /^application\/json(?:;|$)/i.test(request.headers['content-type'] ?? ''),
+      parseHeaderValue: (value: string | string[] | undefined) =>
+        typeof value === 'string' ? value.trim() || undefined : undefined,
+      prisma,
+      requireActorContext: (
+        _request: unknown,
+        reply: { code: (status: number) => { send: (body: unknown) => void } },
+      ) => {
+        if (input.authenticated === false) {
+          reply.code(401).send({ error: { code: 'UNAUTHORIZED' } })
+          return null
+        }
+        return context(input.actorType)
+      },
+      requireUserActor: (
+        value: AuthorizedActionContext,
+        reply: { code: (status: number) => { send: (body: unknown) => void } },
+      ) => {
+        if (value.actor.actorType === 'user') return true
+        reply.code(403).send({ error: { code: 'FORBIDDEN' } })
+        return false
+      },
+    } as never)
+  }, { prefix: '/api/v1/comms' })
   return { app, seen }
 }
 
@@ -81,7 +83,7 @@ test('mail accounts are user-only, private no-store, and tenant-scoped', async (
   const { app, seen } = makeApp()
   await app.ready()
   try {
-    const response = await app.inject({ method: 'GET', url: '/api/mail/accounts' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/comms/mail/accounts' })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     assert.equal(response.json().data[0].id, ACCOUNT_ID)
@@ -104,8 +106,8 @@ test('mail routes require an authenticated human actor', async () => {
   const agent = makeApp({ actorType: 'agent' })
   await Promise.all([unauthenticated.app.ready(), agent.app.ready()])
   try {
-    assert.equal((await unauthenticated.app.inject({ method: 'GET', url: '/api/mail/accounts' })).statusCode, 401)
-    assert.equal((await agent.app.inject({ method: 'GET', url: '/api/mail/accounts' })).statusCode, 403)
+    assert.equal((await unauthenticated.app.inject({ method: 'GET', url: '/api/v1/comms/mail/accounts' })).statusCode, 401)
+    assert.equal((await agent.app.inject({ method: 'GET', url: '/api/v1/comms/mail/accounts' })).statusCode, 403)
   } finally {
     await Promise.all([unauthenticated.app.close(), agent.app.close()])
   }
@@ -115,9 +117,9 @@ test('thread routes refuse invalid params and query before provider work', async
   const { app } = makeApp()
   await app.ready()
   try {
-    const source = await app.inject({ method: 'GET', url: `/api/mail/accounts/nope/${ACCOUNT_ID}/threads` })
+    const source = await app.inject({ method: 'GET', url: `/api/v1/comms/mail/accounts/nope/${ACCOUNT_ID}/threads` })
     assert.equal(source.statusCode, 400)
-    const query = await app.inject({ method: 'GET', url: `/api/mail/accounts/gmail/${ACCOUNT_ID}/threads?pageSize=101` })
+    const query = await app.inject({ method: 'GET', url: `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/threads?pageSize=101` })
     assert.equal(query.statusCode, 400)
   } finally {
     await app.close()
@@ -128,7 +130,7 @@ test('mail mutations require an allowed origin, JSON and a non-empty body', asyn
   const { app } = makeApp()
   await app.ready()
   try {
-    const url = `/api/mail/accounts/gmail/${ACCOUNT_ID}/drafts`
+    const url = `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/drafts`
     const headers = { origin: 'http://localhost:5455', 'content-type': 'application/json' }
     const noOrigin = await app.inject({ method: 'POST', url, payload: { to: ['a@example.test'] } })
     assert.equal(noOrigin.statusCode, 403)
@@ -165,8 +167,8 @@ test('mail contracts refuse supplied From and unknown fields before a send or dr
     const spoofed = { ...valid, from: 'spoof@example.test' }
 
     for (const url of [
-      `/api/mail/accounts/gmail/${ACCOUNT_ID}/drafts`,
-      `/api/mail/accounts/mailbox/${ACCOUNT_ID}/send`,
+      `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/drafts`,
+      `/api/v1/comms/mail/accounts/mailbox/${ACCOUNT_ID}/send`,
     ]) {
       const refused = await app.inject({ method: 'POST', url, headers, payload: spoofed })
       assert.equal(refused.statusCode, 400, `${url} accepted a client-supplied From`)
@@ -195,13 +197,13 @@ test('SMTP action status is user-entitled and explicitly private no-store', asyn
   await app.ready()
   try {
     const response = await app.inject({
-      method: 'GET', url: `/api/mail/accounts/mailbox/${ACCOUNT_ID}/send-actions/${actionId}`,
+      method: 'GET', url: `/api/v1/comms/mail/accounts/mailbox/${ACCOUNT_ID}/send-actions/${actionId}`,
     })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     assert.deepEqual(response.json().data, { id: actionId, state: 'delivery_unknown' })
     assert.equal((await app.inject({
-      method: 'GET', url: `/api/mail/accounts/gmail/${ACCOUNT_ID}/send-actions/${actionId}`,
+      method: 'GET', url: `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/send-actions/${actionId}`,
     })).statusCode, 409)
   } finally {
     await app.close()

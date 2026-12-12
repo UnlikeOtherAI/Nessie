@@ -20,8 +20,8 @@ test('both private mail-send approvals use one frozen-draft preview contract', (
     approvalKeys.mailSendDraft('gmail_draft_send', 'approval-1'),
     ['approvals', 'approval-1', 'mail-send-draft', 'gmail_draft_send'],
   )
-  assert.match(hooks, /\/api\/gmail\/drafts\/approvals\/\$\{approvalId\}\/draft/)
-  assert.match(hooks, /\/api\/mailbox-connections\/approvals\/\$\{approvalId\}\/draft/)
+  assert.match(hooks, /\/api\/v1\/comms\/gmail\/drafts\/approvals\/\$\{approvalId\}\/draft/)
+  assert.match(hooks, /\/api\/v1\/comms\/mailbox-connections\/approvals\/\$\{approvalId\}\/draft/)
   assert.match(gate, /gate\?\.toolName === 'mailbox_send' \|\| gate\?\.toolName === 'gmail_draft_send'/)
   assert.match(gate, /active && isMailSend && mailDraft\.data/)
   assert.match(gate, /active && isGmailSend && mailDraft\.data/)

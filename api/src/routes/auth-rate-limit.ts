@@ -214,15 +214,15 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   // executor-command-attachments.ts).
   ['/api/executor-daemon/commands/attachment', 'executorAttachmentIp'],
   ['/api/threads/:threadId/messages', 'threadMessageIp'],
-  ['/api/mailbox-connections/discover', 'mailboxDiscoverIp'],
+  ['/api/v1/comms/mailbox-connections/discover', 'mailboxDiscoverIp'],
   ['/api/triggers/webhook', 'triggerWebhookIp'],
   ['/api/triggers/:triggerId/webhook', 'triggerWebhookIp'],
-  ['/api/comms/webhooks/slack', 'commsWebhookIp'],
-  ['/api/comms/webhooks/google', 'commsWebhookIp'],
-  ['/api/comms/webhooks/meta', 'commsWebhookIp'],
+  ['/api/v1/comms/webhooks/slack', 'commsWebhookIp'],
+  ['/api/v1/comms/webhooks/google', 'commsWebhookIp'],
+  ['/api/v1/comms/webhooks/meta', 'commsWebhookIp'],
   ['/api/board-sources/webhooks/:provider', 'boardSourceWebhookIp'],
   ['/api/board-sources/webhooks/:provider/:token', 'boardSourceWebhookIp'],
-  ['/api/integrations/email/inbound', 'agentEmailInboundIp'],
+  ['/api/v1/comms/agent-email/inbound', 'agentEmailInboundIp'],
 ])
 
 /**

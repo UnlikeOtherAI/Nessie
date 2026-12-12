@@ -48,7 +48,7 @@ const commsCountsQuery = (api: ReturnType<typeof useApiClient>, teamId: string) 
   placeholderData: keepPreviousData,
   refetchInterval: 60_000,
   queryFn: async (): Promise<CommsConversationCounts> => CommsConversationCountsSchema.parse(
-    await api.get(`/api/comms/conversations/counts?${withTeam({}, teamId)}`),
+    await api.get(`/api/v1/comms/conversations/counts?${withTeam({}, teamId)}`),
   ),
 })
 
@@ -79,7 +79,7 @@ export const useCommsOverviewQueue = (tab: CommsOverviewQueueTab, page: number, 
     queryKey: customerCommsKeys.overviewQueue(tab, page, teamId),
     placeholderData: keepPreviousData,
     queryFn: async () => CommsOverviewQueueSchema.parse(await api.get(
-      `/api/comms/overview/queue?${withTeam({ tab, page: String(page) }, teamId)}`,
+      `/api/v1/comms/overview/queue?${withTeam({ tab, page: String(page) }, teamId)}`,
     )),
   })
 }
@@ -91,7 +91,7 @@ export const useCommsOverviewTeam = (teamId: string, enabled = true) => {
     enabled,
     placeholderData: keepPreviousData,
     queryFn: async () => CommsOverviewTeamSchema.parse(await api.get(
-      `/api/comms/overview/team?${withTeam({}, teamId)}`,
+      `/api/v1/comms/overview/team?${withTeam({}, teamId)}`,
     )),
   })
 }
@@ -102,7 +102,7 @@ export const useCommsOverviewTrend = (days: CommsOverviewTrendDays, timeZone: st
     queryKey: customerCommsKeys.overviewTrend(days, timeZone, teamId),
     placeholderData: keepPreviousData,
     queryFn: async () => CommsOverviewTrendSchema.parse(await api.get(
-      `/api/comms/overview/trend?${withTeam({ days: String(days), tz: timeZone }, teamId)}`,
+      `/api/v1/comms/overview/trend?${withTeam({ days: String(days), tz: timeZone }, teamId)}`,
     )),
   })
 }
@@ -114,7 +114,7 @@ export const useCommsOverviewLifecycle = (teamId: string, enabled = true) => {
     enabled,
     placeholderData: keepPreviousData,
     queryFn: async () => CommsOverviewLifecycleSchema.parse(await api.get(
-      `/api/comms/overview/lifecycle?${withTeam({}, teamId)}`,
+      `/api/v1/comms/overview/lifecycle?${withTeam({}, teamId)}`,
     )),
   })
 }

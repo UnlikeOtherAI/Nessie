@@ -161,7 +161,7 @@ const buildApp = async (input: {
   })
 
   // A public route the table says nothing about: it gets the floor.
-  app.post('/api/comms/webhooks/unknown-provider', { config: { public: true } }, async () => ({ ok: true }))
+  app.post('/api/v1/comms/webhooks/unknown-provider', { config: { public: true } }, async () => ({ ok: true }))
   // A public route the table names: it gets that bucket instead.
   app.post('/api/threads/:threadId/messages', { config: { public: true } }, async () => ({ ok: true }))
   // Neither public nor named: no limiter is consulted at all.
@@ -185,9 +185,9 @@ test('a public route nobody named a bucket for is still limited, on the floor bu
   const store = new FakeRateLimitStore()
   const { app } = await buildApp({ store })
 
-  assert.equal((await post(app, '/api/comms/webhooks/unknown-provider')).statusCode, 200)
-  assert.equal((await post(app, '/api/comms/webhooks/unknown-provider')).statusCode, 200)
-  const limited = await post(app, '/api/comms/webhooks/unknown-provider')
+  assert.equal((await post(app, '/api/v1/comms/webhooks/unknown-provider')).statusCode, 200)
+  assert.equal((await post(app, '/api/v1/comms/webhooks/unknown-provider')).statusCode, 200)
+  const limited = await post(app, '/api/v1/comms/webhooks/unknown-provider')
   assert.equal(limited.statusCode, 429)
   assert.equal(limited.json().error.code, 'RATE_LIMITED')
   // The clock stands 1 ms before the window rolls, so the second left in it

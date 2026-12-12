@@ -6,7 +6,7 @@ import type { MetaAppConfig, MetaGraphClient, MetaPage } from '@nessie/comms-met
 import { AT_REST_SECRET_PURPOSE, sealSecret, type EncryptionKeyRing } from '@nessie/runtime'
 
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import type { CommsMetaRuntime } from '../src/routes/comms/meta-runtime.js'
+import type { CommsMetaRuntime } from '../src/sections/comms/routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { actor } from './comms-fixture.js'
 

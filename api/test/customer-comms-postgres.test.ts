@@ -6,7 +6,7 @@ import {
   ConnectedMailError, sendConnectedMailboxMail, syncCommsMailboxEndpoint,
 } from '@nessie/team-admin'
 
-import { loadCommsConversationAccess } from '../src/services/comms/access.js'
+import { loadCommsConversationAccess } from '../src/sections/comms/services/comms/access.js'
 
 import { actor, enableCommsMonitor, withFixture } from './comms-fixture.js'
 

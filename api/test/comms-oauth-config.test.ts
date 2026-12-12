@@ -13,11 +13,11 @@ import {
   buildAuthorizeUrl,
   getCommsOAuthConfig,
   isCommsProviderConnectable,
-} from '../src/routes/comms/oauth-config.js'
+} from '../src/sections/comms/routes/comms/oauth-config.js'
 import {
   callbackErrorCode,
   callbackQueryErrorCode,
-} from '../src/routes/comms/oauth-routes.js'
+} from '../src/sections/comms/routes/comms/oauth-routes.js'
 
 test('Microsoft start uses PKCE, nonce and least-privilege Graph mail scopes', () => {
   const config = getCommsOAuthConfig('microsoft')
@@ -32,13 +32,13 @@ test('Microsoft start uses PKCE, nonce and least-privilege Graph mail scopes', (
   const url = new URL(buildAuthorizeUrl({
     config,
     clientId: 'client-id',
-    redirectUri: 'https://api.example.test/api/comms/connections/microsoft/callback',
+    redirectUri: 'https://api.example.test/api/v1/comms/connections/microsoft/callback',
     state: 'server-state',
     codeChallenge: 'challenge',
     nonce: 'nonce',
     loginHint: 'me@example.com',
   }))
-  assert.equal(url.searchParams.get('redirect_uri'), 'https://api.example.test/api/comms/connections/microsoft/callback')
+  assert.equal(url.searchParams.get('redirect_uri'), 'https://api.example.test/api/v1/comms/connections/microsoft/callback')
   assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
   assert.equal(url.searchParams.get('nonce'), 'nonce')
   assert.equal(url.searchParams.get('login_hint'), 'me@example.com')

@@ -397,7 +397,7 @@ const read = (rawPath: string): unknown => {
   if (path === '/api/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
   if (path.startsWith('/api/agents/')) return agentRecordFor(path.split('/')[3] ?? '')
   if (path === '/api/personal-assistant') return agentRecordFor(PA)
-  if (path === '/api/agent-email/config') return { available: false, reason: 'Not set up here.' }
+  if (path === '/api/v1/comms/agent-email/config') return { available: false, reason: 'Not set up here.' }
   if (path === '/api/apps/deep-crm') return deepCrmApp()
   if (path === THOUGHT_LOG_PATH) return thoughtLog()
   if (path.startsWith('/api/approvals/')) {
@@ -410,7 +410,7 @@ const read = (rawPath: string): unknown => {
         : found)
     }
   }
-  if (path === '/api/comms/crm-authorities') {
+  if (path === '/api/v1/comms/crm-authorities') {
     return {
       authorities: [{
         displayNameAttribute: 'name', emailAttribute: 'email', externalOrgId: 'uoa-org', externalTeamId: 'uoa-sales',
@@ -480,7 +480,7 @@ const write = async (method: string, path: string, body: unknown): Promise<unkno
     store.resolved.set(resolve[1]!, { note: answer.note ?? null, status: answer.resolution })
     return { id: resolve[1] }
   }
-  if (method === 'PUT' && path === `/api/comms/crm-authorities/${SALES}`) return { teamId: SALES }
+  if (method === 'PUT' && path === `/api/v1/comms/crm-authorities/${SALES}`) return { teamId: SALES }
   unknown.push(`${method} ${path}`)
   throw notFound()
 }
