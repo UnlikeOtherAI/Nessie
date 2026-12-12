@@ -106,11 +106,13 @@ test('booking retries preserve original source and exact arguments without creat
   const booking = { title: 'Appointment', start: new Date(Date.now() + 3_600_000).toISOString(),
     end: new Date(Date.now() + 7_200_000).toISOString() }
   const origin = { ...binding, kind: 'voice' as const, toolCallId: 'tool' }
-  const saved = { ...binding, toolCallId: 'tool', agentId: 'pa', booking }
+  const saved = { ...binding, toolCallId: 'tool', allocationId: 'allocation', responderId: 'agent', agentId: 'pa', booking }
   const db = {
     organization: { findUnique: async () => ({ externalOrgId: 'org' }) },
     team: { findFirst: async () => ({ externalOrgId: 'org', externalTeamId: 'team' }) },
     productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'owner', uoaTokenVersion: 1 }) },
+    user: { findUnique: async () => ({ id: ownerUserId }) },
+    channel: { findFirst: async () => ({ id: 'home', projectId: null, agentBindings: [{ agentId: 'pa' }] }) },
     smsOperation: { findUnique: async () => ({ kind: 'personal_voice_booking', input: saved }) },
     $executeRaw: async (query: TemplateStringsArray) => {
       assert.match(query.join(''), /pg_advisory_xact_lock/); return 1

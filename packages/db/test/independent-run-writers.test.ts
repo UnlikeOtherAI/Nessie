@@ -41,7 +41,7 @@ test('production Run writers go through a reviewed admission path', () => {
       assert.match(beforeRun, /await readTaskSetAttemptOrigin\(tx, set\.id\)\s+if \(!origin\) throw/, site)
       const attempt = source.indexOf('await tx.taskSetAttempt.create(', write.index)
       assert.ok(attempt > write.index, site)
-      const permit = /await recordRunAdmission\(tx, runId, origin\.verified, 'task_set_attempt'\)/
+      const permit = /await recordRunAdmission\(tx, runId, origin\.verified, 'task_set_attempt', item\.id\)/
       assert.match(source.slice(write.index, attempt), permit, site)
     } else {
       assert.match(source.slice(write.index),
