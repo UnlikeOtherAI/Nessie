@@ -1,0 +1,29 @@
+name: Setup CI toolchain
+description: Use baked Node 24 + pnpm 10.22.0 on build-1 when already present, falling back to pnpm/action-setup and actions/setup-node elsewhere.
+runs:
+  using: composite
+  steps:
+    - name: Check baked Node 24 and pnpm
+      id: check
+      shell: bash
+      run: |
+        node_ok=false
+        pnpm_ok=false
+        if command -v node >/dev/null 2>&1 && [[ "$(node -v 2>/dev/null || true)" == v24.* ]]; then
+          node_ok=true
+        fi
+        if command -v pnpm >/dev/null 2>&1 && [[ "$(pnpm -v 2>/dev/null || true)" == "10.22.0" ]]; then
+          pnpm_ok=true
+        fi
+        echo "node_ok=$node_ok" >> "$GITHUB_OUTPUT"
+        echo "pnpm_ok=$pnpm_ok" >> "$GITHUB_OUTPUT"
+
+    - name: Setup pnpm
+      if: steps.check.outputs.pnpm_ok != 'true'
+      uses: pnpm/action-setup@v4
+
+    - name: Setup Node.js
+      if: steps.check.outputs.node_ok != 'true'
+      uses: actions/setup-node@v4
+      with:
+        node-version: 24

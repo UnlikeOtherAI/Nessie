@@ -16,6 +16,8 @@ from pathlib import Path
 
 DATABASE = "/srv/forgejo/data/gitea/gitea.db"
 CACHE = Path("/var/cache/nessie-forgejo/shared")
+LOCAL_CACHE = Path("/var/cache/nessie-forgejo/local")
+LOCAL_CACHE_MAX_AGE_S = 7 * 24 * 3600
 DISPATCH = "/run/lock/nessie-ci-dispatch"  # run-ci-job.sh claims a job under this lock
 REGISTRY = "build1.unlikeotherai.com"
 PACKAGES = "http://127.0.0.1:3000/api/v1/packages/UnlikeOtherAI"
@@ -130,6 +132,31 @@ def clean_cache(since, running):
                     # The server drops the record of a missing file the next time a job asks for it.
                     blob(number).unlink()
         print(f"cache: {'would delete' if DRY_RUN else 'deleted'} {count} of {len(found)} entries, {freed >> 20} MiB")
+        clean_local_cache(LOCAL_CACHE, time.time() - LOCAL_CACHE_MAX_AGE_S)
+
+
+def clean_local_cache(root, cutoff_ts):
+    """Prune host-mounted Turbo / V8 compile / tsbuildinfo cache files untouched past cutoff_ts."""
+    if not root.exists():
+        return
+    freed = count = 0
+    for path in sorted(root.rglob("*"), reverse=True):
+        try:
+            st = path.stat()
+        except FileNotFoundError:
+            continue
+        if path.is_file() and max(st.st_mtime, st.st_atime) < cutoff_ts:
+            freed += st.st_size
+            count += 1
+            if not DRY_RUN:
+                path.unlink(missing_ok=True)
+        elif path.is_dir() and path.parent != root:
+            try:
+                if not any(path.iterdir()) and not DRY_RUN:
+                    path.rmdir()
+            except OSError:
+                pass
+    print(f"local-cache: {'would delete' if DRY_RUN else 'deleted'} {count} file(s), {freed >> 20} MiB")
 
 
 def clean_registry():

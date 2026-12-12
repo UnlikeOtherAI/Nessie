@@ -173,19 +173,28 @@ running when the queue replaces its candidate is stopped within 20 seconds, so
 the new candidate gets the slot.
 
 `next-ci-job.py` balances slots across active queue lanes (picking the lane
-with fewer running slots first) and prioritizes critical-path jobs (`scope`,
-`build`, `prepare-api-tests`, `typecheck`, `team-admin-db`, `api-shards`,
-`images`). Heavy compilers (`build`, `typecheck`, `images`) can each peak near
-9–11 GiB of build-1's 60 GiB, so at most two run at once (`MAX_COMPILING = 2`
-in `next-ci-job.py`, capped to at most one per active lane when two PRs run
-side by side). The remaining slots run lighter lint, schema preparation, and
-test jobs in parallel. Run `python3 infrastructure/forgejo/simulate_build1.py`
-to model build-1's 12-CPU / 60-GiB / 6-slot behavior for two PRs side by side.
+with fewer running slots first, and capping any single lane to 4 slots while a
+sibling lane is still in `scope`/`build` so the sibling fans out immediately)
+and prioritizes critical-path jobs (`scope`, `build`, `prepare-api-tests`,
+`api-shards`, `team-admin-db`, `executor-tests`, `typecheck`, `unit-tests`,
+`api-unit-tests`, `images`). Heavy compilers (`build`, `typecheck`, `images`)
+can each peak near 9–11 GiB of build-1's 60 GiB, so at most two run at once
+(`MAX_COMPILING = 2` in `next-ci-job.py`, capped to at most one per active lane
+when two PRs run side by side). The remaining slots run lighter lint, schema
+preparation, and test jobs in parallel. Run
+`python3 infrastructure/forgejo/simulate_build1.py` to model build-1's
+12-CPU / 60-GiB / 6-slot behavior for single PRs and two PRs side by side.
 
-A slot's engine runs on four of build-1's twelve CPUs and shares each of them
-with one other slot, so a job sizes itself for four CPUs. When every job saw
-all twelve, six test jobs ran 66 test files at once and each job took half as
-long again.
+A slot's engine uses a soft 6-CPU CFS cap (`--cpus=6`, `16 GiB` RAM) instead of
+a hard 4-CPU cpuset pin so when only 1 or 2 PRs are active they burst across
+all 12 host CPUs with zero stranded cores, while explicit `--test-concurrency`
+and `TURBO_CONCURRENCY` prevent oversubscription when all six slots are busy.
+Each slot engine bind-mounts `/var/cache/nessie-forgejo/local` at
+`/cache/nessie-ci` (`turbo`, `compile-cache`, `tsbuildinfo`), giving jobs
+local-NVMe Turbo task outputs, shared V8 compile caches, and incremental
+TypeScript `.tsbuildinfo` persistence without localhost HTTP round-trips.
+`Dockerfile.ci` bakes Node 24 and pnpm 10.22.0 into `nessie-ci-job:24.04` so
+`.github/actions/setup-toolchain` skips per-job tool downloads on build-1.
 
 Every slot shares one Actions cache. Installed dependencies, Turbo's task
 outputs, image layers and recorded test passes that one job saves are restored
@@ -196,12 +205,16 @@ Open **Details** beside a check to see its steps and log. A yellow job can
 be waiting for a slot or for a prerequisite. Optional jobs are skipped at the
 job `if:` level so unaffected checks consume zero runner slots.
 
-Type Check and Build run two compilers at once on build-1 (`COMPILERS` in
-`ci.yml`), and `build` warms the shared Turbo cache once before downstream
-`typecheck` and test jobs fan out so no downstream job cold-compiles the
-workspace. `prepare-api-tests` runs in parallel with `build`, migrates
+Type Check runs two compilers at once (`COMPILERS` in `ci.yml`) and restores
+incremental `.tsbuildinfo` caches from `/cache/nessie-ci/tsbuildinfo` (or
+Actions cache fallback); PR Build runs three concurrent tasks
+(`BUILD_COMPILERS` in `ci.yml`) and warms the Turbo cache once before
+downstream `typecheck` and test jobs fan out so no downstream job cold-compiles
+the workspace. `prepare-api-tests` runs in parallel with `build`, migrates
 PostgreSQL once without compiling workspace code, and uploads only the
 pre-migrated `.turbo/nessie-migrated-schema.sql` snapshot (~300 KB).
+Disposable CI Postgres containers are tuned via `scripts/tune-ci-postgres.sh`
+(`fsync=off`, `full_page_writes=off`, `synchronous_commit=off`, `jit=off`).
 
 ### What build-1 keeps
 

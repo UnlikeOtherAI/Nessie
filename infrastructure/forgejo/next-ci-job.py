@@ -18,12 +18,27 @@ WAITING, RUNNING = 5, 6  # Forgejo 15 models/actions.StatusWaiting and StatusRun
 QUEUE = "refs/heads/queue/"
 MAIN = "refs/heads/main"
 # Jobs that unblock downstream fan-out or sit on the critical path start first.
-FIRST = ("scope", "build", "prepare-api-tests", "typecheck", "team-admin-db", "api-shards", "images")
+FIRST = (
+    "scope",
+    "build",
+    "prepare-api-tests",
+    "api-shards",
+    "team-admin-db",
+    "executor-tests",
+    "typecheck",
+    "unit-tests",
+    "api-unit-tests",
+    "images",
+)
 # Heavy workspace/image compilers can each peak around 9-11 GiB of build-1's 60 GiB.
 # Capping to 2 total (1 per PR when two PRs run side by side) prevents both OOM
-# and 8-way tsc thrashing across the 12 shared CPUs.
+# and compiler thrashing across the 12 shared CPUs.
 COMPILING = ("build", "typecheck", "images")
 MAX_COMPILING = 2
+# When a sibling queue lane is still in `scope`/`build`, cap any single lane to
+# 4 slots so the sibling lane always gets at least 2 slots the instant its
+# build finishes instead of starving behind 5 test jobs.
+MAX_SLOTS_WHILE_SIBLING_BUILDING = 4
 # The first slots never take the nightly audit so arriving PRs start immediately.
 QUEUE_ONLY_SLOTS = 2
 
@@ -98,6 +113,15 @@ def next_job(db, heads, slot, reserved=()):
     }
     multi_lane = len(active_queue_runs) > 1
 
+    building_queue_runs = {
+        run_id for job_id, run_id, ref, sha, event, workflow_id in running_rows
+        if workflow_id == "ci.yml" and event == "push" and ref.startswith(QUEUE)
+        and heads.get(ref) == sha and job_id in ("scope", "build")
+    }
+    for row in rows:
+        if row[0] in reserved and row[7] == "ci.yml" and row[6] == "push" and row[4].startswith(QUEUE) and heads.get(row[4]) == row[5] and row[1] in ("scope", "build"):
+            building_queue_runs.add(row[3])
+
     for pool in (candidate, publish_images, audit):
         free = [
             row for row in pool
@@ -105,6 +129,12 @@ def next_job(db, heads, slot, reserved=()):
             and (
                 row[1] not in COMPILING
                 or (compiling < MAX_COMPILING and (not multi_lane or compiling_by_run.get(row[3], 0) < 1))
+            )
+            and not (
+                pool is candidate
+                and multi_lane
+                and running_by_run.get(row[3], 0) >= MAX_SLOTS_WHILE_SIBLING_BUILDING
+                and any(other_run != row[3] for other_run in building_queue_runs)
             )
         ]
         if free:

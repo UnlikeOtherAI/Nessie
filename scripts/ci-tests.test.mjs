@@ -416,7 +416,7 @@ test('the workflow runs dynamic packed API shards and scoped test jobs behind fa
 
   assert.equal(ci.jobs.test.name, 'Test')
   assert.deepEqual(ci.jobs.test.needs, [
-    'scope', 'prepare-api-tests', 'api-shards', 'unit-tests',
+    'scope', 'prepare-api-tests', 'api-shards', 'unit-tests', 'api-unit-tests',
     'team-admin-unit', 'team-admin-db', 'other-tests', 'executor-tests',
   ])
   assert.equal(ci.jobs.test.if, 'always()')
