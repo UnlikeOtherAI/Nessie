@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { AgentMemoryDetail as AgentMemoryDetailRecord } from '@nessie/schemas'
 import { useAgentMemoryActions } from '../../../facades/memory/hooks'
+import { Button } from '../../primitives/Button'
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
@@ -103,14 +104,10 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
       {memory.canEdit || memory.canForget ? (
         <div className="flex flex-wrap gap-2">
           {memory.canEdit ? (
-            <button className="admin-button admin-button-secondary" onClick={() => setEditing(true)} type="button">
-              {t('memories.edit')}
-            </button>
+            <Button onClick={() => setEditing(true)} variant="secondary">{t('memories.edit')}</Button>
           ) : null}
           {memory.canForget ? (
-            <button className="admin-button admin-button-danger" onClick={() => setForgetting(true)} type="button">
-              {t('memories.forget')}
-            </button>
+            <Button onClick={() => setForgetting(true)} variant="danger">{t('memories.forget')}</Button>
           ) : null}
         </div>
       ) : null}

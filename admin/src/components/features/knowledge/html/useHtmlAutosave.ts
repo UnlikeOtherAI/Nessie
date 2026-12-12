@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ApiClientError } from '@nessie/client-core'
 import { useAutosave } from '../../../../hooks/useAutosave'
+import { isKnowledgeConflict, useSealOnLeave } from '../useVersionedAutosave'
 import { mergeTextEdits } from './html-merge'
 import type { HtmlVersionText } from './html-session'
 
@@ -81,7 +81,7 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
       handlers.current.onSaved(saved, html)
       return true
     } catch (error) {
-      if (!(error instanceof ApiClientError && error.code === 'KNOWLEDGE_FILE_VERSION_CONFLICT')) throw error
+      if (!isKnowledgeConflict(error, 'KNOWLEDGE_FILE_VERSION_CONFLICT')) throw error
       // Nothing is lost: the text stays here, and is saved again on top of the newer version once it arrives.
       handlers.current.onConflict()
       return false
@@ -122,13 +122,10 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   const endPageEdit = useCallback(() => { lastPageText.current = null }, [])
 
   // Leaving the file closes the sitting, so the next one starts a version of its own.
-  const seal = useRef(() => {})
-  seal.current = () => {
-    if (!open.current) return
+  useSealOnLeave(() => Boolean(open.current), () => {
     flush()
     save({ seal: true })
-  }
-  useEffect(() => () => seal.current(), [])
+  })
 
   // Typed here and not yet saved: the page's own tools leave the file alone until it is.
   const pending = draft !== base

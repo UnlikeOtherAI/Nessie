@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { useAgentStoreListings } from '../../../facades/agent-store/hooks'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { useTabParam } from '../../../navigation/useTabParam'
-import { Notice } from '../../primitives/Notice'
-import { Skeleton } from '../../primitives/Skeleton'
-import { CATALOGUE_GRID_CLASS, useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
+import { Button } from '../../primitives/Button'
+import { useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
 import { EmptyState } from '../../shared/EmptyState'
 import { PageArrival } from '../../shared/PageArrival'
+import { CatalogueBrowse, useShelfExpansion } from '../apps/CatalogueChrome'
 import { AgentListingCard } from './AgentListingCard'
 import { AgentStoreBuiltIn } from './AgentStoreBuiltIn'
 import { AgentStoreProvided, useProvidedRecruitMatches } from './AgentStoreProvided'
@@ -30,21 +30,11 @@ type AgentStoreCatalogueProps = {
   onPublishAgent: () => void
 }
 
-/**
- * Agent Store › Browse — every agent this reader can add, on shelves by
- * category, behind search and the audience strip.
- *
- * The page never narrates data it is not showing: while a request is in flight
- * the previous cards stay painted, so the results line, the empty state and the
- * counts all read from `data.applied` — the request the cards answer.
- */
 export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps) => {
   const { t } = useTranslation('agentStore')
   const [query, setQuery] = useState('')
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const { isExpanded, toggleExpanded } = useShelfExpansion()
   const [activeCategory, setActiveCategory] = useState<AgentStoreCategory | null>(null)
-  // 150 ms is below the threshold where typing feels laggy and above the rate
-  // at which re-requesting would churn.
   const debouncedQuery = useDebouncedValue(query, 150)
   const [audience, selectAudience] = useTabParam('audience', AGENT_STORE_AUDIENCE_ORDER, 'all')
   const { data, isError, isPending } = useAgentStoreListings({
@@ -54,7 +44,6 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
   })
   const pageSize = useCatalogueShelfPageSize()
 
-  // Everything below describes the response on screen, not the input in hand.
   const response = data?.response
   const shownQuery = data?.applied.query ?? ''
   const shownAudience: AgentStoreAudienceFilter = data?.applied.audience ?? 'all'
@@ -69,7 +58,6 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
   )
   const results = searching ? response?.listings ?? [] : []
   const matchTotal = agentStoreMatchTotal(response?.categories ?? [])
-  // A search covers the agents Nessie provides too, so "sales" finds the Sales Director.
   const providedMatches = useProvidedRecruitMatches(shownQuery)
   const empty = searching ? results.length === 0 && providedMatches.length === 0 : bodyShelves.length === 0
   const emptyKind = agentStoreEmptyKind({
@@ -107,80 +95,57 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
             shelves={shelves}
           />
 
-          {isPending ? (
-            <Skeleton className="mt-10" variant="board" />
-          ) : isError ? (
-            // Never let a failed load render as "nothing is published" — that
-            // is a different fact with a different next move.
-            <Notice className="mt-8" data-testid="agent-store-load-error" role="alert" tone="danger">
-              {t('store.loadError')}
-            </Notice>
-          ) : empty ? (
-            <div className="mt-8" data-testid="agent-store-empty">
+          <CatalogueBrowse
+            empty={empty}
+            emptyContent={(
               <EmptyState
                 action={emptyKind === 'nothing' ? (
-                  <button
-                    className="admin-button admin-button-primary"
-                    data-testid="agent-store-empty-publish"
-                    onClick={onPublishAgent}
-                    type="button"
-                  >
+                  <Button data-testid="agent-store-empty-publish" onClick={onPublishAgent} variant="primary">
                     {t('store.publishAgent')}
-                  </button>
+                  </Button>
                 ) : (
-                  <button
-                    className="admin-button admin-button-secondary"
+                  <Button
                     data-testid="agent-store-empty-reset"
                     onClick={emptyKind === 'query' ? () => setQuery('') : showEverything}
-                    type="button"
+                    variant="secondary"
                   >
                     {emptyKind === 'query' ? t('store.clearSearch') : t('store.showEverything')}
-                  </button>
+                  </Button>
                 )}
               >
                 {emptyMessage[emptyKind]}
               </EmptyState>
-            </div>
-          ) : searching ? (
-            <>
-              <AgentStoreProvided keys={providedMatches} />
-              {results.length === 0 ? null : (
-                <div className="mt-6" data-testid="agent-store-search-results">
-                  <div className="mb-4">
-                    <p className="text-sm text-[color:var(--tx3)]">
-                      {t('store.results', { count: matchTotal, query: shownQuery.trim() })}
-                    </p>
-                    {matchTotal > results.length ? (
-                      <p className="mt-1 text-xs text-[color:var(--tx3)]" data-testid="agent-store-search-capped">
-                        {t('store.truncated', { shown: Math.min(results.length, AGENT_STORE_SEARCH_LIMIT) })}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className={CATALOGUE_GRID_CLASS}>
-                    {results.map((listing) => (
-                      <AgentListingCard key={listing.id} listing={listing} query={shownQuery} />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
-          ) : (
-            bodyShelves.map((shelf) => (
+            )}
+            emptyTestId="agent-store-empty"
+            errorLabel={t('store.loadError')}
+            errorTestId="agent-store-load-error"
+            isError={isError}
+            isPending={isPending}
+            searchBeforeGrid={<AgentStoreProvided keys={providedMatches} />}
+            searchCappedLabel={matchTotal > results.length
+              ? t('store.truncated', { shown: Math.min(results.length, AGENT_STORE_SEARCH_LIMIT) })
+              : null}
+            searchCappedTestId="agent-store-search-capped"
+            searchGrid={results.map((listing) => (
+              <AgentListingCard key={listing.id} listing={listing} query={shownQuery} />
+            ))}
+            searchHasResults={results.length > 0}
+            searching={searching}
+            searchResultsLabel={t('store.results', { count: matchTotal, query: shownQuery.trim() })}
+            searchResultsTestId="agent-store-search-results"
+          >
+            {bodyShelves.map((shelf) => (
               <AgentStoreShelf
                 audience={shownAudience}
-                expanded={expanded[shelf.category] === true}
+                expanded={isExpanded(shelf.category)}
                 key={shelf.category}
-                onToggleExpanded={() =>
-                  setExpanded((current) => ({ ...current, [shelf.category]: current[shelf.category] !== true }))}
+                onToggleExpanded={() => toggleExpanded(shelf.category)}
                 pageSize={pageSize}
                 shelf={shelf}
                 standalone={activeCategory !== null}
               />
-            ))
-          )}
-          {/* What Nessie provides to hire, then what already comes with it,
-              under what people published. A search shows the matching
-              provided agents above its results instead. */}
+            ))}
+          </CatalogueBrowse>
           {searching || isPending ? null : <AgentStoreProvided />}
           {searching || isPending ? null : <AgentStoreBuiltIn />}
         </div>

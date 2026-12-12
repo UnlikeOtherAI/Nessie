@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { ApiClientError } from '@nessie/client-core'
 import { useAutosaveKnowledgePage, type KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { knowledgeKeys } from '../../../facades/knowledge/keys'
 import { AUTOSAVE_REST_MS, useAutosave } from '../../../hooks/useAutosave'
 import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { splitLabels, type PageFormValues } from './PageEditorForm'
 import { useDocumentAnchor } from './presence/useDocumentAnchor'
+import { isKnowledgeConflict } from './useVersionedAutosave'
 
 /** A body is longer than a field: the server rewrites the open version, so it waits for a real pause. */
 const BODY_REST_MS = 2_000
@@ -29,9 +29,6 @@ export const pageFormValuesOf = (page: KnowledgePageRecord): PageFormValues => (
   parentPageId: page.parentPageId ?? null,
   title: page.title,
 })
-
-const isRevisionConflict = (error: unknown): boolean =>
-  error instanceof ApiClientError && error.code === 'KNOWLEDGE_PAGE_REVISION_CONFLICT'
 
 /**
  * The saving half of an open document
@@ -89,7 +86,7 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
     patch.then?.(saved)
   }, [autosavePage, labelsEditable, page.id, page.kind, summaryOf])
   const { flush, retry, save, saveAfterRest, state } = useAutosave<PageAutosavePatch>(send, (_patch, error) => {
-    if (!isRevisionConflict(error)) return
+    if (!isKnowledgeConflict(error, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')) return
     setConflict(true)
     void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
   })

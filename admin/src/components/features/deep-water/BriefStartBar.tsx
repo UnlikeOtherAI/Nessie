@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeepWaterBriefView } from '@nessie/schemas'
+import { Button } from '../../primitives/Button'
 import { Switch } from '../../primitives/Switch'
 import { Select } from '../../shared/FormControls'
 import { ResearchCancelFailure } from './ResearchRunOutcome'
@@ -111,41 +112,41 @@ export const BriefStartBar = ({
             </span>
           ) : null}
           {onCancel && !cancelling && !confirmingCancel ? (
-            <button className="admin-button admin-button-secondary min-h-11!" onClick={() => setConfirmingCancel(true)} type="button">
+            <Button className="min-h-11!" onClick={() => setConfirmingCancel(true)} variant="secondary">
               {cancelWord}
-            </button>
+            </Button>
           ) : null}
           {onCancel && !cancelling && confirmingCancel ? (
             <span className="flex flex-wrap items-center gap-2" role="group" aria-label={cancelWord}>
               <span className="text-sm text-[color:var(--tx2)]">
                 {t(drafting ? 'startBar.confirmDiscard' : 'startBar.confirmStop')}
               </span>
-              <button
-                className="admin-button admin-button-secondary admin-button-danger min-h-11!"
+              <Button
+                className="min-h-11!"
                 onClick={() => {
                   setConfirmingCancel(false)
                   onCancel()
                 }}
-                type="button"
+                variant="danger"
               >
                 {t(drafting ? 'startBar.discard' : 'startBar.stop')}
-              </button>
-              <button className="admin-button admin-button-secondary min-h-11!" onClick={() => setConfirmingCancel(false)} type="button">
+              </Button>
+              <Button className="min-h-11!" onClick={() => setConfirmingCancel(false)} variant="secondary">
                 {t('startBar.keep')}
-              </button>
+              </Button>
             </span>
           ) : null}
           {offerStart ? (
-            <button
+            <Button
               aria-describedby={blockedReason ? blockedId : undefined}
-              className="admin-button admin-button-primary min-h-11!"
+              className="min-h-11!"
               disabled={blockedReason !== null || starting}
               onClick={onStart}
               title={blockedReason ?? undefined}
-              type="button"
+              variant="primary"
             >
               {starting ? t('common.starting') : t(outputTier === 'summary' ? 'startBar.startSummary' : 'startBar.startFull')}
-            </button>
+            </Button>
           ) : null}
         </div>
         {offerStart && blockedReason ? (

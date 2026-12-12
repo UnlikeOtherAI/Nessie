@@ -3,14 +3,14 @@ import { Trans, useTranslation } from 'react-i18next'
 import type { TableDetailResponse, TableUpdateRequest } from '@nessie/schemas'
 import { useSessionTeam } from '../../../../facades/projects/hooks'
 import { useAutosave } from '../../../../hooks/useAutosave'
+import { Button } from '../../../primitives/Button'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { Dialog } from '../../../shared/Dialog'
 import { Disclosure } from '../../../shared/Disclosure'
-import { FormField } from '../../../shared/FormField'
-import { Input } from '../../../shared/FormControls'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { tableRefusalMessage, useUpdateTable } from '../api'
-import { TableAudienceField, type TableAudience } from './TableAudienceField'
+import type { TableAudience } from './TableAudienceField'
+import { TableIdentityFields } from './TableIdentityFields'
 
 type TableSettingsDialogProps = {
   detail: TableDetailResponse
@@ -22,12 +22,6 @@ type TableSettingsDialogProps = {
 const audienceOf = (projectId: string | null): TableAudience =>
   projectId ? { kind: 'project', projectId } : { kind: 'team' }
 
-/**
- * Table settings: the name, what one row is, and who can see and change it,
- * each saved as it changes. Showing a project's table to the whole team is a
- * person's act, for one who may change that project, and is said first.
- * docs/plans/2026-11-17-team-databases/interface.md → "9. Table settings"
- */
 export const TableSettingsDialog = ({ detail, onClose, onDelete, open }: TableSettingsDialogProps) => {
   const { t } = useTranslation('tables')
   const team = useSessionTeam()
@@ -55,23 +49,27 @@ export const TableSettingsDialog = ({ detail, onClose, onDelete, open }: TableSe
   return (
     <Dialog onClose={() => { autosave.flush(); onClose() }} open={open} title={t('settings.title')}>
       <div className="grid gap-4">
-        <FormField id="table-settings-name" label={t('newTable.name')} required>
-          <Input autoComplete="off" onBlur={saveName} onChange={(event) => setName(event.target.value)}
-            onKeyDown={(event) => { if (event.key === 'Enter') saveName() }} value={name} />
-        </FormField>
-        <FormField id="table-settings-description" label={t('newTable.description')}>
-          <Input autoComplete="off" onBlur={autosave.flush}
-            onChange={(event) => {
-              setDescription(event.target.value)
-              autosave.saveAfterRest({ description: event.target.value })
-            }}
-            placeholder={t('newTable.descriptionPlaceholder')} value={description} />
-        </FormField>
-        <TableAudienceField onChange={changeAudience}
-          {...(table.projectId && !access.canWidenToTeam
-            ? { teamDisabledReason: t('settings.widenNotAllowed', { project: table.project?.name ?? t('list.aProject') }) }
-            : {})}
-          value={audience} />
+        <TableIdentityFields
+          audience={audience}
+          description={description}
+          descriptionId="table-settings-description"
+          name={name}
+          nameId="table-settings-name"
+          onAudienceChange={changeAudience}
+          onDescriptionBlur={autosave.flush}
+          onDescriptionChange={(value) => {
+            setDescription(value)
+            autosave.saveAfterRest({ description: value })
+          }}
+          onNameBlur={saveName}
+          onNameChange={setName}
+          onNameEnter={saveName}
+          teamDisabledReason={
+            table.projectId && !access.canWidenToTeam
+              ? t('settings.widenNotAllowed', { project: table.project?.name ?? t('list.aProject') })
+              : undefined
+          }
+        />
         <SaveStatus error={autosave.error ? tableRefusalMessage(autosave.error) : null} onRetry={autosave.retry}
           state={autosave.state} />
         <Disclosure label={t('settings.forAgents')}>
@@ -80,10 +78,9 @@ export const TableSettingsDialog = ({ detail, onClose, onDelete, open }: TableSe
           </p>
         </Disclosure>
         <div className="border-t border-[color:var(--sep)] pt-4">
-          <button className="admin-button admin-button-secondary text-[color:var(--danger-text)]" onClick={onDelete}
-            type="button">
+          <Button className="text-[color:var(--danger-text)]" onClick={onDelete} variant="secondary">
             {t('page.delete')}
-          </button>
+          </Button>
         </div>
       </div>
       <ConfirmDialog

@@ -7,6 +7,7 @@ import type { CommsProvider } from '../../../lib/api-client'
 import { useCommsConnections } from '../../../facades/connections/hooks'
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { IdentityTile } from '../../primitives/IdentityTile'
+import { ConnectCardShell } from './QueryChatCard'
 
 /**
  * Interactive chat card rendered from message metadata
@@ -140,21 +141,16 @@ export const CommsConnectCard = ({
   }
 
   return (
-    <div className="mt-2 max-w-2xl rounded-lg border border-[var(--sep)] bg-[var(--panel)] p-3">
-      <span className="text-[11px] font-semibold uppercase text-[var(--tx3)]">
-        {t('commsConnect.connectedAccounts')}
-      </span>
-      <div className="mt-1 text-sm font-semibold text-[var(--tx)]">
-        {t('commsConnect.title')}
-      </div>
-      <p className="mt-1 text-sm leading-6 text-[var(--tx2)]">
-        {t('commsConnect.description')}
-      </p>
-      <div className="mt-3 grid gap-2">
+    <ConnectCardShell
+      description={t('commsConnect.description')}
+      eyebrow={t('commsConnect.connectedAccounts')}
+      title={t('commsConnect.title')}
+    >
+      <div className="grid gap-2">
         {providers.map((provider) => (
           <ProviderRow key={provider} provider={provider} />
         ))}
       </div>
-    </div>
+    </ConnectCardShell>
   )
 }

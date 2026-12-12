@@ -10,7 +10,8 @@ import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { FormError } from '../../shared/FormActions'
 import { KnowledgePane } from './KnowledgePane'
 import { PageAutosaveEditor } from './PageAutosaveEditor'
-import { PageEditorForm, pageLocation, splitLabels, type PageFormValues } from './PageEditorForm'
+import { PageEditorChrome } from './PageEditorChrome'
+import { splitLabels, type PageFormValues } from './PageEditorForm'
 import type { PageSaveAttempt } from './page-save-attempt'
 import { useOverlayLayerCovered } from '../../../navigation/overlay-layer'
 import { readPageCreationRecovery, type PageCreationRecovery } from '../../../facades/knowledge/page-creation-recovery-state'
@@ -138,7 +139,6 @@ const PageEditorSession = ({
   )
   const committedLabels = splitLabels(labels)
   const labelInput = pageDraft.draft.labelInput ?? ''
-  const location = pageLocation(spaceName, page, pages, title)
 
   useEffect(() => {
     setTitleError(undefined)
@@ -250,34 +250,26 @@ const PageEditorSession = ({
 
   return (
     <form className="h-full" id={formId} onSubmit={submit}>
-      <KnowledgePane
-        shareDocument={page ?? undefined}
-        bottomActions={actions}
+      <PageEditorChrome
+        actions={actions}
+        bodyFormat={bodyFormat}
+        formError={formError ?? submissionError}
+        formId={formId}
         hideNavigation={hideNavigation}
+        labelsEditable={labelsEditable}
+        locationEditable={mode === 'create' || locationEditable}
         onBack={onBack}
+        onChange={patchDraft}
+        page={page}
+        pages={pages}
         screen={screen}
+        showChangeComment
+        showLocation={mode === 'edit'}
+        spaceName={spaceName}
         title={editorTitle ?? (mode === 'create' ? t('newDocument') : t('editDocument'))}
-        titleAside={mode === 'edit' ? (
-          <nav aria-label={t('documentLocation')} className="truncate text-sm text-[color:var(--tx3)]" title={location}>
-            {location}
-          </nav>
-        ) : undefined}
-      >
-        <PageEditorForm
-          bodyFormat={bodyFormat}
-          formError={formError ?? submissionError}
-          formId={formId}
-          labelsEditable={labelsEditable}
-          locationEditable={mode === 'create' || locationEditable}
-          onChange={patchDraft}
-          page={page}
-          pages={pages}
-          showChangeComment
-          spaceName={spaceName}
-          titleError={titleError}
-          values={pageDraft.draft}
-        />
-      </KnowledgePane>
+        titleError={titleError}
+        values={pageDraft.draft}
+      />
     </form>
   )
 }

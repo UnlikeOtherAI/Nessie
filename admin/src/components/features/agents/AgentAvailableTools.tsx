@@ -12,6 +12,7 @@ import {
   withDeepCrmSections,
 } from '../../../facades/designer/tool-catalog'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { Button } from '../../primitives/Button'
 import { useCanEditAgent } from './agent-edit-authority'
 import { ToolPicker } from './designer/ToolPicker'
 import { useDesignerAssistantPanel } from './designer/DesignerAssistantPanelContext'
@@ -171,14 +172,12 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
         >
           <p className="text-sm text-[color:var(--tx2)]">{t('tools.assistantProposed', { count: proposedCount })}</p>
           <span className="flex items-center gap-2">
-            <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setProposed({})}
-              type="button">
+            <Button compact onClick={() => setProposed({})} variant="secondary">
               {t('tools.discardProposed')}
-            </button>
-            <button className="admin-button admin-button-primary admin-button-compact" onClick={applyProposed}
-              type="button">
+            </Button>
+            <Button compact onClick={applyProposed} variant="primary">
               {t('tools.applyProposed')}
-            </button>
+            </Button>
           </span>
         </div>
       ) : null}

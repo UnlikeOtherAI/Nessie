@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import type { AgentSpecialistEdge } from '@nessie/schemas'
 import { useRemoveSpecialist, useSpecialistTeam } from '../../../../facades/specialist-teams/hooks'
 import { useOutcomeJobForRun, useOutcomeJobGraph } from '../../../../facades/outcome-jobs/hooks'
-import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { useSearchParamPatch } from '../../../../hooks/useUrlParams'
 import { runStatusSentence } from '../../../../lib/status-sentences'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
+import { Button } from '../../../primitives/Button'
+import { ConfirmMutationDialog } from '../../../shared/ConfirmMutationDialog'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { QueryState } from '../../../shared/QueryState'
 import { SpecialistTeamDiagram } from '../../../shared/SpecialistTeamDiagram'
@@ -18,14 +19,9 @@ import { OutcomeJobDetails } from '../../channels/OutcomeJobMessage'
 
 export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: string; jobOnly?: boolean }) => {
   const { t, i18n } = useTranslation('specialistTeams')
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams, patchParams] = useSearchParamPatch()
   const rootRunId = searchParams.get('job') ?? ''
-  const setRootRunId = (nextRunId: string) => setSearchParams((current) => {
-    const next = new URLSearchParams(current)
-    if (nextRunId) next.set('job', nextRunId)
-    else next.delete('job')
-    return next
-  })
+  const setRootRunId = (nextRunId: string) => patchParams({ job: nextRunId || null }, { replace: false })
   const query = useSpecialistTeam(agentId, rootRunId ? { rootRunId } : undefined, !jobOnly)
   const outcomeQuery = useOutcomeJobForRun(rootRunId)
   const selectedOutcome = outcomeQuery.data?.[0]
@@ -47,8 +43,7 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   return (
     <PageBody>
       <Section title={t('title')} description={t('description')} actions={graph?.canEdit && !firstTime ? (
-        <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-          onClick={() => setEditing('new')}>{t('addSpecialist')}</button>
+        <Button compact onClick={() => setEditing('new')} variant="secondary">{t('addSpecialist')}</Button>
       ) : undefined}>
         <QueryState query={displayedQuery} loadingLabel={t('loading')} errorLabel={t('unavailable')}>
           {() => graph ? (
@@ -88,8 +83,9 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                     <>
                       <ReadyMadeSubAgents coordinatorAgentId={agentId} />
                       <div>
-                        <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-                          onClick={() => setEditing('new')}>{t('useExisting')}</button>
+                        <Button compact onClick={() => setEditing('new')} variant="secondary">
+                          {t('useExisting')}
+                        </Button>
                       </div>
                     </>
                   ) : null}
@@ -112,16 +108,17 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
         {...(edge && graph?.nodes.find((node) => node.agentId === edge.specialistAgentId)
           ? { target: graph.nodes.find((node) => node.agentId === edge.specialistAgentId)! } : {})}
         onClose={() => setEditing(null)} /> : null}
-      <ConfirmDialog open={Boolean(removing)} title={t('removeTitle')} body={<>
-        <p>{t('removeDescription')}</p>
-        {remove.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
-          {formErrorMessage(remove.error, t('removeFailed'))}
-        </p> : null}
-      </>}
-        cancelLabel={t('cancel')} confirmLabel={t('remove')} destructive pending={remove.isPending}
-        onCancel={() => setRemoving(null)} onConfirm={() => {
-          if (removing) remove.mutate(removing, { onSuccess: () => setRemoving(null) })
-        }} />
+      <ConfirmMutationDialog
+        body={<p>{t('removeDescription')}</p>}
+        cancelLabel={t('cancel')}
+        confirmLabel={t('remove')}
+        errorFallback={t('removeFailed')}
+        mutation={remove}
+        onClose={() => setRemoving(null)}
+        open={Boolean(removing)}
+        title={t('removeTitle')}
+        variables={removing}
+      />
     </PageBody>
   )
 }
