@@ -51,7 +51,7 @@ window.localStorage.setItem('nessie.admin.token', 'agent-sharing-e2e')
 window.fetch = async (input, init) => {
   const url = new URL(requestUrl(input), window.location.origin)
   if (url.pathname === '/api/v1/identity/auth/me') return Response.json({ data: me })
-  if (url.pathname === `/api/agents/${agent.id}` && init?.method === 'PUT') {
+  if (url.pathname === `/api/v1/agents/${agent.id}` && init?.method === 'PUT') {
     return Response.json({ data: { ...agent, owner: null, ownerUserId: null } })
   }
   return Response.json({ data: [] })

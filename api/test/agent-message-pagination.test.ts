@@ -9,8 +9,8 @@ import {
   AgentMessageCursorError,
   decodeAgentMessageCursor,
   encodeAgentMessageCursor,
-} from '../src/services/agent-message-cursor.js'
-import { loadAgentMessages } from '../src/services/agent-read-model.js'
+} from '../src/sections/agents/services/agent-message-cursor.js'
+import { loadAgentMessages } from '../src/sections/agents/services/agent-read-model.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip

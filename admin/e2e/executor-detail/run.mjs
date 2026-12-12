@@ -115,7 +115,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     // Activity lists this person's own changes to review from the machine; none here.
     if (path === '/api/executor-workspace-reviews/mine') return respond([])
     if (path === '/api/v1/identity/users') return respond([{ id: userId, displayName: 'Alex' }])
-    if (path === '/api/agents') return respond([])
+    if (path === '/api/v1/agents') return respond([])
     if (path === '/api/v1/inference/local/hosts') return route.fulfill({ json: { data: [{
       id: userId, executorId, availability: 'offline', status: 'active', paused: false,
       transport: 'executor', models: [], lastSeenAt: timestamp,

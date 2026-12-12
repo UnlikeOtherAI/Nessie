@@ -11,7 +11,7 @@ import { createRequestHelpers } from "../src/lib/request-helpers.js";
 import {
   AgentCardResponseError,
   respondToAgentCard,
-} from "../src/services/agent-card-response.js";
+} from "../src/sections/agents/services/agent-card-response.js";
 import { findBrowserLoginCardForViewer } from "../src/services/browser-login-card-selection.js";
 import { registerBrowserCloudRoutes } from "../src/routes/browser-cloud.js";
 

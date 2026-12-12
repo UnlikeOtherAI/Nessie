@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { fingerprintMcpToolDescriptor, mcpToolDescriptorAnnotationsFromMetadata } from '@nessie/mcp-manage'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { recordOutcomeJobAccessBlock } from '@nessie/team-admin'
-import { resumeOutcomeJobAccess } from '../src/services/outcome-job-access.js'
+import { resumeOutcomeJobAccess } from '../src/sections/agents/services/outcome-job-access.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

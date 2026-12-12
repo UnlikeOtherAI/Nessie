@@ -10,7 +10,7 @@ import { sendApiError } from '../src/lib/api.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerTriggerRoutes } from '../src/sections/workflows/routes/triggers.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
+import { ensurePersonalAssistantBootstrap } from '../src/sections/agents/services/personal-assistant.js'
 
 /**
  * The Personal Assistant holds triggers, and each is its author's own

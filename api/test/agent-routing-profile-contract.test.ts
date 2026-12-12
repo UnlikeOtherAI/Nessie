@@ -7,7 +7,7 @@ import { AgentRecordSchema } from '@nessie/schemas'
 import {
   CreateAgentBodySchema,
   UpdateAgentBodySchema,
-} from '../src/contracts/agents.js'
+} from '../src/sections/agents/contracts/agents.js'
 
 /**
  * `Agent.routingProfileId` is a server/bootstrap-only column: no client sends

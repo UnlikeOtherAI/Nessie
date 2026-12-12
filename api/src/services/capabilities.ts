@@ -10,7 +10,7 @@ import {
 } from '@nessie/schemas'
 import type { TemporaryContextSession } from '../contracts/tools.js'
 import { parseOptional } from './contract-helpers.js'
-import { loadRunForActor } from './run-access.js'
+import { loadRunForActor } from '../sections/agents/public.js'
 
 export const CAPABILITY_ERROR_CODES = {
   SCOPE_REQUIRED: 'TEMP_CONTEXT_SCOPE_REQUIRED',

@@ -65,7 +65,7 @@ export const TaskChecklistTab = ({ taskId, readOnly = false }: { taskId: string;
           .filter((agent) => agent.todosEnabled)
           .map(async (agent) => {
             const agentTemplates = await apiClient.get<AgentTodoTemplateRecord[]>(
-              `/api/agents/${agent.id}/todo-templates`,
+              `/api/v1/agents/${agent.id}/todo-templates`,
             )
             return agentTemplates
               .filter((template) => template.status === 'active')

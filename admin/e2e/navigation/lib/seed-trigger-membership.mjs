@@ -11,7 +11,7 @@ export const seedTriggerMembershipError = async (seed) => {
   const suffix = Date.now().toString(36)
   const title = `Removed agent schedule ${suffix}`
   const owner = await seedTriggerOwner(seed, suffix)
-  const agent = await call('/api/agents', {
+  const agent = await call('/api/v1/agents', {
     body: { name: `Removed channel agent ${suffix}`, systemPrompt: 'Membership recovery proof.' },
     method: 'POST',
     token: owner.token,

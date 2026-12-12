@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AgentTriggerActivityRecord, RunStatus } from '@nessie/schemas'
 import { personalAssistantTriggerAuthorWhere, type AgentTriggerHolder } from '@nessie/team-admin'
 
-import { ACTIVE_RUN_STATUSES } from '../../../services/run-access.js'
+import { ACTIVE_RUN_STATUSES } from '../../agents/public.js'
 
 /**
  * What each of an agent's triggers is doing right now.

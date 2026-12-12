@@ -16,7 +16,7 @@ import {
   resolveLocalUserIdsByUoaSub,
 } from '@nessie/team-admin'
 import { listChannelsForUser } from '../src/sections/messaging/services/channels.js'
-import { updateAgentRecord } from '../src/services/agent-management.js'
+import { updateAgentRecord } from '../src/sections/agents/services/agent-management.js'
 
 /**
  * Agent stewardship, exercised against a real database because every guarantee

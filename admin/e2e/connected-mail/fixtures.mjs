@@ -153,7 +153,7 @@ export const createMailFixtures = () => {
   }
 
   const shellResponse = (pathname) => {
-    if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
+    if (pathname === '/api/v1/agents' || pathname === '/api/v1/agents/all') return []
     if (pathname === '/api/v1/messaging/channels') return [channel]
     if (pathname === '/api/v1/tasks/projects' || pathname === '/api/v1/identity/teams' || pathname === '/api/v1/identity/users' || pathname === '/api/v1/messaging/favorites') return []
     if (pathname === '/api/integrations/products') return []
@@ -161,7 +161,7 @@ export const createMailFixtures = () => {
     if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/v1/workflows/runs') return []
     if (pathname === '/api/v1/messaging/direct-messages/unread') return { items: [] }
-    if (pathname === '/api/personal-assistant') return null
+    if (pathname === '/api/v1/agents/personal-assistant') return null
     if (pathname === '/api/v1/messaging/alerts') return []
     if (pathname === '/api/v1/workflows/events/stream') return null
     // The shell reads the announcement banner and the News feed on every page,
@@ -240,13 +240,13 @@ export const createMailFixtures = () => {
     if (pathname === `/api/v1/comms/gmail/drafts/${gmailDraftId}/status` && method === 'GET') return json({
       id: gmailDraftId, sendAfter: gmailSendAfter, state: gmailDraftState,
     })
-    if (pathname === `/api/agent-cards/${mailboxComposeCardId}` && method === 'GET') return json({
+    if (pathname === `/api/v1/agents/cards/${mailboxComposeCardId}` && method === 'GET') return json({
       ...mailboxComposeCard,
       action: mailboxComposeCardResolution ? 'none' : 'respond',
       resolution: mailboxComposeCardResolution,
       status: mailboxComposeCardResolution ? 'resolved' : 'open',
     })
-    if (pathname === `/api/agent-cards/${mailboxComposeCardId}/respond` && method === 'POST') {
+    if (pathname === `/api/v1/agents/cards/${mailboxComposeCardId}/respond` && method === 'POST') {
       const body = JSON.parse(request.postData() ?? '{}')
       mailboxComposeCardResolution = {
         actionKey: body.actionKey,

@@ -37,7 +37,7 @@ import {
 } from './sections/knowledge/public.js'
 import { startApiMaintenance } from './services/api-maintenance.js'
 import { recordModelUsage } from './services/model-usage-recorder.js'
-import { createThoughtService } from './services/thoughts.js'
+import { createThoughtService } from './sections/agents/public.js'
 
 export { createCorsOriginChecker } from './lib/server-context.js'
 
@@ -266,10 +266,7 @@ export const buildApp = async (
       requireOwner,
     })
 
-    const stopApiMaintenance = startApiMaintenance(prisma, realtimeHub.pool, {
-      encryptionSecret: encryptionKeyRing,
-      resolveSecret: (ref) => createMcpSecretResolver(prisma, encryptionKeyRing).resolve(ref),
-    })
+    const stopApiMaintenance = startApiMaintenance()
     app.addHook('onClose', () => {
       stopApiMaintenance()
     })

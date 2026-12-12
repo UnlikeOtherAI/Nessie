@@ -7,11 +7,11 @@ import { PrismaClient } from '@prisma/client'
 import {
   CreateAgentBodySchema,
   UpdateAgentBodySchema,
-} from '../src/contracts/agents.js'
+} from '../src/sections/agents/contracts/agents.js'
 import {
   createAgentRecord,
   updateAgentRecord,
-} from '../src/services/agent-management.js'
+} from '../src/sections/agents/services/agent-management.js'
 import { readAgentRunLimits } from '@nessie/team-admin'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip

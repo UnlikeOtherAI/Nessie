@@ -10,8 +10,8 @@ import {
   registryEntryPolicyKey,
   registryEntryRequiresExplicitPolicy,
   setAgentToolPolicyKeys,
-} from '../src/services/agent-tool-policy.js'
-import { setAgentToolPolicyForRegistryEntry } from '../src/services/agent-tool-policy-registry.js'
+} from '../src/sections/agents/services/agent-tool-policy.js'
+import { setAgentToolPolicyForRegistryEntry } from '../src/sections/agents/services/agent-tool-policy-registry.js'
 import {
   DEEP_WATER_MANUAL_UPDATER_MARKER,
   DEEP_WATER_RUN_UPDATE_TOOL_ID,

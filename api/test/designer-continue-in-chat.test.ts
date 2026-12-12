@@ -7,7 +7,7 @@ import { AGENT_DESIGNER_SLUG, type AuthorizedActionContext } from '@nessie/schem
 import {
   continueDesignInChat,
   GlobalAgentChatError,
-} from '../src/services/global-agent-chat.js'
+} from '../src/sections/agents/services/global-agent-chat.js'
 
 /**
  * "Continue in chat" (D9): the sidebar's draft moves into the person's own

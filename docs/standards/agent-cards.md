@@ -82,7 +82,7 @@ this standard, not an exception to it.
   text) — is presentational for the same reason the search card is: nothing is
   pressed and nothing resolves, so pressing it navigates. It differs from the
   search card in the other direction: it holds **no** state at all. It renders
-  whatever `GET /api/threads/:threadId/conversation` says right now, per viewer
+  whatever `GET /api/v1/agents/threads/:threadId/conversation` says right now, per viewer
   — running, queued, done, failed, or "a conversation you can't see" — because a
   status stored in the metadata would be a snapshot that lies within a minute,
   and because two readers of the same pointer are owed two different answers.

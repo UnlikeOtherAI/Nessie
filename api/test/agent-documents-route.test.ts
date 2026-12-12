@@ -8,7 +8,7 @@ import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerAgentDocumentRoutes } from '../src/routes/agent-documents.js'
+import { registerAgentDocumentRoutes } from '../src/sections/agents/routes/agent-documents.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -243,25 +243,27 @@ const makeApp = (input: {
     updateAgentCoreDocuments: async () => ({ kind: 'updated' as const, pageIds: [] }),
   } as unknown as KnowledgeProvider
   const app = Fastify({ logger: false })
-  registerAgentDocumentRoutes(app, {
-    fileService: {
-      openStream: async () => ({ stream: Readable.from(['']) }),
-    },
-    isAgentAccessibleToActor: async () => input.accessible,
-    knowledgeProvider,
-    prisma,
-    requireActorContext: () => ({
-      ...actorContext,
-      actor: { ...actorContext.actor, actorId: input.actorId ?? userId },
-    }),
-  } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1])
+  void app.register(async (scoped) => {
+    registerAgentDocumentRoutes(scoped, {
+      fileService: {
+        openStream: async () => ({ stream: Readable.from(['']) }),
+      },
+      isAgentAccessibleToActor: async () => input.accessible,
+      knowledgeProvider,
+      prisma,
+      requireActorContext: () => ({
+        ...actorContext,
+        actor: { ...actorContext.actor, actorId: input.actorId ?? userId },
+      }),
+    } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1])
+  }, { prefix: '/api/v1/agents' })
   return { app, createCount: () => createCount, lookupCount: () => lookupCount }
 }
 
 test('GET agent docs returns the readable agent home reference without recomputing write access', async () => {
   const { app } = makeApp({ accessible: true, hasSpace: true })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
   } finally {
@@ -276,7 +278,7 @@ test('GET system agent docs returns the immutable two-file projection without a 
     systemManaged: true,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, {
       projectedCoreDocuments: [
@@ -303,7 +305,7 @@ test('GET system agent docs returns the immutable two-file projection without a 
 test('GET agent docs reports when an accessible agent home is not readable', async () => {
   const { app } = makeApp({ accessible: true, hasSpace: true, readable: false })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, { space: { canRead: false } })
   } finally {
@@ -319,7 +321,7 @@ test('GET agent docs admits the live agent audience without a direct space membe
     visibleAgent: true,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
   } finally {
@@ -344,8 +346,8 @@ test('GET agent docs applies the private-agent audience fence before returning a
   })
   try {
     const [ownerResponse, readerResponse] = await Promise.all([
-      owner.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` }),
-      sharedChannelReader.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` }),
+      owner.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` }),
+      sharedChannelReader.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` }),
     ])
     assert.deepEqual(ownerResponse.json().data, readableHome)
     assert.deepEqual(readerResponse.json().data, { space: { canRead: false } })
@@ -358,7 +360,7 @@ test('GET agent docs applies the private-agent audience fence before returning a
 test('GET agent docs hides an inaccessible agent as not found', async () => {
   const { app, lookupCount } = makeApp({ accessible: false, hasSpace: true })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 404)
     assert.equal(response.json().error.code, 'AGENT_NOT_FOUND')
     assert.equal(lookupCount(), 0)
@@ -374,7 +376,7 @@ test('GET agent docs provisions required files for a legacy agent with no projec
     hasSpace: false,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
     assert.equal(createCount(), 1)
@@ -386,7 +388,7 @@ test('GET agent docs provisions required files for a legacy agent with no projec
 test('GET agent docs provisions a missing agent home once when the tab is opened', async () => {
   const { app, createCount } = makeApp({ accessible: true, hasSpace: false })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
     assert.equal(createCount(), 1)

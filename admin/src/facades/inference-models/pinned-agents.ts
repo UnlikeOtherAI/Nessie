@@ -21,7 +21,7 @@ export const usePinnedAgents = (
     queryFn: () => {
       const search = new URLSearchParams({ model: pair?.model ?? '', provider: pair?.provider ?? '' })
       if (teamId) search.set('teamId', teamId)
-      return api.get(`/api/agents/pinned?${search.toString()}`)
+      return api.get(`/api/v1/agents/pinned?${search.toString()}`)
     },
     queryKey: inferenceModelKeys.pinnedAgents(pair?.provider ?? '', pair?.model ?? '', teamId),
   })

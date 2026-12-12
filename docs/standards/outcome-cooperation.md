@@ -113,7 +113,7 @@ review. Saved teams resolve their agents' current permitted profiles next time.
 
 ## Public and machine surfaces
 
-`/api/outcome-jobs` lists only jobs the current requester can read, with optional
+`/api/v1/agents/outcome-jobs` lists only jobs the current requester can read, with optional
 explicit origin/root filters. `/:jobId` and `/:jobId/graph` provide one live
 projection for chat and Sub-agents. POST actions are `finish`, `stop`,
 `save-team` and `access/:blockId/resume`; none accepts an authority flag.

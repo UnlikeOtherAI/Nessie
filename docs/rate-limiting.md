@@ -155,7 +155,7 @@ Applied by the global hook:
 | `hostsTeamIp` | `GET /api/v1/identity/hosts/team` | `NESSIE_RATE_LIMIT_HOSTS_TEAM_IP_` | 60 / min |
 | `threadMessageIp` | `POST /api/v1/messaging/threads/:threadId/messages` | `NESSIE_RATE_LIMIT_THREAD_MESSAGE_IP_` | 60 / min |
 | `mailboxDiscoverIp` | `POST /api/v1/comms/mailbox-connections/discover` | `NESSIE_RATE_LIMIT_MAILBOX_DISCOVER_IP_` | 30 / min |
-| `agentWriteIp` | any `POST`/`PUT`/`PATCH`/`DELETE` under `/api/agents` | `NESSIE_RATE_LIMIT_AGENT_WRITE_IP_` | 60 / min |
+| `agentWriteIp` | any `POST`/`PUT`/`PATCH`/`DELETE` under `/api/v1/agents` | `NESSIE_RATE_LIMIT_AGENT_WRITE_IP_` | 60 / min |
 | `triggerWebhookIp` | `POST /api/v1/workflows/triggers/webhook`, `POST /api/v1/workflows/triggers/:triggerId/webhook` | `NESSIE_RATE_LIMIT_TRIGGER_WEBHOOK_IP_` | 120 / min |
 | `commsWebhookIp` | `POST /api/v1/comms/webhooks/slack`, `…/google`, `…/meta` | `NESSIE_RATE_LIMIT_COMMS_WEBHOOK_IP_` | 600 / min |
 | `boardSourceWebhookIp` | `POST /api/v1/tasks/board-sources/webhooks/:provider[/:token]` | `NESSIE_RATE_LIMIT_BOARD_SOURCE_WEBHOOK_IP_` | 600 / min |

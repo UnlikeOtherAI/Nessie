@@ -6,7 +6,7 @@ import {
   readBrowserLoginHandoff,
   readTemporaryBrowserLogin,
   type LoadedAgentCard,
-} from './agent-cards.js'
+} from '../sections/agents/public.js'
 
 /**
  * Finds the one card a browser viewer may complete. The JSON marker is only a

@@ -10,8 +10,8 @@ import {
   AgentModelSelectionError,
   assertAgentModelSelection,
 } from '@nessie/team-admin'
-import { UpdateAgentBodySchema } from '../src/contracts/agents.js'
-import { sendAgentModelSelectionError } from '../src/routes/agent-route-errors.js'
+import { UpdateAgentBodySchema } from '../src/sections/agents/contracts/agents.js'
+import { sendAgentModelSelectionError } from '../src/sections/agents/routes/agent-route-errors.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

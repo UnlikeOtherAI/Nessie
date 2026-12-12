@@ -34,8 +34,8 @@ org A row left untouched.
 | Approvals | `GET /api/v1/workflows/approvals`, `GET …/:id` (404) | `POST …/:id/resolve` (404) | `approvals.test.ts` |
 | Audit log | `GET /api/v1/workflows/audit-log`, `GET …/:id` (404), `GET …/verify` (own chain only) | — (read-only surface) | `audit-log.test.ts` |
 | Triggers | `GET /api/v1/workflows/triggers` (empty) | `DELETE /api/v1/workflows/triggers/:id`, `POST …/pause` (404) | `triggers.test.ts` |
-| Agents (+bindings, activity) | `GET /api/agents` (empty), `GET …/:id/status` (404) | `PUT /api/agents/:id` (404), `POST …/:id/bindings` (404) | `agents.test.ts` |
-| Runs (lifecycle) | `GET /api/runs/active` (empty) | `POST …/:id/cancel`, `POST …/:id/restart` (404) | `runs.test.ts` |
+| Agents (+bindings, activity) | `GET /api/v1/agents` (empty), `GET …/:id/status` (404) | `PUT /api/v1/agents/:id` (404), `POST …/:id/bindings` (404) | `agents.test.ts` |
+| Runs (lifecycle) | `GET /api/v1/agents/runs/active` (empty) | `POST …/:id/cancel`, `POST …/:id/restart` (404) | `runs.test.ts` |
 | Projects | `GET /api/v1/tasks/projects`, `GET …/:id` (404) | — | `resources-read.test.ts` |
 | Tasks | `GET /api/v1/tasks`, `GET …/:id` (404) | — | `resources-read.test.ts` |
 | Iterations | `GET /api/v1/tasks/projects/:id/iterations` (404) | — | `resources-read.test.ts` |

@@ -1,0 +1,451 @@
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+
+import {
+  AgentConversationRecordSchema,
+  AgentIdSchema,
+  ChannelIdSchema,
+  CHAT_MESSAGE_MAX_CHARS,
+  detectSecrets,
+  isAdminActor,
+  PERSON_MESSAGE_AUTHORSHIP,
+  RenameThreadBodySchema,
+  SetConversationStartBodySchema,
+  StartAgentConversationBodySchema,
+  ThreadIdSchema,
+} from '@nessie/schemas'
+import {
+  listAgentConversationsForUser,
+  loadConversationForUser,
+  publishConversationUpdated,
+  renameThreadForUser,
+  setConversationStartForUser,
+  startAgentConversation,
+} from '@nessie/team-admin'
+
+import { emitAuditEvent } from '../../../platform/audit.js'
+import {
+  createApiResponse,
+  parseInput,
+  parseRequest,
+  sendApiError,
+} from '../../../platform/http.js'
+import {
+  ChannelPostForbiddenError,
+  createThreadMessage,
+  deliverCreatedMessage,
+  findThreadForUser,
+  mapMessageRecord,
+  ThreadMessageRecordSchema,
+} from '../../messaging/public.js'
+import { ListAgentConversationsQuerySchema } from '../contracts/agent-conversations.js'
+import type { AgentsSectionDeps } from '../deps.js'
+
+const AgentIdParamSchema = z.object({ agentId: z.string() })
+const ThreadIdParamSchema = z.object({ threadId: z.string() })
+const ChannelIdParamSchema = z.object({ channelId: z.string() })
+const RawMessageProbeSchema = z.object({ message: z.string() })
+
+/**
+ * Conversations with an agent.
+ *
+ * The reads and writes over one idea: a conversation is a `Thread` whose
+ * `agentId` names who it is with (docs/plans/2026-09-08-agent-conversations.md).
+ * Every decision — who may see a thread, which threads are an agent's, where a
+ * new one may start, what a title is — lives in `@nessie/team-admin` so the
+ * assistant's tools reach the same answers; these handlers map outcomes to
+ * status codes and nothing else.
+ *
+ * Path ids are UUID-guarded before they reach Prisma: a malformed id on a
+ * `uuid` column raises inside the driver and answers 500, which both leaks the
+ * shape of the query and hides a plain 404.
+ */
+export const registerAgentConversationRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    AgentsSectionDeps,
+    | 'buildChannelRealtimeScopes'
+    | 'messageMemoryCaptureConfig'
+    | 'prisma'
+    | 'realtimeHub'
+    | 'requireActorContext'
+    | 'requireUserActor'
+  >,
+): void => {
+  const {
+    prisma,
+    realtimeHub,
+    requireActorContext,
+    requireUserActor,
+    buildChannelRealtimeScopes,
+    messageMemoryCaptureConfig,
+  } = deps
+
+  app.get('/:agentId/conversations', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireUserActor(actorContext, reply)) return reply
+
+    const params = parseInput(AgentIdParamSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { agentId } = params
+    if (!AgentIdSchema.safeParse(agentId).success) {
+      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+      return reply
+    }
+
+    const query = parseInput(ListAgentConversationsQuerySchema, request.query ?? {}, reply, 'query')
+    if (!query) return reply
+
+    const page = await listAgentConversationsForUser(prisma, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      agentId,
+      channelId: query.channelId,
+      cursor: query.cursor,
+      limit: query.limit,
+      organizationId: actorContext.tenant.organizationId,
+      search: query.q,
+      userId: actorContext.actor.actorId,
+    })
+    // Null, not an empty page: an agent this person cannot see must not be
+    // confirmed to exist by the shape of the answer.
+    if (!page) {
+      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+      return reply
+    }
+
+    return createApiResponse(
+      AgentConversationRecordSchema.array().parse(page.data),
+      page.meta,
+    )
+  })
+
+  app.post(
+    '/:agentId/conversations',
+    { config: { rateLimitBucket: 'agentWriteIp' } },
+    async (request, reply) => {
+      const actorContext = requireActorContext(request, reply)
+      if (!actorContext) return reply
+      if (!requireUserActor(actorContext, reply)) return reply
+
+      const params = parseInput(AgentIdParamSchema, request.params, reply, 'params')
+      if (!params) return reply
+      const { agentId } = params
+      if (!AgentIdSchema.safeParse(agentId).success) {
+        sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+        return reply
+      }
+
+      // The oversized-body refusal comes before validation for the same reason it
+      // does on `POST /api/threads/:threadId/messages`: the client has to be able
+      // to tell "too large, offer a file upload" from generic validation.
+      const probed = RawMessageProbeSchema.safeParse(request.body)
+      const rawMessage = probed.success ? probed.data.message : null
+      if (rawMessage !== null && rawMessage.length > CHAT_MESSAGE_MAX_CHARS) {
+        reply.status(413).send({
+          error: {
+            code: 'MESSAGE_TOO_LARGE',
+            message:
+              `Message is ${rawMessage.length} characters; the chat limit is ${CHAT_MESSAGE_MAX_CHARS}.`
+              + ' Send as a file instead.',
+            limit: CHAT_MESSAGE_MAX_CHARS,
+            length: rawMessage.length,
+          },
+        })
+        return reply
+      }
+
+      const body = parseInput(StartAgentConversationBodySchema, request.body ?? {}, reply)
+      if (!body) return reply
+
+      // Scanned before anything is written, so a pasted credential never creates
+      // the thread either. The chat door is the authoritative boundary and this
+      // is the same door under a different name.
+      if (body.message && detectSecrets(body.message).length > 0) {
+        sendApiError(
+          reply,
+          422,
+          'SECRET_INTERCEPTED',
+          'Nessie did not send this message because it contains a credential.'
+          + ' Save it through Secrets instead.',
+        )
+        return reply
+      }
+
+      const started = await startAgentConversation(prisma, {
+        agentId,
+        channelId: body.channelId,
+        message: body.message,
+        organizationId: actorContext.tenant.organizationId,
+        startedByUserId: actorContext.actor.actorId,
+        title: body.title,
+      })
+      if (started.kind === 'agent_not_found') {
+        sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+        return reply
+      }
+      if (started.kind === 'no_room') {
+        sendApiError(
+          reply,
+          409,
+          'AGENT_CONVERSATION_NO_ROOM',
+          'This agent is not in any channel you can post in. Add it to a channel first.',
+        )
+        return reply
+      }
+      if (started.kind === 'channel_not_allowed') {
+        sendApiError(
+          reply,
+          403,
+          'AGENT_CONVERSATION_CHANNEL_NOT_ALLOWED',
+          'That channel is not one you can start a conversation with this agent in.',
+        )
+        return reply
+      }
+
+      let message: Awaited<ReturnType<typeof postOpeningMessage>> = null
+      try {
+        message = body.message
+          ? await postOpeningMessage({
+            actorContext,
+            body: { clientMessageId: body.clientMessageId, message: body.message },
+            deps: {
+              buildChannelRealtimeScopes,
+              messageMemoryCaptureConfig,
+              prisma,
+              realtimeHub,
+            },
+            log: request.log,
+            threadId: started.thread.id,
+          })
+          : null
+      } catch (error) {
+        if (error instanceof ChannelPostForbiddenError) {
+          sendApiError(reply, 403, 'CHANNEL_READ_ONLY', error.message)
+          return reply
+        }
+        throw error
+      }
+
+      const conversation = await loadConversationForUser(prisma, {
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        organizationId: actorContext.tenant.organizationId,
+        threadId: started.thread.id,
+        userId: actorContext.actor.actorId,
+      })
+      // Unreachable in practice — the thread was just created in a room this
+      // person can see — but a null here is a bug, not a 201 with no body.
+      if (!conversation) {
+        sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+        return reply
+      }
+
+      // 200 for the conversation the caller already had, 201 for a new one, and
+      // `reused` in the body either way: the client has to be able to tell "here
+      // is your new conversation" from "you already have an empty one" without
+      // comparing ids it never held.
+      return reply.code(started.kind === 'reused' ? 200 : 201).send(
+        createApiResponse({
+          conversation: AgentConversationRecordSchema.parse(conversation),
+          message: message ? ThreadMessageRecordSchema.parse(message) : null,
+          reused: started.kind === 'reused',
+        }),
+      )
+    },
+  )
+
+  app.patch('/threads/:threadId/conversation', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireUserActor(actorContext, reply)) return reply
+
+    const params = parseInput(ThreadIdParamSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { threadId } = params
+    if (!ThreadIdSchema.safeParse(threadId).success) {
+      sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+      return reply
+    }
+
+    const body = parseInput(RenameThreadBodySchema, request.body, reply)
+    if (!body) return reply
+
+    const outcome = await renameThreadForUser(prisma, {
+      isOrganizationAdmin: isAdminActor(actorContext),
+      organizationId: actorContext.tenant.organizationId,
+      threadId,
+      title: body.title,
+      userId: actorContext.actor.actorId,
+    })
+    if (outcome.kind === 'not_found') {
+      sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+      return reply
+    }
+    if (outcome.kind === 'title_fixed') {
+      sendApiError(
+        reply,
+        400,
+        'THREAD_TITLE_FIXED',
+        'This is the channel’s own thread and takes the channel’s name.'
+        + ' Rename the channel instead.',
+      )
+      return reply
+    }
+    if (outcome.kind === 'forbidden') {
+      sendApiError(
+        reply,
+        403,
+        'FORBIDDEN',
+        'Only whoever started this conversation, or someone who manages the channel, can rename it.',
+      )
+      return reply
+    }
+
+    const conversation = await loadConversationForUser(prisma, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      organizationId: actorContext.tenant.organizationId,
+      threadId: outcome.threadId,
+      userId: actorContext.actor.actorId,
+    })
+    if (!conversation) {
+      sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+      return reply
+    }
+    // The room's other open screens — this person's other devices included —
+    // learn the new name the way they learn the model's: a content-free event,
+    // then their own entitled read. A dropped announcement costs a refresh.
+    await publishConversationUpdated(realtimeHub, {
+      agentId: conversation.agentId,
+      channelId: conversation.channel.id,
+      threadId: conversation.id,
+    }).catch((error: unknown) => {
+      request.log.error({ err: error, threadId }, '[conversations] conversation.updated publish failed')
+    })
+    return createApiResponse(AgentConversationRecordSchema.parse(conversation))
+  })
+
+  // The reader's own choice for one agent DM: pressing its entry opens the
+  // latest conversation instead of the home. The switch on the home writes it;
+  // the rule is `setConversationStartForUser`.
+  app.patch('/channels/:channelId/conversation-start', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireUserActor(actorContext, reply)) return reply
+
+    const params = parseInput(ChannelIdParamSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { channelId } = params
+    if (!ChannelIdSchema.safeParse(channelId).success) {
+      sendApiError(reply, 404, 'CHANNEL_MEMBER_NOT_FOUND', 'Channel membership not found')
+      return reply
+    }
+    const body = parseInput(SetConversationStartBodySchema, request.body, reply)
+    if (!body) return reply
+
+    const outcome = await setConversationStartForUser(prisma, {
+      channelId,
+      organizationId: actorContext.tenant.organizationId,
+      startWithLatestConversation: body.startWithLatestConversation,
+      userId: actorContext.actor.actorId,
+    })
+    if (outcome.kind === 'not_found') {
+      sendApiError(reply, 404, 'CHANNEL_MEMBER_NOT_FOUND', 'Channel membership not found')
+      return reply
+    }
+    if (outcome.kind === 'not_agent_dm') {
+      sendApiError(
+        reply,
+        409,
+        'CHANNEL_NOT_AGENT_DM',
+        'Only a direct message with an agent has conversations to start with.',
+      )
+      return reply
+    }
+    await emitAuditEvent(prisma, {
+      actorContext,
+      action: 'channel.updated',
+      resourceId: channelId,
+      resourceType: 'channel',
+      outcome: 'success',
+      metadata: {
+        setting: 'conversation_start',
+        startWithLatestConversation: outcome.startWithLatestConversation,
+      },
+    })
+    return createApiResponse({ startWithLatestConversation: outcome.startWithLatestConversation })
+  })
+
+  app.get('/threads/:threadId/conversation', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireUserActor(actorContext, reply)) return reply
+
+    const parsed = parseRequest({ params: ThreadIdParamSchema }, request, reply)
+    if (!parsed) return reply
+    const { threadId } = parsed.params
+    if (!ThreadIdSchema.safeParse(threadId).success) {
+      sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+      return reply
+    }
+
+    const conversation = await loadConversationForUser(prisma, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      organizationId: actorContext.tenant.organizationId,
+      threadId,
+      userId: actorContext.actor.actorId,
+    })
+    // The same words the other thread reads use, so an id confirms nothing —
+    // including for a General thread of a room with no agent in it.
+    if (!conversation) {
+      sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+      return reply
+    }
+    return createApiResponse(AgentConversationRecordSchema.parse(conversation))
+  })
+}
+
+/**
+ * The opening message, posted as the person and dispatched exactly as
+ * `POST /api/threads/:threadId/messages` dispatches: `createThreadMessage`
+ * writes the row with its idempotency key, mention validation, alerts and
+ * participate-to-follow, and `deliverCreatedMessage` — the shared service that
+ * route already calls — announces it, pushes it, remembers it and wakes the
+ * agent. There is deliberately no second copy of that sequence here.
+ */
+const postOpeningMessage = async (input: {
+  actorContext: Parameters<typeof deliverCreatedMessage>[1]['actorContext']
+  body: { clientMessageId?: string | undefined; message: string }
+  deps: Parameters<typeof deliverCreatedMessage>[0]
+  log: Parameters<typeof deliverCreatedMessage>[1]['log']
+  threadId: string
+}): Promise<ReturnType<typeof mapMessageRecord> | null> => {
+  const { actorContext, body, deps, threadId } = input
+  const thread = await findThreadForUser(
+    deps.prisma,
+    threadId,
+    actorContext.actor.actorId,
+    actorContext.tenant.organizationId,
+  )
+  if (!thread) return null
+
+  const result = await createThreadMessage(deps.prisma, {
+    // The opening line is typed into the "New conversation" composer.
+    authorship: PERSON_MESSAGE_AUTHORSHIP,
+    actorContext,
+    content: body.message,
+    threadId: thread.id,
+    userId: actorContext.actor.actorId,
+    ...(body.clientMessageId ? { clientMessageId: body.clientMessageId } : {}),
+  })
+  if (result.kind === 'replayed') return mapMessageRecord(result.message, 0)
+  if (result.kind !== 'created') return null
+
+  await deliverCreatedMessage(deps, {
+    actorContext,
+    content: body.message,
+    log: input.log,
+    result,
+    thread,
+  })
+  return mapMessageRecord(result.message, 0)
+}

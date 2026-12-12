@@ -81,7 +81,7 @@ export const useRenameThread = () => {
     mutationFn: (input: { threadId: string } & RenameThreadBody) => {
       const { threadId, ...body } = input
       return apiClient.patch<AgentConversationRecord>(
-        `/api/threads/${encodeURIComponent(threadId)}`,
+        `/api/v1/agents/threads/${encodeURIComponent(threadId)}/conversation`,
         body,
       )
     },

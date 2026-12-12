@@ -251,7 +251,10 @@ export const resolveGlobalRateLimitBucket = (input: {
       return 'executorDaemonSessionIp'
     }
   }
-  if (input.routePath.startsWith('/api/agents') && AGENT_WRITE_METHODS.has(method)) {
+  if (
+    (input.routePath.startsWith('/api/v1/agents') || input.routePath.startsWith('/api/agents'))
+    && AGENT_WRITE_METHODS.has(method)
+  ) {
     return 'agentWriteIp'
   }
   return input.isPublic ? 'publicRouteIp' : null

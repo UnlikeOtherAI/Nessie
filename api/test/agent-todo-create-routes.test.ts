@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerAgentRoutes } from '../src/routes/agents.js'
+import { registerAgentRoutes } from '../src/sections/agents/routes/agents.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000003'
@@ -110,33 +110,35 @@ const makeApp = (role: 'member' | 'owner') => {
     tenant: { organizationId, projectId, teamId },
   }
   const app = Fastify({ logger: false })
-  registerAgentRoutes(app, {
-    config: { model: {} },
-    createAgentVisibilityScope: () => ({}),
-    getChannelIfMember: async () => null,
-    isAgentAccessibleToActor: async () => false,
-    // A created agent always stages the required Markdown pair, including
-    // when both initial documents are empty.
-    fileService: {
-      delete: async () => true,
-      store: async (input: { filename: string }) => ({
-        attachment: { id: `attachment-${input.filename}` },
-        bytesWritten: 0,
-      }),
-    },
-    knowledgeProvider: {
-      getSpace: async () => null,
-      migrateAgentCoreDocuments: async () => ({ kind: 'migrated', pageIds: [] }),
-      updateAgentCoreDocuments: async () => ({ kind: 'updated', pageIds: [] }),
-    },
-    prisma,
-    requireActorContext: () => actorContext,
-    requireOwner: (_context: AuthorizedActionContext, reply) => {
-      if (role === 'owner') return true
-      void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
-      return false
-    },
-  } as unknown as Parameters<typeof registerAgentRoutes>[1])
+  void app.register(async (scoped) => {
+    registerAgentRoutes(scoped, {
+      config: { model: {} },
+      createAgentVisibilityScope: () => ({}),
+      getChannelIfMember: async () => null,
+      isAgentAccessibleToActor: async () => false,
+      // A created agent always stages the required Markdown pair, including
+      // when both initial documents are empty.
+      fileService: {
+        delete: async () => true,
+        store: async (input: { filename: string }) => ({
+          attachment: { id: `attachment-${input.filename}` },
+          bytesWritten: 0,
+        }),
+      },
+      knowledgeProvider: {
+        getSpace: async () => null,
+        migrateAgentCoreDocuments: async () => ({ kind: 'migrated', pageIds: [] }),
+        updateAgentCoreDocuments: async () => ({ kind: 'updated', pageIds: [] }),
+      },
+      prisma,
+      requireActorContext: () => actorContext,
+      requireOwner: (_context: AuthorizedActionContext, reply) => {
+        if (role === 'owner') return true
+        void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
+        return false
+      },
+    } as unknown as Parameters<typeof registerAgentRoutes>[1])
+  }, { prefix: '/api/v1/agents' })
 
   return {
     app,
@@ -152,7 +154,7 @@ test('only an owner can enable to-dos while creating an agent', async () => {
     const refused = await member.app.inject({
       method: 'POST',
       payload: { name: 'Member-enabled to-do agent', todosEnabled: true },
-      url: '/api/agents',
+      url: '/api/v1/agents',
     })
 
     assert.equal(refused.statusCode, 403)
@@ -172,7 +174,7 @@ test('only an owner can enable to-dos while creating an agent', async () => {
         name: 'Owner-enabled to-do agent',
         todosEnabled: true,
       },
-      url: '/api/agents',
+      url: '/api/v1/agents',
     })
 
     assert.equal(created.statusCode, 201)
@@ -187,7 +189,7 @@ test('only an owner can enable to-dos while creating an agent', async () => {
     const created = await ordinaryMember.app.inject({
       method: 'POST',
       payload: { avatarAttachmentId, name: 'Member-default to-do agent' },
-      url: '/api/agents',
+      url: '/api/v1/agents',
     })
 
     assert.equal(created.statusCode, 201)

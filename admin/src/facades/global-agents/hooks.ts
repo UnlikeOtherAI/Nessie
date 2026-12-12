@@ -28,7 +28,7 @@ export const useOpenGlobalAgentHome = () => {
 
   return useMutation({
     mutationFn: (slug: string) =>
-      apiClient.post<GlobalAgentHomeResponse>(`/api/global-agents/${slug}/home`),
+      apiClient.post<GlobalAgentHomeResponse>(`/api/v1/agents/global/${slug}/home`),
     onSuccess: (response) => {
       queryClient.setQueryData<ChannelRecord[] | undefined>(
         channelKeys.all,

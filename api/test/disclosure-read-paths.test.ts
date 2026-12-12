@@ -13,10 +13,10 @@ import {
   loadAgentMessages,
   loadAgentStatus,
   loadRunToolCalls,
-} from '../src/services/agent-read-model.js'
-import { buildSnapshotForScopes } from '../src/services/agent-read-snapshot.js'
-import { canUserReadRunBasis } from '../src/services/run-disclosure.js'
-import { loadThreadThinking } from '../src/services/run-thinking.js'
+} from '../src/sections/agents/services/agent-read-model.js'
+import { buildSnapshotForScopes } from '../src/sections/agents/services/agent-read-snapshot.js'
+import { canUserReadRunBasis } from '../src/sections/agents/services/run-disclosure.js'
+import { loadThreadThinking } from '../src/sections/agents/services/run-thinking.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip

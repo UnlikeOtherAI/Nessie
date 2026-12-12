@@ -13,8 +13,8 @@ import {
   updateAgentAvatar,
 } from '@nessie/team-admin'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
-import { AgentToolPolicyError } from '../src/services/agent-tool-policy.js'
-import { cloneAgentRecord, updateAgentRecord } from '../src/services/agent-management.js'
+import { AgentToolPolicyError } from '../src/sections/agents/services/agent-tool-policy.js'
+import { cloneAgentRecord, updateAgentRecord } from '../src/sections/agents/services/agent-management.js'
 
 /**
  * Who may rewrite an agent, exercised against a real database because every arm

@@ -35,8 +35,7 @@ import {
 } from '../services/auth.js'
 import { canAccessAttachment, isRelinkableAttachment } from '../../knowledge/public.js'
 import { buildExternalAuthAuthorizeUrl } from '../services/external-auth.js'
-import { attemptPersonalAssistantAvatar } from '../../../services/personal-assistant-avatar.js'
-import { ensureSystemAgentsForMember } from '../../../services/system-agents-bootstrap.js'
+import { attemptPersonalAssistantAvatar, ensureSystemAgentsForMember } from '../../agents/public.js'
 import {
   buildConfigJwt,
   buildPublicJwks,

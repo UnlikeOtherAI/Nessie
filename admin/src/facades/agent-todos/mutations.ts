@@ -28,7 +28,7 @@ export const useCreateAgentTodoTemplate = () => {
       steps: AgentTodoTemplateStepInput[]
     }) => {
       const { agentId, ...body } = input
-      return apiClient.post<AgentTodoTemplateRecord>(`/api/agents/${agentId}/todo-templates`, body)
+      return apiClient.post<AgentTodoTemplateRecord>(`/api/v1/agents/${agentId}/todo-templates`, body)
     },
     onSuccess: (_data, input) => invalidateTemplates(queryClient, input.agentId),
   })
@@ -49,7 +49,7 @@ export const useUpdateAgentTodoTemplate = () => {
     }) => {
       const { agentId, templateId, ...body } = input
       return apiClient.put<AgentTodoTemplateRecord>(
-        `/api/agents/${agentId}/todo-templates/${templateId}`,
+        `/api/v1/agents/${agentId}/todo-templates/${templateId}`,
         body,
       )
     },
@@ -64,7 +64,7 @@ export const useArchiveAgentTodoTemplate = () => {
   return useMutation({
     mutationFn: (input: { agentId: string; templateId: string }) =>
       apiClient.post<AgentTodoTemplateRecord>(
-        `/api/agents/${input.agentId}/todo-templates/${input.templateId}/archive`,
+        `/api/v1/agents/${input.agentId}/todo-templates/${input.templateId}/archive`,
         {},
       ),
     onSuccess: (_data, input) => invalidateTemplates(queryClient, input.agentId),
@@ -77,7 +77,7 @@ export const useCreateAgentTodo = () => {
 
   return useMutation({
     mutationFn: (input: { agentId: string; templateId: string }) =>
-      apiClient.post<AgentTodoRecord>(`/api/agents/${input.agentId}/todos`, {
+      apiClient.post<AgentTodoRecord>(`/api/v1/agents/${input.agentId}/todos`, {
         templateId: input.templateId,
       }),
     onSuccess: (_data, input) => {
@@ -100,7 +100,7 @@ export const useUpdateAgentTodoStep = () => {
     }) => {
       const { agentId, stepKey, todoId, ...body } = input
       return apiClient.post<AgentTodoRecord>(
-        `/api/agents/${agentId}/todos/${todoId}/steps/${stepKey}`,
+        `/api/v1/agents/${agentId}/todos/${todoId}/steps/${stepKey}`,
         body,
       )
     },
@@ -117,7 +117,7 @@ export const useCancelAgentTodo = () => {
   return useMutation({
     mutationFn: (input: { agentId: string; todoId: string }) =>
       apiClient.post<AgentTodoRecord>(
-        `/api/agents/${input.agentId}/todos/${input.todoId}/cancel`,
+        `/api/v1/agents/${input.agentId}/todos/${input.todoId}/cancel`,
         {},
       ),
     onSuccess: (_data, input) => {
@@ -131,7 +131,7 @@ export const useRunAgentTodo = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { agentId: string; channelId: string; todoId: string }) =>
-      apiClient.post(`/api/agents/${input.agentId}/todos/${input.todoId}/run`, {
+      apiClient.post(`/api/v1/agents/${input.agentId}/todos/${input.todoId}/run`, {
         channelId: input.channelId,
       }),
     onSuccess: (_data, input) => {

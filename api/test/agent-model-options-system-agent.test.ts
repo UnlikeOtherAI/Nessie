@@ -6,8 +6,8 @@ import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
 
-import { registerAgentRoutes } from '../src/routes/agents.js'
-import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
+import { registerAgentRoutes } from '../src/sections/agents/routes/agents.js'
+import { ensurePersonalAssistantBootstrap } from '../src/sections/agents/services/personal-assistant.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -78,18 +78,20 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
     })
 
     let caller = { role: 'owner', userId: ownerUserId }
-    registerAgentRoutes(app, {
-      config: { model: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' } },
-      isAgentAccessibleToActor: (context: never, agentId: string) =>
-        isAgentAccessibleToActor(prisma, context, agentId),
-      ledgerIdentity: null,
-      prisma,
-      requireActorContext: () => ({
-        actionContext: { requestId: `pa-models-${caller.userId}` },
-        actor: { actorId: caller.userId, actorType: 'user', roles: [caller.role] },
-        tenant: { organizationId, teamId: team.id },
-      }) as never,
-    } as never)
+    await app.register(async (scoped) => {
+      registerAgentRoutes(scoped, {
+        config: { model: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' } },
+        isAgentAccessibleToActor: (context: never, agentId: string) =>
+          isAgentAccessibleToActor(prisma, context, agentId),
+        ledgerIdentity: null,
+        prisma,
+        requireActorContext: () => ({
+          actionContext: { requestId: `pa-models-${caller.userId}` },
+          actor: { actorId: caller.userId, actorType: 'user', roles: [caller.role] },
+          tenant: { organizationId, teamId: team.id },
+        }) as never,
+      } as never)
+    }, { prefix: '/api/v1/agents' })
 
     for (const next of [
       { role: 'owner', userId: ownerUserId },
@@ -98,7 +100,7 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
       caller = next
       const response = await app.inject({
         method: 'GET',
-        url: `/api/agents/models?agentId=${assistant.agentId}`,
+        url: `/api/v1/agents/models?agentId=${assistant.agentId}`,
       })
       assert.equal(response.statusCode, 200, `${next.role}: ${response.body}`)
       assert.equal(response.json().data[0].model, 'gpt-5-mini', next.role)
@@ -107,7 +109,7 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
       // is still the owner's own to read.
       const privateRead = await app.inject({
         method: 'GET',
-        url: `/api/agents/models?agentId=${privateAgent.id}`,
+        url: `/api/v1/agents/models?agentId=${privateAgent.id}`,
       })
       assert.equal(privateRead.statusCode, next.role === 'owner' ? 200 : 404, `${next.role} private`)
       if (next.role === 'member') {

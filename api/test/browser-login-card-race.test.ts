@@ -7,7 +7,7 @@ import { createRequestHelpers } from "../src/lib/request-helpers.js";
 import {
   AgentCardResponseError,
   respondToAgentCard,
-} from "../src/services/agent-card-response.js";
+} from "../src/sections/agents/services/agent-card-response.js";
 import { findBrowserLoginCardForViewer } from "../src/services/browser-login-card-selection.js";
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip;

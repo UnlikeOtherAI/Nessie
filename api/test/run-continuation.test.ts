@@ -10,8 +10,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { continueRun } from '../src/services/run-continuation.js'
-import { listRestartableRuns } from '../src/services/runs.js'
+import { continueRun } from '../src/sections/agents/services/run-continuation.js'
+import { listRestartableRuns } from '../src/sections/agents/services/runs.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

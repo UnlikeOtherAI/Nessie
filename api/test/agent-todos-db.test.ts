@@ -10,8 +10,8 @@ import { createFileService, getStorage } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerAgentRoutes } from '../src/routes/agents.js'
-import { updateAgentRecord } from '../src/services/agent-management.js'
+import { registerAgentRoutes } from '../src/sections/agents/routes/agents.js'
+import { updateAgentRecord } from '../src/sections/agents/services/agent-management.js'
 import {
   AGENT_EDIT_AUTHORITY_ERROR_CODES,
   AgentEditAuthorityError,
@@ -156,20 +156,22 @@ dbTest('POST /api/agents persists todosEnabled through the route', async () => {
       tenant: { organizationId: value.organizationId, projectId: value.projectId },
     }
     const app = Fastify({ logger: false })
-    registerAgentRoutes(app, {
-      config: { model: {} },
-      createAgentVisibilityScope: () => ({}),
-      fileService: createFileService({
-        maxUploadBytes: 1024 * 1024,
+    await app.register(async (scoped) => {
+      registerAgentRoutes(scoped, {
+        config: { model: {} },
+        createAgentVisibilityScope: () => ({}),
+        fileService: createFileService({
+          maxUploadBytes: 1024 * 1024,
+          prisma,
+          storage: getStorage({ localPath: storagePath, provider: 'filesystem' }),
+        }),
+        getChannelIfMember: async () => null,
+        isAgentAccessibleToActor: async () => false,
         prisma,
-        storage: getStorage({ localPath: storagePath, provider: 'filesystem' }),
-      }),
-      getChannelIfMember: async () => null,
-      isAgentAccessibleToActor: async () => false,
-      prisma,
-      requireActorContext: () => actorContext,
-      requireOwner: () => true,
-    } as unknown as Parameters<typeof registerAgentRoutes>[1])
+        requireActorContext: () => actorContext,
+        requireOwner: () => true,
+      } as unknown as Parameters<typeof registerAgentRoutes>[1])
+    }, { prefix: '/api/v1/agents' })
 
     try {
       const response = await app.inject({
@@ -179,7 +181,7 @@ dbTest('POST /api/agents persists todosEnabled through the route', async () => {
           name: 'Route-created to-do agent',
           todosEnabled: true,
         },
-        url: '/api/agents',
+        url: '/api/v1/agents',
       })
 
       assert.equal(response.statusCode, 201)
