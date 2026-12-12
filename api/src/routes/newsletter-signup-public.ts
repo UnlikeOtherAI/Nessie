@@ -9,10 +9,11 @@ import {
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
+import { rateLimitForRules } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { issuePublicFormChallenge } from '../services/comms/public-forms/challenge.js'
 import { subscribeToNewsletterForm, type NewsletterSubscribeAnswer } from '../services/comms/newsletter/signup-public.js'
-import { commsAdminBaseUrl } from './comms/oauth-config.js'
+import { commsAdminBaseUrl } from '../services/comms/oauth-config.js'
 import {
   PUBLIC_FORM_ANY_SITE as ANY_SITE,
   PUBLIC_FORM_CALLBACK,

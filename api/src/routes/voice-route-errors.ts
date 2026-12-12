@@ -1,6 +1,6 @@
 import { sendApiError } from '../lib/api.js'
 import { LedgerVoiceError } from '../services/voice/ledger-gemini-live.js'
-import { VoiceSessionError } from '../services/voice/voice-session.js'
+import { VoiceSessionError } from '../services/voice/voice-session-caps.js'
 
 /**
  * Maps a voice service refusal onto its response.

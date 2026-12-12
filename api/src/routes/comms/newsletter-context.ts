@@ -18,12 +18,12 @@ import {
   type NewsletterTestDeps,
 } from '../../services/comms/newsletter/test-send.js'
 import { fetchUoaTeamAvatar, resolveUoaTeam, UoaAvatarUnavailableError } from '../../services/uoa-avatar.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import { teamAvatarRelayCredentials } from '../team-avatar.js'
 import type { RouteDeps } from '../types.js'
 import { sendFileServiceError } from '../uploads.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
-import { commsAdminBaseUrl } from './oauth-config.js'
+import { commsAdminBaseUrl } from '../../services/comms/oauth-config.js'
 
 /**
  * What every signed-in newsletter route starts from

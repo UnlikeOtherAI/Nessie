@@ -11,7 +11,7 @@ import type { WhatsAppTemplateRuntime } from '../../services/comms/whatsapp-temp
 import { applyWhatsAppTemplateEvent, pollWhatsAppTemplates } from '../../services/comms/whatsapp-templates/standing.js'
 import { whatsAppTemplateEvents } from '../../services/comms/whatsapp-templates/status.js'
 import { submitWhatsAppVariant } from '../../services/comms/whatsapp-templates/submit.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 import { outreachRouteFailure } from './outreach-context.js'
 

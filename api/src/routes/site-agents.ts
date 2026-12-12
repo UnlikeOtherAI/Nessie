@@ -7,7 +7,7 @@ import {
   createSiteAgentInstallation, deleteSiteAgentInstallation, findSiteAgentInstallation,
   listSiteAgentInstallations, SiteAgentInstallationError, updateSiteAgentInstallation,
 } from '../services/site-agent-installations.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 import { registerSiteAgentHostAdminRoutes } from './site-agent-host-admin.js'

@@ -1,9 +1,10 @@
 import { useLayoutEffect, useState, type RefObject } from 'react'
 import {
-  placePopoverInRect,
-  type ClampedPopoverPlacement,
+  placePopover,
+  viewportBounds,
+  type PopoverPosition,
   type PopoverPlacement,
-  type PopoverRect,
+  type PopoverAnchorRect,
 } from '../lib/popover-placement'
 
 // The measured half of D11 (docs/plans/2026-08-13-responsive-coherence.md):
@@ -14,21 +15,11 @@ import {
 // resolves that clipping ancestor, observes it and the anchor with ONE
 // ResizeObserver (no window-resize listener: ancestor-driven recompute is what
 // a window resize amounts to for a fixed-position panel), and returns the
-// clamped placement from the pure placePopoverInRect.
+// clamped placement from the pure placePopover.
 
 export type PopoverAnchorInput =
   | { kind: 'element'; element: HTMLElement }
-  | { kind: 'rect'; rect: PopoverRect }
-
-// The box the panel may occupy when nothing clips it. Panel positioning is
-// geometry, not classification (the eslint.config.js admission for this
-// module): the window is simply the outermost clipping box.
-const windowClip = (): PopoverRect => ({
-  bottom: window.innerHeight,
-  left: 0,
-  right: window.innerWidth,
-  top: 0,
-})
+  | { kind: 'rect'; rect: PopoverAnchorRect }
 
 // Fixed-position panels escape every ancestor transform except one — an
 // element whose computed transform/filter/perspective is not `none` becomes
@@ -62,19 +53,19 @@ export const findClippingAncestor = (start: HTMLElement): HTMLElement | null => 
   return null
 }
 
-const boundingRect = (element: Element): PopoverRect => {
+const boundingRect = (element: Element): PopoverAnchorRect => {
   const rect = element.getBoundingClientRect()
   return { bottom: rect.bottom, left: rect.left, right: rect.right, top: rect.top }
 }
 
-const translate = (rect: PopoverRect, dx: number, dy: number): PopoverRect => ({
+const translate = (rect: PopoverAnchorRect, dx: number, dy: number): PopoverAnchorRect => ({
   bottom: rect.bottom + dy,
   left: rect.left + dx,
   right: rect.right + dx,
   top: rect.top + dy,
 })
 
-export const resolveClipRect = (anchor: HTMLElement, panel: HTMLElement): PopoverRect => {
+export const resolveClipRect = (anchor: HTMLElement, panel: HTMLElement): PopoverAnchorRect => {
   const container = fixedContainingBlock(panel)
   if (container) {
     const box = boundingRect(container)
@@ -97,10 +88,10 @@ export const resolveClipRect = (anchor: HTMLElement, panel: HTMLElement): Popove
     return { bottom: box.bottom - box.top, left: 0, right: box.right - box.left, top: 0 }
   }
   const clipping = findClippingAncestor(anchor)
-  return clipping ? boundingRect(clipping) : windowClip()
+  return clipping ? boundingRect(clipping) : viewportBounds()
 }
 
-export type MeasuredPopoverPlacement = ClampedPopoverPlacement & {
+export type MeasuredPopoverPlacement = PopoverPosition & {
   /** The measured (or anchor-matched) panel width, for centre-anchored callers. */
   panelWidth: number
 }
@@ -144,10 +135,10 @@ export const usePopoverPlacement = ({
       const panelWidth = matchAnchorWidth
         ? anchorRect.right - anchorRect.left
         : panelRect.width
-      const next = placePopoverInRect({
+      const next = placePopover({
         anchor: translate(anchorRect, -origin.left, -origin.top),
-        clip:
-          anchor.kind === 'element' ? resolveClipRect(anchor.element, panel) : windowClip(),
+        bounds:
+          anchor.kind === 'element' ? resolveClipRect(anchor.element, panel) : viewportBounds(),
         panel: { height: panelRect.height, width: panelWidth },
         placement,
       })

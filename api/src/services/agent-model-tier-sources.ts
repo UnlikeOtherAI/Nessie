@@ -1,7 +1,13 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { ledgerAgentModelCatalogRequestHeaders, type AgentModelTierSources } from '@nessie/team-admin'
 
-import type { RouteDeps } from '../routes/types.js'
+import type { LedgerIdentityService } from '@nessie/runtime'
+import type { NessieConfig } from '@nessie/config'
+
+export type ModelTierSourceDeps = {
+  config: Pick<NessieConfig, 'model'>
+  ledgerIdentity: LedgerIdentityService | null
+}
 
 /**
  * Where the levels a team's agents are offered are read from, for one person:
@@ -10,10 +16,10 @@ import type { RouteDeps } from '../routes/types.js'
  * (a store hire, a ready-made sub-agent, the MCP tools) reads it from here.
  */
 export const agentModelTierSourcesFor = (
-  deps: Pick<RouteDeps, 'config' | 'ledgerIdentity'>,
+  deps: ModelTierSourceDeps,
   actorContext: AuthorizedActionContext,
-): AgentModelTierSources => ({
+) => ({
   config: deps.config.model,
   ...(process.env.LEDGER_PUBLIC_URL ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL } : {}),
   requestHeaders: () => ledgerAgentModelCatalogRequestHeaders({ actorContext, ledgerIdentity: deps.ledgerIdentity }),
-})
+} satisfies AgentModelTierSources)

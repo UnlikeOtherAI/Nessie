@@ -4,34 +4,15 @@ import { createHash } from 'node:crypto'
 import { ReadPlatformSkillSchema, PlatformSkillPageSchema, PlatformSkillSchema,
   PlatformSkillVersionSchema, type PublishedSkillSummary } from '@nessie/schemas'
 import { assertBundlePath, sliceDocumentRevision } from './document-primitives.js'
+import { PlatformSkillError, releaseDocuments } from './platform-skill-release.js'
 import { platformSkillReferences } from './platform-skill-references.js'
 import { assertPlatformSkillReleaseReview, getPlatformSkillReview, platformSkillSource } from './platform-skill-review.js'
 import { platformSkillCatalogueDiscovery, platformSkillCatalogueMetadataHash,
   type PlatformSkillCataloguePage } from './platform-skill-catalogue.js'
 
-export class PlatformSkillError extends Error {
-  constructor(public readonly status: number, message: string) { super(message) }
-}
-
-export type PlatformReleaseDocument = { pageId: string; versionId: string }
 const releaseClassification = (release: { origin: string; endorsed: boolean; reviewId: string | null }) =>
   release.origin === 'nessie' ? 'nessie_made' as const : release.endorsed ? 'nessie_approved' as const
     : release.reviewId ? 'checked' as const : 'public_unverified' as const
-export const releaseDocuments = (value: unknown): Record<string, PlatformReleaseDocument> => {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PlatformSkillError(409,
-    'Invalid skill release')
-  const result: Record<string, PlatformReleaseDocument> = Object.create(null) as Record<string, PlatformReleaseDocument>
-  for (const [path, doc] of Object.entries(value)) {
-    assertBundlePath(path)
-    if (!doc || typeof doc !== 'object' || !('pageId' in doc) || !('versionId' in doc)
-      || typeof doc.pageId !== 'string' || typeof doc.versionId !== 'string') {
-      throw new PlatformSkillError(409, 'Invalid skill release document')
-    }
-    result[path] = { pageId: doc.pageId, versionId: doc.versionId }
-  }
-  return result
-}
-
 export const platformSkillRecord = (row: PlatformSkill & { category: PlatformSkillCategory }) =>
   PlatformSkillSchema.parse({
   id: row.id, slug: row.slug, name: row.name, description: row.description,

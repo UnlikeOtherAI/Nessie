@@ -1,29 +1,18 @@
 import type { VoiceSession } from '@prisma/client'
-import {
-  GEMINI_DEFAULT_MODEL,
-  type AuthorizedActionContext,
-  type VoiceSeedTurn,
-} from '@nessie/schemas'
+import type { AuthorizedActionContext, VoiceSeedTurn } from '@nessie/schemas'
 
 import { readAgentCoreForPerson } from '../services/agent-core-read.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import { toGptLiveInput } from '../services/voice/ledger-openai-live.js'
 import { voiceAgentCore } from '../services/voice/voice-agent-core.js'
+import { resolveOpenAiVoiceName, resolveVoiceName } from '../services/voice/voice-config.js'
 import {
-  buildGptLiveInstructions,
-  buildVoiceFunctionDeclarations,
-  buildVoiceSystemInstruction,
-  loadVoiceSeedTurns,
-  resolveOpenAiVoiceName,
-  resolveVoiceName,
-  voiceToolNames,
+  buildGptLiveInstructions, buildVoiceSystemInstruction, loadVoiceSeedTurns,
 } from '../services/voice/voice-context.js'
-import {
-  VoiceSessionError,
-  type GeminiSessionConfig,
-  type OpenAiSessionConfig,
-} from '../services/voice/voice-session.js'
+import { VoiceSessionError } from '../services/voice/voice-session-caps.js'
+import type { GeminiSessionConfig, OpenAiSessionConfig } from '../services/voice/voice-session.js'
 import { voiceSessionCatalog } from '../services/voice/voice-tools.js'
+import { voiceToolNames } from '../services/voice/voice-tool-catalog.js'
 
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
@@ -36,9 +25,6 @@ export const formatParticipantSeedTurns = (
     ? [{ role: 'user', text: JSON.stringify({ participantDisplayName }) }, ...seedTurns]
     : seedTurns
 )
-
-export const resolveGeminiVoiceModel = (env: NodeJS.ProcessEnv = process.env): string =>
-  env['NESSIE_VOICE_GEMINI_MODEL']?.trim() || GEMINI_DEFAULT_MODEL
 
 const loadAgentAndChannelSeed = async (
   deps: RouteDeps,
@@ -142,9 +128,7 @@ export const loadGeminiRotationConfig = async (
       ...core,
       toolNames: voiceToolNames(),
     }),
-    functionDeclarations: catalog.functionDeclarations.length > 0
-      ? catalog.functionDeclarations
-      : buildVoiceFunctionDeclarations(),
+    functionDeclarations: catalog.functionDeclarations,
     sessionDurationSeconds: 900,
   }
 }

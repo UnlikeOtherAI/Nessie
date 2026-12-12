@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { positiveInt } from './voice-config.js'
 
 /** Error raised by the voice-session lifecycle and its resource guards. */
 export class VoiceSessionError extends Error {
@@ -17,12 +18,6 @@ export const DEFAULT_MAX_INSTALLATIONS_PER_USER = 6
 
 const DEFAULT_MAX_CONCURRENT_PER_WORKSPACE = 5
 const DEFAULT_MAX_CONCURRENT_PER_USER = 2
-
-/** Parses a positive integer env override with a safe default. */
-export const positiveInt = (raw: string | undefined, fallback: number): number => {
-  const parsed = Number(raw)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
-}
 
 /**
  * Enforces per-user and per-workspace simultaneous active call caps. These

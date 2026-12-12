@@ -165,6 +165,7 @@ const CLOSURES = loadWorkspaceClosures();
 // never rebuilds the app or web images, and changing packages/xero-connect
 // never rebuilds admin or web.
 const T3_CONTRACT_INPUTS = ['executor/pnpm-lock.yaml', 'executor/packages/t3-session-source/',
+  'executor/scripts/compile.mjs', 'executor/tsconfig.base.json',
   'executor/packaging/session-engine/', 'executor/patches/t3-session/', 'executor/src/t3-session/requests/'];
 const IMAGE_INPUTS = {
   app: [...new Set([...T3_CONTRACT_INPUTS, 'api/', 'worker/', 'cli/', 'gateway/', ...CLOSURES.app])],

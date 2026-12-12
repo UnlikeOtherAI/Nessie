@@ -3,7 +3,8 @@ import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@ness
 import { ConfirmExecutorAccessChangeBodySchema } from '../contracts/executors.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { executorSsoVerification } from '../services/executor-sso-verification.js'
-import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
+import { rateLimitForRules } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 

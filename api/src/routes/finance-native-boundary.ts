@@ -7,7 +7,7 @@ import { protectFinanceNativeAction, type FinanceNativeRequirement } from '../se
 import { financeNativeFailure } from '../services/finance-native-transport/failure.js'
 import { readFinanceNativeTransportContext,
   requireFinanceNativeTransportHuman } from '../services/finance-native-transport/context.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 export class FinanceNativeTransportUnavailable extends Error {}

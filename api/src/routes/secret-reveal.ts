@@ -22,7 +22,8 @@ import {
 } from '../services/secret-reveal-verification.js'
 import { prepareSecretVaultAuthority, SecretVaultAuthorityError } from '../services/secret-vault-authority/context.js'
 import { canManageSecret, vaultSecretName } from '../services/secret-vault-write.js'
-import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
+import { rateLimitForRules } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { findSecretInTeam, secretIsLive, secretVaultOf, sendVaultError } from './secret-route-common.js'
 import type { RouteDeps } from './types.js'
 

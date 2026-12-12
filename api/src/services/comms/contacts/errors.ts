@@ -1,6 +1,3 @@
-import type { FastifyReply } from 'fastify'
-
-import { sendApiError } from '../../../lib/api.js'
 import type { ContactStanding } from './access.js'
 
 /**
@@ -37,9 +34,3 @@ export const contactChanged = (): ContactActionError =>
 
 export const suggestionNotFound = (): ContactActionError =>
   new ContactActionError(404, 'SUGGESTION_NOT_FOUND', 'Suggestion not found')
-
-export const sendContactActionError = (reply: FastifyReply, error: unknown): boolean => {
-  if (!(error instanceof ContactActionError)) return false
-  sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
-  return true
-}

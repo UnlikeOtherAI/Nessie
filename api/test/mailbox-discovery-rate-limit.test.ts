@@ -3,10 +3,8 @@ import test from 'node:test'
 
 import { loadConfig } from '@nessie/config'
 
-import {
-  rateLimitFor,
-  resolveGlobalRateLimitBucket,
-} from '../src/routes/auth-rate-limit.js'
+import { rateLimitFor } from '../src/services/rate-limit-rules.js'
+import { resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
 
 /**
  * Mailbox discovery fans one address out to DNS and several bounded HTTPS

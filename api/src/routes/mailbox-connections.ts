@@ -14,7 +14,6 @@ import {
   MailboxDiscoveryAddressError,
 } from '@nessie/agent-mail'
 import {
-  MailboxConnectionError,
   adoptableClientsMailbox,
   adoptClientsMailboxAsPrivate,
   createMailboxConnection,
@@ -30,13 +29,14 @@ import {
 } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { isCommsProviderConnectable } from './comms/oauth-config.js'
+import { isCommsProviderConnectable } from '../services/comms/oauth-config.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { editMailboxConnection } from '../services/mailbox-connection-edit.js'
 import { mailboxActingMember } from '../services/mailbox-acting-member.js'
 import { mailboxDiscoveryTelemetry } from '../services/mailbox-discovery-telemetry.js'
 import type { RouteDeps } from './types.js'
 import { registerPrivateMailboxTransferRoutes } from './private-mailbox-transfer.js'
+import { sendMailboxConnectionRefusal } from './mailbox-connection-errors.js'
 import { registerMailboxSharing } from './mailbox-sharing.js'
 
 /**
@@ -52,48 +52,6 @@ import { registerMailboxSharing } from './mailbox-sharing.js'
  * credential row, and the only place plaintext exists is the dial chokepoint in
  * the worker and this file's create handler, which seals it and forgets it.
  */
-
-const STATUS_BY_REFUSAL: Record<string, number> = {
-  address_taken: 409,
-  agent_not_found: 404,
-  connection_not_found: 404,
-  credential_rejected: 400,
-  invalid_certificate: 400,
-  invalid_address: 400,
-  not_permitted: 403,
-  password_required: 400,
-  rate_limited: 429,
-  server_unavailable: 503,
-  team_not_found: 404,
-  test_failed: 400,
-}
-
-/**
- * A mailbox service refusal in the error envelope; false for anything else.
- * Shared with the one grant write, so a refused mailbox reads the same there.
- */
-export const sendMailboxConnectionRefusal = (
-  reply: Parameters<typeof sendApiError>[0],
-  error: unknown,
-): boolean => {
-  if (!(error instanceof MailboxConnectionError)) return false
-  sendApiError(
-    reply,
-    STATUS_BY_REFUSAL[error.refusal] ?? 400,
-    error.refusal.toUpperCase(),
-    error.message,
-    undefined,
-    // Per-leg, so the form can ask for the one setting still missing. It
-    // carries hostnames and ports only — the ones the person supplied or
-    // that were derived from their own address domain.
-    error.diagnosis,
-  )
-  return true
-}
-
-// The acting member's one spelling lives with the services, so an agent's
-// management request reads it without reaching into a route.
-export { mailboxActingMember } from '../services/mailbox-acting-member.js'
 
 export const registerMailboxConnectionRoutes = (
   app: FastifyInstance,

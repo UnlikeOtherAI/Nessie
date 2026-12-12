@@ -10,7 +10,7 @@ import {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { documentTriggerOnPagePublished } from '@nessie/team-admin'
-import { agentCoreDocumentEditRefusal, documentPublicationPolicy } from '../routes/knowledge-base-access.js'
+import { agentCoreDocumentEditRefusal, documentPublicationPolicy } from './knowledge-document-policy.js'
 import type { ApprovalEffectResult, ApprovalForEffect } from './approval-effects.js'
 import { emitAuditEvent } from './audit.js'
 import { LocalCorePublicationRefused, lockLocalCorePublicationEditor } from './local-core-publication.js'

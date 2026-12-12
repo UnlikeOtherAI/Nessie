@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import type { AgentIdentity } from '../../shared/agent-identity'
+import type { AgentIdentity } from '../../../lib/agent-identity'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { StreamingMessageRow } from './ChannelTransientMessageRows'
 import { ThinkingBubble } from './ThinkingBubble'

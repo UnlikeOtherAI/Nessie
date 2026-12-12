@@ -6,7 +6,7 @@ import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext, VoiceTranscriptLine } from '@nessie/schemas'
 
 import { writeVoiceCallRecord } from '../src/services/voice/voice-transcript.js'
-import { VoiceSessionError } from '../src/services/voice/voice-session.js'
+import { VoiceSessionError } from '../src/services/voice/voice-session-caps.js'
 
 /**
  * A call cannot be reproduced, so its record and its transcript land together

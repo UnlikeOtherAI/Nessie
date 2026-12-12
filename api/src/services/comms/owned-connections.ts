@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { CommsConnectionListResponseSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { listOwnedCommsConnections } from '@nessie/team-admin'
-import { serializeConnectionSummary } from '../../routes/comms/serialize.js'
+import { serializeConnectionSummary } from './serialize.js'
 
 export const listCommsConnectionsForActor = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   selection?: Prisma.CommsConnectionWhereInput) => {

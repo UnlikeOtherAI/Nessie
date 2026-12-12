@@ -13,7 +13,7 @@ type VoiceCallEnding = 'credits_exhausted'
 
 import { compactCallTranscript } from './voice-compaction.js'
 import { isOpenAiVoiceModel } from './ledger-openai-live.js'
-import { VoiceSessionError } from './voice-session.js'
+import { VoiceSessionError } from './voice-session-caps.js'
 
 /**
  * The one durable record a call leaves behind.

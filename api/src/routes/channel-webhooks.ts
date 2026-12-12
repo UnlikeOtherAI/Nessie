@@ -23,7 +23,8 @@ import {
   replaceChannelWebhookUrl,
   type ChannelWebhookRefusal,
 } from '../services/channel-webhooks.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
 /**

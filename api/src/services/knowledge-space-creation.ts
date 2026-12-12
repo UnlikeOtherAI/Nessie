@@ -4,7 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { z } from 'zod'
 import type { CreateKnowledgeSpaceBodySchema } from '../contracts/knowledge-base.js'
-import { canViewerReachProject } from '../routes/knowledge-base-access.js'
+import { canViewerReachProject } from './knowledge-document-policy.js'
 import { emitAuditEvent } from './audit.js'
 
 export class KnowledgeSpaceProjectError extends Error {

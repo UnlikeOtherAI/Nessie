@@ -1051,6 +1051,17 @@
       ],
       "outputs": []
     },
+    "//#lint:module-dependencies": {
+      "inputs": [
+        "scripts/lint-module-dependencies.test.mjs",
+        "admin/src/**/*.ts", "admin/src/**/*.tsx",
+        "api/src/**/*.ts", "api/src/**/*.tsx",
+        "worker/src/**/*.ts", "worker/src/**/*.tsx",
+        "packages/knowledge/src/**/*.ts", "packages/knowledge/src/**/*.tsx",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
     "//#lint:admin-layers": {
       "inputs": [
         "scripts/lint-admin-layers.mjs",

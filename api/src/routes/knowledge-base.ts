@@ -1,3 +1,4 @@
+import { documentPublicationPolicy } from '../services/knowledge-document-policy.js'
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify';
 import { KnowledgePageRevisionConflictError, purgeArchiveFileCleanups, canWriteSpace, coreDocumentFilename, isAgentCoreDocumentPage, restoreSpreadsheetVersion, type KnowledgePageRecord } from '@nessie/knowledge';
@@ -6,7 +7,7 @@ import { MoveKnowledgePageBodySchema, PublishKnowledgePageBodySchema, RestoreKno
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { readIfMatchRevision, sendMalformedIfMatch, sendRevisionConflict } from '../lib/if-match.js';
 import { emitAuditEvent } from '../services/audit.js';
-import { actorAuthorType, documentPublicationPolicy, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy, requireAgentCoreDocumentEditAuthority, requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js';
+import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy, requireAgentCoreDocumentEditAuthority, requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 import { createSpreadsheetRouteContext, sendSpreadsheetError, spreadsheetActorFor, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js';
 

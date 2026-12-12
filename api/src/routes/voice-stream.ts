@@ -13,15 +13,14 @@ import { relayVoiceUsage } from '../services/voice/ledger-gemini-live.js'
 import { isOpenAiVoiceModel, relayOpenAiLiveUsage } from '../services/voice/ledger-openai-live.js'
 import { handleVoiceDelegation } from '../services/voice/voice-delegation.js'
 import { postVoiceConversationMessage } from '../services/voice/voice-handoff-service.js'
+import { closeOpenAiVoiceLedgerSession, endVoiceSession } from '../services/voice/voice-session.js'
 import {
-  closeOpenAiVoiceLedgerSession,
-  endVoiceSession,
   requireActiveSession,
   requireRecordableSession,
   resolveVoiceUsageGeneration,
-  VoiceSessionError,
   voiceSessionBillingContext,
-} from '../services/voice/voice-session.js'
+} from '../services/voice/voice-session-access.js'
+import { VoiceSessionError } from '../services/voice/voice-session-caps.js'
 import { runVoiceToolCall } from '../services/voice/voice-tools.js'
 import {
   finalizeInterruptedVoiceTranscript,
@@ -29,7 +28,7 @@ import {
 } from '../services/voice/voice-transcript-batches.js'
 import { requireVoiceThreadReadAccess } from '../services/voice/voice-record-access.js'
 import { readVoiceStreamActor } from './voice-stream-access.js'
-import { readAssistantReplies } from './voice-conversation.js'
+import { readAssistantReplies } from '../services/voice/voice-replies.js'
 
 import type { RouteDeps } from './types.js'
 

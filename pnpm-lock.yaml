@@ -1106,9 +1106,6 @@ importers:
       '@nessie/board-sources':
         specifier: workspace:*
         version: link:../board-sources
-      '@nessie/runtime':
-        specifier: workspace:*
-        version: link:../runtime
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1119,9 +1116,6 @@ importers:
       '@nessie/board-sources':
         specifier: workspace:*
         version: link:../board-sources
-      '@nessie/runtime':
-        specifier: workspace:*
-        version: link:../runtime
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1132,9 +1126,6 @@ importers:
       '@nessie/board-sources':
         specifier: workspace:*
         version: link:../board-sources
-      '@nessie/runtime':
-        specifier: workspace:*
-        version: link:../runtime
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1167,9 +1158,6 @@ importers:
       '@nessie/board-sources':
         specifier: workspace:*
         version: link:../board-sources
-      '@nessie/runtime':
-        specifier: workspace:*
-        version: link:../runtime
     devDependencies:
       '@types/node':
         specifier: ^20.19.43
@@ -1558,9 +1546,6 @@ importers:
 
   packages/model-subscriptions:
     dependencies:
-      '@nessie/config':
-        specifier: workspace:*
-        version: link:../config
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime

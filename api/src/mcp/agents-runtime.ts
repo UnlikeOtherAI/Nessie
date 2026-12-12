@@ -16,7 +16,7 @@ import type { FastifyBaseLogger } from 'fastify'
 
 import { createAgentStoreDeps } from '../routes/agent-store.js'
 import { applyExecutorAgentAccessChange } from '../routes/executor-agent-access-change.js'
-import type { createKnowledgeAccess } from '../routes/knowledge-base-access.js'
+import type { KnowledgeAccess } from '../services/knowledge-reader.js'
 import type { RouteDeps } from '../routes/types.js'
 import { AgentChannelBindingError } from '../services/agent-channel-bindings.js'
 import { updateAgentForPerson, type UpdateAgentBody } from '../services/agent-configuration.js'
@@ -64,7 +64,7 @@ export type McpAgentsRuntime = {
 
 export const createMcpAgentsRuntime = (
   deps: RouteDeps,
-  coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
+  coreKnowledge: KnowledgeAccess,
   extras: { log?: FastifyBaseLogger; memories?: AgentMemoriesDeps | null } = {},
 ): McpAgentsRuntime => ({
   core: (actor, agentId) => readAgentCoreForPerson(deps, coreKnowledge, actor, agentId),

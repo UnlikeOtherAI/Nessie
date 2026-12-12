@@ -5,7 +5,8 @@ import type {
 } from '@nessie/schemas'
 import { assertBundlePath, assertDocumentFilename, assertFolderHasNoContent } from './document-primitives.js'
 import { platformSkillReferences, validatePlatformSkillReferences } from './platform-skill-references.js'
-import { PlatformSkillError, platformPageRecord, platformSkillRecord,
+import { PlatformSkillError } from './platform-skill-release.js'
+import { platformPageRecord, platformSkillRecord,
   platformSkillDetailRecord } from './platform-skill-read.js'
 import { resolvePlatformSkillCategory } from './platform-skill-categories.js'
 import { draftPlatformSkillSnapshot } from './platform-skill-review.js'
@@ -216,4 +217,3 @@ export const unpublishPlatformSkill = async (
     await audit(tx, actorId, skillId, 'skill.unpublished')
     return { unpublished: true }
   })
-

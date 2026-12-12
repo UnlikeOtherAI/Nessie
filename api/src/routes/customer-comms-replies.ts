@@ -20,7 +20,7 @@ import { CommsSmsSendFailure, startHumanSmsConversation } from '../services/comm
 import { startHumanEmailConversation } from '../services/comms/email-start.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { CommsMailboxReplyError, markCommsMetaSeen, type CommsSmsRuntime } from '@nessie/team-admin'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
