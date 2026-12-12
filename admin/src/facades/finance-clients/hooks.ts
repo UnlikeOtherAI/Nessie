@@ -1,8 +1,9 @@
 import { ApiClientError } from '@nessie/client-core'
-import { FinanceClientCapabilitiesSchema, FinanceClientErrorDetailsSchema, FinanceClientPageSchema,
-  FinanceClientResolutionSchema, CommsCustomerAuthoritiesSchema, type FinanceClientRef, type FinanceClientSearchQuery } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useFinancePageRead as useFinanceRead } from '../finance-page-read'
+import {
+  CommsCustomerAuthoritiesSchema, FinanceClientCapabilitiesSchema, FinanceClientErrorDetailsSchema,
+  FinanceClientPageSchema, FinanceClientResolutionSchema, type FinanceClientRef, type FinanceClientSearchQuery,
+} from '@nessie/schemas'
+import { useFinanceGetRead } from '../finance-shared/read'
 export { useFinancePageAdmission as useFinanceClientAdmission } from '../finance-page-read'
 
 export const financeFailureState = (error: unknown) => {
@@ -14,28 +15,21 @@ export const financeFailureState = (error: unknown) => {
   return 'unavailable'
 }
 
-export const useFinanceClientCapabilities = () => {
-  const api = useApiClient()
-  return useFinanceRead(['capabilities'], async () =>
-    FinanceClientCapabilitiesSchema.parse(await api.get('/api/finance/clients/capabilities')), true, 'retire')
-}
-export const useFinanceClientSearch = (query: FinanceClientSearchQuery, fence: string, enabled = true) => {
-  const api = useApiClient()
-  return useFinanceRead(['search', fence, query], async () => {
-    const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined)
-      .map(([name, value]) => [name, String(value)]))
-    return FinanceClientPageSchema.parse(await api.get('/api/finance/clients?' + params))
-  }, enabled, 'retire')
-}
-export const useFinanceClientResolution = (reference: FinanceClientRef, fence: string) => {
-  const api = useApiClient()
-  return useFinanceRead(['resolve', fence, reference], async () => FinanceClientResolutionSchema.parse(
-    await api.get('/api/finance/clients/resolve?' + new URLSearchParams(reference))), true, 'retire')
-}
+export const useFinanceClientCapabilities = () => useFinanceGetRead(
+  ['capabilities'], '/api/finance/clients/capabilities', FinanceClientCapabilitiesSchema, { renewal: 'retire' },
+)
+
+export const useFinanceClientSearch = (query: FinanceClientSearchQuery, fence: string, enabled = true) =>
+  useFinanceGetRead(['search', fence, query], '/api/finance/clients', FinanceClientPageSchema, {
+    enabled, params: query, renewal: 'retire',
+  })
+
+export const useFinanceClientResolution = (reference: FinanceClientRef, fence: string) =>
+  useFinanceGetRead(['resolve', fence, reference], '/api/finance/clients/resolve', FinanceClientResolutionSchema, {
+    params: reference, renewal: 'retire',
+  })
 
 /** Existing selected-team configuration entitlement under the same request-start page lease. */
-export const useFinanceClientSettings = (enabled = true) => {
-  const api = useApiClient()
-  return useFinanceRead(['customer-record-settings'], async () =>
-    CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')), enabled, 'retire')
-}
+export const useFinanceClientSettings = (enabled = true) => useFinanceGetRead(
+  ['customer-record-settings'], '/api/comms/crm-authorities', CommsCustomerAuthoritiesSchema, { enabled, renewal: 'retire' },
+)

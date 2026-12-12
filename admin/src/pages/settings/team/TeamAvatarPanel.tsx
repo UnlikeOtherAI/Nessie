@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '../../../components/primitives/Button'
 import { TeamAvatar } from '../../../components/shared/TeamAvatar'
 import { useCurrentOrganization } from '../../../facades/organization/hooks'
 import {
@@ -102,22 +103,12 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
       <SettingsMediaRow
         actions={canEdit ? (
           <>
-            <button
-              className="admin-button admin-button-secondary"
-              disabled={busy}
-              onClick={() => inputRef.current?.click()}
-              type="button"
-            >
+            <Button disabled={busy} onClick={() => inputRef.current?.click()}>
               {uploadAvatar.isPending ? t('team.uploading') : t('team.uploadImage')}
-            </button>
-            <button
-              className="admin-button admin-button-secondary admin-button-danger"
-              disabled={busy}
-              onClick={() => void handleRemove()}
-              type="button"
-            >
+            </Button>
+            <Button className="admin-button-danger" disabled={busy} onClick={() => void handleRemove()}>
               {removeAvatar.isPending ? t('team.removing') : t('common.remove')}
-            </button>
+            </Button>
             <input
               accept="image/png,image/jpeg,image/webp"
               className="hidden"

@@ -9,6 +9,7 @@ import { financeSettingsPath } from '../../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
+import { FinanceReadState } from './FinanceReadState'
 
 export function FinanceAccessDoorway() {
   const { t } = useTranslation('finance')
@@ -44,7 +45,7 @@ export function FinanceTeamAccess() {
   return <section className="grid max-w-lg justify-items-start gap-4" data-nessie-private>
     <p>{t('access.about')}</p>
     {query.isError ? <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>
-      {t('cash.retry')}</button> : !data ? <p role="status">{t('cash.loading')}</p> : data.roles.length > 0 && <>
+      {t('cash.retry')}</button> : !data ? <FinanceReadState /> : data.roles.length > 0 && <>
       <FormField label={t('access.person')}><Select value={userId} disabled={saving}
         onChange={event => { setUserId(event.target.value); setChoice(undefined); setNotice(undefined) }}>
         <option value="">{t('access.choose')}</option>

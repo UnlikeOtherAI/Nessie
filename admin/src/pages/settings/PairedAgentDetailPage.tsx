@@ -10,6 +10,7 @@ import { FormError } from '../../components/shared/FormActions'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
+import { Button } from '../../components/primitives/Button'
 import { Pill } from '../../components/primitives/Pill'
 import { OrganizationAdministrationGate } from './OrganizationAdministrationGate'
 import {
@@ -100,19 +101,19 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
         {lifecycle === 'active' ? (
           <SettingsGroup title={t('pairedAgents.credential')}>
             <SettingsRow layout="compact-action" title={credential.label}>
-              <button
-                className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
-                disabled={revoke.isPending}
+              <Button
+                compact
+                loading={revoke.isPending}
                 onClick={() => {
                   setActionError(null)
                   revoke.mutate(credential.id, {
                     onError: () => setActionError(t('pairedAgents.revokeFailed')),
                   })
                 }}
-                type="button"
+                variant="danger"
               >
                 {revoke.isPending ? t('pairedAgents.revoking') : t('pairedAgents.revoke')}
-              </button>
+              </Button>
             </SettingsRow>
           </SettingsGroup>
         ) : null}

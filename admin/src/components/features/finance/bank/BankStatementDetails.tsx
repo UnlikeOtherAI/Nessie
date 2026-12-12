@@ -7,12 +7,14 @@ import { bankDate, bankDecisionModel, bankInstant, bankListPath, bankStatementMo
 import { downloadAuthedPath } from '../../../../lib/uploads'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
+import { Button } from '../../../primitives/Button'
 import { Icon } from '../../../primitives/icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { FormField } from '../../../shared/FormField'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { FinanceDataTable } from '../FinanceDataTable'
+import { FinanceKeyValueList } from '../FinanceProposalSection'
 import { BankFeedback } from './BankFeedback'
 import { BankStatementProposals } from './BankStatementProposals'
 import { useBankMutation } from './useBankMutation'
@@ -71,26 +73,22 @@ export function BankStatementDetails({ id, accountId, proposalId }: {
           <Section title={statement.filename ?? t('bank.pasted')}
             description={t('bank.importedOn', { date: bankInstant(statement.importedOn, locale) })}>
             <p role="status">{t(statement.closed ? 'bank.closed' : 'bank.open')}</p>
-            {statement.filename ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
+            {statement.filename ? <Button className="justify-self-start"
               onClick={() => {
                 if (!query.canUse()) return
                 setProblem(undefined)
                 void downloadAuthedPath('/api/finance/cash/statements/' + id + '/original',
                   statement.filename!, session?.token ?? null).catch(setProblem)
-              }}>{t('bank.download')}</button> : null}
+              }}>{t('bank.download')}</Button> : null}
           </Section>
           <Section title={model.facts.title}>
-            <dl className="grid gap-3">{model.facts.facts.map(fact => <div key={fact.label}
-              className="flex flex-wrap justify-between gap-3">
-              <dt>{fact.label}</dt><dd><bdi>{fact.value}</bdi></dd>
-            </div>)}</dl>
+            <FinanceKeyValueList items={model.facts.facts.map(fact => ({ label: fact.label, value: <bdi>{fact.value}</bdi> }))} />
             {!statement.closed && !statement.canClose ? <p>{t('bank.finishConditions')}</p> : null}
             {statement.closed && !statement.canReopen ? <p>{t('bank.reopenOrder')}</p> : null}
             <div className="flex flex-wrap gap-2">
-              {(['unmatched', 'matched'] as const).map(tab => <button key={tab} type="button"
-                className="admin-button admin-button-secondary" onClick={() => {
-                  if (query.canUse()) void open(bankListPath(tab, accountId, id))
-                }}>{t('bank.statementLines.' + tab)}</button>)}
+              {(['unmatched', 'matched'] as const).map(tab => <Button key={tab} onClick={() => {
+                if (query.canUse()) void open(bankListPath(tab, accountId, id))
+              }}>{t('bank.statementLines.' + tab)}</Button>)}
             </div>
           </Section>
           {model.history.rows.length ? <Section title={model.history.title}>

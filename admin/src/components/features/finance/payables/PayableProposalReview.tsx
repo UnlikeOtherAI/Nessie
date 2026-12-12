@@ -1,38 +1,29 @@
 import { useTranslation } from 'react-i18next'
 import { FinancePayableProposalSchema } from '@nessie/schemas/finance-payables'
-import type { FinanceMoney } from '@nessie/schemas/finance-money'
-import { cashErrorKey } from '../../../../facades/finance-cash/api'
-import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
 import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
 import { payablePath } from '../../../../facades/finance-payables/model'
+import { withQueryParams } from '../../../../lib/url'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { Section } from '../../../shared/PageBody'
 import { CashFacts } from '../cash/CashFacts'
+import { FinanceProposalDecision } from '../FinanceProposalDecision'
+import { FinanceProposalSection, formatFinanceMoney, formatFinanceUtcDate } from '../FinanceProposalSection'
 
 export function PayableProposalReview({ supplierId, billId, proposalId, write, onCompleted }: {
   supplierId: string; billId?: string; proposalId?: string; write: boolean; onCompleted: () => void
 }) {
   const { t, i18n } = useTranslation('finance')
   const open = useOpenRoute()
-  const query = new URLSearchParams({ supplierId, ...(billId && { billId }) })
   const proposals = useFinanceProposalReview({
     key: ['payable-proposals', supplierId, billId],
-    listPath: '/api/finance/cash/payables/proposals?' + query.toString(), proposalId,
-    schema: FinancePayableProposalSchema, onCompleted,
+    listPath: withQueryParams('/api/finance/cash/payables/proposals', { supplierId, billId }),
+    proposalId, schema: FinancePayableProposalSchema, onCompleted,
     matches: row => row.review.supplier.id === supplierId && row.review.bill?.id === billId,
   })
-  if (!proposals.data?.length && !proposals.target && !proposals.isError) return null
-
-  const money = (value: FinanceMoney) => formatNativeSummaryAmount(value.amount, i18n.language) + ' ' + value.currency
-  const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' })
-  const day = (value: string) => dates.format(new Date(value + 'T00:00:00Z'))
+  const money = (value: { amount: string; currency: string }) => formatFinanceMoney(value, i18n.language)
+  const day = (value: string) => formatFinanceUtcDate(value, i18n.language)
   const fact = (key: string, value: string) => ({ label: t(key), value })
-  return <Section title={t('payables.review.title')}>
-    {proposals.isError || proposals.failure ? <p role="alert">
-      {t('cash.' + cashErrorKey(proposals.failure?.error ?? proposals.error))}
-    </p> : null}
-    {!proposals.data && !proposals.isError ? <p role="status">{t('cash.loading')}</p> : null}
-    {proposals.data?.map(row => {
+  return <FinanceProposalSection title={t('payables.review.title')} proposals={proposals} showOnError hideRetry>
+    {rows => rows.map(row => {
       const review = row.review
       const output = row.receipt
       const facts = [
@@ -59,17 +50,18 @@ export function PayableProposalReview({ supplierId, billId, proposalId, write, o
         <CashFacts model={{ id: row.id, title: t(review.existingDebit
           ? review.action === 'reversal' ? 'payables.detachDebit' : 'payables.linkDebit'
           : 'payables.' + review.action), facts }} />
-        {row.status === 'pending' ? <div className="flex flex-wrap gap-2">
-          {write ? <button type="button" className="admin-button admin-button-primary" disabled={proposals.saving}
-            onClick={() => void proposals.decide(row, 'approved')}>{t('payables.review.approve')}</button> : null}
-          <button type="button" className="admin-button admin-button-secondary" disabled={proposals.saving}
-            onClick={() => void proposals.decide(row, 'declined')}>{t('payables.review.decline')}</button>
-        </div> : null}
+        {row.status === 'pending' ? <FinanceProposalDecision
+          approveLabel={t('payables.review.approve')}
+          declineLabel={t('payables.review.decline')}
+          canApprove={write} hideApprove={!write} minHeight={false}
+          saving={proposals.saving} canUse={() => true}
+          decide={choice => { void proposals.decide(row, choice) }}
+        /> : null}
         {output && !billId ? <button type="button" className="admin-button admin-button-secondary self-start"
-          onClick={() => {
-            if (proposals.canUse()) void open(payablePath(supplierId, output.billId))
-          }}>{t('payables.review.openBill')}</button> : null}
+          onClick={() => { if (proposals.canUse()) void open(payablePath(supplierId, output.billId)) }}>
+          {t('payables.review.openBill')}
+        </button> : null}
       </div>
     })}
-  </Section>
+  </FinanceProposalSection>
 }

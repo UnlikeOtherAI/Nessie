@@ -7,7 +7,7 @@ import { DataTable } from '../../../shared/DataTable'
 import { Pill } from '../../../primitives/Pill'
 import { Section } from '../../../shared/PageBody'
 import { FinanceInput } from '../FinanceDateInput'
-import { payrollTotals } from './RunTotals'
+import { payrollTotals } from './RunSections'
 import { button, CommandForm, control, Field, Money, primary, stringField, useDateLabel, usePayrollCopy,
   type PayrollSession } from './shared'
 
