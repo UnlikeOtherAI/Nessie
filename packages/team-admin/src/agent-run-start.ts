@@ -110,6 +110,7 @@ export const startAgentRun = async (
     triggerId?: string
     triggerDeliveryId?: string
     launchParentRunId?: string
+    restartOfRunId?: string
   },
 ): Promise<{ runId: string; taskId: string }> => {
   const goalWork = input.actorContext.actionContext.ticketWorkId
@@ -141,6 +142,7 @@ export const startAgentRun = async (
       // The kickoff is this run's trigger, as on the drained path, so a
       // redelivered claim for the same kickoff is recognised as a duplicate.
       triggerMessageId: input.messageId,
+      ...(input.restartOfRunId ? { restartOfRunId: input.restartOfRunId } : {}),
       ...(input.launchParentRunId ? { launchParentRunId: input.launchParentRunId } : {}),
       ...(input.triggerDeliveryId ? { triggerDeliveryId: input.triggerDeliveryId } : {}),
       ...(input.triggerId ? { triggerId: input.triggerId } : {}),

@@ -63,8 +63,12 @@ test('hosted public forms can load and submit to the API without relaxing signed
   assert.deepEqual(nginxDirectives(publicForm.location, 'try_files'), [['/index.html', '=404']])
   for (const [name, sources] of documentPolicies[0].directives) {
     if (['script-src', 'form-action', 'frame-ancestors', 'frame-src'].includes(name)) continue
-    assert.deepEqual(publicForm.directives.get(name), sources, `${name} drifted from the admin policy`)
+    const expected = name === 'connect-src'
+      ? sources.filter(source => source !== 'wss://api.fish.audio/v1/duplex/converse')
+      : sources
+    assert.deepEqual(publicForm.directives.get(name), expected, `${name} drifted from the admin policy`)
   }
+  assert.ok(documentPolicies[0].directives.get('connect-src').includes('wss://api.fish.audio/v1/duplex/converse'))
   assert.deepEqual(publicForm.directives.get('frame-src'), documentPolicies[0].directives.get('frame-src')
     .filter(source => source !== 'https://api.nessie.works/api/comms/whatsapp/signup'))
   assert.deepEqual(documentPolicies[0].directives.get('script-src'), ["'self'", "'wasm-unsafe-eval'"])

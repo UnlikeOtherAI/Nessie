@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { DesignerToolGroup, DesignerToolOption } from '../../../../facades/designer/tool-catalog'
-import { isChecklistIncludedWithTickets, isToolEnabled } from '../../../../facades/designer/tool-catalog'
+import { isIncludedWithTicketAccess, isToolEnabled } from '../../../../facades/designer/tool-catalog'
 import { Switch } from '../../../primitives/Switch'
 
 /**
@@ -29,7 +29,7 @@ export const groupSwitchChanges = (
   tools: readonly DesignerToolOption[],
   toolState: Record<string, boolean>,
 ): { enabled: boolean; key: string }[] => {
-  const movable = tools.filter((tool) => !tool.locked && !isChecklistIncludedWithTickets(tool, toolState))
+  const movable = tools.filter((tool) => !tool.locked && !isIncludedWithTicketAccess(tool, toolState))
   const enabled = !movable.every((tool) => isToolEnabled(tool, toolState))
   return movable
     .filter((tool) => isToolEnabled(tool, toolState) !== enabled)
@@ -59,7 +59,7 @@ export const GroupSwitch = ({
 }) => {
   const { t } = useTranslation('agents')
   const switchState = groupSwitchState(whole.tools, toolState)
-  const movable = whole.tools.some((tool) => !tool.locked && !isChecklistIncludedWithTickets(tool, toolState))
+  const movable = whole.tools.some((tool) => !tool.locked && !isIncludedWithTicketAccess(tool, toolState))
   const switchLabel = readOnly || !movable
     ? t('designer.tools.sectionState', {
       enabled: whole.tools.filter((tool) => isToolEnabled(tool, toolState)).length,

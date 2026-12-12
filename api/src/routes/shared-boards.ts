@@ -7,6 +7,7 @@ import {
   CATEGORY_TO_STATUS,
   TaskPrioritySchema,
   statusToCategory,
+  taskEvalProgress,
 } from '@nessie/schemas'
 import {
   repaintProjectBoards,
@@ -89,11 +90,12 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
                 } },
                 externalLink: { select: { id: true } },
                 placements: { where: { boardId: board.id }, select: { columnId: true, position: true } },
+                evals: { select: { checkedAt: true } },
               },
             })
             const cards = tasks
               .slice(0, BOARD_TASK_LIMIT)
-              .map(({ placements, externalLink, _count, ...task }) =>
+              .map(({ placements, externalLink, _count, evals, ...task }) =>
                 BoardTaskRecordSchema.parse({
                   ...task,
                   createdAt: task.createdAt.toISOString(),
@@ -120,6 +122,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
                   labels: [],
                   commentCount: _count.comments,
                   attachmentCount: 0,
+                  evalProgress: taskEvalProgress(evals),
                   viewerCanEdit:
                     (access === 'write' || (access === 'contribute' && task.assigneeUserId === actorId)) &&
                     !externalLink &&

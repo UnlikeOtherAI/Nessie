@@ -15,8 +15,7 @@ const escapeRegExp = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // Matches a @name token, allowing the name itself to contain spaces (members
-// and agents can have multi-word display names). Same boundary rule the agent
-// orchestrator uses, so resolution is identical on both sides.
+// can have multi-word display names). This is for human notification delivery.
 const mentionMatches = (content: string, name: string | null): boolean => {
   if (!name) return false
   const re = new RegExp(`@${escapeRegExp(name)}(?:\\s|$|[^\\w])`, 'i')
@@ -97,15 +96,6 @@ export const mergeMentionCandidates = (
 ): MentionCandidate[] => [
   ...new Map(lists.flat().map((candidate) => [candidate.userId, candidate])).values(),
 ]
-
-export const mentionedAgentIdsFromContent = (
-  content: string,
-  agents: Array<{ id: string; name: string }>,
-): string[] => {
-  if (!content.includes('@')) return []
-  const ids = agents.filter((a) => mentionMatches(content, a.name)).map((a) => a.id)
-  return [...new Set(ids)]
-}
 
 // ─── mention alert persistence ───────────────────────────────────────────────
 // One `mention` UserAlert row per directly @mentioned user. Self-mentions are

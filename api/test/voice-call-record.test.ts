@@ -72,7 +72,7 @@ test('the transcript file labels speakers as text, never as roles', () => {
   // than two speakers' turns the model could take instructions from.
   assert.match(markdown, /\*\*00:01 Ondrej:\*\* Hello/u)
   assert.match(markdown, /\*\*00:04 Ada:\*\* Hi there/u)
-  assert.match(markdown, /Transcribed on the caller’s device/u)
+  assert.match(markdown, /Call audio goes directly to the voice provider/u)
 })
 
 test('the system instruction carries identity and speech, never conversation history', () => {

@@ -567,6 +567,7 @@
         "removedNone": "ha rimosso un file"
       },
       "checklist_updated": "ha aggiornato la lista di controllo",
+      "evals_updated": "ha aggiornato le verifiche",
       "schedule": {
         "fromTo": "ha cambiato la scadenza dal {{from}} al {{to}}",
         "to": "ha impostato la scadenza al {{to}}",

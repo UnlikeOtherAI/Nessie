@@ -55,7 +55,7 @@
       "Per un controllo che di solito non trova nulla, attiva <strong>Riunisci le esecuzioni silenziose in un unico messaggio di stato</strong>: un’esecuzione senza novità modifica l’ultimo messaggio invece di aggiungerne uno.",
       "Premi <strong>Crea trigger</strong>."
     ],
-    "instructions": "Ogni volta che si risveglia, l’agente lavora secondo le proprie istruzioni. Scrivi in esse cosa deve fare un’esecuzione pianificata, oppure chiedilo all’agente in conversazione, che salva il compito insieme alla pianificazione.",
+    "instructions": "Ogni volta che si risveglia, l’agente lavora secondo le proprie istruzioni. Scrivi in esse cosa deve fare un’esecuzione pianificata, oppure chiedilo all’agente in conversazione, che salva il compito insieme alla pianificazione. Apri la pianificazione settimanale privata e attiva il conteggio per pubblicare il numero di eventi del tuo calendario personale iniziati nelle 168 ore precedenti. Disattivandolo interrompi le pubblicazioni future. I conteggi precedenti restano nel canale selezionato. Scegli un canale protetto. Se Nessie perde del tutto un conteggio settimanale e arriva l’orario pianificato successivo, salta quel conteggio. Nessie pubblica il conteggio di ogni settimana una sola volta. Quando un agente viene eseguito a orari fissi, Nessie salta le esecuzioni mancate del tutto appena arriva l’orario successivo. Il lavoro già in coda può ancora essere eseguito se l’accesso rimane consentito. Se disattivi il conteggio settimanale mentre Nessie lo sta preparando, Nessie lo salta se la modifica ha effetto prima della pubblicazione. Per attivare o disattivare la pubblicazione del conteggio settimanale degli eventi del calendario, apri: La pagina di un agente → Trigger.",
     "figureAlt": "Creazione di un trigger: una pianificazione Cron che si ripete nei giorni feriali alle 9:00, nel fuso orario Europe/London",
     "figureCaption": "Una pianificazione: quando si ripete, in quale fuso orario e se le esecuzioni silenziose restano silenziose."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Scegli la visibilità quando compare il campo <strong>Per chi è</strong>. Gli eventi del catalogo e i webhook di Sentry hanno una visibilità fissa. Una nuova pianificazione nasce <strong>privata</strong>; un webhook, un evento o un trigger manuale nasce <strong>per tutto il team</strong>. Puoi cambiare la scelta più tardi nell’editor del trigger.",
       "<strong>Privato</strong> — solo tu vedi il trigger e solo tu puoi modificarlo. Viene eseguito a tuo nome, quindi l’agente può usare i file e gli account collegati a cui hai accesso tu.",
-      "<strong>Per tutto il team</strong> — viene eseguito con l’accesso proprio dell’agente nel team, mai con i tuoi file personali. Questo vale per le esecuzioni automatiche. Quando premi <strong>Esegui ora</strong>, si applicano i tuoi permessi.",
+      "<strong>Per tutto il team</strong> — viene eseguito con l’accesso proprio dell’agente nel team, mai con i tuoi file personali. Questo vale anche quando premi <strong>Esegui ora</strong>.",
       "I proprietari e gli amministratori dell’organizzazione vedono negli elenchi i trigger del team a cui hanno accesso e i propri trigger privati. Nessun altro vede un trigger privato, nemmeno un proprietario o amministratore dell’organizzazione.",
       "I trigger dell’Assistente personale sono sempre privati. I trigger <strong>Modifica del ticket</strong> e <strong>Modifica del documento</strong> sono sempre per tutto il team.",
       "Quando rendi privato un webhook generico, la sua chiave API viene sostituita. Per le richieste non firmate, configura la nuova chiave nell’integrazione che deve inviare le richieste. Per le richieste firmate, inserisci un segreto di firma diverso quando salvi e configuralo anche sul mittente."
@@ -130,6 +130,7 @@
       "Gli agenti integrati non hanno trigger propri; chiedi al tuo Assistente personale o a uno dei tuoi agenti.",
       "Flussi di lavoro e processi batch si trovano accanto ai trigger in <strong>Admin</strong> → <strong>Automazioni</strong>. Esegui il flusso di lavoro nell’editor per aggiornare gli esempi dei risultati dei passaggi per il team selezionato. Apri il processo batch nel team in cui lo hai creato. Il catalogo dei flussi di lavoro conta le installazioni che puoi vedere nel team selezionato.",
       "Quando arriva a un passaggio bloccato, il flusso di lavoro resta in attesa. Un amministratore può aprire l’esecuzione e sbloccare o saltare il passaggio. Se si annulla l’esecuzione, i passaggi in attesa non vengono avviati.",
+      "Se un evento avvia un flusso di lavoro con un passaggio dell’agente che deve essere avviato da una persona, l’esecuzione non riesce. Aprila per conoscerne il motivo. Avvia manualmente una nuova esecuzione con le tue autorizzazioni.",
       "Per conversazioni, approvazioni e l’interruzione di un’esecuzione, vedi <conversations>lavorare con un agente</conversations>."
     ]
   },

@@ -293,11 +293,17 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       ],
     },
     {
-      // The foreign key cascade removes this row on deletion, while this
-      // relation check keeps a concurrent source deletion from leaking a stale
-      // bell item through a read/count/write query.
+      // Keep the invite history while checking current room participation for
+      // every alert read and delivery.
       kind: 'call_missed',
-      call: { is: { missedAlerts: readerAlertsWhere(input) } },
+      call: { is: {
+        missedAlerts: readerAlertsWhere(input),
+        channel: { is: {
+          organizationId: input.organizationId,
+          deletedAt: null,
+          members: { some: { userId: input.userId } },
+        } },
+      } },
     },
     {
       // Invitations live in UOA, so there is no local relation to revalidate.

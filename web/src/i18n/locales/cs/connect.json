@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Chcete-li spouštět relace pro programování z připojené aplikace, otevřete Vaše nastavení → Zabezpečení → Nessie MCP. Vyberte aplikaci, prostředí T3 a agenta Nessie a potvrďte oprávnění. Na stejné stránce ho můžete odebrat.",
   "address": {
     "heading": "Adresa",
-    "intro": "Každá aplikace s AI se k Nessie připojuje na jedné adrese:",
+    "intro": "Pro Claude a další vlastní klienty použijte obecnou adresu MCP.",
     "summary": "Pro AI aplikaci s podporou vzdáleného MCP a OAuth zkopírujte tuto adresu. Nessie otevře přihlašovací a schvalovací obrazovku, která zobrazí aplikaci a místo návratu.",
     "apiAddress": "Můžete také použít <code>{{apiEndpoint}}</code>. U podnikového nasazení zkopírujte adresu serveru v <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Přihlaste se svým obvyklým účtem Nessie, vyberte tým a zkontrolujte oprávnění, která ChatGPT udělujete. Ve vybraném týmu může najít projekt, upravit tiket, vypsat a číst dokumenty, vytvořit nebo upravit koncept dokumentu, upravit tabulku, vyhledat kartu zákazníka, přečíst příchozí zprávy od zákazníků nebo připravit koncept newsletteru. Můžete také připravit navazující zprávu v odchozí poště nebo vyhledat kanál či stávající telefonní číslo týmu.",
+    "dev": "Pokud ChatGPT udělíte oprávnění ke čtení v sekci Dev, můžete v něm zjistit stav programovací relace nebo se zeptat „Který počítač pracuje na kterém tiketu?“ Relaci spustíte nebo upravíte v Nessie.",
+    "limits": "Aplikace pro ChatGPT neumožňuje rozesílat zprávy potenciálním zákazníkům, kupovat telefonní čísla, provádět platby ani spouštět programovací relace či agenty. Pokud ji chcete připojit sami, přidejte v ChatGPT nový vlastní server.",
     "steps": [
       "Otevřete <plugins>ChatGPT Plugins</plugins>, zvolte tlačítko plus a pak <strong>Add custom MCP server</strong>.",
       "Pojmenujte ho <strong>Nessie</strong> a v části <strong>Connection</strong> zadejte <code>{{endpoint}}</code>.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "Co rozhodujete při připojení",
-    "intro": "Na obrazovce <strong>Připojit program</strong> zkontrolujte účet, tým a návratovou adresu. Pokračujte jen tehdy, pokud jste právě v této aplikaci připojení zahájili.",
+    "intro": "V prohlížeči vyberte tým podle názvu organizace a obrázku nebo iniciál týmu. Na obrazovce <strong>Připojit program</strong> zkontrolujte účet, tým a návratovou adresu. Pokračujte jen tehdy, pokud jste právě v této aplikaci připojení zahájili.",
     "items": [
       "<strong>Co smí dělat.</strong> Ve výchozím nastavení jsou vybrána všechna požadovaná oprávnění. Zrušte zaškrtnutí této možnosti a vyberte jednotlivá oprávnění, nebo zaškrtněte všechna a některá odeberte. Zveřejnění dokumentu nikdy není oprávnění: aplikace jen může požádat a každé zveřejnění schvalujete vy.",
       "<strong>Které týmy.</strong> U připojení, která nabízejí výběr, začněte aktuálním týmem nebo zvolte <strong>Všechny moje týmy</strong>. Zahrne to i týmy, ke kterým se připojíte později. Aplikace pracuje vždy s jedním týmem a platí pravidla daného týmu."

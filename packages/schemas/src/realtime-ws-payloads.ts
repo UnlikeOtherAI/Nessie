@@ -258,7 +258,7 @@ export type BoardUpdatedEvent = z.infer<typeof BoardUpdatedEventSchema>
  * `files` and lists an epic's tickets, so those three are also what the
  * project's lists carry. A name says nothing about what was written.
  */
-export const TaskActivityChangeSchema = z.enum(['comments', 'files', 'checklist', 'documents', 'grouping'])
+export const TaskActivityChangeSchema = z.enum(['comments', 'files', 'checklist', 'evals', 'documents', 'grouping'])
 export type TaskActivityChange = z.infer<typeof TaskActivityChangeSchema>
 /** At least one part: the wire refuses an empty list, so a writer cannot publish one. */
 export type TaskActivityChanges = readonly [TaskActivityChange, ...TaskActivityChange[]]

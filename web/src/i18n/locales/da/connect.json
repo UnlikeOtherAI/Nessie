@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Åbn Dine indstillinger → Sikkerhed → Nessie MCP for at starte kodningssessioner fra en tilsluttet app. Vælg appen, et T3-miljø og en Nessie-agent, og bekræft tilladelsen. Du kan tilbagekalde den på samme side.",
   "address": {
     "heading": "Adressen",
-    "intro": "Hver AI-app forbinder til Nessie på én adresse:",
+    "intro": "Brug den generelle MCP-adresse til Claude og andre brugerdefinerede klienter.",
     "summary": "Hvis du bruger en AI-app, der understøtter remote MCP med OAuth, skal du kopiere denne adresse. Nessie åbner en login- og godkendelsesskærm, der viser appen og hvor du vender tilbage.",
     "apiAddress": "Du kan også bruge <code>{{apiEndpoint}}</code>. Ved en enterprise-deployment skal du kopiere serveradressen under <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Log ind med din sædvanlige Nessie-konto, vælg et team, og gennemgå de tilladelser, du giver ChatGPT. I det team kan du bede den om at finde et projekt, opdatere en sag, vise en liste over dokumenter og læse dem, oprette eller redigere et dokumentudkast, redigere et regneark, slå en kunde op, læse kundeindbakken eller skrive et udkast til et nyhedsbrev. Du kan også forberede en opfølgende besked i udbakken eller finde en kanal eller et af teamets eksisterende telefonnumre.",
+    "dev": "Hvis du giver ChatGPT læseadgang til Dev, kan du tjekke status på en programmeringssession eller spørge: »Hvilken maskine arbejder på hvilken sag?« Åbn Nessie for at starte eller ændre en session.",
+    "limits": "ChatGPT-appen kan ikke sende opsøgende beskeder, købe telefonnumre, foretage betalinger eller starte programmeringssessioner eller agenter. Tilføj en ny brugerdefineret server i ChatGPT for selv at forbinde appen.",
     "steps": [
       "Åbn <plugins>ChatGPT-plugins</plugins>, vælg plusknappen, og derefter <strong>Tilføj brugerdefineret MCP-server</strong>.",
       "Giv den navnet <strong>Nessie</strong>, og indtast under <strong>Forbindelse</strong> <code>{{endpoint}}</code>.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "Hvad du bestemmer, når du forbinder",
-    "intro": "På <strong>Forbind et program</strong> skal du kontrollere kontoen, teamet og returadressen. Fortsæt kun, hvis du lige har startet forbindelsen i den app.",
+    "intro": "Vælg dit team i browseren ud fra organisationens navn og teamets billede eller initialer. På <strong>Forbind et program</strong> skal du kontrollere kontoen, teamet og returadressen. Fortsæt kun, hvis du lige har startet forbindelsen i den app.",
     "items": [
       "<strong>Hvad den må.</strong> Alle de ønskede tilladelser er valgt. Fjern markeringen for at vælge dem enkeltvis, eller vælg alle og fjern dem, du ikke vil give. At udgive et dokument er aldrig en tilladelse: appen kan kun spørge, og du godkender hvert enkelt.",
       "<strong>Hvilke teams.</strong> For forbindelser, der giver dig et valg, skal du starte med dit aktuelle team eller vælge <strong>Alle mine teams</strong>. Det omfatter teams, du tilslutter dig senere. Appen arbejder med ét team ad gangen, og hvert teams regler gælder."

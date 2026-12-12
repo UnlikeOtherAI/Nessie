@@ -3,6 +3,8 @@ import {
   BuildMeProjectHandoffRequestSchema,
   DeepTestReviewHandoffRequestSchema,
 } from '@nessie/schemas'
+import { ManualStartAuthorityError } from '@nessie/db'
+import { AgentAccessUnavailableError } from '@nessie/runtime'
 import { TeamHomeUnavailableError } from '@nessie/team-admin'
 
 import { ChannelRecordSchema } from '../../contracts/team.js'
@@ -25,8 +27,19 @@ import {
 
 type IntegrationHandoff = Awaited<ReturnType<typeof createPersonalAssistantIntegrationHandoff>>
 
+const buildMeRefusals = {
+  BUILDME_TEAM_DISABLED: 'buildme.live is not enabled for this team',
+  BUILDME_ACCOUNT_UNLINKED: 'buildme.live account link is unavailable',
+} as const
+
+class BuildMeHandoffRefusal extends Error {
+  readonly statusCode = 409
+  constructor(readonly code: keyof typeof buildMeRefusals) { super(buildMeRefusals[code]) }
+}
+
 const sendHandoffFailure = (reply: FastifyReply, error: unknown) => {
-  if (error instanceof TeamHomeUnavailableError) {
+  if (error instanceof ManualStartAuthorityError || error instanceof AgentAccessUnavailableError) throw error
+  if (error instanceof TeamHomeUnavailableError || error instanceof BuildMeHandoffRefusal) {
     sendApiError(reply, error.statusCode, error.code, error.message)
     return
   }
@@ -146,11 +159,11 @@ export const registerIntegrationHandoffRoutes = (
       return reply
     }
     if (!product.teamEnablement?.enabled) {
-      sendApiError(reply, 409, 'BUILDME_TEAM_DISABLED', 'buildme.live is not enabled for this team')
+      sendApiError(reply, 409, 'BUILDME_TEAM_DISABLED', buildMeRefusals.BUILDME_TEAM_DISABLED)
       return reply
     }
     if (product.accountLink?.status !== 'linked') {
-      sendApiError(reply, 409, 'BUILDME_ACCOUNT_UNLINKED', 'buildme.live account link is unavailable')
+      sendApiError(reply, 409, 'BUILDME_ACCOUNT_UNLINKED', buildMeRefusals.BUILDME_ACCOUNT_UNLINKED)
       return reply
     }
 
@@ -158,6 +171,19 @@ export const registerIntegrationHandoffRoutes = (
     try {
       handoff = await createPersonalAssistantIntegrationHandoff(deps, {
         actorContext,
+        beforeEnqueue: async tx => {
+          const [access] = await tx.$queryRaw<{ enabled: boolean; linked: boolean }[]>`
+            SELECT EXISTS (SELECT 1 FROM product_team_enablements
+              WHERE organization_id = ${actorContext.tenant.organizationId}::uuid AND team_id = ${teamId}::uuid
+                AND product_slug = 'buildme' AND enabled FOR SHARE) AS enabled,
+              EXISTS (SELECT 1 FROM product_account_links
+                WHERE organization_id = ${actorContext.tenant.organizationId}::uuid
+                  AND user_id = ${actorContext.actor.actorId}::uuid
+                  AND product_slug = 'buildme' AND status = 'linked' FOR SHARE) AS linked
+          `
+          if (!access?.enabled) throw new BuildMeHandoffRefusal('BUILDME_TEAM_DISABLED')
+          if (!access.linked) throw new BuildMeHandoffRefusal('BUILDME_ACCOUNT_UNLINKED')
+        },
         content: buildBuildMeProjectHandoffMessage(body, product.launchUrl),
         metadata: ({ channelId }) => buildBuildMeProjectHandoffMetadata(body, {
           channelId,

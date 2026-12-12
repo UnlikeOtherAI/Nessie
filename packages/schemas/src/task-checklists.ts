@@ -35,20 +35,3 @@ export const EditTaskChecklistBodySchema = z.discriminatedUnion('action', [
 export type TaskChecklistRecord = z.infer<typeof TaskChecklistRecordSchema>
 export type CreateTaskChecklistBody = z.infer<typeof CreateTaskChecklistBodySchema>
 export type EditTaskChecklistBody = z.infer<typeof EditTaskChecklistBodySchema>
-
-/** Checklist shares existing ticket grants; these are policy ids, never message content. */
-export const ticketChecklistPolicyValue = (
-  toolId: string, policy: Readonly<Record<string, boolean>> | null | undefined,
-): boolean | undefined => {
-  if (!['ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update'].includes(toolId)) {
-    return policy?.[toolId]
-  }
-  if (policy?.[toolId] !== undefined) return policy[toolId]
-  const writes = ['ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',
-    'ticket_comment_add', 'ticket_comment_update', 'ticket_comment_delete', 'ticket_attachment_add',
-    'ticket_attachment_remove', 'ticket_label_create', 'ticket_iteration_set', 'ticket_archive_done', 'ticket_board_create']
-  const grants = toolId === 'ticket_checklist_read'
-    ? [...writes, 'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_search', 'ticket_search_remote',
-      'ticket_people_read', 'ticket_labels_read', 'ticket_comment_list', 'ticket_attachment_list', 'ticket_fields_read'] : writes
-  return grants.some((id) => policy?.[id] === true) ? true : undefined
-}

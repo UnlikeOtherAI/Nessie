@@ -1,5 +1,6 @@
 import { claimCheckpointForRun, ResumeRollback, type PrepareCheckpointEvidence, type VerifyCheckpointEvidence } from './run-checkpoint-claim.js'
 import { isPersonalGuestBookingPurpose, personalGuestBookingKind } from './personal-guest-booking.js'
+import { transferClientsServiceRunBinding } from './clients-service-run-binding.js'
 import { resumeOrdinaryRootPause } from './goal-budget.js'
 import { inheritRunContextFields } from './run-continuation-context.js'
 import { admitGoalResume } from './goal-resume.js'
@@ -299,6 +300,10 @@ export const resumeSuspendedRun = async (
   // identity-delegated tool the original had
   // (`worker/src/run/delegated-identity.ts`); without the principal landing
   // last, a PA presence's continuation would be attributed to whoever pressed.
+  const clientsServiceRequestId = await transferClientsServiceRunBinding(tx, {
+    actor: resumeActor, organizationId: input.organizationId, agentId: run.agentId, threadId: run.threadId,
+    runId: input.runId, continuationId: continuation.id,
+  })
   const actorContext = AuthorizedActionContextSchema.parse({
     ...withActionContext(
       withDelegatedSystemDmIdentity(resumeActor, {
@@ -307,6 +312,7 @@ export const resumeSuspendedRun = async (
       {
         agentId: parseAgentId(run.agentId),
         channelId: parseChannelId(run.thread.channelId),
+        ...(clientsServiceRequestId ? { clientsServiceRequestId } : {}),
         ...(run.principalUserId
           ? { effectiveUserId: parseUserId(run.principalUserId) }
           : {}),

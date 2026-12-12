@@ -135,7 +135,7 @@ test('a ticket.work run is lent only its agent-capable ticket tools, and only th
   }
   // The agent's policy still decides each one.
   assert.deepEqual([...resolveProjectDelegatedToolIds(true, { ticket_read: true }, true)].sort(),
-    ['ticket_checklist_read', 'ticket_read'])
+    ['ticket_checklist_read', 'ticket_evals_read', 'ticket_read'])
 })
 
 test('a ticket.work run withholds and refuses the tools that act for a person', () => {

@@ -70,8 +70,8 @@ per-person account and not a grant in UnlikeOtherAI:
    hash. Missing cohort ownership is refused before signing; sibling teams
    cannot share a fence just because their review IDs coincide. The original
    sources, cohort, window and epoch are preserved into admission. Nessie
-   sends no `seal` or source-`maintain` request. Outbound calls go through the
-   pinned `safeFetch` transport and never follow a redirect.
+   sends no `seal` or source-`maintain` request. Public HTTPS calls use pinned
+   `safeFetch`. Both public and local learning calls refuse redirects.
 
 Nessie is the authority for who is asking and what they may read; UnlikeOtherAI
 is the identity authority behind Nessie and is not called on this path. Every
@@ -80,6 +80,68 @@ it, and every request names all three, signed. So retrieval is always for one
 agent, by its ID, inside one team; a shared memory of a team role (knowledge,
 experience, procedure, template, example) is readable by every agent of that
 team.
+
+### Same-machine development pairing
+
+On Windows, the development API, worker and pairing CLI can send their signed
+learning POSTs to a local Remember TLS listener through a Windows named pipe.
+The operator starts one foreground relay for the development session. It sends
+encrypted bytes only to `127.0.0.1` on the port of `NESSIE_REMEMBER_URL`.
+Remember's existing HTTPS listener terminates TLS. Its source authority calls
+`RN_LEARNING_NESSIE_ISSUER` at `POST /api/internal/remember/source-authorize`
+over trusted HTTPS. Remember checks the signed request hash, rejects redirects
+and limits that call to five seconds. Nessie verifies the proof and returns
+its signed decision.
+
+1. Use PowerShell 7.6 or later (`pwsh`) on Windows under the same local
+   development account as Nessie. Keep both TLS listener ports assigned to
+   their intended services. The Remember certificate must identify the host in
+   `NESSIE_REMEMBER_URL`. The Maxis slot uses an IP SAN for `127.0.0.1`,
+   Remember TLS port 18481 and Nessie callback TLS port 18482.
+2. In the relay shell set the following variables. Start the relay from the
+   repository root and wait for its ready message. Use a fresh suffix for
+   each session and retain the running relay until its clients stop.
+
+   ```powershell
+   $env:NODE_ENV = 'development'
+   $env:NESSIE_REMEMBER_URL = 'https://127.0.0.1:18481'
+   $env:NESSIE_REMEMBER_LOCAL_PIPE = [guid]::NewGuid().ToString()
+   Write-Output $env:NESSIE_REMEMBER_LOCAL_PIPE
+   ./scripts/remember-local-pipe.ps1
+   ```
+
+3. In the API, worker and pairing CLI environments, set the same three
+   values. Set `NESSIE_REMEMBER_LOCAL_CA_FILE` to the absolute local drive
+   path of the public PEM certificate for the Remember CA (or its
+   self-signed TLS certificate). Keep the deployment's existing
+   `NESSIE_REMEMBER_SECRET` and `NESSIE_API_PUBLIC_URL`. On Remember, keep
+   learning enabled and keep the matching secret, issuer, audience and TLS
+   trust for the callback. The CA file on Nessie applies to this pipe alone.
+4. In a built development checkout run
+   `node packages/memory/dist/remember/pairing-check-cli.js`.
+   Exit 0 with **paired with** and the configured origin confirms the
+   service answered the probe. **None configured** means the address is unset.
+   Then use **Check connection** as an authorized person. For admission and
+   recall, use synthetic evidence under that person's agent and team. Check
+   a denied source separately.
+5. Stop the development clients before closing the relay with Ctrl+C. To
+   return to public HTTPS, remove both local settings from the clients and
+   restart them. Configuring local transport outside Windows development
+   mode fails at configuration load when the service is enabled.
+
+The relay reserves the first pipe instance and holds the name open between
+requests. Its protected DACL grants its owner access and denies network logons.
+It reads no HTTP headers or bodies. Nessie's learning client enforces the
+route restriction before dialing. It serializes a POST for a known learning
+endpoint, binds the body to its signed context or maintenance token, and
+authenticates the TLS certificate against the configured origin and CA. A
+missing pipe, TLS failure or redirect fails the request.
+
+On Windows, `pnpm --filter @nessie/memory test:remember-protocol` exercises
+the pairing CLI, operator relay and a disposable TLS protocol peer. It checks
+the pipe DACL, occupied name, TLS trust and hostname, signed probe and body,
+refusal, redirect and missing listener. Integrated admission, recall and live
+source decisions require the official Remember service.
 
 ### The pairing check
 
@@ -323,7 +385,7 @@ does not start.
     run that opened the body, not a causal judgement of the memory itself.
   - **Outcome.** Only an applied memory gets one, `pass`, `fail` or
     `unknown`, from evidence that is not the agent's own claim, through the
-    one writer `recordRecallOutcome`. Four sources write it: a **verifier**
+    one writer `recordRecallOutcome`. Stored thought reasoning outcomes are separate observations with their own audit record. Four sources write a recall outcome: a **verifier**
     (`PUT /api/thoughts/recalls/:id/outcome`, platform super-admin, which the
     learning evaluation harness signs in as); the person's **next turn**, as
     the room's existing Jev decision judged it — both the one-on-one judgement
@@ -647,3 +709,18 @@ The guide asks for focused memory_search when a procedure, decision or preferenc
 is missing from the index. Batch independent questions in one tool turn (limit 3);
 skip self-contained requests. No classifier/planner call, boolean or type enum is added.
 An authorized index may offer memory_read. A read receipt proves retrieval only.
+
+Conversation summaries are labeled as derived evidence. Open the original for exact wording and qualifications. An empty lexical-only search identifies that retrieval mode. When no source is searched, the tool reports that separately.
+
+When a person asks to reopen or quote a recalled memory, the agent can open
+its cited ID with `memory_read`. Runs with that tool receive this guidance
+alongside the instructions for reading a procedure index.
+
+Search labels shortened text as a preview. Open the full body with memory_read
+before relying on a qualification that may fall beyond the preview. Body pages
+use UTF-16 offsets and cap each response at 4,000 units. Continue with the
+returned nextOffset, which may be one unit earlier to keep an emoji intact.
+Every page checks the current source grant. Local memory lists show at most 100 readable records per
+page. The continuation points to the next readable candidate using the same
+ordered search. Denied candidates do not shorten a page or create an empty
+last page.

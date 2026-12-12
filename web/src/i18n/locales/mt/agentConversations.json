@@ -78,6 +78,7 @@
     "items": [
       "F’kanal, iftaħ <strong>Dettalji</strong> → <strong>Nies</strong> biex tara min jinsab fil-konverżazzjoni. Jekk tista’ timmaniġġja l-kanal, agħżel <strong>Żid nies</strong> u agħżel membru tat-tim. Biex tneħħi lil xi ħadd, uża <strong>Neħħi mill-kanal</strong> ħdejn ismu.",
       "Biex tibdel liema aġenti jistgħu jwieġbu, sid jew amministratur tal-organizzazzjoni jiftaħ <strong>Dettalji</strong> → <strong>Aġenti</strong>. In-nies f’messaġġ dirett jibqgħu l-istess. Ibda kanal jekk għandek bżonn iddaħħal aktar nies fid-diskussjoni.",
+      "Jekk int membru tal-kanal, iftaħ <strong>Dettalji</strong> → <strong>Aġenti</strong> → <strong>Żid l-assistent tiegħi</strong> biex iżżid l-assistent personali tiegħek. Membri oħra jistgħu jistaqsuh dwar il-konverżazzjoni kondiviża. Id-dokumenti privati tiegħek jibqgħu privati. Agħżel <strong>Neħħi mill-kanal</strong> ħdejn l-assistent biex tneħħih mill-kanal. Jekk ikollu bżonn awtorizzazzjoni ġdida, neħħih u żidu mill-ġdid.",
       "Biex tikkalma konverżazzjoni impenjattiva, iftaħ <strong>Dettalji</strong> → <strong>Notifiki</strong> u ixgħel <strong>Sieket din il-konverżazzjoni</strong>. Semmi tiegħek xorta jidher fit-twissijiet tiegħek.",
       "Biex tagħti isem lill-konverżazzjoni li tista’ ssib aktar tard, agħżel <strong>Semmi mill-ġdid</strong> fl-intestatura tagħha. Dan ikun disponibbli għall-persuna li bdiet il-konverżazzjoni u għal min jista’ jimmaniġġja l-kanal tagħha. Biex tibdel isem il-kanal innifsu, iftaħ <strong>Dettalji</strong> → <strong>Ġenerali</strong>."
     ]
@@ -181,7 +182,7 @@
       "Skont l-għażla tiegħek jista’ jidher qasam ieħor, pereżempju għall-kamra jekk il-laqgħa tkun wiċċ imb wiċċ. Jekk tibdel l-għażla u l-qasam jisparixxi, dak li ktibt fih ma jitqiesx.",
       "Iftaħ id-dettalji biex tara d-data fuq il-karta mingħajr ma titlob messaġġ ieħor mingħand l-aġent.",
       "Xorta tista’ tfittex fit-test ta’ messaġġi qodma, anke meta l-buttuni tal-karti tagħhom ma jibqgħux jidhru.",
-      "Tista’ tistaqsi dwar deċiżjoni preċedenti fl-istess konversazzjoni. L-aġent jista’ jerġa’ jiftaħ id-dettalji tal-karta li għandu permess jaqra.",
+      "Tista’ tistaqsi dwar deċiżjoni preċedenti fl-istess konversazzjoni. L-aġent jista’ jerġa’ jiftaħ karta mill-istorja tal-konversazzjoni biss jekk il-messaġġ li jkun fih il-karta ma jkollux restrizzjonijiet oħra fuq l-aċċess.",
       "Fuq il-kaxxa tal-messaġġ, <strong>Qed jistenna t-tweġiba tiegħek</strong> jurik karta li tista’ twieġeb. Wieġeb hemmhekk jew mur fil-messaġġ oriġinali.",
       "Waqt li l-aġent iħejji karta, tista’ tara t-titlu u silta minnha. Uża l-buttuni wara li tiġi ppubblikata. Jekk l-istatus iwassal għall-ħidma li ppubblikat il-karta, agħżlu biex tara l-ħsieb tal-aġent fil-konversazzjoni.",
       "Meta sit web jew servizz jitlob password jew kodiċi, l-aġent jippubblika kartuna ta’ dħul sikur. Dak li tiktbu jmur direttament fejn hu meħtieġ; l-aġent qatt ma jarah u qatt ma jidher fil-konversazzjoni.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Sejħiet bil-vuċi ma’ aġent",
-    "intro": "Ibda konverżazzjoni bil-vuċi diretta ma’ aġent mill-intestatura tal-konverżazzjoni. L-awdjo jgħaddi direttament bejn it-tagħmir tiegħek u OpenAI jew Google, waqt li t-traskrizzjoni tat-test tidħol fil-konverżazzjoni.",
+    "intro": "Ibda konverżazzjoni bil-vuċi diretta ma’ aġent mill-intestatura tal-konverżazzjoni. L-awdjo jgħaddi direttament bejn it-tagħmir tiegħek u Fish Audio, OpenAI jew Google, waqt li t-traskrizzjoni tat-test tidħol fil-konverżazzjoni.",
     "steps": [
       "Iftaħ konverżazzjoni mal-aġent li trid iċċempillu u agħfas il-buttuna tas-sejħa fl-intestatura.",
-      "Agħżel vuċi ta’ OpenAI (gpt-live-1.1) jew Google (gemini-4-live) fis-settings tal-aġent biex tibdel il-fornitur.",
+      "Dwar → Mudell → Aktar għażliet → Vuċi — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Uża Lura lejn iċ-chat waqt is-sejħa biex tara approvazzjonijiet, kards jew tweġibiet mingħajr ma twaqqaf l-awdjo."
     ],
     "notes": [
-      "L-awdjo mhux ipproċessat tal-mikrofonu u l-ispiker imur direttament lil OpenAI jew Google u qatt ma jinħażen jew jiġi mgħoddi bħala awdjo minn Nessie.",
+      "L-awdjo mhux ipproċessat tal-mikrofonu u l-ispiker imur direttament lil Fish Audio, OpenAI jew Google u qatt ma jinħażen jew jiġi mgħoddi bħala awdjo minn Nessie.",
       "Il-frammenti tat-traskrizzjoni jintbagħtu f’lottijiet innumerati skont il-permessi tat-tniżżil u l-politika taż-żamma tal-konverżazzjoni.",
       "Jekk il-konnessjoni taqa’ qabel ma jiġi kkonfermat l-aħħar lott, Nessie jżomm it-test li wasal u jimmarka r-rekord u l-fajl bħala parzjali.",
       "Sejħa ddum sakemm ikun hemm krediti biex titħallas. Jekk jispiċċaw waqt is-sejħa, madwar minuta qabel it-tmiem tisma’ tliet beeps qosra, l-aġent isellem u r-rekord tas-sejħa jgħid li l-krediti spiċċaw."

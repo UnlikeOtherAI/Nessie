@@ -4,7 +4,7 @@ import { createServer, request as httpRequest, type Server } from 'node:http'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueRunExecution } from '@nessie/db'
-import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import type { MockScenario } from '@nessie/mock-llm'
 import { RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
@@ -43,9 +43,11 @@ const scenarioFor = (
 const startRecordingProxy = async (
   target: string,
   requests: string[],
-): Promise<{ server: Server; url: string }> => {
+): Promise<{ server: Server; url: string; requestCount: () => number }> => {
   const upstream = new URL(target)
+  let requestCount = 0
   const server = createServer((incoming, outgoing) => {
+    requestCount += 1
     const chunks: Buffer[] = []
     incoming.on('data', (chunk: Buffer) => chunks.push(chunk))
     incoming.on('end', () => {
@@ -66,7 +68,8 @@ const startRecordingProxy = async (
   })
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()))
   const address = server.address()
-  return { server, url: `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}` }
+  return { server, url: `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`,
+    requestCount: () => requestCount }
 }
 
 export type Room = {
@@ -165,6 +168,7 @@ const seedRoom = async (
 
 export const startRoomHarness = async (options: {
   completionReview?: string
+  configureSink?: (baseUrl: string) => void
   onStreamStart?: (runId: string, prisma: PrismaClient) => Promise<void>
 } = {}) => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
@@ -179,6 +183,7 @@ export const startRoomHarness = async (options: {
   })
   const proxy = await startRecordingProxy(mock.url, requests)
   process.env['NESSIE_MODEL_BASE_URL'] = `${proxy.url}/v1`
+  options.configureSink?.(`${proxy.url}/v1`)
   const { startMockPipeline } = await import('../../test-harness/pipeline.js')
   const pipeline = await startMockPipeline({ workers: 0 })
   const { executeRunJob } = await import('../../src/run/execute.js')
@@ -193,6 +198,26 @@ export const startRoomHarness = async (options: {
     }
   }
 
+  const dispatch = async (runId: string, options: {
+    reply?: string
+    humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  } = {}) => {
+    if (options.reply !== undefined) {
+      reply = options.reply
+      toolCallTurns = []
+    }
+    const job = await prisma.queueJob.findFirstOrThrow({
+      where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
+    })
+    const before = proxy.requestCount()
+    const authority = options.humanAuthorityAdmission
+    const deps = authority ? { ...pipeline.deps, humanAuthorityAdmission: authority,
+      uoaAssuranceResolver: authority.assuranceResolver } : pipeline.deps
+    await executeRunJob(deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    return { run, sinkCalls: proxy.requestCount() - before }
+  }
+
   // Runs one queued run to completion with the given reply, and returns what
   // it posted and every request the model received while it ran.
   const execute = async (
@@ -205,11 +230,7 @@ export const startRoomHarness = async (options: {
     reply = text
     toolCallTurns = scriptedToolTurns ?? (firstToolCalls.length ? [firstToolCalls] : [])
     requests.length = 0
-    const job = await prisma.queueJob.findFirstOrThrow({
-      where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
-    })
-    await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
-    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    const { run } = await dispatch(runId)
     assert.equal(run.status, expectedStatus)
     const posted = await prisma.message.findFirstOrThrow({
       where: { agentId: run.agentId, ...(expectedStatus === 'completed' ? { content: text } : {}),
@@ -232,6 +253,7 @@ export const startRoomHarness = async (options: {
       await executeRunCompletionFollowup(pipeline.deps, RunCompletionFollowupJobPayloadSchema.parse(job.payload))
     },
     embeddingModel: pipeline.deps.modelClient.embeddingModel,
+    dispatch,
     execute,
     pool: pipeline.pool,
     prisma,
@@ -325,7 +347,7 @@ export const startRoomHarness = async (options: {
             threadId: room.roomThreadId,
           })
       await prisma.$transaction(async tx => {
-        await seedConsumedChatIngress(tx, { ...payload, channelId: room.roomId })
+        await seedAdmittedChat(tx, { ...payload, channelId: room.roomId })
         await enqueueRunExecution(tx, payload)
       })
       return execute(run.id, input.text, input.expectedStatus, input.toolCalls, input.toolCallTurns)

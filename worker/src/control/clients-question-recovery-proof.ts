@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
-import { prepareCommsQuestionReplyAuthority, type CommsSourceAuthorityDeps } from '@nessie/team-admin'
+import { prepareCommsQuestionReplyAuthority, resolveRunTriggerDelivery, type CommsSourceAuthorityDeps } from '@nessie/team-admin'
 
 export const QUESTION_RECOVERY_MANIFEST_FAILURE = 'Required parent assignment manifest is unavailable'
 
@@ -56,4 +56,19 @@ export const admitsFreshQuestionRecoveryContext = async (prisma: PrismaClient,
       r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
   }, deps)
   return authority ? prisma.$transaction(tx => authority(tx)) : false
+}
+
+/** The retry reads its original occurrence through the currently bound question. */
+export const resolveClientsAnswerRecoveryDelivery = async (prisma: PrismaClient,
+  input: { runId: string; agentId: string; threadId: string; organizationId: string }) => {
+  const run = await prisma.run.findFirst({ where: { id: input.runId, agentId: input.agentId,
+    threadId: input.threadId, triggerId: null, triggerDeliveryId: null,
+    continuationOfRunId: null }, select: { restartOfRunId: true, triggerMessageId: true } })
+  if (!run?.restartOfRunId || !run.triggerMessageId) return null
+  const question = await prisma.commsQuestion.findFirst({ where: { answerRecoveryRunId: input.runId,
+    answerKickoffMessageId: run.triggerMessageId, agentId: input.agentId, answeredAt: { not: null },
+    conversation: { organizationId: input.organizationId, agentThreadId: input.threadId },
+  }, select: { id: true } })
+  if (!question) return null
+  return resolveRunTriggerDelivery(prisma, { ...input, runId: run.restartOfRunId })
 }

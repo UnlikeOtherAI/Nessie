@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Ha egy csatlakoztatott alkalmazásból szeretnél kódolási munkamenetet indítani, nyisd meg a Saját beállítások → Biztonság → Nessie MCP lapot. Válaszd ki az alkalmazást, a T3-környezetet és a Nessie-ügynököt, majd erősítsd meg az engedélyt. Ugyanitt vissza is vonhatod.",
   "address": {
     "heading": "A cím",
-    "intro": "Minden MI-alkalmazás egyetlen címen kapcsolódik a Nessie-hez:",
+    "intro": "A Claude és más egyéni kliensek csatlakoztatásához az általános MCP-címet használja.",
     "summary": "Ha egy MI-alkalmazás támogatja az OAuth-alapú távoli MCP-t, másold ki ezt a címet. A Nessie bejelentkezési és jóváhagyási oldalt nyit meg, amely megmutatja az alkalmazást és azt, hová térsz vissza.",
     "apiAddress": "A <code>{{apiEndpoint}}</code> címet is használhatod. Vállalati telepítésnél másold ki a szerver címét a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüből."
   },
   "chatgpt": {
+    "scope": "Jelentkezzen be a szokásos Nessie-fiókjával, válasszon csapatot, és ellenőrizze a ChatGPT-nek adott engedélyeket. A csapaton belül megkérheti, hogy keressen meg egy projektet, frissítsen egy hibajegyet, listázza és olvassa el a dokumentumokat, hozzon létre vagy szerkesszen dokumentumvázlatot, szerkesszen táblázatot, keressen ki egy ügyféladatlapot, olvassa el a beérkezett ügyfélüzeneteket vagy írjon hírlevéltervezetet. A kimenő üzenetek között válaszüzenetet is előkészíthet, illetve megkereshet egy csatornát vagy a csapat egyik meglévő telefonszámát.",
+    "dev": "Ha olvasási jogosultságot ad a ChatGPT-nek a Dev részhez, lekérdezheti egy programozási munkamenet állapotát, vagy megkérdezheti: „Melyik gép melyik hibajegyen dolgozik?” Munkamenet indításához vagy módosításához nyissa meg a Nessie-t.",
+    "limits": "A ChatGPT-alkalmazás nem tud megkereséseket küldeni, telefonszámot vásárolni, fizetést indítani, illetve programozási munkamenetet vagy ügynököt futtatni. A csatlakoztatásához adjon hozzá új egyéni kiszolgálót a ChatGPT-ben.",
     "steps": [
       "Nyissa meg a <plugins>ChatGPT-bővítményeket</plugins>, válassza a plusz gombot, majd az <strong>Egyéni MCP-kiszolgáló hozzáadása</strong> lehetőséget.",
       "Nevezze el <strong>Nessie</strong>-nek, a <strong>Kapcsolat</strong> alatt pedig adja meg a <code>{{endpoint}}</code> címet.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "Amit Ön dönt el a csatlakozáskor",
-    "intro": "A <strong>Program csatlakoztatása</strong> oldalon ellenőrizd a fiókot, a csapatot és a visszatérési címet. Csak akkor folytasd, ha éppen most indítottad el a kapcsolatot ebben az alkalmazásban.",
+    "intro": "A böngészőben válassza ki csapatát a szervezet neve és a csapat képe vagy kezdőbetűi alapján. A <strong>Program csatlakoztatása</strong> oldalon ellenőrizd a fiókot, a csapatot és a visszatérési címet. Csak akkor folytasd, ha éppen most indítottad el a kapcsolatot ebben az alkalmazásban.",
     "items": [
       "<strong>Mit tehet.</strong> Kezdetben minden kért engedély ki van jelölve. Törölje a jelölést az egyenkénti kiválasztáshoz, vagy jelölje ki az összeset, majd törölje a nem kívánt engedélyek jelölését. Dokumentum közzététele soha nem engedély: az alkalmazás csak kérhet, és minden egyes közzétételt Ön hagy jóvá.",
       "<strong>Mely csapatok.</strong> Ha a kapcsolat választást kínál, kezdd az aktuális csapatoddal, vagy válaszd az <strong>Összes csapatom</strong> lehetőséget. Ez a később csatlakozó csapatokat is tartalmazza. Az alkalmazás egyszerre egy csapatban működik, és minden csapat szabályai érvényesek."

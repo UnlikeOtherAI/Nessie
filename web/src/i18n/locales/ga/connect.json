@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Chun seisiúin chódaithe a thosú ó aip nasctha, oscail Do shocruithe → Slándáil → Nessie MCP. Roghnaigh an aip, timpeallacht T3 agus gníomhaire Nessie agus deimhnigh an cead. Féadfaidh tú é a chúlghairm ar an leathanach céanna.",
   "address": {
     "heading": "An seoladh",
-    "intro": "Nascann gach aip AI le Nessie ag seoladh amháin:",
+    "intro": "Úsáid an seoladh ginearálta MCP le haghaidh Claude agus cliaint shaincheaptha eile.",
     "summary": "Maidir le haip AI a thacaíonn le MCP cianda le OAuth, cóipeáil an seoladh seo. Osclaíonn Nessie scáileán sínithe isteach agus ceadaithe a thaispeánann an aip agus cá bhfillfidh tú.",
     "apiAddress": "Is féidir leat <code>{{apiEndpoint}}</code> a úsáid freisin. Maidir le himscaradh fiontraíochta, cóipeáil seoladh an fhreastalaí in <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Sínigh isteach le do ghnáthchuntas Nessie, roghnaigh foireann agus seiceáil na ceadanna a thugann tú do ChatGPT. San fhoireann sin, is féidir leat iarraidh air tionscadal a aimsiú, ticéad a nuashonrú, doiciméid a liostú agus a léamh, dréacht de dhoiciméad a chruthú nó a chur in eagar, scarbhileog a chur in eagar, taifead custaiméara a chuardach, teachtaireachtaí isteach ó chustaiméirí a léamh nó dréacht de nuachtlitir a ullmhú. Is féidir leat teachtaireacht leantach a ullmhú sa bhosca amach freisin, nó cainéal nó uimhir theileafóin atá in úsáid ag an bhfoireann cheana féin a chuardach.",
+    "dev": "Má thugann tú cead léitheoireachta do ChatGPT sa rannán Dev, is féidir leat stádas seisiúin ríomhchláraithe a sheiceáil nó fiafraí de “Cén ríomhaire atá ag obair ar cén ticéad?” Oscail Nessie chun seisiún a thosú nó a athrú.",
+    "limits": "Ní féidir leis an aip do ChatGPT teachtaireachtaí a sheoladh chuig custaiméirí ionchasacha, uimhreacha teileafóin a cheannach, íocaíochtaí a dhéanamh ná seisiúin ríomhchláraithe nó gníomhairí a rith. Chun í a nascadh tú féin, cuir freastalaí saincheaptha nua le ChatGPT.",
     "steps": [
       "Oscail <plugins>ChatGPT Plugins</plugins>, roghnaigh an cnaipe plus, ansin <strong>Add custom MCP server</strong>.",
       "Tabhair <strong>Nessie</strong> air, agus faoi <strong>Connection</strong> clóscríobh <code>{{endpoint}}</code>.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "Cad a chinneann tú nuair a nascann tú",
-    "intro": "Ar <strong>Connect a program</strong>, seiceáil an cuntas, an fhoireann agus an seoladh fillte. Lean ar aghaidh ach amháin má thosaigh tú an ceangal san aip sin díreach anois.",
+    "intro": "Sa bhrabhsálaí, roghnaigh d’fhoireann de réir ainm na heagraíochta agus phictiúr nó inisealacha na foirne. Ar <strong>Connect a program</strong>, seiceáil an cuntas, an fhoireann agus an seoladh fillte. Lean ar aghaidh ach amháin má thosaigh tú an ceangal san aip sin díreach anois.",
     "items": [
       "<strong>Cad is féidir léi a dhéanamh.</strong> Bíonn gach cead a iarrtar roghnaithe ar dtús. Bain an tic chun iad a roghnú ceann ar cheann, nó roghnaigh iad go léir agus bain na cinn nach mian leat a thabhairt. Níl foilsiú doiciméid ina cheadúnas riamh: ní féidir leis an aip ach iarraidh, agus ceadaíonn tusa gach ceann acu.",
       "<strong>Cé na foirne.</strong> Maidir le ceangail a thairgeann rogha, tosaigh le d’fhoireann reatha nó roghnaigh <strong>All my teams</strong>. Áirítear leis sin foirne a nglacann tú leo níos déanaí. Oibríonn an aip i bhfoireann amháin ag an am agus bíonn rialacha gach foirne i bhfeidhm."

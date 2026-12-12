@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Prepare Nessie’s ChatGPT directory submission",
+  "changes": ["The ChatGPT app has a dedicated connection for projects, tickets, documents, spreadsheets and Clients. A separate Dev permission lets you check coding session status. You choose which teams and permissions to share."]
+}

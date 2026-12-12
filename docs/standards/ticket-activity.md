@@ -419,13 +419,13 @@ reads say who made the change and how the call was authenticated.
 ## Realtime is content-free
 
 - `task.activity { taskId, projectId, changes? }` (`publishTaskActivity`) after
-  every comment, attachment, checklist, document-link and epic-grouping change —
+  every comment, attachment, checklist, eval, document-link and epic-grouping change —
   routes, MCP tools, worker builtins — and once per sync job that touched
   comments or files. `changes` names the parts that changed (`comments`,
-  `files`, `checklist`, `documents`, `grouping`), never what was written, and
+  `files`, `checklist`, `evals`, `documents`, `grouping`), never what was written, and
   each writer passes the parts it wrote. The client
   (`admin/src/facades/tasks/activity-realtime.ts`) refreshes the ticket's reads
-  for those parts, and the project's lists only for `comments`, `files` and
+  for those parts, and the project's lists only for `comments`, `files`, `evals` and
   `grouping`, which is what a card counts or lists. `changes` is a new key
   inside the unchanged envelope: a client on the previous build drops it and
   refreshes everything, and a writer on the previous build publishes none,
@@ -532,3 +532,70 @@ CRUD, historical content, ticket/team isolation, private-store independence,
 REST/MCP/builtin parity and inherited tool admission. The same test files remain
 in each package's ordinary CI test glob. The task-dialog headless journey adds
 desktop and phone rendering proof through `checklist-run.mjs`.
+
+## Ticket evals
+
+Evals say how a ticket is judged done: ordered tick boxes, each with a title,
+an optional Markdown description and up to ten links. They are information,
+never a gate. A ticket moves to Done with evals unticked, and ticking every
+eval moves nothing. A ticket holds at most 100.
+
+`TaskEval` rows belong to the ticket (deleted with it; read-only on an
+archived board or in an archived project, through the same triggers as the
+Checklist). `writeTaskEvals` in `@nessie/team-admin` asks `findAccessibleTask`, locks the
+ticket and asks again under the lock, then applies one change
+(`add`, `update`, `reorder`, `remove`) and writes `evals_updated` history with
+`by`, origin, action, `evalId` and the tick state in one transaction. Ticking
+an already ticked eval keeps its first `checkedAt`. History never starts agent
+work.
+
+A link is `{ label, url }`. `isTaskEvalLinkUrl` admits a path inside Nessie
+(starting with one `/`) or an http(s) address and refuses everything else,
+including `//host`, `/\host` and other schemes. In the dialog a path opens
+through `MessageLink` and the navigation framework, so a document opens in
+Documents (where a file downloads) under the person's team path; an address
+opens in a new tab. *Link a document* uses the shared `KnowledgeDocumentPicker`
+and stores `knowledgeDocumentPath('/knowledge-base', spaceId, [pageId])` with an
+empty label: the dialog names the link through each reader's own read of the
+document (`useKnowledgePage`), and "Document" for a reader who cannot open it,
+so a ticket never carries a restricted document's title to its other readers.
+A link grants no access: the page it opens decides who may see it, as for a
+link written in the description.
+
+Every ticket record carries `evalProgress` (`{ total, checked }`, or null
+without evals), counted by `projectTaskInclude` from the ticket's own rows.
+`TicketPriorityGlyph` prints the ticked share in 6 pt type under the priority
+bars on board cards, the Lines view, the List view and an epic's ticket rows.
+Agents read the same count in `ticket_read` and `ticket_list` lines.
+
+Doors, all over the one writer:
+
+- REST `GET` and `PATCH /api/tasks/:taskId/evals`, behind
+  `createTaskActivityGate`. `GET` reads with `readTaskEvals`, because the gate
+  is the ticket's own read policy: whoever may read the ticket (a public
+  project's other members included) reads its evals. The `PATCH` body is one
+  change.
+- Paired MCP `nessie_task_evals_read` (`boards_read`, after the client's
+  ticket read, like REST `GET`) and
+  `nessie_task_evals_write` (`boards_write`; `remove` is a delete effect), in
+  the Projects and tickets section.
+- Agent builtins `ticket_evals_read` and `ticket_evals_update`, lent like the
+  Checklist tools: `ticketInheritedToolPolicyValue` gives them to an agent
+  holding ticket read or write grants, the access picker shows them as
+  "Included with ticket access", and `ticket.work`, peer and sponsored
+  research runs admit them. Writes pass `assertProjectWriteDestination`.
+- Page tools on the open ticket: `ticket_evals_inspect`,
+  `ticket_eval_set_checked` and `ticket_eval_add`, which enter the section's
+  own tick and add handlers.
+
+Every write publishes the content-free `task.activity` event, which refreshes
+the open ticket, its project's boards and open epic lists. The
+`project-management` platform skill tells agents how to write evals and when
+to tick them.
+
+The service, REST, MCP and agent-tool tests (`task-evals.test.ts`,
+`task-eval-routes.test.ts`, `mcp-task-evals.test.ts`, `db/ticket-evals.test.ts`)
+run in the same focused `test:checklists` Turbo gate as Checklist, with
+`DATABASE_URL` exported to an isolated migrated database. The local-only
+task-dialog headless journey (`test:e2e:task-dialog`) adds desktop and phone
+rendering proof through `evals-run.mjs`.

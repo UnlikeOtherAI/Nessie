@@ -7,7 +7,8 @@ type Identity = { executorId: string; environmentId: string; correlationId: stri
  * spool cleanup. This lookup does not authorize a caller or a new dispatch.
  */
 export async function readT3LaunchAttempt(tx: Prisma.TransactionClient, identity: Identity) {
-  const { commandId, ...key } = identity
+  const { executorId, environmentId, correlationId, commandId } = identity
+  const key = { executorId, environmentId, correlationId }
   const relay = await tx.executorT3Relay.findUnique({ where: { executorId_environmentId_correlationId: key } })
   const inspection = await tx.executorT3ExecutionInspection.findUnique({
     where: { executorId_environmentId_correlationId: key } })

@@ -385,6 +385,7 @@ test('a private base document restricts an edit before its seed is durable or an
       { consumedSources: sink },
       [{
         channelId: null,
+        id: SPACE_ID,
         organizationId: ORGANIZATION_ID,
         ownerAgentId: null,
         projectId: PROJECT_ID,

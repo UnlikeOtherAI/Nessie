@@ -61,7 +61,7 @@ human approval before sending. No Nessie inference substitutes for that executor
 The agent's **Advanced → Access → Email** settings manage the standing
 wake for that address. The trigger inherits the mailbox's agent, team and
 authorized principal. It is reserved for the agent mailbox and omitted from
-general automation listings. A positive decision records one delivery per
+general automation listings. Admission pins the standing trigger revision before asking Jev. If the revision changes while Jev is deciding, the worker skips that message. A positive decision under the same revision records one delivery per
 stored email. The delivery contains the message identifier alone, and both
 direct runs and busy-thread follow-ups use that delivery. Turning receiving
 off or retiring the mailbox discards queued follow-ups. Existing runs

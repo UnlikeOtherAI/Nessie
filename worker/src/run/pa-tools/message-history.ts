@@ -124,8 +124,8 @@ const resolveLimit = (value: unknown): number => {
  * their own thread and agent visibility, a run with nobody behind it inside
  * the agent's page reach. A page filters them in its query, before the limit,
  * so a thread the reader may not see never takes a slot or moves the cursor.
- * Exact card reads also check the run's current conversation admission,
- * including its basis.
+ * Exact card reads apply the same unrestricted-message rule and check the
+ * run's current conversation admission.
  */
 export const runMessageHistoryTool = async (
   context: BuiltinToolRuntimeContext,

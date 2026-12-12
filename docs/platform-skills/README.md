@@ -41,6 +41,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Family holidays | [family-holidays/SKILL.md](family-holidays/SKILL.md) |
 | Design your team | [design-your-team/SKILL.md](design-your-team/SKILL.md) |
 | Organise documents | [organise-documents/SKILL.md](organise-documents/SKILL.md) |
+| Project management | [project-management/SKILL.md](project-management/SKILL.md) |
 
 ## Provenance and licence
 

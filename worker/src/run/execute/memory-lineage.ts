@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { viewerSatisfiesBasis, type DisclosureViewer } from '@nessie/runtime'
 import { isOwnedOrphanMemoryLineage, isWithinProjectWriteScopes, type AccessibleScopes, type ScopeRef,
   type ThoughtDisclosureLineage } from '@nessie/memory'
 import { runDelegatesToRequestingPerson, type DelegatedRunFacts } from '../delegated-identity.js'
@@ -69,6 +70,22 @@ export const thoughtLineagePrivateSources = (
   && !lineage.sources.some((source) => source.sourceChannelId === lineage.audienceId)
   ? [...lineage.sources, { sourceChannelId: lineage.audienceId, sourceAuthorUserId: null }]
   : lineage.sources
+
+/**
+ * An optional native thought cannot introduce a private channel the current
+ * viewer cannot read. Published copies with no private sources follow the
+ * ordinary audience checks. A chosen owner-orphan read keeps its trusted proof
+ * and original lineage. Provider admission still rechecks the full basis.
+ */
+export const canUseOptionalThoughtSources = (
+  lineage: ThoughtDisclosureLineage,
+  viewer?: DisclosureViewer,
+  chosenBy?: string,
+): boolean =>
+  !viewer || lineage.sources.length === 0
+  || (viewer.kind === 'user' && viewer.userId === chosenBy && isOwnedOrphanMemoryLineage(lineage, viewer.userId))
+  || viewerSatisfiesBasis(lineage.sources.map(source =>
+    ({ scopeType: 'channel', scopeId: source.sourceChannelId })), viewer)
 
 /**
  * A contained run that holds project-delegated write tools recalls only what

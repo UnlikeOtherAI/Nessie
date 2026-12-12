@@ -7,6 +7,8 @@ import {
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { openExternalAuthorizationUrl } from '../../../lib/open-external-url'
 import { activeTeam } from '../../../lib/teams'
+import { EntryHold } from '../../../providers/EntryStageProvider'
+import { openingTeamIdentity } from '../../../lib/opening-team'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
@@ -35,9 +37,11 @@ import { useAuthorizationTeamSteps } from './useAuthorizationTeamSteps'
  */
 export const AuthorizeProgramDialog = ({
   onClose,
+  standalone = false,
   requestId,
 }: {
   onClose: () => void
+  standalone?: boolean
   requestId: string
 }) => {
   const { t } = useTranslation('settings')
@@ -105,7 +109,8 @@ export const AuthorizeProgramDialog = ({
           // Further teams to add: the refreshed request carries the progress
           // that turns this screen into the steps.
           if (!result.redirectTo && result.remaining.length > 0) {
-            setContinuing(true)
+            if (standalone) onClose()
+            else setContinuing(true)
             return
           }
           if (!result.redirectTo) {
@@ -122,6 +127,8 @@ export const AuthorizeProgramDialog = ({
     || (stepping && (steps.state.kind === 'working' || steps.state.kind === 'leaving'))
   const choosingMail = stepping && steps.state.kind === 'choosing-mail'
   const currentTeam = activeTeam(me)?.label
+
+  if (standalone && pending.isPending) return <EntryHold identity={openingTeamIdentity({ me })} />
 
   if (handoff) {
     const host = new URL(handoff.url, window.location.href).host

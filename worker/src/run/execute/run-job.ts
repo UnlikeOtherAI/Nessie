@@ -1,8 +1,9 @@
-import { IndependentRunAdmissionError, runTriggerContributorsAreCurrent } from '@nessie/db'
+import { IndependentRunAdmissionError, runHasCurrentStartOccurrence } from '@nessie/db'
 import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
 import { revalidateInvestigation } from './investigation-receipts.js'
-import { createWorkerHumanAuthority } from '../human-authority.js'
+import { createConversationRunAuthority } from './nested-manual-authority.js'
+import { lockPresencePublication, presenceSourceFor } from './shared-presence-authority.js'
 import { admitContextAgentCore } from './agent-core-admission.js'
 import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
@@ -74,11 +75,14 @@ const runJobUnderFence = async (
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
 ): Promise<void> => {
-  const assertHumanAuthority = createWorkerHumanAuthority(deps, payload.actorContext)
+  const assertHumanAuthority = createConversationRunAuthority(deps, payload.actorContext, payload.runId)
   deps = { ...deps, assertHumanAuthority }
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
   const { context, message } = admitted
+  if (presenceSourceFor(payload.actorContext)) {
+    context.authorizePresencePost = tx => lockPresencePublication(tx, payload.actorContext)
+  }
   // Project routes this physical turn; it is not part of the human authority
   // receipt. Keep the actor (and its opaque receipt) while replacing only the
   // ambient session project before funding, provider headers and usage writes.
@@ -101,6 +105,10 @@ const runJobUnderFence = async (
   const { invocations } = stageClock
   const { handoffLocator, handoffMarker } = await resolveRunJobPlacement(deps, payload, admitted)
   if (admitted.outsideHours) {
+    if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) {
+      await cancelRunBeforeExecution(deps, context)
+      return
+    }
     await answerOutsideAgentHours(deps, context, message, admitted.outsideHours)
     return
   }
@@ -118,7 +126,9 @@ const runJobUnderFence = async (
     // Trigger and classifier input may be outside the recent transcript. Admit
     // both before checking the policy author's current right to read the prompt.
     // Malformed saved lineage goes through the terminal failure path as well.
-    await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
+    if (payload.actorContext.actionContext.purpose !== 'channel.policy') {
+      await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
+    }
     payload = await revalidateChannelPolicyRun(deps.prisma, payload, context)
     await assertHumanAuthority()
     context.assertInvestigationCurrent = () => revalidateInvestigation(deps, payload, context)
@@ -133,6 +143,7 @@ const runJobUnderFence = async (
       context.agent.executionMode === 'external_mcp'
       && handoffMarker.kind === 'none'
     ) {
+      if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) throw new IndependentRunAdmissionError()
       await runExternalConversation(deps, payload, context, prompt)
       return
     }
@@ -159,7 +170,7 @@ const runJobUnderFence = async (
     const { subscriptionBinding } = funding
     const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message })
     if (!claim) return
-    if (!await runTriggerContributorsAreCurrent(deps.prisma, context.run.id)) {
+    if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) {
       await cancelRunBeforeExecution(deps, context)
       state.terminalOutcome = 'cancelled'
       return

@@ -3,10 +3,9 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
+import { seedSessionStartComputer } from './fixtures/session-start-computer.js'
 import {
   AuthorizedActionContextSchema,
-  ExecutorCapabilityDescriptorSchema,
   RunExecuteJobPayloadSchema,
   type AuthorizedActionContext,
   type ExecutorSessionStartBody,
@@ -25,7 +24,6 @@ import { readExecutorSessionStart, startExecutorSession } from '../src/services/
  */
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 const KEY = 'session-start-test-only'
-const LOCAL_APPS = ['mcp.tools', 'mcp.call'] as const
 
 type World = {
   agentId: string
@@ -55,39 +53,9 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   const otherProject = await prisma.project.create({ data: { name: 'q', organizationId } })
   const otherTeam = await prisma.team.create({ data: { name: 'u', projectId: otherProject.id } })
   const home = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId: team.id, userId: ownerId })
-  const tools = await ensureExecutorLogicalTools(prisma, organizationId)
-  const agent = await prisma.agent.findUniqueOrThrow({ where: { id: home.agentId }, select: { toolPolicy: true } })
-  await prisma.agent.update({ where: { id: home.agentId }, data: { toolPolicy: {
-    ...(agent.toolPolicy as Record<string, boolean> | null ?? {}),
-    ...Object.fromEntries(LOCAL_APPS.map((key) => [tools.get(key)!, true])),
-  } } })
-  await prisma.executor.create({ data: {
-    id: executorId, organizationId, pairingOwnerUserId: ownerId, pairingTeamId: team.id, label: 'Mac',
-    scopeKind: 'private', status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'],
-    privateAssignments: { create: [
-      { principalKind: 'user', role: 'admin', userId: ownerId },
-      { agentId: home.agentId, principalKind: 'agent', role: 'use' },
-    ] },
-  } })
-  const descriptor = ExecutorCapabilityDescriptorSchema.parse({
-    protocolVersion: 1, revision: 1, profiles: ['workspace_sandbox'], operationKeys: [...LOCAL_APPS],
-    platform: { architecture: 'arm64', os: 'macos', osMajorVersion: 26 },
-    supervisor: 'service', sandboxBackend: 'none', localPolicyDigest: `sha256:${'5'.repeat(64)}`,
-    limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 1024, maxSessions: 2 },
-    mcpServers: ['coding-sessions'],
-    codingSessions: {
-      agents: ['codex'], allowedToolCount: 0, configDigest: `sha256:${'c'.repeat(64)}`, environmentNames: [],
-      permissionMode: { codex: 'workspace-write' }, rootNames: ['nessie'], serverName: 'coding-sessions',
-    },
+  await seedSessionStartComputer(prisma, {
+    agentId: home.agentId, executorId, organizationId, ownerId, teamId: team.id,
   })
-  await prisma.executorCapabilityRevision.create({ data: {
-    executorId, revision: 1, descriptor, signature: 'reviewed', localPolicyDigest: descriptor.localPolicyDigest,
-    reviewStatus: 'active', reviewedByUserId: ownerId,
-  } })
-  await prisma.executorAgentOperationGrant.createMany({ data: LOCAL_APPS.map((operationKey) => ({
-    agentId: home.agentId, authorizationRevision: 1, executorId, operationKey, state: 'allowed' as const,
-    updatedByUserId: ownerId,
-  })) })
   const contextFor = (userId: string, teamId = team.id) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },

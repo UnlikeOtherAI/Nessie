@@ -78,6 +78,7 @@
     "items": [
       "Dans un canal, ouvrez <strong>Détails</strong> → <strong>Personnes</strong> pour voir qui est dans la conversation. Si vous pouvez gérer le canal, choisissez <strong>Ajouter des personnes</strong> et sélectionnez un membre de l’équipe. Pour retirer quelqu’un, utilisez <strong>Retirer du canal</strong> à côté de son nom.",
       "Pour changer quels agents peuvent répondre, un propriétaire ou un administrateur d’organisation ouvre <strong>Détails</strong> → <strong>Agents</strong>. Les personnes dans un message direct restent les mêmes. Démarrez un canal si vous devez faire entrer plus de personnes dans la discussion.",
+      "Si vous êtes membre du canal, ouvrez <strong>Détails</strong> → <strong>Agents</strong> → <strong>Ajouter mon assistant</strong> pour ajouter votre assistant personnel. Les autres membres peuvent l’interroger sur la conversation partagée. Vos documents privés restent privés. Sélectionnez <strong>Retirer du canal</strong> à côté de l’assistant pour le retirer du canal. S’il a besoin d’une nouvelle autorisation, retirez-le puis ajoutez-le à nouveau.",
       "Pour réduire le bruit d’une conversation, ouvrez <strong>Détails</strong> → <strong>Notifications</strong> et activez <strong>Masquer cette conversation</strong>. Les mentions de vous apparaissent toujours dans vos alertes.",
       "Pour donner à une conversation un nom que vous pouvez retrouver plus tard, choisissez <strong>Renommer</strong> dans son en-tête. Cela est disponible pour la personne qui l’a démarrée et pour les personnes qui peuvent gérer son canal. Pour renommer le canal lui-même, ouvrez <strong>Détails</strong> → <strong>Général</strong>."
     ]
@@ -181,7 +182,7 @@
       "Votre choix peut faire apparaître un champ, par exemple la salle pour une réunion en présentiel. Si vous changez de choix et que le champ disparaît, la valeur que vous y avez saisie est ignorée.",
       "Dépliez les détails pour consulter les données de la carte sans demander un autre message à l’agent.",
       "Vous pouvez toujours retrouver les anciens messages en recherchant leur texte, même si les boutons de leurs cartes ont disparu.",
-      "Vous pouvez poser une question sur une décision antérieure dans la même conversation. L’agent peut rouvrir les détails de la carte qu’il est autorisé à lire.",
+      "Vous pouvez poser une question sur une décision antérieure dans la même conversation. L’agent peut rouvrir une carte depuis l’historique uniquement si le message qui la contient ne fait l’objet d’aucune restriction d’accès supplémentaire.",
       "Au-dessus de la zone de saisie, <strong>À vous de répondre</strong> affiche une carte à laquelle vous pouvez répondre. Choisissez Répondre ici ou Aller au message pour relire l’échange d’origine.",
       "Pendant que l’agent prépare une carte, son titre et un extrait peuvent s’afficher. Les commandes sont disponibles après publication. Si le statut renvoie à l’exécution qui a publié la carte, sélectionnez-le pour lire le raisonnement de l’agent dans la conversation.",
       "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Appels vocaux avec un agent",
-    "intro": "Lancez un appel vocal en direct avec un agent depuis l’en-tête de la conversation. L’audio circule directement entre votre appareil et OpenAI ou Google, tandis que la transcription s’affiche dans la conversation.",
+    "intro": "Lancez un appel vocal en direct avec un agent depuis l’en-tête de la conversation. L’audio circule directement entre votre appareil et Fish Audio, OpenAI ou Google, tandis que la transcription s’affiche dans la conversation.",
     "steps": [
       "Ouvrez une conversation avec l’agent souhaité et appuyez sur le bouton d’appel dans l’en-tête.",
-      "Choisissez une voix OpenAI (gpt-live-1.1) ou Google (gemini-4-live) dans les réglages de l’agent pour sélectionner le fournisseur.",
+      "À propos → Modèle → Plus d’options → Voix — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Utilisez Retour à la conversation pendant l’appel pour consulter les approbations, cartes ou réponses sans couper l’audio."
     ],
     "notes": [
-      "L’audio brut du microphone et du haut-parleur est transmis directement à OpenAI ou Google et n’est jamais stocké ni relayé par Nessie.",
+      "L’audio brut du microphone et du haut-parleur est transmis directement à Fish Audio, OpenAI ou Google et n’est jamais stocké ni relayé par Nessie.",
       "Les fragments de transcription sont envoyés par lots numérotés selon les droits d’accès et la conservation de la conversation.",
       "Si la connexion coupe avant la validation du dernier lot, Nessie conserve le texte reçu et marque l’enregistrement et le fichier téléchargeable comme partiels.",
       "Un appel dure tant qu’il reste des crédits pour le payer. S’ils s’épuisent pendant l’appel, vous entendez trois bips courts environ une minute avant la fin, l’agent vous dit au revoir et le compte rendu de l’appel indique que les crédits étaient épuisés."

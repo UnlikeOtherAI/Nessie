@@ -8,6 +8,8 @@ import {
   runBoardResearchReadyTool,
   runTicketChecklistApplyTool,
   runTicketChecklistStepUpdateTool,
+  runTicketEvalsReadTool,
+  runTicketEvalsUpdateTool,
   runTicketBoardReadTool,
   runTicketBoardCreateTool,
   runTicketFieldsReadTool,
@@ -47,6 +49,10 @@ export function dispatchTicketTool(toolName: string, args: Record<string, unknow
       return wrapTool(inputSummary, () => runTicketChecklistApplyTool(context, args))
     case 'ticket_checklist_step_update':
       return wrapTool(inputSummary, () => runTicketChecklistStepUpdateTool(context, args))
+    case 'ticket_evals_read':
+      return wrapTool(inputSummary, () => runTicketEvalsReadTool(context, args))
+    case 'ticket_evals_update':
+      return wrapTool(inputSummary, () => runTicketEvalsUpdateTool(context, args))
     case 'ticket_board_read':
       return wrapTool(inputSummary, () => runTicketBoardReadTool(context, args))
     case 'ticket_board_create':

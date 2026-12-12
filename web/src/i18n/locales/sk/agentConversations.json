@@ -78,6 +78,7 @@
     "items": [
       "V kanáli otvorte <strong>Podrobnosti</strong> → <strong>Ľudia</strong>, aby ste videli, kto je v konverzácii. Ak môžete spravovať kanál, vyberte <strong>Pridať ľudí</strong> a zvoľte člena tímu. Ak chcete niekoho odstrániť, použite pri jeho mene <strong>Odstrániť z kanála</strong>.",
       "Ak chcete zmeniť agentov, ktorí môžu odpovedať, vlastník alebo správca organizácie otvorí <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Ľudia v priamej správe zostávajú rovnakí. Ak potrebujete zapojiť viac ľudí do diskusie, začnite kanál.",
+      "Ak ste členom kanála, cez <strong>Podrobnosti</strong> → <strong>Agenti</strong> → <strong>Pridať môjho asistenta</strong> môžete pridať svojho osobného asistenta. Ostatní členovia sa ho môžu pýtať na spoločnú konverzáciu. Vaše súkromné dokumenty zostanú súkromné. Ak chcete asistenta z kanála odstrániť, vyberte pri ňom <strong>Odstrániť z kanála</strong>. Ak potrebuje nové oprávnenie, odstráňte ho a znova pridajte.",
       "Ak chcete stíšiť rušnú konverzáciu, otvorte <strong>Podrobnosti</strong> → <strong>Upozornenia</strong> a zapnite <strong>Stlmiť túto konverzáciu</strong>. Zmienky o vás sa vo vašich upozorneniach stále zobrazia.",
       "Ak chcete konverzácii dať názov, ktorý neskôr nájdete, v jej hlavičke vyberte <strong>Premenovať</strong>. Je to dostupné osobe, ktorá ju začala, a ľuďom, ktorí môžu spravovať jej kanál. Ak chcete premenovať samotný kanál, otvorte <strong>Podrobnosti</strong> → <strong>Všeobecné</strong>."
     ]
@@ -181,7 +182,7 @@
       "Podľa výberu sa môže zobraziť ďalšie pole, napríklad na zadanie miestnosti pri osobnom stretnutí. Ak zmeníte výber a pole zmizne, jeho obsah sa pri odoslaní nezohľadní.",
       "Rozbaľte podrobnosti a prezrite si údaje na karte bez toho, aby ste od agenta žiadali ďalšiu správu.",
       "Staršie správy môžete aj naďalej vyhľadávať podľa textu, aj keď už tlačidlá na ich kartách nie sú k dispozícii.",
-      "Na skoršie rozhodnutie sa môžete opýtať v tej istej konverzácii. Agent si môže znova otvoriť podrobnosti karty, ku ktorým má prístup.",
+      "Na skoršie rozhodnutie sa môžete opýtať v tej istej konverzácii. Agent môže z histórie znova otvoriť kartu len vtedy, ak správa s kartou nemá ďalšie obmedzenia prístupu.",
       "Nad poľom správy sa pod označením <strong>Čaká sa na vás</strong> zobrazí karta, na ktorú môžete odpovedať. Odpovedzte priamo tam alebo prejdite na pôvodnú správu.",
       "Kým agent pripravuje kartu, môžete vidieť jej názov a úryvok. Po zverejnení použite dostupné tlačidlá. Ak stav odkazuje na beh, ktorý kartu zverejnil, vyberte ho a pozrite si postup agenta v tejto konverzácii.",
       "Keď web alebo služba potrebuje heslo alebo kód, agent zverejní kartu bezpečného zadania. Čo napíšete, ide priamo tam, kde je to potrebné; agent to nikdy nevidí a v konverzácii sa to nezobrazí.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Hlasové hovory s agentom",
-    "intro": "Spustite živý hlasový hovor s agentom priamo z hlavičky konverzácie. Zvuk prúdi priamo medzi vaším zariadením a OpenAI alebo Googlom, pričom textový prepis sa priebežne ukladá do konverzácie.",
+    "intro": "Spustite živý hlasový hovor s agentom priamo z hlavičky konverzácie. Zvuk prúdi priamo medzi vaším zariadením a Fish Audio, OpenAI alebo Googlom, pričom textový prepis sa priebežne ukladá do konverzácie.",
     "steps": [
       "Otvorte konverzáciu s agentom, ktorému chcete zavolať, a stlačte tlačidlo hovoru v hlavičke.",
-      "V nastaveniach agenta vyberte hlas OpenAI (gpt-live-1.1) alebo Google (gemini-4-live), ak chcete zmeniť poskytovateľa.",
+      "O agentovi → Model → Ďalšie možnosti → Hlas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Počas hovoru použite Späť do chatu na zobrazenie schválení, kariet alebo odpovedí bez ukončenia hovoru."
     ],
     "notes": [
-      "Hrubý zvuk z mikrofónu a reproduktora ide priamo k OpenAI alebo Googlu a Nessie ho nikdy neukladá ani neprenáša ako zvuk.",
+      "Hrubý zvuk z mikrofónu a reproduktora ide priamo k Fish Audio, OpenAI alebo Googlu a Nessie ho nikdy neukladá ani neprenáša ako zvuk.",
       "Časti prepisu sa zapisujú v číslovaných dávkach a riadia sa oprávneniami na stiahnutie a dobou uchovania konverzácie.",
       "Ak spojenie vypadne pred potvrdením poslednej dávky, Nessie zachová prijatý text a označí záznam aj stiahnutý prepis ako čiastočný.",
       "Hovor trvá, kým sú kredity na jeho zaplatenie. Ak sa počas hovoru minú, asi minútu pred koncom budete počuť tri krátke pípnutia, agent sa rozlúči a záznam hovoru uvedie, že sa minuli kredity."

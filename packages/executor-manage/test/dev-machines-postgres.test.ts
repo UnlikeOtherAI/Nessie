@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { executorCodingSessionOwnerKey } from '@nessie/db'
+import { assertRunAdmission, executorCodingSessionOwnerKey, recordManualStartDelivery } from '@nessie/db'
 import { getExecutorAccessView } from '../src/executor-records.js'
 import { changeAgentSessionPause } from '../src/dev-agent-session.js'
 import { reserveDevThread } from '../src/dev-thread-admission.js'
@@ -101,9 +101,16 @@ async function nativeStart(world: Awaited<ReturnType<typeof seedLeaseWorld>>,
     startedAt: new Date(),
     toolName: 'coding_session_start', inputSummary: '', executorBindingId: binding.bindingId } })
   const commandId = randomUUID()
-  await db.$transaction(tx => createExecutorCommand(tx, { commandId, bindingId: binding.bindingId,
-    actorContext: world.holderContext, encryptionSecret: secret, expiresAt: new Date(Date.now() + 60_000),
-    queueJobId: job.id, toolCallId: call.id, payload }))
+  await db.$transaction(async tx => {
+    const origin = await recordManualStartDelivery(tx, world.holderContext, { agentId: world.agentId },
+      { kind: 'computer_launch', subjectId: world.threadId, actionKey: launch.message.id })
+    await tx.run.update({ where: { id: launch.run.id }, data: { triggerDeliveryId: origin.triggerDeliveryId } })
+    await assertRunAdmission(tx, { runId: launch.run.id, agentId: world.agentId, threadId: world.threadId,
+      messageId: launch.message.id, actorContext: world.holderContext })
+    await createExecutorCommand(tx, { commandId, bindingId: binding.bindingId,
+      actorContext: world.holderContext, encryptionSecret: secret, expiresAt: new Date(Date.now() + 60_000),
+      queueJobId: job.id, toolCallId: call.id, payload })
+  })
   return commandId
 }
 

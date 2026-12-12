@@ -22,20 +22,38 @@ test('inference admission is keyed to the original SMS independently of worker o
 
 test('concurrent attempts and a changed responder share one durable inference claim', async () => {
   const keys = new Set<string>()
-  const prisma = { smsOperation: { createMany: async (args: { data: Array<{ key: string }> }) => {
-    const key = args.data[0]!.key
-    if (keys.has(key)) return { count: 0 }
-    keys.add(key)
-    return { count: 1 }
-  } } } as unknown as PrismaClient
+  const deliveries: string[] = []
+  const tx = {
+    $queryRaw: async () => [{ id: 'trigger' }],
+    agentTrigger: { update: async () => undefined },
+    agentTriggerDelivery: {
+      create: async ({ data }: { data: { triggerId: string } }) => deliveries.push(data.triggerId),
+    },
+    smsOperation: { createMany: async (args: { data: Array<{ key: string }> }) => {
+      const key = args.data[0]!.key
+      if (keys.has(key)) return { count: 0 }
+      keys.add(key)
+      return { count: 1 }
+    } },
+  }
+  const prisma = {
+    $transaction: (work: (client: typeof tx) => Promise<unknown>) => work(tx),
+  } as unknown as PrismaClient
   const input = { receiptId: 'receipt', organizationId: 'org', numberId: 'number', actorUserId: 'payer',
-    allocationId: 'allocation', agentId: 'pa', threadId: 'thread' }
+    allocationId: 'allocation', agentId: 'pa', threadId: 'thread', triggerId: 'trigger',
+    launchRevision: 'revision', delegateRevision: 'grant' }
   const results = await Promise.allSettled([
     claimPersonalSmsInference(prisma, input),
     claimPersonalSmsInference(prisma, { ...input, agentId: 'other-agent', threadId: 'other-thread' }),
   ])
   assert.equal(results.filter(result => result.status === 'fulfilled').length, 1)
   assert.equal(results.filter(result => result.status === 'rejected').length, 1)
+  assert.deepEqual(deliveries, ['trigger'])
+  tx.$queryRaw = async () => []
+  await assert.rejects(claimPersonalSmsInference(prisma, { ...input, receiptId: 'new-receipt' }),
+    /trigger changed/i)
+  assert.equal(keys.size, 1)
+  assert.deepEqual(deliveries, ['trigger'])
 })
 
 

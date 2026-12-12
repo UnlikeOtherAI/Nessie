@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Komentar, berkas, dokumen, dan label",
     "text": [
-      "Klik kartu untuk membukanya. Setiap bidang tersimpan saat Anda mengubahnya."
+      "Klik kartu untuk membukanya. Setiap bidang tersimpan saat Anda mengubahnya.",
+      "Sebuah tiket menampilkan seluruh deskripsinya saat dibuka; deskripsi yang panjang membuat tiket dapat digulir. Pilih <strong>Edit deskripsi</strong>, atau klik teksnya, untuk mengubahnya."
     ],
     "items": [
       "<strong>Komentar</strong>: tulis di kotak di bagian bawah dan pilih <strong>Posting</strong>. <strong>Lampirkan</strong> menambahkan berkas, baik sebagai dokumen maupun sebagai lampiran. Komentar Anda sendiri dapat diedit atau dihapus dari menunya.",
       "<strong>Lampiran</strong>: <strong>Unggah berkas</strong>, atau seret berkas ke daftar. Menghapus berkas menandainya sebagai dihapus, dengan nama Anda dan alasan opsional; berkas itu tetap dapat diunduh.",
-      "<strong>Dokumen</strong>: tautkan dokumen atau folder dari Dokumen proyek, unggah berkas, atau mulai <strong>Catatan baru</strong> atau <strong>Spreadsheet baru</strong> yang menjadi milik tiket. Setiap dokumen yang tertaut lalu mencantumkan tiket tersebut di bawah <strong>Tiket terkait</strong>.",
+      "<strong>Dokumen</strong>: tautkan dokumen atau folder dari Dokumen proyek, unggah berkas, atau mulai <strong>Catatan baru</strong> atau <strong>Spreadsheet baru</strong> yang menjadi milik tiket. Pilih dokumen yang ditautkan untuk membukanya di Dokumen, tempat berkas dapat diunduh. Setiap dokumen yang tertaut lalu mencantumkan tiket tersebut di bawah <strong>Tiket terkait</strong>.",
       "<strong>Label</strong>: pilih label yang sudah ada, atau ketik nama baru lalu buatlah. <strong>Kelola label…</strong> membuka pengaturan label papan.",
       "<strong>Aktivitas</strong>: tab ketiga tiket mendaftar apa yang berubah dan siapa yang mengubahnya, terbaru lebih dulu, selama tiket ada. Jika suatu perubahan menyebut sesuatu yang tidak lagi bisa Anda buka, daftar berhenti di situ dan mengatakannya."
     ]
@@ -131,6 +132,22 @@
       "Beri judul pada daftar periksa dan pilih <strong>Buat daftar periksa</strong>.",
       "Ketik setiap langkah dan pilih <strong>Tambah langkah</strong>. <strong>Edit langkah</strong> menambahkan instruksi; panah mengubah urutan; <strong>Hapus</strong> menghapus langkah.",
       "Beri tanda pada langkah saat sudah selesai, dan tulis hasilnya di bawahnya."
+    ]
+  },
+  "evals": {
+    "title": "Pemeriksaan",
+    "text": [
+      "Pemeriksaan menunjukkan bagaimana Anda tahu sebuah tiket sudah selesai. Setiap pemeriksaan berupa kotak centang dengan judul singkat, dan dapat memuat deskripsi tentang apa yang harus diperiksa serta tautan ke dokumen atau halaman yang membantu. Orang dan agen mencentang pemeriksaan saat pekerjaan melewati setiap langkah.",
+      "Persentase pemeriksaan yang sudah dicentang tampil sebagai angka kecil di bawah bilah prioritas tiket: pada kartu papan, di tampilan Daftar, dan di daftar tiket sebuah epik."
+    ],
+    "steps": [
+      "Buka tiket. <strong>Pemeriksaan</strong> ada di bawah deskripsi.",
+      "Tulis bagaimana Anda tahu pekerjaan sudah selesai di <strong>Pemeriksaan baru</strong> lalu pilih <strong>Tambah pemeriksaan</strong>. Tambahkan satu pemeriksaan untuk setiap hal yang perlu diperiksa.",
+      "Klik judul pemeriksaan untuk melihat deskripsi dan tautannya. <strong>Edit</strong> mengubah judul dan deskripsinya serta menambahkan tautan: <strong>Tautkan dokumen</strong> memilih dokumen apa pun yang dapat Anda buka di Dokumen, dan <strong>Tambah tautan</strong> menerima alamat web. Panah mengurutkan ulang pemeriksaan; <strong>Hapus</strong> menghapus satu pemeriksaan.",
+      "Centang pemeriksaan saat pekerjaan memenuhinya. Semuanya tersimpan saat Anda mengubahnya."
+    ],
+    "after": [
+      "Pemeriksaan tidak pernah memindahkan tiket: Anda bisa memindahkan tiket ke Selesai meski pemeriksaannya belum dicentang. Memilih tautan dokumen membuka dokumen di Dokumen, tempat berkas dapat diunduh; tautan tidak memberi siapa pun akses ke dokumen yang tidak bisa mereka buka sebelumnya."
     ]
   },
   "finish": {

@@ -1,5 +1,6 @@
 import {
   canReadSpace,
+  htmlToPlainText,
   canReadKnowledgePageVersion,
   createNativeKnowledgeProvider,
   mapPage,
@@ -22,6 +23,7 @@ import { buildWorkerKnowledgeOrigin } from './knowledge-provider.js'
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
+  ACCESS_DENIED_MESSAGE,
   loadReadableVersion,
   openReadablePage,
   resolveKnowledgeAccessViewers,
@@ -81,7 +83,7 @@ export const recordPageVersionRead = async (
   const versions = page.publishedReadOnly ? [page.publishedVersion]
     : await createNativeKnowledgeProvider(context.prisma).listVersions(page.organizationId, page.id)
   for (const version of versions) {
-    if (version) recordKnowledgeVersionRead(context, version)
+    if (version) recordKnowledgeVersionRead(context, version, page.spaceId)
   }
 }
 
@@ -236,7 +238,9 @@ export const runKbPageReadTool = async (
   const refused = (outputPreview: string): ToolExecutionResult =>
     ({ inputSummary: `pageId=${pageId}`, outputPreview, toolName: 'kb_page_read' })
 
-  const readable = await openReadablePage(context, pageId)
+  const readable = await openReadablePage(context, pageId, undefined, {
+    directDocumentShare: Boolean(context.consumedSources?.recordAdmittedVersion),
+  })
   if ('refused' in readable) return refused(readable.refused)
   const { page: originalPage, space } = readable
   const publishedOnly = publishedOnlyKnowledgeRead(context, input.publishedOnly)
@@ -250,7 +254,10 @@ export const runKbPageReadTool = async (
   }
   const version = await loadReadableVersion(context, readable, selectedVersionId)
   if ('refused' in version) return refused(version.refused)
-  const holdsMetadata = !publishedOnly && await canReadPageVersions(context, originalPage, readable.disclosureViewer)
+  // A native document may retain its imported file. A page-only read uses the admitted native body.
+  if (readable.directShare && version.attachmentId && version.body === null) return refused(ACCESS_DENIED_MESSAGE)
+  const holdsMetadata = !readable.directShare && !publishedOnly
+    && await canReadPageVersions(context, originalPage, readable.disclosureViewer)
   const page = holdsMetadata ? originalPage : { ...originalPage,
     title: knowledgeVersionCaption(version.body) || originalPage.id, labels: [],
   }
@@ -263,13 +270,15 @@ export const runKbPageReadTool = async (
 
   // Past every gate: stamp this exact source before any bytes or extracted
   // text enter the model. Older versions are neither authorized nor recorded.
-  recordKnowledgeSpaceRead(context, [space])
+  if (readable.directShare) {
+    context.consumedSources!.add({ scopeType: 'knowledge_page_share', scopeId: readable.directShare.id })
+  } else recordKnowledgeSpaceRead(context, [space])
   if (holdsMetadata) await recordPageVersionRead(context, originalPage)
-  recordKnowledgeVersionRead(context, version)
+  recordKnowledgeVersionRead(context, version, space.id, readable.directShare)
   // In the room, reading the whole page — only now that every gate passed.
   await announcePageRead(context, originalPage)
 
-  if (version.attachmentId) {
+  if (version.attachmentId && !readable.directShare) {
     const file = await context.prisma.attachment.findUnique({ where: { id: version.attachmentId,
       organizationId: String(context.channel.organizationId) } })
     if (file && (requestsDocumentSections(input) || file.sizeBytes > BigInt(DIRECT_DOCUMENT_READ_MAX_BYTES))) {
@@ -288,7 +297,8 @@ export const runKbPageReadTool = async (
       + 'question, researchId and retry. Then follow the returned nextOffset.')
   }
 
-  const plain = await versionPlainText(context, version, dependencies)
+  const plain = readable.directShare
+    ? htmlToPlainText(version.body ?? '') : await versionPlainText(context, version, dependencies)
   const { offset, end, body, nextOffset } = sliceDocumentRevision(plain, input)
 
   const lines = [

@@ -1100,15 +1100,22 @@
     "private": "Soukromý",
     "team": "Pro celý tým",
     "privateHelp": "Tento spouštěč vidíte jen vy. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
-    "teamHelp": "Tento spouštěč vidí vlastníci a správci organizace s přístupem k agentovi. Při automatickém spuštění se použijí oprávnění agenta v tomto týmu. Pokud zvolíte Spustit nyní, použijí se vaše oprávnění.",
+    "teamHelp": "Tento spouštěč vidí vlastníci a správci organizace s přístupem k agentovi. Automatické spuštění i volba Spustit nyní používají oprávnění agenta v tomto týmu.",
     "privateTitle": "Tento spouštěč vidíte jen vy a běží s vaším přístupem",
     "privateFact": "Soukromý. Vidíte ho jen vy a běží s vaším přístupem k souborům a propojeným účtům.",
     "teamFact": "Pro celý tým. Při automatickém spuštění se použijí oprávnění agenta v tomto týmu.",
+    "teamRunNowFact": "Pro celý tým. Automatické spuštění i volba Spustit nyní používají oprávnění agenta v tomto týmu.",
     "sentryFact": "Pro celý tým. Před založením tiketu ze Sentry Nessie ověří, že osoba, která webhook povolila, má přístup k cílovému projektu.",
     "webhookReconnect": "Tento webhook je teď soukromý. Na jeho stránce vytvořte tajemství. Předchozí klíč už nefunguje.",
     "webhookSignedReconnect": "Tento webhook je teď soukromý. V odesílající integraci nastavte nový podpisový klíč. Předchozí klíč už nefunguje.",
     "webhookSigningSecret": "Nový podpisový klíč",
     "webhookSigningSecretHelp": "Zadejte jiný podpisový klíč s alespoň 16 znaky. Po uložení ho nastavte v odesílající integraci.",
     "webhookSigningSecretReused": "Nový podpisový klíč se musí lišit od předchozího."
+  },
+  "weeklyProjection": {
+    "label": "Zveřejňovat týdenní počet událostí",
+    "description": "{{cron}} ({{zone}}). V chráněném kanálu {{channel}} se zveřejní pouze počet událostí z mého osobního kalendáře, které začaly v předchozích 168 hodinách. Tím se nahradí naplánované spuštění. Po vypnutí se další příspěvky nezveřejní. Dosavadní zůstanou v kanálu.",
+    "stale": "Oprávnění již neodpovídá úloze. Před opětovným udělením ho vypněte.",
+    "error": "Oprávnění se nepodařilo změnit. Zkontrolujte úlohu a zkuste to znovu."
   }
 }

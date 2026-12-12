@@ -189,7 +189,8 @@
         "Pritisnite <strong>Gotovo</strong>. Odmah ga vide pod <strong>Podeljeno sa mnom</strong>; niko ne mora da ga odobri."
       ],
       "after": [
-        "Osoba koja može da menja vaš dokument i dalje ne može da ga deli, premešta, objavljuje ili briše. Njene izmene se čuvaju kao verzije na njeno ime, a vi ih objavljujete. Deljenje fascikle obuhvata i sadržaj koji dodate kasnije. Deljenjem upravljate u timu kojem dokument pripada. Primaoci vide samo dokumente i nazive fascikli kojima imaju pristup. Podeljeni dokumenti se ne pojavljuju u pretrazi druge osobe."
+        "Osoba koja može da menja vaš dokument i dalje ne može da ga deli, premešta, objavljuje ili briše. Njene izmene se čuvaju kao verzije na njeno ime, a vi ih objavljujete. Deljenje fascikle obuhvata i sadržaj koji dodate kasnije. Deljenjem upravljate u timu kojem dokument pripada. Primaoci vide samo dokumente i nazive fascikli kojima imaju pristup. Podeljeni dokumenti se ne pojavljuju u pretrazi druge osobe.",
+        "Ako dokument podelite direktno sa nekim, cilj koji se izvršava u ime te osobe može da čita tekst dokumenta dok je deljenje aktivno. Прималац може да прочита сачувани одговор у разговору о циљу док дељење важи и има приступ осталим изворима."
       ]
     },
     "links": {

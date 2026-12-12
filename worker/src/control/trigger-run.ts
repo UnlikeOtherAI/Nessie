@@ -1,4 +1,7 @@
-import { StaleTriggerLaunchError } from '@nessie/db'
+import { isSupersededCronClaim } from './scheduled-occurrence.js'
+import { deliverWeeklyProjection } from './weekly-projection.js'
+import { triggerDeliveryDedupeWhere, StaleTriggerLaunchError } from '@nessie/db'
+import { admitOpenEventDelivery, type OpenEventPublisher } from './open-event-publisher.js'
 import { upsertDelivery } from './trigger-launch-delivery.js'
 import { deliverScheduledMessage, readScheduledMessage } from './scheduled-message.js'
 import { readScheduledTaskDisclosure, stampScheduledTaskKickoff } from './scheduled-task-disclosure.js'
@@ -79,7 +82,7 @@ export type TriggerRunTarget = Omit<TriggerRunAdmissionInput, 'triggerType'> & {
   id: string
   launchRevision: string
   type: AgentTriggerType
-  schedulerClaim?: { id: string; nextRunAt: Date }
+  schedulerClaim?: { id: string; nextRunAt: Date; observedAt: Date }
 }
 
 export const normalizePayload = (payload: unknown): Prisma.InputJsonValue => {
@@ -109,7 +112,7 @@ const findExistingDelivery = async (
   input.dedupeKey
     ? prisma.agentTriggerDelivery.findFirst({
         where: {
-          dedupeKey: input.dedupeKey,
+          ...triggerDeliveryDedupeWhere(input.dedupeKey),
           triggerId: input.triggerId,
         },
         select: { id: true, status: true },
@@ -137,6 +140,7 @@ export const recordTriggerRunFailure = async (
   input: {
     dedupeKey?: string
     error: unknown
+    publisherJobId?: string
     launchRevision?: string
     payload: Prisma.InputJsonValue
     retry?: RetryContext
@@ -148,6 +152,7 @@ export const recordTriggerRunFailure = async (
   const classified = input.error instanceof TriggerLaunchOriginError
   const deferred = input.error instanceof QueueRetryAfterError ? input.error : null
   const recorded = await recordDeliveryFailure(prisma, {
+    publisherJobId: input.publisherJobId,
     visibilityRevision: input.config === undefined ? undefined : triggerVisibilityRevision(input.config) ?? null,
     dedupeKey: input.dedupeKey,
     error: input.error,
@@ -249,6 +254,7 @@ export const recordScheduledTriggerAdmissionFailure = async (
 export const queueTriggerRun = async (
   prisma: PrismaClient,
   input: {
+    publisher?: OpenEventPublisher
     humanAuthorityAdmission?: HumanAuthorityAdmission
     emailArrivalReadDeps?: EmailArrivalReadDeps
     admissionPolicy?: TriggerRunAdmissionPolicy
@@ -341,7 +347,9 @@ export const queueTriggerRun = async (
         id: input.retry.reuseDeliveryId, leaseUntil: input.retry.retryLeaseUntil, triggerId: input.trigger.id,
         source: 'sentry:issue', dedupeKey: input.dedupeKey, launchRevision: input.trigger.launchRevision, visibilityRevision,
       })) return 'scope_changed' as const
+      if (!await admitOpenEventDelivery(tx, input)) return 'scope_changed' as const
       const delivery = await upsertDelivery(tx, {
+        publisherJobId: input.publisher?.queueJobId,
         launchRevision: input.trigger.launchRevision,
         dedupeKey: input.dedupeKey,
         payload: normalizedPayload,
@@ -351,6 +359,16 @@ export const queueTriggerRun = async (
         visibilityRevision,
       })
 
+      if (await deliverWeeklyProjection(tx, { trigger: input.trigger, admission,
+        deliveryId: delivery.id,
+        payload: input.payload, source: input.source, dedupeKey: input.dedupeKey })) return
+      // Existing receipts are handled before this transaction. A fresh elapsed
+      // slot settles without creating a kickoff, run, or pending start.
+      if (!savedMessage && input.source === 'scheduler' && !input.retry && isSupersededCronClaim(input.trigger)) {
+        await tx.agentTriggerDelivery.update({ where: { id: delivery.id },
+          data: { status: 'skipped', result: { reason: 'scheduled_occurrence_missed' } } })
+        return
+      }
       if (savedMessage) {
         await deliverScheduledMessage(tx, { trigger: input.trigger, deliveryId: delivery.id,
           message: savedMessage, organizationId: executionOrigin.organizationId })
@@ -475,6 +493,7 @@ export const queueTriggerRun = async (
     // sp-webhook: persist a retryable failed delivery (outside the rolled-back
     // tx) so the retry poller can re-attempt with backoff.
     await recordTriggerRunFailure(prisma, {
+      publisherJobId: input.publisher?.queueJobId,
       config: input.trigger.config,
       launchRevision: input.trigger.launchRevision,
       dedupeKey: input.dedupeKey,

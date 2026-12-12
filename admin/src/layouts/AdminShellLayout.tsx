@@ -53,7 +53,7 @@ import { useTeamContentContext } from '../providers/useTeamContentContext';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
-import { signInContinuationState } from '../navigation/sign-in-continuation';
+import { signInContinuationState } from '../lib/sign-in-continuation';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
 const ClientsIntroGate = lazy(() => import('./admin-shell/ClientsIntroGate').then((m) => ({ default: m.ClientsIntroGate })));
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
@@ -151,7 +151,7 @@ export const AdminShellLayout = () => {
 
   if (sessionState !== 'authenticated' || !me) {
     // A program's sign-in link is carried through /login and back
-    // (navigation/sign-in-continuation.ts); every other arrival starts over.
+    // (lib/sign-in-continuation.ts); every other arrival starts over.
     return <Navigate to="/login" replace state={signInContinuationState(location)} />;
   }
 

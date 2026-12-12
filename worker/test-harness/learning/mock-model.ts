@@ -49,8 +49,11 @@ const scriptTurns = (fixture: LearningFixture, calls: Array<EpisodeCall & { echo
   ]
 }
 
-export const episodeScenario = (fixture: LearningFixture, name: string, calls: EpisodeCall[], reply: string) =>
-  parseScenario({ name, turns: scriptTurns(fixture, calls, reply) })
+export const episodeScenario = (fixture: LearningFixture, name: string, calls: EpisodeCall[], reply: string,
+  priorAssistantTurns = 0) => parseScenario({ name, turns: [
+  ...Array.from({ length: priorAssistantTurns }, () => ({ text: '', usage: NO_USAGE })),
+  ...scriptTurns(fixture, calls, reply),
+] })
 
 /**
  * The two reader scripts for one held-out task, sharing a prefix (the arm's

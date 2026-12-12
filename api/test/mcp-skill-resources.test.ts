@@ -25,6 +25,8 @@ test('MCP resources/list exposes skill:// URIs and resources/read returns frontm
     assert.equal(content.text, renderSkillResource(projects.skill, sections))
     assert.ok(content.text.startsWith('---\nname: projects\n'))
     assert.ok(content.text.endsWith(renderSkill(projects.skill, sections)))
+    assert.match(content.text, /nessie_task_evals_read/)
+    assert.match(content.text, /nessie_task_evals_write/)
 
     await assert.rejects(() => client.readResource({ uri: 'skill://does-not-exist' }))
     await assert.rejects(() => client.readResource({ uri: 'https://example.invalid/not-a-skill' }))

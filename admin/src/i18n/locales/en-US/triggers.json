@@ -1100,15 +1100,22 @@
     "private": "Private",
     "team": "Team-wide",
     "privateHelp": "Only you see this trigger. It runs as you, so the agent can use the files and connected accounts you can.",
-    "teamHelp": "Organization owners and admins with access to this agent can see this trigger. Automatic runs use the agent’s access in this team. If you press Run now, the run uses your access.",
+    "teamHelp": "Organization owners and admins with access to this agent can see this trigger. Automatic runs and Run now use the agent’s access in this team.",
     "privateTitle": "Only you see this trigger, and it runs with your access",
     "privateFact": "Private. Only you see it, and it runs with your access to files and connected accounts.",
     "teamFact": "Team-wide. Automatic runs use the agent’s access in this team.",
+    "teamRunNowFact": "Team-wide. Automatic runs and Run now use the agent’s access in this team.",
     "sentryFact": "Team-wide. Nessie checks the authorizer’s access to the destination project before filing Sentry issues.",
     "webhookReconnect": "This webhook is now private. Create a secret on its page. The previous key no longer works.",
     "webhookSignedReconnect": "This webhook is now private. Update your integration with the new signing secret. The previous secret no longer works.",
     "webhookSigningSecret": "New signing secret",
     "webhookSigningSecretHelp": "Enter a different signing secret with at least 16 characters. After saving, update the sending integration with it.",
     "webhookSigningSecretReused": "Enter a different signing secret to make this webhook private."
+  },
+  "weeklyProjection": {
+    "label": "Post my weekly calendar count",
+    "description": "{{cron}} ({{zone}}). Publish only the number of events starting in the preceding 168 hours on my personal calendar to the protected channel {{channel}}. This replaces the scheduled run. Turning it off stops future posts. Existing posts stay in the channel.",
+    "stale": "This permission no longer matches the task. Turn it off before granting permission again.",
+    "error": "Permission could not be changed. Review the task and try again."
   }
 }

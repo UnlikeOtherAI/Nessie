@@ -22,7 +22,7 @@ test('a card can address the PA bound to its home DM without a shared-room prese
   const resolved = await resolveAgentMentionsForSend(prisma, input)
   assert.equal(resolved.kind, 'valid')
   if (resolved.kind !== 'valid') return
-  assert.deepEqual(resolved.mentionedAgentIds, [agent.id])
+  assert.deepEqual(resolved.ordinaryMentionIds, [agent.id])
   assert.ok(resolved.boundOrdinaryIds.has(agent.id))
   assert.equal(calls.agentFindManyWhere.length, 0)
   for (const agentMentions of [[{ ...mention, agentId: 'other' }], [{ ...mention, principalUserId: 'other' }]]) {
@@ -149,7 +149,7 @@ const makePrisma = () => {
   return { prisma, calls }
 }
 
-test('createThreadMessage dispatches only bound agents and lists non-members as pending invites', async () => {
+test('unselected names leave the bound roster for engagement and offer no invitations', async () => {
   const { prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
@@ -170,8 +170,7 @@ test('createThreadMessage dispatches only bound agents and lists non-members as 
     ['agent-bound'],
   )
 
-  // The @mentioned non-member agent is surfaced for invitation, not dispatched.
-  assert.deepEqual(result.pendingAgentInvites, [{ id: 'agent-scout', name: 'Scout' }])
+  assert.deepEqual(result.pendingAgentInvites, [])
   assert.ok(!result.channelAgents.some((a) => a.id === 'agent-scout'))
 })
 

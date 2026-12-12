@@ -5,7 +5,7 @@ import { normalizeFinishReason, reasoningTextFromOpenAi, usageFromOpenAi } from 
 import { readOpenAiEvents } from './openai-sse.js'
 import { contentPartsFromOpenAi } from './openai-content-chunks.js'
 import {
-  finalizeOpenAiToolCalls, isProtocolObject, OpenAiProtocolError, OpenAiStreamTransportError,
+  finalizeOpenAiToolCalls, isProtocolObject, OpenAiProtocolError, OpenAiStreamProviderError, OpenAiStreamTransportError,
 } from './openai-tool-protocol.js'
 
 type ToolFragments = { args: string; id: string; name: string; argumentsPresent: boolean }
@@ -41,6 +41,17 @@ export const collectChatStream = async function* (
       try { chunk = JSON.parse(data) } catch { throw new OpenAiProtocolError('malformed_frame') }
       if (!isProtocolObject(chunk)) throw new OpenAiProtocolError('invalid_chunk')
       if (chunk.usage !== undefined && chunk.usage !== null) usage = usageFromOpenAi(chunk.usage)
+      if (chunk.error !== undefined && chunk.error !== null) {
+        const { error } = chunk
+        if (chunk.choices !== undefined || !isProtocolObject(error) || typeof error.message !== 'string'
+          || error.type != null && typeof error.type !== 'string'
+          || error.code != null && typeof error.code !== 'string') {
+          throw new OpenAiProtocolError('invalid_chunk')
+        }
+        const code = (error.code ?? error.type) === 'structured_output_failed'
+          ? 'structured_output_failed' : 'openai_stream_provider_error'
+        throw new OpenAiStreamProviderError(code, usage, finishReason)
+      }
       if (chunk.choices === undefined && !chunk.usage) throw new OpenAiProtocolError('invalid_chunk')
       if (chunk.choices !== undefined && (!Array.isArray(chunk.choices) || chunk.choices.length > 1)) {
         throw new OpenAiProtocolError('invalid_chunk')
@@ -119,13 +130,15 @@ export const collectChatStream = async function* (
     capture.terminal({ transport: 'stream', done, finishReason, usage: { ...usage }, outcome: 'complete' })
     return { finishReason, outputText, reasoningText, toolCalls: finalized, usage }
   } catch (error) {
-    const failure = error instanceof OpenAiProtocolError ? error : new OpenAiStreamTransportError(usage, finishReason)
+    const failure = error instanceof OpenAiProtocolError || error instanceof OpenAiStreamProviderError
+      ? error : new OpenAiStreamTransportError(usage, finishReason)
     if (failure instanceof OpenAiProtocolError) { failure.usage = { ...usage }; failure.finishReason = finishReason }
     const incompleteTransport = !done && failure instanceof OpenAiProtocolError
       && (failure.code === 'incomplete_stream' || failure.code === 'incomplete_tool_call')
     capture.terminal({ transport: 'stream', done, finishReason, usage: { ...usage },
       outcome: incompleteTransport ? 'incomplete_transport'
-        : failure instanceof OpenAiProtocolError ? 'protocol_error' : 'transport_error',
+        : failure instanceof OpenAiProtocolError ? 'protocol_error'
+          : failure instanceof OpenAiStreamProviderError ? 'provider_error' : 'transport_error',
       errorCode: failure instanceof OpenAiProtocolError ? failure.code : failure.providerCode })
     throw failure
   }

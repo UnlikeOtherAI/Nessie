@@ -1,3 +1,4 @@
+import { prepareNestedEventPublishers } from './nested-event-publishers.js'
 import { randomUUID } from 'node:crypto'
 import { claimRunExecution, type RunExecutionClaimOptions } from '@nessie/db'
 import { QueueRetryAfterError } from '@nessie/runtime'
@@ -24,7 +25,8 @@ export const claimRunJobExecution = async (
 ): Promise<{ claim: RunClaim | null; kickoff?: { content: string; metadata: Prisma.JsonValue } }> => {
   const runId = context.run.id
   const workId = context.ticketQuestionWorkId
-  if (!workId) return { claim: await claimRunForExecution(deps.prisma, runId, options) }
+  const publishers = await prepareNestedEventPublishers(deps, runId)
+  if (!workId) return { claim: await claimRunForExecution(deps.prisma, runId, options, publishers) }
 
   const token = randomUUID()
   const result = await deps.prisma.$transaction(async tx => {
@@ -32,6 +34,7 @@ export const claimRunJobExecution = async (
       agentId: context.agent.id, threadId: context.run.threadId, messageId, runId, workId,
     })
     if (checked === 'cancelled') return null
+    await publishers?.(tx)
     const claim = await claimRunExecution(tx, runId, token, options)
     if (!claim.claimed || claim.priorStatus !== 'pending') return { claim }
     // Another admitting worker may already have withdrawn a folded event.

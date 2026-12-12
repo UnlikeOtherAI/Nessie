@@ -197,10 +197,10 @@ test('task.activity rides the unchanged event envelope, content-free', () => {
 test('task.activity names the parts of the ticket that changed, and never what was written', () => {
   const message = activityFrame({ taskId: A, projectId: B, changes: ['comments', 'files'] })
   assert.deepEqual(WsEventSchema.parse(message), message)
-  // At least one part, and only the five there are.
+
   assert.equal(WsEventSchema.safeParse(activityFrame({ taskId: A, projectId: B, changes: [] })).success, false)
   assert.equal(WsEventSchema.safeParse(activityFrame({ taskId: A, projectId: B, changes: ['title'] })).success, false)
-  assert.deepEqual(TaskActivityChangeSchema.options, ['comments', 'files', 'checklist', 'documents', 'grouping'])
+  assert.deepEqual(TaskActivityChangeSchema.options, ['comments', 'files', 'checklist', 'evals', 'documents', 'grouping'])
 })
 
 test('a reader or writer on the previous build still takes a task.activity frame', () => {

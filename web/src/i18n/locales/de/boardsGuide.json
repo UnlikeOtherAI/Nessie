@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Kommentare, Dateien, Dokumente und Labels",
     "text": [
-      "Klicken Sie auf eine Karte, um sie zu öffnen. Jedes Feld wird gespeichert, sobald Sie es ändern."
+      "Klicken Sie auf eine Karte, um sie zu öffnen. Jedes Feld wird gespeichert, sobald Sie es ändern.",
+      "Ein Ticket zeigt beim Öffnen seine ganze Beschreibung; bei einer langen Beschreibung scrollt das Ticket. Wählen Sie <strong>Beschreibung bearbeiten</strong> oder klicken Sie in den Text, um sie zu ändern."
     ],
     "items": [
       "<strong>Kommentare</strong>: Schreiben Sie in das Feld unten und wählen Sie <strong>Veröffentlichen</strong>. <strong>Anhängen</strong> fügt eine Datei hinzu, entweder als Dokument oder als Anhang. Ihre eigenen Kommentare lassen sich über ihr Menü bearbeiten oder löschen.",
       "<strong>Anhänge</strong>: <strong>Datei hochladen</strong>, oder ziehen Sie Dateien auf die Liste. Das Entfernen einer Datei markiert sie als entfernt, mit Ihrem Namen und einem optionalen Grund; sie kann weiterhin heruntergeladen werden.",
-      "<strong>Dokumente</strong>: Verknüpfen Sie ein Dokument oder einen Ordner aus den Dokumenten des Projekts, laden Sie eine Datei hoch oder starten Sie eine <strong>Neue Notiz</strong> oder ein <strong>Neues Spreadsheet</strong>, das zum Ticket gehört. Jedes verknüpfte Dokument listet das Ticket dann unter <strong>Verknüpfte Tickets</strong> auf.",
+      "<strong>Dokumente</strong>: Verknüpfen Sie ein Dokument oder einen Ordner aus den Dokumenten des Projekts, laden Sie eine Datei hoch oder starten Sie eine <strong>Neue Notiz</strong> oder ein <strong>Neues Spreadsheet</strong>, das zum Ticket gehört. Wählen Sie ein verknüpftes Dokument, um es in Dokumente zu öffnen, wo sich eine Datei herunterladen lässt. Jedes verknüpfte Dokument listet das Ticket dann unter <strong>Verknüpfte Tickets</strong> auf.",
       "<strong>Labels</strong>: Wählen Sie vorhandene aus oder tippen Sie einen neuen Namen und legen Sie ihn an. <strong>Labels verwalten…</strong> öffnet die Label-Einstellungen des Boards.",
       "<strong>Aktivität</strong>: Der dritte Tab des Tickets listet auf, was sich daran geändert hat und wer es geändert hat, die neueste Änderung zuerst, solange das Ticket besteht. Nennt eine Änderung etwas, das Sie nicht mehr öffnen können, endet die Liste dort und sagt das."
     ]
@@ -131,6 +132,22 @@
       "Geben Sie der Checkliste einen Titel und wählen Sie <strong>Checkliste erstellen</strong>.",
       "Tippen Sie jeden Schritt ein und wählen Sie <strong>Schritt hinzufügen</strong>. <strong>Schritt bearbeiten</strong> ergänzt Anweisungen; mit den Pfeilen ordnen Sie um; <strong>Entfernen</strong> löscht einen Schritt.",
       "Haken Sie einen Schritt ab, sobald er erledigt ist, und schreiben Sie das Ergebnis darunter."
+    ]
+  },
+  "evals": {
+    "title": "Prüfungen",
+    "text": [
+      "Prüfungen legen fest, woran Sie erkennen, dass ein Ticket erledigt ist. Jede ist ein Kontrollkästchen mit einem kurzen Titel und kann eine Beschreibung dessen enthalten, was zu prüfen ist, sowie Links zu Dokumenten oder Seiten, die dabei helfen. Menschen und Agenten haken sie ab, sobald die Arbeit die jeweilige Prüfung besteht.",
+      "Der abgehakte Anteil erscheint als kleine Prozentzahl unter den Prioritätsbalken des Tickets: auf den Karten des Boards, in der Listenansicht und in der Ticketliste eines Epics."
+    ],
+    "steps": [
+      "Öffnen Sie das Ticket. <strong>Prüfungen</strong> steht unter der Beschreibung.",
+      "Schreiben Sie in <strong>Neue Prüfung</strong>, woran Sie erkennen, dass die Arbeit erledigt ist, und wählen Sie <strong>Prüfung hinzufügen</strong>. Fügen Sie für jeden zu prüfenden Punkt eine Prüfung hinzu.",
+      "Klicken Sie auf den Titel einer Prüfung, um ihre Beschreibung und Links zu sehen. <strong>Bearbeiten</strong> ändert Titel und Beschreibung und fügt Links hinzu: <strong>Dokument verknüpfen</strong> wählt ein beliebiges Dokument, das Sie in Dokumente öffnen können, und <strong>Link hinzufügen</strong> nimmt eine Webadresse. Die Pfeile ändern die Reihenfolge; <strong>Entfernen</strong> löscht eine Prüfung.",
+      "Haken Sie eine Prüfung ab, wenn die Arbeit sie besteht. Alles wird gespeichert, während Sie es ändern."
+    ],
+    "after": [
+      "Prüfungen verschieben nie ein Ticket: Sie können es auch mit offenen Prüfungen nach Erledigt verschieben. Ein Dokumentlink öffnet das Dokument in Dokumente, wo sich eine Datei herunterladen lässt; ein Link gibt niemandem Zugriff auf ein Dokument, das er vorher nicht öffnen konnte."
     ]
   },
   "finish": {

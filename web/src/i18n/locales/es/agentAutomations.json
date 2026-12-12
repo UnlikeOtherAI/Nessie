@@ -55,7 +55,7 @@
       "En el caso de una revisión que normalmente no encuentra nada, activa <strong>Agrupar las ejecuciones tranquilas en un solo mensaje de estado</strong>: una ejecución sin novedades edita su último mensaje en lugar de añadir otro.",
       "Pulsa <strong>Crear disparador</strong>."
     ],
-    "instructions": "Cada vez que se despierta, el agente trabaja a partir de sus propias instrucciones. Indica en ellas qué debe hacer una ejecución programada, o pídeselo al agente en una conversación, lo que guarda la tarea junto con la programación.",
+    "instructions": "Cada vez que se despierta, el agente trabaja a partir de sus propias instrucciones. Indica en ellas qué debe hacer una ejecución programada, o pídeselo al agente en una conversación, lo que guarda la tarea junto con la programación. Abre tu programación semanal privada y activa el recuento para publicar cuántos eventos de tu calendario personal comenzaron en las 168 horas anteriores. Desactivarlo detiene las publicaciones futuras. Los recuentos anteriores permanecen en el canal seleccionado. Elige un canal protegido. Si Nessie se salta por completo un recuento semanal y llega la siguiente hora programada, omite ese recuento. Nessie solo publica el recuento de cada semana una vez. Cuando un agente se ejecuta a horas fijas, Nessie omite cualquier ejecución que se haya perdido por completo en cuanto llega la siguiente hora programada. El trabajo que ya está en cola puede ejecutarse si conserva el acceso. Si desactivas el recuento semanal mientras Nessie lo está preparando, Nessie lo omite si el cambio surte efecto antes de la publicación. Para activar o desactivar la publicación del recuento semanal del calendario, ve a: En la página de un agente → Disparadores.",
     "figureAlt": "Creación de un disparador: una programación Cron que se repite los días laborables a las 9:00 en la zona horaria Europe/London",
     "figureCaption": "Una programación: cuándo se repite, en qué zona horaria y si las ejecuciones tranquilas siguen en silencio."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Elige la visibilidad si aparece el campo <strong>Para quién es</strong>. Los eventos del catálogo y los webhooks de Sentry tienen una visibilidad fija. Una programación nueva empieza como <strong>privada</strong>; un webhook, un evento o un disparador manual empieza <strong>para todo el equipo</strong>. Puedes cambiar la elección más adelante en el editor del disparador.",
       "<strong>Privado</strong> — solo tú ves el disparador y solo tú puedes cambiarlo. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
-      "<strong>Para todo el equipo</strong> — se ejecuta con el acceso propio del agente en el equipo, nunca con tus archivos personales. Esto se aplica a las ejecuciones automáticas. Si pulsas <strong>Ejecutar ahora</strong>, se usan tus permisos.",
+      "<strong>Para todo el equipo</strong> — se ejecuta con el acceso propio del agente en el equipo, nunca con tus archivos personales. Esto también se aplica cuando pulsas <strong>Ejecutar ahora</strong>.",
       "Los propietarios y administradores de la organización ven en las listas los disparadores del equipo a los que tienen acceso y sus propios disparadores privados. Nadie más ve un disparador privado, ni siquiera el propietario o un administrador de la organización.",
       "Los disparadores de Personal Assistant siempre son privados. Los disparadores de <strong>Cambio de ticket</strong> y de <strong>Cambio de documento</strong> siempre son para todo el equipo.",
       "Al hacer privado un webhook genérico, se sustituye su clave de API. Para solicitudes sin firmar, configura la clave nueva en la integración que debe enviar las solicitudes. Si las solicitudes se firman, introduce un secreto de firma distinto al guardar y configúralo en el emisor."
@@ -130,6 +130,7 @@
       "Los agentes integrados no tienen disparadores propios; pídeselos a tu Personal Assistant o a uno de tus agentes.",
       "Los flujos de trabajo y los trabajos por lotes conviven con los disparadores en <strong>Admin</strong> → <strong>Automatizaciones</strong>. Ejecuta el flujo de trabajo en el editor para actualizar los ejemplos de resultados de los pasos del equipo seleccionado. Abre el trabajo por lotes en el equipo donde lo creaste. El catálogo de flujos de trabajo cuenta las instalaciones que puedes ver en el equipo seleccionado.",
       "El flujo de trabajo espera cuando llega a un paso bloqueado. Un administrador puede abrir la ejecución y desbloquear u omitir ese paso. Si se cancela la ejecución, los pasos pendientes ya no se inician.",
+      "Si un evento inicia un flujo de trabajo con un paso de agente que debe iniciar una persona, la ejecución falla. Abra la ejecución para ver el motivo. Inicie una ejecución nueva manualmente con sus propios permisos.",
       "Para conversaciones, aprobaciones y detener una ejecución, consulta <conversations>trabajar con un agente</conversations>."
     ]
   },

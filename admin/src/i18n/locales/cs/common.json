@@ -570,6 +570,7 @@
         "removedNone": "odebrán soubor"
       },
       "checklist_updated": "aktualizace kontrolního seznamu",
+      "evals_updated": "aktualizace ověření",
       "schedule": {
         "fromTo": "změna termínu z {{from}} na {{to}}",
         "to": "nastavení termínu na {{to}}",

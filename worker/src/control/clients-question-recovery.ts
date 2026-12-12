@@ -1,10 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_PURPOSE, withActionContext } from '@nessie/schemas'
 import { CommsQuestionError, lockCommsConversation, prepareCommsQuestionReplyAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps } from '@nessie/team-admin'
-import { PreparedUoaReadExpired } from '@nessie/runtime'
+import { isJsonRecord, PreparedUoaReadExpired } from '@nessie/runtime'
 import { isThreadRunSlotBusy } from '../run/thread-serialization.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
-import { recordManagedMailDelivery } from '@nessie/team-admin'
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
 import { findEmptyQuestionFailure, QUESTION_RECOVERY_MANIFEST_FAILURE } from './clients-question-recovery-proof.js'
 
@@ -59,16 +58,22 @@ export const recoverClientsQuestionAnswer = async (
     const actorContext = withActionContext(buildAgentActorContext({ agentId: question.agentId,
       channelId: room.channelId, threadId, organizationId, projectId: room.channel.projectId,
       teamId: room.channel.teamId, source: CLIENTS_REPLY_PURPOSE }), { billingOrigin })
-    const delivery = await recordManagedMailDelivery(tx, { source: CLIENTS_REPLY_PURPOSE,
-      sourceId: role.id, agentId: question.agentId, channelId: room.channelId, now: new Date(),
-      dedupeKey: `answer-recovery:${question.id}:${recoveryId ?? failed.id}`,
-      payload: { endpointId: question.endpointId, conversationId: question.conversationId,
-        messageId: question.inboundMessageId, questionId } })
-    if (!delivery) return null
-    const started = await startAgentRun(tx, { ...delivery, actorContext, agentId: question.agentId,
+    const [root] = await tx.$queryRaw<Array<{ deliveryId: string }>>`
+      SELECT r.trigger_delivery_id AS "deliveryId" FROM runs r
+      JOIN independent_run_admission_receipts proof ON proof.run_id = r.id AND proof.verified
+      WHERE r.id = ${failed.id}::uuid AND launch_run_contributors_current(r.id)
+    `
+    const delivery = root?.deliveryId ? await tx.agentTriggerDelivery.findFirst({ where: {
+      id: root.deliveryId, source: CLIENTS_REPLY_PURPOSE, status: 'delivered', dedupeKey: `answer:${questionId}`,
+      trigger: { managedSourceKey: `clients.reply:${role.id}`, enabled: true, status: 'active' },
+    }, select: { payload: true } }) : null
+    if (!isJsonRecord(delivery?.payload) || delivery.payload.questionId !== questionId
+      || delivery.payload.actorId !== role.grantedByUserId || delivery.payload.organizationId !== organizationId
+      || delivery.payload.teamId !== role.endpoint.teamId
+      || delivery.payload.uoaSubject !== (billingOrigin.uoaIdentity?.subject ?? null)) return null
+    const started = await startAgentRun(tx, { restartOfRunId: failed.id, actorContext, agentId: question.agentId,
       channelId: room.channelId, messageId: kickoff, organizationId, threadId,
       purpose: 'Customer reply from the intentionally shared answer' })
-    await tx.run.update({ where: { id: started.runId }, data: { restartOfRunId: failed.id } })
     await tx.commsQuestion.update({ where: { id: question.id }, data: { answerRecoveryRunId: started.runId } })
     return started.runId
   })

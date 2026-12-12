@@ -55,7 +55,7 @@
       "Bei einer Prüfung, die meist nichts findet, aktivieren Sie <strong>Stille Läufe in eine Statusmeldung zusammenfassen</strong>: Ein Lauf ohne Neuigkeiten bearbeitet die letzte Meldung, statt eine neue hinzuzufügen.",
       "Drücken Sie <strong>Trigger erstellen</strong>."
     ],
-    "instructions": "Bei jedem Aufwachen arbeitet der Agent anhand seiner eigenen Anweisungen. Schreiben Sie dort hinein, was ein geplanter Lauf tun soll, oder bitten Sie den Agenten im Gespräch darum; dabei wird die Aufgabe zusammen mit dem Zeitplan gespeichert.",
+    "instructions": "Bei jedem Aufwachen arbeitet der Agent anhand seiner eigenen Anweisungen. Schreiben Sie dort hinein, was ein geplanter Lauf tun soll, oder bitten Sie den Agenten im Gespräch darum; dabei wird die Aufgabe zusammen mit dem Zeitplan gespeichert. Öffnen Sie Ihren privaten Wochenplan und aktivieren Sie die Terminanzahl. Der Kanal erhält die Anzahl der Termine in Ihrem persönlichen Kalender, die in den vorherigen 168 Stunden begonnen haben. Ausschalten stoppt künftige Beiträge. Frühere Zahlen bleiben im gewählten Kanal. Wählen Sie einen geschützten Kanal. Wenn Nessie eine Wochenzählung vollständig verpasst und der nächste geplante Termin erreicht ist, überspringt es die verpasste Zählung. Nessie veröffentlicht die Zahl für jede Woche höchstens einmal. Wenn ein Agent zu festen Zeiten läuft, überspringt Nessie einen vollständig verpassten Lauf, sobald der nächste Termin fällig ist. Bereits eingeplante Arbeit kann ausgeführt werden, wenn der Zugriff weiterhin erlaubt ist. Wenn du die Wochenzählung ausschaltest, während Nessie sie vorbereitet, überspringt Nessie sie, falls die Änderung vor der Veröffentlichung wirksam wird. Die Veröffentlichung der wöchentlichen Anzahl Ihrer Kalendertermine schalten Sie hier ein oder aus: Seite eines Agenten → Trigger.",
     "figureAlt": "Einen Trigger anlegen: ein Cron-Zeitplan, der werktags um 9:00 Uhr in der Zeitzone Europe/London wiederholt wird",
     "figureCaption": "Ein Zeitplan: wann er sich wiederholt, in welcher Zeitzone und ob stille Läufe still bleiben."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Wählen Sie die Sichtbarkeit, wenn das Feld <strong>Für wen er ist</strong> erscheint. Bei Ereignissen aus dem Katalog und Sentry-Webhooks gibt es diese Auswahl nicht. Ein neuer Zeitplan beginnt als <strong>privat</strong>; ein Webhook, ein Ereignis oder ein manueller Trigger beginnt als <strong>teamweit</strong>. Sie können die Wahl später im Editor des Triggers ändern.",
       "<strong>Privat</strong> — nur Sie sehen den Trigger, und nur Sie können ihn ändern. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
-      "<strong>Teamweit</strong> — er läuft mit dem eigenen Zugriff des Agenten im Team, nie mit Ihren persönlichen Dateien. Das gilt für automatische Ausführungen. Wenn Sie <strong>Jetzt starten</strong> wählen, gelten Ihre eigenen Rechte.",
+      "<strong>Teamweit</strong> — er läuft mit dem eigenen Zugriff des Agenten im Team, nie mit Ihren persönlichen Dateien. Das gilt auch, wenn Sie <strong>Jetzt starten</strong> wählen.",
       "Inhaber und Administratoren der Organisation sehen in den Listen die teamweiten Auslöser, auf die sie Zugriff haben, und ihre eigenen privaten Auslöser. Niemand sonst sieht einen privaten Trigger, auch kein Organisationsinhaber oder Administrator.",
       "Die Trigger des Personal Assistant sind immer privat. Trigger vom Typ <strong>Ticketänderung</strong> und <strong>Dokumentänderung</strong> sind immer teamweit.",
       "Wenn Sie einen allgemeinen Webhook privat machen, verliert der alte API-Schlüssel seine Gültigkeit. Bei unsignierten Anfragen hinterlegen Sie den neuen Schlüssel in der sendenden Integration. Geben Sie bei signierten Anfragen beim Speichern ein anderes Signaturgeheimnis ein und hinterlegen Sie es beim Absender."
@@ -130,6 +130,7 @@
       "Eingebaute Agenten besitzen keine eigenen Trigger; fragen Sie stattdessen Ihren Personal Assistant oder einen Ihrer Agenten.",
       "Workflows und Stapelaufträge stehen neben den Triggern unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Führen Sie den Workflow im Editor aus, um die Beispielausgaben der Schritte für das ausgewählte Team zu aktualisieren. Öffnen Sie einen Stapelauftrag in dem Team, in dem Sie ihn erstellt haben. Der Workflow-Katalog zählt die Installationen, die Sie im ausgewählten Team sehen können.",
       "Erreicht ein Workflow einen blockierten Schritt, wartet er. Ein Administrator kann den Lauf öffnen und den Schritt freigeben oder überspringen. Wird der Lauf abgebrochen, starten ausstehende Schritte nicht mehr.",
+      "Startet ein Ereignis einen Workflow mit einem Agentenschritt, der einen Start durch eine Person erfordert, schlägt der Lauf fehl. Öffnen Sie den Lauf, um den Grund zu sehen. Starten Sie einen neuen Lauf manuell mit Ihren eigenen Berechtigungen.",
       "Zu Unterhaltungen, Freigaben und zum Stoppen eines Laufs lesen Sie <conversations>Mit einem Agenten arbeiten</conversations>."
     ]
   },

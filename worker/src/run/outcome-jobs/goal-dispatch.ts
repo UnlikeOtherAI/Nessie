@@ -76,8 +76,11 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
   if (!current || rootRow.goalRevision !== input.revision || current.cursor !== input.cursor
     || goalView(input.owner, rootRow.status, current).state !== 'active') return null
   const assignment = await loadGoalAssignment(prisma, input.actorContext, input.owner, input.revision)
+  if (input.sourceRunId !== (current.settledRunIds.at(-1) ?? current.budgetRootRunId)) return null
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId } })
   const rootPayload = RunExecuteJobPayloadSchema.parse(parseGoalMetadata(rootRow.goalMetadata)?.admissionPayload)
+  if (source.agentId !== rootPayload.agentId || source.threadId !== rootPayload.threadId
+    || source.principalUserId !== (rootPayload.principalUserId ?? null)) return null
   const verify = await prepareCheckpointEvidence(prisma, admission)(source.id, rootPayload.actorContext)
   return prisma.$transaction(async (tx) => {
     await lockGoal(tx, input.owner)
@@ -85,6 +88,7 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
     const goal = parseGoalMetadata(row.goalMetadata)
     if (!goal || row.goalRevision !== input.revision || goal.cursor !== input.cursor
       || goalView(input.owner, row.status, goal).state !== 'active') return null
+    if (input.sourceRunId !== (goal.settledRunIds.at(-1) ?? goal.budgetRootRunId)) return null
     if (await goalHasPendingHelpers(tx, goal.budgetRootRunId)) return null
     const checkpoint = await tx.runCheckpoint.findUnique({ where: { runId: source.id },
       select: { id: true, consumedByRunId: true, reason: true, sources: true } })

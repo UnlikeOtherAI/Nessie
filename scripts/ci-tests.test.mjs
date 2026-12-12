@@ -246,13 +246,16 @@ test('a leg with nothing in scope builds and runs nothing', async () => {
   assert.equal(ran, false)
 })
 
-test('the executor leg tests its packages one at a time', async () => {
+test('the executor leg prepares the co-build archive before testing one package at a time', async () => {
   const calls = []
   await runLeg({
     env, graph: { tasks: [] }, leg: 'executors', packages: EXECUTOR_PACKAGES,
     run: async (args) => { calls.push(args) },
   })
-  assert.deepEqual(calls, [['test', '--only', '--continue', '--concurrency=1', ...EXECUTOR_PACKAGES.map((name) => `--filter=${name}`)]])
+  assert.deepEqual(calls, [
+    ['prepare:engine', '--filter=@nessie/t3-session-source'],
+    ['test', '--only', '--continue', '--concurrency=1', ...EXECUTOR_PACKAGES.map((name) => `--filter=${name}`)],
+  ])
 })
 
 test('the executor packages run in their own leg and nowhere else', () => {
@@ -988,6 +991,8 @@ function parseBuilderellaTomlRecipes(text) {
 test('builderella.toml defines portable component recipes with valid literal existing inputs', async () => {
   const repoRoot = fileURLToPath(new URL('..', import.meta.url))
   const raw = await readFile(new URL('../builderella.toml', import.meta.url), 'utf8')
+  const exclusions = /^exclude\s*=\s*\[([^\]]*)\]/m.exec(raw)?.[1] ?? ''
+  assert.doesNotMatch(exclusions, /["']builderella\.toml["']/, 'component submissions must capture their recipe file')
   const recipes = parseBuilderellaTomlRecipes(raw)
 
   const expected = [

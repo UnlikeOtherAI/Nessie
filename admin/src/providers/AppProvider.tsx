@@ -1,5 +1,5 @@
 import { RouterProvider } from 'react-router-dom'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { TenantHostGate } from '../layouts/tenant/TenantHostGate'
 import { TenantRoutingUnavailable } from '../layouts/tenant/TenantRoutingUnavailable'
 import { TeamOpeningProvider } from '../layouts/admin-shell/TeamOpeningProvider'
@@ -23,6 +23,7 @@ import { ThemeProvider } from './ThemeProvider'
 import { AppearancePending } from '../layouts/AppearancePending'
 import { teamArchiveReceiptBasename } from '../lib/team-archive'
 import { isSharedDocumentLocation } from '../lib/shared-document-location'
+import { browserProgramEntry } from '../lib/program-approval-team'
 import { programHandoffLocation } from '../lib/program-handoff-location'
 
 const ProgramAppHandoff = lazy(() =>
@@ -123,6 +124,16 @@ const RoutedProviders = ({ basename, entryOrigin, interfaceFolder = false, route
     configureTeamPath(basename, entryOrigin, { interfaceFolder })
     return createAppRouter(basename)
   })
+  const session = useOptionalAuthSession()
+  // Ordinary navigation keeps the same appearance subscription. The shared
+  // program flow reads a workspace palette only on its admitted destination.
+  const teamAppearance = useSyncExternalStore(router.subscribe, () => {
+    const location = router.state.location
+    const program = browserProgramEntry({ ...location, pathname: appRoutePath(location.pathname) })
+    const selected = program?.team
+    return !program || Boolean(selected && session?.me?.uoaTeams?.some(team =>
+      team.active && team.organizationId === selected.organizationId && team.teamId === selected.teamId))
+  })
   useEffect(() => {
     routerSlot.current = router
     return () => { if (routerSlot.current === router) routerSlot.current = null }
@@ -137,7 +148,8 @@ const RoutedProviders = ({ basename, entryOrigin, interfaceFolder = false, route
                 remounts everything beneath it, and the attempt that still has
                 to land must outlive that (admin-shell/TeamOpeningProvider.tsx). */}
             <TeamOpeningProvider>
-              <ThemeProvider renderPending={(state) => <AppearancePending {...state} />}>
+              <ThemeProvider teamAppearance={teamAppearance}
+                renderPending={(state) => <AppearancePending {...state} />}>
                 <LocalizationProvider pending={<AppearancePending />}>
                   <FontScaleProvider>
                     <FocusModeProvider>

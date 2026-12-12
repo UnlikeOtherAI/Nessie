@@ -91,3 +91,7 @@ inside the actual product shell. Set `YOUR_GUY_NESSIE_WORKTREE`,
 Run the SDK build first. This fixture complements real database isolation and
 action-claim tests; it does not establish production inference or SSO availability.
 The final product acceptance must still run against the deployed authenticated site.
+
+## Interactive decision rounds
+
+Each independent turn admits a Trigger delivery before reading published procedures or dispatching a decision. A host turn records the verified installation sponsor and executes under the host agent's existing scope. A member turn records the signed-in person. The binding covers the selected tenant, installation, current session, page instance and goal. Durable rounds use the host turn ID. The stateless chat response returns a single-use continuation for the next action round. Page observation, dictation and transcript recording do not themselves start agents.

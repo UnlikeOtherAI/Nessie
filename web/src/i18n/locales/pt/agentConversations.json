@@ -78,6 +78,7 @@
     "items": [
       "Em um canal, abra <strong>Detalhes</strong> → <strong>Pessoas</strong> para ver quem participa da conversa. Se você puder gerenciar o canal, escolha <strong>Adicionar pessoas</strong> e selecione um colega. Para remover alguém, use <strong>Remover do canal</strong> ao lado do nome.",
       "Para alterar quais agentes podem responder, o proprietário ou administrador da organização abre <strong>Detalhes</strong> → <strong>Agentes</strong>. As pessoas em uma mensagem direta permanecem as mesmas. Comece um canal se precisar trazer mais pessoas para a discussão.",
+      "Se fores membro do canal, abre <strong>Detalhes</strong> → <strong>Agentes</strong> → <strong>Adicionar o meu assistente</strong> para adicionares o teu assistente pessoal. Os outros membros podem fazer-lhe perguntas sobre a conversa partilhada. Os teus documentos privados continuam privados. Seleciona <strong>Remover do canal</strong> junto ao assistente para o retirar do canal. Se precisar de uma nova autorização, retira-o e volta a adicioná-lo.",
       "Para silenciar uma conversa movimentada, abra <strong>Detalhes</strong> → <strong>Notificações</strong> e ative <strong>Silenciar esta conversa</strong>. As menções a você continuam aparecendo nos seus alertas.",
       "Para dar à conversa um nome que você possa encontrar depois, escolha <strong>Renomear</strong> no cabeçalho. Isso está disponível para quem iniciou a conversa e para as pessoas que podem gerenciar o canal. Para renomear o próprio canal, abra <strong>Detalhes</strong> → <strong>Geral</strong>."
     ]
@@ -181,7 +182,7 @@
       "A sua escolha pode fazer aparecer outro campo, como o da sala para uma reunião presencial. Se mudar de opção e o campo desaparecer, o que tiver escrito nesse campo é ignorado.",
       "Expanda os detalhes para consultar os dados do cartão sem pedir outra mensagem ao agente.",
       "Pode continuar a pesquisar o texto de mensagens antigas, mesmo que os botões dos respetivos cartões já não estejam disponíveis.",
-      "Pode perguntar por uma decisão anterior na mesma conversa. O agente pode voltar a abrir os detalhes do cartão que tem permissão para ler.",
+      "Pode perguntar por uma decisão anterior na mesma conversa. O agente só pode voltar a abrir um cartão a partir do histórico se a mensagem que o contém não tiver restrições de acesso adicionais.",
       "Acima da caixa de mensagem, <strong>A aguardar a sua resposta</strong> mostra um cartão a que pode responder. Responda ali ou vá à mensagem original.",
       "Enquanto o agente prepara um cartão, pode ver o título e um excerto. Utilize os botões após a publicação. Se o estado remeter para a execução que publicou o cartão, selecione-o para consultar o raciocínio do agente na conversa.",
       "Quando um site ou um serviço precisa de uma palavra-passe ou de um código, o agente publica um cartão de entrada segura. O que escrever segue diretamente para onde é necessário; o agente nunca o vê e nunca aparece na conversa.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Chamadas de voz com um agente",
-    "intro": "Inicie uma chamada de voz em direto com um agente a partir do cabeçalho da conversa. O áudio circula diretamente entre o seu dispositivo e a OpenAI ou a Google, enquanto a transcrição de texto é enviada para a conversa.",
+    "intro": "Inicie uma chamada de voz em direto com um agente a partir do cabeçalho da conversa. O áudio circula diretamente entre o seu dispositivo e a Fish Audio, OpenAI ou a Google, enquanto a transcrição de texto é enviada para a conversa.",
     "steps": [
       "Abra uma conversa com o agente a quem pretende ligar e prima o botão de chamada no cabeçalho.",
-      "Escolha uma voz da OpenAI (gpt-live-1.1) ou da Google (gemini-4-live) nas definições do agente para alternar de fornecedor.",
+      "Sobre → Modelo → Mais opções → Voz — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Utilize Voltar ao chat durante a chamada para ver aprovações, cartões ou respostas na conversa sem desligar o áudio."
     ],
     "notes": [
-      "O áudio em bruto do microfone e do altifalante é enviado diretamente para a OpenAI ou para a Google e nunca é guardado nem reencaminhado como áudio pelo Nessie.",
+      "O áudio em bruto do microfone e do altifalante é enviado diretamente para a Fish Audio, OpenAI ou para a Google e nunca é guardado nem reencaminhado como áudio pelo Nessie.",
       "Os fragmentos da transcrição são guardados em lotes numerados segundo as permissões de transferência e a política de retenção da conversa.",
       "Se a ligação cair antes da confirmação do último lote, o Nessie guarda o texto recebido e assinala o registo e o ficheiro como parciais.",
       "Uma chamada dura enquanto houver créditos para pagá-la. Se acabarem durante a chamada, ouvirá três bipes curtos cerca de um minuto antes do fim, o agente despede-se e o registo da chamada indica que os créditos acabaram."

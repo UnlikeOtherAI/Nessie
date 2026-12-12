@@ -78,6 +78,7 @@
     "items": [
       "V kanalu odprite <strong>Podrobnosti</strong> → <strong>Ljudje</strong>, da vidite, kdo je v pogovoru. Če lahko upravljate kanal, izberite <strong>Dodaj osebe</strong> in izberite člana ekipe. Če želite koga odstraniti, ob njegovem imenu uporabite <strong>Odstrani iz kanala</strong>.",
       "Če želite spremeniti, kateri agenti lahko odgovarjajo, lastnik ali skrbnik organizacije odpre <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Udeleženci neposrednega sporočila ostanejo isti. Če morate vključiti več ljudi v razpravo, začnite kanal.",
+      "Če ste član kanala, odprite <strong>Podrobnosti</strong> → <strong>Agenti</strong> → <strong>Dodaj mojega pomočnika</strong>, da dodate svojega osebnega pomočnika. Drugi člani ga lahko sprašujejo o skupnem pogovoru. Vaši zasebni dokumenti ostanejo zasebni. Z možnostjo <strong>Odstrani iz kanala</strong> ob pomočniku ga odstranite iz kanala. Če potrebuje novo dovoljenje, ga odstranite in znova dodajte.",
       "Če želite utišati živahen pogovor, odprite <strong>Podrobnosti</strong> → <strong>Obvestila</strong> in vklopite <strong>Utišaj ta pogovor</strong>. Omembe vas so še vedno prikazane med opozorili.",
       "Če želite pogovoru dati ime, ki ga boste pozneje našli, v glavi izberite <strong>Preimenuj</strong>. To je na voljo osebi, ki ga je začela, in ljudem, ki lahko upravljajo njen kanal. Če želite preimenovati sam kanal, odprite <strong>Podrobnosti</strong> → <strong>Splošno</strong>."
     ]
@@ -181,7 +182,7 @@
       "Glede na izbiro se lahko prikaže dodatno polje, na primer za prostor pri srečanju v živo. Če izbiro spremenite in polje izgine, se vnos v tem polju ne upošteva.",
       "Razširite podrobnosti in si oglejte podatke na kartici, ne da bi od agenta zahtevali novo sporočilo.",
       "Po besedilu starejših sporočil lahko še vedno iščete, tudi če gumbi na njihovih karticah niso več na voljo.",
-      "O prejšnji odločitvi lahko vprašate v istem pogovoru. Agent lahko znova odpre podrobnosti kartice, za katere ima dovoljenje za branje.",
+      "O prejšnji odločitvi lahko vprašate v istem pogovoru. Agent lahko iz zgodovine pogovora znova odpre kartico le, če za sporočilo s kartico ne veljajo dodatne omejitve dostopa.",
       "Nad poljem za sporočilo <strong>Čaka na vaš odgovor</strong> prikaže kartico, na katero lahko odgovorite. Odgovorite tam ali odprite prvotno sporočilo.",
       "Med pripravo kartice se lahko prikažeta naslov in odlomek. Gumbe lahko uporabite po objavi. Če stanje vodi do opravila, ki je objavilo kartico, ga izberite za ogled razmišljanja agenta v pogovoru.",
       "Kadar spletno mesto ali storitev zahteva geslo ali kodo, agent objavi kartico za varen vnos. Kar vnesete, gre naravnost tja, kamor je potrebno; agent tega ne vidi in se ne prikaže v pogovoru.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Glasovni klici z agentom",
-    "intro": "Začnite glasovni pogovor v živo z agentom neposredno iz glave pogovora. Zvok potuje neposredno med vašo napravo in OpenAI ali Google, besedilni prepis pa se pretaka v pogovor.",
+    "intro": "Začnite glasovni pogovor v živo z agentom neposredno iz glave pogovora. Zvok potuje neposredno med vašo napravo in Fish Audio, OpenAI ali Google, besedilni prepis pa se pretaka v pogovor.",
     "steps": [
       "Odprite pogovor z agentom, ki ga želite poklicati, in pritisnite gumb za klic v glavi.",
-      "V nastavitvah agenta izberite glas OpenAI (gpt-live-1.1) ali Google (gemini-4-live), če želite zamenjati ponudnika.",
+      "O agentu → Model → Več možnosti → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Med klicem uporabite Nazaj v klepet za ogled odobritev, kartic ali odgovorov brez prekinitve zvoka."
     ],
     "notes": [
-      "Surovi zvok mikrofona in zvočnika gre neposredno k OpenAI ali Google ter se v Nessie nikoli ne shranjuje ali posreduje kot zvok.",
+      "Surovi zvok mikrofona in zvočnika gre neposredno k Fish Audio, OpenAI ali Google ter se v Nessie nikoli ne shranjuje ali posreduje kot zvok.",
       "Deli prepisa prihajajo v oštevilčenih paketih in sledijo dovoljenjem za prenos ter pravilom hrambe pogovora.",
       "Če povezava pade pred potrditvijo zadnjega paketa, Nessie ohrani prejeto besedilo in označi zapis ter datoteko kot delna.",
       "Klic traja, dokler je dovolj dobroimetja za plačilo. Če med klicem poide, približno minuto pred koncem zaslišite tri kratke piske, agent se poslovi, zapis klica pa navede, da je dobroimetje pošlo."

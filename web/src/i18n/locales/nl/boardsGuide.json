@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Opmerkingen, bestanden, documenten en labels",
     "text": [
-      "Klik op een kaart om die te openen. Elk veld wordt opgeslagen zodra je het wijzigt."
+      "Klik op een kaart om die te openen. Elk veld wordt opgeslagen zodra je het wijzigt.",
+      "Een ticket toont de volledige beschrijving wanneer je het opent; bij een lange beschrijving scrolt het ticket. Kies <strong>Beschrijving bewerken</strong>, of klik op de tekst, om die te wijzigen."
     ],
     "items": [
       "<strong>Opmerkingen</strong>: schrijf in het vak onderaan en kies <strong>Plaatsen</strong>. <strong>Bijvoegen</strong> voegt een bestand toe, als document of als bijlage. Je eigen opmerkingen kun je bewerken of verwijderen via hun menu.",
       "<strong>Bijlagen</strong>: <strong>Bestand uploaden</strong>, of sleep bestanden op de lijst. Een bestand verwijderen markeert het als verwijderd, met jouw naam en een optionele reden; het kan nog steeds worden gedownload.",
-      "<strong>Documenten</strong>: koppel een document of map uit de Documenten van het project, upload een bestand, of start een <strong>Nieuwe notitie</strong> of <strong>Nieuwe spreadsheet</strong> die bij het ticket hoort. Elk gekoppeld document toont het ticket daarna onder <strong>Gekoppelde tickets</strong>.",
+      "<strong>Documenten</strong>: koppel een document of map uit de Documenten van het project, upload een bestand, of start een <strong>Nieuwe notitie</strong> of <strong>Nieuwe spreadsheet</strong> die bij het ticket hoort. Kies een gekoppeld document om het in Documenten te openen, waar een bestand kan worden gedownload. Elk gekoppeld document toont het ticket daarna onder <strong>Gekoppelde tickets</strong>.",
       "<strong>Labels</strong>: kies bestaande labels, of typ een nieuwe naam en maak die aan. <strong>Labels beheren…</strong> opent de labelinstellingen van het bord.",
       "<strong>Activiteit</strong>: het derde tabblad van het ticket toont wat er is veranderd en wie het veranderde, nieuwste eerst, zolang het ticket bestaat. Noemt een wijziging iets wat u niet meer kunt openen, dan stopt de lijst daar en zegt dat."
     ]
@@ -131,6 +132,22 @@
       "Geef de checklist een titel en kies <strong>Checklist aanmaken</strong>.",
       "Typ elke stap en kies <strong>Stap toevoegen</strong>. <strong>Stap bewerken</strong> voegt instructies toe; de pijltjes ordenen opnieuw; <strong>Verwijderen</strong> wist een stap.",
       "Vink een stap af als hij klaar is, en schrijf de uitkomst eronder."
+    ]
+  },
+  "evals": {
+    "title": "Controles",
+    "text": [
+      "Controles zeggen hoe je weet dat een ticket af is. Elk is een vinkvakje met een korte titel, en het kan een beschrijving hebben van wat je moet nagaan, plus links naar de documenten of pagina's die helpen. Mensen en agents vinken ze af naarmate het werk elke controle doorstaat.",
+      "Het afgevinkte aandeel staat als klein percentage onder de prioriteitsbalkjes van het ticket: op de kaarten van het bord, in de weergave Lijst en in de lijst met tickets van een epic."
+    ],
+    "steps": [
+      "Open het ticket. <strong>Controles</strong> staat onder de beschrijving.",
+      "Schrijf hoe je weet dat het werk af is in <strong>Nieuwe controle</strong> en kies <strong>Controle toevoegen</strong>. Voeg één controle toe voor elk punt dat je moet nagaan.",
+      "Klik op de titel van een controle om de beschrijving en links te zien. <strong>Bewerken</strong> wijzigt de titel en beschrijving en voegt links toe: <strong>Document koppelen</strong> kiest elk document dat je in Documenten kunt openen, en <strong>Link toevoegen</strong> neemt een webadres. De pijltjes ordenen de controles opnieuw; <strong>Verwijderen</strong> wist er één.",
+      "Vink een controle af wanneer het werk eraan voldoet. Alles wordt opgeslagen terwijl je het wijzigt."
+    ],
+    "after": [
+      "Controles verplaatsen nooit een ticket: je kunt een ticket naar Klaar verplaatsen terwijl de controles nog niet zijn afgevinkt. Een documentlink kiezen opent het document in Documenten, waar een bestand kan worden gedownload; een link geeft niemand toegang tot een document dat hij of zij daarvoor niet kon openen."
     ]
   },
   "finish": {

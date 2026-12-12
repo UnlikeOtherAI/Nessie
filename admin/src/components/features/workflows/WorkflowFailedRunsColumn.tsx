@@ -6,7 +6,7 @@ import { ColumnBrowserColumn } from '../../shared/column-browser/ColumnBrowserCo
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
-import { formatRelativeTime, formatTimestamp, getRunTone } from './presentation'
+import { formatRelativeTime, formatTimestamp, getRunTone, workflowReasonText } from './presentation'
 
 type WorkflowFailedRunsColumnProps = {
   failedRuns: WorkflowRunRecord[]
@@ -57,7 +57,7 @@ export const WorkflowFailedRunsColumn = ({
                 key={run.id}
                 onClick={() => onSelectRun(run)}
                 subtitle={
-                  `${run.errorMessage ?? run.summary ?? t('failedRuns')} · `
+                  `${workflowReasonText(run.errorMessage ?? run.summary, t) ?? t('failedRuns')} · `
                   + `${formatRelativeTime(run.finishedAt ?? run.updatedAt)
                     ?? formatTimestamp(run.updatedAt)}`
                 }

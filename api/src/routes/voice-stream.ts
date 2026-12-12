@@ -1,3 +1,4 @@
+import { requireVoiceOccurrence } from '../services/voice/voice-occurrence.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { VoiceSession } from '@prisma/client'
 import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
@@ -132,6 +133,7 @@ export const registerVoiceStreamRoute = (
     const currentConversationActor = async () => {
       const actor = await currentActor()
       await requireActiveSession(prisma, owner)
+      await requireVoiceOccurrence(prisma, actor, initialSession)
       await requireVoiceThreadReadAccess(prisma, actor, initialSession)
       return actor
     }
@@ -204,6 +206,7 @@ export const registerVoiceStreamRoute = (
           throw new VoiceSessionError('VOICE_SESSION_ENDED', 'This call has ended.', 409)
         }
         if (frame.type === 'tool.request' || frame.type === 'delegation.request') {
+          await requireVoiceOccurrence(prisma, actorContext, session)
           await requireVoiceThreadReadAccess(prisma, actorContext, session)
         }
         switch (frame.type) {
@@ -341,6 +344,9 @@ export const registerVoiceStreamRoute = (
           }
 
           case 'usage.report': {
+            if (session.model === 'live-3') {
+              throw new VoiceSessionError('VOICE_USAGE_UNSUPPORTED', 'Fish calls do not report model tokens.', 409)
+            }
             const reportLedgerSessionId = resolveVoiceUsageGeneration(session, frame.ledgerSessionId)
             if (isOpenAiVoiceModel(session.model)) {
               const relayed = await relayOpenAiLiveUsage({

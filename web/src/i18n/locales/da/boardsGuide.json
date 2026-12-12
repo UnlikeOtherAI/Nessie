@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Kommentarer, filer, dokumenter og etiketter",
     "text": [
-      "Klik på et kort for at åbne det. Hvert felt gemmes, når du ændrer det."
+      "Klik på et kort for at åbne det. Hvert felt gemmes, når du ændrer det.",
+      "Et ticket viser hele sin beskrivelse, når du åbner det; en lang beskrivelse gør, at ticketet kan scrolles. Vælg <strong>Rediger beskrivelse</strong>, eller klik på teksten, for at ændre den."
     ],
     "items": [
       "<strong>Kommentarer</strong>: skriv i feltet nederst, og vælg <strong>Send</strong>. <strong>Vedhæft</strong> tilføjer en fil, enten som et dokument eller som en vedhæftning. Dine egne kommentarer kan redigeres eller slettes fra deres menu.",
       "<strong>Vedhæftninger</strong>: <strong>Upload fil</strong>, eller slip filer på listen. Fjerner du en fil, markeres den som fjernet med dit navn og en valgfri begrundelse; den kan stadig downloades.",
-      "<strong>Dokumenter</strong>: link et dokument eller en mappe fra projektets Docs, upload en fil, eller start en <strong>Ny note</strong> eller et <strong>Nyt spreadsheet</strong>, der hører til ticketet. Hvert tilknyttet dokument viser derefter ticketet under <strong>Tilknyttede tickets</strong>.",
+      "<strong>Dokumenter</strong>: link et dokument eller en mappe fra projektets Docs, upload en fil, eller start en <strong>Ny note</strong> eller et <strong>Nyt spreadsheet</strong>, der hører til ticketet. Vælg et tilknyttet dokument for at åbne det i Documents, hvor en fil kan downloades. Hvert tilknyttet dokument viser derefter ticketet under <strong>Tilknyttede tickets</strong>.",
       "<strong>Etiketter</strong>: vælg eksisterende, eller skriv et nyt navn og opret det. <strong>Administrér etiketter…</strong> åbner tavlens etiketindstillinger.",
       "<strong>Aktivitet</strong>: sagens tredje fane viser, hvad der er ændret, og hvem der ændrede det, nyeste først, så længe sagen findes. Nævner en ændring noget, du ikke længere kan åbne, stopper listen der og siger det."
     ]
@@ -131,6 +132,22 @@
       "Giv tjeklisten en titel, og vælg <strong>Opret tjekliste</strong>.",
       "Skriv hvert trin, og vælg <strong>Tilføj trin</strong>. <strong>Redigér trin</strong> tilføjer instruktioner; pilene ændrer rækkefølgen; <strong>Fjern</strong> sletter et trin.",
       "Sæt kryds ved et trin, når det er gjort, og skriv resultatet under det."
+    ]
+  },
+  "evals": {
+    "title": "Tjek",
+    "text": [
+      "Tjek viser, hvordan du ved, at et ticket er færdigt. Hvert tjek er et afkrydsningsfelt med en kort titel, og det kan have en beskrivelse af, hvad der skal kontrolleres, samt links til de dokumenter eller sider, der hjælper. Personer og agenter sætter kryds, efterhånden som arbejdet består hvert tjek.",
+      "Den afkrydsede andel vises som en lille procentdel under ticketets prioritetsbjælker: på tavlens kort, i visningen Liste og på listen over tickets i en epic."
+    ],
+    "steps": [
+      "Åbn ticketet. <strong>Tjek</strong> står under beskrivelsen.",
+      "Skriv, hvordan du ved, at arbejdet er færdigt, i <strong>Nyt tjek</strong>, og vælg <strong>Tilføj tjek</strong>. Tilføj ét tjek for hver ting, der skal kontrolleres.",
+      "Klik på et tjeks titel for at se dets beskrivelse og links. <strong>Rediger</strong> ændrer titel og beskrivelse og tilføjer links: <strong>Link et dokument</strong> vælger et hvilket som helst dokument, du kan åbne i Documents, og <strong>Tilføj link</strong> tager en webadresse. Pilene ændrer rækkefølgen af tjek; <strong>Fjern</strong> sletter et.",
+      "Sæt kryds ved et tjek, når arbejdet består det. Alt gemmes, efterhånden som du ændrer det."
+    ],
+    "after": [
+      "Tjek flytter aldrig et ticket: du kan flytte det til Færdig, selvom tjekkene stadig står uafkrydsede. Når du vælger et dokumentlink, åbnes dokumentet i Documents, hvor en fil kan downloades; et link giver ingen adgang til et dokument, de ikke kunne åbne før."
     ]
   },
   "finish": {

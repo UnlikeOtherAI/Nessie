@@ -135,6 +135,7 @@ const recordWorkflowStepRun = async (
           startedAt: step.startedAt ?? now,
           deadlineAt: step.deadlineAt ?? new Date(now.getTime() + WORKFLOW_STEP_SUSPEND_DEADLINE_MS),
           // A suspended step waits on this run, not on a worker lease.
+          agentRunId: input.runId,
           leaseOwnerId: null,
           leaseExpiresAt: null,
           output: {

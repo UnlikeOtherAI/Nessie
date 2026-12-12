@@ -1,8 +1,19 @@
 import { Prisma } from '@prisma/client'
+import { DEEP_WATER_DELIVERY_PURPOSE } from '@nessie/schemas'
 import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
 import { mailRoutingTriggerWhere, withoutMailRoutingTriggers } from './mail-routing-trigger-access.js'
 import { personalAssistantTriggerAuthorWhere, type AgentTriggerHolder } from './personal-assistant-triggers.js'
 import { visibleTriggerWhere } from './trigger-visibility.js'
+
+// Source-bound admissions are owned by their entry points, outside configurable triggers.
+const configurableTrigger: Prisma.AgentTriggerWhereInput = { OR: [
+  { managedSourceKey: null },
+  { NOT: { OR: [
+    { managedSourceKey: { startsWith: 'interactive:' } },
+    { managedSourceKey: { startsWith: 'agent-reminder:' } },
+    { managedSourceKey: { startsWith: `${DEEP_WATER_DELIVERY_PURPOSE}:` } },
+  ] } },
+] }
 
 export type AgentTriggerScope = { organizationId: string; triggerId: string; viewerUserId?: string | null }
 
@@ -17,7 +28,7 @@ export const agentTriggerScopeWhere = (
   guestBookingAllocationId: null,
   admittedMailboxId: null,
   ...(includeRetiredMailbox ? {} : { retiredAt: null }),
-  AND: [
+  AND: [configurableTrigger,
     ...(includeRetiredMailbox ? [{ OR: [{ retiredAt: null },
       { config: { path: ['mailboxRouting', 'accountId'], not: Prisma.AnyNull } }] }] : []),
     ...(scope.viewerUserId === undefined ? [] : [visibleTriggerWhere(scope.viewerUserId)]),
@@ -48,7 +59,7 @@ export const agentTriggerHolderWhere = (
   crmWatchId: null,
   personalSmsAccessId: null,
   guestBookingAllocationId: null,
-  AND: [...(restrictMailbox ? [holder.mailboxRules ?? withoutMailRoutingTriggers] : []),
+  AND: [configurableTrigger, ...(restrictMailbox ? [holder.mailboxRules ?? withoutMailRoutingTriggers] : []),
     holder.authorUserId === null
       ? { OR: [visibleTriggerWhere(holder.viewerUserId ?? null), mailRoutingTriggerWhere] }
       : personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)],

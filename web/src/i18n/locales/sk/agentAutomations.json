@@ -55,7 +55,7 @@
       "Pri kontrole, ktorá zvyčajne nič nenájde, zapnite <strong>Zbaliť tiché behy do jednej stavovej správy</strong>: beh bez nového obsahu upraví jej poslednú správu namiesto pridania novej.",
       "Stlačte <strong>Vytvoriť spúšťač</strong>."
     ],
-    "instructions": "Pri každom prebudení agent pracuje podľa svojich vlastných pokynov. Napíšte do nich, čo má naplánovaný beh urobiť, alebo požiadajte agenta v konverzácii, čo uloží úlohu spolu s plánom.",
+    "instructions": "Pri každom prebudení agent pracuje podľa svojich vlastných pokynov. Napíšte do nich, čo má naplánovaný beh urobiť, alebo požiadajte agenta v konverzácii, čo uloží úlohu spolu s plánom. Otvorte svoj súkromný týždenný plán a zapnite zverejňovanie počtu udalostí, ktoré sa vo vašom osobnom kalendári začali počas predchádzajúcich 168 hodín. Vypnutím zastavíte ďalšie príspevky. Doterajšie počty zostanú vo vybranom kanáli. Vyberte chránený kanál. Ak Nessie týždenný súčet úplne zmešká a nastane ďalší naplánovaný termín, zmeškaný súčet preskočí. Súčet za každý týždeň zverejní iba raz. Pri opakovaných behoch agenta v pevných časoch Nessie úplne zmeškaný beh preskočí, keď nastane ďalší termín. Práca zaradená do frontu sa môže vykonať, ak má stále potrebný prístup. Ak týždenný súčet vypnete, kým ho Nessie pripravuje, Nessie ho preskočí, ak sa zmena prejaví pred zverejnením. Zverejňovanie týždenného počtu udalostí v kalendári môžete zapnúť alebo vypnúť tu: Stránka agenta → Spúšťače.",
     "figureAlt": "Vytváranie spúšťača: Cron plán, ktorý sa opakuje v pracovné dni o 9:00 v časovom pásme Europe/London",
     "figureCaption": "Plán: kedy sa opakuje, v akom časovom pásme a či tiché behy zostávajú tiché."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Viditeľnosť vyberte, keď sa zobrazí pole <strong>Pre koho je</strong>. Udalosti z katalógu a webhooky Sentry majú pevnú viditeľnosť. Nový plán začína ako <strong>súkromný</strong>; webhook, udalosť alebo manuálny spúšťač začína ako <strong>tímový</strong>. Voľbu môžete neskôr zmeniť v editore spúšťača.",
       "<strong>Súkromný</strong> — spúšťač vidíte len vy a len vy ho môžete meniť. Beží vo vašom mene, takže agent môže používať súbory a prepojené účty, ku ktorým máte prístup vy.",
-      "<strong>Pre celý tím</strong> — beží s vlastným prístupom agenta v tíme, nikdy s vašimi osobnými súbormi. Platí to pre automatické spustenia. Keď kliknete na <strong>Spustiť</strong>, použijú sa vaše prístupové práva.",
+      "<strong>Pre celý tím</strong> — beží s vlastným prístupom agenta v tíme, nikdy s vašimi osobnými súbormi. Platí to aj po kliknutí na <strong>Spustiť</strong>.",
       "Vlastníci a správcovia organizácie v zoznamoch vidia tímové spúšťače, ku ktorým majú prístup, a vlastné súkromné spúšťače. Súkromný spúšťač nevidí nikto iný, ani vlastník alebo správca organizácie.",
       "Spúšťače Osobného asistenta sú vždy súkromné. Spúšťače <strong>Zmena tiketu</strong> a <strong>Zmena dokumentu</strong> sú vždy pre celý tím.",
       "Keď bežný webhook nastavíte ako súkromný, jeho kľúč API sa vymení. Pri nepodpísaných požiadavkách nastavte nový kľúč v odosielajúcej integrácii. Pri podpísaných požiadavkách zadajte pri uložení iný podpisový kľúč a nastavte ho aj u odosielateľa."
@@ -130,6 +130,7 @@
       "Vstavaní agenti nemajú vlastné spúšťače; opýtajte sa svojho Osobného asistenta alebo niektorého zo svojich agentov.",
       "Pracovné postupy a dávkové úlohy sú v <strong>Admin</strong> → <strong>Automatizácie</strong> spolu so spúšťačmi. Spustením pracovného postupu v editore obnovíte ukážkové výstupy krokov pre vybraný tím. Dávkovú úlohu otvorte v tíme, v ktorom ste ju vytvorili. Katalóg pracovných postupov počíta inštalácie, ktoré môžete zobraziť vo vybranom tíme.",
       "Keď pracovný postup dosiahne zablokovaný krok, počká. Správca môže otvoriť daný beh a krok odblokovať alebo preskočiť. Po zrušení behu sa čakajúce kroky už nespustia.",
+      "Ak udalosť spustí pracovný postup s krokom agenta, ktorý musí spustiť človek, beh zlyhá. Otvorte beh a pozrite si dôvod. Nový beh spustite ručne s vlastnými oprávneniami.",
       "O konverzáciách, schváleniach a zastavení behu pozri <conversations>prácu s agentom</conversations>."
     ]
   },

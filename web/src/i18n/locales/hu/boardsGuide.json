@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Hozzászólások, fájlok, dokumentumok és címkék",
     "text": [
-      "Kattintson egy kártyára a megnyitásához. Minden mező a módosításkor mentődik."
+      "Kattintson egy kártyára a megnyitásához. Minden mező a módosításkor mentődik.",
+      "A jegy megnyitáskor a teljes leírást mutatja; a hosszú leírás görgetést okoz. A módosításhoz válassza a <strong>Leírás szerkesztése</strong> lehetőséget, vagy kattintson a szövegre."
     ],
     "items": [
       "<strong>Hozzászólások</strong>: írjon az alul lévő mezőbe, majd válassza a <strong>Közzététel</strong> lehetőséget. A <strong>Melléklet</strong> gombbal fájlt csatolhat, dokumentumként vagy mellékletként. Saját hozzászólásait a menüjéből szerkesztheti vagy törölheti.",
       "<strong>Mellékletek</strong>: a <strong>Fájl feltöltése</strong>, vagy húzzon fájlokat a listára. Egy fájl eltávolítása megjelöli azt eltávolítottként, az Ön nevével és egy opcionális indokkal; továbbra is letölthető.",
-      "<strong>Dokumentumok</strong>: a projekt Dokumentumai közül csatolhat dokumentumot vagy mappát, feltölthet fájlt, vagy új <strong>Új jegyzetet</strong> vagy <strong>Új spreadsheetet</strong> indíthat, amely a jegyhez tartozik. Minden kapcsolt dokumentum ezután a <strong>Kapcsolt jegyek</strong> alatt listázza a jegyet.",
+      "<strong>Dokumentumok</strong>: a projekt Dokumentumai közül csatolhat dokumentumot vagy mappát, feltölthet fájlt, vagy új <strong>Új jegyzetet</strong> vagy <strong>Új spreadsheetet</strong> indíthat, amely a jegyhez tartozik. Válasszon csatolt dokumentumot, hogy megnyissa a Dokumentumokban, ahol a fájl letölthető. Minden kapcsolt dokumentum ezután a <strong>Kapcsolt jegyek</strong> alatt listázza a jegyet.",
       "<strong>Címkék</strong>: válasszon meglévőket, vagy írjon be egy új nevet, és hozzon létre egyet. A <strong>Címkék kezelése…</strong> megnyitja a tábla címkebeállításait.",
       "<strong>Tevékenység</strong>: a jegy harmadik lapja felsorolja, mi változott rajta és ki változtatta, legújabbal kezdve, amíg a jegy létezik. Ha egy módosítás olyasmit nevez meg, amit már nem nyithat meg, a lista ott véget ér, és ezt kimondja."
     ]
@@ -131,6 +132,22 @@
       "Adjon címet az ellenőrzőlistának, és válassza az <strong>Ellenőrzőlista létrehozása</strong> lehetőséget.",
       "Írja be minden lépést, és válassza a <strong>Lépés hozzáadása</strong> lehetőséget. A <strong>Lépés szerkesztése</strong> utasítást ad hozzá; a nyilakkal sorrendet változtathat; az <strong>Eltávolítás</strong> töröl egy lépést.",
       "Pipálja ki a lépést, amikor kész, és írja alá az eredményt."
+    ]
+  },
+  "evals": {
+    "title": "Ellenőrzések",
+    "text": [
+      "Az ellenőrzések megmutatják, honnan tudja majd, hogy a jegy kész. Mindegyik egy pipálható négyzet rövid címmel, és tartalmazhat leírást arról, mit kell ellenőrizni, valamint linkeket a segítő dokumentumokhoz vagy oldalakhoz. Emberek és ügynökök pipálják ki őket, ahogy a munka átmegy az egyes ellenőrzéseken.",
+      "A kipipált arány kis százalékként látszik a jegy prioritássávjai alatt: a tábla kártyáin, a Lista nézetben és egy epic jegyeinek listájában."
+    ],
+    "steps": [
+      "Nyissa meg a jegyet. Az <strong>Ellenőrzések</strong> a leírás alatt vannak.",
+      "Az <strong>Új ellenőrzés</strong> mezőbe írja le, honnan tudja, hogy a munka kész, majd válassza az <strong>Ellenőrzés hozzáadása</strong> lehetőséget. Minden ellenőrizendő dologhoz adjon egy ellenőrzést.",
+      "Kattintson egy ellenőrzés címére a leírás és a linkek megtekintéséhez. A <strong>Szerkesztés</strong> a címet és a leírást módosítja, és linkeket ad hozzá: a <strong>Dokumentum csatolása</strong> bármely olyan dokumentumot kiválaszt, amelyet megnyithat a Dokumentumokban, a <strong>Hivatkozás hozzáadása</strong> pedig webcímet vesz fel. A nyilakkal átrendezheti az ellenőrzéseket; az <strong>Eltávolítás</strong> töröl egyet.",
+      "Pipálja ki az ellenőrzést, amikor a munka átmegy rajta. Minden a módosításkor mentődik."
+    ],
+    "after": [
+      "Az ellenőrzések soha nem mozgatnak jegyet: a jegy áthelyezhető a Kész oszlopba úgy is, hogy az ellenőrzések még nincsenek kipipálva. A dokumentumlinkre kattintva a dokumentum a Dokumentumokban nyílik meg, ahol a fájl letölthető; a link nem ad hozzáférést olyan dokumentumhoz, amelyet korábban sem nyithatott meg."
     ]
   },
   "finish": {

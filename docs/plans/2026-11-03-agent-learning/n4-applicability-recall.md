@@ -61,9 +61,9 @@ Must not touch: the extraction (n3), outcome writers (n2), the view (n5).
 - **Structural filter.** `toolNames ∩ run toolset ≠ ∅`; a line with no tool
   names (a template or example) passes. No content inspection.
 - **Floor and budget.** `similarity ≥ PROCEDURE_INDEX_FLOOR`; at most 3
-  lines; each ≤ 200 chars; the packer may drop all of them.
-- **Line format.** `- <descriptor> (applies: <applicability, first 120
-  chars>) [memory <id>, candidate|active]`. A candidate line is literally
+  lines. The packer admits each complete line that fits the remaining section
+  budget. An exception at the end of a condition travels with its descriptor.
+- **Line format.** `- <descriptor> (applies: <applicability>) [memory <id>, candidate|active]`. A candidate line is literally
   marked so the model knows it is unverified; no other prose.
 - **Dedupe.** A Remember descriptor whose record id maps to a thought already
   listed is skipped (`thoughtOfRecord`), as learned entries are today.

@@ -120,3 +120,9 @@ declarations. The API Turbo test gate stopped at that same worker-build
 prerequisite; the 53-test result is the direct package run, not a green Turbo
 gate. No live routing, human transfer, caller recording or paid provider call
 was performed. The migration was parsed/generated but not applied to a database.
+
+## Telephone session authority
+
+Number selection records the configuring person's authority on the directional voice grant. To use an older grant that lacks this proof, its original authorizer must confirm the number again. The call checks their current team management rights, the allocation, the reserved grant and the caller's admission. A guest uses the tools allowed for that caller.
+
+The media session, replacement Ledger sockets and tool calls use the phone call ID to find the same Trigger delivery. Replacing the caller, number, grant, binding or destination invalidates that delivery. The telephone bridge tests use synthetic sockets to observe provider connections and tool executions.

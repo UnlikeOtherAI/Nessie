@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Commentaires, fichiers, documents et libellés",
     "text": [
-      "Cliquez sur une carte pour l’ouvrir. Chaque champ s’enregistre dès que vous le modifiez."
+      "Cliquez sur une carte pour l’ouvrir. Chaque champ s’enregistre dès que vous le modifiez.",
+      "Un ticket affiche toute sa description à l’ouverture ; une description longue fait défiler le ticket. Choisissez <strong>Modifier la description</strong>, ou cliquez sur le texte, pour la changer."
     ],
     "items": [
       "<strong>Commentaires</strong> : écrivez dans la zone en bas et choisissez <strong>Publier</strong>. <strong>Joindre</strong> ajoute un fichier, soit comme document, soit comme pièce jointe. Vos propres commentaires peuvent être modifiés ou supprimés depuis leur menu.",
       "<strong>Pièces jointes</strong> : <strong>Téléverser un fichier</strong>, ou déposez des fichiers sur la liste. Retirer un fichier le marque comme retiré, avec votre nom et un motif facultatif ; il reste téléchargeable.",
-      "<strong>Documents</strong> : liez un document ou un dossier depuis les Documents du projet, téléversez un fichier, ou créez une <strong>Nouvelle note</strong> ou un <strong>Nouveau spreadsheet</strong> rattaché au ticket. Chaque document lié affiche ensuite le ticket sous <strong>Tickets liés</strong>.",
+      "<strong>Documents</strong> : liez un document ou un dossier depuis les Documents du projet, téléversez un fichier, ou créez une <strong>Nouvelle note</strong> ou un <strong>Nouveau spreadsheet</strong> rattaché au ticket. Choisissez un document lié pour l’ouvrir dans Documents, où un fichier peut être téléchargé. Chaque document lié affiche ensuite le ticket sous <strong>Tickets liés</strong>.",
       "<strong>Libellés</strong> : choisissez des libellés existants, ou saisissez un nouveau nom et créez-le. <strong>Gérer les libellés…</strong> ouvre les réglages de libellés du tableau.",
       "<strong>Activité</strong> : le troisième onglet du ticket liste ce qui a changé et qui l'a changé, du plus récent au plus ancien, tant que le ticket existe. Si un changement nomme quelque chose que vous ne pouvez plus ouvrir, la liste s'arrête là et le dit."
     ]
@@ -131,6 +132,22 @@
       "Donnez un titre à la liste et choisissez <strong>Créer la liste de contrôle</strong>.",
       "Saisissez chaque étape et choisissez <strong>Ajouter une étape</strong>. <strong>Modifier l’étape</strong> ajoute des instructions ; les flèches permettent de réordonner ; <strong>Retirer</strong> supprime une étape.",
       "Cochez une étape lorsqu’elle est terminée, et notez le résultat sous celle-ci."
+    ]
+  },
+  "evals": {
+    "title": "Vérifications",
+    "text": [
+      "Les vérifications disent comment vous saurez qu’un ticket est terminé. Chacune est une case à cocher avec un titre court, et peut porter une description de ce qu’il faut vérifier et des liens vers les documents ou les pages utiles. Les personnes et les agents les cochent à mesure que le travail passe chaque vérification.",
+      "La part cochée apparaît en petit pourcentage sous les barres de priorité du ticket : sur les cartes du tableau, dans la vue Liste et dans la liste des tickets d’un epic."
+    ],
+    "steps": [
+      "Ouvrez le ticket. <strong>Vérifications</strong> se trouve sous la description.",
+      "Écrivez dans <strong>Nouvelle vérification</strong> comment vous saurez que le travail est terminé, puis choisissez <strong>Ajouter une vérification</strong>. Ajoutez une vérification par point à contrôler.",
+      "Cliquez sur le titre d’une vérification pour voir sa description et ses liens. <strong>Modifier</strong> change son titre et sa description et ajoute des liens : <strong>Lier un document</strong> choisit n’importe quel document que vous pouvez ouvrir dans Documents, et <strong>Ajouter un lien</strong> prend une adresse web. Les flèches réordonnent les vérifications ; <strong>Supprimer</strong> en retire une.",
+      "Cochez une vérification quand le travail la passe. Tout s’enregistre au fil de vos modifications."
+    ],
+    "after": [
+      "Les vérifications ne déplacent jamais un ticket : vous pouvez le passer en Terminé avec des vérifications encore décochées. Un lien vers un document l’ouvre dans Documents, où un fichier peut être téléchargé ; un lien ne donne à personne l’accès à un document qu’il ne pouvait pas ouvrir avant."
     ]
   },
   "finish": {

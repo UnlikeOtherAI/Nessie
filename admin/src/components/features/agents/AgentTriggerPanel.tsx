@@ -27,6 +27,7 @@ import { QueryState } from '../../shared/QueryState'
 import { useAgentDmDoorway } from '../../../providers/useDirectConversationNavigation'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useManagedRunSources } from '../../../facades/triggers/managed-run-sources'
+import { OwnedWeeklyTaskPermissions } from '../triggers/WeeklyProjectionPermission'
 import { ManagedRunSourceSection } from './ManagedRunSourceLink'
 import {
   AgentDoneSchedules,
@@ -157,12 +158,15 @@ export const AgentTriggerPanel = ({
     ? <ManagedRunSourceSection sources={managedSources.data} /> : null
 
   if (!isOrganizationAdmin && !dashboardId && agent.agentKind !== 'personal_assistant') {
+    const ownerNotice = !managedSourceSection && <p className="text-sm text-[color:var(--tx2)]">
+      {t('triggers.ownerCanSee', { name: displayName })}
+    </p>
     return (
       <section className="grid gap-2" data-testid="agent-trigger-panel">
         <SectionLabel>{title ?? t('triggers.title')}</SectionLabel>
-        {managedSourceSection ?? <p className="text-sm text-[color:var(--tx2)]">
-          {t('triggers.ownerCanSee', { name: displayName })}
-        </p>}
+        {managedSourceSection}
+        {channelId || threadId ? ownerNotice :
+          <OwnedWeeklyTaskPermissions agentId={agent.id} empty={ownerNotice} />}
       </section>
     )
   }

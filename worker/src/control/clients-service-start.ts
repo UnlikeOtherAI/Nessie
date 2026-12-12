@@ -7,7 +7,8 @@ import {
   type CommsServiceFailureReason, type CommsServiceInput,
 } from '@nessie/schemas'
 import {
-  appendCommsServiceActivity, commsServiceApprovalStands, commsServiceHandoverReason, CommsSourceAuthorityError,
+  appendCommsServiceActivity, prepareCommsServiceApproverAuthority, commsServiceHandoverReason,
+  CommsSourceAuthorityError,
   ensureCommsServiceRequestThread, lockCommsConversation, prepareCommsServiceGrantAuthority,
   settleCommsServiceRequestInTransaction, type CommsSourceAuthorityDeps,
 } from '@nessie/team-admin'
@@ -63,16 +64,24 @@ export const startClientsServiceRequest = async (
   const request = await prisma.commsServiceRequest.findUnique({ where: { id: job.requestId } })
   const waiting = job.startedBy === 'grant' ? 'proposed' : 'awaiting_approval'
   if (request?.status !== waiting) return 'skipped'
-  let grant: ((tx: Tx) => Promise<boolean>) | null = null
-  if (job.startedBy === 'grant') {
-    try {
-      grant = await prepareCommsServiceGrantAuthority(prisma, { organizationId: request.organizationId,
+  let authority: ((tx: Tx) => Promise<boolean>) | null = null
+  try {
+    if (job.startedBy === 'grant') {
+      authority = await prepareCommsServiceGrantAuthority(prisma, { organizationId: request.organizationId,
         serviceId: request.serviceId, revision: request.serviceRevision }, deps)
-    } catch (error) {
-      if (error instanceof CommsSourceAuthorityError && error.status === 'unavailable') {
-        throw new QueueRetryAfterError('Customer service authority is temporarily unavailable', 60_000)
-      }
-      throw error
+    } else if (request.approvalRequestId) {
+      const service = await prisma.commsEndpointService.findUnique({ where: { id: request.serviceId },
+        select: { grantedByUserId: true } })
+      if (service) authority = await prepareCommsServiceApproverAuthority(prisma, {
+        organizationId: request.organizationId, teamId: request.teamId, endpointId: request.endpointId,
+        serviceGrantorId: service.grantedByUserId, approvalRequestId: request.approvalRequestId,
+        approverUserId: job.approverUserId,
+      }, deps)
+    }
+  } catch (error) {
+    if (!(error instanceof CommsSourceAuthorityError)) throw error
+    if (error.status === 'unavailable') {
+      throw new QueueRetryAfterError('Customer service authority is temporarily unavailable', 60_000)
     }
   }
   return prisma.$transaction(async (tx) => {
@@ -92,21 +101,21 @@ export const startClientsServiceRequest = async (
     const capability = CommsServiceCapabilitySchema.safeParse(service.capability)
     if (!capability.success) return fail('revision')
 
-    let actingUserId: string | null
     if (job.startedBy === 'grant') {
       // Only an `automatic` service runs on its standing grant; an `ask` one waits for Approve.
-      if (service.approval !== 'automatic' || !grant || !await grant(tx)) {
+      if (service.approval !== 'automatic' || !authority || !await authority(tx)) {
         if (service.approval === 'automatic') await pauseServiceForHealth(tx, service.id)
         return fail('authority')
       }
-      actingUserId = service.grantedByUserId
     } else {
-      actingUserId = current.approvalRequestId ? await commsServiceApprovalStands(tx, {
-        organizationId: current.organizationId, approvalRequestId: current.approvalRequestId,
-        approverUserId: job.approverUserId }) : null
-      if (!actingUserId) return fail('authority')
+      if (service.approval !== 'ask' || !current.approvalRequestId
+        || current.approvalRequestId !== request.approvalRequestId || !authority || !await authority(tx)) {
+        return fail('authority')
+      }
     }
 
+    const actingUserId = job.startedBy === 'grant' ? service.grantedByUserId : job.approverUserId
+    if (!actingUserId) return fail('authority')
     const [endpoint, access, agent] = await Promise.all([
       tx.commsEndpoint.findFirst({ where: { id: current.endpointId, organizationId: current.organizationId,
         teamId: current.teamId }, select: { id: true, organizationId: true, teamId: true, label: true,
@@ -129,7 +138,9 @@ export const startClientsServiceRequest = async (
       agentId: current.agentId, title: `${service.name} · ${current.customerAddress}` })
     const delivery = await recordManagedMailDelivery(tx, { source: CLIENTS_SERVICE_PURPOSE,
       sourceId: access.id, agentId: current.agentId, channelId: room.id, now: new Date(),
-      dedupeKey: `service:${current.id}`, payload: { endpointId: endpoint.id, serviceRequestId: current.id } })
+      dedupeKey: `service:${current.id}`, payload: { endpointId: endpoint.id, serviceRequestId: current.id, startedBy: job.startedBy,
+        actorId: actingUserId, organizationId: current.organizationId, teamId: current.teamId,
+        uoaSubject: billingOrigin.uoaIdentity?.subject ?? null } })
     if (!delivery) return fail('authority')
     const kickoff = await tx.message.create({ data: { threadId, role: 'system',
       content: renderClientsServicePrompt({ serviceName: service.name, procedure: service.procedure,
@@ -152,5 +163,10 @@ export const startClientsServiceRequest = async (
       data: { status: 'running', ...(run ? { runId: run.runId } : {}) } })
     await appendCommsServiceActivity(tx, current, 'running')
     return run ? 'started' : 'pended'
+  }).catch((error: unknown) => {
+    if (error instanceof CommsSourceAuthorityError && error.status === 'unavailable') {
+      throw new QueueRetryAfterError('Customer service authority is temporarily unavailable', 60_000)
+    }
+    throw error
   })
 }

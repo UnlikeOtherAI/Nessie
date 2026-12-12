@@ -121,7 +121,9 @@ export const agentReminderThreadRefusal = async (
     return 'check_back_in is refused in a direct conversation with the Personal Assistant, the Agent Designer '
       + 'or another system agent: a reminder there would wake without the person the conversation belongs to.'
   }
-  const bound = await tx.agentBinding.count({ where: { agentId: input.agentId, channelId: channel.id } })
+  const bound = await tx.agentBinding.count({
+    where: { agentId: input.agentId, channelId: channel.id, principalUserId: null },
+  })
   return bound === 0 ? 'You are no longer in this conversation\'s channel, so a reminder here would wake nothing.' : null
 }
 
@@ -134,7 +136,9 @@ const setConversationReminder = async (
       + 'the reminder would wake without them.')
   }
   const authorization = AgentReminderAuthorizationSchema.safeParse(input.authorizationOrigin)
-  if (!authorization.success) return refuse('This reminder needs its original authorization before it can be set.')
+  if (!authorization.success || authorization.data.kind !== 'human') {
+    return refuse('This reminder needs a verified person to authorize its wake.')
+  }
   const refusal = await agentReminderThreadRefusal(tx, input)
   if (refusal) return refuse(refusal)
   // One agent's reminders are counted under one lock, so two calls cannot
@@ -160,6 +164,13 @@ const setConversationReminder = async (
     },
     select: { id: true, dueAt: true, note: true },
   })
+  const thread = await tx.thread.findUniqueOrThrow({
+    where: { id: input.threadId }, select: { channelId: true },
+  })
+  await tx.agentTrigger.create({ data: {
+    managedSourceKey: `agent-reminder:${reminder.id}`, type: 'event', agentId: input.agentId,
+    targetChannelId: thread.channelId, targetThreadId: input.threadId,
+  } })
   return { ok: true, reminder, replaced: false, minutes: input.minutes }
 }
 

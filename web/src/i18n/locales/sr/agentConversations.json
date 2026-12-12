@@ -78,6 +78,7 @@
     "items": [
       "U kanalu otvorite <strong>Detalje</strong> → <strong>Osobe</strong> da biste videli ko učestvuje u razgovoru. Ako možete upravljati kanalom, izaberite <strong>Dodaj osobe</strong> i izaberite člana tima. Da biste nekoga uklonili, pored njegova imena koristite <strong>Ukloni iz kanala</strong>.",
       "Da biste promijenili agente koji mogu odgovarati, vlasnik ili administrator organizacije otvara <strong>Detalje</strong> → <strong>Agenti</strong>. Sudionici izravne poruke ostaju isti. Započnite kanal ako u raspravu trebate uključiti još ljudi.",
+      "Ako ste član kanala, otvorite <strong>Detalje</strong> → <strong>Agenti</strong> → <strong>Dodaj mog asistenta</strong> da dodate svog ličnog asistenta. Ostali članovi mogu da mu postavljaju pitanja o zajedničkom razgovoru. Vaši privatni dokumenti ostaju privatni. Izaberite <strong>Ukloni iz kanala</strong> pored asistenta da biste ga uklonili sa kanala. Ako mu je potrebno novo odobrenje, uklonite ga i ponovo dodajte.",
       "Da biste utišali zauzet razgovor, otvorite <strong>Detalje</strong> → <strong>Obavijesti</strong> i uključite <strong>Utišaj ovaj razgovor</strong>. Spominjanja vas i dalje će se pojavljivati u vašim obaveštenjama.",
       "Da biste razgovoru dali naziv koji ćete kasnije lako pronaći, izaberite <strong>Preimenuj</strong> u njegovu zaglavlju. To je dostupno osobi koja ga je započela i osobama koje mogu upravljati njegovim kanalom. Da biste preimenovali sam kanal, otvorite <strong>Detalje</strong> → <strong>Općenito</strong>."
     ]
@@ -181,7 +182,7 @@
       "U zavisnosti od izbora može se prikazati dodatno polje, na primer za prostoriju ako se sastajete uživo. Ako promenite izbor i polje nestane, odgovor koji ste u njega uneli se zanemaruje.",
       "Otvorite detalje da biste pregledali podatke na kartici bez traženja nove poruke od agenta.",
       "Tekst starijih poruka i dalje možete pretraživati čak i kada dugmad na njihovim karticama više nisu dostupna.",
-      "O ranijoj odluci možete pitati u istom razgovoru. Agent može ponovo da otvori detalje kartice kojima ima pristup.",
+      "O ranijoj odluci možete pitati u istom razgovoru. Agent može ponovo da otvori karticu iz istorije razgovora samo ako poruka sa karticom nema dodatnih ograničenja pristupa.",
       "Iznad polja za poruku, <strong>Čeka se vaš odgovor</strong> prikazuje karticu na koju možete da odgovorite. Odgovorite tu ili otvorite izvornu poruku.",
       "Dok agent priprema karticu, možete videti naslov i odlomak. Dugmad postaje dostupna nakon objave. Ako status vodi do zadatka koji je objavio karticu, izaberite ga da biste videli tok razmišljanja agenta u razgovoru.",
       "Kada sajt ili usluga traži lozinku ili kod, agent objavljuje bezbednu karticu za unos. Ono što ukucate ide direktno tamo gde treba; agent to nikada ne vidi i to se nikada ne pojavljuje u razgovoru.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Glasovni pozivi sa agentom",
-    "intro": "Započnite glasovni razgovor uživo sa agentom direktno iz zaglavlja razgovora. Zvuk ide direktno između vašeg uređaja i OpenAI-ja ili Google-a, dok se tekstualni transkript upisuje u razgovor.",
+    "intro": "Započnite glasovni razgovor uživo sa agentom direktno iz zaglavlja razgovora. Zvuk ide direktno između vašeg uređaja i Fish Audio, OpenAI-ja ili Google-a, dok se tekstualni transkript upisuje u razgovor.",
     "steps": [
       "Otvorite razgovor sa agentom koga želite da pozovete i pritisnite dugme za poziv u zaglavlju.",
-      "Izaberite glas za OpenAI (gpt-live-1.1) ili Google (gemini-4-live) u podešavanjima agenta da biste promenili dobavljača.",
+      "O agentu → Model → Još opcija → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Koristite Nazad na ćaskanje tokom poziva da biste videli odobrenja, kartice ili odgovore bez prekidanja zvuka."
     ],
     "notes": [
-      "Sirovi zvuk mikrofona i zvučnika šalje se direktno ka OpenAI-ju ili Google-u i Nessie ga nikada ne čuva niti prosleđuje kao audio.",
+      "Sirovi zvuk mikrofona i zvučnika šalje se direktno ka Fish Audio, OpenAI-ju ili Google-u i Nessie ga nikada ne čuva niti prosleđuje kao audio.",
       "Delovi transkripta šalju se u numerisanim grupama prema dozvolama za preuzimanje i politici čuvanja razgovora.",
       "Ako se veza prekine pre potvrde poslednje grupe, Nessie čuva primljeni tekst i označava zapis i datoteku kao delimične.",
       "Позив траје док има кредита за његово плаћање. Ако понестане током позива, отприлике минут пре краја чућете три кратка звучна сигнала, агент ће се поздравити, а запис позива навешће да је понестало кредита."

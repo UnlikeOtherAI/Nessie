@@ -16,7 +16,8 @@ import { TaskPrioritySchema, TaskStatusSchema, type ActivityRef, type TicketActi
  */
 const KINDS = {
   assigned: 'assigned', attachment_added: 'file_added', attachment_removed: 'file_removed',
-  checklist_updated: 'checklist_updated', column_entered: 'moved', comment_added: 'comment_added',
+  checklist_updated: 'checklist_updated', evals_updated: 'evals_updated',
+  column_entered: 'moved', comment_added: 'comment_added',
   comment_deleted: 'comment_deleted', comment_edited: 'comment_edited', created: 'created',
   detail_edited: 'description_edited', labels_changed: 'labels_changed', parent_changed: 'epic_changed',
   priority_changed: 'priority_changed', schedule_changed: 'schedule_changed', status_changed: 'status_changed',

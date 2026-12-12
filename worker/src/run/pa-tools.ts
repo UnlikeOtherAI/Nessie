@@ -138,6 +138,7 @@ export {
   runTicketChecklistReadTool,
   runTicketChecklistStepUpdateTool,
 } from './pa-tools/ticket-checklists.js'
+export { runTicketEvalsReadTool, runTicketEvalsUpdateTool } from './pa-tools/ticket-evals.js'
 export {
   runAgentAvatarGenerateTool,
   runAgentAvatarUpdateTool,

@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Kommentarer, filer, dokumenter og etiketter",
     "text": [
-      "Klikk på et kort for å åpne det. Hvert felt lagres når du endrer det."
+      "Klikk på et kort for å åpne det. Hvert felt lagres når du endrer det.",
+      "En sak viser hele beskrivelsen når du åpner den; en lang beskrivelse gjør at saken kan scrolles. Velg <strong>Rediger beskrivelse</strong>, eller klikk på teksten, for å endre den."
     ],
     "items": [
       "<strong>Kommentarer</strong>: skriv i boksen nederst og velg <strong>Publiser</strong>. <strong>Legg ved</strong> legger til en fil, enten som et dokument eller som et vedlegg. Dine egne kommentarer kan redigeres eller slettes fra menyen deres.",
       "<strong>Vedlegg</strong>: <strong>Last opp fil</strong>, eller slipp filer på listen. Når du fjerner en fil, merkes den som fjernet, med ditt navn og en valgfri grunn; den kan fortsatt lastes ned.",
-      "<strong>Dokumenter</strong>: lenk et dokument eller en mappe fra prosjektets Dokumenter, last opp en fil, eller start et <strong>Nytt notat</strong> eller <strong>Nytt spreadsheet</strong> som hører til saken. Hvert koblede dokument viser deretter saken under <strong>Koblede saker</strong>.",
+      "<strong>Dokumenter</strong>: lenk et dokument eller en mappe fra prosjektets Dokumenter, last opp en fil, eller start et <strong>Nytt notat</strong> eller <strong>Nytt spreadsheet</strong> som hører til saken. Velg et lenket dokument for å åpne det i Dokumenter, der en fil kan lastes ned. Hvert koblede dokument viser deretter saken under <strong>Koblede saker</strong>.",
       "<strong>Etiketter</strong>: velg eksisterende, eller skriv et nytt navn og opprett det. <strong>Administrer etiketter…</strong> åpner tavlens innstillinger for etiketter.",
       "<strong>Aktivitet</strong>: sakens tredje fane viser hva som er endret og hvem som endret det, nyeste først, så lenge saken finnes. Nevner en endring noe du ikke lenger kan åpne, stopper listen der og sier det."
     ]
@@ -131,6 +132,22 @@
       "Gi sjekklisten en tittel og velg <strong>Opprett sjekkliste</strong>.",
       "Skriv hvert steg og velg <strong>Legg til steg</strong>. <strong>Rediger steg</strong> legger til instruksjoner; pilene endrer rekkefølgen; <strong>Fjern</strong> sletter et steg.",
       "Kryss av et steg når det er gjort, og skriv resultatet under det."
+    ]
+  },
+  "evals": {
+    "title": "Kontroller",
+    "text": [
+      "Kontroller forteller hvordan du vet at en sak er ferdig. Hver er en avkrysningsboks med en kort tittel, og den kan ha en beskrivelse av hva som skal sjekkes, samt lenker til dokumenter eller sider som hjelper. Folk og agenter krysser dem av etter hvert som arbeidet består hver kontroll.",
+      "Andelen avkrysset vises som en liten prosentandel under prioritetsstolpene på saken: på tavlens kort, i listevisningen og i en epics liste over saker."
+    ],
+    "steps": [
+      "Åpne saken. <strong>Kontroller</strong> står under beskrivelsen.",
+      "Skriv hvordan du vet at arbeidet er ferdig i <strong>Ny kontroll</strong>, og velg <strong>Legg til kontroll</strong>. Legg til én kontroll for hver ting du må sjekke.",
+      "Klikk på en kontrolls tittel for å se beskrivelsen og lenkene. <strong>Rediger</strong> endrer tittel og beskrivelse og legger til lenker: <strong>Lenk et dokument</strong> velger et hvilket som helst dokument du kan åpne i Dokumenter, og <strong>Legg til lenke</strong> tar en nettadresse. Pilene endrer rekkefølgen på kontrollene; <strong>Fjern</strong> sletter en.",
+      "Kryss av en kontroll når arbeidet består den. Alt lagres etter hvert som du endrer det."
+    ],
+    "after": [
+      "Kontroller flytter aldri en sak: du kan flytte den til Ferdig med kontroller som fortsatt ikke er avkrysset. Når du velger en dokumentlenke, åpnes dokumentet i Dokumenter, der en fil kan lastes ned; en lenke gir ingen tilgang til et dokument som ingen kunne åpne fra før."
     ]
   },
   "finish": {

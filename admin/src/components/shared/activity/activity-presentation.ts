@@ -101,6 +101,8 @@ export const activityChange = (item: ActivityItem, words: ActivityWords, thing: 
       return item.removed.length ? say('file.removed', { files: list(item.removed, words) }) : say('file.removedNone')
     case 'checklist_updated':
       return say('checklist_updated')
+    case 'evals_updated':
+      return say('evals_updated')
     case 'schedule_changed':
       return fromTo('schedule')
     case 'version_saved':

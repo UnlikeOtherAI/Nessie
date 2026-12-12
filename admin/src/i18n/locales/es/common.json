@@ -567,6 +567,7 @@
         "removedNone": "quitó un archivo"
       },
       "checklist_updated": "actualizó la lista de comprobación",
+      "evals_updated": "actualizó las comprobaciones",
       "schedule": {
         "fromTo": "cambió la fecha de vencimiento de {{from}} a {{to}}",
         "to": "estableció la fecha de vencimiento en {{to}}",

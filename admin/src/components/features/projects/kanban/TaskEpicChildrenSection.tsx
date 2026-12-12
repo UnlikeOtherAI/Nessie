@@ -12,7 +12,7 @@ import { Icon } from '../../../primitives/icons'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
 import { statusLabel } from './kanban-config'
-import { TicketAssigneePill } from './ticket-meta'
+import { TicketAssigneePill, TicketPriorityGlyph } from './ticket-meta'
 import { TicketSearchPicker } from './TicketSearchPicker'
 import { taskHierarchyRefusal } from './task-hierarchy-errors'
 import { useTicketLink } from './useTicketLink'
@@ -134,6 +134,7 @@ export const TaskEpicChildrenSection = ({
                   <span className="shrink-0 text-xs text-[color:var(--tx3)]">{statusLabel(ticket.status, t)}</span>
                 </Link>
                 <span className="ml-auto flex shrink-0 items-center gap-2">
+                  <TicketPriorityGlyph evals={ticket.evalProgress} priority={ticket.priority} />
                   <TicketAssigneePill className="max-w-[9rem]" task={ticket} />
                   {canEdit ? <span className="flex items-center">
                     <button

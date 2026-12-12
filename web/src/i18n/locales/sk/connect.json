@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Ak chcete spúšťať relácie programovania z pripojenej aplikácie, otvorte Vaše nastavenia → Zabezpečenie → Nessie MCP. Vyberte aplikáciu, prostredie T3 a agenta Nessie a potvrďte povolenie. Na tej istej stránke ho môžete zrušiť.",
   "address": {
     "heading": "Adresa",
-    "intro": "Každá aplikácia AI sa pripája k Nessie na jednej adrese:",
+    "intro": "Pre Claude a ďalších vlastných klientov použite všeobecnú adresu MCP.",
     "summary": "Pri AI aplikácii, ktorá podporuje vzdialené MCP s OAuth, skopírujte túto adresu. Nessie otvorí prihlasovaciu a schvaľovaciu obrazovku, ktorá zobrazí aplikáciu a miesto vášho návratu.",
     "apiAddress": "Použiť môžete aj <code>{{apiEndpoint}}</code>. Pri podnikovom nasadení skopírujte adresu servera v časti <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Prihláste sa svojím bežným účtom Nessie, vyberte tím a skontrolujte povolenia, ktoré udeľujete aplikácii ChatGPT. Vo vybranom tíme ju môžete požiadať, aby našla projekt, aktualizovala tiket, zobrazila zoznam dokumentov a prečítala ich, vytvorila alebo upravila koncept dokumentu, upravila tabuľku, vyhľadala záznam zákazníka, prečítala prijaté správy od zákazníkov alebo pripravila koncept newslettera. Môžete tiež pripraviť nadväzujúcu správu v odchádzajúcej pošte alebo vyhľadať kanál či existujúce telefónne číslo tímu.",
+    "dev": "Ak aplikácii ChatGPT udelíte oprávnenie na čítanie v časti Dev, môžete v nej zistiť stav programovacej relácie alebo sa opýtať: „Ktorý počítač pracuje na ktorom tikete?“ Reláciu spustíte alebo upravíte v Nessie.",
+    "limits": "Aplikácia pre ChatGPT nemôže posielať správy potenciálnym zákazníkom, kupovať telefónne čísla, vykonávať platby ani spúšťať programovacie relácie či agentov. Ak ju chcete pripojiť sami, pridajte v ChatGPT nový vlastný server.",
     "steps": [
       "Otvorte <plugins>Pluginy ChatGPT</plugins>, vyberte tlačidlo plus a potom <strong>Pridať vlastný server MCP</strong>.",
       "Pomenujte ho <strong>Nessie</strong> a v časti <strong>Pripojenie</strong> zadajte <code>{{endpoint}}</code>.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "Čo rozhodujete pri pripájaní",
-    "intro": "Na obrazovke <strong>Pripojiť program</strong> skontrolujte účet, tím a návratovú adresu. Pokračujte iba vtedy, ak ste pripojenie v danej aplikácii práve začali.",
+    "intro": "V prehliadači vyberte tím podľa názvu organizácie a obrázka alebo iniciál tímu. Na obrazovke <strong>Pripojiť program</strong> skontrolujte účet, tím a návratovú adresu. Pokračujte iba vtedy, ak ste pripojenie v danej aplikácii práve začali.",
     "items": [
       "<strong>Čo smie robiť.</strong> Na začiatku sú vybraté všetky požadované povolenia. Zrušte začiarknutie a vyberte ich jednotlivo alebo označte všetky a zrušte tie, ktoré nechcete udeliť. Zverejnenie dokumentu nikdy nie je oprávnenie: aplikácia iba môže požiadať a každé zverejnenie schvaľujete vy.",
       "<strong>Ktoré tímy.</strong> Pri pripojeniach, ktoré ponúkajú výber, začnite svojím aktuálnym tímom alebo vyberte <strong>Všetky moje tímy</strong>. Zahŕňa to aj tímy, ku ktorým sa pridáte neskôr. Aplikácia pracuje vždy v jednom tíme a platia pravidlá daného tímu."
