@@ -1,13 +1,12 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   createModelTierPriceHold,
-  ledgerAgentModelCatalogRequestHeaders,
   listLedgerModelServicePrices,
   type ModelTierCatalogueSource,
   type ModelTierPriceSource,
 } from '@nessie/team-admin'
 
-import type { RouteDeps } from './types.js'
+import { agentModelTierSourcesFor, type ModelTierSourceDeps } from './agent-model-tier-sources.js'
 
 /**
  * Where the model-tier routes read Ledger from: the live catalogue, signed
@@ -16,17 +15,9 @@ import type { RouteDeps } from './types.js'
  * minute and never persisted. Created once where the routes are registered,
  * so the hold's lifetime is the server's and nothing lives at module scope.
  */
-export const createModelTierSources = (deps: Pick<RouteDeps, 'config' | 'ledgerIdentity'>) => {
-  const catalogueFor = (actorContext: AuthorizedActionContext): ModelTierCatalogueSource => ({
-    config: deps.config.model,
-    ...(process.env.LEDGER_PUBLIC_URL
-      ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
-      : {}),
-    requestHeaders: () => ledgerAgentModelCatalogRequestHeaders({
-      actorContext,
-      ledgerIdentity: deps.ledgerIdentity,
-    }),
-  })
+export const createModelTierSources = (deps: ModelTierSourceDeps) => {
+  const catalogueFor = (actorContext: AuthorizedActionContext): ModelTierCatalogueSource =>
+    agentModelTierSourcesFor(deps, actorContext)
 
   const holdPrices = createModelTierPriceHold()
   const pricesFor = (actorContext: AuthorizedActionContext): ModelTierPriceSource => {

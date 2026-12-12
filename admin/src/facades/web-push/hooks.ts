@@ -2,12 +2,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { webPushKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { updateRegisteredEndpoints, type WebPushConfig } from './cache'
 
-export type WebPushConfig = {
-  enabled: boolean
-  publicKey: string | null
-  registeredEndpoints: string[]
-}
+export type { WebPushConfig } from './cache'
 
 export const useWebPushConfig = () => {
   const apiClient = useApiClient()
@@ -27,10 +24,9 @@ export const useSubscribeWebPush = () => {
     mutationFn: (subscription) =>
       apiClient.post<{ endpoint: string }>('/api/push/web/subscribe', subscription),
     onSuccess: (subscription) => {
-      queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) => current && ({
-        ...current,
-        registeredEndpoints: [...new Set([...current.registeredEndpoints, subscription.endpoint])],
-      }))
+      queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) =>
+        updateRegisteredEndpoints(current, subscription.endpoint, true),
+      )
     },
   })
 }
@@ -42,10 +38,9 @@ export const useUnsubscribeWebPush = () => {
   return useMutation<void, Error, { endpoint: string }>({
     mutationFn: (body) => apiClient.post<void>('/api/push/web/unsubscribe', body),
     onSuccess: (_result, input) => {
-      queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) => current && ({
-        ...current,
-        registeredEndpoints: current.registeredEndpoints.filter((endpoint) => endpoint !== input.endpoint),
-      }))
+      queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) =>
+        updateRegisteredEndpoints(current, input.endpoint, false),
+      )
     },
   })
 }

@@ -13,7 +13,7 @@ import {
   customerViewer, deepCrmConnectionFor, resolveCustomerProvider,
 } from '../../services/comms/customer-provider-resolution.js'
 import type { RouteDeps } from '../types.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 
 const ListQuery = z.object({
   teamId: z.string().uuid().optional(),

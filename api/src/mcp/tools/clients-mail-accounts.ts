@@ -11,7 +11,7 @@ import {
   readEditableMailboxConnection, verifyMailboxConnection,
 } from '@nessie/team-admin'
 import { z } from 'zod'
-import { mailboxActingMember } from '../../routes/mailbox-connections.js'
+import { mailboxActingMember } from '../../services/mailbox-acting-member.js'
 import { accountViewer } from '../../services/accounts/account-viewer.js'
 import { CommsChannelError } from '../../services/comms/channel-error.js'
 import { editMailboxConnection } from '../../services/mailbox-connection-edit.js'

@@ -6,7 +6,7 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { createClientTaskService } from '../../services/comms/client-tasks.js'
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { sendCustomerProviderError } from './customer-read.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import { taskEventOriginFor } from '../../lib/task-event-origin.js'
 import type { RouteDeps } from '../types.js'
 

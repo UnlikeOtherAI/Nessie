@@ -7,7 +7,7 @@ import { ChannelPostForbiddenError } from '../channel-posting-policy.js'
 import { createThreadMessage, messageEmbeddingForSender } from '../message-create.js'
 import { deliverCreatedMessage } from '../message-delivery.js'
 import { requireVoiceThreadWriteAccess } from './voice-record-access.js'
-import { VoiceSessionError } from './voice-session.js'
+import { VoiceSessionError } from './voice-session-caps.js'
 
 import type { RouteDeps } from '../../routes/types.js'
 

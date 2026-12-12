@@ -179,6 +179,8 @@ export const createCrmRecordService = (deps: {
   }
   const confirm = createCrmConfirmation({ ...deps, authorityFor, locked, schemaFor, providerFor,
     authorityProviderFor, finish })
+  const createAttempt = createCrmCreateAttempts({ ...deps, authorityFor, schemaFor, providerFor,
+    continueConfirmed: (person, target, authority, token) => confirm(person, target, token, authority) })
   const provisioning = createCrmProfileProvisioning(deps)
   const bulk = createCrmBulkRecords({ ...deps, authorityFor, locked, schemaFor, providerFor, authorityProviderFor })
   return {
@@ -383,10 +385,7 @@ export const createCrmRecordService = (deps: {
         )
       }
       return input.operation === 'create' && (input.idempotencyKey || dispatch?.effectId)
-        ? createCrmCreateAttempts({ ...deps, authorityFor, schemaFor, providerFor,
-          continueConfirmed: (person, target, authority, token) => confirm(person, target, token, authority) })(
-          actor, scope, input,
-          dispatch?.effectId, perform)
+        ? createAttempt(actor, scope, input, dispatch?.effectId, perform)
         : locked(actor, scope, input.authorityVersion, perform)
     },
     confirm,

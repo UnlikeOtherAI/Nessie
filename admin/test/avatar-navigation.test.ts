@@ -4,7 +4,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { teamAvatarPath } from '../src/lib/team-avatar.js'
-import { placePopover } from '../src/components/overlays/placePopover.js'
+import { placePopover } from '../src/lib/popover-placement.js'
 import { teamSwitchFailureMessage } from '../src/lib/team-switch-message.js'
 
 const sourceRoot = fileURLToPath(new URL('../src', import.meta.url))

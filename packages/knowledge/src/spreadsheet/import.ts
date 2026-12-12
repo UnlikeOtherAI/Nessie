@@ -11,7 +11,7 @@ import {
   type XlsxImportWarning,
 } from '@nessie/spreadsheet/xlsx-warnings'
 
-import { spreadsheetClientOpId } from './agent-tools.js'
+import { spreadsheetClientOpId } from './operation-id.js'
 import { discardHeadlessSpreadsheetPage, writeSpreadsheetHead } from './create.js'
 import {
   createEmptyWorkbook,

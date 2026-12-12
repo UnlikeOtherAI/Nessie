@@ -24,6 +24,7 @@ import { agentId, entitlementScope, NOT_FOUND, withAgents } from './agents.js'
 
 const channelId = z.string().uuid().describe('A conversation id from nessie_agent_channels_list.')
 const CHANNEL_LIMIT = 200
+const channelSummary = (room: { id: string; label: string }) => ({ channelId: room.id, name: room.label })
 
 const MEMORY_UNAVAILABLE = {
   code: 'MEMORY_UNAVAILABLE', error: 'Memories are not available on this deployment.',
@@ -57,9 +58,9 @@ const channelsOf = async (context: McpToolContext, actor: AuthorizedActionContex
   return {
     agentId: agent.id,
     canChange: admin,
-    channels: rooms.filter((room) => current.has(room.id)).map((room) => ({ channelId: room.id, name: room.label })),
+    channels: rooms.filter((room) => current.has(room.id)).map(channelSummary),
     ...(admin ? { available: rooms.slice(0, CHANNEL_LIMIT).filter((room) => !current.has(room.id))
-      .map((room) => ({ channelId: room.id, name: room.label })) } : {}),
+      .map(channelSummary) } : {}),
     truncated: rooms.length > CHANNEL_LIMIT,
   }
 }

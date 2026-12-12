@@ -23,12 +23,12 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolvePublicOrigin } from '../../lib/public-origin.js'
 import type { RouteDeps } from '../types.js'
 import {
-  buildCommsCallbackUrl,
+  commsCallbackAtOrigin,
   isCommsProviderConnectable,
-} from './oauth-config.js'
+} from '../../services/comms/oauth-config.js'
 import { persistConnectedAccount } from './persist.js'
-import { GmailTransferError, prepareGmailCutover } from './gmail-transfer.js'
-import { consentReturnUrl } from './return-address.js'
+import { GmailTransferError, prepareGmailCutover } from '../../services/comms/gmail-transfer.js'
+import { consentReturnUrl } from '../../services/comms/return-address.js'
 import { sendNativeConsentReturn } from './native-consent-return.js'
 
 import { startCommsOAuth, type CommsOAuthStatePayload } from '../../services/comms/oauth-start.js'
@@ -196,7 +196,7 @@ export const registerCommsOAuthRoutes = (
       }
       const redirectUri =
         payload.redirectUri
-        ?? buildCommsCallbackUrl(request, provider, config)
+        ?? commsCallbackAtOrigin(resolvePublicOrigin(request, config), provider)
 
       let connector
       try {

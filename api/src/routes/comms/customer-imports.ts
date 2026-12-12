@@ -16,7 +16,7 @@ import { continueCustomerImportRead } from '../../services/comms/customer-import
 import { exportCustomerImportIssues } from '../../services/comms/customer-import/export.js'
 import { readCustomerImport } from '../../services/comms/customer-import/view.js'
 import { listCustomerImportSources } from '../../services/comms/customer-import/sources.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 import { sendCustomerProviderError } from './customer-read.js'
 

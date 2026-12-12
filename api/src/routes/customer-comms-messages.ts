@@ -6,7 +6,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { loadCommsConversationAccess } from '../services/comms/access.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { retryReceivedCommsAttachments } from '../services/comms/message-attachment-retry.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { loadCommsMessagePage, parseCommsMessageCursor } from '../services/comms/message-page.js'
 import type { RouteDeps } from './types.js'
 

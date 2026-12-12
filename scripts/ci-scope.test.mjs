@@ -448,6 +448,15 @@ test('fixture-bearing docs paths are never skipped as prose-only docs', () => {
   }
 });
 
+test('shared executor compiler files invalidate their workspace checks and images', () => {
+  for (const input of ['executor/scripts/compile.mjs', 'executor/tsconfig.base.json']) {
+    assert.deepEqual(affectedApiComponentsForFiles([input]), API_COMPONENT_IDS, input);
+    assert.deepEqual(affectedWorkerComponentsForFiles([input]), WORKER_COMPONENT_IDS, input);
+    assert.deepEqual(affectedAdminComponentsForFiles([input]), ADMIN_COMPONENT_IDS, input);
+    for (const image of ['app', 'admin', 'web']) assert.equal(isImageInput(image, input), true, input);
+  }
+});
+
 test('admin_e2e triggers only on admin/e2e/** changes or explicit request', () => {
   assert.equal(isAdminE2eInput('admin/src/pages/Home.tsx'), false);
   assert.equal(isAdminE2eInput('admin/e2e/navigation/run.mjs'), true);

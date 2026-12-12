@@ -8,7 +8,7 @@ import { resolveCommsConversationScope } from '../../services/comms/conversation
 import { resolveDesignerModel } from '../../services/designer.js'
 import { resolveDesignerOutputTokens } from '../../services/designer-output-capacity.js'
 import { streamNewsletterDesignerChat } from '../../services/newsletter-designer.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 
 /**

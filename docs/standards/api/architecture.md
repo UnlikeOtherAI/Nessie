@@ -53,6 +53,40 @@ Type-only imports do not create runtime cycles, but a service importing a route
 type still reverses ownership. A filename containing `context` does not make
 that dependency acceptable.
 
+### Contact and voice dependencies
+
+Contact summaries and agent lookups pass the identities they already loaded to
+`contacts/assignment-read.ts`. This module also owns live CRM target reads for
+the assignment writer and reverse lookups. Only the writer manages assignment
+receipts and mutations. Suggestion display and re-keying both parse stored
+evidence through `suggestion-evidence.ts`. The HTTP adapter for contact errors
+lives in `routes/comms/contact-errors.ts`.
+
+Voice sessions read settings from `voice-config.ts`. Prompts and dispatch use
+`voice-tool-catalog.ts` for tool declarations. Its keys define the handlers
+required in `voice-tools.ts`. Polling, streaming and delegation share
+`voice-replies.ts` for viewer-scoped reads. Import session access checks from
+`voice-session-access.ts` and session errors from `voice-session-caps.ts`.
+
+### Enforced dependency direction
+
+Run `pnpm lint:module-dependencies` to check the API, worker, admin and
+knowledge package. It checks static imports and re-exports for cycles within
+each source tree. It follows static and literal dynamic imports for the API
+service boundary and the contact and voice dependency rules above. Contact,
+voice and knowledge services also keep Fastify types out of their contracts.
+
+HTTP registration, request parsing and error responses belong in `routes`.
+The T3 gateway and broker register there. Mailbox routes share their refusal
+mapper and import request checks directly from the mail route context. Rate
+limit rules and model catalogue sources can be used without loading handlers.
+
+Document search, mail, reference lists and imports use `createKnowledgeReader`.
+It builds the viewer and provider, then checks spaces, shares and versions.
+`createKnowledgeAccess` adapts those decisions for Fastify. Publication and
+agent document edit rules live in `knowledge-document-policy.ts` so HTTP
+routes, approvals and paired tools use the same decisions.
+
 ## Naming and module shape
 
 Use one domain vocabulary across modules, exported symbols, contracts and tests.

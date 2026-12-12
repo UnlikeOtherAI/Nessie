@@ -21,7 +21,7 @@ import {
   claimImportSourceSession,
   failImportSourceSession,
 } from '../../services/comms/import-sources/sessions.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 import { connectImportSource, readImportSourceAudiences, readImportSourceSession,
   type ImportSourceApps } from '../../services/comms/import-sources/connect.js'

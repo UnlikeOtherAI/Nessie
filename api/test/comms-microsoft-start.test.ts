@@ -6,8 +6,8 @@ import type { NessieBuiltinAppEntry } from '@nessie/nessie-apps'
 import { loadNessieAppManifest } from '@nessie/nessie-apps/load'
 import { MICROSOFT_CAPABILITIES } from '@nessie/schemas/microsoft-capabilities'
 
-import { buildAuthorizeUrl, getCommsOAuthConfig, resolveStartCapabilities } from '../src/routes/comms/oauth-config.js'
-import { isProviderCapability, serializeCapabilities } from '../src/routes/comms/serialize.js'
+import { buildAuthorizeUrl, getCommsOAuthConfig, resolveStartCapabilities } from '../src/services/comms/oauth-config.js'
+import { isProviderCapability, serializeCapabilities } from '../src/services/comms/serialize.js'
 
 /**
  * Microsoft 365's start, its Permissions rows and its Apps listings: the

@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { createWebsiteChatAccess, websiteChatRefusal } from '../services/comms/website-chat/access.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
 

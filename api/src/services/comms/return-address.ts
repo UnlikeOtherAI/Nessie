@@ -3,8 +3,8 @@ import { readTeamInterface } from '@nessie/team-admin'
 
 import { interfaceAppUrl } from '../../lib/family-origin.js'
 import { localAdminOrigins } from '../../lib/local-admin.js'
-import { resolveTeamAppUrl } from '../../services/team-app-address.js'
-import type { UoaRosterDeps } from '../../services/uoa-org-roster.js'
+import { resolveTeamAppUrl } from '../team-app-address.js'
+import type { UoaRosterDeps } from '../uoa-org-roster.js'
 import { commsAdminBaseUrl } from './oauth-config.js'
 
 /**

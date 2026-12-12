@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import type { AgentIdentity } from '../../shared/agent-identity'
+import type { AgentIdentity } from '../../../lib/agent-identity'
 import { isRunThinkingWithheld, useRunThinkingLog } from '../../../facades/threads/run-thinking-log'
 import {
   countSettledToolLines,

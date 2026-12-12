@@ -12,7 +12,7 @@ import { booksApprovalActions, createBooksOwnershipProposal, listBooksOwnershipP
   readBooksOwnershipMap } from '../services/finance-books/proposals.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import { FinanceNativeAccessError } from '../services/finance-native-access.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { verifyFinanceProposalOrigin } from './finance-proposals.js'
 import type { RouteDeps } from './types.js'
 

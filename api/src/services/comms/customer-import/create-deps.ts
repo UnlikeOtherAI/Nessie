@@ -1,6 +1,6 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 
-import { createKnowledgeAccess } from '../../../routes/knowledge-base-access.js'
+import { createKnowledgeReader } from '../../knowledge-reader.js'
 import type { RouteDeps } from '../../../routes/types.js'
 import { checkPolicy } from '../../policy.js'
 import { customerViewer, deepCrmConnectionFor, resolveCustomerProvider } from '../customer-provider-resolution.js'
@@ -9,7 +9,7 @@ import type { CustomerImportDeps } from './deps.js'
 import { CustomerImportError } from './errors.js'
 
 export const createCustomerImportDeps = (deps: RouteDeps, allowPairedAccess = false): CustomerImportDeps => {
-  const knowledge = createKnowledgeAccess(deps)
+  const knowledge = createKnowledgeReader(deps)
   const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   return { prisma: deps.prisma, encryption: deps.encryptionKeyRing,
     modelClient: deps.sharedModelClient, textModel: deps.sharedModelClient,

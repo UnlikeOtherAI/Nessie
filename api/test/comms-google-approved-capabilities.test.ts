@@ -8,7 +8,7 @@ import {
 } from '@nessie/schemas'
 import { scopesForCapabilities } from '@nessie/schemas/google-capabilities'
 
-import { resolveStartCapabilities } from '../src/routes/comms/oauth-config.js'
+import { resolveStartCapabilities } from '../src/services/comms/oauth-config.js'
 
 /**
  * A Google start never asks Google for a scope the installation's sign-in is

@@ -58,7 +58,7 @@ import { withKnowledgeInferenceActorContext } from '../services/knowledge-infere
 import { createKnowledgePageWithReceiptInTransaction } from '../services/knowledge-page-creations.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { createSpreadsheetRouteContext, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
-import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
+import { apiKnowledgeProviderOptions } from '../services/knowledge-provider-options.js'
 import type { RouteDeps } from './types.js'
 
 /**

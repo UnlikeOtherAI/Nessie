@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { localAdminOrigin } from '../src/lib/local-admin.js'
 import { isOriginAllowed } from '../src/lib/server-origin-policy.js'
-import { commsAdminBaseUrl } from '../src/routes/comms/oauth-config.js'
+import { commsAdminBaseUrl } from '../src/services/comms/oauth-config.js'
 import { resolveAdminOrigin } from '../src/routes/mcp/oauth.js'
 
 const ADMIN_ENV = ['NESSIE_ADMIN_PORT', 'NESSIE_ADMIN_PUBLIC_URL', 'NESSIE_ADMIN_ORIGIN'] as const

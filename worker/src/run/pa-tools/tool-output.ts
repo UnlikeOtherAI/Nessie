@@ -1,5 +1,4 @@
-import { boardColumnDisplayName } from '@nessie/schemas'
-import { buildChannelMessagePath } from '@nessie/schemas'
+import { boardColumnDisplayName, buildChannelMessagePath } from '@nessie/schemas'
 import { qualifiedChannelLabel, type ChannelReferenceSource } from '../channel-reference.js'
 
 import { formatBoardTypeLines } from './ticket-hierarchy-lines.js'

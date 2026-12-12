@@ -17,7 +17,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from './agent-model-team.js'
-import { createModelTierSources } from './model-tier-sources.js'
+import { createModelTierSources } from '../services/model-tier-sources.js'
 import type { RouteDeps } from './types.js'
 
 /**

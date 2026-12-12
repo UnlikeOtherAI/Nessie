@@ -5,7 +5,7 @@ import { EmployerDetailsSchema, PayrollSettingsSchema, defaultPayrollSettings, P
   type PayrollSetupCommand } from '@nessie/schemas/finance-payroll-setup'
 import { prepareFinanceNativeAccess, protectFinanceNativeAction, isFinanceNativePermissionRefusal } from '../finance-native-access.js'
 import { conflict, missing, digest } from '../finance-payroll/records.js'
-import { lockPayrollBook } from '../finance-payroll/command.js'
+import { lockPayrollBook } from '../finance-payroll/book-lock.js'
 
 type Tx = Prisma.TransactionClient
 const view = { resourceType: 'finance_payroll_setup', action: 'view' } as const

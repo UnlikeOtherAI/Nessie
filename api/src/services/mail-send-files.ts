@@ -15,7 +15,7 @@ import {
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
 
-import { createKnowledgeAccess } from '../routes/knowledge-base-access.js'
+import { createKnowledgeReader } from './knowledge-reader.js'
 import type { RouteDeps } from '../routes/types.js'
 
 export type MailSendFileSelection = {
@@ -40,7 +40,7 @@ const loadKnowledgeDocumentAttachments = async (
   if (new Set(documentIds).size !== documentIds.length) {
     throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
   }
-  const access = createKnowledgeAccess(deps)
+  const access = createKnowledgeReader(deps)
   const viewer = await access.buildViewer(actor)
   const organizationId = actor.tenant.organizationId
   const files: EmailAttachment[] = []

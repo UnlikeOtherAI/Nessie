@@ -9,7 +9,7 @@ import {
 import { hasActiveUserSession } from '../refresh-session-management.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
-import { VoiceSessionError } from './voice-session.js'
+import { VoiceSessionError } from './voice-session-caps.js'
 
 /**
  * The one credential the native layer is allowed to hold.

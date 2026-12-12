@@ -31,7 +31,7 @@ process.env.NESSIE_DB_URL = process.env.DATABASE_URL
 
 const { createContextPilot, PILOT_MODEL_LIMITS } = await import('./runner.js')
 const { CONTEXT_PILOT_FIXTURES, pilotHash } = await import('./fixtures.js')
-const { DEFAULT_CONTEXT_POLICY } = await import('../../src/run/execute/context-policy-store.js')
+const { DEFAULT_CONTEXT_POLICY } = await import('../../src/run/execute/context-policy-read.js')
 const signal = AbortSignal.timeout(20 * 60_000)
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const report: {

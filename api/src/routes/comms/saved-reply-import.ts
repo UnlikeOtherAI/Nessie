@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { importSavedReplyDrafts, SavedReplyImportError } from '../../services/comms/saved-reply-import.js'
 import { checkPolicy } from '../../services/policy.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import { requestIds, type createKnowledgeAccess, type KnowledgeRouteDeps } from '../knowledge-base-access.js'
 
 const Params = z.object({ spaceId: z.string().uuid() }).strict()

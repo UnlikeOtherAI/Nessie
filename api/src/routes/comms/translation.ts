@@ -10,11 +10,11 @@ import { SelectedTeamManagementError } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { sendContactActionError } from '../../services/comms/contacts/errors.js'
+import { sendContactActionError } from './contact-errors.js'
 import { CommsTranslationError } from '../../services/comms/translation.js'
 import { createCommsTranslationActions } from '../../services/comms/translation-actions.js'
 import type { RouteDeps } from '../types.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 const MessageParamsSchema = IdParamsSchema.extend({ messageId: z.string().uuid() })

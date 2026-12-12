@@ -1,9 +1,8 @@
 import type { CommsContact, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { FastifyReply } from 'fastify'
 
 import { visibleCommsTeamIds } from '../access.js'
-import { contactForbidden, contactNotFound, sendContactActionError } from './errors.js'
+import { contactForbidden, contactNotFound } from './errors.js'
 
 /**
  * Who may see and act on a contact (contact-identities/api.md §4). Reading is
@@ -84,12 +83,6 @@ export const combinedStanding = async (
   const missing = new Map(standings.flatMap((standing) => standing.missing).map((endpoint) =>
     [endpoint.id, endpoint]))
   return { canAct: standings.every((standing) => standing.canAct), missing: [...missing.values()] }
-}
-
-/** 403 naming the endpoints the caller would need to manage. */
-export const sendContactForbidden = (reply: FastifyReply, standing: ContactStanding) => {
-  sendContactActionError(reply, contactForbidden(standing))
-  return reply
 }
 
 export const loadActionableContact = async (prisma: PrismaClient, actor: AuthorizedActionContext, id: string) => {
