@@ -31,7 +31,7 @@ type LocalPeopleRosterProps = {
 /**
  * People on an install with no sign-in provider, at the organisation's scope
  * or any team's: the install is the authority for its own people, so the
- * roster is its own rows (`GET /api/people`), each person with their role,
+ * roster is its own rows (`GET /api/v1/identity/people`), each person with their role,
  * their teams and, at the organisation's scope, the agents they steward. The
  * owner changes roles and access at the organisation's scope, adds members
  * there, and adds people to a team at that team's; anybody else reading a

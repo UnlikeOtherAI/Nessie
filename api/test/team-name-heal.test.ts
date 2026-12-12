@@ -4,8 +4,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { deriveUoaTeamDirectoryFromTeams } from '../src/services/uoa-directory-cache.js'
-import { syncExternalTeamNames } from '../src/services/team-target.js'
+import { deriveUoaTeamDirectoryFromTeams } from '../src/sections/identity/services/uoa-directory-cache.js'
+import { syncExternalTeamNames } from '../src/sections/identity/services/team-target.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

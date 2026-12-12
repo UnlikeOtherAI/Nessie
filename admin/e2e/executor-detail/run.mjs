@@ -92,11 +92,11 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     // The Agents tab is the one grant (AllowAgents over `computer:<id>`).
     const grantPath = decodeURIComponent(path)
     const scout = () => ({ agentId: scoutId, allowed: state.scoutAllowed, name: 'Scout', role: null, tools: null, visibility: 'team' })
-    if (grantPath === `/api/accounts/computer:${executorId}/agents` && method === 'GET') {
+    if (grantPath === `/api/v1/identity/accounts/computer:${executorId}/agents` && method === 'GET') {
       return respond({ agents: [scout()], canManage: true, manageReason: null, rule: 'listed',
         subjectId: `computer:${executorId}`, toolsLabel: null })
     }
-    if (grantPath === `/api/accounts/computer:${executorId}/agents/${scoutId}` && method === 'PUT') {
+    if (grantPath === `/api/v1/identity/accounts/computer:${executorId}/agents/${scoutId}` && method === 'PUT') {
       const { allowed } = route.request().postDataJSON()
       state.grants.push(allowed)
       state.scoutAllowed = allowed
@@ -114,7 +114,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     }
     // Activity lists this person's own changes to review from the machine; none here.
     if (path === '/api/executor-workspace-reviews/mine') return respond([])
-    if (path === '/api/users') return respond([{ id: userId, displayName: 'Alex' }])
+    if (path === '/api/v1/identity/users') return respond([{ id: userId, displayName: 'Alex' }])
     if (path === '/api/agents') return respond([])
     if (path === '/api/v1/inference/local/hosts') return route.fulfill({ json: { data: [{
       id: userId, executorId, availability: 'offline', status: 'active', paused: false,

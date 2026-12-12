@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
-import { registerTeamAutomaticMembershipRoutes } from '../src/routes/automatic-membership-team.js'
+import { registerTeamAutomaticMembershipRoutes } from '../src/sections/identity/routes/automatic-membership-team.js'
 import {
   actorContextFor,
   externalOrgId,
@@ -131,8 +131,9 @@ const newSeen = (): Seen => ({ audits: [], created: [], domainReads: [], ruleLoo
 // UOA's verdict per team: the caller may add members to the teams listed.
 const makeApp = (calls: StubCall[], seen: Seen, administers = ['team_design', 'team_sales']) => {
   const app = Fastify({ logger: false })
-  registerTeamAutomaticMembershipRoutes(
-    app,
+  void app.register(async (scoped) => {
+    registerTeamAutomaticMembershipRoutes(
+    scoped,
     {
       config: { automaticMembership: { enabled: true } },
       prisma: makePrisma(seen),
@@ -143,6 +144,7 @@ const makeApp = (calls: StubCall[], seen: Seen, administers = ['team_design', 't
       return json({ ...teamRoster, permissions: { ...teamRoster.permissions, addMember: administers.includes(team) } })
     }),
   )
+  }, { prefix: '/api/v1/identity' })
   return app
 }
 
@@ -154,7 +156,7 @@ test('a team’s rules are read for the team the address names, as UOA authorise
     const calls: StubCall[] = []
     const seen = newSeen()
     const app = makeApp(calls, seen)
-    const res = await app.inject({ method: 'GET', url: `/api/team/automatic-membership?team=${SALES_ID}` })
+    const res = await app.inject({ method: 'GET', url: `/api/v1/identity/teams/automatic-membership?team=${SALES_ID}` })
     assert.equal(res.statusCode, 200)
     // The gate asked about Sales, with the caller's own assertion.
     assert.equal(pathOf(calls[0]), `/org/organisations/${externalOrgId}/teams/team_sales/members`)
@@ -169,7 +171,7 @@ test('with no team named, the working team’s rules are read, as before', async
     const calls: StubCall[] = []
     const seen = newSeen()
     const app = makeApp(calls, seen)
-    const res = await app.inject({ method: 'GET', url: '/api/team/automatic-membership' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/identity/teams/automatic-membership' })
     assert.equal(res.statusCode, 200)
     assert.equal(pathOf(calls[0]), `/org/organisations/${externalOrgId}/teams/team_design/members`)
     assert.deepEqual(seen.domainReads, [{ rulesTeamId: workingTeamId }])
@@ -183,7 +185,7 @@ test('a team that is not the organisation’s own is a 404 before anything leave
       const calls: StubCall[] = []
       const seen = newSeen()
       const app = makeApp(calls, seen)
-      const res = await app.inject({ method: 'GET', url: `/api/team/automatic-membership?team=${team}` })
+      const res = await app.inject({ method: 'GET', url: `/api/v1/identity/teams/automatic-membership?team=${team}` })
       assert.equal(res.statusCode, 404, team)
       assert.equal(codeOf(res.json()), 'TEAM_NOT_FOUND')
       assert.deepEqual(calls, [])
@@ -199,7 +201,7 @@ test('naming a team the caller does not administer grants nothing', async () => 
     const seen = newSeen()
     // An administrator of the team they are working in, and not of Sales.
     const app = makeApp(calls, seen, ['team_design'])
-    const res = await app.inject({ method: 'GET', url: `/api/team/automatic-membership?team=${SALES_ID}` })
+    const res = await app.inject({ method: 'GET', url: `/api/v1/identity/teams/automatic-membership?team=${SALES_ID}` })
     assert.equal(res.statusCode, 403)
     assert.equal(codeOf(res.json()), 'TEAM_ADMIN_REQUIRED')
     assert.equal(pathOf(calls[0]), `/org/organisations/${externalOrgId}/teams/team_sales/members`)
@@ -215,7 +217,7 @@ test('a repair reaches the named team’s rule and is recorded against that team
     const app = makeApp(calls, seen)
     const res = await app.inject({
       method: 'POST',
-      url: `/api/team/automatic-membership/rules/${SALES_RULE_ID}/reauthorize?team=${SALES_ID}`,
+      url: `/api/v1/identity/teams/automatic-membership/rules/${SALES_RULE_ID}/reauthorize?team=${SALES_ID}`,
     })
     assert.equal(res.statusCode, 200)
     assert.deepEqual(seen.ruleLookups[0], {
@@ -239,7 +241,7 @@ test('naming one team never reaches another team’s rule', async () => {
     const app = makeApp(calls, seen)
     const res = await app.inject({
       method: 'POST',
-      url: `/api/team/automatic-membership/rules/${DESIGN_RULE_ID}/reauthorize?team=${SALES_ID}`,
+      url: `/api/v1/identity/teams/automatic-membership/rules/${DESIGN_RULE_ID}/reauthorize?team=${SALES_ID}`,
     })
     assert.equal(res.statusCode, 404)
     assert.equal(codeOf(res.json()), 'AUTOMATIC_MEMBERSHIP_NOT_FOUND')
@@ -257,7 +259,7 @@ test('a team’s toggle attaches the named team to the domain', async () => {
     const res = await app.inject({
       method: 'PUT',
       payload: { enabled: true },
-      url: `/api/team/automatic-membership/domains/${DOMAIN_ID}?team=${SALES_ID}`,
+      url: `/api/v1/identity/teams/automatic-membership/domains/${DOMAIN_ID}?team=${SALES_ID}`,
     })
     assert.equal(res.statusCode, 200)
     assert.equal(seen.created.length, 1)

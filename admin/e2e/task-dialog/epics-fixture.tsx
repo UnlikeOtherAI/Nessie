@@ -131,7 +131,7 @@ const get = async (path: string) => {
   const route = url.pathname
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
   if (route === '/api/tasks/search') return search(url).data
-  if (route === '/api/users' || route === '/api/tasks/assignees') {
+  if (route === '/api/v1/identity/users' || route === '/api/tasks/assignees') {
     return [{ displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON }]
   }
   if (route === '/api/personal-assistant') return null

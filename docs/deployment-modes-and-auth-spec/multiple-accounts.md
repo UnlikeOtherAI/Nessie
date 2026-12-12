@@ -13,7 +13,7 @@ signed-in account's teams in one list.
   screen, "Add another account", bootstrap, dev login) mints a fresh random
   *slot* — 16 lowercase hex characters (`AccountSlotSchema`) — and its refresh
   family lives in `nessie_refresh_<slot>`, with the same attributes and
-  `/api/auth` path as `nessie_refresh`. A cookie-bearing auth request names its
+  `/api/v1/identity/auth` path as `nessie_refresh`. A cookie-bearing auth request names its
   sign-in with the `x-nessie-account-slot` header; without it the request is
   about the original `nessie_refresh`, so older clients and every session from
   before slots are unchanged. `api/src/lib/refresh-cookie.ts` is the only
@@ -22,15 +22,15 @@ signed-in account's teams in one list.
   is refused with `400 INVALID_ACCOUNT_SLOT` before any route runs.
 - **A slot may be cleared; the original cookie may not.** A slot is minted for
   one sign-in and never again, so the server can clear it without any risk of
-  erasing a newer login: `DELETE /api/auth/session` clears a named slot once
-  that slot's own session is revoked, and `GET /api/auth/accounts` clears a
+  erasing a newer login: `DELETE /api/v1/identity/auth/session` clears a named slot once
+  that slot's own session is revoked, and `GET /api/v1/identity/auth/accounts` clears a
   named slot whose whole family has ended (a slot presenting a just-rotated
   predecessor of a live family is neither listed nor cleared). The two routes
   that put a new family into an existing slot — team-switch reauthorization and
   a local context switch — leave the previous family live, so a clear keyed on
   a dead family never reaches its replacement. The original cookie keeps its
   rule: logout never clears it.
-- **`GET /api/auth/accounts`** lists the accounts the presented cookies prove,
+- **`GET /api/v1/identity/auth/accounts`** lists the accounts the presented cookies prove,
   read without rotating any (`services/signed-in-accounts.ts` over
   `services/signed-in-scope.ts`, which the public landing reads too): per
   sign-in its slot, the profile mirror (`id`, `email`, `displayName`,
@@ -38,9 +38,9 @@ signed-in account's teams in one list.
   it reaches — UOA's directory for an SSO session, the local membership tree
   otherwise. It is public because the cookies are the proof, and a present
   Origin must be one the deployment serves. Nothing new is stored anywhere:
-  identity stays UOA's, the directory is the bounded cache `GET /api/auth/me`
+  identity stays UOA's, the directory is the bounded cache `GET /api/v1/identity/auth/me`
   reads, and a browser shows at most `MAX_SIGNED_IN_ACCOUNTS` (6) sign-ins.
-- **Switching** is `POST /api/auth/refresh` naming the target slot, queued
+- **Switching** is `POST /api/v1/identity/auth/refresh` naming the target slot, queued
   through the one session coordinator like every other session change. The
   applied payload carries its slot, which becomes the tab's current one and is
   stored beside — and bound to — the bearer (`nessie.admin.account-slot`), so
@@ -49,7 +49,7 @@ signed-in account's teams in one list.
   stops rather than waking the original cookie as whoever it holds. A slot that
   has ended answers `401` and is cleared; the current account is untouched.
 - **Adding an account** is the ordinary PKCE flow with `prompt=select_account`
-  on `GET /api/auth/providers/:providerId/authorize`. UOA forwards it from its
+  on `GET /api/v1/identity/auth/providers/:providerId/authorize`. UOA forwards it from its
   hosted `GET /auth` to Google, which then shows its account chooser instead of
   silently reusing the Google account the browser is signed into; an OIDC
   provider receives the standard value as-is. The pending intent carries

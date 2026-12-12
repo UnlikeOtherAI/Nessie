@@ -24,7 +24,7 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width === 390 })
     // The fixture has no signed-in account; a 401 is the real anonymous session result.
-    await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
+    await context.route('**/api/v1/identity/auth/me', (route) => route.fulfill({ status: 401 }))
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
@@ -106,7 +106,7 @@ try {
     await page.getByRole('button', { name: /Ondřej Novák/ }).click()
     await dialogClosed()
     assert.ok((await calls(page)).some((call) => call.method === 'POST'
-      && call.path === '/api/team/members' && call.body?.uoaSub === 'subject-ondrej' && call.team === DESIGN_ID))
+      && call.path === '/api/v1/identity/teams/members' && call.body?.uoaSub === 'subject-ondrej' && call.team === DESIGN_ID))
     await confirmation('Member added', 'Ondřej Novák is now in Design.')
     await page.screenshot({ path: resolve(output, `${width}-member-added-confirmation.png`) })
 
@@ -301,7 +301,7 @@ try {
     // team's, every write names it, and the confirmation names it.
     await open('?otherTeam=1')
     const peopleRead = (await calls(page)).find((call) => call.method === 'GET'
-      && new URL(call.path, 'http://localhost').pathname === '/api/people')
+      && new URL(call.path, 'http://localhost').pathname === '/api/v1/identity/people')
     assert.equal(new URL(peopleRead?.path ?? '/', 'http://localhost').searchParams.get('team'), SALES_ID)
     await settled()
     await page.screenshot({ path: resolve(output, `${width}-other-team-roster.png`) })
@@ -316,7 +316,7 @@ try {
     await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
     await dialogClosed()
     assert.ok((await calls(page)).some((call) => call.method === 'POST'
-      && call.path === '/api/team/invitations' && call.team === SALES_ID))
+      && call.path === '/api/v1/identity/teams/invitations' && call.team === SALES_ID))
     await confirmation('Invitation sent', 'sales@example.test is invited to Sales.')
 
     // Its automatic access rules are that team's too. Signed in on an instance
@@ -331,7 +331,7 @@ try {
     await salesRepair.waitFor()
     assert.equal(await page.getByRole('button', { name: 'Re-authorize Design', exact: true }).count(), 0)
     const rulesRead = (await calls(page)).find((call) => call.method === 'GET'
-      && new URL(call.path, 'http://localhost').pathname === '/api/team/automatic-membership')
+      && new URL(call.path, 'http://localhost').pathname === '/api/v1/identity/teams/automatic-membership')
     assert.equal(new URL(rulesRead?.path ?? '/', 'http://localhost').searchParams.get('team'), SALES_ID)
     await settled()
     await page.screenshot({ path: resolve(output, `${width}-other-team-automatic-access.png`) })
@@ -339,7 +339,7 @@ try {
     await page.waitForFunction(() => window.memberManagementCalls.some((call) => call.method === 'POST'
       && call.path.endsWith('/reauthorize')))
     assert.ok((await calls(page)).some((call) => call.method === 'POST'
-      && call.path === '/api/team/automatic-membership/rules/10000000-0000-4000-8000-000000000020/reauthorize'
+      && call.path === '/api/v1/identity/teams/automatic-membership/rules/10000000-0000-4000-8000-000000000020/reauthorize'
       && call.team === SALES_ID))
     assert.deepEqual(errors, [])
     console.log(`Member management ${width}px: role, activation, removal, invitations, confirmations, team access, permissions and failures passed`)

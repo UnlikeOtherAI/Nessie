@@ -46,7 +46,7 @@ export const verifyReactionFeedback = async (browser) => {
     })
     await context.route('**/api/**', async (route) => {
       const url = new URL(route.request().url())
-      if (url.pathname === '/api/auth/me') return route.fulfill({ json: { data: me } })
+      if (url.pathname === '/api/v1/identity/auth/me') return route.fulfill({ json: { data: me } })
       if (url.pathname === '/api/projects') return route.fulfill({ json: { data: [] } })
       if (url.pathname.endsWith('/thinking')) {
         const data = url.pathname.includes('/runs/')

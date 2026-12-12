@@ -11,7 +11,7 @@ import {
   parseThreadId,
   parseUserId,
 } from '@nessie/schemas'
-import type { ChannelRecord, PersonalAssistantPresenceParticipant } from '../contracts/team.js'
+import type { ChannelRecord, PersonalAssistantPresenceParticipant } from '../sections/identity/public.js'
 import {
   canModifyChannel,
   ChannelAnnouncementPolicyError,

@@ -6,14 +6,14 @@ import type { NessieConfig } from '@nessie/config'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
-import { registerAuthAccountsRoute, SIGNED_IN_ACCOUNTS_PATH } from '../src/routes/auth-accounts.js'
-import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
+import { registerAuthAccountsRoute, SIGNED_IN_ACCOUNTS_PATH } from '../src/sections/identity/routes/auth-accounts.js'
+import { hashRefreshToken } from '../src/sections/identity/services/refresh-token-crypto.js'
 import {
   clearUoaTeamDirectoryCache,
   rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+} from '../src/sections/identity/services/uoa-directory-cache.js'
 
-// `GET /api/auth/accounts`: the accounts one browser is signed into, read from
+// `GET /api/v1/identity/auth/accounts`: the accounts one browser is signed into, read from
 // the refresh cookies it presented without consuming any of them.
 
 const APP = 'https://app.nessie.works'
@@ -240,7 +240,7 @@ test('an ended named slot is dropped and forgotten; an ended original cookie is 
   assert.equal(cleared.length, 2)
   assert.ok(cleared.some((value) => value.startsWith(`${REFRESH_COOKIE_NAME}_${SLOT_B}=;`)))
   assert.ok(cleared.some((value) => value.startsWith(`${REFRESH_COOKIE_NAME}_${SLOT_C}=;`)))
-  assert.ok(cleared.every((value) => /Path=\/api\/auth/.test(value)))
+  assert.ok(cleared.every((value) => /Path=\/api\/v1\/identity\/auth/.test(value)))
   await app.close()
 })
 

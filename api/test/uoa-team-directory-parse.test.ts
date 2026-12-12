@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchUoaTeamDirectory } from '../src/services/uoa-team-directory.js'
+import { fetchUoaTeamDirectory } from '../src/sections/identity/services/uoa-team-directory.js'
 
 const SETTINGS = {
   baseUrl: 'https://authentication.example.test',

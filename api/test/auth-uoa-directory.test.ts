@@ -7,14 +7,14 @@ import type { PrismaClient, User } from '@prisma/client'
 import { MeResponseSchema } from '@nessie/schemas'
 
 import type { SessionTokenClaims } from '../src/auth/session.js'
-import { buildMeResponse } from '../src/services/auth.js'
-import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
+import { buildMeResponse } from '../src/sections/identity/services/auth.js'
+import type { UoaTeamDirectory } from '../src/sections/identity/services/uoa-team-directory.js'
 import {
   clearUoaTeamDirectoryCache,
   readUoaTeamDirectory,
   rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
-import { clearUoaDirectoryRefreshState } from '../src/services/uoa-directory-refresh.js'
+} from '../src/sections/identity/services/uoa-directory-cache.js'
+import { clearUoaDirectoryRefreshState } from '../src/sections/identity/services/uoa-directory-refresh.js'
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -199,7 +199,7 @@ test('an invitation from another organisation is served, and names it', async ()
   clearUoaTeamDirectoryCache()
   // The production shape of F1: the session is active in "Alpha Team" and the
   // invitation belongs to a different UOA organisation the person is not a
-  // member of. `/api/auth/me` must still offer it, with the organisation name
+  // member of. `/api/v1/identity/auth/me` must still offer it, with the organisation name
   // that tells two "General" teams apart.
   rememberUoaTeamDirectory(userId, verifiedDirectory(
     [{

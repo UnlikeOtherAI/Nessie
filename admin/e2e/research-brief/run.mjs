@@ -94,7 +94,7 @@ const SOURCES_BYTES = 'title,url,accessed_at\r\n"Field trial",https://example.or
 const routeServer = async (context) => {
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
-    if (url.pathname === '/api/auth/me') {
+    if (url.pathname === '/api/v1/identity/auth/me') {
       const data = me(route.request().frame().url())
       await route.fulfill({ body: JSON.stringify({ data }), contentType: 'application/json', status: 200 })
       return

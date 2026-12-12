@@ -34,7 +34,7 @@ export type { SessionSummary } from '@nessie/schemas'
  * any of them mounts. A session that could reach them with no `roleIds` has
  * already crashed one level up. Nothing feeds a partial session either — the
  * provider persists only the bearer token and re-fetches `me` from
- * `/api/auth/me` on every mount, and the debug-session import deliberately
+ * `/api/v1/identity/auth/me` on every mount, and the debug-session import deliberately
  * discards the pasted user and re-fetches too. The field is required by
  * `MeUserSchema` and set unconditionally by `buildMeResponse`.
  */
@@ -60,7 +60,7 @@ export const useAuthProviders = () => {
 
   return useQuery<AuthProviderDescriptor[]>({
     queryKey: authKeys.providers,
-    queryFn: () => apiClient.get('/api/auth/providers'),
+    queryFn: () => apiClient.get('/api/v1/identity/auth/providers'),
     staleTime: 60_000,
   })
 }
@@ -84,7 +84,7 @@ export const useSessionMe = () => {
 
   const query = useQuery<MeResponse>({
     queryKey: authKeys.me,
-    queryFn: () => apiClient.get<MeResponse>('/api/auth/me'),
+    queryFn: () => apiClient.get<MeResponse>('/api/v1/identity/auth/me'),
     enabled: Boolean(me),
     // The session provider has already read `/me` to get here, so seeding the
     // entry with it — fresh for one interval — keeps this from firing a second
@@ -111,7 +111,7 @@ export const useUpdatePreferences = () => {
 
   return useMutation<MeResponse, Error, UserPreferences>({
     mutationFn: (preferences) =>
-      apiClient.patch<MeResponse>('/api/auth/me/preferences', preferences),
+      apiClient.patch<MeResponse>('/api/v1/identity/auth/me/preferences', preferences),
     // One write at a time, in the order they were asked for. Each answer is the
     // whole account and seeds `/me` when it lands, so two writes in flight can
     // land in the wrong order and leave the screen on the earlier choice while
@@ -185,7 +185,7 @@ export const useSessions = () => {
 
   return useQuery<SessionSummary[]>({
     queryKey: authKeys.sessions,
-    queryFn: () => apiClient.get('/api/auth/sessions'),
+    queryFn: () => apiClient.get('/api/v1/identity/auth/sessions'),
   })
 }
 
@@ -195,7 +195,7 @@ export const useRevokeSession = () => {
 
   return useMutation({
     mutationFn: (sessionId: string) =>
-      apiClient.delete<{ revoked: number }>(`/api/auth/sessions/${sessionId}`),
+      apiClient.delete<{ revoked: number }>(`/api/v1/identity/auth/sessions/${sessionId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: authKeys.sessions })
     },
@@ -206,7 +206,7 @@ export const useChangePassword = () => {
   const apiClient = useApiClient()
 
   return useMutation<{ ok: boolean }, Error, { currentPassword: string; newPassword: string }>({
-    mutationFn: (input) => apiClient.post('/api/auth/password', input),
+    mutationFn: (input) => apiClient.post('/api/v1/identity/auth/password', input),
   })
 }
 
@@ -219,7 +219,7 @@ export const useUpdateMyAvatar = () => {
 
   return useMutation<MeResponse, Error, string | null>({
     mutationFn: (avatarAttachmentId) =>
-      apiClient.patch<MeResponse>('/api/auth/me/avatar', { avatarAttachmentId }),
+      apiClient.patch<MeResponse>('/api/v1/identity/auth/me/avatar', { avatarAttachmentId }),
     onSuccess: (me) => {
       applyMeResponse(me)
     },
@@ -261,7 +261,7 @@ export const useRemoveMyUoaAvatar = () => {
   const queryClient = useQueryClient()
 
   return useMutation<{ ok: boolean }, Error, void>({
-    mutationFn: () => apiClient.delete<{ ok: boolean }>('/api/auth/me/avatar/uoa'),
+    mutationFn: () => apiClient.delete<{ ok: boolean }>('/api/v1/identity/auth/me/avatar/uoa'),
     onSuccess: () => bumpMyAvatarRevision(queryClient),
   })
 }

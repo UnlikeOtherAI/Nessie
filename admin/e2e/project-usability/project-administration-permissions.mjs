@@ -70,7 +70,7 @@ export const exerciseProjectAdministrationPermissions = async ({
 }) => {
   const password = `permissions-${runId}-password`
   const email = `project-permissions-${runId}@example.test`
-  const user = await api('/api/users', {
+  const user = await api('/api/v1/identity/users', {
     body: { displayName: `Project permissions ${runId}`, email, password, role: 'member' },
     method: 'POST',
     token,
@@ -82,7 +82,7 @@ export const exerciseProjectAdministrationPermissions = async ({
     await withPrisma((prisma) => prisma.projectMember.create({
       data: { projectId: project.id, role: 'viewer', userId: user.id },
     }))
-    const session = await api('/api/auth/session', {
+    const session = await api('/api/v1/identity/auth/session', {
       body: { email, password }, method: 'POST',
     })
     context = await openViewportContext(browser, { name: 'desktop', token: session.token })

@@ -230,7 +230,7 @@ test('TenantReturnHandoff never follows a tenant return in a native shell', () =
  * used to route in-app and stay put — leaving `general.kilomayo.nessie.works`
  * displaying a different organisation's channels, and the next load of that
  * address switching the session back. Teams with no address are not exotic:
- * `/api/hosts/address` is a `/domain/*` read scoped to this deployment's UOA
+ * `/api/v1/identity/hosts/address` is a `/domain/*` read scoped to this deployment's UOA
  * client domain, so every organisation founded on another product's domain has
  * one, and its hostname has no certificate to land on either.
  */

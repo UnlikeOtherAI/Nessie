@@ -125,7 +125,7 @@ For Reason memories, the system must link the reason to the artifact it explains
 
 - **File path**: `src/components/SignupForm.tsx`
 - **Component name**: `PhoneNumberField`
-- **API endpoint**: `POST /api/users`
+- **API endpoint**: `POST /api/v1/identity/users`
 - **Database column**: `users.phone_number`
 - **Config key**: `auth.require_phone_verification`
 - **UI element**: `signup-form > phone-field`

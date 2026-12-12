@@ -3,10 +3,10 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { createUserForOrganization } from '../src/services/users.js'
+import { createUserForOrganization } from '../src/sections/identity/services/users.js'
 
 /**
- * Where `POST /api/users` places a new member. Only standard rooms: never a
+ * Where `POST /api/v1/identity/users` places a new member. Only standard rooms: never a
  * direct message or a system channel, whose membership is bootstrap-owned.
  * Somebody's Personal Assistant DM matters most — a reply there treats its one
  * member as its whole audience (`soleReaderOfChannel`), so a second member

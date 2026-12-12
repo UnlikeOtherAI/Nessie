@@ -15,7 +15,7 @@ import {
 
 /**
  * Refusal coverage for the account-bound team-switch recovery
- * discriminant on POST /api/auth/session: expectedTeam is valid ONLY as
+ * discriminant on POST /api/v1/identity/auth/session: expectedTeam is valid ONLY as
  * a complete providerId=uoa code exchange accompanied by a current Bearer
  * Nessie session for the same immutable UOA identity. Every refusal runs
  * BEFORE the billing confirm (a POST side effect), before any local mutation,
@@ -33,7 +33,7 @@ test('expectedTeam with a password login is refused before any exchange', async 
 
   const response = await app.inject({
     method: 'POST',
-    url: '/api/auth/session',
+    url: '/api/v1/identity/auth/session',
     headers: { 'content-type': 'application/json' },
     payload: JSON.stringify({
       email: 'alice@example.com',

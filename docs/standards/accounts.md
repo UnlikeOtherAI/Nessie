@@ -7,7 +7,7 @@ rule**. Plan: [`plans/2026-09-26-admin-ux-overhaul.md`](../plans/2026-09-26-admi
 accounts".
 
 - **One read model, six stores, no second table.** An account is a login a
-  person or the company holds at another service. `GET /api/accounts` projects
+  person or the company holds at another service. `GET /api/v1/identity/accounts` projects
   the stores that already hold them — comms connections (Google, Microsoft,
   Slack), connected mailboxes, ticket tool connections, personal AI plans,
   cloud browser accounts at every level, and a person's own app connections —
@@ -41,7 +41,7 @@ accounts".
   address cannot name is an error. An account the viewer may not see answers
   exactly as one that does not exist.
 - **One grant write, into the table that already decides.**
-  `PUT /api/accounts/:id/agents/:agentId` fans out, through each store's own
+  `PUT /api/v1/identity/accounts/:id/agents/:agentId` fans out, through each store's own
   writer and under its own guard: a mailbox's access row
   (`setMailboxAgentAccess` under `loadManageableMailboxConnection`), a shared
   app connection's policy entry for every capability it provides
@@ -57,12 +57,12 @@ accounts".
   row. The agent's own mailbox tools are read and shown beside each row, never
   written by it ([connected mailboxes](connected-mailboxes.md)).
 - **`AllowAgents` is the one grant component.** Given an account it renders
-  "Agents with access"; given an agent (`GET /api/accounts/for-agent/:agentId`)
+  "Agents with access"; given an agent (`GET /api/v1/identity/accounts/for-agent/:agentId`)
   it renders the same decisions from the agent's side for its Access tab. Only
   agents the viewer may see are listed — `buildVisibleAgentWhere`, the agents
   list's own rule.
 - **Check access composes the runtime's evaluators; it never restates them.**
-  `GET /api/accounts/:id/access-check?agentId=&context=direct|unattended|channel:<id>`
+  `GET /api/v1/identity/accounts/:id/access-check?agentId=&context=direct|unattended|channel:<id>`
   answers six steps in order — signed in, what the provider permits, the
   agent's grant, its own tools, whether a run asked from there reaches this
   account, rules and approvals — each with a reason code, a sentence and at
@@ -81,7 +81,7 @@ accounts".
   a protected operation needs a current descriptor grant. A catalogue's
   default label reports sparse policy, while this read reports the effective
   requester, scope, grant and credential outcome.
-- **Used in names only what the viewer may see.** `GET /api/accounts/:id`
+- **Used in names only what the viewer may see.** `GET /api/v1/identity/accounts/:id`
   lists what depends on the account from each store's own relation — access
   rows, standing send permissions, automations whose filter names the
   account, projects syncing through it, agents pinned to a plan, agents'

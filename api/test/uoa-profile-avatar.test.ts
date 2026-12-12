@@ -6,7 +6,7 @@ import multipart from '@fastify/multipart'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerProfileAvatarRoutes } from '../src/routes/profile-avatar.js'
+import { registerProfileAvatarRoutes } from '../src/sections/identity/routes/profile-avatar.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -69,10 +69,12 @@ const actorContextFor = (actorId: string): AuthorizedActionContext => ({
 const makeApp = async (actorContext: AuthorizedActionContext, lookups: string[] = []) => {
   const app = Fastify({ logger: false })
   await app.register(multipart)
-  registerProfileAvatarRoutes(app, {
+  void app.register(async (scoped) => {
+    registerProfileAvatarRoutes(scoped, {
     prisma: makePrisma(lookups),
     requireActorContext: () => actorContext,
   } as unknown as Parameters<typeof registerProfileAvatarRoutes>[1])
+  }, { prefix: '/api/v1/identity' })
   return app
 }
 
@@ -96,7 +98,7 @@ const multipartBody = (
 
 type StubCall = { url: string; method: string; authorization?: string }
 
-test('PUT /api/auth/me/avatar/uoa relays the crop to the actor\'s own subject', async () => {
+test('PUT /api/v1/identity/auth/me/avatar/uoa relays the crop to the actor\'s own subject', async () => {
   await withUoaEnv(async () => {
     const lookups: string[] = []
     const app = await makeApp(actorContextFor(userId), lookups)
@@ -119,7 +121,7 @@ test('PUT /api/auth/me/avatar/uoa relays the crop to the actor\'s own subject', 
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/auth/me/avatar/uoa',
+        url: '/api/v1/identity/auth/me/avatar/uoa',
         payload: body.payload,
         headers: body.headers,
       })
@@ -142,7 +144,7 @@ test('PUT /api/auth/me/avatar/uoa relays the crop to the actor\'s own subject', 
   })
 })
 
-test('DELETE /api/auth/me/avatar/uoa clears the photo at UOA', async () => {
+test('DELETE /api/v1/identity/auth/me/avatar/uoa clears the photo at UOA', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(userId))
     const calls: StubCall[] = []
@@ -153,7 +155,7 @@ test('DELETE /api/auth/me/avatar/uoa clears the photo at UOA', async () => {
     }) as unknown as typeof fetch
 
     try {
-      const response = await app.inject({ method: 'DELETE', url: '/api/auth/me/avatar/uoa' })
+      const response = await app.inject({ method: 'DELETE', url: '/api/v1/identity/auth/me/avatar/uoa' })
 
       assert.equal(response.statusCode, 200)
       assert.equal(calls[0]?.method, 'DELETE')
@@ -183,14 +185,14 @@ test('a member with no UOA subject cannot reach the full-trust relay', async () 
     try {
       const put = await app.inject({
         method: 'PUT',
-        url: '/api/auth/me/avatar/uoa',
+        url: '/api/v1/identity/auth/me/avatar/uoa',
         payload: body.payload,
         headers: body.headers,
       })
       assert.equal(put.statusCode, 404)
       assert.equal(put.json().error.code, 'UOA_PROFILE_NOT_LINKED')
 
-      const removed = await app.inject({ method: 'DELETE', url: '/api/auth/me/avatar/uoa' })
+      const removed = await app.inject({ method: 'DELETE', url: '/api/v1/identity/auth/me/avatar/uoa' })
       assert.equal(removed.statusCode, 404)
     } finally {
       globalThis.fetch = originalFetch
@@ -199,7 +201,7 @@ test('a member with no UOA subject cannot reach the full-trust relay', async () 
   })
 })
 
-test('PUT /api/auth/me/avatar/uoa rejects a non-raster upload before relaying', async () => {
+test('PUT /api/v1/identity/auth/me/avatar/uoa rejects a non-raster upload before relaying', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(userId))
     const originalFetch = globalThis.fetch
@@ -211,7 +213,7 @@ test('PUT /api/auth/me/avatar/uoa rejects a non-raster upload before relaying', 
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/auth/me/avatar/uoa',
+        url: '/api/v1/identity/auth/me/avatar/uoa',
         payload: body.payload,
         headers: body.headers,
       })
@@ -225,7 +227,7 @@ test('PUT /api/auth/me/avatar/uoa rejects a non-raster upload before relaying', 
   })
 })
 
-test('PUT /api/auth/me/avatar/uoa rejects an image over the 1 MiB ceiling', async () => {
+test('PUT /api/v1/identity/auth/me/avatar/uoa rejects an image over the 1 MiB ceiling', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(userId))
     const originalFetch = globalThis.fetch
@@ -237,7 +239,7 @@ test('PUT /api/auth/me/avatar/uoa rejects an image over the 1 MiB ceiling', asyn
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/auth/me/avatar/uoa',
+        url: '/api/v1/identity/auth/me/avatar/uoa',
         payload: body.payload,
         headers: body.headers,
       })
@@ -266,7 +268,7 @@ test('a UOA refusal surfaces as a 400 and an outage as a 502', async () => {
       try {
         const response = await app.inject({
           method: 'PUT',
-          url: '/api/auth/me/avatar/uoa',
+          url: '/api/v1/identity/auth/me/avatar/uoa',
           payload: body.payload,
           headers: body.headers,
         })
@@ -291,7 +293,7 @@ test('the relay is inert when the deployment has no UOA', async () => {
   }) as unknown as typeof fetch
 
   try {
-    const removed = await app.inject({ method: 'DELETE', url: '/api/auth/me/avatar/uoa' })
+    const removed = await app.inject({ method: 'DELETE', url: '/api/v1/identity/auth/me/avatar/uoa' })
     assert.equal(removed.statusCode, 404)
     assert.equal(removed.json().error.code, 'UOA_PROFILE_NOT_LINKED')
   } finally {

@@ -33,7 +33,7 @@ const connection = {
 }
 const client = {
   get: async (path: string) => {
-    if (path === '/api/accounts?scope=me') return {
+    if (path === '/api/v1/identity/accounts?scope=me') return {
       accounts: sessionStorage.getItem('google-fixture-connected') ? [account] : [],
     }
     if (path === '/api/comms/providers') {
@@ -42,10 +42,10 @@ const client = {
     }
     if (path === '/api/comms/connections') return { connections: [connection] }
     if (path === '/api/comms/connections/google-fixture') return connection
-    if (path === '/api/accounts/comms%3Agoogle-fixture') return {
+    if (path === '/api/v1/identity/accounts/comms%3Agoogle-fixture') return {
       account, usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 },
     }
-    if (path.endsWith('/agents')) return path.startsWith('/api/accounts/')
+    if (path.endsWith('/agents')) return path.startsWith('/api/v1/identity/accounts/')
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Google when you ask.' } : []
     if (path === '/api/workflow-runs?status=failed') return []
     if (path === '/api/gmail/send-grants') return { grants: [] }

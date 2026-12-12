@@ -13,7 +13,7 @@ import { call } from '../navigation/lib/seed.mjs'
  */
 export const seedAccounts = async (seed) => {
   const suffix = Date.now().toString(36)
-  const me = await call('/api/auth/me', { token: seed.token })
+  const me = await call('/api/v1/identity/auth/me', { token: seed.token })
   const userId = me.user.id
   const organizationId = me.context.organizationId
   const teamId = seed.team.id

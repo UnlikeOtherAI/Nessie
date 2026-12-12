@@ -9,12 +9,12 @@ import {
   clearUoaTeamDirectoryCache,
   readUoaTeamDirectory,
   rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+} from '../src/sections/identity/services/uoa-directory-cache.js'
 import {
   clearUoaDirectoryRefreshState,
   refreshStaleUoaTeamDirectory,
-} from '../src/services/uoa-directory-refresh.js'
-import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
+} from '../src/sections/identity/services/uoa-directory-refresh.js'
+import type { UoaTeamDirectory } from '../src/sections/identity/services/uoa-team-directory.js'
 
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
   format: 'pem', type: 'pkcs8',
@@ -274,7 +274,7 @@ test('a failing UOA read is attempted once per cooldown, not once per call', asy
 
   // Sequential, not concurrent: the in-flight map cannot help here. A failed
   // read leaves the copy's age untouched, so without the attempt cooldown each
-  // of these would hang a fresh upstream timeout off `/api/auth/me`.
+  // of these would hang a fresh upstream timeout off `/api/v1/identity/auth/me`.
   await refreshStaleUoaTeamDirectory(prisma, refreshInput, deps)
   await refreshStaleUoaTeamDirectory(prisma, refreshInput, deps)
   await refreshStaleUoaTeamDirectory(prisma, refreshInput, deps)

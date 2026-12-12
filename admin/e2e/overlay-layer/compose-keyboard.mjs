@@ -14,7 +14,7 @@ export const composeKeyboardCase = async (browser, shot) => {
       window.ReactNativeWebView = { postMessage() {} }
     }, formFactor)
     await context.route('**/api/**', (route) => {
-      if (new URL(route.request().url()).pathname === '/api/auth/me') {
+      if (new URL(route.request().url()).pathname === '/api/v1/identity/auth/me') {
         return route.fulfill({ json: { data: {
           context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
           memberships: [],

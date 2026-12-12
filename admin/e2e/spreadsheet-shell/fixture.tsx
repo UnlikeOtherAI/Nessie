@@ -131,7 +131,7 @@ window.fetch = async (input, init) => {
   )
   // The wasm and the `.icalc` are real assets served by this same origin.
   if (!url.pathname.startsWith('/api/')) return realFetch(input as RequestInfo, init)
-  if (url.pathname === '/api/auth/me') return Response.json({ data: me })
+  if (url.pathname === '/api/v1/identity/auth/me') return Response.json({ data: me })
   if (url.pathname === `/api/knowledge-base/pages/${PAGE_ID}/spreadsheet`) {
     return Response.json({ data: bootstrap })
   }

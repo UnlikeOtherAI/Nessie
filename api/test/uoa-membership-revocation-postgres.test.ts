@@ -7,8 +7,8 @@ import { PrismaClient } from '@prisma/client'
 import {
   buildUoaAssertedTeams,
   reconcileUoaMembershipProjection,
-} from '../src/services/uoa-roles.js'
-import { loadUserMemberships } from '../src/services/auth.js'
+} from '../src/sections/identity/services/uoa-roles.js'
+import { loadUserMemberships } from '../src/sections/identity/services/auth.js'
 
 /**
  * The revocation half of the membership projection (2026-09-05 API review,

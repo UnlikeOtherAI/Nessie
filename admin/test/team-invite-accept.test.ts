@@ -142,12 +142,12 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : null
     calls.push({ body, method, path })
-    if (path === '/api/auth/me') return jsonResponse(currentMe)
-    if (path === '/api/auth/providers') return jsonResponse([])
-    if (path === '/api/team/invitations/invite-1/accept') {
+    if (path === '/api/v1/identity/auth/me') return jsonResponse(currentMe)
+    if (path === '/api/v1/identity/auth/providers') return jsonResponse([])
+    if (path === '/api/v1/identity/teams/invitations/invite-1/accept') {
       return jsonResponse({ ok: true, organizationId: 'uoa-org-2', teamId: 'uoa-team-2' })
     }
-    if (path === '/api/auth/uoa/team') {
+    if (path === '/api/v1/identity/auth/uoa/team') {
       return jsonResponse({ me: switchedMe, token: 'switched-token' })
     }
     return new Response('unexpected request', { status: 500 })
@@ -221,15 +221,15 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
       {
         body: { organizationId: 'uoa-org-2', teamId: 'uoa-team-2' },
         method: 'POST',
-        path: '/api/team/invitations/invite-1/accept',
+        path: '/api/v1/identity/teams/invitations/invite-1/accept',
       },
     )
     assert.deepEqual(
-      calls.find((call) => call.path === '/api/auth/uoa/team'),
+      calls.find((call) => call.path === '/api/v1/identity/auth/uoa/team'),
       {
         body: { organizationId: 'uoa-org-2', teamId: 'uoa-team-2' },
         method: 'POST',
-        path: '/api/auth/uoa/team',
+        path: '/api/v1/identity/auth/uoa/team',
       },
     )
     assert.equal(container.querySelector('output')?.getAttribute('data-location'), '/channels')

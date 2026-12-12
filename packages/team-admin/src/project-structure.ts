@@ -469,7 +469,7 @@ export const createTeamForUser = async (
     select: { externalOrgId: true },
   })
   if (organization?.externalOrgId) {
-    throw new UoaBoundOrganizationError('POST /api/teams/teams')
+    throw new UoaBoundOrganizationError('POST /api/v1/identity/teams/teams')
   }
   const project = await prisma.project.findFirst({
     where: {

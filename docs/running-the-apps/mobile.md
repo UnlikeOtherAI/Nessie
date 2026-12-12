@@ -193,7 +193,7 @@ lower-right safe area. It opens the same Session debug panel with an empty JSON
 textarea. Paste the JSON copied from **Session debug** on another signed-in
 Nessie device and choose **Sign in with session** to use that session's current
 access bearer. The target app checks that the dump names the same configured
-API, validates the bearer with `/api/auth/me`, and trusts only the server's live
+API, validates the bearer with `/api/v1/identity/auth/me`, and trusts only the server's live
 identity response; it never restores or uploads the dump's claims, cookies,
 local storage, or user/context fields. This is temporary debug access: the
 httpOnly refresh credential cannot be copied, the imported bearer is never

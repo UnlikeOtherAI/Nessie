@@ -65,7 +65,7 @@ export const useTeams = () => {
 
   return useQuery<TeamRecord[]>({
     queryKey: teamKeys.all,
-    queryFn: () => apiClient.get('/api/teams'),
+    queryFn: () => apiClient.get('/api/v1/identity/teams'),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   })
@@ -81,7 +81,7 @@ export const useRenameTeam = () => {
     // there; omitting it leaves the current address alone.
     mutationFn: ({ name, slug, teamId }: { name: string; slug?: string; teamId: string }) =>
       apiClient.patch<{ id: string; name: string; slug?: string }>(
-        `/api/teams/${teamId}`,
+        `/api/v1/identity/teams/${teamId}`,
         { name, ...(slug === undefined ? {} : { slug }) },
       ),
     onSuccess: () => {
@@ -116,7 +116,7 @@ export const useCreateTeam = () => {
 
   return useMutation({
     mutationFn: (input: { name: string; projectId: string }) =>
-      apiClient.post<TeamRecord>('/api/teams', input),
+      apiClient.post<TeamRecord>('/api/v1/identity/teams', input),
     onSuccess: () => {
       void queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION)
     },
@@ -131,7 +131,7 @@ export const useUpdateTeamCallProvider = () => {
   return useMutation({
     mutationFn: (input: { callProvider: TeamRecord['callProvider']; teamId: string }) =>
       apiClient.patch<Pick<TeamRecord, 'callProvider' | 'id'>>(
-        `/api/teams/${input.teamId}/settings`,
+        `/api/v1/identity/teams/${input.teamId}/settings`,
         { callProvider: input.callProvider },
       ),
     onSuccess: (updated) => {

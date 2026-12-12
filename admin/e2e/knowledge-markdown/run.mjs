@@ -61,7 +61,7 @@ const main = async () => {
       waitFor(adminUrl, async (response) => response.status === 200 && (await response.text()).includes('@vite/client')),
     ])
     console.log('knowledge-markdown e2e: services ready')
-    const login = await (await fetch(`${apiUrl}/api/auth/dev-login`)).json()
+    const login = await (await fetch(`${apiUrl}/api/v1/identity/auth/dev-login`)).json()
     const token = login.data.token
     const call = async (path, init = {}) => {
       const response = await fetch(`${apiUrl}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, ...init.headers } })

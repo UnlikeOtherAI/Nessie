@@ -146,10 +146,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     const url = new URL(request.url())
     const { pathname } = url
     const method = request.method()
-    if (pathname === '/api/auth/accounts' && method === 'GET') {
+    if (pathname === '/api/v1/identity/auth/accounts' && method === 'GET') {
       return json(route, { accounts: [] })
     }
-    if (pathname === '/api/teams' && method === 'GET') return json(route, [{
+    if (pathname === '/api/v1/identity/teams' && method === 'GET') return json(route, [{
       id: ids.team, name: 'Support', projectId: ids.mailbox, callProvider: 'jitsi', createdAt: now,
     }, {
       id: ids.otherTeam, name: 'Billing', projectId: ids.mailbox, callProvider: 'jitsi', createdAt: now,

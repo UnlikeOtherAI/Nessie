@@ -81,16 +81,16 @@ export const registerAccountSlotGuard = (app: FastifyInstance): void => {
   })
 }
 
-// The refresh cookie is scoped to /api/auth (every mint, refresh, and logout
-// route lives there) and never readable by JavaScript. In production the admin
-// and API are different subdomains, so the cross-site request needs
+// The refresh cookie is scoped to /api/v1/identity/auth (every mint, refresh,
+// and logout route lives there) and never readable by JavaScript. In production
+// the admin and API are different subdomains, so the cross-site request needs
 // SameSite=None; Secure; locally they share an origin via the Vite proxy, where
 // Lax over http is correct.
 const cookieOptions = (mode: NessieConfig['mode']) => ({
   httpOnly: true,
   secure: mode !== 'local',
   sameSite: (mode === 'local' ? 'lax' : 'none') as 'lax' | 'none',
-  path: '/api/auth',
+  path: '/api/v1/identity/auth',
 })
 
 export const setRefreshCookie = (

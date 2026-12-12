@@ -6,7 +6,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerTeamAvatarRoutes } from '../src/routes/team-avatar.js'
+import { registerTeamAvatarRoutes } from '../src/sections/identity/routes/team-avatar.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -100,10 +100,12 @@ test('team picker relays only team pictures the signed-in user may access', asyn
   await withUoaEnv(async () => {
     const app = Fastify({ logger: false })
     await app.register(multipart)
-    registerTeamAvatarRoutes(app, {
+    void app.register(async (scoped) => {
+      registerTeamAvatarRoutes(scoped, {
       prisma,
       requireActorContext: () => actorContext,
     } as unknown as Parameters<typeof registerTeamAvatarRoutes>[1])
+    }, { prefix: '/api/v1/identity' })
 
     const calls: string[] = []
     const originalFetch = globalThis.fetch
@@ -117,7 +119,7 @@ test('team picker relays only team pictures the signed-in user may access', asyn
     try {
       const memberResponse = await app.inject({
         method: 'GET',
-        url: `/api/teams/${memberTeamId}/avatar`,
+        url: `/api/v1/identity/teams/${memberTeamId}/avatar`,
       })
       assert.equal(memberResponse.statusCode, 200)
       assert.equal(
@@ -127,7 +129,7 @@ test('team picker relays only team pictures the signed-in user may access', asyn
 
       const crossOrgMemberResponse = await app.inject({
         method: 'GET',
-        url: `/api/teams/${otherOrgTeamId}/avatar`,
+        url: `/api/v1/identity/teams/${otherOrgTeamId}/avatar`,
       })
       assert.equal(crossOrgMemberResponse.statusCode, 200)
       assert.equal(
@@ -137,7 +139,7 @@ test('team picker relays only team pictures the signed-in user may access', asyn
 
       const nonMemberResponse = await app.inject({
         method: 'GET',
-        url: `/api/teams/${otherTeamId}/avatar`,
+        url: `/api/v1/identity/teams/${otherTeamId}/avatar`,
       })
       assert.equal(nonMemberResponse.statusCode, 404)
       assert.equal(nonMemberResponse.json().error.code, 'AVATAR_NOT_FOUND')

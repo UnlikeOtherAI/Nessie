@@ -50,9 +50,9 @@ export const resolveAvatarSource = (
 export const uoaAvatarPath = (
   sources: Pick<AvatarSources, 'userId' | 'uoaSub'>,
 ): string | null => {
-  if (sources.userId) return `/api/users/${sources.userId}/avatar`
+  if (sources.userId) return `/api/v1/identity/users/${sources.userId}/avatar`
   if (sources.uoaSub) {
-    return `/api/team/members/${encodeURIComponent(sources.uoaSub)}/avatar`
+    return `/api/v1/identity/teams/members/${encodeURIComponent(sources.uoaSub)}/avatar`
   }
   return null
 }

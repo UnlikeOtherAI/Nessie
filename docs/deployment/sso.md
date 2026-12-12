@@ -13,7 +13,7 @@ standard OIDC — Nessie integrates via UOA's config-JWT flow
 **How it works**
 
 - The API serves a signed RS256 **config JWT** at
-  `GET /api/auth/sso/config` (the `config_url`) and the matching **JWKS** at
+  `GET /api/v1/identity/auth/sso/config` (the `config_url`) and the matching **JWKS** at
   `GET /.well-known/jwks.json`, both on `api.nessie.works`. The
   config allowlists both the hosted web callback and the native desktop
   callback: `nessie://auth/callback`. The config endpoint accepts
@@ -75,7 +75,7 @@ standard OIDC — Nessie integrates via UOA's config-JWT flow
    auto-onboarding, and then rejects `/auth/token` with 401 because no
    `api.nessie.works` client secret exists.
 2. Validate the config JWT (optional sanity check):
-   `curl -XPOST <uoa>/config/validate -d '{"config_url":"https://api.nessie.works/api/auth/sso/config"}'`
+   `curl -XPOST <uoa>/config/validate -d '{"config_url":"https://api.nessie.works/api/v1/identity/auth/sso/config"}'`
    — expect `schema_valid: true`, `domain_match: true`. The signature check
    stays `false` until UOA stores the JWKS at approval time.
 3. Click **Sign in with SSO** once. UOA captures an integration request

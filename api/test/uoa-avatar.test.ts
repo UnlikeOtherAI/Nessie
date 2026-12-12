@@ -5,12 +5,12 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerUserRoutes } from '../src/routes/users.js'
+import { registerUserRoutes } from '../src/sections/identity/routes/users.js'
 import {
   fetchUoaUserAvatar,
   resolveUoaAvatarSubject,
   UoaAvatarUnavailableError,
-} from '../src/services/uoa-avatar.js'
+} from '../src/sections/identity/services/uoa-avatar.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000099'
@@ -118,13 +118,15 @@ const actorContext: AuthorizedActionContext = {
 
 const makeApp = () => {
   const app = Fastify({ logger: false })
-  registerUserRoutes(app, {
+  void app.register(async (scoped) => {
+    registerUserRoutes(scoped, {
     MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
     prisma: makePrisma(),
     requireActorContext: () => actorContext,
     requireOwner: () => true,
     resolveMembershipRole: (role: string) => role,
   } as unknown as Parameters<typeof registerUserRoutes>[1])
+  }, { prefix: '/api/v1/identity' })
   return app
 }
 
@@ -226,7 +228,7 @@ test('fetchUoaUserAvatar is a no-op when UOA is not configured', async () => {
   }
 })
 
-test('GET /api/users/:userId/avatar relays the image for a linked user', async () => {
+test('GET /api/v1/identity/users/:userId/avatar relays the image for a linked user', async () => {
   await withUoaEnv(async () => {
     const app = makeApp()
     const originalFetch = globalThis.fetch
@@ -238,7 +240,7 @@ test('GET /api/users/:userId/avatar relays the image for a linked user', async (
     try {
       const response = await app.inject({
         method: 'GET',
-        url: `/api/users/${linkedUserId}/avatar`,
+        url: `/api/v1/identity/users/${linkedUserId}/avatar`,
       })
 
       assert.equal(response.statusCode, 200)
@@ -255,7 +257,7 @@ test('GET /api/users/:userId/avatar relays the image for a linked user', async (
   })
 })
 
-test('GET /api/users/:userId/avatar 404s an unlinked user without calling UOA', async () => {
+test('GET /api/v1/identity/users/:userId/avatar 404s an unlinked user without calling UOA', async () => {
   await withUoaEnv(async () => {
     const app = makeApp()
     const originalFetch = globalThis.fetch
@@ -266,7 +268,7 @@ test('GET /api/users/:userId/avatar 404s an unlinked user without calling UOA', 
     try {
       const response = await app.inject({
         method: 'GET',
-        url: `/api/users/${unlinkedUserId}/avatar`,
+        url: `/api/v1/identity/users/${unlinkedUserId}/avatar`,
       })
 
       assert.equal(response.statusCode, 404)
@@ -280,7 +282,7 @@ test('GET /api/users/:userId/avatar 404s an unlinked user without calling UOA', 
   })
 })
 
-test('GET /api/users/:userId/avatar 404s a user linked in another organization', async () => {
+test('GET /api/v1/identity/users/:userId/avatar 404s a user linked in another organization', async () => {
   await withUoaEnv(async () => {
     const app = makeApp()
     const originalFetch = globalThis.fetch
@@ -291,7 +293,7 @@ test('GET /api/users/:userId/avatar 404s a user linked in another organization',
     try {
       const response = await app.inject({
         method: 'GET',
-        url: `/api/users/${otherOrgUserId}/avatar`,
+        url: `/api/v1/identity/users/${otherOrgUserId}/avatar`,
       })
 
       assert.equal(response.statusCode, 404)
@@ -302,7 +304,7 @@ test('GET /api/users/:userId/avatar 404s a user linked in another organization',
   })
 })
 
-test('GET /api/users/:userId/avatar reports an upstream failure as 502', async () => {
+test('GET /api/v1/identity/users/:userId/avatar reports an upstream failure as 502', async () => {
   await withUoaEnv(async () => {
     const app = makeApp()
     const originalFetch = globalThis.fetch
@@ -312,7 +314,7 @@ test('GET /api/users/:userId/avatar reports an upstream failure as 502', async (
     try {
       const response = await app.inject({
         method: 'GET',
-        url: `/api/users/${linkedUserId}/avatar`,
+        url: `/api/v1/identity/users/${linkedUserId}/avatar`,
       })
 
       assert.equal(response.statusCode, 502)

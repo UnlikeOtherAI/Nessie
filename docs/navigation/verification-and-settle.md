@@ -18,7 +18,7 @@ What it does, per run:
   `DATABASE_URL` — a server already listening on either port is used as it
   stands, so it costs nothing next to a running `pnpm dev`;
 - signs in through the product's own doors — the one-time owner bootstrap on
-  a fresh database, `GET /api/auth/dev-login` on a database that already has
+  a fresh database, `GET /api/v1/identity/auth/dev-login` on a database that already has
   an owner — and seeds one organisation with its project and two channels
   through `POST /api/channels`;
 - drives Chromium (`playwright-core`, no `@playwright/test`) at 390×844,

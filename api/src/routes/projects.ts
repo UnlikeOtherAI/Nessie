@@ -13,7 +13,7 @@ import {
   ProjectMemberRecordSchema,
   ProjectRecordSchema,
   UpdateProjectBodySchema,
-} from '../contracts/team.js'
+} from '../sections/identity/public.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { canAccessAttachment, isRelinkableAttachment } from '../services/attachments.js'

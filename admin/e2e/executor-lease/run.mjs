@@ -106,7 +106,7 @@ const openContext = async (browser, { leases, width }) => {
     const respond = (data) => route.fulfill({ json: { data } })
     // The session provider asks who is signed in; the fixture is nobody,
     // which also keeps the shared event stream closed.
-    if (path.startsWith('/api/auth/')) return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'fixture' } } })
+    if (path.startsWith('/api/v1/identity/auth/')) return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'fixture' } } })
     if (path === '/api/executor-leases' && method === 'GET') {
       state.leaseReads.push(url.searchParams.get('threadId'))
       return respond(state.leases)
@@ -122,7 +122,7 @@ const openContext = async (browser, { leases, width }) => {
     if (path === '/api/executors') return respond([executor])
     if (path === `/api/executors/${executorId}/access`) return respond(access)
     if (path === `/api/executors/${executorId}/leases`) return respond(state.machine)
-    if (path === '/api/users') return respond(users)
+    if (path === '/api/v1/identity/users') return respond(users)
     if (path === '/api/agents') return respond([])
     if (path === '/api/v1/inference/local/hosts') {
       return route.fulfill({

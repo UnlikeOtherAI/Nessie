@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { ExternalAuthTeam } from '../src/services/identity-display.js'
+import type { ExternalAuthTeam } from '../src/sections/identity/services/identity-display.js'
 import {
   mapUoaMemberRole,
   NO_UOA_ROLE_CLAIMS,
   projectUoaRoles,
   resolveUoaRoleClaims,
   UoaUnrecognizedRoleError,
-} from '../src/services/uoa-roles.js'
+} from '../src/sections/identity/services/uoa-roles.js'
 import {
   materializeTeamTargetInTransaction,
-} from '../src/services/team-target.js'
+} from '../src/sections/identity/services/team-target.js'
 
 const TEAM_ID = 'uoa-ws-1'
 

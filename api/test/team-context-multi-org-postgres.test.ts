@@ -7,8 +7,8 @@ import { PrismaClient } from '@prisma/client'
 import {
   resolveUoaLocalSessionContext,
   UoaLocalSessionBindingError,
-} from '../src/services/uoa-session-context.js'
-import { resolveUoaTeamContext } from '../src/services/team-context.js'
+} from '../src/sections/identity/services/uoa-session-context.js'
+import { resolveUoaTeamContext } from '../src/sections/identity/services/team-context.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

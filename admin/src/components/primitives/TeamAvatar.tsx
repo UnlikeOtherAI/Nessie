@@ -5,11 +5,11 @@ import { identityInitials } from '../../lib/identity-shape'
 // The company picture UnlikeOtherAI holds for a team. The relay needs a
 // bearer token, so it is fetched as an object URL rather than dropped into an
 // <img src> (see lib/uploads).
-export const TEAM_AVATAR_PATH = '/api/team/avatar'
+export const TEAM_AVATAR_PATH = '/api/v1/identity/teams/avatar'
 
 export const teamAvatarPath = (teamId?: string | null): string | null => {
   if (teamId === null) return null
-  return teamId ? `/api/teams/${encodeURIComponent(teamId)}/avatar` : TEAM_AVATAR_PATH
+  return teamId ? `/api/v1/identity/teams/${encodeURIComponent(teamId)}/avatar` : TEAM_AVATAR_PATH
 }
 
 type TeamAvatarProps = {

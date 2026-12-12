@@ -113,7 +113,7 @@ const mount = async (element: ReturnType<typeof h>, post: Post) => {
   const calls: Call[] = []
   const getPage = async (path: string) => {
     calls.push({ method: 'GET', path })
-    const items = path.startsWith('/api/team/members/candidates')
+    const items = path.startsWith('/api/v1/identity/teams/members/candidates')
       ? [{ displayName: 'Ada Lovelace', email: 'ada@example.test', uoaSub: 'subject-ada' }]
       : TARGETS
     return {
@@ -264,7 +264,7 @@ test('adding someone already in the organisation confirms who joined', async () 
     assert.ok(candidate, 'the matching organisation member is offered')
     await harness.click(candidate as HTMLButtonElement)
 
-    assert.ok(harness.calls.some((call) => call.method === 'POST' && call.path === '/api/team/members'))
+    assert.ok(harness.calls.some((call) => call.method === 'POST' && call.path === '/api/v1/identity/teams/members'))
     assert.equal(closed, 1)
     assert.deepEqual(harness.toasts(), ['Member addedAda Lovelace is now in your team.x'])
   } finally {
@@ -288,13 +288,13 @@ test('resending and cancelling a pending invitation each confirm with the addres
   try {
     await harness.click(harness.button('Resend'))
     assert.deepEqual(harness.calls.filter((call) => call.method === 'POST').map((call) => call.path),
-      ['/api/organization/member-invitations/invite-1/resend'])
+      ['/api/v1/identity/organizations/member-invitations/invite-1/resend'])
     assert.deepEqual(harness.toasts(), ['Invitation sent againWe’ve emailed pending@example.test again.x'])
 
     await harness.click(harness.button('Cancel invitation'))
     assert.match(harness.body.textContent ?? '', /Pending won’t be able to use it to join Design\./)
     await harness.click(harness.button('Cancel invitation'))
-    assert.ok(harness.calls.some((call) => call.path === '/api/organization/member-invitations/invite-1/revoke'))
+    assert.ok(harness.calls.some((call) => call.path === '/api/v1/identity/organizations/member-invitations/invite-1/revoke'))
     assert.equal(harness.toasts()[0], 'Invitation cancelledYou can invite pending@example.test again at any time.x')
   } finally {
     await harness.unmount()

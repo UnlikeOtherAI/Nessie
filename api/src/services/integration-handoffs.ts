@@ -12,7 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import type { createRealtimeHub } from '../realtime/hub.js'
-import { ChannelRecordSchema } from '../contracts/team.js'
+import { ChannelRecordSchema } from '../sections/identity/public.js'
 import { ThreadRecordSchema } from '../contracts/messaging.js'
 import { enqueueRunExecution } from '@nessie/db'
 import { publishMessageNew } from './message-delivery.js'

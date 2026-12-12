@@ -23,7 +23,7 @@ import {
 } from '../contracts/scoped-settings.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
+import { resolveOrganizationAdministrationAccess } from '../sections/identity/public.js'
 import type { RouteDeps } from './types.js'
 
 /**

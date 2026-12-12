@@ -21,7 +21,7 @@ import { isNativeShell, tenantReturnDestination } from '../../lib/tenant-navigat
  * for the others, so it lives where every path is underneath it.
  *
  * **Arriving** — a `?return=` on any URL is checked for shape and then against
- * `/api/hosts/resolve`, which answers only for real tenants of this
+ * `/api/v1/identity/hosts/resolve`, which answers only for real tenants of this
  * deployment, and only then kept. It is deliberately NOT stripped from the
  * address bar here: the router owns the address, this sits above it, and a
  * bare `history.replaceState` would leave the navigation ledger holding a
@@ -47,7 +47,7 @@ export const TenantReturnHandoff = () => {
     let abandoned = false
     void apiClient
       .get<{ kind: string | null }>(
-        `/api/hosts/resolve?host=${encodeURIComponent(candidate.hostname)}`,
+        `/api/v1/identity/hosts/resolve?host=${encodeURIComponent(candidate.hostname)}`,
       )
       .then((answer) => {
         // A hostname this deployment does not serve is simply dropped. It is

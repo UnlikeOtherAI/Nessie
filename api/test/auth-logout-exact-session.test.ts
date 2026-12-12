@@ -7,11 +7,11 @@ import type { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 
 import { issueSessionToken } from '../src/auth/session.js'
-import { registerAuthLogoutRoute } from '../src/routes/auth-logout.js'
+import { registerAuthLogoutRoute } from '../src/sections/identity/routes/auth-logout.js'
 import {
   hasActiveUserSession,
   revokeUserSession,
-} from '../src/services/refresh-session-management.js'
+} from '../src/sections/identity/services/refresh-session-management.js'
 
 const AUTH_SECRET = 'logout-test-secret'
 const USER_ID = randomUUID()
@@ -36,7 +36,8 @@ const buildLogoutApp = async (operations: {
 }) => {
   const app = Fastify({ logger: false })
   await app.register(cookie)
-  registerAuthLogoutRoute(app, {
+  void app.register(async (scoped) => {
+    registerAuthLogoutRoute(scoped, {
     authSecret: AUTH_SECRET,
     getAuthorizationToken: (request) => {
       const header = request.headers.authorization
@@ -44,6 +45,7 @@ const buildLogoutApp = async (operations: {
     },
     prisma: {} as PrismaClient,
   }, operations as never)
+  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
@@ -68,7 +70,7 @@ test('logout accepts expired signed A and revokes only A', async () => {
 
   const response = await app.inject({
     method: 'DELETE',
-    url: '/api/auth/session',
+    url: '/api/v1/identity/auth/session',
     headers: {
       authorization: `Bearer ${bearerFor(SESSION_A, -1)}`,
       cookie: `nessie_refresh=${SESSION_B}`,
@@ -89,7 +91,7 @@ test('logout accepts expired signed A and revokes only A', async () => {
 test('with no usable bearer, logout revokes the family the presented cookie names', async () => {
   // The failing case FO3-4 named: an SPA that has already discarded its
   // 30-minute access token still holds a 30-day refresh cookie. Logout used to
-  // answer 204 having done nothing at all, so the next POST /api/auth/refresh
+  // answer 204 having done nothing at all, so the next POST /api/v1/identity/auth/refresh
   // minted a fresh session.
   for (const authorization of [undefined, 'Bearer invalid']) {
     const revokedRawTokens: string[] = []
@@ -111,7 +113,7 @@ test('with no usable bearer, logout revokes the family the presented cookie name
 
     const response = await app.inject({
       method: 'DELETE',
-      url: '/api/auth/session',
+      url: '/api/v1/identity/auth/session',
       headers: {
         ...(authorization ? { authorization } : {}),
         cookie: `nessie_refresh=${SESSION_B}`,
@@ -141,7 +143,7 @@ test('logout with neither bearer nor cookie is still an inert 204', async () => 
     },
   })
 
-  const response = await app.inject({ method: 'DELETE', url: '/api/auth/session' })
+  const response = await app.inject({ method: 'DELETE', url: '/api/v1/identity/auth/session' })
   assert.equal(response.statusCode, 204)
   assert.equal(revocations, 0)
   assert.equal(response.headers['set-cookie'], undefined)

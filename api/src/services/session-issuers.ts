@@ -6,8 +6,8 @@ import {
   type SessionTokenClaims,
 } from '../auth/session.js'
 import { recordAuthSession } from './auth-session-registry.js'
-import { LOCAL_AUTH_PROVIDER_ID } from './auth.js'
-import { loadLocalSessionScope } from './local-session-scope.js'
+import { LOCAL_AUTH_PROVIDER_ID } from '../sections/identity/public.js'
+import { loadLocalSessionScope } from '../sections/identity/public.js'
 import { nextPushRegistrationGeneration } from './push-registration-generation.js'
 
 /** Build fresh or renewed access sessions from authoritative local context. */

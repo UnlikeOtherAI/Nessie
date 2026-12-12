@@ -11,7 +11,7 @@ test('an organisation invitation is sent once to each selected workspace', async
     const app = await makeApp(actorContextFor(['viewer']), rosterDeps(calls, () => json({ ok: true })))
     try {
       const response = await app.inject({
-        method: 'POST', url: '/api/organization/member-invitations',
+        method: 'POST', url: '/api/v1/identity/organizations/member-invitations',
         payload: { email: 'new@example.test', teamIds: ['team_product', 'team_design', 'team_product'] },
       })
       assert.equal(response.statusCode, 200)
@@ -27,7 +27,7 @@ test('an organisation invitation is sent once to each selected workspace', async
       assert.equal(JSON.parse(invites[0]?.body ?? '{}').email, 'new@example.test')
 
       const legacy = await app.inject({
-        method: 'POST', url: '/api/organization/member-invitations',
+        method: 'POST', url: '/api/v1/identity/organizations/member-invitations',
         payload: { email: 'old@example.test', teamId: 'team_product' },
       })
       assert.equal(legacy.statusCode, 200, 'a previous-build admin bundle still sends one teamId')
@@ -35,7 +35,7 @@ test('an organisation invitation is sent once to each selected workspace', async
 
       const before = calls.length
       const empty = await app.inject({
-        method: 'POST', url: '/api/organization/member-invitations',
+        method: 'POST', url: '/api/v1/identity/organizations/member-invitations',
         payload: { email: 'new@example.test', teamIds: [] },
       })
       assert.equal(empty.statusCode, 400)
@@ -54,7 +54,7 @@ test('a partly refused organisation invitation names the refused workspaces', as
       refuse(call) ? json({ error: 'forbidden' }, 403) : json({ ok: true })))
     try {
       const partial = await app.inject({
-        method: 'POST', url: '/api/organization/member-invitations',
+        method: 'POST', url: '/api/v1/identity/organizations/member-invitations',
         payload: { email: 'new@example.test', teamIds: ['team_product', 'team_design'] },
       })
       assert.equal(partial.statusCode, 200)
@@ -63,7 +63,7 @@ test('a partly refused organisation invitation names the refused workspaces', as
       })
 
       const refused = await app.inject({
-        method: 'POST', url: '/api/organization/member-invitations',
+        method: 'POST', url: '/api/v1/identity/organizations/member-invitations',
         payload: { email: 'new@example.test', teamIds: ['team_design'] },
       })
       assert.notEqual(refused.statusCode, 200, 'nothing sent is a refusal, not a success')
@@ -82,7 +82,7 @@ test('organisation invitation actions use the row target team and a signed subje
         ['revoke', 'DELETE', ''], ['resend', 'POST', '/resend'],
       ] as const) {
         const response = await app.inject({
-          method: 'POST', url: `/api/organization/member-invitations/invite-1/${action}`,
+          method: 'POST', url: `/api/v1/identity/organizations/member-invitations/invite-1/${action}`,
           payload: { teamId: 'team_product' },
         })
         assert.equal(response.statusCode, 200)
@@ -92,7 +92,7 @@ test('organisation invitation actions use the row target team and a signed subje
         assert.ok(call?.subjectAssertion)
       }
       const invalid = await app.inject({
-        method: 'POST', url: '/api/organization/member-invitations/invite-1/resend', payload: {},
+        method: 'POST', url: '/api/v1/identity/organizations/member-invitations/invite-1/resend', payload: {},
       })
       assert.equal(invalid.statusCode, 400)
       assert.equal(calls.length, 4, 'a missing target cannot silently use the session team')

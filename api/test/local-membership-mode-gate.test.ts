@@ -9,10 +9,10 @@ import test from 'node:test'
  * or token rotation — or survive as a second authority — and the server refuses
  * it instead:
  *
- *   - `PATCH /api/users/:userId`                  (org role)
- *   - `POST  /api/users/:userId/deactivate`       (membership kill-switch)
- *   - `POST  /api/users/:userId/reactivate`
- *   - `POST  /api/teams/:teamId/members`
+ *   - `PATCH /api/v1/identity/users/:userId`                  (org role)
+ *   - `POST  /api/v1/identity/users/:userId/deactivate`       (membership kill-switch)
+ *   - `POST  /api/v1/identity/users/:userId/reactivate`
+ *   - `POST  /api/v1/identity/teams/:teamId/members`
  *
  * Project membership is **not** in that list: a project is a Nessie construct
  * UOA has never heard of, so `POST`/`DELETE /api/projects/:projectId/members`
@@ -100,8 +100,8 @@ register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url
 
 const { default: Fastify } = await import('fastify')
 const { registerProjectRoutes } = await import('../src/routes/projects.js')
-const { registerTeamRoutes } = await import('../src/routes/teams.js')
-const { registerUserRoutes } = await import('../src/routes/users.js')
+const { registerTeamRoutes } = await import('../src/sections/identity/routes/teams.js')
+const { registerUserRoutes } = await import('../src/sections/identity/routes/users.js')
 
 type Mode = 'local' | 'selfHosted' | 'hosted'
 
@@ -173,8 +173,12 @@ const buildApp = async (mode: Mode, prismaSpy: PrismaSpy) => {
     resolveMembershipRole: (role?: string) =>
       (['owner', 'admin', 'member', 'viewer'].includes(role ?? '') ? role : null),
   } as never
-  registerUserRoutes(app, deps)
-  registerTeamRoutes(app, deps)
+  void app.register(async (scoped) => {
+    registerUserRoutes(scoped, deps)
+  }, { prefix: '/api/v1/identity' })
+  void app.register(async (scoped) => {
+    registerTeamRoutes(scoped, deps)
+  }, { prefix: '/api/v1/identity' })
   registerProjectRoutes(app, deps)
   await app.ready()
   return app
@@ -200,30 +204,30 @@ const CALLS: Call[] = [
     localCode: 'INVALID_ROLE',
     localStatus: 400,
     method: 'PATCH',
-    name: 'PATCH /api/users/:userId',
-    url: '/api/users/user-2',
+    name: 'PATCH /api/v1/identity/users/:userId',
+    url: '/api/v1/identity/users/user-2',
   },
   {
     localCode: 'MEMBER_NOT_FOUND',
     localStatus: 404,
     method: 'POST',
-    name: 'POST /api/users/:userId/deactivate',
-    url: '/api/users/user-2/deactivate',
+    name: 'POST /api/v1/identity/users/:userId/deactivate',
+    url: '/api/v1/identity/users/user-2/deactivate',
   },
   {
     localCode: 'MEMBER_NOT_FOUND',
     localStatus: 404,
     method: 'POST',
-    name: 'POST /api/users/:userId/reactivate',
-    url: '/api/users/user-2/reactivate',
+    name: 'POST /api/v1/identity/users/:userId/reactivate',
+    url: '/api/v1/identity/users/user-2/reactivate',
   },
   {
     body: {},
     localCode: 'USER_ID_REQUIRED',
     localStatus: 400,
     method: 'POST',
-    name: 'POST /api/teams/:teamId/members',
-    url: '/api/teams/team-1/members',
+    name: 'POST /api/v1/identity/teams/:teamId/members',
+    url: '/api/v1/identity/teams/team-1/members',
   },
 ]
 

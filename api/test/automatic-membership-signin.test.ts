@@ -21,7 +21,7 @@ import test from 'node:test'
 process.env.NESSIE_AUTOMATIC_MEMBERSHIP_ENABLED = 'true'
 
 const { enqueueAutomaticMembershipProvisioning } = await import(
-  '../src/services/automatic-membership/signin.js'
+  '../src/sections/identity/services/automatic-membership/signin.js'
 )
 
 const ORG = '00000000-0000-4000-8000-0000000000c1'

@@ -81,7 +81,7 @@ Ship the first version that feels like a real product:
   - hosted default path
   - self-hosted/local configurable providers
   - optional auto-redirect
-  - one canonical `GET /api/auth/me` source for current user/session/context
+  - one canonical `GET /api/v1/identity/auth/me` source for current user/session/context
 - Postgres-backed job queue (`pgqueue`) for local mode, Pub/Sub for hosted (see [hosted-app-architecture.md](./hosted-app-architecture.md) section 4)
 - minimal org model:
   - organization
@@ -318,10 +318,10 @@ Schema partially done: `Project`, `Team`, `ProjectMember`, `TeamMember` models e
 - ~~Prisma schema additions: project CRUD, team CRUD, membership tables~~ (done in Phase 1)
 - Add ownership fields to `Agent` model: `organizationId`, `projectId`, `teamId` (prerequisite #9)
 - JWT evolution: multi-project support (project/team selection, not hardcoded single project)
-- `GET /api/auth/me` returns available projects/teams for the user
+- `GET /api/v1/identity/auth/me` returns available projects/teams for the user
 - User invitation flow: `POST /api/orgs/{orgId}/users`
 - Project creation and membership: `POST /api/projects`, `POST /api/projects/{projectId}/members`
-- Team creation and membership: `POST /api/teams`, `POST /api/teams/{teamId}/members`
+- Team creation and membership: `POST /api/v1/identity/teams`, `POST /api/v1/identity/teams/{teamId}/members`
 - Identity Platform integration for hosted auth default
 - Fix `NESSIE_AUTH_SECRET` random fallback (prerequisite #4): require persistent shared secret or Cloud KMS
 - Fix bootstrap org/project/team ID hardcoding in login/SSO paths (prerequisite #6)
@@ -333,7 +333,7 @@ Schema partially done: `Project`, `Team`, `ProjectMember`, `TeamMember` models e
 
 - ~~Channel privacy levels: public, protected, private~~ (enum exists)
 - Channel membership enforcement at query and routing time
-- Privacy-aware channel listing: `GET /api/teams/{teamId}/channels` (prerequisite #11 — public channels must be visible without membership)
+- Privacy-aware channel listing: `GET /api/v1/identity/teams/{teamId}/channels` (prerequisite #11 — public channels must be visible without membership)
 - WebSocket event filtering by channel membership/privacy (prerequisite #1)
 - Scope agent REST endpoints to caller's accessible channels (prerequisite #2)
 - Membership-aware agent discovery: agents filtered by channel access
@@ -516,7 +516,7 @@ These are Phase 2 code assumptions that **must be fixed** before or during Phase
 #### High -- verification and auth
 
 7. **No 2FA/verification fields in User model.** `api/prisma/schema.prisma` has no TOTP seed, verification factor, or challenge tables. Phase 3 Prisma migration must add `VerificationEnrollment`, `VerificationChallenge`, and `VerificationPolicy` models.
-8. **Login endpoint has no step-up flow.** `POST /api/auth/session` (`api/src/index.ts:457-575`) does credential check only. Phase 3 must add challenge/verify flow for sensitive actions.
+8. **Login endpoint has no step-up flow.** `POST /api/v1/identity/auth/session` (`api/src/index.ts:457-575`) does credential check only. Phase 3 must add challenge/verify flow for sensitive actions.
 9. **`VerificationFactorType` schema defined but unused.** `packages/schemas/src/index.ts` defines the enum and `AuthorizedActionContext.verification` field but no auth flow uses them. Phase 3 must wire these into the approval and secret resolve paths.
 
 #### High -- knowledge base
@@ -623,8 +623,8 @@ This must be built first. All Phase 3 features depend on new data models and sha
 - Thread/session language override
 - Translation service integration (provider-agnostic)
 - `GET /api/orgs/{orgId}/language`, `PATCH /api/orgs/{orgId}/language`
-- `GET /api/users/{userId}/language`, `PATCH /api/users/{userId}/language`
-- `GET /api/users/{userId}/profile`, `PATCH /api/users/{userId}/profile`
+- `GET /api/v1/identity/users/{userId}/language`, `PATCH /api/v1/identity/users/{userId}/language`
+- `GET /api/v1/identity/users/{userId}/profile`, `PATCH /api/v1/identity/users/{userId}/profile`
 - `PATCH /api/threads/{threadId}/language`, `PATCH /api/sessions/{sessionId}/language`
 - `POST /api/translation/preview`
 - Pronoun-aware translation context
@@ -828,8 +828,8 @@ This must be built first. Nothing else can import types or config until this exi
 
 - `/api` on Fastify
 - Fastify auth middleware with JWT validation (see [deployment-modes-and-auth-spec/overview.md](./deployment-modes-and-auth-spec/overview.md) section 4.3c)
-- bootstrap endpoint: `POST /api/auth/bootstrap`
-- auth endpoints: `GET /api/auth/providers`, `POST /api/auth/session`, `DELETE /api/auth/session`, `GET /api/auth/me`
+- bootstrap endpoint: `POST /api/v1/identity/auth/bootstrap`
+- auth endpoints: `GET /api/v1/identity/auth/providers`, `POST /api/v1/identity/auth/session`, `DELETE /api/v1/identity/auth/session`, `GET /api/v1/identity/auth/me`
 - CRUD endpoints:
   - `GET /api/channels`, `POST /api/channels`
   - `GET /api/agents`, `POST /api/agents`

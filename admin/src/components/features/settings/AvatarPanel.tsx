@@ -17,7 +17,7 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
  *
  * Where it is stored depends on who owns the profile. A UOA session's photo
  * belongs to UnlikeOtherAI: the crop is relayed straight to
- * `PUT /api/auth/me/avatar/uoa` and appears everywhere UOA is used, and the
+ * `PUT /api/v1/identity/auth/me/avatar/uoa` and appears everywhere UOA is used, and the
  * local-attachment route refuses those sessions outright. Deployments with no
  * UOA keep the local upload unchanged.
  */

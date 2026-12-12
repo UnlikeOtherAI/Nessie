@@ -3,7 +3,7 @@
 `pnpm --filter @nessie/admin test:e2e:member-management` renders the real
 People roster and its facades against a stateful, in-browser UOA boundary. It
 never contacts UOA or sends email. The fixture answers the people read model
-(`GET /api/people`, with each person's teams on the organisation's roster) and
+(`GET /api/v1/identity/people`, with each person's teams on the organisation's roster) and
 records every write by its path and the team it named (`?team=`). It proves
 desktop and phone flows for role changes, organisation activation, team
 removal, adding an existing organisation member, invitations (including an

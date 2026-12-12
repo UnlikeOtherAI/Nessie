@@ -84,7 +84,7 @@ const OrganisationConnections = ({ listed }: { listed: Listed }) => {
 /**
  * Company connections: what the company has signed in to on its agents'
  * behalf, at the organisation and at each team — one page with a scope switch,
- * listing from the one accounts read (`GET /api/accounts?scope=…`). Each row
+ * listing from the one accounts read (`GET /api/v1/identity/accounts?scope=…`). Each row
  * opens that account's page (`/admin/connections/:accountId`). Named apart
  * from Apps on purpose: an app is a capability from the catalogue, and this is
  * what the company has connected. Where each team's calls are hosted is that

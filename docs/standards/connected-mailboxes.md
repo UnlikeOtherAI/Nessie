@@ -148,7 +148,7 @@ the named monitor's unresolved authorization failure.
   two of them must never have an ambiguous send path, which is why they are
   three families rather than one with a mode.
 - **One list, one page, two homes.** A mailbox is a row of the one accounts
-  list (`GET /api/accounts`, [accounts](accounts.md)): personal ones on
+  list (`GET /api/v1/identity/accounts`, [accounts](accounts.md)): personal ones on
   `/settings/accounts` (Mail and calendar), shared ones on `/admin/connections`
   at their team's scope (`?scope=team:<id>`, which lists that team's accounts
   and shares a new mailbox with it). A row opens the one account page —
@@ -158,7 +158,7 @@ the named monitor's unresolved authorization failure.
   "Open mailbox settings" finds a shared mailbox's team when it is pressed and
   opens that scope. Agents with access is `AllowAgents`: the per-agent access
   row, written through the one grant route (`PUT
-  /api/accounts/mailbox:<id>/agents/:agentId`, which calls
+  /api/v1/identity/accounts/mailbox:<id>/agents/:agentId`, which calls
   `setMailboxAgentAccess` under `loadManageableMailboxConnection`, exactly as
   the mailbox route does), with the agent's own mailbox tools shown beside
   each row as they stand and never written by it — the two decisions stay

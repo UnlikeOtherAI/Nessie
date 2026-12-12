@@ -277,7 +277,7 @@ organisation-administration standing its reads require: on an organisation
 bound to the sign-in provider, that provider's live capability, which owner or
 admin alone is not; on an unbound local install, the local owner or admin
 role. The server decides both with `resolveOrganizationAdministrationAccess`
-and `/api/organizations/current` answers with the same resolver, so the admin
+and `/api/v1/identity/organizations/current` answers with the same resolver, so the admin
 reads that one status (`useOrganizationAdministration`) and never re-derives
 it — a local admin sees and sets the policy exactly as the routes allow. A
 team's Overrides row into the policy follows the same answer: without the

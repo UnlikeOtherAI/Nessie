@@ -36,7 +36,7 @@ deactivated member are never candidates, in the composer or on the server.
 
 - **The composer offers everyone.** `useChannelParticipants` hands
   `useChannelMentions` the whole active directory (`mentionableUsers`, from
-  `GET /api/users`), not the room's participants.
+  `GET /api/v1/identity/users`), not the room's participants.
 - **The server resolves against the room's audience.** `resolveMessageMentions`
   matches against the channel's members plus, for an **open** channel,
   `listOpenChannelMentionCandidates` — every active organisation member.
@@ -94,11 +94,11 @@ own organisation travels in the row's metadata (`organizationId`, and `orgName`
 when UOA supplies it), which is what the switcher, bell and `/alerts` name on
 the row so two organisations that both own a "General" can be told apart.
 Acceptance posts that metadata organisation to
-`POST /api/team/invitations/:inviteId/accept`, which never reads the session's
+`POST /api/v1/identity/teams/invitations/:inviteId/accept`, which never reads the session's
 active organisation.
 
 The verified read that reconciles these rows is no longer only login and token
-rotation. `GET /api/auth/me` re-reads `/org/me` when the cached directory is
+rotation. `GET /api/v1/identity/auth/me` re-reads `/org/me` when the cached directory is
 older than `DIRECTORY_FRESH_MS` (60 s, beside the 30-minute `DIRECTORY_TTL_MS`
 in `api/src/services/uoa-directory-cache.ts`). Two bounds keep that off the
 critical path, and both are needed: one in-flight read per user collapses

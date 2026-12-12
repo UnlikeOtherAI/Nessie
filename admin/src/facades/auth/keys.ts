@@ -4,7 +4,7 @@
 // test/query-key-invariants.test.ts.
 
 export const authKeys = {
-  // The session's own `/api/auth/me`, polled by `useSessionMe`. Deliberately
+  // The session's own `/api/v1/identity/auth/me`, polled by `useSessionMe`. Deliberately
   // not `['auth', 'me']`: that is a prefix of `myAvatarRevision`, so the two
   // would invalidate each other and the client-only revision counter would be
   // reset by every poll.

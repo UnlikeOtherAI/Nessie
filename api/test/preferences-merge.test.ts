@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
-import { registerAuthRoutes } from '../src/routes/auth.js'
+import { registerAuthRoutes } from '../src/sections/identity/routes/auth.js'
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -25,7 +25,7 @@ const claims = {
 }
 
 /**
- * Drives the real PATCH /api/auth/me/preferences handler with a Prisma double.
+ * Drives the real PATCH /api/v1/identity/auth/me/preferences handler with a Prisma double.
  * `stored` is the single source of truth: the mocked authenticateRequest reads
  * it as the merge base and user.update writes it back, mirroring a row.
  */
@@ -45,7 +45,8 @@ const makeApp = (initialPreferences: Record<string, unknown>) => {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerAuthRoutes(app, {
+  void app.register(async (scoped) => {
+    registerAuthRoutes(scoped, {
     prisma,
     config: { mode: 'local', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false } },
     authenticateRequest: async () => ({
@@ -53,16 +54,17 @@ const makeApp = (initialPreferences: Record<string, unknown>) => {
       claims,
     }),
   } as unknown as Parameters<typeof registerAuthRoutes>[1])
+  }, { prefix: '/api/v1/identity' })
 
   return { app, state }
 }
 
-test('PATCH /api/auth/me/preferences merges the push slice without dropping appearance keys', async () => {
+test('PATCH /api/v1/identity/auth/me/preferences merges the push slice without dropping appearance keys', async () => {
   const { app, state } = makeApp({ theme: 'nebula', fontScale: 'medium' })
 
   const response = await app.inject({
     method: 'PATCH',
-    url: '/api/auth/me/preferences',
+    url: '/api/v1/identity/auth/me/preferences',
     payload: {
       pushEnabled: false,
       pushQuietHours: { start: '22:00', end: '07:00', timezone: 'Europe/London' },
@@ -80,12 +82,12 @@ test('PATCH /api/auth/me/preferences merges the push slice without dropping appe
   await app.close()
 })
 
-test('PATCH /api/auth/me/preferences keeps the Clients attention switch off across an unrelated save', async () => {
+test('PATCH /api/v1/identity/auth/me/preferences keeps the Clients attention switch off across an unrelated save', async () => {
   const { app, state } = makeApp({ theme: 'nebula' })
 
   const off = await app.inject({
     method: 'PATCH',
-    url: '/api/auth/me/preferences',
+    url: '/api/v1/identity/auth/me/preferences',
     payload: { pushClientsAttention: false },
   })
   assert.equal(off.statusCode, 200)
@@ -96,7 +98,7 @@ test('PATCH /api/auth/me/preferences keeps the Clients attention switch off acro
   // `true` back on every save of any other setting.
   const unrelated = await app.inject({
     method: 'PATCH',
-    url: '/api/auth/me/preferences',
+    url: '/api/v1/identity/auth/me/preferences',
     payload: { theme: 'forest' },
   })
   assert.equal(unrelated.statusCode, 200)
@@ -104,7 +106,7 @@ test('PATCH /api/auth/me/preferences keeps the Clients attention switch off acro
   await app.close()
 })
 
-test('PATCH /api/auth/me/preferences clears a key when sent as null', async () => {
+test('PATCH /api/v1/identity/auth/me/preferences clears a key when sent as null', async () => {
   const { app, state } = makeApp({
     theme: 'forest',
     pushEnabled: true,
@@ -113,7 +115,7 @@ test('PATCH /api/auth/me/preferences clears a key when sent as null', async () =
 
   const response = await app.inject({
     method: 'PATCH',
-    url: '/api/auth/me/preferences',
+    url: '/api/v1/identity/auth/me/preferences',
     payload: { pushQuietHours: null },
   })
 
@@ -122,12 +124,12 @@ test('PATCH /api/auth/me/preferences clears a key when sent as null', async () =
   await app.close()
 })
 
-test('PATCH /api/auth/me/preferences sets only the fontScale slice, preserving push', async () => {
+test('PATCH /api/v1/identity/auth/me/preferences sets only the fontScale slice, preserving push', async () => {
   const { app, state } = makeApp({ pushEnabled: false, theme: 'ocean' })
 
   const response = await app.inject({
     method: 'PATCH',
-    url: '/api/auth/me/preferences',
+    url: '/api/v1/identity/auth/me/preferences',
     payload: { fontScale: 'large' },
   })
 
@@ -136,12 +138,12 @@ test('PATCH /api/auth/me/preferences sets only the fontScale slice, preserving p
   await app.close()
 })
 
-test('PATCH /api/auth/me/preferences stores focus mode without replacing other preferences', async () => {
+test('PATCH /api/v1/identity/auth/me/preferences stores focus mode without replacing other preferences', async () => {
   const { app, state } = makeApp({ pushEnabled: true, theme: 'graphite' })
 
   const response = await app.inject({
     method: 'PATCH',
-    url: '/api/auth/me/preferences',
+    url: '/api/v1/identity/auth/me/preferences',
     payload: { focusModeEnabled: true },
   })
 
@@ -154,12 +156,12 @@ test('PATCH /api/auth/me/preferences stores focus mode without replacing other p
   await app.close()
 })
 
-test('PATCH /api/auth/me/preferences stores the navigation style beside the other preferences', async () => {
+test('PATCH /api/v1/identity/auth/me/preferences stores the navigation style beside the other preferences', async () => {
   const { app, state } = makeApp({ theme: 'nessie', fontScale: 'large' })
 
   const response = await app.inject({
     method: 'PATCH',
-    url: '/api/auth/me/preferences',
+    url: '/api/v1/identity/auth/me/preferences',
     payload: { navigationStyle: 'tree' },
   })
 
@@ -169,12 +171,12 @@ test('PATCH /api/auth/me/preferences stores the navigation style beside the othe
   await app.close()
 })
 
-test('PATCH /api/auth/me/preferences refuses a navigation style it does not know', async () => {
+test('PATCH /api/v1/identity/auth/me/preferences refuses a navigation style it does not know', async () => {
   const { app, state } = makeApp({ navigationStyle: 'tree' })
 
   const response = await app.inject({
     method: 'PATCH',
-    url: '/api/auth/me/preferences',
+    url: '/api/v1/identity/auth/me/preferences',
     payload: { navigationStyle: 'columns' },
   })
 

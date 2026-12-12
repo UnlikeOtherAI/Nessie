@@ -17,7 +17,7 @@ value is removed atomically when the signed-in account is read.
 
 For a deployment without UOA, the account-level choice remains
 `User.preferences.language`, validated by `UserPreferencesSchema` and saved
-through `PATCH /api/auth/me/preferences`. `nessie.language` in local storage
+through `PATCH /api/v1/identity/auth/me/preferences`. `nessie.language` in local storage
 is only a first-paint hint and is refreshed from the authenticated account
 preference. The root document's `lang` attribute follows the active language.
 The sign-in screen offers the same seven-language picker before sending a

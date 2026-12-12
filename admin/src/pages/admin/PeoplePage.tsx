@@ -25,7 +25,7 @@ const SCOPE_OWNED_PARAMS = ['tab', 'cursor', 'direction', 'page', 'automaticMemb
  * Admin › People: one roster behind the Organisation pages' scope switch — the
  * organisation, for the people who administer it, and a team: any team for
  * them, the teams they are in for anybody else. Both scopes read the people
- * model (`GET /api/people`), which answers for the team the address names, so
+ * model (`GET /api/v1/identity/people`), which answers for the team the address names, so
  * a team the viewer is not working in is shown as itself.
  *
  * Which roster renders follows the organisation's binding, never the session:

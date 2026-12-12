@@ -41,7 +41,7 @@ export const call = async (path, options) => (await request(path, options))?.dat
 const signIn = async (apiServer) => {
   const bootstrapToken = readBootstrapToken(apiServer)
   if (bootstrapToken) {
-    const result = await call('/api/auth/bootstrap', {
+    const result = await call('/api/v1/identity/auth/bootstrap', {
       body: {
         bootstrapToken,
         displayName: 'Navigation E2E',
@@ -52,7 +52,7 @@ const signIn = async (apiServer) => {
     })
     return { origin: 'bootstrap', token: result.token }
   }
-  const result = await call('/api/auth/dev-login')
+  const result = await call('/api/v1/identity/auth/dev-login')
   return { origin: 'dev-login', token: result.token }
 }
 
@@ -78,7 +78,7 @@ const ensureChannels = async (token) => {
 
 const ensureProject = async (token) => {
   const projects = await call('/api/projects', { token })
-  const teams = await call('/api/teams', { token })
+  const teams = await call('/api/v1/identity/teams', { token })
   if (projects.length > 0) {
     const project = projects.find((candidate) =>
       teams.some((team) => team.projectIds?.includes(candidate.id)))
@@ -143,7 +143,7 @@ export const seedWorkflowFailureAlert = async (seed) => {
   const suffix = Date.now().toString(36)
   const readerEmail = `workflow-reader-${suffix}@example.com`
   const readerPassword = `workflow-reader-${suffix}-password`
-  const reader = await call('/api/users', {
+  const reader = await call('/api/v1/identity/users', {
     body: {
       displayName: `Workflow reader ${suffix}`,
       email: readerEmail,
@@ -153,11 +153,11 @@ export const seedWorkflowFailureAlert = async (seed) => {
     method: 'POST',
     token: seed.token,
   })
-  const readerSession = await call('/api/auth/session', {
+  const readerSession = await call('/api/v1/identity/auth/session', {
     body: { email: readerEmail, password: readerPassword },
     method: 'POST',
   })
-  const me = await call('/api/auth/me', { token: seed.token })
+  const me = await call('/api/v1/identity/auth/me', { token: seed.token })
   const prisma = new PrismaClient()
   try {
     await prisma.channelMember.create({
@@ -221,7 +221,7 @@ export const seedWorkflowFailureAlert = async (seed) => {
 export const seedTriggerOwner = async (seed, suffix) => {
   const email = `navigation-trigger-owner-${suffix}@example.com`
   const password = `navigation-trigger-owner-${suffix}`
-  const me = await call('/api/auth/me', { token: seed.token })
+  const me = await call('/api/v1/identity/auth/me', { token: seed.token })
   if (me.user.roleIds.includes('owner')) {
     return { organizationId: me.context.organizationId, token: seed.token, userId: me.user.id }
   }
@@ -254,7 +254,7 @@ export const seedTriggerOwner = async (seed, suffix) => {
         data: { teamId: seed.team.id, role: 'owner', userId: user.id },
       }),
     ])
-    const session = await call('/api/auth/session', {
+    const session = await call('/api/v1/identity/auth/session', {
       body: { email, password },
       method: 'POST',
     })
@@ -314,15 +314,15 @@ export const seedTriggerHealthAlert = async (seed) => {
  * so even a second session for the suite owner would revoke every later case.
  */
 export const seedBrowserPushSession = async (ownerToken) => {
-  const users = await call('/api/users', { token: ownerToken })
+  const users = await call('/api/v1/identity/users', { token: ownerToken })
   if (!users.some((user) => user.email === ISOLATED_BROWSER_PUSH_USER.email)) {
-    await call('/api/users', {
+    await call('/api/v1/identity/users', {
       body: { ...ISOLATED_BROWSER_PUSH_USER, role: 'member' },
       method: 'POST',
       token: ownerToken,
     })
   }
-  const session = await call('/api/auth/session', {
+  const session = await call('/api/v1/identity/auth/session', {
     body: {
       email: ISOLATED_BROWSER_PUSH_USER.email,
       password: ISOLATED_BROWSER_PUSH_USER.password,

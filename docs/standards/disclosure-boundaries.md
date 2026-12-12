@@ -137,7 +137,7 @@ Facts not restated there:
   `agent:{org}:{owner}:{agent}` on a private agent's home), and its live
   membership is that person alone. Only a room nobody can join qualifies.
   Nothing adds a member to a system channel: `canModifyChannel` refuses every
-  one, and `createUserForOrganization` (`POST /api/users`) places a new member
+  one, and `createUserForOrganization` (`POST /api/v1/identity/users`) places a new member
   in standard rooms only — it used to take any requested channel, and without
   a request the organisation's oldest channel of any kind, which could be
   somebody's assistant DM. A private agent's home is held to exactly its owner

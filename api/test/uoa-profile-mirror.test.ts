@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { syncProfileMirrorFromClaims } from '../src/services/uoa-profile-mirror.js'
+import { syncProfileMirrorFromClaims } from '../src/sections/identity/services/uoa-profile-mirror.js'
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 

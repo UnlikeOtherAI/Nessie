@@ -303,7 +303,7 @@ private key.
 
 ```sh
 curl https://api.nessie.works/api/health                 # {"data":{"service":"api","status":"ok"}}
-curl https://api.nessie.works/api/auth/providers
+curl https://api.nessie.works/api/v1/identity/auth/providers
 curl https://app.nessie.works/healthz                    # ok
 curl https://nessie.works/healthz                        # ok
 docker ps --filter name=nessie                           # all five healthy

@@ -16,7 +16,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   the pattern.
 - **A setting that exists only at the person level is not this cascade's.**
   Theme, text size and the navigation style (Classic or Tree) live on
-  `User.preferences` and are written through `PATCH /api/auth/me/preferences`:
+  `User.preferences` and are written through `PATCH /api/v1/identity/auth/me/preferences`:
   account-level, following the person into every organisation, with nothing
   above them to lock or inherit. `ScopedSetting` rows carry an organisation on
   every row, which is the wrong shape for a choice that must not flip when a
@@ -52,7 +52,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   fall-back to the organisation or the working team; and when the
   organisation is not the viewer's, the team they land on is written into the
   address before anything is shown, so a write always targets a scope the
-  address names. People reads one route at both scopes (`GET /api/people`,
+  address names. People reads one route at both scopes (`GET /api/v1/identity/people`,
   the people read model in [team-model.md](team-model.md)), which answers for
   the team the address names, so its team scopes are every team for the
   organisation's administrators and the viewer's own teams for anybody else —
@@ -106,7 +106,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   and written only with organisation-administration standing:
   `resolveOrganizationAdministrationAccess` answers from the sign-in
   provider's live capability on a bound organisation, and from the local
-  owner or admin role on an unbound local install. `/api/organizations/current`
+  owner or admin role on an unbound local install. `/api/v1/identity/organizations/current`
   answers with that same resolver, so the admin reads the one status through
   `useOrganizationAdministration` (`admin/src/facades/organization/hooks.ts`)
   and never re-derives it from roles — a second derivation is how a local

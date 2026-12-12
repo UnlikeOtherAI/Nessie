@@ -100,7 +100,7 @@ const installFixture = async ({ board, page, projectId, viewer }) => {
   }
   const assigneesPath = '**/api/tasks/assignees'
   const tasksPath = `**/api/projects/${projectId}/boards/${board.id}/tasks`
-  const avatarsPath = '**/api/users/*/avatar'
+  const avatarsPath = '**/api/v1/identity/users/*/avatar'
   await context.route(assigneesPath, assigneesRoute)
   await context.route(tasksPath, tasksRoute)
   await context.route(avatarsPath, avatarsRoute)

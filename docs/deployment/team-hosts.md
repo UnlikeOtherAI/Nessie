@@ -80,14 +80,14 @@ ceiling only bites in the hundreds of tenants.
 NESSIE_TEAM_HOST_BASE_DOMAIN=nessie.works
 ```
 
-This is what turns the feature on: it makes `/api/hosts/resolve` answer, and
+This is what turns the feature on: it makes `/api/v1/identity/hosts/resolve` answer, and
 admits `https://<org>.nessie.works` and `https://<team>.<org>.nessie.works` as
 CORS origins — by label comparison, so a look-alike domain ending in the same
 string is still refused.
 
 ### 4. Declare the product's hostnames to UOA
 
-In the signed config Nessie serves at `/api/auth/sso/config`:
+In the signed config Nessie serves at `/api/v1/identity/auth/sso/config`:
 
 ```json
 "hostnames": {

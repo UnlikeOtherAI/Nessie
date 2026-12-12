@@ -51,7 +51,7 @@ test('the shell keeps the directory image used by the picker and native chrome',
 test('the shell can refresh an uploaded active avatar through the current-team relay', () => {
   // A positive revision makes TeamAvatar bypass the directory preference. The
   // active team must therefore omit teamId so that refresh uses
-  // /api/team/avatar, the endpoint the settings panel already proves works.
+  // /api/v1/identity/teams/avatar, the endpoint the settings panel already proves works.
   const switcher = readSource('../src/layouts/admin-shell/TeamSwitcher.tsx')
   assert.ok(
     !switcher.includes('teamId={active?'),

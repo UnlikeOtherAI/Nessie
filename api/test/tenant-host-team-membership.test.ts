@@ -6,29 +6,29 @@ import Fastify, { type FastifyInstance } from 'fastify'
 // The roster client builds its settings from the environment at call time, so
 // this has to be in place before the route module is imported.
 process.env.UOA_DOMAIN ??= 'api.example.test'
-process.env.UOA_CONFIG_URL ??= 'https://api.example.test/api/auth/sso/config'
+process.env.UOA_CONFIG_URL ??= 'https://api.example.test/api/v1/identity/auth/sso/config'
 process.env.UOA_JWKS_URL ??= 'https://api.example.test/.well-known/jwks.json'
 process.env.UOA_REDIRECT_URL ??= 'https://app.example.test/login'
 process.env.UOA_CONFIG_JWT_KID ??= 'test-kid'
 process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 ??= Buffer.from('not-a-real-key').toString('base64')
 process.env.UOA_CLIENT_SECRET ??= 'test-client-secret'
 
-const { registerTeamProvisioningRoutes } = await import('../src/routes/team-provisioning.js')
+const { registerTeamProvisioningRoutes } = await import('../src/sections/identity/routes/team-provisioning.js')
 const {
   clearUoaTeamDirectoryCache,
   rememberUoaTeamDirectory,
-} = await import('../src/services/uoa-directory-cache.js')
+} = await import('../src/sections/identity/services/uoa-directory-cache.js')
 
 const BASE = 'nessie.test'
 const MEMBER = 'user-member'
 const OUTSIDER = 'user-outsider'
 
 /**
- * `/api/hosts/team` answers *which team a hostname is*, and the standard
+ * `/api/v1/identity/hosts/team` answers *which team a hostname is*, and the standard
  * (docs/standards/team-hosts.md, "The tenant's address is the tenant's brand")
  * says a team address must never name its team to somebody who has not been
  * let in — which is the whole reason the route is authenticated rather than
- * public, while `/api/hosts/resolve` beside it is not.
+ * public, while `/api/v1/identity/hosts/resolve` beside it is not.
  *
  * It did not enforce that. Any account on the instance could walk
  * `<guess>.<org>.<base>` and be told, for each guess, whether that team exists
@@ -85,8 +85,9 @@ const buildApp = ({
   userId = MEMBER,
 } = {}): FastifyInstance => {
   const app = Fastify({ logger: false })
-  registerTeamProvisioningRoutes(
-    app,
+  void app.register(async (scoped) => {
+    registerTeamProvisioningRoutes(
+    scoped,
     {
       prisma: fakePrisma(localTeams) as never,
       requireActorContext: () => ({
@@ -118,11 +119,12 @@ const buildApp = ({
     // means, and a refresh would replace it with a network answer.
     { settings: null },
   )
+  }, { prefix: '/api/v1/identity' })
   return app
 }
 
 const ask = async (app: FastifyInstance, host: string) =>
-  app.inject({ method: 'GET', url: `/api/hosts/team?host=${encodeURIComponent(host)}` })
+  app.inject({ method: 'GET', url: `/api/v1/identity/hosts/team?host=${encodeURIComponent(host)}` })
 
 const rememberMembershipOf = (userId: string, teams: Array<[string, string]>): void => {
   rememberUoaTeamDirectory(userId, {
@@ -194,7 +196,7 @@ test('the refusal is indistinguishable from a team that does not exist', async (
 
 /**
  * A team hostname is only meaningful for a UOA session — the ids exist to run
- * `POST /api/auth/uoa/team`, which refuses any other session outright. A
+ * `POST /api/v1/identity/auth/uoa/team`, which refuses any other session outright. A
  * session with no UOA identity has no directory to check, so it gets nothing.
  */
 test('a session with no UOA identity learns nothing', async () => {
@@ -272,7 +274,7 @@ test('the route carries a rate-limit bucket of its own', async () => {
     resolveGlobalRateLimitBucket({
       isPublic: false,
       method: 'GET',
-      routePath: '/api/hosts/team',
+      routePath: '/api/v1/identity/hosts/team',
     }),
     'hostsTeamIp',
   )
@@ -282,7 +284,7 @@ test('the route carries a rate-limit bucket of its own', async () => {
     resolveGlobalRateLimitBucket({
       isPublic: false,
       method: 'GET',
-      routePath: '/api/hosts/resolve',
+      routePath: '/api/v1/identity/hosts/resolve',
     }),
     null,
   )

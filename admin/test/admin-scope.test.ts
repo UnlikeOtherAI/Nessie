@@ -83,7 +83,7 @@ test('Company connections: the organisation and every team are any owner’s or 
 })
 
 test('People: the organisation and every team for its administrators, a member’s own teams for them', () => {
-  // `GET /api/people?team=` answers any team for the organisation's
+  // `GET /api/v1/identity/people?team=` answers any team for the organisation's
   // administrators, so the switch offers every team, not just theirs.
   const administrator = peopleScopeOptions(
     { administration: 'allowed', bound: true, isOrganizationAdmin: false, isOwner: false },
@@ -117,7 +117,7 @@ test('People: the organisation and every team for its administrators, a member�
 test('People on a local install: the organisation is its owner’s, every team its owner’s and admins’', () => {
   // The local roster's writes are owner-only (every one `requireOwner`), so
   // the organisation's scope follows that route, not the standing; reading a
-  // team is any owner's or admin's (`GET /api/people?team=`).
+  // team is any owner's or admin's (`GET /api/v1/identity/people?team=`).
   const localAdmin = peopleScopeOptions(
     { administration: 'allowed', bound: false, isOrganizationAdmin: true, isOwner: false },
     TEAMS,

@@ -11,7 +11,7 @@ posting to a thread you are not a member of returns `THREAD_NOT_FOUND`.
 ### 1. Log in as Sam
 
 ```bash
-SAM_TOKEN=$(curl -s -X POST http://localhost:5454/api/auth/login \
+SAM_TOKEN=$(curl -s -X POST http://localhost:5454/api/v1/identity/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"sam.chen@orbitalfoundry.test","password":"nessie-test-pw"}' \
   | jq -r '.token')
@@ -44,7 +44,7 @@ Expect HTTP 200 and a completed run for Code Buddy (agent id
 ### 4. Morgan (not a member) tries to post — should fail
 
 ```bash
-MORGAN_TOKEN=$(curl -s -X POST http://localhost:5454/api/auth/login \
+MORGAN_TOKEN=$(curl -s -X POST http://localhost:5454/api/v1/identity/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"morgan.bale@orbitalfoundry.test","password":"nessie-test-pw"}' \
   | jq -r '.token')

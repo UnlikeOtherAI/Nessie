@@ -495,7 +495,7 @@ an organisation has them; what a login provisions is the person's home DMs
 there.** A person's first entry into an organisation is not always a login:
 a team switch, a team or organisation they just created in-app, an accepted
 invitation and an adopted refresh drift all land through `materializeUoaTeam`,
-and a local-mode `POST /api/auth/switch-context` can cross organisations too —
+and a local-mode `POST /api/v1/identity/auth/switch-context` can cross organisations too —
 so the same bootstrap runs there, best-effort for both tiers, because the
 upstream credential is already consumed and the switch must land
 (`attemptSystemAgentsBootstrap`, `api/src/services/system-agents-bootstrap.ts`,

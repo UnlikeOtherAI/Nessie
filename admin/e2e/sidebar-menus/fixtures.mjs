@@ -292,7 +292,7 @@ const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevC
  * `navigationStyle`: where the reader wants an agent's conversations — `tree`
  * lists them under its row in the menu, `classic` in the DM's own column, and
  * `null` is a reader who has never chosen. The reader's preferences answer
- * `/api/auth/me` and change when `PATCH /api/auth/me/preferences` says so, as
+ * `/api/v1/identity/auth/me` and change when `PATCH /api/v1/identity/auth/me/preferences` says so, as
  * the account's would. `groupDmWithAgent` adds a group DM of people and the
  * Designer alone, holding three conversations: the one DM the menu has no
  * agent row for, so no tree.
@@ -328,14 +328,14 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     : conversations
 
   const answer = (path, url) => {
-    if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return currentMe()
-    if (path === '/api/auth/providers' || path === '/api/presence') return []
-    if (path === '/api/auth/accounts') return { accounts: [] }
-    if (path === '/api/organizations/current') return null
+    if (path === '/api/v1/identity/auth/me' || path === '/api/v1/identity/auth/me/preferences') return currentMe()
+    if (path === '/api/v1/identity/auth/providers' || path === '/api/v1/identity/presence') return []
+    if (path === '/api/v1/identity/auth/accounts') return { accounts: [] }
+    if (path === '/api/v1/identity/organizations/current') return null
     if (path === '/api/projects') return projects
-    if (path === '/api/teams') return teams
+    if (path === '/api/v1/identity/teams') return teams
     if (path === '/api/channels') return channelList
-    if (path === '/api/users') return users
+    if (path === '/api/v1/identity/users') return users
     if (path === '/api/agents' || path === '/api/agents/all') return agentList
     if (path === '/api/favorites') {
       return [{ targetId: ids.jakub, targetType: 'user', createdAt: at }]
@@ -434,7 +434,7 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     const url = new URL(request.url())
     const path = url.pathname
     calls.push(`${request.method()} ${path}`)
-    if (path === '/api/auth/me/preferences' && request.method() === 'PATCH') {
+    if (path === '/api/v1/identity/auth/me/preferences' && request.method() === 'PATCH') {
       const body = request.postDataJSON() ?? {}
       patches.push(body)
       if (failNextPatch) {

@@ -13,7 +13,7 @@ import { useChannels, useOpenDm, useStartChannelConversation } from './hooks'
  * `POST /api/dm/:userId` already resolves an existing DM server-side, so the
  * client-side lookup below is purely an optimisation that avoids a round trip
  * and a channel-list invalidation. It reads the people directory
- * (`GET /api/users`), which every member may read; a member's view narrows
+ * (`GET /api/v1/identity/users`), which every member may read; a member's view narrows
  * each person's `channelIds` to channels the viewer shares, which still
  * contains their mutual DM. While the list is loading, or when no DM exists
  * yet, it falls through to the mutation.

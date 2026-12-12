@@ -40,7 +40,7 @@ export const raw = async (path, token) => {
 const signInOwner = async (apiServer) => {
   const bootstrapToken = readBootstrapToken(apiServer)
   if (bootstrapToken) {
-    const result = await call('/api/auth/bootstrap', {
+    const result = await call('/api/v1/identity/auth/bootstrap', {
       body: {
         bootstrapToken,
         displayName: 'Spreadsheets E2E Owner',
@@ -51,7 +51,7 @@ const signInOwner = async (apiServer) => {
     })
     return result.token
   }
-  return (await call('/api/auth/dev-login')).token
+  return (await call('/api/v1/identity/auth/dev-login')).token
 }
 
 const passwordHash = async (password) => {
@@ -102,7 +102,7 @@ const addColleagues = async ({ organizationId, people, projectId }) => {
 }
 
 const signIn = async (person) => {
-  const result = await call('/api/auth/session', {
+  const result = await call('/api/v1/identity/auth/session', {
     body: { email: person.email, password: person.password, providerId: 'local' },
     method: 'POST',
   })
@@ -246,7 +246,7 @@ export const serverCsv = async (pageId, token) =>
 
 export const seedOrganisation = async (apiServer) => {
   const ownerToken = await signInOwner(apiServer)
-  const me = await call('/api/auth/me', { token: ownerToken })
+  const me = await call('/api/v1/identity/auth/me', { token: ownerToken })
   const organizationId = me.context.organizationId
   const projects = await call('/api/projects', { token: ownerToken })
   const project = projects[0]

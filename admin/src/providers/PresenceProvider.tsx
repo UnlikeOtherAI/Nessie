@@ -96,7 +96,7 @@ export const PresenceProvider = ({ children }: { children: ReactNode }) => {
     if (!enabled) return undefined
     const id = window.setInterval(() => {
       void apiClient
-        .post('/api/presence/heartbeat', { active: localStateRef.current === 'online' })
+        .post('/api/v1/identity/presence/heartbeat', { active: localStateRef.current === 'online' })
         .catch(() => undefined)
     }, HEARTBEAT_MS)
     return () => window.clearInterval(id)
@@ -106,7 +106,7 @@ export const PresenceProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!enabled) return
     void apiClient
-      .post('/api/presence/heartbeat', { active: localState === 'online' })
+      .post('/api/v1/identity/presence/heartbeat', { active: localState === 'online' })
       .catch(() => undefined)
   }, [localState, enabled, apiClient])
 

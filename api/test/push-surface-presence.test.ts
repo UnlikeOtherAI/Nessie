@@ -8,7 +8,7 @@ import {
   clearPushSurfacePresenceForUser,
   recordPushSurfacePresence,
   sweepStalePushSurfacePresence,
-} from '../src/services/push-surface-presence.js'
+} from '../src/sections/identity/services/push-surface-presence.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'

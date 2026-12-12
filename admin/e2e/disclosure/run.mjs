@@ -147,7 +147,7 @@ const main = async () => {
     // that would exercise different source and leave this fixture unverified.
     apiServer = await startApi({ reuseExisting: false })
     adminServer = await startAdmin({ reuseExisting: false })
-    const ownerMe = await api('/api/auth/me', ownerToken)
+    const ownerMe = await api('/api/v1/identity/auth/me', ownerToken)
     assert.deepEqual(
       ownerMe.data.user.roleIds,
       ['owner'],

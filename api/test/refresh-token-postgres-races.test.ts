@@ -9,11 +9,11 @@ import {
   hashRefreshToken,
   issueRefreshToken,
   revokeRefreshTokenByRaw,
-} from '../src/services/refresh-token.js'
+} from '../src/sections/identity/services/refresh-token.js'
 import {
   revokeUserRefreshFamilies,
   sweepExpiredUoaSessionCredentials,
-} from '../src/services/refresh-session-management.js'
+} from '../src/sections/identity/services/refresh-session-management.js'
 import { lockUserSessions } from '../src/services/user-session-lock.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -57,7 +57,7 @@ const issueUoaFamily = async (
   ttlSeconds: 3_600,
   userId: principal.userId,
   uoaSession: {
-    configUrl: 'https://api.example.com/api/auth/sso/config',
+    configUrl: 'https://api.example.com/api/v1/identity/auth/sso/config',
     identity: {
       organizationId: 'uoa-org',
       subject: 'uoa-user',

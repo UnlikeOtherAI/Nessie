@@ -14,7 +14,7 @@ export const useCurrentOrganization = () => {
     // must not fire on the sign-in screen, which has no session to answer with.
     enabled: sessionState === 'authenticated',
     queryKey: organizationKeys.current,
-    queryFn: () => apiClient.get('/api/organizations/current'),
+    queryFn: () => apiClient.get('/api/v1/identity/organizations/current'),
   })
 }
 
@@ -28,7 +28,7 @@ export type OrganizationAdministrationStatus = OrganizationSummary['administrati
  * The server decides it, and with the one resolver those routes use
  * (`resolveOrganizationAdministrationAccess`): on an organisation bound to the
  * sign-in provider, that provider's live capability; on an unbound local
- * install, the local owner or admin role. `/api/organizations/current` answers
+ * install, the local owner or admin role. `/api/v1/identity/organizations/current` answers
  * with that same resolver, so this is read, never re-derived from roles — a
  * local admin is allowed here exactly where the routes allow them, and a
  * second derivation could only drift from the first.
@@ -44,7 +44,7 @@ export const useUpdateOrganizationLogo = () => {
 
   return useMutation({
     mutationFn: (logoAttachmentId: string | null) =>
-      apiClient.patch<OrganizationSummary>('/api/organizations/current', { logoAttachmentId }),
+      apiClient.patch<OrganizationSummary>('/api/v1/identity/organizations/current', { logoAttachmentId }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: organizationKeys.current })
     },
@@ -59,7 +59,7 @@ export const useUpdateOrganization = () => {
 
   return useMutation({
     mutationFn: (input: { name: string }) =>
-      apiClient.patch<OrganizationSummary>('/api/organizations/current', { name: input.name }),
+      apiClient.patch<OrganizationSummary>('/api/v1/identity/organizations/current', { name: input.name }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: organizationKeys.current })
     },
@@ -79,7 +79,7 @@ export const useUpdateOrganizationTheme = () => {
 
   return useMutation({
     mutationFn: (theme: OrganizationTheme | null) =>
-      apiClient.patch<OrganizationSummary>('/api/organizations/current', { theme }),
+      apiClient.patch<OrganizationSummary>('/api/v1/identity/organizations/current', { theme }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: organizationKeys.current })
     },

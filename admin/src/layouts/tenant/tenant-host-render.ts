@@ -4,7 +4,7 @@
  * `TenantHostGate` used to answer this with a chain of early returns, and the
  * defect that chain hid is the reason this is a function: the app fell through
  * to `children` whenever the team behind the address was not *known* to be
- * wrong — a failed `/api/hosts/team`, an unanswered one, a session that had
+ * wrong — a failed `/api/v1/identity/hosts/team`, an unanswered one, a session that had
  * not loaded yet — and rendered the previous team's channels under a URL
  * naming a different one. Written as branches over the facts, the fall-through
  * has to be spelled out, and the tests below it can enumerate every state
@@ -43,7 +43,7 @@ export const tenantHostRender = ({
   teamFailed,
   teamKnown,
 }: {
-  /** What `/api/hosts/resolve` said; null for an ordinary host. */
+  /** What `/api/v1/identity/hosts/resolve` said; null for an ordinary host. */
   hostKind: 'organisation' | 'team' | null
   /** Whether that question has been answered at all. */
   hostResolved: boolean
@@ -52,7 +52,7 @@ export const tenantHostRender = ({
   /**
    * A bearer exists. Deliberately not the same as an authenticated session:
    * the token is read synchronously from storage, so it is present before
-   * `/api/auth/me` has answered.
+   * `/api/v1/identity/auth/me` has answered.
    */
   signedIn: boolean
   /**
@@ -63,7 +63,7 @@ export const tenantHostRender = ({
    */
   switchNeeded: boolean
   switchState: 'idle' | 'switching' | 'failed'
-  /** `/api/hosts/team` has answered, either way. */
+  /** `/api/v1/identity/hosts/team` has answered, either way. */
   teamAnswered: boolean
   teamFailed: boolean
   /** It answered with ids. */

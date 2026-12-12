@@ -300,7 +300,7 @@ Rules:
 
 ## 5.1) Auth/session response contract
 
-`GET /api/auth/me` is the canonical source of truth for `/admin`.
+`GET /api/v1/identity/auth/me` is the canonical source of truth for `/admin`.
 
 It returns `ApiResponse<MeResponse>`.
 
@@ -353,7 +353,7 @@ Phase 1 `channelId` rule:
 
 ## 5.2) User record contract
 
-`GET /api/users` and `POST /api/users` return `ApiResponse<UserRecord[]>` and
+`GET /api/v1/identity/users` and `POST /api/v1/identity/users` return `ApiResponse<UserRecord[]>` and
 `ApiResponse<UserRecord>` respectively.
 
 ```ts

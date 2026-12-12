@@ -3,8 +3,8 @@ import { isAdminActor } from '@nessie/schemas'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { readAdminOverview, readPendingInvitations } from '../services/admin-overview.js'
-import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
-import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
+import { resolveOrganizationAdministrationAccess } from '../sections/identity/public.js'
+import type { UoaRosterDeps } from '../sections/identity/public.js'
 import type { RouteDeps } from './types.js'
 
 /**

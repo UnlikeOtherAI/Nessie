@@ -49,7 +49,7 @@ export const ApiPage = () => (
 
     <h3>Getting a token</h3>
     <p>
-      <code>POST /api/auth/session</code> mints a session. It answers with the access
+      <code>POST /api/v1/identity/auth/session</code> mints a session. It answers with the access
       token and the caller&rsquo;s identity, and sets the renewal token as a separate
       HTTP-only cookie.
     </p>
@@ -71,19 +71,19 @@ export const ApiPage = () => (
     </p>
     <ol>
       <li>
-        <code>GET /api/auth/providers</code> lists what this instance accepts, each with
+        <code>GET /api/v1/identity/auth/providers</code> lists what this instance accepts, each with
         a <code>providerId</code>, a label and whether the sign-in page should redirect
         to it automatically.
       </li>
       <li>
-        <code>GET /api/auth/providers/:providerId/authorize</code>, with{' '}
+        <code>GET /api/v1/identity/auth/providers/:providerId/authorize</code>, with{' '}
         <code>codeChallenge</code>, <code>redirectUri</code> and <code>state</code> as
         query parameters, answers with <code>{'{ data: { authorizeUrl } }'}</code>. Send
         the person there.
       </li>
       <li>
         The provider returns them to your <code>redirectUri</code> with a code. Post
-        that back as <code>POST /api/auth/session</code> with{' '}
+        that back as <code>POST /api/v1/identity/auth/session</code> with{' '}
         <code>{'{ providerId, code, codeVerifier, redirectUri }'}</code> — all four are
         required together, and an incomplete set is a{' '}
         <code>400 EXTERNAL_AUTH_INCOMPLETE</code>.
@@ -95,7 +95,7 @@ export const ApiPage = () => (
       The renewal token is never in a response body. It is set as an HTTP-only cookie
       named <code>nessie_refresh</code>, scoped to the <code>/api/auth</code> path, with
       a thirty-day lifetime by default (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>).
-      Calling <code>POST /api/auth/refresh</code> with that cookie consumes it, issues a
+      Calling <code>POST /api/v1/identity/auth/refresh</code> with that cookie consumes it, issues a
       fresh access token and sets a new cookie in its place — the tokens rotate, so a
       stolen one is good only until the real client next refreshes.
     </p>
@@ -418,7 +418,7 @@ export const ApiPage = () => (
       On a <code>local</code>-mode instance, with a password. The access token comes
       back in the body; the renewal token lands in the cookie jar.
     </p>
-    <pre><code>{`curl -sS https://api.example.com/api/auth/session \\
+    <pre><code>{`curl -sS https://api.example.com/api/v1/identity/auth/session \\
   --cookie-jar nessie.cookies \\
   -H 'Content-Type: application/json' \\
   -d '{"email":"ada@example.com","password":"…"}'`}</code></pre>
@@ -454,7 +454,7 @@ export const ApiPage = () => (
   }
 }`}</code></pre>
     <p>When the token expires, exchange the cookie for a new one:</p>
-    <pre><code>{`curl -sS -X POST https://api.example.com/api/auth/refresh \\
+    <pre><code>{`curl -sS -X POST https://api.example.com/api/v1/identity/auth/refresh \\
   --cookie nessie.cookies --cookie-jar nessie.cookies`}</code></pre>
     <p>
       The response is the same <code>{'{ token, me }'}</code> shape, and the cookie jar

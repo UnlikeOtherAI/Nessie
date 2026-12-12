@@ -37,8 +37,8 @@ test('a team address never renders the app before it agrees with the session', (
     ['the switch onto this team is needed and has not started', { switchNeeded: true }],
     ['the switch onto this team is in flight', { switchState: 'switching' }],
     ['the switch was refused', { switchState: 'failed' }],
-    ['/api/hosts/team failed', { teamFailed: true }],
-    ['/api/hosts/team has not answered', { teamAnswered: false, teamKnown: false }],
+    ['/api/v1/identity/hosts/team failed', { teamFailed: true }],
+    ['/api/v1/identity/hosts/team has not answered', { teamAnswered: false, teamKnown: false }],
     ['it answered with no team: UOA unreachable, or no longer federated', { teamKnown: false }],
     ['a bearer exists but /me has not answered yet', { sessionState: 'loading' }],
   ]
@@ -58,7 +58,7 @@ test('an unverifiable address refuses; an undecided one waits', () => {
 })
 
 /**
- * The client half of `/api/hosts/team`'s membership gate (PR #536). That route
+ * The client half of `/api/v1/identity/hosts/team`'s membership gate (PR #536). That route
  * answers `{ team: null }` for a caller who is not in the team a hostname
  * names — byte-identical to the answer for a hostname that names no team,
  * because a refusal a caller can tell apart from nonexistence is still an

@@ -142,7 +142,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     calls.push({ method: 'GET', path })
     const route = new URL(path, location.origin).pathname
     if (route === '/api/integrations/products') return [product()]
-    if (route === '/api/users') {
+    if (route === '/api/v1/identity/users') {
       return [{ displayName: 'Ondřej Rafaj', id: ME }, { displayName: 'Jana Nováková', id: JANA }]
     }
     if (route === '/api/agents') return [{ id: PA_AGENT, name: 'Personal Assistant', status: 'idle' }]

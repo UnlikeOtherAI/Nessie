@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   listUoaUsersForOrganization,
   UoaIdentityMappingError,
-} from '../src/services/users.js'
+} from '../src/sections/identity/services/users.js'
 
 const now = new Date('2026-09-10T12:00:00.000Z')
 

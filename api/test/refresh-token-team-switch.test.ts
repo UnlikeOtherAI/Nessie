@@ -6,7 +6,7 @@ import {
   hashRefreshToken,
   UoaRefreshBindingError,
   UoaTeamSwitchError,
-} from '../src/services/refresh-token.js'
+} from '../src/sections/identity/services/refresh-token.js'
 import {
   AUTH_SECRET,
   consume,

@@ -8,7 +8,7 @@ import {
   listTeamMembers,
   withUoaOrgRosterSubjectAssertion,
   withUoaRosterSubjectAssertion,
-} from './uoa-org-roster.js'
+} from '../sections/identity/public.js'
 
 export type AnnouncementRecipient =
   | { recipientUoaSub: string; localUserId?: string; displayName?: string }

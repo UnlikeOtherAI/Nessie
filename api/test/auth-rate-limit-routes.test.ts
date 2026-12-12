@@ -117,7 +117,7 @@ class FakeRateLimitStore {
 
 const { default: Fastify } = await import('fastify')
 const { RateLimiter } = await import('../src/services/rate-limit.js')
-const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
+const { registerAuthLoginRoute } = await import('../src/sections/identity/routes/auth-login.js')
 const { registerHealthRoutes } = await import('../src/routes/health.js')
 const { createLifecycleState } = await import('../src/lifecycle.js')
 const { createFastifyTrustProxyConfig } = await import('../src/lib/server-context.js')
@@ -160,7 +160,9 @@ const buildLoginApp = async (input: {
       throw new Error('not reached in rate-limit tests')
     }) as never,
   }
-  registerAuthLoginRoute(app, deps as never, (async () => {}) as never)
+  void app.register(async (scoped) => {
+    registerAuthLoginRoute(scoped, deps as never, (async () => {}) as never)
+  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
@@ -172,7 +174,7 @@ const login = (
 ) =>
   app.inject({
     method: 'POST',
-    url: '/api/auth/session',
+    url: '/api/v1/identity/auth/session',
     headers: { 'content-type': 'application/json', ...headers },
     payload: JSON.stringify({ email, password: 'wrong-password' }),
   })
@@ -226,7 +228,7 @@ test('per-account and per-IP counters are independent', async () => {
   const loginFrom = (remoteAddress: string, email: string) =>
     app.inject({
       method: 'POST',
-      url: '/api/auth/session',
+      url: '/api/v1/identity/auth/session',
       remoteAddress,
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ email, password: 'wrong-password' }),

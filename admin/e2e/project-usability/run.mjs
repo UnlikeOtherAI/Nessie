@@ -202,7 +202,7 @@ const main = async () => {
     await exerciseBoardManagementTablet({
       adminUrl: ADMIN_URL, board: boardA, page: tabletPage.page, projectId: project.id, shot,
     })
-    const viewer = (await api('/api/auth/me', { token: seed.token })).user
+    const viewer = (await api('/api/v1/identity/auth/me', { token: seed.token })).user
     await exerciseRichBoardAssignees({
       adminUrl: ADMIN_URL, board: boardA, page: desktopPage.page, projectId: project.id, shot, viewer,
     })

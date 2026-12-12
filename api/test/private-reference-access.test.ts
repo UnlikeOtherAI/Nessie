@@ -28,7 +28,7 @@ import {
   createUserStatus,
   createUserStatusRule,
   UserStatusServiceError,
-} from '../src/services/user-statuses.js'
+} from '../src/sections/identity/services/user-statuses.js'
 
 /**
  * A private agent ID can occur as a nested reference in grants, policies,

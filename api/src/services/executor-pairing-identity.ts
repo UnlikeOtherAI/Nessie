@@ -6,7 +6,7 @@ import {
 } from '@nessie/runtime'
 import { ExecutorError, EXECUTOR_ERROR_CODES, type PairingClaimAuthority } from '@nessie/executor-manage'
 import type { AuthorizedActionContext, ExecutorPairingOptions, UoaSessionIdentity } from '@nessie/schemas'
-import { parseUoaTeamDirectoryPayload } from './uoa-team-directory.js'
+import { parseUoaTeamDirectoryPayload } from '../sections/identity/public.js'
 
 function refuse(): never {
   throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'Your organisation or team access is unavailable.')

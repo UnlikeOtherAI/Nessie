@@ -3,7 +3,7 @@ import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 
 import type { PinnedFetch } from '@nessie/runtime'
-import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
+import { authorizeUoaRequest } from '../src/sections/identity/services/uoa-request-authorization.js'
 
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
   format: 'pem', type: 'pkcs8',

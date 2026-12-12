@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { UoaRosterRejectedError, UoaRosterUnavailableError } from '../src/services/uoa-org-roster.js'
-import { createUoaTeamMembershipDirectory } from '../src/services/uoa-team-memberships.js'
+import { UoaRosterRejectedError, UoaRosterUnavailableError } from '../src/sections/identity/services/uoa-org-roster.js'
+import { createUoaTeamMembershipDirectory } from '../src/sections/identity/services/uoa-team-memberships.js'
 
 /**
  * Which teams each person is in, on a bound organisation: read from the team

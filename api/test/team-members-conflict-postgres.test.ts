@@ -10,10 +10,10 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { registerTeamRoutes } from '../src/routes/teams.js'
+import { registerTeamRoutes } from '../src/sections/identity/routes/teams.js'
 
 /**
- * `POST /api/teams/:teamId/members` on an install with no sign-in provider:
+ * `POST /api/v1/identity/teams/:teamId/members` on an install with no sign-in provider:
  * adding somebody who is already in the team is a `409 USER_ALREADY_IN_TEAM`
  * the caller can act on — never the unique index surfacing as a 500 — and it
  * leaves their one membership as it was. Against a real database because the
@@ -82,7 +82,8 @@ const withApp = async (run: (add: (userId: string) => Promise<Answer>, prisma: P
   try {
     await cleanup(prisma)
     await seed(prisma)
-    registerTeamRoutes(app, {
+    void app.register(async (scoped) => {
+      registerTeamRoutes(scoped, {
       MEMBERSHIP_ROLES,
       prisma,
       requireActorContext: () => owner,
@@ -95,11 +96,12 @@ const withApp = async (run: (add: (userId: string) => Promise<Answer>, prisma: P
       resolveMembershipRole: (role: string | undefined) =>
         (MEMBERSHIP_ROLES as readonly string[]).includes(role ?? 'member') ? role ?? 'member' : null,
     } as unknown as Parameters<typeof registerTeamRoutes>[1])
+    }, { prefix: '/api/v1/identity' })
     await run(async (userId) => {
       const res = await app.inject({
         method: 'POST',
         payload: { role: 'member', userId },
-        url: `/api/teams/${teamId}/members`,
+        url: `/api/v1/identity/teams/${teamId}/members`,
       })
       return { body: res.json() as Answer['body'], status: res.statusCode }
     }, prisma)

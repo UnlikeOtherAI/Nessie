@@ -1,19 +1,19 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { DEEP_CRM_PRODUCT_SLUG, type IntegratedProductResponse } from '@nessie/schemas'
-import { syncExternalOrganizationNames } from './external-organization.js'
-import { syncExternalTeamNames } from './team-target.js'
+import { syncExternalOrganizationNames } from '../sections/identity/public.js'
+import { syncExternalTeamNames } from '../sections/identity/public.js'
 import {
   resolveExternalTeamSelection,
   type ExternalAuthTeam,
-} from './identity-display.js'
+} from '../sections/identity/public.js'
 import {
   mapProductRow,
   type IntegratedProductRow,
   type ProductTeamEnablementRow,
 } from './integration-product-rows.js'
-import { rememberUoaTeamDirectory } from './uoa-directory-cache.js'
-import type { UoaTeamDirectory } from './uoa-session.js'
-import { syncTeamInviteAlerts } from './team-invite-alerts.js'
+import { rememberUoaTeamDirectory } from '../sections/identity/public.js'
+import type { UoaTeamDirectory } from '../sections/identity/public.js'
+import { syncTeamInviteAlerts } from '../sections/identity/public.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 
 type ProductOwner = {

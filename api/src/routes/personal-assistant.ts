@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { isAdminActor } from '@nessie/schemas'
 
-import { DeletePersonalAssistantPresenceBodySchema } from '../contracts/team.js'
+import { DeletePersonalAssistantPresenceBodySchema } from '../sections/identity/public.js'
 import { PersonalAssistantBootstrapResponseSchema } from '../contracts/agents.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'

@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { syncTeamInviteAlerts } from '../src/services/team-invite-alerts.js'
+import { syncTeamInviteAlerts } from '../src/sections/identity/services/team-invite-alerts.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

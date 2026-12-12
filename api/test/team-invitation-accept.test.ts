@@ -7,7 +7,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 
 import { issueSessionToken } from '../src/auth/session.js'
-import { registerTeamInvitationAcceptanceRoute } from '../src/routes/team-invitations.js'
+import { registerTeamInvitationAcceptanceRoute } from '../src/sections/identity/routes/team-invitations.js'
 
 const AUTH_SECRET = 'team-invite-route-secret'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -100,7 +100,8 @@ const makeApp = async (input: {
     return input.respond()
   }) as PinnedFetch
   const app = Fastify({ logger: false })
-  registerTeamInvitationAcceptanceRoute(app, {
+  void app.register(async (scoped) => {
+    registerTeamInvitationAcceptanceRoute(scoped, {
     authSecret: AUTH_SECRET,
     getAuthorizationToken: () => token,
     prisma,
@@ -109,13 +110,14 @@ const makeApp = async (input: {
     fetchImpl,
     resolveHost: async () => ['93.184.216.34'],
   })
+  }, { prefix: '/api/v1/identity' })
   return { app, calls, deleted }
 }
 
 const request = {
   method: 'POST' as const,
   payload: { organizationId: 'uoa-invited-org', teamId: 'uoa-invited-team' },
-  url: '/api/team/invitations/invite-1/accept',
+  url: '/api/v1/identity/teams/invitations/invite-1/accept',
 }
 
 test('acceptance refuses non-UOA sessions and users with no durable subject', async () => {

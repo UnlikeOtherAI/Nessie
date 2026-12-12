@@ -20,7 +20,7 @@ const check = async (h: AccountsHarness, accountId: string, agentId: string, con
   const query = new URLSearchParams({ agentId, ...(context ? { context } : {}) })
   const response = await h.app.inject({
     method: 'GET',
-    url: `/api/accounts/${accountId}/access-check?${query.toString()}`,
+    url: `/api/v1/identity/accounts/${accountId}/access-check?${query.toString()}`,
   })
   return { body: JSON.parse(response.body) as Reply, raw: response.body, status: response.statusCode }
 }
@@ -57,7 +57,7 @@ runDatabaseTest('a mailbox: the access row, the agent’s own tools, the person 
   await h.app.inject({
     method: 'PUT',
     payload: { allowed: true },
-    url: `/api/accounts/${personal}/agents/${h.ids.agentShared}`,
+    url: `/api/v1/identity/accounts/${personal}/agents/${h.ids.agentShared}`,
   })
   const allowed = result(await check(h, personal, h.ids.agentShared))
   assert.equal(allowed.verdict, 'allowed_with_approval')

@@ -110,11 +110,11 @@ test('the shape check is not the only gate — the host must really be a tenant'
 
   // An attacker-supplied host passes the shape check as easily as a real one;
   // what it cannot pass is resolution against this deployment.
-  assert.match(source, /\/api\/hosts\/resolve\?host=/)
+  assert.match(source, /\/api\/v1\/identity\/hosts\/resolve\?host=/)
   assert.match(source, /if \(abandoned \|\| !answer\?\.kind\) return/)
   // Storing must happen only inside that answer, never straight from the URL.
   const stored = source.indexOf('rememberTenantReturn(candidate.href)')
-  const resolved = source.indexOf('/api/hosts/resolve')
+  const resolved = source.indexOf('/api/v1/identity/hosts/resolve')
   assert.ok(resolved !== -1 && stored > resolved, 'the return is stored before it is vouched for')
 })
 
@@ -163,7 +163,7 @@ test("a tenant address paints in the organisation's colours before anyone signs 
 })
 
 test('the palette travels on the public resolver, checked before it is trusted', () => {
-  const route = readSource('../../api/src/routes/team-provisioning.ts')
+  const route = readSource('../../api/src/sections/identity/routes/team-provisioning.ts')
 
   // Keyed by the id UOA just vouched for — a name UOA does not resolve can
   // never reach a local row.

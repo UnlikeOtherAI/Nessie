@@ -445,7 +445,7 @@ const main = async () => {
   // runner writes the account's choice through the real preferences route.
   /** Where the owner wants an agent's conversations, written as the account's own choice. */
   const setNavigationStyle = async (navigationStyle) => {
-    const saved = await apiOk('/api/auth/me/preferences', ownerToken, {
+    const saved = await apiOk('/api/v1/identity/auth/me/preferences', ownerToken, {
       body: JSON.stringify({ navigationStyle }),
       method: 'PATCH',
     })

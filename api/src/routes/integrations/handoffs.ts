@@ -4,7 +4,7 @@ import {
   DeepTestReviewHandoffRequestSchema,
 } from '@nessie/schemas'
 
-import { ChannelRecordSchema } from '../../contracts/team.js'
+import { ChannelRecordSchema } from '../../sections/identity/public.js'
 import { ThreadMessageRecordSchema, ThreadRecordSchema } from '../../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { createPersonalAssistantIntegrationHandoff } from '../../services/integration-handoffs.js'

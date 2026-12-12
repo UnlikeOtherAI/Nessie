@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import type { PrismaClient, VoiceDeviceCredential } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { hasActiveUserSession } from '../refresh-session-management.js'
+import { hasActiveUserSession } from '../../sections/identity/public.js'
 import { VoiceSessionError } from './voice-session.js'
 
 /**

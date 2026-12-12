@@ -15,7 +15,7 @@
  *
  * Because it arrives in a URL, anyone can put anything in it. It is checked
  * twice before it is ever stored: the shape here, and then — by the caller —
- * against `/api/hosts/resolve`, which answers only for hostnames that really
+ * against `/api/v1/identity/hosts/resolve`, which answers only for hostnames that really
  * are tenants of this deployment. A host that does not resolve is not stored,
  * so the value read back at redirect time has already been vouched for and the
  * redirect itself needs no further judgement.

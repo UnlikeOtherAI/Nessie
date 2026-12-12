@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import type { WsScope } from '@nessie/schemas'
 
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
-import { markConnected, touch } from '../services/presence.js'
+import { markConnected, touch } from '../sections/identity/public.js'
 import { resolveUserChannelRealtimeScopes } from '../services/realtime-events.js'
 import type { RouteDeps } from './types.js'
 

@@ -4,10 +4,10 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { projectUoaRoles } from '../src/services/uoa-roles.js'
-import { materializeUoaTeamSwitch } from '../src/services/uoa-team-switch.js'
-import { resolveUoaTeamContext } from '../src/services/team-context.js'
-import type { ExternalAuthTeam } from '../src/services/identity-display.js'
+import { projectUoaRoles } from '../src/sections/identity/services/uoa-roles.js'
+import { materializeUoaTeamSwitch } from '../src/sections/identity/services/uoa-team-switch.js'
+import { resolveUoaTeamContext } from '../src/sections/identity/services/team-context.js'
+import type { ExternalAuthTeam } from '../src/sections/identity/services/identity-display.js'
 
 // Minimal in-memory Prisma fake covering exactly the operations
 // resolveUoaTeamContext performs. A UOA login (team claim carrying

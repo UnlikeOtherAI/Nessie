@@ -6,7 +6,7 @@ import {
   UoaRosterIdentityError,
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
-} from '../services/uoa-org-roster.js'
+} from '../sections/identity/public.js'
 
 /** A partial roster must never turn into a partially delivered announcement. */
 export const sendAnnouncementAudienceError = (reply: FastifyReply, error: unknown): boolean => {
