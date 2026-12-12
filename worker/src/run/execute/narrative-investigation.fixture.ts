@@ -60,7 +60,7 @@ export const narrativeFixture = async (t: TestContext, ids?: Parameters<typeof i
     dashboardSourceMaterial: { findMany: async () => [] }, dashboardVersion: { findMany: async () => [] },
     dashboardDataSource: { findFirst: async () => widget.source },
     dashboardDataset: { findFirst: async () => ({ attachmentId: 'orders', fetchedAt: new Date(fetchedAt) }) },
-    run: { findUnique: async () => null, findFirst: async ({ where }: { where: { id: string } }) => ({
+    run: { ...deps.prisma.run, findFirst: async ({ where }: { where: { id: string } }) => ({
       id: where.id, continuationOfRunId: parents.get(where.id) ?? null, restartOfRunId: null,
       checkpoint: checkpoints.get(where.id),
     }) },
