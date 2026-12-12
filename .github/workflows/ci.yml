@@ -533,7 +533,7 @@ jobs:
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           COMPONENT_PASS_KEYS: ${{ steps.keys.outputs.component_keys }}
           BYPASS_CACHE: ${{ steps.keys.outputs.bypass_cache }}
-          CI_MAX_API_SHARDS: '6'
+          CI_MAX_API_SHARDS: '9'
           CI_API_MODE: ${{ needs.scope.outputs.is_pr_ci == '1' && 'db' || 'all' }}
           CACHE_HIT_FOUNDATION: ${{ steps.pass_foundation.outputs.cache-hit }}
           CACHE_HIT_AGENTS: ${{ steps.pass_agents.outputs.cache-hit }}
@@ -1102,6 +1102,7 @@ jobs:
           EXPECT_EXECUTOR_TESTS: ${{ needs.scope.outputs.test_executors }}
           HAS_SHARDS: ${{ needs.prepare-api-tests.outputs.has_shards }}
           CI_API_SHARDS_PER_COMPONENT: '1'
+          CI_SPLIT_SERIAL_API_SHARDS: '1'
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           CACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.cached_components }}
           COMPONENT_PASS_KEYS: ${{ needs.prepare-api-tests.outputs.component_keys }}
