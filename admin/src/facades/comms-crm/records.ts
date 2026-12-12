@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueries, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import {
   CrmDirectorySchema,
+  CrmMutationResultSchema,
   CrmObjectSchema,
   CrmRecordDetailSchema,
-  CrmMutationResultSchema,
-  type CrmRecordKind,
   type CrmMutationResult,
+  type CrmRecordKind,
 } from '@nessie/schemas'
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
-import { usePagedList } from '../pagination/usePagedList'
-import { commsCrmKeys, sameRecordAtAnyRevision } from './keys'
+import { useMutation } from '../../providers/useContentMutation'
 import { commsContactKeys } from '../comms-contacts/keys'
 import { customerCommsKeys } from '../comms/keys'
+import { usePagedList } from '../pagination/usePagedList'
+import { useApiQuery } from '../shared/api-hooks'
+import { commsCrmKeys, sameRecordAtAnyRevision } from './keys'
 
 export type CrmScope = {
   kind: CrmRecordKind
@@ -27,21 +30,19 @@ export type CrmScope = {
 export const crmScopeBase = (scope: CrmScope) =>
   `/api/comms/crm-records/${scope.kind}/${scope.provider}/${encodeURIComponent(scope.teamId)}${scope.objectId ? `/objects/${encodeURIComponent(scope.objectId)}` : ''}`
 export { crmRecordPath } from './paths'
-export const crmFieldsPath = (kind: CrmRecordKind, teamId = '', objectId = '') => {
-  const params = new URLSearchParams()
-  if (teamId) params.set('team', teamId)
-  if (objectId) params.set('object', objectId)
-  return `/comms/fields/${kind}${params.size ? `?${params}` : ''}`
-}
+export const crmFieldsPath = (kind: CrmRecordKind, teamId = '', objectId = '') =>
+  withQueryParams(`/comms/fields/${kind}`, { team: teamId, object: objectId })
 export const useCrmIdentity = () => {
   const me = useOptionalAuthSession()?.me
   return `${me?.user.id ?? ''}:${me?.context.organizationId ?? ''}:${me?.context.teamId ?? ''}`
 }
 
 export const useCrmRecordSchema = (scope: CrmScope | null) => {
-  const api = useApiClient()
   const identity = useCrmIdentity()
-  return useQuery({
+  return useApiQuery({
+    enabled: Boolean(scope),
+    placeholderData: undefined,
+    queryFn: async (api) => CrmObjectSchema.parse(await api.get(`${crmScopeBase(scope!)}/schema`)),
     queryKey: commsCrmKeys.recordFields(
       identity,
       scope?.kind,
@@ -51,9 +52,6 @@ export const useCrmRecordSchema = (scope: CrmScope | null) => {
       scope?.authorityId,
       scope?.authorityVersion,
     ),
-    enabled: Boolean(scope),
-    placeholderData: undefined,
-    queryFn: async () => CrmObjectSchema.parse(await api.get(`${crmScopeBase(scope!)}/schema`)),
   })
 }
 /**
@@ -82,7 +80,6 @@ export const useCrmRecordSchemas = (scopes: CrmScope[]) => {
  * record — starts from nothing.
  */
 export const useCrmRecordDetail = (scope: CrmScope | null, id: string, includeDeleted = false) => {
-  const api = useApiClient()
   const identity = useCrmIdentity()
   const queryKey = commsCrmKeys.recordDetailView(
     includeDeleted,
@@ -95,16 +92,17 @@ export const useCrmRecordDetail = (scope: CrmScope | null, id: string, includeDe
     scope?.authorityId,
     scope?.authorityVersion,
   )
-  return useQuery({
-    queryKey,
+  return useApiQuery({
     enabled: Boolean(scope && id),
     placeholderData: (previous, previousQuery) =>
       scope?.authorityId && previousQuery && sameRecordAtAnyRevision(previousQuery.queryKey, queryKey)
-        ? previous : undefined,
-    queryFn: async () =>
+        ? previous
+        : undefined,
+    queryFn: async (api) =>
       CrmRecordDetailSchema.parse(
-        await api.get(`${crmScopeBase(scope!)}/records/${encodeURIComponent(id)}${includeDeleted ? '?includeDeleted=true' : ''}`),
+        await api.get(withQueryParams(`${crmScopeBase(scope!)}/records/${encodeURIComponent(id)}`, { includeDeleted })),
       ),
+    queryKey,
   })
 }
 export const useCrmDirectory = (

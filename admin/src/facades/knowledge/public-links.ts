@@ -1,39 +1,39 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  type DownloadPolicy, DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS, DocumentPublicLinkListItemSchema,
-  DocumentPublicLinkReadSchema, DocumentPublicLinkSchema,
-} from '@nessie/schemas'
+import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
+import {
+  DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS,
+  DocumentPublicLinkListItemSchema,
+  DocumentPublicLinkReadSchema,
+  DocumentPublicLinkSchema,
+  type DownloadPolicy,
+} from '@nessie/schemas'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { documentPublicLinkKeys, knowledgeKeys } from './keys'
 
 const listSchema = z.array(DocumentPublicLinkListItemSchema)
 
-export const useDocumentPublicLink = (pageId: string | undefined) => {
-  const client = useApiClient()
-  return useQuery({
+export const useDocumentPublicLink = (pageId: string | undefined) =>
+  useApiQuery({
     enabled: Boolean(pageId),
+    queryFn: (api) => api.get(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.page(pageId!), DocumentPublicLinkReadSchema),
     queryKey: documentPublicLinkKeys.detail(pageId),
-    queryFn: () => client.get(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.page(pageId!), DocumentPublicLinkReadSchema),
   })
-}
 
-export const useDocumentPublicLinks = () => {
-  const client = useApiClient()
-  return useQuery({
+export const useDocumentPublicLinks = () =>
+  useApiQuery({
+    queryFn: (api) => api.get(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.list, listSchema),
     queryKey: documentPublicLinkKeys.list(),
-    queryFn: () => client.get(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.list, listSchema),
   })
-}
 
 export const useInvalidateDocumentPublicLinks = () => {
   const cache = useQueryClient()
   return () => {
-    const summaries = [
-      knowledgeKeys.pageAll, knowledgeKeys.pagesAll, knowledgeKeys.latestAll, knowledgeKeys.sharedWithMe,
-    ]
-    for (const queryKey of summaries) {
+    for (const queryKey of [
+      knowledgeKeys.pageAll,
+      knowledgeKeys.pagesAll,
+      knowledgeKeys.latestAll,
+      knowledgeKeys.sharedWithMe,
+    ]) {
       void cache.invalidateQueries({ queryKey })
     }
     return cache.invalidateQueries({ queryKey: documentPublicLinkKeys.all })
@@ -41,29 +41,24 @@ export const useInvalidateDocumentPublicLinks = () => {
 }
 
 export const useCreateDocumentPublicLink = () => {
-  const client = useApiClient()
   const invalidate = useInvalidateDocumentPublicLinks()
-  return useMutation({
-    mutationFn: ({ pageId, policy }: { pageId: string; policy?: DownloadPolicy }) => client.post(
-      DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.page(pageId), policy, undefined, DocumentPublicLinkSchema,
-    ),
+  return useApiMutation({
+    mutationFn: (api, { pageId, policy }: { pageId: string; policy?: DownloadPolicy }) =>
+      api.post(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.page(pageId), policy, undefined, DocumentPublicLinkSchema),
     onSettled: invalidate,
   })
 }
 
-export const useEmailDownloadLink = () => {
-  const client = useApiClient()
-  return useMutation({
-    mutationFn: ({ pageId, email, createdAt }: { pageId: string; email: string; createdAt: string }) =>
-      client.post<void>(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.email(pageId), { email, createdAt }),
+export const useEmailDownloadLink = () =>
+  useApiMutation({
+    mutationFn: (api, { pageId, email, createdAt }: { pageId: string; email: string; createdAt: string }) =>
+      api.post<void>(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.email(pageId), { email, createdAt }),
   })
-}
 
 export const useRevokeDocumentPublicLink = () => {
-  const client = useApiClient()
   const invalidate = useInvalidateDocumentPublicLinks()
-  return useMutation({
-    mutationFn: (pageId: string) => client.delete<void>(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.page(pageId)),
+  return useApiMutation({
+    mutationFn: (api, pageId: string) => api.delete<void>(DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS.page(pageId)),
     onSettled: invalidate,
   })
 }

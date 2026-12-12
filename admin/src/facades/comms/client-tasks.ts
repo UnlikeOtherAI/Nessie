@@ -1,57 +1,86 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import type { z } from 'zod'
-import type { ClientTaskCreateSchema, ClientTaskChangeSchema, TaskRecord, PaginationMeta } from '@nessie/schemas'
-import { usePagedList } from '../pagination/usePagedList'
-import { clientTaskKeys } from './keys'
-import { taskKeys } from '../tasks/keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import type {
+  ClientTaskChangeSchema,
+  ClientTaskCreateSchema,
+  ClientTaskReference,
+  PaginationMeta,
+  TaskRecord,
+} from '@nessie/schemas'
 import { claimError } from '../../lib/claimed-errors'
+import { buildQueryString } from '../../lib/url'
 import { useCrmIdentity } from '../comms-crm/records'
-import type { ClientTaskReference } from '@nessie/schemas'
+import { usePagedList } from '../pagination/usePagedList'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { taskKeys } from '../tasks/keys'
+import { clientTaskKeys } from './keys'
 
-/** A person's next actions must not inherit another tab's filters or cursor. */
-export const useClientTaskPreview = (reference: ClientTaskReference) => {
-  const api = useApiClient()
-  const identity = useCrmIdentity()
-  const query = new URLSearchParams({ provider: reference.provider, objectId: reference.objectId,
-    recordId: reference.recordId, assignee: 'all', state: 'open', limit: '3' })
-  return useQuery({ queryKey: clientTaskKeys.preview(identity, query.toString()),
-    queryFn: () => api.get<{ items: ClientTaskItem[]; meta: PaginationMeta }>(`/api/comms/tasks?${query}`) })
+export type ClientTaskItem = {
+  task: TaskRecord
+  clientLabel: string
+  history: { id: string; eventType: string; payload: Record<string, unknown>; createdAt: string }[]
 }
 
-export type ClientTaskItem = { task: TaskRecord; clientLabel: string;
-  history: { id: string; eventType: string; payload: Record<string, unknown>; createdAt: string }[] }
 export const clientTaskPath = (id: string) => `/comms/tasks/${encodeURIComponent(id)}`
+
+export const useClientTaskPreview = (reference: ClientTaskReference) => {
+  const identity = useCrmIdentity()
+  const query = buildQueryString({
+    provider: reference.provider,
+    objectId: reference.objectId,
+    recordId: reference.recordId,
+    assignee: 'all',
+    state: 'open',
+    limit: 3,
+  })
+  return useApiQuery<{ items: ClientTaskItem[]; meta: PaginationMeta }>({
+    path: `/api/comms/tasks?${query}`,
+    queryKey: clientTaskKeys.preview(identity, query),
+  })
+}
+
 export const useClientTasks = (query: URLSearchParams, enabled = true) => {
   const identity = useCrmIdentity()
   return usePagedList<ClientTaskItem, { items: ClientTaskItem[]; meta: PaginationMeta }>({
-    path: '/api/comms/tasks', queryKey: clientTaskKeys.list(identity, ''),
-    backward: 'trail', preferenceKey: 'client-tasks', enabled,
-    params: Object.fromEntries(query), scope: `${identity}:${query}`,
-    items: data => data.items, meta: data => data.meta,
+    path: '/api/comms/tasks',
+    queryKey: clientTaskKeys.list(identity, ''),
+    backward: 'trail',
+    preferenceKey: 'client-tasks',
+    enabled,
+    params: Object.fromEntries(query),
+    scope: `${identity}:${query}`,
+    items: (data) => data.items,
+    meta: (data) => data.meta,
   })
 }
+
 export const useClientTaskPeople = () => {
-  const api = useApiClient()
   const identity = useCrmIdentity()
-  return useQuery({ queryKey: clientTaskKeys.people(identity),
-    queryFn: () => api.get<{ id: string; displayName: string | null }[]>('/api/comms/tasks/people') })
+  return useApiQuery<{ id: string; displayName: string | null }[]>({
+    path: '/api/comms/tasks/people',
+    queryKey: clientTaskKeys.people(identity),
+  })
 }
+
 export const useClientTask = (id: string) => {
-  const api = useApiClient()
   const identity = useCrmIdentity()
-  return useQuery({ queryKey: clientTaskKeys.detail(identity, id), enabled: Boolean(id),
-    queryFn: () => api.get<ClientTaskItem>(`/api/comms/tasks/${encodeURIComponent(id)}`) })
+  return useApiQuery<ClientTaskItem>({
+    enabled: Boolean(id),
+    path: `/api/comms/tasks/${encodeURIComponent(id)}`,
+    queryKey: clientTaskKeys.detail(identity, id),
+  })
 }
-export const useClientTaskWrite = () => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({ onError: claimError, mutationFn: (input:
-    { create: z.infer<typeof ClientTaskCreateSchema> }
-    | { id: string; change: z.infer<typeof ClientTaskChangeSchema> }) =>
-    'create' in input ? api.post<ClientTaskItem>('/api/comms/tasks', input.create)
-      : api.post<ClientTaskItem>(`/api/comms/tasks/${encodeURIComponent(input.id)}`, input.change),
-  onSuccess: () => { void cache.invalidateQueries({ queryKey: clientTaskKeys.all })
-    void cache.invalidateQueries({ queryKey: taskKeys.all }) } })
-}
+
+export const useClientTaskWrite = () =>
+  useApiMutation({
+    invalidate: [clientTaskKeys.all, taskKeys.all],
+    mutationFn: (
+      api,
+      input:
+        | { create: z.infer<typeof ClientTaskCreateSchema> }
+        | { id: string; change: z.infer<typeof ClientTaskChangeSchema> },
+    ) =>
+      'create' in input
+        ? api.post<ClientTaskItem>('/api/comms/tasks', input.create)
+        : api.post<ClientTaskItem>(`/api/comms/tasks/${encodeURIComponent(input.id)}`, input.change),
+    onError: claimError,
+  })

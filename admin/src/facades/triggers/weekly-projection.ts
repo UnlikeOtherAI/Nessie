@@ -1,8 +1,8 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
-import { runInAdmittedTeamContent } from '../../lib/team-content-context'
+import { useAdmittedQuery } from '../shared/api-hooks'
 import { triggerKeys } from './keys'
 
 export type Projection = {
@@ -12,23 +12,19 @@ export type Projection = {
 }
 
 export function useOwnedWeeklyTasks(agentId: string) {
-  const api = useApiClient()
-  const context = useTeamContentContext()
-  return useQuery({
-    queryKey: triggerKeys.weeklyTasks(agentId, context.generation),
-    enabled: context.key !== null, placeholderData: () => undefined,
-    queryFn: () => runInAdmittedTeamContent(context, () =>
-      api.get<(Projection & { id: string })[]>(`/api/agents/${agentId}/weekly-projections`)),
+  return useAdmittedQuery<(Projection & { id: string })[]>({
+    path: `/api/agents/${agentId}/weekly-projections`,
+    placeholderData: () => undefined,
+    queryKey: (generation) => triggerKeys.weeklyTasks(agentId, generation),
   })
 }
 
 export function useWeeklyProjection(triggerId: string) {
-  const api = useApiClient()
-  const context = useTeamContentContext()
-  const url = `/api/triggers/${triggerId}/weekly-projection`
-  const key = triggerKeys.weeklyProjection(triggerId, context.generation)
-  return useQuery({ queryKey: key, enabled: context.key !== null, placeholderData: () => undefined,
-    queryFn: () => runInAdmittedTeamContent(context, () => api.get<Projection>(url)) })
+  return useAdmittedQuery<Projection>({
+    path: `/api/triggers/${triggerId}/weekly-projection`,
+    placeholderData: () => undefined,
+    queryKey: (generation) => triggerKeys.weeklyProjection(triggerId, generation),
+  })
 }
 
 export function useChangeWeeklyProjection(
