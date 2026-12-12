@@ -197,6 +197,7 @@ export const makeApp = (
     agentCoreDocumentMigration: { findUnique: async () => null },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
+      findMany: async () => [],
       findFirst: async ({ where }: { where: { ownerAgentId?: string; organizationId?: string } }) =>
         [...agentHomes.values()].find(home => (!where.ownerAgentId || home.ownerAgentId === where.ownerAgentId)
           && (!where.organizationId || home.organizationId === where.organizationId)) ?? null,
