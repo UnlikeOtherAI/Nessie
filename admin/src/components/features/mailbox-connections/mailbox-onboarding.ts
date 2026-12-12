@@ -1,7 +1,3 @@
-import { faApple, faGoogle, faMicrosoft, faYahoo } from '@fortawesome/free-brands-svg-icons'
-import { faEnvelope } from '@fortawesome/free-solid-svg-icons'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-
 import { MailboxConnectionDiagnosisSchema } from '@nessie/schemas'
 import i18n from '../../../i18n/i18n'
 
@@ -220,16 +216,22 @@ export const appPasswordPageUrl = (result: MailboxDiscoveryResult): string | nul
  * back to the envelope rather than to an initial, so no row renders a letter
  * where its neighbours render a logo.
  */
-const PROVIDER_ICONS: Record<string, IconDefinition> = {
-  apple: faApple,
-  google: faGoogle,
-  icloud: faApple,
-  microsoft: faMicrosoft,
-  yahoo: faYahoo,
+export type MailboxProviderIcon =
+  | { iconName: 'apple' | 'google' | 'microsoft' | 'yahoo'; kind: 'brand' }
+  | { iconName: 'envelope'; kind: 'envelope' }
+
+const PROVIDER_ICONS: Record<string, MailboxProviderIcon> = {
+  apple: { iconName: 'apple', kind: 'brand' },
+  google: { iconName: 'google', kind: 'brand' },
+  icloud: { iconName: 'apple', kind: 'brand' },
+  microsoft: { iconName: 'microsoft', kind: 'brand' },
+  yahoo: { iconName: 'yahoo', kind: 'brand' },
 }
 
-export const providerIcon = (icon: string): IconDefinition =>
-  PROVIDER_ICONS[icon] ?? faEnvelope
+const ENVELOPE_ICON: MailboxProviderIcon = { iconName: 'envelope', kind: 'envelope' }
+
+export const providerIcon = (icon: string): MailboxProviderIcon =>
+  PROVIDER_ICONS[icon] ?? ENVELOPE_ICON
 
 type CodedError = { code?: string; message?: string }
 

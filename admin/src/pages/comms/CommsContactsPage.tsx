@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import { lazyDoorway } from '../../lib/lazy-doorway'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { contactPath } from '../../components/features/comms/contacts/contact-presentation'
 import {
   contactRowRecordId, ContactsTable, type ContactRowAction, type ContactsTableTeam,
@@ -16,23 +16,23 @@ import { LinkSuggestionNote, UnlinkedContactsSection } from '../../components/fe
 
 const AddContactsDialog = lazyDoorway(
   () => import('../../components/features/comms/add-contacts/AddContactsDialog')
-    .then((module) => ({ default: module.AddContactsDialog })),
+    .then((module) => module.AddContactsDialog),
 )
 const AddToListDialog = lazyDoorway(
   () => import('../../components/features/comms/contacts/ContactListDialogs')
-    .then((module) => ({ default: module.AddToListDialog })),
+    .then((module) => module.AddToListDialog),
 )
 const DeleteListDialog = lazyDoorway(
   () => import('../../components/features/comms/contacts/ContactListDialogs')
-    .then((module) => ({ default: module.DeleteListDialog })),
+    .then((module) => module.DeleteListDialog),
 )
 const CreatePersonDialog = lazyDoorway(
   () => import('../../components/features/comms/contacts/CreatePersonDialog')
-    .then((module) => ({ default: module.CreatePersonDialog })),
+    .then((module) => module.CreatePersonDialog),
 )
 const SuggestionsView = lazyDoorway(
   () => import('../../components/features/comms/contacts/SuggestionsView')
-    .then((module) => ({ default: module.SuggestionsView })),
+    .then((module) => module.SuggestionsView),
 )
 import { LifecycleStageSelect } from '../../components/features/comms/crm-records/LifecycleStageSelect'
 import { FilterChipList, type FilterChip } from '../../components/features/comms/FilterChipList'

@@ -3,14 +3,14 @@ import type { CommsOverviewTrend, CommsOverviewTrendDays } from '@nessie/schemas
 import { Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { lazyDoorway } from '../../../../lib/lazy-doorway'
+import { lazyDoorway } from '../../../../hooks/lazy-doorway'
 import { HoverHint } from '../../../primitives/HoverHint'
 import { QueryState } from '../../../shared/QueryState'
 import { DashboardCard } from './DashboardCard'
 import { DASHBOARD_RANGES, formatDelta, formatTrendDay, trendDelta } from './dashboard-format'
 
 const ConversationsChart = lazyDoorway(
-  () => import('./ConversationsChart').then((module) => ({ default: module.ConversationsChart })),
+  () => import('./ConversationsChart').then((module) => module.ConversationsChart),
 )
 
 const OPENED_FILL = 'var(--accent)'

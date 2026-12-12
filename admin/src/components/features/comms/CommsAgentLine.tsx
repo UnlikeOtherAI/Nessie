@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { faRobot } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { CLIENTS_AGENT_REPLY_CAPS, type CommsAutomationState, type CommsConversationDetail } from '@nessie/schemas'
+import { Icon } from '../../primitives/icons'
 import { useResolveApproval } from '../../../facades/approvals/hooks'
 import { useCommsDraftApproval, useCommsMutation } from '../../../facades/comms/hooks'
 import { customerCommsKeys } from '../../../facades/comms/keys'
@@ -125,7 +124,7 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
           className={`flex min-w-0 flex-[1_1_12rem] items-center gap-1.5 ${state === 'paused_by_agent' || state === 'paused_authority'
             ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx2)]'}`}
         >
-          <FontAwesomeIcon aria-hidden className="shrink-0 text-[10px]" icon={faRobot} />
+          <Icon className="shrink-0" name="bot" size="xs" />
           <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]" title={sentenceTitle}>{sentence}</span>
         </span>
         <span className="flex flex-wrap items-center gap-2">

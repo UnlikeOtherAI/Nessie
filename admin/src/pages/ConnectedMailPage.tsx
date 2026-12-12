@@ -10,7 +10,7 @@ import {
   reviewUrlForMailPresentation,
 } from '@nessie/schemas'
 
-import { lazyDoorway } from '../lib/lazy-doorway'
+import { lazyDoorway } from '../hooks/lazy-doorway'
 import { reviveMailComposeDraft } from '../components/features/connected-mail/ConnectedMailCompose'
 import { ConnectedMailAccounts } from '../components/features/connected-mail/ConnectedMailAccounts'
 import { MailListPane } from '../components/features/connected-mail/ConnectedMailListPane'
@@ -23,31 +23,31 @@ import {
 
 const ConnectedMailHelpRail = lazyDoorway(
   () => import('../components/features/connected-mail/ConnectedMailHelpRail')
-    .then((module) => ({ default: module.ConnectedMailHelpRail })),
+    .then((module) => module.ConnectedMailHelpRail),
 )
 const CreateTicketFromMailDialog = lazyDoorway(
   () => import('../components/features/connected-mail/MailBridgeDialogs')
-    .then((module) => ({ default: module.CreateTicketFromMailDialog })),
+    .then((module) => module.CreateTicketFromMailDialog),
 )
 const SendMailToFinanceDialog = lazyDoorway(
   () => import('../components/features/connected-mail/MailBridgeDialogs')
-    .then((module) => ({ default: module.SendMailToFinanceDialog })),
+    .then((module) => module.SendMailToFinanceDialog),
 )
 const ShareMailInChannelDialog = lazyDoorway(
   () => import('../components/features/connected-mail/MailBridgeDialogs')
-    .then((module) => ({ default: module.ShareMailInChannelDialog })),
+    .then((module) => module.ShareMailInChannelDialog),
 )
 const SaveMailAttachmentToDocsDialog = lazyDoorway(
   () => import('../components/features/connected-mail/SaveMailAttachmentToDocsDialog')
-    .then((module) => ({ default: module.SaveMailAttachmentToDocsDialog })),
+    .then((module) => module.SaveMailAttachmentToDocsDialog),
 )
 const ConnectedMailComposeView = lazyDoorway(
   () => import('../components/features/connected-mail/ConnectedMailPagePanels')
-    .then((module) => ({ default: module.ConnectedMailComposeView })),
+    .then((module) => module.ConnectedMailComposeView),
 )
 const MoveMailToFolderDialog = lazyDoorway(
   () => import('../components/features/connected-mail/ConnectedMailPagePanels')
-    .then((module) => ({ default: module.MoveMailToFolderDialog })),
+    .then((module) => module.MoveMailToFolderDialog),
 )
 import {
   accountAddress,

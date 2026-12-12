@@ -750,7 +750,6 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/format-bytes.ts',
       'admin/src/lib/haptics.ts',
       'admin/src/lib/identity-shape.ts',
-      'admin/src/lib/multipart.ts',
       'admin/src/lib/open-external-url.ts',
       'admin/src/lib/popover-placement.ts',
       'admin/src/lib/push-surface.ts',

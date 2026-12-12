@@ -119,3 +119,9 @@ test('every mark the menus draw today has a name in the library', () => {
   const missing = needed.filter((name) => !(name in ICONS))
   assert.deepEqual(missing, [])
 })
+
+test('no file in admin/src imports @fortawesome', () => {
+  const offenders = sourceFiles('')
+    .filter((path) => /from ['"]@fortawesome\//.test(readFileSync(`${sourceRoot}${path}`, 'utf8')))
+  assert.deepEqual(offenders, [], 'use <Icon> from components/primitives/icons or inline brand marks instead of @fortawesome')
+})
