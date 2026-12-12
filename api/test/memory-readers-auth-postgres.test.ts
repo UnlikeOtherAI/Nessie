@@ -55,9 +55,8 @@ const signedReaders = (prisma: PrismaClient) => {
 const memoryEffects = (prisma: PrismaClient, ids: string[]) => Promise.all([
   prisma.thought.findMany({ where: { id: { in: ids } }, orderBy: { id: 'asc' },
     select: { id: true, accessCount: true, appliedCount: true, passedCount: true, failedCount: true,
-      deletedAt: true, updatedAt: true, lastAccessedAt: true } }),
+      deletedAt: true, updatedAt: true, lastAccessedAt: true, auditLogs: true } }),
   prisma.thoughtRecall.count({ where: { thoughtId: { in: ids } } }),
-  prisma.thoughtAuditLog.count({ where: { thoughtId: { in: ids } } }),
 ])
 
 databaseTest('signed Memories list and inspect recheck an original separately from an independent save', async t => {

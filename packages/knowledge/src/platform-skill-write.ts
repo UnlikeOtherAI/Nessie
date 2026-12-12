@@ -17,7 +17,15 @@ type PageInput = ReturnType<typeof CreatePlatformSkillPageSchema.parse>
 type PageUpdate = ReturnType<typeof UpdatePlatformSkillPageSchema.parse>
 
 const audit = async (tx: Tx, actorId: string, skillId: string, action: string, pageId?: string) => {
-  await tx.platformSkillAudit.create({ data: { actorId, skillId, action, pageId } })
+  await tx.catalogCurationAudit.create({
+    data: {
+      subjectKind: 'platform_skill',
+      subjectId: skillId,
+      actorId,
+      action,
+      details: pageId ? { pageId } : {},
+    },
+  })
 }
 
 const assertOperator = async (tx: Tx, actorId: string) => {

@@ -23,7 +23,8 @@
  *     there, exactly as the manual team-access route does.
  */
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { createUoaSubjectAssertion, UoaOrgRequestRejectedError } from '@nessie/runtime'
 
 import { addTeamMember } from './uoa-org-roster-pages.js'
@@ -70,7 +71,7 @@ export type AutomaticGrantSource = 'signin' | 'reconcile'
 
 export type AutomaticGrantPrisma = Pick<
   PrismaClient,
-  'automaticMembershipGrant' | 'automaticMembershipRule'
+  'operationReceipt' | 'automaticMembershipRule'
 >
 
 export type AutomaticGrantRule = {
@@ -138,28 +139,54 @@ const isAuthorizationLoss = (error: unknown): boolean =>
  * *block* on the unique index rather than skip, because an uncommitted insert
  * raises no conflict. A committed row with a lease is what lets a peer skip.
  */
+type GrantReceiptPayload = {
+  attempts: number
+  failureReason: string | null
+  source: AutomaticGrantSource
+}
+
+const parseGrantReceiptPayload = (payload: Prisma.JsonValue | null | undefined, fallbackSource: AutomaticGrantSource): GrantReceiptPayload => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return { attempts: 0, failureReason: null, source: fallbackSource }
+  }
+  const obj = payload as Record<string, unknown>
+  return {
+    attempts: typeof obj.attempts === 'number' && Number.isFinite(obj.attempts) ? obj.attempts : 0,
+    failureReason: typeof obj.failureReason === 'string' ? obj.failureReason : null,
+    source: obj.source === 'signin' || obj.source === 'reconcile' ? obj.source : fallbackSource,
+  }
+}
+
+const grantReceiptKey = (ruleId: string, uoaSub: string) => ({
+  scopeKind_scopeId_operationKey: {
+    scopeKind: OPERATION_RECEIPT_SCOPE.AUTOMATIC_MEMBERSHIP_GRANT,
+    scopeId: ruleId,
+    operationKey: uoaSub,
+  },
+})
+
 const claimGrant = async (
   prisma: AutomaticGrantPrisma,
   ruleId: string,
   uoaSub: string,
   source: AutomaticGrantSource,
-): Promise<'claimed' | 'in_flight' | AutomaticGrantOutcome> => {
+): Promise<{ status: 'claimed'; attempts: number } | { status: 'in_flight' | AutomaticGrantOutcome }> => {
   const now = new Date()
-  const existing = await prisma.automaticMembershipGrant.findUnique({
-    where: { ruleId_uoaSub: { ruleId, uoaSub } },
-    select: { outcome: true, leaseExpiresAt: true },
+  const existing = await prisma.operationReceipt.findUnique({
+    where: grantReceiptKey(ruleId, uoaSub),
+    select: { status: true, expiresAt: true, payload: true },
   })
 
   if (existing) {
-    if (existing.outcome === 'granted') return 'granted'
-    if (existing.outcome === 'skipped_existing') return 'skipped_existing'
-    if (existing.outcome === 'skipped_no_such_team') return 'skipped_no_such_team'
+    if (existing.status === 'granted') return { status: 'granted' }
+    if (existing.status === 'skipped_existing') return { status: 'skipped_existing' }
+    if (existing.status === 'skipped_no_such_team') return { status: 'skipped_no_such_team' }
     if (
-      existing.outcome === 'attempted'
-      && existing.leaseExpiresAt
-      && existing.leaseExpiresAt > now
+      existing.status === 'attempted'
+      && existing.expiresAt
+      && existing.expiresAt > now
     ) {
-      return 'in_flight'
+      return { status: 'in_flight' }
     }
   }
 
@@ -167,28 +194,42 @@ const claimGrant = async (
   // resolve to exactly one claimer.
   const lease = new Date(now.getTime() + GRANT_LEASE_MS)
   if (existing) {
-    const claimed = await prisma.automaticMembershipGrant.updateMany({
+    const prev = parseGrantReceiptPayload(existing.payload, source)
+    const nextAttempts = prev.attempts + 1
+    const claimed = await prisma.operationReceipt.updateMany({
       where: {
-        ruleId,
-        uoaSub,
-        outcome: { in: ['attempted', 'failed'] },
-        OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lte: now } }],
+        scopeKind: OPERATION_RECEIPT_SCOPE.AUTOMATIC_MEMBERSHIP_GRANT,
+        scopeId: ruleId,
+        operationKey: uoaSub,
+        status: { in: ['attempted', 'failed'] },
+        OR: [{ expiresAt: null }, { expiresAt: { lte: now } }],
       },
-      data: { attempts: { increment: 1 }, leaseExpiresAt: lease, outcome: 'attempted', source },
+      data: {
+        expiresAt: lease,
+        status: 'attempted',
+        payload: { attempts: nextAttempts, failureReason: prev.failureReason, source },
+      },
     })
-    return claimed.count === 1 ? 'claimed' : 'in_flight'
+    return claimed.count === 1 ? { status: 'claimed', attempts: nextAttempts } : { status: 'in_flight' }
   }
 
   try {
-    await prisma.automaticMembershipGrant.create({
-      data: { attempts: 1, leaseExpiresAt: lease, outcome: 'attempted', ruleId, source, uoaSub },
+    await prisma.operationReceipt.create({
+      data: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.AUTOMATIC_MEMBERSHIP_GRANT,
+        scopeId: ruleId,
+        operationKey: uoaSub,
+        expiresAt: lease,
+        status: 'attempted',
+        payload: { attempts: 1, failureReason: null, source },
+      },
     })
-    return 'claimed'
+    return { status: 'claimed', attempts: 1 }
   } catch (error) {
     // Only a unique violation means a peer won the race. Anything else — a
     // dropped connection, a constraint fault — must not be reported as
     // somebody else's lease, or the job would "succeed" having done nothing.
-    if ((error as { code?: string }).code === 'P2002') return 'in_flight'
+    if ((error as { code?: string }).code === 'P2002') return { status: 'in_flight' }
     throw error
   }
 }
@@ -198,14 +239,18 @@ const settleGrant = async (
   ruleId: string,
   uoaSub: string,
   outcome: AutomaticGrantOutcome,
-  reason?: string,
+  meta: { attempts: number; source: AutomaticGrantSource; reason?: string },
 ): Promise<void> => {
-  await prisma.automaticMembershipGrant.update({
-    where: { ruleId_uoaSub: { ruleId, uoaSub } },
+  await prisma.operationReceipt.update({
+    where: grantReceiptKey(ruleId, uoaSub),
     data: {
-      failureReason: reason ?? null,
-      leaseExpiresAt: null,
-      outcome: outcome === 'in_flight' || outcome === 'unauthorized' ? 'failed' : outcome,
+      expiresAt: null,
+      status: outcome === 'in_flight' || outcome === 'unauthorized' ? 'failed' : outcome,
+      payload: {
+        attempts: meta.attempts,
+        failureReason: meta.reason ?? null,
+        source: meta.source,
+      },
     },
   })
 }
@@ -256,9 +301,10 @@ export const grantAutomaticMembership = async (
   upstream: AutomaticGrantUpstream = defaultAutomaticGrantUpstream,
 ): Promise<AutomaticGrantResult> => {
   const claim = await claimGrant(prisma, rule.id, uoaSub, source)
-  if (claim !== 'claimed') {
-    return { outcome: claim as AutomaticGrantOutcome }
+  if (claim.status !== 'claimed') {
+    return { outcome: claim.status }
   }
+  const attempts = claim.attempts
 
   try {
     await upstream.pace?.()
@@ -276,12 +322,16 @@ export const grantAutomaticMembership = async (
       // field, so a temporary scope reduction or a partial response would
       // otherwise burn this (rule, person) pair permanently. The lease is
       // released instead, so the next pass re-asks.
-      await prisma.automaticMembershipGrant.update({
-        where: { ruleId_uoaSub: { ruleId: rule.id, uoaSub } },
+      await prisma.operationReceipt.update({
+        where: grantReceiptKey(rule.id, uoaSub),
         data: {
-          failureReason: 'UnlikeOtherAI did not offer this team for this person.',
-          leaseExpiresAt: null,
-          outcome: 'attempted',
+          expiresAt: null,
+          status: 'attempted',
+          payload: {
+            attempts,
+            failureReason: 'UnlikeOtherAI did not offer this team for this person.',
+            source,
+          },
         },
       })
       return { outcome: 'skipped_no_such_team' }
@@ -289,7 +339,7 @@ export const grantAutomaticMembership = async (
     if (target.hasAccess) {
       // Already on the team. Their existing role — which may be owner or admin
       // — is left exactly as it is; this is the branch that preserves it.
-      await settleGrant(prisma, rule.id, uoaSub, 'skipped_existing')
+      await settleGrant(prisma, rule.id, uoaSub, 'skipped_existing', { attempts, source })
       return { outcome: 'skipped_existing' }
     }
 
@@ -301,12 +351,12 @@ export const grantAutomaticMembership = async (
       { uoaSub },
       await assertionDepsFor(rule, deps),
     )
-    await settleGrant(prisma, rule.id, uoaSub, 'granted')
+    await settleGrant(prisma, rule.id, uoaSub, 'granted', { attempts, source })
     return { outcome: 'granted' }
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'unknown error'
     if (isAuthorizationLoss(error)) {
-      await settleGrant(prisma, rule.id, uoaSub, 'unauthorized', reason)
+      await settleGrant(prisma, rule.id, uoaSub, 'unauthorized', { attempts, source, reason })
       const transition = await markRuleNeedsReauthorization(prisma, rule.id, reason)
       return {
         outcome: 'unauthorized',
@@ -316,9 +366,17 @@ export const grantAutomaticMembership = async (
     }
     // Transport or 5xx: release the lease so the next pass retries rather than
     // burning the person's only chance at this rule.
-    await prisma.automaticMembershipGrant.update({
-      where: { ruleId_uoaSub: { ruleId: rule.id, uoaSub } },
-      data: { failureReason: reason.slice(0, 500), leaseExpiresAt: null, outcome: 'attempted' },
+    await prisma.operationReceipt.update({
+      where: grantReceiptKey(rule.id, uoaSub),
+      data: {
+        expiresAt: null,
+        status: 'attempted',
+        payload: {
+          attempts,
+          failureReason: reason.slice(0, 500),
+          source,
+        },
+      },
     })
     return { outcome: 'failed', reason }
   }

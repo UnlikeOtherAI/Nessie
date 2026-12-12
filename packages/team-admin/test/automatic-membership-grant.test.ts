@@ -66,41 +66,81 @@ let addError: Error | null
 const key = (ruleId: string, uoaSub: string) => `${ruleId}::${uoaSub}`
 
 const fakePrisma = {
-  automaticMembershipGrant: {
-    create: async ({ data }: { data: GrantRow }) => {
-      if (grants.some((row) => key(row.ruleId, row.uoaSub) === key(data.ruleId, data.uoaSub))) {
+  operationReceipt: {
+    create: async ({ data }: {
+      data: {
+        scopeKind: string
+        scopeId: string
+        operationKey: string
+        status?: string | null
+        expiresAt?: Date | null
+        payload?: { attempts?: number; failureReason?: string | null; source?: 'signin' | 'reconcile' }
+      }
+    }) => {
+      if (grants.some((row) => key(row.ruleId, row.uoaSub) === key(data.scopeId, data.operationKey))) {
         throw Object.assign(new Error('unique violation'), { code: 'P2002' })
       }
-      grants.push({ failureReason: null, leaseExpiresAt: null, ...data })
+      const created: GrantRow = {
+        attempts: data.payload?.attempts ?? 1,
+        failureReason: data.payload?.failureReason ?? null,
+        leaseExpiresAt: data.expiresAt ?? null,
+        outcome: (data.status ?? 'attempted') as GrantRow['outcome'],
+        ruleId: data.scopeId,
+        source: data.payload?.source ?? 'signin',
+        uoaSub: data.operationKey,
+      }
+      grants.push(created)
       return data
     },
-    findUnique: async ({ where }: { where: { ruleId_uoaSub: { ruleId: string; uoaSub: string } } }) =>
-      grants.find((row) =>
-        key(row.ruleId, row.uoaSub)
-        === key(where.ruleId_uoaSub.ruleId, where.ruleId_uoaSub.uoaSub)) ?? null,
-    update: async ({ data, where }: {
-      data: Record<string, unknown>
-      where: { ruleId_uoaSub: { ruleId: string; uoaSub: string } }
+    findUnique: async ({ where }: {
+      where: { scopeKind_scopeId_operationKey: { scopeKind: string; scopeId: string; operationKey: string } }
     }) => {
       const row = grants.find((entry) =>
         key(entry.ruleId, entry.uoaSub)
-        === key(where.ruleId_uoaSub.ruleId, where.ruleId_uoaSub.uoaSub))
+        === key(where.scopeKind_scopeId_operationKey.scopeId, where.scopeKind_scopeId_operationKey.operationKey))
+      if (!row) return null
+      return {
+        status: row.outcome,
+        expiresAt: row.leaseExpiresAt,
+        payload: { attempts: row.attempts, failureReason: row.failureReason, source: row.source },
+      }
+    },
+    update: async ({ data, where }: {
+      data: {
+        status?: string | null
+        expiresAt?: Date | null
+        payload?: { attempts?: number; failureReason?: string | null; source?: 'signin' | 'reconcile' }
+      }
+      where: { scopeKind_scopeId_operationKey: { scopeKind: string; scopeId: string; operationKey: string } }
+    }) => {
+      const row = grants.find((entry) =>
+        key(entry.ruleId, entry.uoaSub)
+        === key(where.scopeKind_scopeId_operationKey.scopeId, where.scopeKind_scopeId_operationKey.operationKey))
       if (!row) throw new Error('no such grant row')
-      Object.assign(row, data)
+      if (data.status !== undefined && data.status !== null) row.outcome = data.status as GrantRow['outcome']
+      if (data.expiresAt !== undefined) row.leaseExpiresAt = data.expiresAt
+      if (data.payload) {
+        if (data.payload.attempts !== undefined) row.attempts = data.payload.attempts
+        if (data.payload.failureReason !== undefined) row.failureReason = data.payload.failureReason
+        if (data.payload.source !== undefined) row.source = data.payload.source
+      }
       return row
     },
     updateMany: async ({ data, where }: { data: Record<string, unknown>; where: Record<string, unknown> }) => {
       const row = grants.find((entry) =>
-        entry.ruleId === where.ruleId && entry.uoaSub === where.uoaSub)
+        entry.ruleId === where.scopeId && entry.uoaSub === where.operationKey)
       if (!row) return { count: 0 }
-      const allowed = (where.outcome as { in: string[] } | undefined)?.in
+      const allowed = (where.status as { in: string[] } | undefined)?.in
       if (allowed && !allowed.includes(row.outcome)) return { count: 0 }
       if (row.leaseExpiresAt && row.leaseExpiresAt > new Date()) return { count: 0 }
-      const increment = (data.attempts as { increment?: number } | undefined)?.increment
-      Object.assign(row, {
-        ...data,
-        attempts: increment ? row.attempts + increment : row.attempts,
-      })
+      const payload = data.payload as { attempts?: number; failureReason?: string | null; source?: 'signin' | 'reconcile' } | undefined
+      if (typeof data.status === 'string') row.outcome = data.status as GrantRow['outcome']
+      if ('expiresAt' in data) row.leaseExpiresAt = (data.expiresAt as Date | null) ?? null
+      if (payload) {
+        if (typeof payload.attempts === 'number') row.attempts = payload.attempts
+        if (payload.failureReason !== undefined) row.failureReason = payload.failureReason
+        if (payload.source !== undefined) row.source = payload.source
+      }
       return { count: 1 }
     },
   },
@@ -296,9 +336,9 @@ test('every upstream request is paced, not just one per grant', async () => {
 test('a non-unique database fault is not mistaken for a peer holding the lease', async () => {
   const brokenPrisma = {
     ...(fakePrisma as unknown as Record<string, unknown>),
-    automaticMembershipGrant: {
-      ...(fakePrisma as unknown as { automaticMembershipGrant: Record<string, unknown> })
-        .automaticMembershipGrant,
+    operationReceipt: {
+      ...(fakePrisma as unknown as { operationReceipt: Record<string, unknown> })
+        .operationReceipt,
       create: async () => { throw Object.assign(new Error('connection lost'), { code: 'P1001' }) },
       findUnique: async () => null,
     },

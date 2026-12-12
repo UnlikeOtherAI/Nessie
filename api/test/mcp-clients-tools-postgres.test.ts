@@ -79,7 +79,9 @@ databaseTest('a program reads and works the inbox as its person, inside their te
     assert.equal(read.isError, false, JSON.stringify(read.payload))
     assert.equal(read.payload.conversation.permissions.canNote, true)
     assert.equal(read.payload.conversation.streams[0].provider, 'email')
-    const unread = await prisma.commsConversationRead.count({ where: { conversationId: fixture.ids.mineOldest } })
+    const unread = await prisma.userReadState.count({
+      where: { scopeKind: 'comms_conversation', scopeId: fixture.ids.mineOldest },
+    })
     assert.equal(unread, 0, 'a program reading it does not mark it read for the person')
 
     const note = await session.call('nessie_clients_note_add', {

@@ -514,10 +514,18 @@ export const captureThought = async (
       )
     }
 
-    // Write audit log
+    // Write audit log inline on thoughts.audit_logs
     await client.query(
-      `INSERT INTO thought_audit_logs (id, thought_id, action, actor_type, actor_id, created_at)
-       VALUES (gen_random_uuid(), $1, 'created', $2, $3, now())`,
+      `UPDATE thoughts
+       SET audit_logs = audit_logs || jsonb_build_array(jsonb_build_object(
+         'id', gen_random_uuid()::text,
+         'action', 'created',
+         'actorType', $2::text,
+         'actorId', $3::text,
+         'diff', NULL,
+         'createdAt', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+       ))
+       WHERE id = $1::uuid`,
       [thoughtId, input.ownerType, input.ownerId],
     )
 

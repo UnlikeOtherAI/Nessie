@@ -47,7 +47,7 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
     } })
     const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
     const ticket = await prisma.task.create({ data: { organizationId, projectId, title: 'Check the printer' } })
-    await prisma.commsConversationTicket.create({ data: { organizationId, conversationId, taskId: ticket.id } })
+    await prisma.task.update({ where: { id: ticket.id }, data: { commsConversationId: conversationId } })
     const identity = await prisma.commsContactIdentity.create({ data: {
       organizationId, teamId, contactId: contact.id, provider: 'email', senderKey: 'customer@example.test',
       firstSeenAt: message.occurredAt, lastSeenAt: message.occurredAt,
@@ -181,8 +181,8 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       assert.ok(history.messages.some((row: { id: string }) => row.id === message.id), JSON.stringify(history))
       assert.ok(history.messages.some((row: { id: string }) => row.id === olderMessage.id), JSON.stringify(history))
       assert.equal((await call('sender_get', { ...sender, before: 'invalid' })).code, 'VALIDATION_ERROR')
-      const readCount = await prisma.commsConversationRead.count({
-        where: { conversationId: { in: [conversationId, older.id] } },
+      const readCount = await prisma.userReadState.count({
+        where: { scopeKind: 'comms_conversation', scopeId: { in: [conversationId, older.id] } },
       })
       assert.equal(readCount, 0)
       assert.deepEqual(history, await get(`/sender?identityId=${identity.id}&endpointId=${endpointId}`))

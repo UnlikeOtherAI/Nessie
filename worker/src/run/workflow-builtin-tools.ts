@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import {
   attributionFromActorContext,
   UrlSafetyError,
@@ -47,6 +48,36 @@ const workflowToolFailure = (
   },
   summary: message,
   success: false,
+})
+
+type WorkflowStatePayload = {
+  value: Prisma.JsonValue
+  version: number
+  writerAttempt: number | null
+  workflowRunId: string | null
+  workflowStepRunId: string | null
+}
+
+const parseWorkflowStatePayload = (payload: Prisma.JsonValue | null | undefined): WorkflowStatePayload => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return { value: null, version: 0, writerAttempt: null, workflowRunId: null, workflowStepRunId: null }
+  }
+  const obj = payload as Record<string, unknown>
+  return {
+    value: (obj.value ?? null) as Prisma.JsonValue,
+    version: typeof obj.version === 'number' && Number.isInteger(obj.version) ? obj.version : 0,
+    writerAttempt: typeof obj.writerAttempt === 'number' && Number.isInteger(obj.writerAttempt) ? obj.writerAttempt : null,
+    workflowRunId: typeof obj.workflowRunId === 'string' ? obj.workflowRunId : null,
+    workflowStepRunId: typeof obj.workflowStepRunId === 'string' ? obj.workflowStepRunId : null,
+  }
+}
+
+const workflowStateKey = (workflowInstallationId: string, key: string) => ({
+  scopeKind_scopeId_operationKey: {
+    scopeKind: OPERATION_RECEIPT_SCOPE.WORKFLOW_STATE_ENTRY,
+    scopeId: workflowInstallationId,
+    operationKey: key,
+  },
 })
 
 export const executeWorkflowBuiltinTool = async (
@@ -145,20 +176,15 @@ export const executeWorkflowBuiltinTool = async (
         return workflowToolFailure(inputSummary, 'Workflow state_get requires key.')
       }
 
-      const entry = await context.prisma.workflowStateEntry.findUnique({
-        where: {
-          workflowInstallationId_key: {
-            key,
-            workflowInstallationId: context.workflowInstallationId,
-          },
-        },
+      const entry = await context.prisma.operationReceipt.findUnique({
+        where: workflowStateKey(context.workflowInstallationId, key),
         select: {
           updatedAt: true,
-          value: true,
-          valueHash: true,
-          version: true,
+          inputHash: true,
+          payload: true,
         },
       })
+      const parsed = entry ? parseWorkflowStatePayload(entry.payload) : null
 
       const fallbackValue = Object.prototype.hasOwnProperty.call(args, 'defaultValue')
         ? (args.defaultValue ?? null)
@@ -170,9 +196,9 @@ export const executeWorkflowBuiltinTool = async (
           found: entry !== null,
           key,
           updatedAt: entry?.updatedAt.toISOString() ?? null,
-          value: entry?.value ?? fallbackValue,
-          valueHash: entry?.valueHash ?? null,
-          version: entry?.version ?? 0,
+          value: parsed ? parsed.value : fallbackValue,
+          valueHash: entry?.inputHash ?? null,
+          version: parsed?.version ?? 0,
         },
         summary: entry ? `Loaded state "${key}".` : `No state found for "${key}".`,
         success: true,
@@ -206,51 +232,45 @@ export const executeWorkflowBuiltinTool = async (
         )
       }
 
-      const existing = await context.prisma.workflowStateEntry.findUnique({
-        where: {
-          workflowInstallationId_key: {
-            key,
-            workflowInstallationId: context.workflowInstallationId,
-          },
-        },
+      const existing = await context.prisma.operationReceipt.findUnique({
+        where: workflowStateKey(context.workflowInstallationId, key),
         select: {
           updatedAt: true,
-          value: true,
-          valueHash: true,
-          version: true,
-          workflowStepRunId: true,
-          writerAttempt: true,
+          inputHash: true,
+          payload: true,
         },
       })
+      const existingState = existing ? parseWorkflowStatePayload(existing.payload) : null
 
       if (hasExpectedVersion) {
-        const currentVersion = existing?.version ?? 0
+        const currentVersion = existingState?.version ?? 0
         const sameWriter =
           existing !== null &&
-          existing.workflowStepRunId === context.workflowStepRunId &&
-          existing.writerAttempt === context.workflowRunAttempt &&
-          existing.version === expectedVersion
+          existingState !== null &&
+          existingState.workflowStepRunId === context.workflowStepRunId &&
+          existingState.writerAttempt === (context.workflowRunAttempt ?? null) &&
+          existingState.version === expectedVersion
         // The hash condition matters: a same-writer repeat carrying the SAME
         // value is the crash-between-write-and-finish replay (no-op success),
         // while the same writer carrying DIFFERENT data is a real conflict —
         // never silently swallowed.
-        const sameWriterRepeat = sameWriter && existing?.valueHash === valueHash
+        const sameWriterRepeat = sameWriter && existing?.inputHash === valueHash
         if (!sameWriterRepeat && (sameWriter || currentVersion !== expectedVersion)) {
           return workflowToolFailure(
             inputSummary,
             `Workflow state_put conflict for "${key}": expected version ${expectedVersion}, found ${currentVersion}. Re-read the state and retry.`,
           )
         }
-        if (sameWriterRepeat) {
+        if (sameWriterRepeat && existingState) {
           return {
             inputSummary,
             output: {
               idempotent: true,
               key,
               updatedAt: existing.updatedAt.toISOString(),
-              value: existing.value,
-              valueHash: existing.valueHash,
-              version: existing.version,
+              value: existingState.value,
+              valueHash: existing.inputHash,
+              version: existingState.version,
             },
             summary: `State "${key}" already written by this attempt.`,
             success: true,
@@ -258,54 +278,49 @@ export const executeWorkflowBuiltinTool = async (
         }
       }
 
-      const entry = await context.prisma.workflowStateEntry.upsert({
-        where: {
-          workflowInstallationId_key: {
-            key,
-            workflowInstallationId: context.workflowInstallationId,
-          },
-        },
+      const nextVersion = (existingState?.version ?? 0) + 1
+      const nextPayload = {
+        value: value as Prisma.InputJsonValue,
+        version: nextVersion,
+        workflowRunId: context.workflowRunId,
+        workflowStepRunId: context.workflowStepRunId,
+        writerAttempt: context.workflowRunAttempt ?? null,
+      } satisfies Prisma.InputJsonObject
+
+      const entry = await context.prisma.operationReceipt.upsert({
+        where: workflowStateKey(context.workflowInstallationId, key),
         create: {
-          key,
+          scopeKind: OPERATION_RECEIPT_SCOPE.WORKFLOW_STATE_ENTRY,
+          scopeId: context.workflowInstallationId,
+          operationKey: key,
           organizationId: parseOrganizationId(context.organizationId),
-          value: value as Prisma.InputJsonValue,
-          valueHash,
-          version: 1,
-          workflowInstallationId: context.workflowInstallationId,
-          workflowRunId: context.workflowRunId,
-          workflowStepRunId: context.workflowStepRunId,
-          writerAttempt: context.workflowRunAttempt,
+          inputHash: valueHash,
+          payload: nextPayload,
         },
         update: {
           organizationId: parseOrganizationId(context.organizationId),
-          value: value as Prisma.InputJsonValue,
-          valueHash,
-          version: {
-            increment: 1,
-          },
-          workflowRunId: context.workflowRunId,
-          workflowStepRunId: context.workflowStepRunId,
-          writerAttempt: context.workflowRunAttempt,
+          inputHash: valueHash,
+          payload: nextPayload,
         },
         select: {
           updatedAt: true,
-          value: true,
-          valueHash: true,
-          version: true,
-          key: true,
+          inputHash: true,
+          operationKey: true,
+          payload: true,
         },
       })
+      const savedState = parseWorkflowStatePayload(entry.payload)
 
       return {
         inputSummary,
         output: {
-          key: entry.key,
+          key: entry.operationKey,
           updatedAt: entry.updatedAt.toISOString(),
-          value: entry.value,
-          valueHash: entry.valueHash,
-          version: entry.version,
+          value: savedState.value,
+          valueHash: entry.inputHash,
+          version: savedState.version,
         },
-        summary: `Stored state "${entry.key}".`,
+        summary: `Stored state "${entry.operationKey}".`,
         success: true,
       }
     }
@@ -360,22 +375,17 @@ export const executeWorkflowBuiltinTool = async (
 
       const currentValue = args.value ?? null
       const currentHash = hashJsonValue(currentValue)
-      const entry = await context.prisma.workflowStateEntry.findUnique({
-        where: {
-          workflowInstallationId_key: {
-            key,
-            workflowInstallationId: context.workflowInstallationId,
-          },
-        },
+      const entry = await context.prisma.operationReceipt.findUnique({
+        where: workflowStateKey(context.workflowInstallationId, key),
         select: {
           updatedAt: true,
-          value: true,
-          valueHash: true,
-          version: true,
+          inputHash: true,
+          payload: true,
         },
       })
+      const parsed = entry ? parseWorkflowStatePayload(entry.payload) : null
 
-      const changed = entry ? entry.valueHash !== currentHash : true
+      const changed = entry ? entry.inputHash !== currentHash : true
       return {
         inputSummary,
         output: {
@@ -385,9 +395,9 @@ export const executeWorkflowBuiltinTool = async (
           currentValue,
           found: entry !== null,
           key,
-          previousHash: entry?.valueHash ?? null,
-          previousValue: entry?.value ?? null,
-          version: entry?.version ?? 0,
+          previousHash: entry?.inputHash ?? null,
+          previousValue: parsed?.value ?? null,
+          version: parsed?.version ?? 0,
         },
         summary: changed ? `Change detected for "${key}".` : `No change detected for "${key}".`,
         success: true,

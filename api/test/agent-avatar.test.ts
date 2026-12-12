@@ -113,7 +113,7 @@ const makeApp = async (attachments: AttachmentRow[], selectedTeamId = teamId, in
     commsStream: { findUnique: async () => null },
     smsDocument: { findFirst: async () => null },
     toolImageAttachment: { findUnique: async () => null, count: async () => 0 },
-    personalAssistantPortrait: { count: async () => 0 },
+    agentPortrait: { count: async () => 0 },
     financeNativeArtifactOutput: { count: async () => 0 },
     financeCashReceipt: { count: async () => 0 },
     financeCashStatement: { count: async () => 0 },

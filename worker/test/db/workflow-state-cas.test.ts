@@ -141,16 +141,18 @@ runDatabaseTest('W18: state_put with a stale expectedVersion fails the write', a
   assert.match(String(stalePut.summary), /conflict/i)
 
   // The failed CAS did not move the entry.
-  const entry = await prisma.workflowStateEntry.findUniqueOrThrow({
+  const entry = await prisma.operationReceipt.findUniqueOrThrow({
     where: {
-      workflowInstallationId_key: {
-        key: 'cursor',
-        workflowInstallationId: seedRow.installationId,
+      scopeKind_scopeId_operationKey: {
+        scopeKind: 'workflow_state_entry',
+        scopeId: seedRow.installationId,
+        operationKey: 'cursor',
       },
     },
   })
-  assert.equal(entry.version, 2)
-  assert.deepEqual(entry.value, { lastId: 'release-2' })
+  const entryPayload = entry.payload as { version: number; value: unknown }
+  assert.equal(entryPayload.version, 2)
+  assert.deepEqual(entryPayload.value, { lastId: 'release-2' })
 })
 
 runDatabaseTest('W18: a same-attempt repeat write with a matching value hash is an idempotent no-op', async (t) => {
@@ -182,18 +184,20 @@ runDatabaseTest('W18: a same-attempt repeat write with a matching value hash is 
   assert.equal(repeat.output['idempotent'], true)
   assert.equal(repeat.output['version'], 1)
 
-  const entry = await prisma.workflowStateEntry.findUniqueOrThrow({
+  const entry = await prisma.operationReceipt.findUniqueOrThrow({
     where: {
-      workflowInstallationId_key: {
-        key: 'cursor',
-        workflowInstallationId: seedRow.installationId,
+      scopeKind_scopeId_operationKey: {
+        scopeKind: 'workflow_state_entry',
+        scopeId: seedRow.installationId,
+        operationKey: 'cursor',
       },
     },
   })
+  const entryPayload = entry.payload as { version: number; workflowStepRunId: string; writerAttempt: number }
   // No double increment, and the writer identity is the recorded attempt.
-  assert.equal(entry.version, 1)
-  assert.equal(entry.workflowStepRunId, seedRow.workflowStepRunId)
-  assert.equal(entry.writerAttempt, 1)
+  assert.equal(entryPayload.version, 1)
+  assert.equal(entryPayload.workflowStepRunId, seedRow.workflowStepRunId)
+  assert.equal(entryPayload.writerAttempt, 1)
 
   // But the same writer carrying DIFFERENT data is not silently swallowed.
   const differentData = await executeWorkflowBuiltinTool(

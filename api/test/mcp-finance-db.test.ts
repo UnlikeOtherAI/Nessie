@@ -279,12 +279,16 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
         assert.equal(blocked.status, 403)
       } finally { await prisma.policyRule.update({ where: { id: cashLink.id }, data: { effect: 'allow' } }) }
       assert.equal((await decide(closing.proposal, 'approved')).status, 409)
-      assert.equal(await prisma.financeCashStatementEvent.count({ where: { statementId } }), 0)
+      const statementEventCount = async () => {
+        const row = await prisma.financeCashStatement.findUniqueOrThrow({ where: { id: statementId }, select: { events: true } })
+        return Array.isArray(row.events) ? row.events.length : 0
+      }
+      assert.equal(await statementEventCount(), 0)
       await personCash(group)
       const closed = await decide(closing.proposal, 'approved')
       assert.equal(closed.status, 200, JSON.stringify(closed.body))
       assert.equal((await decide(closing.proposal, 'approved')).status, 200)
-      assert.equal(await prisma.financeCashStatementEvent.count({ where: { statementId } }), 1)
+      assert.equal(await statementEventCount(), 1)
       const done = await ok('nessie_finance_proposal_get', { proposalId: closing.proposal.id })
       assert.deepEqual([done.status, done.receipt.resultId], ['completed', statementId])
       assert.equal((await ok('nessie_finance_change_get', { key: done.receipt.key })).resultId, statementId)
@@ -297,7 +301,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.equal((await ok('nessie_finance_proposal_cancel', { proposalId: withdrawn.proposal.id })).status,
         'cancelled')
       assert.equal((await decide(withdrawn.proposal, 'approved')).status, 409)
-      assert.equal(await prisma.financeCashStatementEvent.count({ where: { statementId } }), 1)
+      assert.equal(await statementEventCount(), 1)
       const reopened = await propose({ action: 'statementReopen', statementId, expectedRevision: 2,
         reason: 'Correct the cutoff date' })
       assert.equal((await decide(reopened.proposal, 'approved')).status, 200)

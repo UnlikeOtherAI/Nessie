@@ -209,7 +209,7 @@ test('writes the active string version to every credential progress mirror', asy
   const page = <T extends { id: string }>(row: T) =>
     async (args: { where?: { id?: { gt: string } } }) => args.where?.id ? [] : [row]
   const prisma = basePrisma({ findMany: emptyFindMany }, {
-    boardSourceConnectionCredential: {
+    boardSourceConnection: {
       findMany: page(board),
       updateMany: async (args: { data: Record<string, unknown> }) => {
         written.push(args.data)
@@ -230,7 +230,7 @@ test('writes the active string version to every credential progress mirror', asy
         return { count: 1 }
       },
     },
-    commsMetaPageCredential: {
+    commsMetaPageConnection: {
       findMany: page(metaPage),
       updateMany: async (args: { data: Record<string, unknown> }) => {
         written.push(args.data)
@@ -249,7 +249,7 @@ test('writes the active string version to every credential progress mirror', asy
   const result = await rotateDurableAtRestSecrets(prisma as never, ring)
 
   assert.deepEqual(
-    written.map((data) => data.keyVersion),
+    written.map((data) => data.credentialKeyVersion ?? data.keyVersion),
     Array.from({ length: 5 }, () => ring.activeVersion),
   )
   assert.equal(result.board_source_connection_credentials.rotated, 1)
@@ -282,7 +282,7 @@ test('re-seals Meta Page tokens and connect discoveries under their own purposes
     return { count: 1 }
   }
   const prisma = basePrisma({ findMany: emptyFindMany }, {
-    commsMetaPageCredential: {
+    commsMetaPageConnection: {
       findMany: page({ id: 'credential-a', pageTokenCiphertext: pageToken }),
       updateMany: capture('credential'),
     },
@@ -301,7 +301,7 @@ test('re-seals Meta Page tokens and connect discoveries under their own purposes
     lookupKey: 'session-a',
     secretCiphertext: discovery,
   })
-  assert.equal(writes.credential?.keyVersion, rotationRing.activeVersion)
+  assert.equal(writes.credential?.credentialKeyVersion, rotationRing.activeVersion)
   assert.equal(writes.session?.keyVersion, rotationRing.activeVersion)
   assert.equal(openSecret(ring, String(writes.credential?.pageTokenCiphertext),
     AT_REST_SECRET_PURPOSE.commsMetaCredential), 'page-token-101', 'the prior root is no longer needed')
@@ -309,7 +309,7 @@ test('re-seals Meta Page tokens and connect discoveries under their own purposes
     AT_REST_SECRET_PURPOSE.commsMetaDiscovery), '{"pages":[{"pageId":"101"}]}')
 
   const crossed = basePrisma({ findMany: emptyFindMany }, {
-    commsMetaPageCredential: {
+    commsMetaPageConnection: {
       findMany: page({ id: 'credential-b', pageTokenCiphertext: discovery }),
       updateMany: capture('crossed'),
     },

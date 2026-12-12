@@ -67,7 +67,10 @@ export const isCollapsibleVersion = async (
     SELECT (
       EXISTS (SELECT 1 FROM runs WHERE core_document_version_ids @> ARRAY[${latest.id}::uuid])
       OR EXISTS (SELECT 1 FROM disclosure_grants WHERE knowledge_version_id = ${latest.id}::uuid)
-      OR EXISTS (SELECT 1 FROM knowledge_document_evidence WHERE version_id = ${latest.id}::uuid)
+      OR EXISTS (
+        SELECT 1 FROM knowledge_page_versions
+        WHERE id = ${latest.id}::uuid AND jsonb_array_length(evidence) > 0
+      )
       OR EXISTS (SELECT 1 FROM knowledge_page_annotations WHERE anchor_version_id = ${latest.id}::uuid)
       OR EXISTS (SELECT 1 FROM task_sets WHERE source_version_id = ${latest.id}::uuid)
       OR EXISTS (

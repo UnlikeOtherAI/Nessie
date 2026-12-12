@@ -144,8 +144,11 @@ dbTest('another writer, an agent tool or a pin keeps the open version as history
   assert.equal((await s.pageRow(page.id)).openVersionId, null, 'a write without an intent is its own sealed version')
   await s.provider.updatePage(page.id, { ...s.as(s.alice), body: '<p>typing</p>', versionIntent: 'autosave' })
   const typing = (await s.versions(page.id)).at(-1)!
-  await s.prisma.knowledgeDocumentEvidence.create({
-    data: { sourceId: randomUUID(), sourceType: 'message', versionId: typing.id },
+  await s.prisma.knowledgePageVersion.update({
+    where: { id: typing.id },
+    data: {
+      evidence: [{ id: randomUUID(), sourceId: randomUUID(), sourceType: 'message', createdAt: new Date().toISOString() }],
+    },
   })
   await s.provider.updatePage(page.id, { ...s.as(s.alice), body: '<p>still typing</p>', versionIntent: 'autosave' })
   const pinned = await s.versions(page.id)

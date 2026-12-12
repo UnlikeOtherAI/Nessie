@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { agentRealtimeScopes, agentWorkingInTeamWhere } from '@nessie/db'
+import { AGENT_PORTRAIT_OWNER_KIND, agentRealtimeScopes, agentWorkingInTeamWhere } from '@nessie/db'
 import { prepareActorHumanAuthority, prepareSavedActorAuthority } from '@nessie/runtime'
 import {
   AgentPortraitCardRequestSchema, AgentPortraitCardValuesSchema, parseAgentId, parseChannelId,
@@ -130,9 +130,23 @@ export const drawConfirmedPortrait = async (
           }
           if (request.personal) {
             const portrait = { attachmentId, backgroundColor: image.avatarBackgroundColor }
-            await tx.personalAssistantPortrait.upsert({
-              where: { organizationId_userId: { organizationId, userId } },
-              create: { organizationId, userId, ...portrait }, update: portrait,
+            await tx.agentPortrait.upsert({
+              where: {
+                ownerKind_ownerId_memberKey_style: {
+                  ownerKind: AGENT_PORTRAIT_OWNER_KIND.PERSONAL_ASSISTANT,
+                  ownerId: organizationId,
+                  memberKey: userId,
+                  style: 'default',
+                },
+              },
+              create: {
+                ownerKind: AGENT_PORTRAIT_OWNER_KIND.PERSONAL_ASSISTANT,
+                ownerId: organizationId,
+                memberKey: userId,
+                style: 'default',
+                ...portrait,
+              },
+              update: portrait,
             })
           } else {
             const updated = await tx.agent.updateMany({

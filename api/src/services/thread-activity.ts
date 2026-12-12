@@ -132,8 +132,8 @@ const readableMessageSql = (id: Prisma.Sql, input: DisclosureRead) => Prisma.sql
 const followedActivitySql = (input: DisclosureRead & { rootIds: string[]; userId: string }) => Prisma.sql`
   SELECT root.id AS root_id, latest.id AS latest_id, latest.created_at AS latest_at,
     (EXISTS (
-      SELECT 1 FROM message_unread_marks mark JOIN messages m ON mark.message_id = m.id
-      WHERE mark.member_id = cm.id AND m.root_message_id = root.id AND m.deleted_at IS NULL
+      SELECT 1 FROM user_read_states mark JOIN messages m ON mark.scope_id = m.id
+      WHERE mark.scope_kind = 'message_unread' AND mark.actor_id = cm.id AND m.root_message_id = root.id AND m.deleted_at IS NULL
         AND ${readableMessageSql(Prisma.sql`m.id`, input)}
     ) OR cm.id IS NOT NULL AND latest.created_at > cm.created_at
       AND (latest.created_at, latest.id::text COLLATE "C") > (
@@ -152,10 +152,10 @@ const followedActivitySql = (input: DisclosureRead & { rootIds: string[]; userId
     ORDER BY reply.created_at DESC, reply.id DESC
     LIMIT 1
   ) latest ON true
-  LEFT JOIN message_conversation_read_states conversation_read
-    ON conversation_read.root_message_id = root.id AND conversation_read.user_id = ${input.userId}::uuid
-  LEFT JOIN thread_read_states thread_read
-    ON thread_read.thread_id = root.thread_id AND thread_read.user_id = ${input.userId}::uuid
+  LEFT JOIN user_read_states conversation_read
+    ON conversation_read.scope_kind = 'message_conversation' AND conversation_read.scope_id = root.id AND conversation_read.actor_id = ${input.userId}::uuid
+  LEFT JOIN user_read_states thread_read
+    ON thread_read.scope_kind = 'thread' AND thread_read.scope_id = root.thread_id AND thread_read.actor_id = ${input.userId}::uuid
   WHERE root.id = ANY(${input.rootIds}::uuid[]) AND root.deleted_at IS NULL
     AND ${readableMessageSql(Prisma.sql`root.id`, input)}
 `

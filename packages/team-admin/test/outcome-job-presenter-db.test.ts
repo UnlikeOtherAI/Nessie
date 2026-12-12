@@ -82,13 +82,36 @@ databaseTest('revoked source and run provenance hide artifacts while the origin 
       runId: run.id, organizationId: f.organization.id, scopeType: 'channel', scopeId: f.source.id,
     } })
     const sensitive = ['https://example.test/private-basis', 'https://example.test/private-run']
-    await prisma.outcomeJobArtifact.createMany({ data: [
-      { outcomeJobId: f.job.id, organizationId: f.organization.id, kind: 'external',
-        resourceId: sensitive[0]!, summary: 'Private basis summary',
-        disclosureBasis: [{ scopeType: 'channel', scopeId: f.source.id }] },
-      { outcomeJobId: f.job.id, organizationId: f.organization.id, kind: 'external',
-        resourceId: sensitive[1]!, summary: 'Private run summary', producedByRunId: run.id },
-    ] })
+    const nowIso = new Date().toISOString()
+    await prisma.outcomeJob.update({
+      where: { id: f.job.id },
+      data: {
+        artifacts: [
+          {
+            id: randomUUID(),
+            kind: 'external',
+            resourceId: sensitive[0]!,
+            summary: 'Private basis summary',
+            producedByAgentId: null,
+            producedByRunId: null,
+            disclosureBasis: [{ scopeType: 'channel', scopeId: f.source.id }],
+            verifiedAt: null,
+            createdAt: nowIso,
+          },
+          {
+            id: randomUUID(),
+            kind: 'external',
+            resourceId: sensitive[1]!,
+            summary: 'Private run summary',
+            producedByAgentId: null,
+            producedByRunId: run.id,
+            disclosureBasis: [],
+            verifiedAt: null,
+            createdAt: nowIso,
+          },
+        ],
+      },
+    })
     const cardRun = await prisma.run.create({ data: { agentId: f.lead.id, threadId: f.thread.id } })
     const cardMessage = await prisma.message.create({ data: {
       threadId: f.thread.id, agentId: f.lead.id, role: 'assistant', content: 'Review this setup.',

@@ -244,7 +244,7 @@ dbTest('actual PA setup confines an approved arrival despite old private history
   }
   } finally {
     await f.prisma.agentSkillSelection.deleteMany({ where: { skillId: skill.id } })
-    await f.prisma.platformSkillAudit.deleteMany({ where: { skillId: skill.id } })
+    await f.prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: skill.id } })
     await f.prisma.catalogContentReview.deleteMany({ where: { subjectId: skill.id } })
     await f.prisma.platformSkill.delete({ where: { id: skill.id } })
     await f.prisma.platformSkillCategory.delete({ where: { id: category.id } })

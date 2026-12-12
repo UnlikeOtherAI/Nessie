@@ -105,9 +105,9 @@ databaseTest('chat reads leave badges only on live unread replies and clear only
     threadId: legacyThread.id, rootMessageId: legacyRoot.id, role: 'assistant', content: 'Already read reply',
     createdAt: at,
   } })
-  await prisma.threadReadState.create({ data: {
-    threadId: legacyThread.id, userId: s.outsiderId, lastReadAt: at,
-  } })
+  await prisma.userReadState.create({
+    data: { scopeKind: 'thread', scopeId: legacyThread.id, actorId: s.outsiderId, lastReadAt: at },
+  })
   await markThreadRead(prisma, { ...input, threadId: legacyThread.id })
   assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0,
     'the legacy timestamp baseline cannot become new unread activity when the main chat opens')

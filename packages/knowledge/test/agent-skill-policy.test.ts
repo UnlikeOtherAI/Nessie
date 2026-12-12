@@ -84,7 +84,7 @@ dbTest('the always-load cap counts each root only, however large its linked page
     assert.deepEqual(deferred.deferred.map(row => row.skillId), [oversized])
   } finally {
     await prisma.agent.deleteMany({ where: { id: agentId } })
-    await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: skills } } })
+    await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: { in: skills } } })
     await prisma.catalogContentReview.deleteMany({ where: { subjectId: { in: skills } } })
     await prisma.platformSkill.deleteMany({ where: { id: { in: skills } } })
     await prisma.organization.deleteMany({ where: { id: organizationId } })
@@ -240,7 +240,7 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
       .some(row => row.slug === offSlug && row.loadMode === 'excluded'))
   } finally {
     await prisma.agent.deleteMany({ where: { id: { in: [agentId, otherAgentId] } } })
-    await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: skills } } })
+    await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: { in: skills } } })
     await prisma.catalogContentReview.deleteMany({ where: { subjectId: { in: skills } } })
     await prisma.platformSkill.deleteMany({ where: { id: { in: skills } } })
     await prisma.organization.deleteMany({ where: { id: organizationId } })

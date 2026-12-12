@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { AGENT_PORTRAIT_OWNER_KIND } from '@nessie/db'
 import type {
   AgentListingChecks,
   AgentListingDetail,
@@ -199,9 +200,16 @@ export const resolveListingAvatar = async (
     }),
     style.preset === 'custom'
       ? null
-      : prisma.agentListingPortrait.findUnique({
+      : prisma.agentPortrait.findUnique({
         select: { attachment: { select: { id: true, organizationId: true } } },
-        where: { listingId_preset: { listingId: readable.facts.id, preset: style.preset } },
+        where: {
+          ownerKind_ownerId_memberKey_style: {
+            ownerKind: AGENT_PORTRAIT_OWNER_KIND.LISTING,
+            ownerId: readable.facts.id,
+            memberKey: '',
+            style: style.preset,
+          },
+        },
       }),
   ])
   const attachment = stock?.attachment ?? listing?.avatarAttachment ?? null

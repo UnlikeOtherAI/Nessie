@@ -65,6 +65,7 @@ DECLARE
   v_has_receipts boolean;
   v_has_fin_mail boolean;
   v_has_inlined_satellites boolean;
+  v_has_user_read_states boolean;
   v_org uuid := gen_random_uuid();
   v_user uuid := gen_random_uuid();
   v_team uuid := gen_random_uuid();
@@ -73,6 +74,7 @@ DECLARE
   v_exec uuid := gen_random_uuid();
   v_host uuid := gen_random_uuid();
   v_agent uuid := gen_random_uuid();
+  v_thread uuid := gen_random_uuid();
   v_warmup int := 100;
   v_iters int := 500;
   v_samples double precision[];
@@ -86,6 +88,7 @@ BEGIN
   SELECT EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='operation_receipts') INTO v_has_receipts;
   SELECT EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='finance_native_mail_deliveries') INTO v_has_fin_mail;
   SELECT NOT EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='team_custom_domains') INTO v_has_inlined_satellites;
+  SELECT EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='user_read_states') INTO v_has_user_read_states;
 
   INSERT INTO organizations (id, name, updated_at) VALUES (v_org, 'Bench Org', now());
   INSERT INTO users (id, email, display_name, updated_at) VALUES (v_user, 'bench@example.com', 'Bench', now());
@@ -450,6 +453,42 @@ BEGIN
       IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
     END LOOP;
     PERFORM pg_temp.record_bench('satellite_banner_read', 'legacy', v_samples);
+  END IF;
+
+  -- ========================================================================
+  -- 5. WAVE 3A USER READ STATES (HOT upsert with fillfactor=70, 10k rows)
+  -- ========================================================================
+  IF v_has_user_read_states THEN
+    INSERT INTO user_read_states (scope_kind, scope_id, actor_id, last_read_at, updated_at)
+    SELECT 'thread', gen_random_uuid(), v_user, now(), now()
+    FROM generate_series(1, 10000) g;
+
+    v_samples := ARRAY[]::double precision[];
+    FOR i IN 1..(v_warmup + v_iters) LOOP
+      v_t0 := clock_timestamp();
+      INSERT INTO user_read_states (scope_kind, scope_id, actor_id, last_read_at, updated_at)
+      VALUES ('thread', v_thread, v_user, now(), now())
+      ON CONFLICT (scope_kind, scope_id, actor_id) DO UPDATE
+      SET last_read_at = EXCLUDED.last_read_at, updated_at = EXCLUDED.updated_at;
+      v_dt := extract(epoch FROM (clock_timestamp() - v_t0)) * 1000.0;
+      IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
+    END LOOP;
+    PERFORM pg_temp.record_bench('user_read_state_upsert', 'unified', v_samples);
+  ELSE
+    INSERT INTO threads (id, organization_id, team_id, project_id, updated_at)
+    VALUES (v_thread, v_org, v_team, v_proj, now());
+
+    v_samples := ARRAY[]::double precision[];
+    FOR i IN 1..(v_warmup + v_iters) LOOP
+      v_t0 := clock_timestamp();
+      INSERT INTO thread_read_states (thread_id, user_id, last_read_at)
+      VALUES (v_thread, v_user, now())
+      ON CONFLICT (thread_id, user_id) DO UPDATE
+      SET last_read_at = EXCLUDED.last_read_at;
+      v_dt := extract(epoch FROM (clock_timestamp() - v_t0)) * 1000.0;
+      IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
+    END LOOP;
+    PERFORM pg_temp.record_bench('user_read_state_upsert', 'legacy', v_samples);
   END IF;
 END $$;
 

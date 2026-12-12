@@ -180,26 +180,35 @@ export const rotateDurableAtRestSecrets = async (
 
   await rotatePages(
     'board_source_connection_credentials',
-    async (after) => (await prisma.boardSourceConnectionCredential.findMany({
-      ...(after ? { where: { id: { gt: after } } } : {}),
+    async (after) => (await prisma.boardSourceConnection.findMany({
+      where: {
+        ...(after ? { id: { gt: after } } : {}),
+        accessTokenCiphertext: { not: null },
+      },
       orderBy: { id: 'asc' },
       select: { accessTokenCiphertext: true, id: true, refreshTokenCiphertext: true },
       take: batchSize,
     })).map((row) => ({ id: row.id, row })),
     async (row) => {
+      if (!row.accessTokenCiphertext) return true
       const accessTokenCiphertext = packedReplacement(
         encryption, AT_REST_SECRET_PURPOSE.boardSourceCredential, row.accessTokenCiphertext,
       )
       const refreshTokenCiphertext = row.refreshTokenCiphertext
         ? packedReplacement(encryption, AT_REST_SECRET_PURPOSE.boardSourceCredential, row.refreshTokenCiphertext)
         : null
-      const update = await prisma.boardSourceConnectionCredential.updateMany({
+      const update = await prisma.boardSourceConnection.updateMany({
         where: {
           id: row.id,
           accessTokenCiphertext: row.accessTokenCiphertext,
           refreshTokenCiphertext: row.refreshTokenCiphertext,
         },
-        data: { accessTokenCiphertext, refreshTokenCiphertext, keyVersion: keyRing.activeVersion },
+        data: {
+          accessTokenCiphertext,
+          refreshTokenCiphertext,
+          credentialKeyVersion: keyRing.activeVersion,
+          credentialUpdatedAt: new Date(),
+        },
       })
       return update.count === 1
     },
@@ -307,19 +316,27 @@ export const rotateDurableAtRestSecrets = async (
 
   await rotatePages(
     'comms_meta_page_credentials',
-    async (after) => (await prisma.commsMetaPageCredential.findMany({
-      ...(after ? { where: { id: { gt: after } } } : {}),
+    async (after) => (await prisma.commsMetaPageConnection.findMany({
+      where: {
+        ...(after ? { id: { gt: after } } : {}),
+        pageTokenCiphertext: { not: null },
+      },
       orderBy: { id: 'asc' },
       select: { id: true, pageTokenCiphertext: true },
       take: batchSize,
     })).map((row) => ({ id: row.id, row })),
     async (row) => {
+      if (!row.pageTokenCiphertext) return true
       const pageTokenCiphertext = packedReplacement(
         encryption, AT_REST_SECRET_PURPOSE.commsMetaCredential, row.pageTokenCiphertext,
       )
-      const update = await prisma.commsMetaPageCredential.updateMany({
+      const update = await prisma.commsMetaPageConnection.updateMany({
         where: { id: row.id, pageTokenCiphertext: row.pageTokenCiphertext },
-        data: { keyVersion: keyRing.activeVersion, pageTokenCiphertext },
+        data: {
+          credentialKeyVersion: keyRing.activeVersion,
+          credentialUpdatedAt: new Date(),
+          pageTokenCiphertext,
+        },
       })
       return update.count === 1
     },

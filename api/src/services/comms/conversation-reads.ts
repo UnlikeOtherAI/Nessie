@@ -21,13 +21,14 @@ export const markCommsConversationRead = async (
   userId: string,
 ): Promise<void> => {
   await prisma.$executeRaw(Prisma.sql`
-    INSERT INTO comms_conversation_reads (conversation_id, user_id, last_read_at)
-    SELECT ${conversationId}::uuid, ${userId}::uuid, max(created_at)
+    INSERT INTO user_read_states (scope_kind, scope_id, actor_id, last_read_at, updated_at)
+    SELECT 'comms_conversation', ${conversationId}::uuid, ${userId}::uuid, max(created_at), CURRENT_TIMESTAMP
     FROM comms_messages
     WHERE conversation_id = ${conversationId}::uuid
     HAVING max(created_at) IS NOT NULL
-    ON CONFLICT (conversation_id, user_id) DO UPDATE
-      SET last_read_at = greatest(comms_conversation_reads.last_read_at, excluded.last_read_at)
+    ON CONFLICT (scope_kind, scope_id, actor_id) DO UPDATE
+      SET last_read_at = greatest(COALESCE(user_read_states.last_read_at, excluded.last_read_at), excluded.last_read_at),
+        updated_at = CURRENT_TIMESTAMP
   `)
 }
 
@@ -48,8 +49,8 @@ export const loadCommsUnreadCounts = async (
   const rows = await prisma.$queryRaw<UnreadRow[]>(Prisma.sql`
     SELECT message.conversation_id::text AS conversation_id, count(*)::int AS unread
     FROM comms_messages message
-    LEFT JOIN comms_conversation_reads marker
-      ON marker.conversation_id = message.conversation_id AND marker.user_id = ${userId}::uuid
+    LEFT JOIN user_read_states marker
+      ON marker.scope_kind = 'comms_conversation' AND marker.scope_id = message.conversation_id AND marker.actor_id = ${userId}::uuid
     WHERE message.conversation_id = ANY(${[...conversationIds]}::uuid[])
       AND message.kind = 'inbound'
       AND message.provider_deleted_at IS NULL

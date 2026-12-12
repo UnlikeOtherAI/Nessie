@@ -78,9 +78,16 @@ dbTest('a listing\'s stock is drawn once per style, and an install takes it free
         await executePortraitDrawJob(draw, job)
         await executePortraitDrawJob(draw, job)
         assert.equal(calls.images, 1, 'a style already drawn is never drawn again')
-        const stock = await prisma.agentListingPortrait.findUniqueOrThrow({
+        const stock = await prisma.agentPortrait.findUniqueOrThrow({
           include: { attachment: true },
-          where: { listingId_preset: { listingId: listing.id, preset: 'woodland-guides' } },
+          where: {
+            ownerKind_ownerId_memberKey_style: {
+              ownerKind: 'listing',
+              ownerId: listing.id,
+              memberKey: '',
+              style: 'woodland-guides',
+            },
+          },
         })
         assert.equal(stock.attachment.organizationId, seed.organization.id, 'stock lives with the publisher')
 

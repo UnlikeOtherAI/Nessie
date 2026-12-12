@@ -635,3 +635,230 @@ export const serializeNewsletterSettings = (
   createdAt: data.createdAt.toISOString(),
   updatedAt: data.updatedAt.toISOString(),
 })
+
+export const USER_READ_STATE_SCOPE = {
+  THREAD: 'thread',
+  MESSAGE_CONVERSATION: 'message_conversation',
+  COMMS_CONVERSATION: 'comms_conversation',
+  MESSAGE_UNREAD: 'message_unread',
+} as const
+
+export const AGENT_PORTRAIT_OWNER_KIND = {
+  TEMPLATE: 'template',
+  LISTING: 'listing',
+  PERSONAL_ASSISTANT: 'personal_assistant',
+} as const
+
+export type ThoughtAuditLogEntry = {
+  id: string
+  action: string
+  actorType: string
+  actorId: string
+  diff: Prisma.JsonValue | null
+  createdAt: Date
+}
+
+export const parseThoughtAuditLogs = (
+  value: Prisma.JsonValue | null | undefined,
+): ThoughtAuditLogEntry[] => {
+  if (!Array.isArray(value)) return []
+  const result: ThoughtAuditLogEntry[] = []
+  for (const raw of value) {
+    const obj = asRecord(raw)
+    if (!obj) continue
+    const action = asString(obj.action)
+    const actorType = asString(obj.actorType)
+    const actorId = asString(obj.actorId)
+    if (!action || !actorType || !actorId) continue
+    result.push({
+      id: asString(obj.id) ?? '',
+      action,
+      actorType,
+      actorId,
+      diff: (obj.diff ?? null) as Prisma.JsonValue | null,
+      createdAt: asDate(obj.createdAt) ?? new Date(0),
+    })
+  }
+  return result
+}
+
+export type CommsTicketMeta = {
+  id: string
+  fromMessageId: string | null
+  toMessageId: string | null
+  createdByUserId: string | null
+  createdAt: Date
+}
+
+export const parseCommsTicketMeta = (
+  value: Prisma.JsonValue | null | undefined,
+): CommsTicketMeta | null => {
+  const obj = asRecord(value)
+  if (!obj) return null
+  return {
+    id: asString(obj.id) ?? '',
+    fromMessageId: asString(obj.fromMessageId),
+    toMessageId: asString(obj.toMessageId),
+    createdByUserId: asString(obj.createdByUserId),
+    createdAt: asDate(obj.createdAt) ?? new Date(0),
+  }
+}
+
+export type FinanceCashStatementEventEntry = {
+  sequence: number
+  action: string
+  reason: string | null
+  endOn: Date
+  closingAmount: string
+  previousEndOn: Date | null
+  previousClosingAmount: string | null
+  recordedBalance: string
+  recordedAt: Date
+  actorId: string
+}
+
+export const parseFinanceCashStatementEvents = (
+  value: Prisma.JsonValue | null | undefined,
+): FinanceCashStatementEventEntry[] => {
+  if (!Array.isArray(value)) return []
+  const result: FinanceCashStatementEventEntry[] = []
+  for (const raw of value) {
+    const obj = asRecord(raw)
+    if (!obj) continue
+    const action = asString(obj.action)
+    const actorId = asString(obj.actorId)
+    const closingAmount = asString(obj.closingAmount)
+    const recordedBalance = asString(obj.recordedBalance)
+    if (!action || !actorId || closingAmount === null || recordedBalance === null) continue
+    result.push({
+      sequence: typeof obj.sequence === 'number' ? obj.sequence : result.length + 1,
+      action,
+      reason: asString(obj.reason),
+      endOn: asDate(obj.endOn) ?? new Date(0),
+      closingAmount,
+      previousEndOn: asDate(obj.previousEndOn),
+      previousClosingAmount: asString(obj.previousClosingAmount),
+      recordedBalance,
+      recordedAt: asDate(obj.recordedAt) ?? new Date(0),
+      actorId,
+    })
+  }
+  return result.sort((a, b) => a.sequence - b.sequence)
+}
+
+export type McpAppCurationRevisionEntry = {
+  id: string
+  revision: number
+  snapshot: Prisma.JsonValue
+  digest: string
+  classification: string
+  reviewId: string | null
+  state: string
+  createdBy: string
+  createdAt: Date
+  appliedAt: Date | null
+}
+
+export const parseMcpAppCurationRevisions = (
+  value: Prisma.JsonValue | null | undefined,
+): McpAppCurationRevisionEntry[] => {
+  if (!Array.isArray(value)) return []
+  const result: McpAppCurationRevisionEntry[] = []
+  for (const raw of value) {
+    const obj = asRecord(raw)
+    if (!obj) continue
+    const id = asString(obj.id)
+    const digest = asString(obj.digest)
+    const classification = asString(obj.classification)
+    const state = asString(obj.state)
+    const createdBy = asString(obj.createdBy)
+    if (!id || !digest || !classification || !state || !createdBy) continue
+    result.push({
+      id,
+      revision: typeof obj.revision === 'number' ? obj.revision : result.length + 1,
+      snapshot: (obj.snapshot ?? {}) as Prisma.JsonValue,
+      digest,
+      classification,
+      reviewId: asString(obj.reviewId),
+      state,
+      createdBy,
+      createdAt: asDate(obj.createdAt) ?? new Date(0),
+      appliedAt: asDate(obj.appliedAt),
+    })
+  }
+  return result.sort((a, b) => a.revision - b.revision)
+}
+
+export const serializeMcpAppCurationRevisions = (
+  entries: readonly McpAppCurationRevisionEntry[],
+): Prisma.InputJsonValue =>
+  entries.map((entry) => ({
+    id: entry.id,
+    revision: entry.revision,
+    snapshot: entry.snapshot as Prisma.InputJsonValue,
+    digest: entry.digest,
+    classification: entry.classification,
+    reviewId: entry.reviewId,
+    state: entry.state,
+    createdBy: entry.createdBy,
+    createdAt: entry.createdAt.toISOString(),
+    appliedAt: entry.appliedAt ? entry.appliedAt.toISOString() : null,
+  }))
+
+export type OutcomeJobArtifactEntry = {
+  id: string
+  organizationId: string
+  kind: string
+  resourceId: string
+  summary: string | null
+  producedByAgentId: string | null
+  producedByRunId: string | null
+  disclosureBasis: Prisma.JsonValue
+  verifiedAt: Date | null
+  createdAt: Date
+}
+
+export const parseOutcomeJobArtifacts = (
+  value: Prisma.JsonValue | null | undefined,
+): OutcomeJobArtifactEntry[] => {
+  if (!Array.isArray(value)) return []
+  const result: OutcomeJobArtifactEntry[] = []
+  for (const raw of value) {
+    const obj = asRecord(raw)
+    if (!obj) continue
+    const id = asString(obj.id)
+    const organizationId = asString(obj.organizationId)
+    const kind = asString(obj.kind)
+    const resourceId = asString(obj.resourceId)
+    if (!id || !organizationId || !kind || !resourceId) continue
+    result.push({
+      id,
+      organizationId,
+      kind,
+      resourceId,
+      summary: asString(obj.summary),
+      producedByAgentId: asString(obj.producedByAgentId),
+      producedByRunId: asString(obj.producedByRunId),
+      disclosureBasis: (obj.disclosureBasis ?? []) as Prisma.JsonValue,
+      verifiedAt: asDate(obj.verifiedAt),
+      createdAt: asDate(obj.createdAt) ?? new Date(0),
+    })
+  }
+  return result
+}
+
+export const serializeOutcomeJobArtifacts = (
+  entries: readonly OutcomeJobArtifactEntry[],
+): Prisma.InputJsonValue =>
+  entries.map((entry) => ({
+    id: entry.id,
+    organizationId: entry.organizationId,
+    kind: entry.kind,
+    resourceId: entry.resourceId,
+    summary: entry.summary,
+    producedByAgentId: entry.producedByAgentId,
+    producedByRunId: entry.producedByRunId,
+    disclosureBasis: entry.disclosureBasis as Prisma.InputJsonValue,
+    verifiedAt: entry.verifiedAt ? entry.verifiedAt.toISOString() : null,
+    createdAt: entry.createdAt.toISOString(),
+  }))

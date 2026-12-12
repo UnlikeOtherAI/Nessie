@@ -3,6 +3,7 @@ import type { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 
 import type { PrismaClient } from '@prisma/client'
+import { AGENT_PORTRAIT_OWNER_KIND } from '@nessie/db'
 import type { FileService, LedgerAttribution } from '@nessie/runtime'
 import {
   AgentAvatarBackgroundColorSchema,
@@ -103,15 +104,22 @@ export const recruitStockPortrait = (
 }
 
 export const listingStockPortrait = async (
-  prisma: Pick<PrismaClient, 'agentListingPortrait'>,
+  prisma: Pick<PrismaClient, 'agentPortrait'>,
   listingId: string,
   style: AgentAvatarStyle,
 ): Promise<StockPortrait | null> => {
   if (style.preset === 'custom') return null
   const preset = style.preset
-  const row = await prisma.agentListingPortrait.findUnique({
+  const row = await prisma.agentPortrait.findUnique({
     select: { attachment: { select: { id: true, organizationId: true } }, backgroundColor: true },
-    where: { listingId_preset: { listingId, preset } },
+    where: {
+      ownerKind_ownerId_memberKey_style: {
+        ownerKind: AGENT_PORTRAIT_OWNER_KIND.LISTING,
+        ownerId: listingId,
+        memberKey: '',
+        style: preset,
+      },
+    },
   })
   const color = AgentAvatarBackgroundColorSchema.safeParse(row?.backgroundColor)
   if (!row || !color.success) return null
@@ -141,7 +149,7 @@ export const builtInStockPortrait = (key: string, style: AgentAvatarStyle): Stoc
  * it was installed from. Null for an agent made in its own team.
  */
 export const stockPortraitForAgent = async (
-  prisma: Pick<PrismaClient, 'agentListingInstall' | 'agentListingPortrait'>,
+  prisma: Pick<PrismaClient, 'agentListingInstall' | 'agentPortrait'>,
   agent: { id: string; recruitKey: string | null },
   style: AgentAvatarStyle,
 ): Promise<StockPortrait | null> => {
@@ -192,10 +200,13 @@ export const stockAvatarFields = (
 
 /** The house styles a listing has no stock portrait in yet. */
 export const missingListingPresets = async (
-  prisma: Pick<PrismaClient, 'agentListingPortrait'>,
+  prisma: Pick<PrismaClient, 'agentPortrait'>,
   listingId: string,
 ): Promise<AgentAvatarPreset[]> => {
-  const rows = await prisma.agentListingPortrait.findMany({ select: { preset: true }, where: { listingId } })
-  const have = new Set(rows.map((row) => row.preset))
+  const rows = await prisma.agentPortrait.findMany({
+    select: { style: true },
+    where: { ownerKind: AGENT_PORTRAIT_OWNER_KIND.LISTING, ownerId: listingId, memberKey: '' },
+  })
+  const have = new Set(rows.map((row) => row.style))
   return AgentAvatarPresetSchema.options.filter((preset) => !have.has(preset))
 }

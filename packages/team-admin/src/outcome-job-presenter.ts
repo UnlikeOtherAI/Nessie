@@ -1,6 +1,6 @@
 import { getGoal } from './goal-service.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, parseOutcomeJobArtifacts, type OutcomeJobArtifactRecord } from '@nessie/db'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
   loadSpaceViewer, mapSpace, spaceInclude, viewerHoldsPageShare } from '@nessie/knowledge'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord,
@@ -15,9 +15,9 @@ import { canReadOutcomeSetup, requireReadableOutcomeJob } from './outcome-job-re
 
 type ReadOptions = { canReadAttachment?: (attachmentId: string) => Promise<boolean> }
 type Viewer = Awaited<ReturnType<typeof requireReadableOutcomeJob>>['viewer']
-type ArtifactRow = Prisma.OutcomeJobArtifactGetPayload<{
-  include: { job: { select: { originThreadId: true; leadAgentId: true } } }
-}>
+type ArtifactRow = OutcomeJobArtifactRecord & {
+  job: { originThreadId: string; leadAgentId: string }
+}
 const Basis = z.array(z.object({ scopeType: z.string(), scopeId: z.string() }).strict())
 
 const artifactForViewer = async (
@@ -90,8 +90,8 @@ const artifactForViewer = async (
   return { id: artifact.id, kind: artifact.kind as OutcomeJobRecord['artifacts'][number]['kind'],
     resourceId: artifact.resourceId, href,
     ...(artifact.summary ? { summary: artifact.summary } : {}),
-    ...(artifact.verifiedAt ? { verifiedAt: artifact.verifiedAt.toISOString() } : {}),
-    createdAt: artifact.createdAt.toISOString() }
+    ...(artifact.verifiedAt ? { verifiedAt: new Date(artifact.verifiedAt).toISOString() } : {}),
+    createdAt: new Date(artifact.createdAt).toISOString() }
 }
 
 /** Rebuild every job detail from live requester, source and result entitlements. */
@@ -102,7 +102,7 @@ export const getOutcomeJobRecord = async (
   options: ReadOptions = {},
 ): Promise<OutcomeJobRecord> => {
   const { job, viewer } = await requireReadableOutcomeJob(prisma, context, jobId)
-  const [revision, members, blocks, artifactRows, lead] = await Promise.all([
+  const [revision, members, blocks, lead] = await Promise.all([
     job.currentSetupRevisionId ? prisma.outcomeJobSetupRevision.findUnique({
       where: { id: job.currentSetupRevisionId },
     }) : null,
@@ -110,11 +110,12 @@ export const getOutcomeJobRecord = async (
       outcomeJobId: job.id, setupRevisionId: job.approvedSetupRevisionId, enabled: true,
     } }) : [],
     prisma.outcomeJobAccessBlock.findMany({ where: { outcomeJobId: job.id }, orderBy: { createdAt: 'asc' } }),
-    prisma.outcomeJobArtifact.findMany({ where: { outcomeJobId: job.id },
-      orderBy: { createdAt: 'asc' }, include: { job: { select: { originThreadId: true, leadAgentId: true } } } }),
     prisma.agent.findFirst({ where: { id: job.savedLeadAgentId ?? job.leadAgentId,
       organizationId: job.organizationId, deletedAt: null } }),
   ])
+  const artifactRows: ArtifactRow[] = parseOutcomeJobArtifacts(job.artifacts)
+    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+    .map((artifact) => ({ ...artifact, job: { originThreadId: job.originThreadId, leadAgentId: job.leadAgentId } }))
   const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
     uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements, runId,

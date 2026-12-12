@@ -77,7 +77,7 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
         return 0
       },
     },
-    personalAssistantPortrait: {
+    agentPortrait: {
       count: async (query: { where: { attachmentId: string } }) => {
         assert.equal(query.where.attachmentId, avatarAttachmentId)
         return 0

@@ -97,12 +97,19 @@ const expectSingleDraw = async (t: TestContext, personal: boolean) => {
   await drawConfirmedPortrait(deps, billing, job)
   await drawConfirmedPortrait(deps, billing, job)
   assert.equal(drawings, 1)
-  const portrait = await prisma.personalAssistantPortrait.findUnique({
-    where: { organizationId_userId: { organizationId: organization.id, userId: person.id } },
+  const portrait = await prisma.agentPortrait.findUnique({
+    where: {
+      ownerKind_ownerId_memberKey_style: {
+        ownerKind: 'personal_assistant',
+        ownerId: organization.id,
+        memberKey: person.id,
+        style: 'default',
+      },
+    },
   })
   const savedAgent = await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })
   if (personal) {
-    assert.equal(portrait?.userId, person.id)
+    assert.equal(portrait?.memberKey, person.id)
     assert.equal(savedAgent.avatarAttachmentId, null)
   } else {
     assert.equal(portrait, null)

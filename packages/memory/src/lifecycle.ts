@@ -38,8 +38,16 @@ export const recordOutcome = async (
     )
 
     await client.query(
-      `INSERT INTO thought_audit_logs (id, thought_id, action, actor_type, actor_id, diff, created_at)
-       VALUES (gen_random_uuid(), $1, 'outcome_recorded', $2, $3, $4, now())`,
+      `UPDATE thoughts
+       SET audit_logs = audit_logs || jsonb_build_array(jsonb_build_object(
+         'id', gen_random_uuid()::text,
+         'action', 'outcome_recorded',
+         'actorType', $2::text,
+         'actorId', $3::text,
+         'diff', $4::jsonb,
+         'createdAt', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+       ))
+       WHERE id = $1::uuid`,
       [
         input.thoughtId,
         input.actorType,
@@ -117,8 +125,16 @@ export const linkThoughts = async (
     }
 
     await client.query(
-      `INSERT INTO thought_audit_logs (id, thought_id, action, actor_type, actor_id, diff, created_at)
-       VALUES (gen_random_uuid(), $1, 'linked', $2, $3, $4, now())`,
+      `UPDATE thoughts
+       SET audit_logs = audit_logs || jsonb_build_array(jsonb_build_object(
+         'id', gen_random_uuid()::text,
+         'action', 'linked',
+         'actorType', $2::text,
+         'actorId', $3::text,
+         'diff', $4::jsonb,
+         'createdAt', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+       ))
+       WHERE id = $1::uuid`,
       [
         input.sourceId,
         input.actorType,

@@ -421,7 +421,7 @@ dbTest('a full package is checked in parts, hired with everything it carries, an
       const library = await prisma.platformSkill.findUnique({ select: { id: true }, where: { slug: skill } })
       if (library) {
         await prisma.agentSkillSelection.deleteMany({ where: { skillId: library.id } })
-        await prisma.platformSkillAudit.deleteMany({ where: { skillId: library.id } })
+        await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: library.id } })
         await prisma.platformSkill.delete({ where: { id: library.id } })
       }
     }

@@ -64,8 +64,13 @@ const conversation = async (
     await prisma.commsConversationStream.create({ data: { conversationId: row.id, streamId: stream.id } })
   }
   for (const [index, taskId] of tickets.entries()) {
-    await prisma.commsConversationTicket.create({ data: { organizationId, conversationId: row.id, taskId,
-      createdAt: new Date(BASE + (minute + index) * 60_000) } })
+    await prisma.task.update({
+      where: { id: taskId },
+      data: {
+        commsConversationId: row.id,
+        createdAt: new Date(BASE + (minute + index) * 60_000),
+      },
+    })
   }
   return row.id
 }

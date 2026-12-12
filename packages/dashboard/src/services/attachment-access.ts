@@ -284,7 +284,7 @@ export const isRelinkableAttachment = async (
   if (attachment.executorCommandId || attachment.commsMessageId) return false
   const [toolImage, portrait, financePrivate] = await Promise.all([
     prisma.toolImageAttachment.count({ where: { attachmentId: attachment.id } }),
-    prisma.personalAssistantPortrait.count({ where: { attachmentId: attachment.id } }),
+    prisma.agentPortrait.count({ where: { attachmentId: attachment.id, ownerKind: 'personal_assistant' } }),
     isFinancePrivateAttachment(prisma, attachment.id),
   ])
   return toolImage === 0 && portrait === 0 && !financePrivate

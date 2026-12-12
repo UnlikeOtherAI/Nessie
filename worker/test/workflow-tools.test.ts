@@ -95,77 +95,91 @@ test('executeWorkflowBuiltinTool persists workflow state and increments versions
   >()
 
   const prisma = {
-    workflowStateEntry: {
+    operationReceipt: {
       findUnique: async ({
         where,
       }: {
         where: {
-          workflowInstallationId_key: {
-            key: string
-            workflowInstallationId: string
+          scopeKind_scopeId_operationKey: {
+            scopeKind: string
+            scopeId: string
+            operationKey: string
           }
         }
-      }) => stateEntries.get(
-        makeStateKey(
-          where.workflowInstallationId_key.workflowInstallationId,
-          where.workflowInstallationId_key.key,
-        ),
-      ) ?? null,
+      }) => {
+        const entry = stateEntries.get(
+          makeStateKey(
+            where.scopeKind_scopeId_operationKey.scopeId,
+            where.scopeKind_scopeId_operationKey.operationKey,
+          ),
+        )
+        if (!entry) return null
+        return {
+          operationKey: entry.key,
+          inputHash: entry.valueHash,
+          updatedAt: entry.updatedAt,
+          payload: { value: entry.value, version: entry.version, writerAttempt: null, workflowRunId: null, workflowStepRunId: null },
+        }
+      },
       upsert: async ({
         create,
         update,
         where,
       }: {
         create: {
-          key: string
-          value: unknown
-          valueHash: string
-          version: number
-          workflowInstallationId: string
-          workflowRunId: string
-          workflowStepRunId: string
+          operationKey: string
+          inputHash: string
+          payload: { value: unknown; version: number }
         }
         update: {
-          value: unknown
-          valueHash: string
-          version: { increment: number }
-          workflowRunId: string
-          workflowStepRunId: string
+          inputHash: string
+          payload: { value: unknown; version: number }
         }
         where: {
-          workflowInstallationId_key: {
-            key: string
-            workflowInstallationId: string
+          scopeKind_scopeId_operationKey: {
+            scopeKind: string
+            scopeId: string
+            operationKey: string
           }
         }
       }) => {
         const entryKey = makeStateKey(
-          where.workflowInstallationId_key.workflowInstallationId,
-          where.workflowInstallationId_key.key,
+          where.scopeKind_scopeId_operationKey.scopeId,
+          where.scopeKind_scopeId_operationKey.operationKey,
         )
         const existing = stateEntries.get(entryKey)
         if (existing) {
           const entry = {
             ...existing,
             updatedAt: new Date(),
-            value: update.value,
-            valueHash: update.valueHash,
-            version: existing.version + update.version.increment,
+            value: update.payload.value,
+            valueHash: update.inputHash,
+            version: update.payload.version,
           }
           stateEntries.set(entryKey, entry)
-          return entry
+          return {
+            operationKey: entry.key,
+            inputHash: entry.valueHash,
+            updatedAt: entry.updatedAt,
+            payload: update.payload,
+          }
         }
 
         const entry = {
           createdAt: new Date(),
-          key: create.key,
+          key: create.operationKey,
           updatedAt: new Date(),
-          value: create.value,
-          valueHash: create.valueHash,
-          version: create.version,
+          value: create.payload.value,
+          valueHash: create.inputHash,
+          version: create.payload.version,
         }
         stateEntries.set(entryKey, entry)
-        return entry
+        return {
+          operationKey: entry.key,
+          inputHash: entry.valueHash,
+          updatedAt: entry.updatedAt,
+          payload: create.payload,
+        }
       },
     },
   } as const
@@ -292,8 +306,17 @@ test('executeWorkflowBuiltinTool detects changes against stored workflow state',
   })
 
   const prisma = {
-    workflowStateEntry: {
-      findUnique: async () => stateEntries.get(entryKey) ?? null,
+    operationReceipt: {
+      findUnique: async () => {
+        const entry = stateEntries.get(entryKey)
+        if (!entry) return null
+        return {
+          operationKey: entry.key,
+          inputHash: entry.valueHash,
+          updatedAt: entry.updatedAt,
+          payload: { value: entry.value, version: entry.version, writerAttempt: null, workflowRunId: null, workflowStepRunId: null },
+        }
+      },
     },
   } as const
 

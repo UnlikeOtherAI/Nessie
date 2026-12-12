@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type McpCatalogEntry, type PrismaClient } from '@prisma/client'
+import { parseMcpAppCurationRevisions, serializeMcpAppCurationRevisions } from '@nessie/db'
 import {
   AppCurationFieldsSchema, AppCurationWriteSchema, CatalogContentSnapshotSchema,
   type AppCurationRecord, type AppCurationWrite, type AuthorizedActionContext,
@@ -49,9 +51,9 @@ const requireRevision = (row: McpCatalogEntry, revision: number): void => {
 const readRecord = async (db: Db, row: McpCatalogEntry): Promise<AppCurationRecord> => {
   const review = row.activeContentReviewId
     ? await db.catalogContentReview.findUnique({ where: { id: row.activeContentReviewId } }) : null
-  const pending = await db.mcpAppCurationRevision.findFirst({
-    where: { appId: row.id, state: 'draft' }, orderBy: { revision: 'desc' },
-  })
+  const pending = parseMcpAppCurationRevisions(row.curationRevisions)
+    .filter((entry) => entry.state === 'draft')
+    .sort((a, b) => b.revision - a.revision)[0] ?? null
   const checked = pending?.reviewId
     ? await db.catalogContentReview.findUnique({ where: { id: pending.reviewId } }) : null
   const candidateFields = pending ? AppCurationFieldsSchema.parse(
@@ -116,12 +118,31 @@ export const saveAppCuration = async (
     const digest = catalogContentDigest(snapshot)
     const review = requestedCheck
       ? await requestCatalogContentReview(tx, actor, { subjectId: id, snapshot }) : null
-    await tx.mcpAppCurationRevision.updateMany({ where: { appId: id, state: 'draft' }, data: { state: 'superseded' } })
-    const candidate = await tx.mcpAppCurationRevision.create({ data: {
-      appId: id, revision: row.curationRevision + 1, snapshot: snapshotJson(snapshot), digest,
-      classification: input.classification, reviewId: review?.id, createdBy: actor.actor.actorId,
-    } })
-    row = await tx.mcpCatalogEntry.update({ where: { id }, data: { curationRevision: candidate.revision } })
+    const candidate = {
+      id: randomUUID(),
+      revision: row.curationRevision + 1,
+      snapshot: snapshotJson(snapshot) as Prisma.JsonValue,
+      digest,
+      classification: input.classification,
+      reviewId: review?.id ?? null,
+      state: 'draft',
+      createdBy: actor.actor.actorId,
+      createdAt: new Date().toISOString(),
+      appliedAt: null,
+    }
+    const nextRevisions = [
+      ...parseMcpAppCurationRevisions(row.curationRevisions).map((entry) =>
+        entry.state === 'draft' ? { ...entry, state: 'superseded' } : entry,
+      ),
+      candidate,
+    ]
+    row = await tx.mcpCatalogEntry.update({
+      where: { id },
+      data: {
+        curationRevision: candidate.revision,
+        curationRevisions: serializeMcpAppCurationRevisions(nextRevisions),
+      },
+    })
     await tx.catalogCurationAudit.create({ data: { subjectKind: 'mcp_app', subjectId: id,
       actorId: actor.actor.actorId, action: review ? 'save_and_check' : 'save',
       details: { candidateId: candidate.id, digest, classification: input.classification },
@@ -138,9 +159,10 @@ export const applyAppCuration = async (
   await requireOperator(tx, actor)
   let row = await loadApp(tx, id)
   requireRevision(row, revision)
-  const candidate = await tx.mcpAppCurationRevision.findFirst({
-    where: { id: candidateId, appId: id, revision, state: 'draft' },
-  })
+  const existingRevisions = parseMcpAppCurationRevisions(row.curationRevisions)
+  const candidate = existingRevisions.find(
+    (entry) => entry.id === candidateId && entry.revision === revision && entry.state === 'draft',
+  ) ?? null
   if (!candidate) throw new AppCurationError(409, 'These changes are no longer current. Reload the app.')
   const saved = CatalogContentSnapshotSchema.parse(candidate.snapshot)
   const fields = AppCurationFieldsSchema.parse(saved.metadata.fields)
@@ -154,6 +176,10 @@ export const applyAppCuration = async (
   const review = contentUnchanged && candidate.classification !== 'checked'
     ? null : await requireCleanCatalogContentReview(tx, { subjectId: id, snapshot, reviewId: candidate.reviewId })
   if (!contentUnchanged && !review) throw new AppCurationError(409, 'Check these changes before applying them.')
+  const appliedAt = new Date().toISOString()
+  const nextRevisions = existingRevisions.map((entry) =>
+    entry.id === candidate.id ? { ...entry, state: 'applied', appliedAt } : entry,
+  )
   row = await tx.mcpCatalogEntry.update({ where: { id }, data: {
     ...fields, label: fields.displayName,
     curatedFields: [...new Set([...row.curatedFields, ...Object.keys(fields), 'label'])],
@@ -161,8 +187,8 @@ export const applyAppCuration = async (
     endorsedDigest: candidate.classification === 'nessie_approved' ? digest : null,
     activeContentReviewId: candidate.classification === 'public_unverified'
       ? null : review?.id ?? row.activeContentReviewId, curationRevision: { increment: 1 },
+    curationRevisions: serializeMcpAppCurationRevisions(nextRevisions),
   } })
-  await tx.mcpAppCurationRevision.update({ where: { id: candidate.id }, data: { state: 'applied', appliedAt: new Date() } })
   await tx.catalogCurationAudit.create({ data: { subjectKind: 'mcp_app', subjectId: id,
     actorId: actor.actor.actorId, action: 'apply', details: { candidateId, digest, classification: candidate.classification },
   } })

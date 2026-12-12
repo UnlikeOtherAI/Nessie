@@ -81,7 +81,7 @@ dbTest('platform management denies every draft/history doorway without the live 
     assert.equal(await prisma.platformSkillVersion.count({ where: { pageId: page.id } }), 1, 'denied writes append no versions')
   } finally {
     if (skillId) {
-      await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
+      await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: skillId } })
       await prisma.platformSkillPage.updateMany({ where: { skillId }, data: { parentPageId: null } })
       await prisma.platformSkill.delete({ where: { id: skillId } })
     }

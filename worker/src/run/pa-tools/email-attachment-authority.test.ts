@@ -23,7 +23,7 @@ const fixture = (options: {
     consumedSources: { add: (source: unknown) => sources.push(source) },
     prisma: {
       toolImageAttachment: { count: async () => options.toolImage ? 1 : 0 },
-      personalAssistantPortrait: { count: async () => options.portrait ? 1 : 0 },
+      agentPortrait: { count: async () => options.portrait ? 1 : 0 },
       financeNativeArtifactOutput: { count: async ({ where }: { where: { attachmentId: string } }) =>
         options.financeArtifact && where.attachmentId === file.id ? 1 : 0 },
       financeCashReceipt: { count: async ({ where }: { where: { originalAttachmentId: string } }) =>

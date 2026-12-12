@@ -97,12 +97,16 @@ databaseTest('disconnecting the last channel of a Page deletes its credential an
         confirm: true,
       }))
       assert.equal(first.statusCode, 200, first.body)
-      assert.ok(await fixture.prisma.commsMetaPageCredential.findUnique({ where: { connectionId: fixture.connectionId } }),
+      const stillConnected = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({
+        where: { id: fixture.connectionId },
+        select: { pageTokenCiphertext: true },
+      })
+      assert.ok(stillConnected.pageTokenCiphertext,
         'the Instagram channel still uses the Page token')
       assert.equal(meta.callsTo('unsubscribePage').length, 0)
       await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.instagramEndpointId}/disconnect`, { confirm: true }))
-      assert.equal(await fixture.prisma.commsMetaPageCredential.count({ where: { connectionId: fixture.connectionId } }), 0)
       const connection = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({ where: { id: fixture.connectionId } })
+      assert.equal(connection.pageTokenCiphertext, null)
       assert.equal(connection.status, 'disconnected')
       assert.deepEqual(meta.callsTo('unsubscribePage').map((call) => call.input),
         [{ pageId: fixture.pageId, pageToken: fixture.pageToken }])

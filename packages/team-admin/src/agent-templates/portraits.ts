@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { AGENT_PORTRAIT_OWNER_KIND } from '@nessie/db'
 import type { ModelConfig } from '@nessie/config'
 import {
   attributionFromActorContext,
@@ -90,12 +91,16 @@ export const storeTemplatePortraits = async (
     const owner = await prisma.attachment.findUnique({ select: { organizationId: true }, where: { id: attachmentId } })
     if (owner) await files.delete(attachmentId, owner.organizationId, attribution).catch(() => false)
   }
-  const gone = await prisma.agentTemplatePortrait.findMany({
+  const gone = await prisma.agentPortrait.findMany({
     select: { attachmentId: true, id: true },
-    where: { memberId: { notIn: pkg.agents.map((agent) => agent.id) }, templateId },
+    where: {
+      ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE,
+      ownerId: templateId,
+      memberKey: { notIn: pkg.agents.map((agent) => agent.id) },
+    },
   })
   for (const row of gone) {
-    await prisma.agentTemplatePortrait.delete({ where: { id: row.id } })
+    await prisma.agentPortrait.delete({ where: { id: row.id } })
     await remove(row.attachmentId)
   }
   if (portraits.length === 0) return []
@@ -113,13 +118,28 @@ export const storeTemplatePortraits = async (
       scope: { teamId },
       uploaderId: actor.actor.actorId,
     })
-    const where = { templateId_memberId_style: { memberId: portrait.agentId, style: portrait.style, templateId } }
-    const before = await prisma.agentTemplatePortrait.findUnique({ select: { attachmentId: true }, where })
+    const where = {
+      ownerKind_ownerId_memberKey_style: {
+        ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE,
+        ownerId: templateId,
+        memberKey: portrait.agentId,
+        style: portrait.style,
+      },
+    }
+    const before = await prisma.agentPortrait.findUnique({ select: { attachmentId: true }, where })
     const data = {
       attachmentId: kept.attachment.id, backgroundColor: member?.portraitBackground ?? null, origin: 'package',
     }
-    await prisma.agentTemplatePortrait.upsert({
-      create: { ...data, memberId: portrait.agentId, style: portrait.style, templateId }, update: data, where,
+    await prisma.agentPortrait.upsert({
+      create: {
+        ...data,
+        ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE,
+        ownerId: templateId,
+        memberKey: portrait.agentId,
+        style: portrait.style,
+      },
+      update: data,
+      where,
     })
     if (before) await remove(before.attachmentId)
     stored.set(portrait.agentId, [...(stored.get(portrait.agentId) ?? []), portrait.style])
@@ -144,10 +164,15 @@ export const readTemplatePortraits = async (
   templateId: string,
   pkg: AgentPackage,
 ): Promise<PackagePortrait[]> => {
-  const rows = await prisma.agentTemplatePortrait.findMany({
-    orderBy: [{ memberId: 'asc' }, { style: 'asc' }],
-    select: { attachment: { select: { id: true, organizationId: true } }, memberId: true, style: true },
-    where: { memberId: { in: pkg.agents.map((agent) => agent.id) }, origin: 'package', templateId },
+  const rows = await prisma.agentPortrait.findMany({
+    orderBy: [{ memberKey: 'asc' }, { style: 'asc' }],
+    select: { attachment: { select: { id: true, organizationId: true } }, memberKey: true, style: true },
+    where: {
+      ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE,
+      ownerId: templateId,
+      memberKey: { in: pkg.agents.map((agent) => agent.id) },
+      origin: 'package',
+    },
   })
   const portraits: PackagePortrait[] = []
   for (const row of rows) {
@@ -155,7 +180,7 @@ export const readTemplatePortraits = async (
     const opened = await files.openStream(row.attachment.id, row.attachment.organizationId)
     if (!style.success || !opened) continue
     portraits.push({
-      agentId: row.memberId, bytes: await bufferOf(opened.stream), mime: opened.attachment.mime, style: style.data,
+      agentId: row.memberKey, bytes: await bufferOf(opened.stream), mime: opened.attachment.mime, style: style.data,
     })
   }
   return portraits
@@ -167,19 +192,19 @@ export const listTemplatePortraits = async (
   key: string,
   templateId: string,
 ): Promise<AgentTemplatePortrait[]> =>
-  (await db.agentTemplatePortrait.findMany({
-    orderBy: [{ memberId: 'asc' }, { style: 'asc' }],
-    select: { backgroundColor: true, id: true, memberId: true, origin: true, style: true },
-    where: { templateId },
+  (await db.agentPortrait.findMany({
+    orderBy: [{ memberKey: 'asc' }, { style: 'asc' }],
+    select: { backgroundColor: true, id: true, memberKey: true, origin: true, style: true },
+    where: { ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE, ownerId: templateId },
   })).flatMap((row) => {
     const style = AgentPackagePortraitStyleSchema.safeParse(row.style)
     return style.success ? [{
-      agentId: row.memberId,
+      agentId: row.memberKey,
       backgroundColor: row.backgroundColor,
       origin: row.origin === 'drawn' ? 'drawn' as const : 'package' as const,
       style: style.data,
       // The row's id is in the address, so a replaced picture is a new one and never a cached old one.
-      url: `/api/agent-templates/${key}/portraits/${row.memberId}/${style.data}?v=${row.id}`,
+      url: `/api/agent-templates/${key}/portraits/${row.memberKey}/${style.data}?v=${row.id}`,
     }] : []
   })
 
@@ -189,9 +214,21 @@ export const openTemplatePortrait = async (
   files: Pick<FileService, 'openStream'>,
   input: { key: string; memberId: string; style: string },
 ): Promise<{ mime: string; stream: Readable } | null> => {
-  const row = await prisma.agentTemplatePortrait.findFirst({
+  const template = await prisma.agentTemplate.findUnique({
+    select: { id: true },
+    where: { key: input.key },
+  })
+  if (!template) return null
+  const row = await prisma.agentPortrait.findUnique({
     select: { attachment: { select: { id: true, organizationId: true } } },
-    where: { memberId: input.memberId, style: input.style, template: { key: input.key } },
+    where: {
+      ownerKind_ownerId_memberKey_style: {
+        ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE,
+        ownerId: template.id,
+        memberKey: input.memberId,
+        style: input.style,
+      },
+    },
   })
   const opened = row ? await files.openStream(row.attachment.id, row.attachment.organizationId) : null
   return opened ? { mime: opened.attachment.mime, stream: opened.stream } : null
@@ -205,13 +242,23 @@ export const openTemplatePortrait = async (
  * the template has none: the hire is then drawn like any new agent.
  */
 export const templatePortraitFor = async (
-  prisma: Pick<PrismaClient, 'agentTemplatePortrait'>,
+  prisma: Pick<PrismaClient, 'agentTemplate' | 'agentPortrait'>,
   input: { isLead: boolean; key: string; memberId: string; style: AgentAvatarStyle },
 ): Promise<{ own: boolean; stock: StockPortrait } | null> => {
-  const rows = await prisma.agentTemplatePortrait.findMany({
-    select: { attachment: { select: { id: true, organizationId: true } }, backgroundColor: true, style: true },
-    where: { memberId: input.memberId, template: { key: input.key } },
+  const template = await prisma.agentTemplate.findUnique({
+    select: { id: true },
+    where: { key: input.key },
   })
+  const rows = template
+    ? await prisma.agentPortrait.findMany({
+      select: { attachment: { select: { id: true, organizationId: true } }, backgroundColor: true, style: true },
+      where: {
+        ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE,
+        ownerId: template.id,
+        memberKey: input.memberId,
+      },
+    })
+    : []
   const stockOf = (row: (typeof rows)[number], preset: AgentAvatarPreset): StockPortrait => ({
     backgroundColor: AgentAvatarBackgroundColorSchema.safeParse(row.backgroundColor).data
       ?? AGENT_AVATAR_BACKGROUND_COLORS[0],
@@ -239,10 +286,11 @@ export const missingTemplatePortraitTargets = async (
   templateId: string,
   pkg: AgentPackage,
 ): Promise<AgentPortraitDrawJobPayload['target'][]> => {
-  const rows = await db.agentTemplatePortrait.findMany({
-    select: { memberId: true, style: true }, where: { templateId },
+  const rows = await db.agentPortrait.findMany({
+    select: { memberKey: true, style: true },
+    where: { ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE, ownerId: templateId },
   })
-  const have = new Set(rows.map((row) => `${row.memberId}:${row.style}`))
+  const have = new Set(rows.map((row) => `${row.memberKey}:${row.style}`))
   return pkg.agents.flatMap((agent) => AgentAvatarPresetSchema.options.flatMap((preset) => {
     if (have.has(`${agent.id}:${preset}`)) return []
     if (agent.id === pkg.lead && builtInStockPortrait(pkg.key, { preset })) return []
@@ -267,9 +315,14 @@ export const drawTemplatePortrait = async (
   storeIn: { attribution: LedgerAttribution; organizationId: string; teamId: string },
 ): Promise<void> => {
   const where = {
-    templateId_memberId_style: { memberId: target.memberId, style: target.preset, templateId: target.templateId },
+    ownerKind_ownerId_memberKey_style: {
+      ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE,
+      ownerId: target.templateId,
+      memberKey: target.memberId,
+      style: target.preset,
+    },
   }
-  if (await deps.prisma.agentTemplatePortrait.findUnique({ select: { id: true }, where })) return
+  if (await deps.prisma.agentPortrait.findUnique({ select: { id: true }, where })) return
   const template = await deps.prisma.agentTemplate.findUnique({
     select: { draft: true, publishedRelease: { select: { package: true } } }, where: { id: target.templateId },
   })
@@ -288,10 +341,15 @@ export const drawTemplatePortrait = async (
     ...(deps.writePrompt ? { writePrompt: deps.writePrompt } : {}),
   })
   try {
-    await deps.prisma.agentTemplatePortrait.create({
+    await deps.prisma.agentPortrait.create({
       data: {
-        attachmentId: generated.avatarAttachmentId, backgroundColor: generated.avatarBackgroundColor,
-        memberId: target.memberId, origin: 'drawn', style: target.preset, templateId: target.templateId,
+        attachmentId: generated.avatarAttachmentId,
+        backgroundColor: generated.avatarBackgroundColor,
+        memberKey: target.memberId,
+        origin: 'drawn',
+        ownerId: target.templateId,
+        ownerKind: AGENT_PORTRAIT_OWNER_KIND.TEMPLATE,
+        style: target.preset,
       },
     })
   } catch (error) {

@@ -36,7 +36,7 @@ const positionOf = (row: { createdAt: Date; id: string }) => `${row.createdAt.to
 const POSITION = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)_([0-9a-f-]{36})$/i
 
 /** The keyset condition for a position this read handed out; null for one it did not. */
-const afterPosition = (after: string | null): Prisma.CommsConversationTicketWhereInput | null => {
+const afterPosition = (after: string | null): Prisma.TaskWhereInput | null => {
   if (after === null) return {}
   const parts = POSITION.exec(after)
   if (!parts) return null
@@ -90,23 +90,23 @@ export const readCustomerTicketRows = async (
   )
   const batchSize = Math.min(Math.max(query.take * 2, 20), 200)
   const result: CustomerTicketRow[] = []
-  let nextCursor: Prisma.CommsConversationTicketWhereInput = cursor
+  let nextCursor: Prisma.TaskWhereInput = cursor
   for (;;) {
-    const batch = await prisma.commsConversationTicket.findMany({
+    const batch = await prisma.task.findMany({
       where: { AND: [
-        { organizationId },
-        { conversation: conversationFilter },
-        { task: readable },
+        { organizationId, commsConversationId: { not: null } },
+        { commsConversation: conversationFilter },
+        readable,
         nextCursor,
       ] },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: batchSize,
-      select: { id: true, createdAt: true, taskId: true, task: { select: { id: true, runId: true } } },
+      select: { id: true, createdAt: true, runId: true },
     })
     if (batch.length === 0) break
     for (const row of batch) {
-      if (await isTicketReadable(row.task)) {
-        result.push({ taskId: row.taskId, position: positionOf(row) })
+      if (await isTicketReadable(row)) {
+        result.push({ taskId: row.id, position: positionOf(row) })
         if (result.length >= query.take) return result
       }
     }

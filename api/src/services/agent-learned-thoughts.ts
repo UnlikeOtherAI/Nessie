@@ -136,8 +136,18 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
       appliedCount: 0, passedCount: 0, failedCount: 0 } })
     if (retired.count !== 1) throw missing()
     await retireMemoryDerivations(recallLedgerDbOf(tx), thought.id)
-    await tx.thoughtAuditLog.create({ data: { thoughtId: thought.id, actorType: 'user', actorId: scope.userId,
-      action: markdown === null ? 'forgotten' : 'corrected', diff: {} } })
+    await tx.$executeRaw(Prisma.sql`
+      UPDATE thoughts
+      SET audit_logs = audit_logs || jsonb_build_array(jsonb_build_object(
+        'id', gen_random_uuid()::text,
+        'action', ${markdown === null ? 'forgotten' : 'corrected'}::text,
+        'actorType', 'user',
+        'actorId', ${scope.userId}::text,
+        'diff', '{}'::jsonb,
+        'createdAt', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+      ))
+      WHERE id = ${thought.id}::uuid
+    `)
     if (markdown === null) return null
     const next = await tx.thought.create({ data: { organizationId: thought.organizationId, teamId: thought.teamId,
       ownerId: thought.ownerId, ownerType: thought.ownerType,

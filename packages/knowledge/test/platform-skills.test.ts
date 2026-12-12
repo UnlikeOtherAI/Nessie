@@ -126,7 +126,7 @@ dbTest('moving and archiving a folder withdraws every previously published desce
       (await getPlatformSkill(prisma, skillId)).revision), /Missing skill reference/)
   } finally {
     if (skillId) {
-      await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
+      await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: skillId } })
       await prisma.platformSkillPage.updateMany({ where: { skillId }, data: { parentPageId: null } })
       await prisma.platformSkill.delete({ where: { id: skillId } })
     }
@@ -166,7 +166,7 @@ dbTest('creation and folder moves share the eight-segment path depth bound', asy
     assert.equal((await getPlatformSkillPage(prisma, skillId, move.id)).path, moved.path)
   } finally {
     if (skillId) {
-      await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
+      await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: skillId } })
       await prisma.platformSkillPage.updateMany({ where: { skillId }, data: { parentPageId: null } })
       await prisma.platformSkill.delete({ where: { id: skillId } })
     }
@@ -271,9 +271,9 @@ dbTest('platform guides retain draft boundaries, immutable releases, safe owners
     await prisma.user.update({ where: { id: operatorId }, data: { superAdmin: false } })
     await assert.rejects(updatePlatformSkill(prisma, operatorId, skill.id,
       { revision: (await getPlatformSkill(prisma, skill.id)).revision, name: 'Revoked operator' }), /superuser/)
-    assert.ok(await prisma.platformSkillAudit.count({ where: { skillId: skill.id } }) > 5)
+    assert.ok(await prisma.catalogCurationAudit.count({ where: { subjectKind: 'platform_skill', subjectId: skill.id } }) > 5)
   } finally {
-    await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: owned } } })
+    await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: { in: owned } } })
     await prisma.platformSkillPage.updateMany({ where: { skillId: { in: owned } }, data: { parentPageId: null } })
     await prisma.platformSkill.deleteMany({ where: { id: { in: owned } } })
     await prisma.user.deleteMany({ where: { id: { in: [operatorId, memberId] } } })
@@ -301,7 +301,7 @@ dbTest('initial provisioning creates unpublished bundles once and preserves edit
     assert.equal(await prisma.platformSkillVersion.count({ where: { page: { skillId } } }), 2)
   } finally {
     if (skillId) {
-      await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
+      await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: skillId } })
       await prisma.platformSkillPage.updateMany({ where: { skillId }, data: { parentPageId: null } })
       await prisma.platformSkill.delete({ where: { id: skillId } })
     }
@@ -368,7 +368,7 @@ dbTest('publication binds complete review evidence; metadata edits and category 
       { skillId, releaseId: pinned.releaseId }), /successful check/)
   } finally {
     if (skillId) {
-      await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
+      await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: skillId } })
       await prisma.catalogContentReview.deleteMany({ where: { subjectId: skillId } })
       await prisma.platformSkill.delete({ where: { id: skillId } })
     }

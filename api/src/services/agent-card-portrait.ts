@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
+import { AGENT_PORTRAIT_OWNER_KIND, agentWorkingInTeamWhere, enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import { captureSavedActorAuthority, type UoaAssuranceResolver } from '@nessie/runtime'
 import {
   AGENT_PORTRAIT_DRAW_TOPIC, portraitCardJobKey,
@@ -52,7 +52,13 @@ export const preparePortraitCardResponse = async (input: {
     } as const
     if (actionKey === 'default') {
       if (request.personal) {
-        await tx.personalAssistantPortrait.deleteMany({ where: { organizationId, userId } })
+        await tx.agentPortrait.deleteMany({
+          where: {
+            ownerKind: AGENT_PORTRAIT_OWNER_KIND.PERSONAL_ASSISTANT,
+            ownerId: organizationId,
+            memberKey: userId,
+          },
+        })
       } else {
         const cleared = await tx.agent.updateMany({
           where: { ...agentWhere, AND: [...agentWhere.AND], ownerUserId: target.agent.ownerUserId,

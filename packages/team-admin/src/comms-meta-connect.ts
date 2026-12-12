@@ -254,23 +254,19 @@ const writeConnection = async (
     pageTasks: page.tasks,
     connectedByUserId: input.actorUserId,
   }
-  const connection = await tx.commsMetaPageConnection.upsert({
-    where: { organizationId_pageId: { organizationId: input.organizationId, pageId: page.pageId } },
-    create: {
-      organizationId: input.organizationId, teamId: input.teamId, pageId: page.pageId, ...facts,
-    },
-    update: facts,
-  })
   const sealed = {
     pageTokenCiphertext: sealSecret(
       encryptionSecret, page.accessToken, AT_REST_SECRET_PURPOSE.commsMetaCredential,
     ),
-    keyVersion: toEncryptionKeyRing(encryptionSecret).activeVersion,
+    credentialKeyVersion: toEncryptionKeyRing(encryptionSecret).activeVersion,
+    credentialUpdatedAt: input.now,
   }
-  await tx.commsMetaPageCredential.upsert({
-    where: { connectionId: connection.id },
-    create: { connectionId: connection.id, ...sealed },
-    update: sealed,
+  const connection = await tx.commsMetaPageConnection.upsert({
+    where: { organizationId_pageId: { organizationId: input.organizationId, pageId: page.pageId } },
+    create: {
+      organizationId: input.organizationId, teamId: input.teamId, pageId: page.pageId, ...facts, ...sealed,
+    },
+    update: { ...facts, ...sealed },
   })
   const created: CreatedEndpoint[] = []
   for (const provider of chosen.providers) {

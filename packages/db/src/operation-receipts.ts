@@ -40,6 +40,8 @@ export const OPERATION_RECEIPT_SCOPE = {
   MODEL_SUBSCRIPTION_VAULT_TOMBSTONE: 'model_subscription_vault_tombstone',
   T3_PAIRED_LAUNCH_OCCURRENCE: 't3_paired_launch_occurrence',
   SUPERVISION_CHECK_FAILURE: 'supervision_check_failure',
+  AUTOMATIC_MEMBERSHIP_GRANT: 'automatic_membership_grant',
+  WORKFLOW_STATE_ENTRY: 'workflow_state_entry',
 } as const
 
 export type OperationReceiptScope =

@@ -57,7 +57,11 @@ dbTest('app curation uses live platform authority, immutable candidates and exac
     assert.equal(AppCurationWriteSchema.safeParse({ ...fields, checked: true }).success, false)
     const credentialText = `sk-proj-${'fakefixturecredential'.repeat(3)}`
     assert.equal((await request({ ...fields, shortDescription: credentialText })).statusCode, 400)
-    assert.equal(await prisma.mcpAppCurationRevision.count({ where: { appId } }), 0,
+    const curationCount = async () => {
+      const entry = await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: appId }, select: { curationRevisions: true } })
+      return Array.isArray(entry.curationRevisions) ? entry.curationRevisions.length : 0
+    }
+    assert.equal(await curationCount(), 0,
       'even saves without a check cannot persist credential text in candidates')
     const changed = await request({ ...fields, shortDescription: 'New description' })
     assert.equal(changed.statusCode, 200, changed.body)
@@ -66,12 +70,21 @@ dbTest('app curation uses live platform authority, immutable candidates and exac
     assert.equal((await created()).shortDescription, null, 'candidate saves preserve live content')
     assert.equal((await request(fields)).statusCode, 409, 'stale editor cannot overwrite newer candidate')
     assert.equal((await request({ revision: candidate.revision }, `/${candidate.id}/apply`)).statusCode, 409)
-    const saved = await prisma.mcpAppCurationRevision.findUniqueOrThrow({ where: { id: candidate.id } })
+    const revisionsBefore = (await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: appId }, select: { curationRevisions: true } }))
+      .curationRevisions as Array<Record<string, unknown>>
+    const saved = revisionsBefore.find((entry) => entry.id === candidate.id)!
     const checked = await prisma.catalogContentReview.create({ data: { subjectKind: 'mcp_app', subjectId: appId,
-      digest: saved.digest, snapshot: saved.snapshot as Prisma.InputJsonValue, state: 'clean',
+      digest: String(saved.digest), snapshot: saved.snapshot as Prisma.InputJsonValue, state: 'clean',
       requestKey: randomUUID(), requestedBy: userId, completedAt: new Date(), model: 'synthetic-review-fixture' } })
     reviewIds.push(checked.id)
-    await prisma.mcpAppCurationRevision.update({ where: { id: candidate.id }, data: { reviewId: checked.id } })
+    await prisma.mcpCatalogEntry.update({
+      where: { id: appId },
+      data: {
+        curationRevisions: revisionsBefore.map((entry) =>
+          entry.id === candidate.id ? { ...entry, reviewId: checked.id } : entry,
+        ) as Prisma.InputJsonValue,
+      },
+    })
     const eligible = (await app.inject({ url: base })).json().data
     assert.equal(eligible.candidate.canApply, true)
     const applied = await request({ revision: candidate.revision }, `/${candidate.id}/apply`)
@@ -83,7 +96,7 @@ dbTest('app curation uses live platform authority, immutable candidates and exac
     assert.equal(row.moderationState, 'approved')
     assert.ok(row.curatedFields.includes('displayName') && row.curatedFields.includes('tags'))
     assert.equal((await request({ revision: candidate.revision }, `/${candidate.id}/apply`)).statusCode, 409)
-    assert.equal(await prisma.mcpAppCurationRevision.count({ where: { appId } }), 1, 'candidate history is durable')
+    assert.equal(await curationCount(), 1, 'candidate history is durable')
 
     const snapshot = appContentSnapshot(row)
     const priorDigest = catalogContentDigest(snapshot)

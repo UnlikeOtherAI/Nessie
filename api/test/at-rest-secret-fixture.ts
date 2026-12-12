@@ -16,11 +16,11 @@ export const basePrisma = (
 ) => ({
   boardSource: { findMany: emptyFindMany },
   boardSourceAuthorityEpoch: { findMany: emptyFindMany },
-  boardSourceConnectionCredential: { findMany: emptyFindMany },
+  boardSourceConnection: { findMany: emptyFindMany },
   cloudBrowser: { findMany: emptyFindMany },
   commsConnectionCredential: { findMany: emptyFindMany },
   commsCustomerImportBatch: { findMany: emptyFindMany },
-  commsMetaPageCredential: { findMany: emptyFindMany },
+  commsMetaPageConnection: { findMany: emptyFindMany },
   ephemeralAuthToken: { findMany: emptyFindMany },
   executorCommand: { findMany: emptyFindMany },
   financeBankConnection: { findMany: emptyFindMany },

@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
+import { parseFinanceCashStatementEvents } from '@nessie/db'
 import {
   FinanceCashStatementEventActionSchema, FINANCE_CASH_PAGE_SIZE,
   type FinanceCashCommand, type FinanceCashQuery, type FinanceCashRow, type FinanceCashStatement,
@@ -13,7 +15,7 @@ type Db = Prisma.TransactionClient
 const account = { select: { name: true, currency: true, openedOn: true } } as const
 const statementSelect = {
   id: true, endOn: true, closingAmount: true, filename: true, importedAt: true, closed: true,
-  bookId: true, accountId: true, revision: true, account,
+  bookId: true, accountId: true, revision: true, events: true, account,
 } satisfies Prisma.FinanceCashStatementSelect
 type Statement = Prisma.FinanceCashStatementGetPayload<{ select: typeof statementSelect }>
 
@@ -29,18 +31,21 @@ async function statementRow(tx: Db, statement: Statement, detail: boolean): Prom
     && position.unmatched === 0 && position.unmatchedEntries === 0 && position.difference.isZero()
   let history: FinanceCashStatement['history']
   if (detail) {
-    const events = await tx.financeCashStatementEvent.findMany({ where: { statementId: id },
-      select: { sequence: true, action: true, reason: true, recordedBalance: true, recordedAt: true,
-        endOn: true, closingAmount: true, previousEndOn: true, previousClosingAmount: true },
-      orderBy: { sequence: 'desc' }, take: 100,
-    })
+    const events = parseFinanceCashStatementEvents(statement.events)
+      .sort((a, b) => b.sequence - a.sequence)
+      .slice(0, 100)
     history = events.map(event => ({
       sequence: event.sequence,
       action: FinanceCashStatementEventActionSchema.parse(event.action),
-      at: event.recordedAt.toISOString(), reason: event.reason, recordedBalance: amount(event.recordedBalance),
-      endDate: dayString(event.endOn), closingAmount: amount(event.closingAmount),
-      previousEndDate: event.previousEndOn ? dayString(event.previousEndOn) : null,
-      previousClosingAmount: event.previousClosingAmount ? amount(event.previousClosingAmount) : null,
+      at: new Date(event.recordedAt).toISOString(),
+      reason: event.reason,
+      recordedBalance: amount(new Prisma.Decimal(event.recordedBalance)),
+      endDate: dayString(new Date(event.endOn)),
+      closingAmount: amount(new Prisma.Decimal(event.closingAmount)),
+      previousEndDate: event.previousEndOn ? dayString(new Date(event.previousEndOn)) : null,
+      previousClosingAmount: event.previousClosingAmount !== null
+        ? amount(new Prisma.Decimal(event.previousClosingAmount))
+        : null,
     }))
   }
   const endDate = dayString(endOn)
@@ -217,13 +222,25 @@ export async function changeBankStatement(tx: Db, bookId: string, actorId: strin
   const { id, endOn, closingAmount, revision } = statement
   const close = command.action === 'statementClose'
   const correct = command.action === 'statementCorrect'
+  const nextEvents = [
+    ...parseFinanceCashStatementEvents(statement.events),
+    {
+      id: randomUUID(),
+      sequence: revision + 1,
+      action: correct ? 'corrected' : close ? 'closed' : 'reopened',
+      reason: close ? null : (command.reason ?? null),
+      endOn: dayString(nextEndOn),
+      closingAmount: nextClosing.toString(),
+      previousEndOn: correct ? dayString(endOn) : null,
+      previousClosingAmount: correct ? closingAmount.toString() : null,
+      recordedBalance: position.recorded.toString(),
+      actorId,
+      recordedAt: new Date().toISOString(),
+    },
+  ]
   await tx.financeCashStatement.update({ where: { id }, data: {
     revision: revision + 1, closed: close, endOn: nextEndOn, closingAmount: nextClosing,
-  } })
-  await tx.financeCashStatementEvent.create({ data: { statementId: id, sequence: revision + 1,
-    action: correct ? 'corrected' : close ? 'closed' : 'reopened', reason: close ? null : command.reason,
-    endOn: nextEndOn, closingAmount: nextClosing, previousEndOn: correct ? endOn : null,
-    previousClosingAmount: correct ? closingAmount : null, recordedBalance: position.recorded, actorId,
+    events: nextEvents as unknown as Prisma.InputJsonValue,
   } })
   return id
 }

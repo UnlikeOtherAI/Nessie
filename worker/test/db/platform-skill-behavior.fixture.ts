@@ -184,7 +184,7 @@ export const skillBehaviorFixture = async () => {
     configure, select, context, authorize, delegate, publish, create,
     cleanup: async () => {
       await prisma.organization.deleteMany({ where: { id: organization.id } })
-      await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: skills } } })
+      await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: { in: skills } } })
       await prisma.catalogContentReview.deleteMany({ where: { subjectId: { in: skills } } })
       await prisma.platformSkillPage.updateMany({ where: { skillId: { in: skills } }, data: { parentPageId: null } })
       await prisma.platformSkill.deleteMany({ where: { id: { in: skills } } })

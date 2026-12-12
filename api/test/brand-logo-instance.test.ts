@@ -204,7 +204,7 @@ test('every re-link path refuses executor and run-scoped tool images', async () 
   const prisma = {
     toolImageAttachment: { count: async ({ where }: { where: { attachmentId: string } }) =>
       where.attachmentId === 'tool-image' ? 1 : 0 },
-    personalAssistantPortrait: { count: async () => 0 },
+    agentPortrait: { count: async () => 0 },
     financeNativeArtifactOutput: { count: async () => 0 },
     financeCashReceipt: { count: async () => 0 },
     financeCashStatement: { count: async () => 0 },

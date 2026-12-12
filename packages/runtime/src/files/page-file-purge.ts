@@ -24,7 +24,7 @@ export const releasePageAttachment = async (
       logoForOrganizations: { none: {} }, avatarForUsers: { none: {} }, avatarForAgents: { none: {} },
       avatarForProjects: { none: {} }, feedbackItems: { none: {} }, smsDocuments: { none: {} },
       avatarForAgentListings: { none: {} }, avatarForAgentListingVersions: { none: {} },
-      agentListingPortraits: { none: {} }, agentTemplatePortraits: { none: {} }, personalAssistantPortrait: null,
+      agentPortraits: { none: {} },
       deepWaterReportRuns: { none: {} }, deepWaterSourcesRuns: { none: {} }, emailSignatureImages: { none: {} },
       commsCustomerPictureFor: null, kelpieJobImage: null, toolImageAttachment: null },
     select: { id: true, knowledgePageId: true },

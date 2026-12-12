@@ -76,9 +76,15 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     // C: read past its reply.
     const c = await post(general.thread.id, { minute: 2 })
     const cReply = await post(general.thread.id, { minute: 15, rootMessageId: c.id })
-    await prisma.messageConversationReadState.create({ data: {
-      rootMessageId: c.id, userId: viewer, lastReadAt: at(15), lastReadMessageId: cReply.id,
-    } })
+    await prisma.userReadState.create({
+      data: {
+        scopeKind: 'message_conversation',
+        scopeId: c.id,
+        actorId: viewer,
+        lastReadAt: at(15),
+        lastReadMessageId: cReply.id,
+      },
+    })
     // D..H: plain unread rows to page through.
     const plain = Array.from({ length: 5 }, () => randomUUID())
     const plainMessage = { threadId: general.thread.id, userId: other, role: 'user' as const }
@@ -154,9 +160,13 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     const memberId = (await prisma.channelMember.findUniqueOrThrow({
       where: { channelId_userId: { channelId: general.channel.id, userId: viewer } },
     })).id
-    await prisma.messageUnreadMark.create({ data: { memberId, messageId: aReadable.id } })
+    await prisma.userReadState.create({
+      data: { scopeKind: 'message_unread', scopeId: aReadable.id, actorId: memberId },
+    })
     assert.deepEqual(await markThreadActivityRead(prisma, scope), [general.thread.id])
-    assert.equal(await prisma.messageUnreadMark.count({ where: { memberId, messageId: aReadable.id } }), 0)
+    assert.equal(await prisma.userReadState.count({
+      where: { scopeKind: 'message_unread', scopeId: aReadable.id, actorId: memberId },
+    }), 0)
     assert.deepEqual(await markThreadActivityRead(prisma, scope), [], 'repeating the action is a no-op')
     const caughtUp = await list({ unreadOnly: true })
     assert.deepEqual(caughtUp.data.items, [])
@@ -213,10 +223,15 @@ for (const change of ['arrival', 'new-basis', 'changed-basis', 'hidden-count', '
         change === 'changed-basis' || change === 'hidden-count' ? viewer : undefined)
       const newest = change === 'hidden-count' ? await post(3, root.id) : null
       await prisma.messageThreadFollow.create({ data: { rootMessageId: root.id, userId: viewer } })
-      await prisma.messageConversationReadState.create({ data: {
-        rootMessageId: root.id, userId: viewer, lastReadAt: at(newest ? 3 : 1),
-        lastReadMessageId: newest?.id ?? older.id,
-      } })
+      await prisma.userReadState.create({
+        data: {
+          scopeKind: 'message_conversation',
+          scopeId: root.id,
+          actorId: viewer,
+          lastReadAt: at(newest ? 3 : 1),
+          lastReadMessageId: newest?.id ?? older.id,
+        },
+      })
       const hide = async (id: string) => {
         await prisma.messageBasisScope.deleteMany({ where: { messageId: id } })
         await prisma.messageBasisScope.create({

@@ -101,10 +101,13 @@ const statusesOf = async (prisma: PrismaClient, workflowRunId: string) => {
 
 /** What each path's work actually wrote — the proof that a skipped step did not run. */
 const stateOf = async (prisma: PrismaClient, seed: Seed) => {
-  const rows = await prisma.workflowStateEntry.findMany({
-    where: { workflowInstallationId: seed.installationId },
+  const rows = await prisma.operationReceipt.findMany({
+    where: { scopeKind: 'workflow_state_entry', scopeId: seed.installationId },
   })
-  return Object.fromEntries(rows.map((row) => [row.key, row.value]))
+  return Object.fromEntries(rows.map((row) => [
+    row.operationKey,
+    (row.payload as { value?: unknown } | null)?.value ?? null,
+  ]))
 }
 
 // Deterministic work for a path: `state_put` returns the value it wrote, so a

@@ -151,8 +151,14 @@ databaseTest('Clients unread badges count new actionable inbound conversations o
     const actor = overviewActor(f.org.id, f.me.id)
     assert.deepEqual(await countCommsAccountAttention(f.prisma, actor), [f.emailA.id, f.chatA.id].sort()
       .map((endpointId) => ({ endpointId, count: 1 })))
-    await f.prisma.commsConversationRead.create({ data: { conversationId: f.ids.mineOldest, userId: f.me.id,
-      lastReadAt: new Date(now.getTime() + 1) } })
+    await f.prisma.userReadState.create({
+      data: {
+        scopeKind: 'comms_conversation',
+        scopeId: f.ids.mineOldest,
+        actorId: f.me.id,
+        lastReadAt: new Date(now.getTime() + 1),
+      },
+    })
     assert.deepEqual(await countCommsAccountAttention(f.prisma, actor), [{ endpointId: f.chatA.id, count: 1 }])
     assert.equal((await countCommsAccountAttention(f.prisma, overviewActor(f.org.id, f.mate.id))).length, 2,
       'one viewer reading does not clear another viewer’s news')

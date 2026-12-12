@@ -74,10 +74,16 @@ databaseTest('Use default clears only the responder’s Personal Assistant portr
       organizationId: organization.id, uploaderId: userId, kind: 'image', mime: 'image/png',
       sizeBytes: 1, filename: 'portrait.png', storageKey: `portrait-${userId}`,
     } })
-    await prisma.personalAssistantPortrait.create({ data: {
-      organizationId: organization.id, userId, attachmentId: attachment.id,
-      backgroundColor: AGENT_AVATAR_BACKGROUND_COLORS[0],
-    } })
+    await prisma.agentPortrait.create({
+      data: {
+        ownerKind: 'personal_assistant',
+        ownerId: organization.id,
+        memberKey: userId,
+        style: 'default',
+        attachmentId: attachment.id,
+        backgroundColor: AGENT_AVATAR_BACKGROUND_COLORS[0],
+      },
+    })
     await ensurePersonalAssistantHome(prisma, {
       agentId: assistant.id, organizationId: organization.id, teamId: team.id, userId,
     })

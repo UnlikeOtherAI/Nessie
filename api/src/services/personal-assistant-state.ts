@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { AGENT_PORTRAIT_OWNER_KIND, selectedTeamIdOf } from '@nessie/db'
 import { parseAgentId, parseChannelId, parseOrganizationId, parseProjectId,
   parseRunId, parseTeamId, parseThreadId, personalAssistantHomeKey,
   type AuthorizedActionContext } from '@nessie/schemas'
@@ -137,8 +137,15 @@ export const loadPersonalAssistantStateRecord = async (
   // so its recency has to be loaded here too — every emission of a channel
   // record carries lastMessageAt.
   const lastMessageAt = (await loadLastMessageAtByThread(prisma, [thread.id])).get(thread.id)
-  const portrait = agent ? await prisma.personalAssistantPortrait.findUnique({
-    where: { organizationId_userId: { organizationId, userId } },
+  const portrait = agent ? await prisma.agentPortrait.findUnique({
+    where: {
+      ownerKind_ownerId_memberKey_style: {
+        ownerKind: AGENT_PORTRAIT_OWNER_KIND.PERSONAL_ASSISTANT,
+        ownerId: organizationId,
+        memberKey: userId,
+        style: 'default',
+      },
+    },
     select: { attachmentId: true, backgroundColor: true },
   }) : null
   const latestRun = agent?.runs[0]

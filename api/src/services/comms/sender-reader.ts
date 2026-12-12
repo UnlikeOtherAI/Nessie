@@ -58,11 +58,12 @@ export const readCommsSender = async (
   const serialized = await serializeCommsMessageRows(prisma, actor.tenant.organizationId, page, actor.tenant.teamId)
   // Only conversations actually represented on this page are opened. A later intake is never marked.
   if (options.markRead !== false && page.length) await prisma.$executeRaw(Prisma.sql`
-    INSERT INTO comms_conversation_reads (conversation_id, user_id, last_read_at)
-    SELECT conversation_id, ${actor.actor.actorId}::uuid, max(created_at) FROM comms_messages
+    INSERT INTO user_read_states (scope_kind, scope_id, actor_id, last_read_at, updated_at)
+    SELECT 'comms_conversation', conversation_id, ${actor.actor.actorId}::uuid, max(created_at), CURRENT_TIMESTAMP FROM comms_messages
     WHERE id = ANY(${page.map((row) => row.id)}::uuid[]) GROUP BY conversation_id
-    ON CONFLICT (conversation_id, user_id) DO UPDATE
-    SET last_read_at = greatest(comms_conversation_reads.last_read_at, excluded.last_read_at)
+    ON CONFLICT (scope_kind, scope_id, actor_id) DO UPDATE
+    SET last_read_at = greatest(COALESCE(user_read_states.last_read_at, excluded.last_read_at), excluded.last_read_at),
+      updated_at = CURRENT_TIMESTAMP
   `)
   const oldest = page[0]
   return CommsSenderDetailSchema.parse({ identityId: input.identityId, emailCount, sources,

@@ -1,4 +1,4 @@
-import { lockAttachmentOwnershipInTransaction } from '@nessie/db'
+import { AGENT_PORTRAIT_OWNER_KIND, lockAttachmentOwnershipInTransaction } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 
 /** Link the sender's finished uploads before the message and its wake become visible. */
@@ -28,7 +28,7 @@ export const linkMessageAttachments = async (tx: Prisma.TransactionClient, input
       NOT: { id: { in: versions.flatMap((version) => version.attachmentId ? [version.attachmentId] : []) } },
       // A run's executor image retains the run's disclosure; it is not a staged upload.
       executorCommandId: null,
-      personalAssistantPortrait: { is: null },
+      agentPortraits: { none: { ownerKind: AGENT_PORTRAIT_OWNER_KIND.PERSONAL_ASSISTANT } },
       // A file sent to a Clients customer is that conversation's.
       commsMessageId: null,
     },

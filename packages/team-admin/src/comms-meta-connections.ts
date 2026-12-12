@@ -31,12 +31,12 @@ export const openCommsMetaPageToken = async (
 ): Promise<string | null> => {
   const connection = await client.commsMetaPageConnection.findUnique({
     where: { id: input.connectionId },
-    select: { status: true, credential: { select: { pageTokenCiphertext: true } } },
+    select: { status: true, pageTokenCiphertext: true },
   })
-  if (connection?.status !== 'active' || !connection.credential) return null
+  if (connection?.status !== 'active' || !connection.pageTokenCiphertext) return null
   return openSecret(
     deps.encryptionSecret,
-    connection.credential.pageTokenCiphertext,
+    connection.pageTokenCiphertext,
     AT_REST_SECRET_PURPOSE.commsMetaCredential,
   )
 }
@@ -131,10 +131,16 @@ export const disconnectCommsMetaEndpoint = async (
     if (stillUsed > 0) return { unsubscribe: null, closed: false }
     const token = connection.status === 'active'
       ? await openCommsMetaPageToken(tx, { connectionId: connection.id }, deps) : null
-    await tx.commsMetaPageCredential.deleteMany({ where: { connectionId: connection.id } })
     await tx.commsMetaPageConnection.update({
       where: { id: connection.id },
-      data: { status: 'disconnected', statusReason: null, subscribedAt: null },
+      data: {
+        status: 'disconnected',
+        statusReason: null,
+        subscribedAt: null,
+        pageTokenCiphertext: null,
+        credentialKeyVersion: null,
+        credentialUpdatedAt: null,
+      },
     })
     return { unsubscribe: token ? { pageId: connection.pageId, pageToken: token } : null, closed: true }
   })

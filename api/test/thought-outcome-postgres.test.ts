@@ -104,9 +104,11 @@ dbTest('a signed-in member settles pending reasoning only on the thought visible
   const rows = (thoughtId: string) => prisma.thoughtReasoning.findMany({
     where: { thoughtId }, orderBy: { reasoningType: 'asc' },
   })
-  const audits = (thoughtId: string) => prisma.thoughtAuditLog.findMany({
-    where: { thoughtId, action: 'outcome_recorded' },
-  })
+  const audits = async (thoughtId: string) => {
+    const row = await prisma.thought.findUnique({ where: { id: thoughtId }, select: { auditLogs: true } })
+    const entries = Array.isArray(row?.auditLogs) ? (row.auditLogs as Array<Record<string, unknown>>) : []
+    return entries.filter(entry => entry.action === 'outcome_recorded')
+  }
   const originalAllowed = await rows(allowed)
   const originalDenied = await rows(denied)
   const deniedThought = await prisma.thought.findUniqueOrThrow({ where: { id: denied } })

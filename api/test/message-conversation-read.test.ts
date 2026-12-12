@@ -14,7 +14,7 @@ test('opening a reply conversation advances only that root cursor', async () => 
   const replyCreatedAt = new Date('2026-08-13T10:02:00.000Z')
   let sql = ''
   const prisma = {
-    threadReadState: {
+    userReadState: {
       findUnique: async () => ({ lastReadAt: new Date('2026-08-13T09:00:00.000Z') }),
     },
     message: {
@@ -38,15 +38,15 @@ test('opening a reply conversation advances only that root cursor', async () => 
     threadId: THREAD_ID,
     userId: USER_ID,
   }), true)
-  assert.match(sql, /ON CONFLICT \("root_message_id", "user_id"\) DO UPDATE/)
-  assert.match(sql, /EXCLUDED\."last_read_at" > "message_conversation_read_states"\."last_read_at"/)
+  assert.match(sql, /ON CONFLICT \("scope_kind", "scope_id", "actor_id"\) DO UPDATE/)
+  assert.match(sql, /EXCLUDED\."last_read_at" > "user_read_states"\."last_read_at"/)
   assert.match(sql, /last_read_message_id/)
 })
 
 test('a missing or deleted client cursor cannot mark a conversation read', async () => {
   let wrote = false
   const prisma = {
-    threadReadState: { findUnique: async () => null },
+    userReadState: { findUnique: async () => null },
     message: {
       findFirst: async ({ where }: { where: { id?: string } }) =>
         where.id === ROOT_ID
@@ -79,7 +79,7 @@ test('the unread query resolves a message-level cursor before the legacy contain
   const counts = await loadUnreadCountsByThread(prisma, [THREAD_ID], USER_ID)
 
   assert.equal(counts.get(THREAD_ID), 2)
-  assert.match(sql, /message_conversation_read_states/)
+  assert.match(sql, /user_read_states/)
   assert.match(sql, /COALESCE\(m\.root_message_id, m\.id\)/)
   assert.match(sql, /COALESCE\(mcrs\.last_read_at, trs\.last_read_at\)/)
 })

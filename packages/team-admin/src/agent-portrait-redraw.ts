@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
-import { agentInTeamWhere, conversableSiteAgentFilter, enqueueQueueJob } from '@nessie/db'
+import { AGENT_PORTRAIT_OWNER_KIND, agentInTeamWhere, conversableSiteAgentFilter, enqueueQueueJob } from '@nessie/db'
 import {
   canEditAgent,
   type AgentEditActor,
@@ -259,12 +259,14 @@ const drawListingPortrait = async (
     ...(deps.writePrompt ? { writePrompt: deps.writePrompt } : {}),
   })
   try {
-    await deps.prisma.agentListingPortrait.create({
+    await deps.prisma.agentPortrait.create({
       data: {
         attachmentId: generated.avatarAttachmentId,
         backgroundColor: generated.avatarBackgroundColor,
-        listingId: target.listingId,
-        preset: target.preset,
+        memberKey: '',
+        ownerId: target.listingId,
+        ownerKind: AGENT_PORTRAIT_OWNER_KIND.LISTING,
+        style: target.preset,
       },
     })
   } catch (error) {

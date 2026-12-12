@@ -184,7 +184,7 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
         ]
       }
       assert.doesNotMatch(query.sql, /last_message_at/, 'the inbox never computes sidebar recency')
-      assert.match(query.sql, /message_conversation_read_states/)
+      assert.match(query.sql, /user_read_states/)
       assert.match(query.sql, /CROSS JOIN LATERAL/)
       assert.match(query.sql, /LIMIT 1/)
       return unreadCount > 0 ? [{ message_id: unreadMessageId, thread_id: dmThreadId }] : []

@@ -146,10 +146,13 @@ const taskDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwner
       SELECT id, continuation_of_run_id FROM runs WHERE id = ${context.run.id}::uuid
       UNION SELECT r.id, r.continuation_of_run_id FROM runs r JOIN lineage l ON r.id = l.continuation_of_run_id
     ), candidates AS (
-      SELECT p.device_id, p.expires_at - interval '30 seconds' AS created_at
-      FROM kelpie_presentations p JOIN lineage l ON l.id = p.run_id
-      WHERE p.owner_issuer = ${owner.issuer} AND p.owner_subject = ${owner.subject} AND p.status = 'ready'
-        AND p.thread_id = ${context.run.threadId}::uuid AND p.team_id = ${teamIdFor(context)}::uuid
+      SELECT (t.kelpie_presentation->>'deviceId')::uuid AS device_id, t.kelpie_expires_at - interval '30 seconds' AS created_at
+      FROM tool_calls t JOIN lineage l ON l.id = t.run_id
+      WHERE t.kelpie_client_id IS NOT NULL AND t.kelpie_status = 'ready'
+        AND t.kelpie_presentation->>'ownerIssuer' = ${owner.issuer}
+        AND t.kelpie_presentation->>'ownerSubject' = ${owner.subject}
+        AND t.kelpie_presentation->>'threadId' = ${context.run.threadId}
+        AND t.kelpie_presentation->>'teamId' = ${teamIdFor(context)}
       UNION ALL
       SELECT j.device_id, j.created_at FROM kelpie_jobs j JOIN lineage l ON l.id = j.run_id
       WHERE j.owner_issuer = ${owner.issuer} AND j.owner_subject = ${owner.subject}

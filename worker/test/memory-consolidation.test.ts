@@ -384,7 +384,7 @@ test('consumer bills the launch team under the named system identities', async (
       }
     }
 
-    if (sql.includes('INSERT INTO thought_audit_logs')) {
+    if (sql.includes('UPDATE thoughts') && sql.includes('audit_logs')) {
       return { rowCount: 1, rows: [] }
     }
 

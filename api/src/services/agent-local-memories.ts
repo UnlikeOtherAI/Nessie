@@ -105,8 +105,18 @@ export const changeLocalMemory = async (deps: AgentMemoriesDeps, actor: Authoriz
       nextId = localMemoryId(next.id)
       await tx.thoughtLink.create({ data: { sourceId: next.id, targetId: thought.id, relation: 'supersedes' } })
     }
-    await tx.thoughtAuditLog.create({ data: { thoughtId: thought.id, actorType: 'user', actorId: scope.userId,
-      action: input ? 'corrected' : 'forgotten', diff: { nextRevisionId: nextId } } })
+    await tx.$executeRaw(Prisma.sql`
+      UPDATE thoughts
+      SET audit_logs = audit_logs || jsonb_build_array(jsonb_build_object(
+        'id', gen_random_uuid()::text,
+        'action', ${input ? 'corrected' : 'forgotten'}::text,
+        'actorType', 'user',
+        'actorId', ${scope.userId}::text,
+        'diff', ${JSON.stringify({ nextRevisionId: nextId })}::jsonb,
+        'createdAt', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+      ))
+      WHERE id = ${thought.id}::uuid
+    `)
     return nextId
   })
 }

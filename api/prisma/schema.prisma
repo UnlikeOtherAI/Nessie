@@ -84,16 +84,6 @@ model PlatformSkillRelease {
 }
 
 /// Platform audit has no artificial tenant identity.
-model PlatformSkillAudit {
-  id        String   @id @default(uuid()) @db.Uuid
-  skillId   String   @map("skill_id") @db.Uuid
-  actorId   String   @map("actor_id")
-  action    String
-  pageId    String?  @map("page_id") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
-  @@index([skillId, createdAt])
-  @@map("platform_skill_audit")
-}
 
 model PlatformSkillCategory {
   id         String   @id @default(uuid()) @db.Uuid
@@ -144,22 +134,6 @@ model CatalogContentReview {
   @@map("catalog_content_reviews")
 }
 
-model McpAppCurationRevision {
-  id             String   @id @default(uuid()) @db.Uuid
-  appId          String   @map("app_id") @db.Uuid
-  revision       Int
-  snapshot       Json
-  digest         String
-  classification String
-  reviewId       String?  @map("review_id") @db.Uuid
-  state          String   @default("draft")
-  createdBy      String   @map("created_by")
-  createdAt      DateTime @default(now()) @map("created_at")
-  appliedAt      DateTime? @map("applied_at")
-  app            McpCatalogEntry @relation(fields: [appId], references: [id], onDelete: Cascade)
-  @@unique([appId, revision])
-  @@map("mcp_app_curation_revisions")
-}
 
 model CatalogCurationAudit {
   id          String   @id @default(uuid()) @db.Uuid
@@ -191,7 +165,6 @@ model AgentTemplate {
   updatedAt          DateTime @updatedAt @map("updated_at")
   publishedRelease   AgentTemplateRelease?  @relation("AgentTemplatePublished", fields: [publishedReleaseId], references: [id], onDelete: Restrict)
   releases           AgentTemplateRelease[] @relation("AgentTemplateReleases")
-  portraits          AgentTemplatePortrait[]
   @@map("agent_templates")
 }
 
@@ -199,22 +172,6 @@ model AgentTemplate {
 /// or `own` for the picture it came with in no house style. `origin` says
 /// whether it came in a package or Nessie drew it. A hire copies the picture
 /// in its team's style (docs/standards/agent-templates.md → "Pictures").
-model AgentTemplatePortrait {
-  id              String   @id @default(uuid()) @db.Uuid
-  templateId      String   @map("template_id") @db.Uuid
-  /// The agent's id inside its package.
-  memberId        String   @map("member_id")
-  style           String
-  attachmentId    String   @map("attachment_id") @db.Uuid
-  backgroundColor String?  @map("background_color")
-  origin          String
-  createdAt       DateTime @default(now()) @map("created_at")
-  template        AgentTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  attachment      Attachment    @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
-  @@unique([templateId, memberId, style])
-  @@index([attachmentId])
-  @@map("agent_template_portraits")
-}
 
 /// One published version of a template: never changed, and bound to the clean
 /// content check it was published on.
@@ -973,12 +930,6 @@ enum KnowledgeDocumentOrigin {
   import
 }
 
-enum KnowledgeDocumentEvidenceSourceType {
-  message
-  document_version
-  run
-  outcome
-}
 
 enum AgentCoreDocumentRole {
   identity
@@ -1396,7 +1347,6 @@ model User {
   mcpAccessInheritanceEnabled Boolean @default(false) @map("mcp_access_inheritance_enabled")
   personalClientsChannels CommsEndpoint[] @relation("PersonalClientsChannelOwner")
   nessieCalendars NessieCalendar[]
-  personalAssistantPortraits PersonalAssistantPortrait[]
   createdChannelWebhooks ChannelWebhook[] @relation("ChannelWebhookCreatedBy")
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
@@ -1454,14 +1404,11 @@ model User {
   callParticipants                      CallParticipant[]                      @relation("CallParticipation")
   messages                              Message[]
   reactions                             MessageReaction[]
-  threadReadStates                      ThreadReadState[]
   announcementDeliveries                AnnouncementDelivery[]
   startedThreads                        Thread[]                               @relation("ThreadStartedBy")
   requestedOutcomeJobs                  OutcomeJob[]                           @relation("OutcomeJobRequester")
   approvedOutcomeJobSetups              OutcomeJobSetupRevision[]              @relation("OutcomeJobSetupApprover")
   ownedOutcomeJobSpecialists            OutcomeJobSpecialist[]                 @relation("OutcomeJobTargetOwner")
-  messageConversationReadStates         MessageConversationReadState[]
-  commsConversationReads                CommsConversationRead[]
   userAlerts                            UserAlert[]
   newsletterSubscriberAlertPreferences NewsletterSubscriberAlertPreference[]
   disclosureGrants                      DisclosureGrant[]
@@ -1745,7 +1692,6 @@ model Organization {
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   mandatoryActions MandatoryActionRequirement[]
   nessieCalendars NessieCalendar[]
-  personalAssistantPortraits PersonalAssistantPortrait[]
   mailboxShareRequests MailboxShareRequest[]
   teamDatabases TeamDatabase[]
   t3CredentialFamilies ExecutorT3CredentialFamily[]
@@ -1775,7 +1721,6 @@ model Organization {
   websiteChatWidgets CommsWebsiteChatWidget[]
   commsEndpoints CommsEndpoint[]
   commsConversations CommsConversation[]
-  commsConversationTickets CommsConversationTicket[]
   commsCrmAuthorities CommsCrmAuthority[]
   commsCustomerImports CommsCustomerImportBatch[]
   commsContactLists CommsContactList[]
@@ -1906,7 +1851,6 @@ model Organization {
   agentMailboxMessages             AgentMailboxMessage[]
   workflowTemplates                WorkflowTemplate[]
   workflowInstallations            WorkflowInstallation[]
-  workflowStateEntrys              WorkflowStateEntry[]
   workflowRuns                     WorkflowRun[]
   executionEnvironmentTemplates    ExecutionEnvironmentTemplate[]
   executionEnvironmentInstances    ExecutionEnvironmentInstance[]
@@ -2601,7 +2545,11 @@ model BoardSourceConnection {
 
   organization Organization                     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   owner        User                             @relation("BoardSourceConnectionOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
-  credential   BoardSourceConnectionCredential?
+  accessTokenCiphertext  String?   @map("access_token_ciphertext")
+  refreshTokenCiphertext String?   @map("refresh_token_ciphertext")
+  tokenExpiresAt         DateTime? @map("token_expires_at")
+  credentialKeyVersion   String?   @map("credential_key_version")
+  credentialUpdatedAt    DateTime? @map("credential_updated_at")
   sources      BoardSource[]
 
   @@unique([organizationId, selectedTeamId, ownerUserId, provider, externalAccountId, externalTenantId], map: "board_source_connections_selected_account_key")
@@ -2635,23 +2583,6 @@ model BoardSourceAuthorityEpoch {
 /// Encrypted at rest through the same `@nessie/runtime` secret-crypto seam the
 /// comms connector and the MCP secret store use. Never returned by any route;
 /// decrypted only in `loadBoardSourceCredential`.
-model BoardSourceConnectionCredential {
-  id                     String    @id @default(uuid()) @db.Uuid
-  connectionId           String    @unique @map("connection_id") @db.Uuid
-  accessTokenCiphertext  String    @map("access_token_ciphertext")
-  refreshTokenCiphertext String?   @map("refresh_token_ciphertext")
-  expiresAt              DateTime? @map("expires_at")
-  /// Mirror of the authenticated envelope version. The envelope remains the
-  /// decrypt authority; this makes rotation progress inspectable without a
-  /// plaintext read and must be updated in the same write as ciphertext.
-  keyVersion             String    @default("legacy") @map("key_version")
-  createdAt              DateTime  @default(now()) @map("created_at")
-  updatedAt              DateTime  @updatedAt @map("updated_at")
-
-  connection BoardSourceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
-
-  @@map("board_source_connection_credentials")
-}
 
 /// One external container — a Jira project, a Linear team, a Trello board, a
 /// GitHub repository or Projects v2 board — feeding one Nessie project.
@@ -3284,7 +3215,6 @@ model ChannelWebhook {
 }
 
 model ChannelMember {
-  unreadMarks MessageUnreadMark[]
   id        String     @id @default(uuid()) @db.Uuid
   channelId String     @map("channel_id") @db.Uuid
   userId    String     @map("user_id") @db.Uuid
@@ -3327,7 +3257,6 @@ model Thread {
   mailboxMessages            AgentMailboxMessage[]
   messages                   Message[]
   workflowRunOrigins         WorkflowRun[]               @relation("WorkflowRunOriginThread")
-  readStates                 ThreadReadState[]
   userAlerts                 UserAlert[]
   runs                       Run[]
   outcomeJobs                OutcomeJob[]
@@ -3364,54 +3293,13 @@ model Thread {
   @@map("threads")
 }
 
-model MessageUnreadMark {
-  memberId  String        @map("member_id") @db.Uuid
-  messageId String        @map("message_id") @db.Uuid
-  member    ChannelMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  message   Message       @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
-  @@id([memberId, messageId])
-  @@index([messageId])
-  @@map("message_unread_marks")
-}
-
-model ThreadReadState {
-  id         String   @id @default(uuid()) @db.Uuid
-  threadId   String   @map("thread_id") @db.Uuid
-  userId     String   @map("user_id") @db.Uuid
-  lastReadAt DateTime @map("last_read_at")
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
-  thread     Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([threadId, userId])
-  @@index([userId])
-  @@map("thread_read_states")
-}
 
 // Read state for one reachable message-level reply conversation. A root post
 // is also the root of its own conversation, so this cursor keeps a reply panel
 // from acknowledging a different root in the same channel container.
 // ThreadReadState remains the migration baseline for roots that have not yet
 // been explicitly acknowledged under this precise model.
-model MessageConversationReadState {
-  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  rootMessageId     String   @map("root_message_id") @db.Uuid
-  userId            String   @map("user_id") @db.Uuid
-  lastReadAt        DateTime @map("last_read_at")
-  // Paired with the timestamp because Postgres stores timestamps at
-  // millisecond precision; this makes the conversation high-water mark exact.
-  lastReadMessageId String?  @map("last_read_message_id") @db.Uuid
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
-  rootMessage       Message  @relation("MessageConversationReadRoot", fields: [rootMessageId], references: [id], onDelete: Cascade)
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([rootMessageId, userId])
-  @@index([userId])
-  @@map("message_conversation_read_states")
-}
 
 enum UserAlertKind {
   task_set_health
@@ -3970,8 +3858,6 @@ model Message {
   disclosureGrants            DisclosureGrant[]
   embedding                   MessageEmbedding?
   pushSurfacePresences        UserPushSurfacePresence[]      @relation("PushSurfaceReplyRoot")
-  unreadMarks                 MessageUnreadMark[]
-  conversationReadStates      MessageConversationReadState[] @relation("MessageConversationReadRoot")
   executorConversationLeases  ExecutorConversationLease[]    @relation("ExecutorConversationLeaseRoot")
 
   @@unique([threadId, clientMessageId], map: "messages_thread_id_client_message_id_key")
@@ -4359,7 +4245,6 @@ model Agent {
   coordinatedOutcomeJobSpecialists OutcomeJobSpecialist[]        @relation("OutcomeJobCoordinator")
   outcomeJobSpecialistFor        OutcomeJobSpecialist[]          @relation("OutcomeJobSpecialistTarget")
   outcomeJobAccessBlocks         OutcomeJobAccessBlock[]
-  producedOutcomeJobArtifacts   OutcomeJobArtifact[]           @relation("OutcomeJobArtifactProducer")
   avatarAttachment               Attachment?                     @relation("AgentAvatar", fields: [avatarAttachmentId], references: [id], onDelete: SetNull)
   bindings                       AgentBinding[]
   scopeDisclosureGrants          ScopeDisclosureGrant[]
@@ -4628,7 +4513,7 @@ model OutcomeJob {
   specialists         OutcomeJobSpecialist[]
   configuredAgents    Json @default("[]") @map("configured_agents")
   accessBlocks        OutcomeJobAccessBlock[]
-  artifacts           OutcomeJobArtifact[]
+  artifacts           Json      @default("[]")
   runs                Run[]
   delegations         AgentDelegation[]
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -4740,26 +4625,6 @@ model OutcomeJobAccessBlock {
 
 /// Typed reference to a durable result. Resource ACL and disclosure remain
 /// authoritative when a viewer opens the referenced document or attachment.
-model OutcomeJobArtifact {
-  id              String    @id @default(uuid()) @db.Uuid
-  outcomeJobId    String    @map("outcome_job_id") @db.Uuid
-  organizationId  String    @map("organization_id") @db.Uuid
-  kind            String
-  resourceId      String    @map("resource_id")
-  summary         String?
-  producedByAgentId String? @map("produced_by_agent_id") @db.Uuid
-  producedByRunId String?   @map("produced_by_run_id") @db.Uuid
-  disclosureBasis Json      @default("[]") @map("disclosure_basis")
-  verifiedAt      DateTime? @map("verified_at")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  job             OutcomeJob @relation(fields: [outcomeJobId], references: [id], onDelete: Cascade)
-  producedByAgent Agent? @relation("OutcomeJobArtifactProducer", fields: [producedByAgentId], references: [id], onDelete: SetNull)
-  producedByRun   Run? @relation(fields: [producedByRunId], references: [id], onDelete: SetNull)
-
-  @@unique([outcomeJobId, kind, resourceId])
-  @@index([organizationId, resourceId])
-  @@map("outcome_job_artifacts")
-}
 
 /// Product-owned fixed-fixture receipts. No caller-authored prompts, endpoints, credentials or identity/profile copies.
 model ToolGroupEvaluationTrial {
@@ -5207,7 +5072,6 @@ model Run {
   outcomeProfileRevision               InferenceRoutingProfileRevision? @relation(fields: [outcomeProfileRevisionId], references: [id], onDelete: SetNull)
   rootedOutcomeJobs                     OutcomeJob[]                    @relation("OutcomeJobRootRun")
   outcomeJobAccessBlocks                OutcomeJobAccessBlock[]
-  outcomeJobArtifacts                   OutcomeJobArtifact[]
   proposedOutcomeJobSetups              OutcomeJobSetupRevision[]        @relation("OutcomeJobSetupProposalRun")
   checkpoint                          RunCheckpoint?
   toolEffects                         RunToolEffect[]
@@ -6474,7 +6338,6 @@ model WorkflowInstallation {
   channel                 Channel?                   @relation("WorkflowInstallationChannel", fields: [channelId], references: [id], onDelete: SetNull)
   runs                    WorkflowRun[]
   triggers                AgentTrigger[]
-  stateEntries            WorkflowStateEntry[]       @relation("WorkflowInstallationStateEntries")
   organization            Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, createdAt(sort: Desc)])
@@ -6484,33 +6347,6 @@ model WorkflowInstallation {
   @@map("workflow_installations")
 }
 
-model WorkflowStateEntry {
-  id                     String               @id @default(uuid()) @db.Uuid
-  organizationId         String               @map("organization_id") @db.Uuid
-  workflowInstallationId String               @map("workflow_installation_id") @db.Uuid
-  workflowRunId          String?              @map("workflow_run_id") @db.Uuid
-  workflowStepRunId      String?              @map("workflow_step_run_id") @db.Uuid
-  key                    String               @map("state_key")
-  value                  Json
-  valueHash              String               @map("value_hash")
-  version                Int                  @default(1)
-  // W18: the writer of the current version. A repeat write from the same
-  // (stepRun, attempt) with the same value hash is a no-op success, so a
-  // crash after a successful write cannot wedge the retry on a stale
-  // expectedVersion.
-  writerAttempt          Int?                 @map("writer_attempt")
-  createdAt              DateTime             @default(now()) @map("created_at")
-  updatedAt              DateTime             @updatedAt @map("updated_at")
-  workflowInstallation   WorkflowInstallation @relation("WorkflowInstallationStateEntries", fields: [workflowInstallationId], references: [id], onDelete: Cascade)
-  workflowRun            WorkflowRun?         @relation("WorkflowRunStateEntries", fields: [workflowRunId], references: [id], onDelete: SetNull)
-  workflowStepRun        WorkflowStepRun?     @relation("WorkflowStepRunStateEntries", fields: [workflowStepRunId], references: [id], onDelete: SetNull)
-  organization           Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([workflowInstallationId, key])
-  @@index([organizationId, updatedAt(sort: Desc)])
-  @@index([workflowInstallationId, updatedAt(sort: Desc)])
-  @@map("workflow_state_entries")
-}
 
 model WorkflowRun {
   /// Server-captured execution authority, separate from subsequent operator attribution.
@@ -6565,7 +6401,6 @@ model WorkflowRun {
   originMessage                 Message?                       @relation("WorkflowRunOriginMessage", fields: [originMessageId], references: [id], onDelete: SetNull)
   replyRootMessage              Message?                       @relation("WorkflowRunReplyRootMessage", fields: [replyRootMessageId], references: [id], onDelete: SetNull)
   stepRuns                      WorkflowStepRun[]
-  stateEntries                  WorkflowStateEntry[]           @relation("WorkflowRunStateEntries")
   executionEnvironmentInstances ExecutionEnvironmentInstance[]
   executionUsageEntries         ExecutionUsageLedger[]
   failureAlerts                 UserAlert[]                    @relation("WorkflowRunFailureAlert")
@@ -6607,7 +6442,6 @@ model WorkflowStepRun {
   agentRun              Run?                          @relation("WorkflowAgentRun", fields: [agentRunId], references: [id], onDelete: SetNull)
   task                  Task?                         @relation("WorkflowTask", fields: [taskId], references: [id], onDelete: SetNull)
   environmentInstance   ExecutionEnvironmentInstance? @relation("WorkflowStepEnvironment")
-  stateEntries          WorkflowStateEntry[]          @relation("WorkflowStepRunStateEntries")
   executionUsageEntries ExecutionUsageLedger[]
 
   @@unique([workflowRunId, sequence])
@@ -6847,7 +6681,7 @@ model McpCatalogEntry {
   curatedFields         String[] @default([]) @map("curated_fields")
   curationRevision      Int      @default(0) @map("curation_revision")
   activeContentReviewId String?  @map("active_content_review_id") @db.Uuid
-  curationRevisions     McpAppCurationRevision[]
+  curationRevisions     Json     @default("[]") @map("curation_revisions")
   id                     String               @id @default(uuid()) @db.Uuid
   organizationId         String?              @map("organization_id") @db.Uuid
   name                   String
@@ -7155,7 +6989,6 @@ model AgentListing {
   publishedVersion AgentListingVersion?  @relation("AgentListingPublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
   versions         AgentListingVersion[] @relation("AgentListingVersions")
   installs         AgentListingInstall[]
-  portraits        AgentListingPortrait[]
 
   @@index([status, audience, category])
   @@index([organizationId, teamId])
@@ -7166,22 +6999,6 @@ model AgentListing {
 /// held by a CHECK), stored in the publishing organisation and copied into
 /// every install whose team draws in that style, at no charge to it
 /// (docs/standards/agent-portraits.md).
-model AgentListingPortrait {
-  id              String   @id @default(uuid()) @db.Uuid
-  listingId       String   @map("listing_id") @db.Uuid
-  preset          String
-  attachmentId    String   @map("attachment_id") @db.Uuid
-  /// The avatar palette colour the portrait was drawn on.
-  backgroundColor String   @map("background_color")
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  listing    AgentListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  attachment Attachment   @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
-
-  @@unique([listingId, preset])
-  @@index([attachmentId])
-  @@map("agent_listing_portraits")
-}
 
 /// One immutable prepared copy of the agent once published: its configuration
 /// (`AgentSnapshotConfig`) and its items. Numbers are assigned on creation and
@@ -7550,7 +7367,9 @@ model Task {
   outcomeJobs              OutcomeJob[]
   documentLinks            TaskDocumentLink[]
   /// The Clients conversation this ticket was created from, if any.
-  clientConversation       CommsConversationTicket?
+  commsConversationId      String?                  @map("comms_conversation_id") @db.Uuid
+  commsTicketMeta          Json?                    @map("comms_ticket_meta")
+  commsConversation        CommsConversation?       @relation("CommsConversationTasks", fields: [commsConversationId], references: [id], onDelete: SetNull)
 
   @@index([agentId, status])
   @@index([organizationId, status])
@@ -7744,7 +7563,10 @@ model ToolCall {
   run               Run              @relation(fields: [runId], references: [id], onDelete: Cascade)
   executorBinding   ExecutorBinding? @relation(fields: [executorBindingId], references: [id], onDelete: SetNull)
   executorCommand   ExecutorCommand?
-  kelpiePresentation KelpiePresentation?
+  kelpieClientId     String?          @map("kelpie_client_id") @db.Uuid
+  kelpieStatus       String?          @map("kelpie_status")
+  kelpieExpiresAt    DateTime?        @map("kelpie_expires_at")
+  kelpiePresentation Json?            @map("kelpie_presentation")
 
   // The only reader (agents.ts buildToolCallTimeline) always filters by runId
   // (plus agentId) and orders by startedAt — served by [runId, startedAt]. The
@@ -9735,7 +9557,7 @@ model Thought {
   reasonings        ThoughtReasoning[]
   linksFrom         ThoughtLink[]             @relation("ThoughtLinksFrom")
   linksTo           ThoughtLink[]             @relation("ThoughtLinksTo")
-  auditLogs         ThoughtAuditLog[]
+  auditLogs         Json              @default("[]") @map("audit_logs")
   recalls           ThoughtRecall[]
   disclosureSources ThoughtDisclosureSource[]
 
@@ -10067,7 +9889,7 @@ model KnowledgePageVersion {
   bodyDisclosureGrants DisclosureGrant[]
   publishedForPage      KnowledgePage?                         @relation("KnowledgePagePublishedVersion")
   chunks                KnowledgePageChunk[]
-  evidence              KnowledgeDocumentEvidence[]
+  evidence              Json                           @default("[]")
   basisScopes           KnowledgePageVersionBasisScope[]
   disclosureSources     KnowledgePageVersionDisclosureSource[]
 
@@ -10080,21 +9902,6 @@ model KnowledgePageVersion {
 // Source relationships are immutable provenance for a version. The source is
 // opaque here because each source family's authorization remains in its own
 // service; callers must recheck it before loading this version into a run.
-model KnowledgeDocumentEvidence {
-  id              String                              @id @default(uuid()) @db.Uuid
-  versionId       String                              @map("version_id") @db.Uuid
-  sourceType      KnowledgeDocumentEvidenceSourceType @map("source_type")
-  sourceId        String                              @map("source_id")
-  sourceVersionId String?                             @map("source_version_id") @db.Uuid
-  createdAt       DateTime                            @default(now()) @map("created_at")
-
-  version KnowledgePageVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
-
-  // PostgreSQL NULLS NOT DISTINCT uniqueness is declared in the immutable
-  // migration so a null source version cannot bypass deduplication.
-  @@index([sourceType, sourceId])
-  @@map("knowledge_document_evidence")
-}
 
 /// One row per canonical Documents write, written inside the writer's own
 /// transaction by `recordKnowledgeChange` (`@nessie/knowledge`
@@ -10381,19 +10188,6 @@ model ThoughtLink {
   @@map("thought_links")
 }
 
-model ThoughtAuditLog {
-  id        String   @id @default(uuid()) @db.Uuid
-  thoughtId String   @map("thought_id") @db.Uuid
-  thought   Thought  @relation(fields: [thoughtId], references: [id], onDelete: Cascade)
-  action    String
-  actorType String   @map("actor_type")
-  actorId   String   @map("actor_id")
-  diff      Json?
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@index([thoughtId, createdAt])
-  @@map("thought_audit_logs")
-}
 
 model ThoughtRecall {
   id                 String                       @id @default(uuid()) @db.Uuid
@@ -10608,7 +10402,6 @@ model Attachment {
   financeCashReceiptOriginal FinanceCashReceipt?
   financeCashStatementOriginal FinanceCashStatement?
   financeRetainedFile FinanceRetainedFile?
-  personalAssistantPortrait PersonalAssistantPortrait?
   nativeLegalRecords FinanceNativeLegalRecord[]
   financeNativeArtifactOutput FinanceNativeArtifactOutput?
   financeNativeArtifactSourceFiles FinanceNativeArtifactSourceFile[]
@@ -10695,8 +10488,7 @@ model Attachment {
   deepWaterSourcesRuns ProductIntegrationRun[] @relation("ProductIntegrationRunSourcesFile")
   avatarForAgentListings        AgentListing[]        @relation("AgentListingAvatar")
   avatarForAgentListingVersions AgentListingVersion[] @relation("AgentListingVersionAvatar")
-  agentListingPortraits         AgentListingPortrait[]
-  agentTemplatePortraits        AgentTemplatePortrait[]
+  agentPortraits                AgentPortrait[]
   commsCustomerPictureFor       CommsStream?          @relation("CommsStreamCustomerPicture")
   kelpieJobImage                 KelpieJob?            @relation("KelpieJobImageAttachment")
   toolImageAttachment            ToolImageAttachment?
@@ -10715,20 +10507,6 @@ model Attachment {
 }
 
 /// The appearance of the shared Personal Assistant for one person.
-model PersonalAssistantPortrait {
-  organizationId  String @map("organization_id") @db.Uuid
-  userId          String @map("user_id") @db.Uuid
-  attachmentId    String @unique @map("attachment_id") @db.Uuid
-  backgroundColor String @map("background_color")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  attachment   Attachment   @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
-
-  @@id([organizationId, userId])
-  @@index([userId])
-  @@map("personal_assistant_portraits")
-}
 
 // Derived, version-pinned text. These rows never grant access to their source;
 // every viewer/tool rechecks the attachment or exact Knowledge version first.
@@ -13385,7 +13163,6 @@ model AutomaticMembershipRule {
 
   domain       AutomaticMembershipDomain  @relation(fields: [domainId], references: [id], onDelete: Cascade)
   team         Team                       @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  grants       AutomaticMembershipGrant[]
   healthAlerts UserAlert[]                @relation("AutomaticMembershipHealthAlert")
 
   @@unique([domainId, teamId])
@@ -13398,28 +13175,6 @@ model AutomaticMembershipRule {
 // logins free. The row is COMMITTED before the upstream call, so a second
 // worker sees it and skips instead of blocking on an open transaction that is
 // waiting on a 10-second HTTP request.
-model AutomaticMembershipGrant {
-  id             String    @id @default(uuid()) @db.Uuid
-  ruleId         String    @map("rule_id") @db.Uuid
-  uoaSub         String    @map("uoa_sub")
-  // attempted | granted | skipped_existing | skipped_no_such_team | failed
-  outcome        String    @default("attempted")
-  // signin | reconcile
-  source         String
-  // Lease on the in-flight upstream call: a fresh `attempted` row means another
-  // worker owns this grant, an expired one is retryable.
-  leaseExpiresAt DateTime? @map("lease_expires_at")
-  failureReason  String?   @map("failure_reason")
-  attempts       Int       @default(0)
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
-
-  rule AutomaticMembershipRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
-
-  @@unique([ruleId, uoaSub])
-  @@index([ruleId, outcome])
-  @@map("automatic_membership_grants")
-}
 
 model AutomaticMembershipReconciliation {
   id                     String    @id @default(uuid()) @db.Uuid
@@ -14624,9 +14379,8 @@ model CommsConversation {
   serviceRequests CommsServiceRequest[]
   recordEntries CommsRecordEntry[]
   userAlerts UserAlert[]
-  reads CommsConversationRead[]
   websiteChatEvents CommsWebsiteChatEvent[]
-  tickets CommsConversationTicket[]
+  tickets Task[] @relation("CommsConversationTasks")
 
   @@index([organizationId, state, oldestNeedsReplyAt])
   @@index([organizationId, assignedUserId, state])
@@ -14638,42 +14392,11 @@ model CommsConversation {
 /// that arrived after it is unread for them; with no marker every inbound
 /// message is (docs/plans/2026-09-28-comms/inbox.md §2, §6). Written only by a
 /// person opening the conversation, never by an agent run.
-model CommsConversationRead {
-  conversationId String   @map("conversation_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  lastReadAt     DateTime @map("last_read_at")
-
-  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([conversationId, userId])
-  @@index([userId])
-  @@map("comms_conversation_reads")
-}
 
 /// A ticket a person created from a Clients conversation
 /// (docs/standards/clients-conversation-tickets.md). Ids only: neither side's
 /// content is copied here, and each side names the other only to a reader who
 /// may read it. A ticket has at most one source conversation.
-model CommsConversationTicket {
-  id              String   @id @default(uuid()) @db.Uuid
-  organizationId  String   @map("organization_id") @db.Uuid
-  conversationId  String   @map("conversation_id") @db.Uuid
-  taskId          String   @unique @map("task_id") @db.Uuid
-  /// The messages the report spans, as a hint for opening the conversation.
-  fromMessageId   String?  @map("from_message_id") @db.Uuid
-  toMessageId     String?  @map("to_message_id") @db.Uuid
-  createdByUserId String?  @map("created_by_user_id") @db.Uuid
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  task         Task              @relation(fields: [taskId], references: [id], onDelete: Cascade)
-
-  @@index([conversationId, createdAt])
-  @@index([organizationId])
-  @@map("comms_conversation_tickets")
-}
 
 model CommsConversationStream {
   conversationId String @map("conversation_id") @db.Uuid
@@ -14829,7 +14552,9 @@ model CommsMetaPageConnection {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  credential   CommsMetaPageCredential?
+  pageTokenCiphertext  String?   @map("page_token_ciphertext")
+  credentialKeyVersion String?   @map("credential_key_version")
+  credentialUpdatedAt  DateTime? @map("credential_updated_at")
   endpoints    CommsEndpoint[]
   comments     CommsMetaComment[]
 
@@ -14837,19 +14562,6 @@ model CommsMetaPageConnection {
   @@map("comms_meta_page_connections")
 }
 
-model CommsMetaPageCredential {
-  id                   String   @id @default(uuid()) @db.Uuid
-  connectionId         String   @unique @map("connection_id") @db.Uuid
-  /// `sealSecret` with purpose `comms.meta.credential`.
-  pageTokenCiphertext  String   @map("page_token_ciphertext")
-  keyVersion           String   @default("legacy") @map("key_version")
-  createdAt            DateTime @default(now()) @map("created_at")
-  updatedAt            DateTime @updatedAt @map("updated_at")
-
-  connection CommsMetaPageConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
-
-  @@map("comms_meta_page_credentials")
-}
 
 /// A public comment on a connected Facebook Page post or Instagram media,
 /// fed by the Page `feed` and Instagram `comments` webhooks. Text stays here;
@@ -17159,24 +16871,6 @@ model ExecutorSessionAction {
   @@map("executor_session_actions")
 }
 
-model KelpiePresentation {
-  id String @id @map("tool_call_id") @db.Uuid
-  runId String @map("run_id") @db.Uuid
-  threadId String @map("thread_id") @db.Uuid
-  teamId String @map("team_id") @db.Uuid
-  organizationId String @map("organization_id") @db.Uuid
-  requesterUserId String @map("requester_user_id") @db.Uuid
-  ownerIssuer String @map("owner_issuer")
-  ownerSubject String @map("owner_subject")
-  clientId String @map("client_id") @db.Uuid
-  deviceId String? @map("device_id") @db.Uuid
-  status String @default("pending")
-  expiresAt DateTime @map("expires_at")
-  toolCall ToolCall @relation(fields: [id], references: [id], onDelete: Cascade)
-
-  @@index([requesterUserId, teamId, threadId, clientId, expiresAt], map: "kelpie_presentation_client_expiry")
-  @@map("kelpie_presentations")
-}
 
 /// Team databases (docs/plans/2026-11-17-team-databases/storage.md): one row per
 /// team that has a database of its own. Every connection to a team database is
@@ -17936,7 +17630,7 @@ model FinanceCashStatement {
   closed         Boolean @default(false)
   account        FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
   lines          FinanceCashStatementLine[]
-  events         FinanceCashStatementEvent[]
+  events         Json                 @default("[]")
   @@unique([bookId, accountId, id], map: "finance_cash_statements_scope_key")
   @@unique([accountId, contentHash])
   @@index([bookId, accountId, closed, endOn], map: "finance_cash_statements_period_idx")
@@ -17944,22 +17638,6 @@ model FinanceCashStatement {
   @@map("finance_cash_statements")
 }
 
-model FinanceCashStatementEvent {
-  statementId     String @map("statement_id") @db.Uuid
-  sequence        Int
-  action          String
-  reason          String?
-  endOn           DateTime @map("end_on") @db.Date
-  closingAmount   Decimal @map("closing_amount") @db.Decimal(21, 3)
-  previousEndOn   DateTime? @map("previous_end_on") @db.Date
-  previousClosingAmount Decimal? @map("previous_closing_amount") @db.Decimal(21, 3)
-  recordedBalance Decimal @map("recorded_balance") @db.Decimal(30, 3)
-  recordedAt      DateTime @default(now()) @map("recorded_at")
-  actorId         String @map("actor_id") @db.Uuid
-  statement       FinanceCashStatement @relation(fields: [statementId], references: [id], onDelete: Restrict)
-  @@id([statementId, sequence])
-  @@map("finance_cash_statement_events")
-}
 
 model FinanceCashTemplate {
   id          String @id @default(uuid()) @db.Uuid
@@ -18998,3 +18676,36 @@ model T3PairedLaunchGrant {
   @@map("t3_paired_launch_grants")
 }
 
+
+model UserReadState {
+  scopeKind         String    @map("scope_kind")
+  scopeId           String    @map("scope_id") @db.Uuid
+  actorId           String    @map("actor_id") @db.Uuid
+  lastReadAt        DateTime? @map("last_read_at")
+  lastReadMessageId String?   @map("last_read_message_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@id([scopeKind, scopeId, actorId])
+  @@index([actorId, scopeKind], map: "user_read_states_actor_scope_idx")
+  @@map("user_read_states")
+}
+
+model AgentPortrait {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerKind       String     @map("owner_kind")
+  ownerId         String     @map("owner_id") @db.Uuid
+  memberKey       String     @default("") @map("member_key")
+  style           String
+  attachmentId    String     @map("attachment_id") @db.Uuid
+  backgroundColor String?    @map("background_color")
+  origin          String?
+  createdAt       DateTime   @default(now()) @map("created_at")
+
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerKind, ownerId, memberKey, style], map: "agent_portraits_owner_member_style_key")
+  @@index([attachmentId], map: "agent_portraits_attachment_id_idx")
+  @@index([ownerKind, memberKey], map: "agent_portraits_owner_kind_member_key_idx")
+  @@map("agent_portraits")
+}

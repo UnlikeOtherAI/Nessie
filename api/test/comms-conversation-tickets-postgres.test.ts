@@ -101,7 +101,7 @@ databaseTest('a handler creates a linked ticket, its file is copied, and a retry
       member, seeded.conversationId, body, extras)
     assert.equal(again.taskId, body.requestId)
     assert.equal(await fixture.prisma.task.count({ where: { id: body.requestId } }), 1)
-    assert.equal(await fixture.prisma.commsConversationTicket.count({ where: { taskId: body.requestId } }), 1)
+    assert.equal(await fixture.prisma.task.count({ where: { id: body.requestId, commsConversationId: seeded.conversationId } }), 1)
 
     // The conversation's own file stays where it is; the ticket holds a copy.
     assert.equal(copied.length, 1)
@@ -110,8 +110,11 @@ databaseTest('a handler creates a linked ticket, its file is copied, and a retry
     const copy = await fixture.prisma.attachment.findUniqueOrThrow({ where: { id: copied[0]! } })
     assert.equal(copy.taskId, body.requestId)
 
-    const link = await fixture.prisma.commsConversationTicket.findUniqueOrThrow({ where: { taskId: body.requestId } })
-    assert.equal(link.fromMessageId, seeded.messageId)
+    const link = await fixture.prisma.task.findUniqueOrThrow({
+      where: { id: body.requestId },
+      select: { commsConversationId: true, commsTicketMeta: true },
+    })
+    assert.equal((link.commsTicketMeta as { fromMessageId?: string | null } | null)?.fromMessageId, seeded.messageId)
     assert.deepEqual(await taskClientConversation(fixture.prisma, member, body.requestId),
       { conversationId: seeded.conversationId, readable: true })
     const listed = await listConversationTickets(fixture.prisma, member, seeded.conversationId)
@@ -168,8 +171,8 @@ databaseTest('a project the person may not open, and a file from elsewhere, are 
       (error: unknown) => error instanceof CommsTicketError && error.code === 'ATTACHMENT_NOT_FOUND',
     )
     assert.equal(copied.length, 0)
-    const linkWhere = { conversationId: seeded.conversationId }
-    const links = await fixture.prisma.commsConversationTicket.count({ where: linkWhere })
+    const linkWhere = { commsConversationId: seeded.conversationId }
+    const links = await fixture.prisma.task.count({ where: linkWhere })
     assert.equal(links, 0)
   })
 })

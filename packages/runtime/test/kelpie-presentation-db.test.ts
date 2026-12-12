@@ -59,8 +59,8 @@ dbTest('revoked installations, tool denial, cancellation and expiry cannot reviv
   assert.deepEqual(await pendingKelpiePresentations(f.prisma, f.scope), [])
   assert.equal(await completeKelpiePresentation(f.prisma, f.scope, f.request.id, null), false)
   await f.prisma.run.update({ where: { id: f.run.id }, data: { cancelRequestedAt: null } })
-  await f.prisma.$executeRaw(Prisma.sql`UPDATE kelpie_presentations SET expires_at = now() - interval '1 second'
-    WHERE tool_call_id = ${f.request.id}::uuid`)
+  await f.prisma.$executeRaw(Prisma.sql`UPDATE tool_calls SET kelpie_expires_at = now() - interval '1 second'
+    WHERE id = ${f.request.id}::uuid`)
   assert.equal(await readKelpiePresentation(f.prisma, f.scope, f.request.id), null)
   assert.equal(await completeKelpiePresentation(f.prisma, f.scope, f.request.id, null), false)
   await assert.rejects(createKelpiePresentation(f.prisma, f.input), /no longer active/)

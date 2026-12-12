@@ -1,4 +1,5 @@
 import { specialistHumanEntitlements } from './specialist-human-authority.js'
+import { parseOutcomeJobArtifacts } from '@nessie/db'
 import { closeTicketWorkSessionsInTransaction, endTicketWork } from '@nessie/executor-manage'
 import { canUserReadRunDerivedRecord, canUserReadDisclosureBasis } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -115,10 +116,27 @@ const validateEvidence = async (tx: Prisma.TransactionClient, owner: GoalOwner,
         { metadata: { path: ['goalOwnerKind'], equals: owner.kind } },
         { metadata: { path: ['goalRevision'], equals: revision } }],
     }, select: { id: true, metadata: true } }) : ref.kind === 'artifact' && owner.kind === 'outcome_job'
-      ? await tx.outcomeJobArtifact.findFirst({ where: { id: ref.artifactId, outcomeJobId: owner.id,
-          verifiedAt: { not: null }, producedByRun: { goalOwnerKind: owner.kind,
-            goalOwnerId: owner.id, goalRevision: revision } }, select: { id: true, producedByRunId: true,
-              disclosureBasis: true } })
+      ? await (async () => {
+          const jobRow = await tx.outcomeJob.findUnique({ where: { id: owner.id }, select: { artifacts: true } })
+          const artifact = jobRow
+            ? parseOutcomeJobArtifacts(jobRow.artifacts).find(
+              (entry) => entry.id === ref.artifactId && entry.verifiedAt !== null && entry.producedByRunId !== null,
+            )
+            : null
+          if (!artifact?.producedByRunId) return null
+          const runMatch = await tx.run.findFirst({
+            where: {
+              id: artifact.producedByRunId,
+              goalOwnerKind: owner.kind,
+              goalOwnerId: owner.id,
+              goalRevision: revision,
+            },
+            select: { id: true },
+          })
+          return runMatch
+            ? { id: artifact.id, producedByRunId: artifact.producedByRunId, disclosureBasis: artifact.disclosureBasis }
+            : null
+        })()
       : ref.kind === 'receipt' ? await tx.toolCall.findFirst({ where: { id: ref.toolCallId,
           runId: ref.runId, success: true, endedAt: { not: null },
           run: { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: revision } },

@@ -11,7 +11,7 @@ export const unreadMessagePredicate = (userId: string): Prisma.Sql => Prisma.sql
     OR m.metadata->'ticketWorkEvent'->>'kind' IN (
     ${Prisma.join(TicketWorkThreadEventSchema.options.map((option) => option.shape.kind.value))}
   ))
-  AND (manual_unread.message_id IS NOT NULL OR (
+  AND (manual_unread.scope_id IS NOT NULL OR (
     m.created_at > cm.created_at
     AND (m.user_id IS NULL OR m.user_id <> ${userId}::uuid)
     AND (
@@ -26,13 +26,13 @@ export const unreadMessagePredicate = (userId: string): Prisma.Sql => Prisma.sql
 `
 
 export const messageReadStateJoins = (userId: string): Prisma.Sql => Prisma.sql`
-  LEFT JOIN "message_unread_marks" manual_unread
-    ON manual_unread.member_id = cm.id AND manual_unread.message_id = m.id
-  LEFT JOIN "thread_read_states" trs
-    ON trs.thread_id = m.thread_id AND trs.user_id = ${userId}::uuid
-  LEFT JOIN "message_conversation_read_states" mcrs
-    ON mcrs.user_id = ${userId}::uuid
-    AND mcrs.root_message_id = COALESCE(m.root_message_id, m.id)
+  LEFT JOIN "user_read_states" manual_unread
+    ON manual_unread.scope_kind = 'message_unread' AND manual_unread.actor_id = cm.id AND manual_unread.scope_id = m.id
+  LEFT JOIN "user_read_states" trs
+    ON trs.scope_kind = 'thread' AND trs.scope_id = m.thread_id AND trs.actor_id = ${userId}::uuid
+  LEFT JOIN "user_read_states" mcrs
+    ON mcrs.scope_kind = 'message_conversation' AND mcrs.actor_id = ${userId}::uuid
+    AND mcrs.scope_id = COALESCE(m.root_message_id, m.id)
 `
 
 /**

@@ -59,7 +59,14 @@ export const ensureInitialPlatformSkills = async (
         } },
       }, include: { versions: true } })
     }
-    await tx.platformSkillAudit.create({ data: { skillId: skill.id, actorId: options.actorId ?? 'nessie-platform',
-      action: options.actorId ? 'skill.imported' : 'skill.seeded' } })
+    await tx.catalogCurationAudit.create({
+      data: {
+        subjectKind: 'platform_skill',
+        subjectId: skill.id,
+        actorId: options.actorId ?? 'nessie-platform',
+        action: options.actorId ? 'skill.imported' : 'skill.seeded',
+        details: {},
+      },
+    })
   })
 }

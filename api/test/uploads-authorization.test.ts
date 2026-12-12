@@ -133,7 +133,7 @@ const makeApp = (
         return 0
       },
     },
-    personalAssistantPortrait: { count: async () => 0 },
+    agentPortrait: { count: async () => 0 },
     smsDocument: {
       findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
         assert.ok(attachments.some((attachment) => attachment.id === query.where.attachmentId))

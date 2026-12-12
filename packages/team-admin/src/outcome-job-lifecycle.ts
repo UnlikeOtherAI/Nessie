@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { parseOutcomeJobArtifacts, serializeOutcomeJobArtifacts } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { updateApprovalCardsStatus } from './approval-card.js'
 import { OutcomeJobError, requireOutcomeJob } from './outcome-job-authority.js'
@@ -172,17 +174,46 @@ export const addOutcomeJobArtifact = async (
     } catch { exists = false }
   }
   if (!exists) throw new OutcomeJobError('OUTCOME_JOB_ARTIFACT_INVALID', 'Artifact is unavailable.', 404)
-  return prisma.outcomeJobArtifact.upsert({
-    where: { outcomeJobId_kind_resourceId: { outcomeJobId: job.id,
-      kind: input.kind, resourceId: input.resourceId } },
-    create: { outcomeJobId: job.id, organizationId: job.organizationId,
-      kind: input.kind, resourceId: input.resourceId, summary: input.summary,
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
+    const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id }, select: { artifacts: true } })
+    const artifacts = parseOutcomeJobArtifacts(current.artifacts)
+    const existing = artifacts.find(
+      (entry) => entry.kind === input.kind && entry.resourceId === input.resourceId,
+    )
+    if (existing) {
+      return {
+        ...existing,
+        outcomeJobId: job.id,
+        organizationId: job.organizationId,
+        createdAt: new Date(existing.createdAt),
+        verifiedAt: existing.verifiedAt ? new Date(existing.verifiedAt) : null,
+      }
+    }
+    const createdAt = new Date()
+    const created = {
+      id: randomUUID(),
+      kind: input.kind,
+      resourceId: input.resourceId,
+      summary: input.summary ?? null,
       producedByAgentId: input.producedByAgentId ?? null,
       producedByRunId: input.producedByRunId ?? null,
-      disclosureBasis: input.disclosureBasis ?? [],
+      disclosureBasis: (input.disclosureBasis ?? []) as Prisma.JsonValue,
       // Existence is not viewer disclosure. The presentation read verifies ACL.
-      verifiedAt: null },
-    update: {},
+      verifiedAt: null,
+      createdAt: createdAt.toISOString(),
+    }
+    await tx.outcomeJob.update({
+      where: { id: job.id },
+      data: { artifacts: serializeOutcomeJobArtifacts([...artifacts, created]) },
+    })
+    return {
+      ...created,
+      outcomeJobId: job.id,
+      organizationId: job.organizationId,
+      createdAt,
+      verifiedAt: null,
+    }
   })
 }
 

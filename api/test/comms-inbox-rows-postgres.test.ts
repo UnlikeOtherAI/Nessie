@@ -159,15 +159,27 @@ dbTest('a row counts the customer messages this person has not read, and opening
 
     // The marker never moves back: an open answered late leaves a later one standing.
     const ahead = new Date(Date.now() + 3_600_000)
-    await prisma.commsConversationRead.update({
-      where: { conversationId_userId: { conversationId: ada.conversationId, userId: seed.manager.id } },
+    await prisma.userReadState.update({
+      where: {
+        scopeKind_scopeId_actorId: {
+          scopeKind: 'comms_conversation',
+          scopeId: ada.conversationId,
+          actorId: seed.manager.id,
+        },
+      },
       data: { lastReadAt: ahead },
     })
     await get(`/api/comms/conversations/${ada.conversationId}`)
-    const marker = await prisma.commsConversationRead.findUniqueOrThrow({
-      where: { conversationId_userId: { conversationId: ada.conversationId, userId: seed.manager.id } },
+    const marker = await prisma.userReadState.findUniqueOrThrow({
+      where: {
+        scopeKind_scopeId_actorId: {
+          scopeKind: 'comms_conversation',
+          scopeId: ada.conversationId,
+          actorId: seed.manager.id,
+        },
+      },
     })
-    assert.equal(marker.lastReadAt.toISOString(), ahead.toISOString())
+    assert.equal(marker.lastReadAt?.toISOString(), ahead.toISOString())
   })
 })
 

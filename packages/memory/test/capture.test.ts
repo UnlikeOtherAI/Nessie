@@ -97,7 +97,7 @@ test('captureThought writes canonical audience fields for private user memory', 
       }
     }
 
-    if (sql.includes('INSERT INTO thought_audit_logs')) {
+    if (sql.includes('UPDATE thoughts') && sql.includes('audit_logs')) {
       return { rowCount: 1, rows: [] }
     }
 
@@ -207,7 +207,7 @@ test('captureThought stores its trusted private-conversation source snapshot', a
       return { rows: [{ created_at: '2026-09-09T10:00:00.000Z', id: '44444444-4444-4444-4444-444444444444' }] }
     }
     if (sql.includes('INSERT INTO thought_disclosure_sources')) return { rows: [] }
-    if (sql.includes('INSERT INTO thought_audit_logs')) return { rows: [] }
+    if (sql.includes('UPDATE thoughts') && sql.includes('audit_logs')) return { rows: [] }
     throw new Error(`Unexpected query: ${sql}`)
   })
 

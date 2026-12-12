@@ -34,5 +34,9 @@
   {
     "migration": "20261212170000_wave2g_consolidate_18_tables",
     "reason": "Inlines 12 zero-trigger satellite/leaf tables onto their parents (including GIN-indexed arrays on knowledge_pages, executors, agent_triggers, tool_image_attachments, executor_standing_policies), merges call_invites into call_participants, moves 2 tables into operation_receipts, 2 into ephemeral_auth_tokens, and 1 into system_cursors (-18 net tables, -2 unused enums); old replicas query the dropped legacy tables."
+  },
+  {
+    "migration": "20261212180000_wave3a_unify_and_inline_17_tables",
+    "reason": "Unifies 4 read-state/unread tables into fillfactor=70 user_read_states (-3 net) and 3 portrait tables into Attachment-FK agent_portraits (-2 net), merges platform_skill_audit into catalog_curation_audit and 2 lease/state tables into operation_receipts (-3 net), and inlines 9 zero-trigger 1:1/bounded tables onto their parents (-9 net; -17 net tables total, -1 unused enum); old replicas query the dropped legacy tables."
   }
 ]

@@ -175,8 +175,8 @@ dbTest('Channels > INBOX unread, threads, and mark-read respect team boundary an
         createdAt: at(3),
       },
     })
-    await prisma.threadReadState.create({
-      data: { threadId: readRoom.thread.id, userId: viewerId, lastReadAt: at(4) },
+    await prisma.userReadState.create({
+      data: { scopeKind: 'thread', scopeId: readRoom.thread.id, actorId: viewerId, lastReadAt: at(4) },
     })
 
     const actorContext: AuthorizedActionContext = {

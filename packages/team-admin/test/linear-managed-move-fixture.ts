@@ -20,9 +20,13 @@ export const fixture = async () => {
   await s.mutate(s.config)
   await refreshLinearSourceSchema(s.prisma, s.source.id, { fields: [], members: [], states:
     states.map(([id, name, suggestedCategory]) => ({ id, name, suggestedCategory })) })
-  await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id }, data: { authMethod: 'api_key' } })
-  await s.prisma.boardSourceConnectionCredential.create({ data: { connectionId: s.connection.id,
-    accessTokenCiphertext: sealSecret(secret, 'synthetic-key', 'board-source.credential') } })
+  await s.prisma.boardSourceConnection.update({
+    where: { id: s.connection.id },
+    data: {
+      authMethod: 'api_key',
+      accessTokenCiphertext: sealSecret(secret, 'synthetic-key', 'board-source.credential'),
+    },
+  })
   const sourceAuthority = await seedLocalBoardSourceAuthority(s.prisma, { connectionId: s.connection.id,
     projectId: s.project.id, userId: s.user.id, encryption: secret })
   const link = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })

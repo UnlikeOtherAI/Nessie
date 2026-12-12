@@ -12,7 +12,7 @@ import {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { buildAccessibleChannelWhere, buildViewerThreadWhere } from '@nessie/team-admin'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, USER_READ_STATE_SCOPE } from '@nessie/db'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 
 /**
@@ -227,11 +227,12 @@ export const markThreadRead = async (
   // The original per-container cursor remains a safe baseline while existing
   // installs migrate. New acknowledgements always write the precise root
   // cursor instead, so opening reply A cannot make reply B look read.
-  const legacyReadState = await prisma.threadReadState.findUnique({
+  const legacyReadState = await prisma.userReadState.findUnique({
     where: {
-      threadId_userId: {
-        threadId: input.threadId,
-        userId: input.userId,
+      scopeKind_scopeId_actorId: {
+        scopeKind: USER_READ_STATE_SCOPE.THREAD,
+        scopeId: input.threadId,
+        actorId: input.userId,
       },
     },
     select: { lastReadAt: true },
@@ -364,13 +365,13 @@ export const markThreadRead = async (
       // The membership owns this personal override. Leaving and rejoining
       // starts clean, even for a message the person explicitly marked.
       const rows = await prisma.$queryRaw<Array<{ message_id: string }>>(Prisma.sql`
-        INSERT INTO message_unread_marks (member_id, message_id)
-        SELECT cm.id, m.id FROM messages m
+        INSERT INTO user_read_states (scope_kind, scope_id, actor_id)
+        SELECT 'message_unread', m.id, cm.id FROM messages m
         JOIN threads t ON t.id = m.thread_id
         JOIN channel_members cm ON cm.channel_id = t.channel_id AND cm.user_id = ${input.userId}::uuid
         WHERE m.id = ${latestMessage.id}::uuid AND m.deleted_at IS NULL
-        ON CONFLICT (member_id, message_id) DO UPDATE SET message_id = EXCLUDED.message_id
-        RETURNING message_id
+        ON CONFLICT (scope_kind, scope_id, actor_id) DO UPDATE SET updated_at = CURRENT_TIMESTAMP
+        RETURNING scope_id AS message_id
       `)
       return rows.length > 0
     }
@@ -382,7 +383,7 @@ export const markThreadRead = async (
       latestMessage
         ? { at: latestMessage.createdAt, id: latestMessage.id }
         : { at: root.createdAt, id: root.id },
-      ...(legacyReadState ? [{ at: legacyReadState.lastReadAt, id: '' }] : []),
+      ...(legacyReadState?.lastReadAt ? [{ at: legacyReadState.lastReadAt, id: '' }] : []),
     ]
     const cursor = cursorCandidates.reduce((latest, candidate) =>
       candidate.at > latest.at || (candidate.at.getTime() === latest.at.getTime() && candidate.id > latest.id)
@@ -397,19 +398,20 @@ export const markThreadRead = async (
     // root-only cursor even when the root's UUID sorts after that reply.
     await prisma.$executeRaw(Prisma.sql`
       WITH clear_marks AS (
-        DELETE FROM message_unread_marks mark USING channel_members cm, messages m
-        WHERE NOT ${input.preserveUnreadMarks === true} AND cm.id = mark.member_id
-          AND cm.user_id = ${input.userId}::uuid AND m.id = mark.message_id
+        DELETE FROM user_read_states mark USING channel_members cm, messages m
+        WHERE mark.scope_kind = 'message_unread'
+          AND NOT ${input.preserveUnreadMarks === true} AND cm.id = mark.actor_id
+          AND cm.user_id = ${input.userId}::uuid AND m.id = mark.scope_id
           AND (m.id = ${root.id}::uuid OR (
             m.root_message_id = ${root.id}::uuid AND ${acknowledged.id}::uuid <> ${root.id}::uuid
             AND (m.created_at, m.id) <=
               ((${acknowledged.createdAt}::timestamptz AT TIME ZONE 'UTC'), ${acknowledged.id}::uuid)
           ))
       )
-      INSERT INTO "message_conversation_read_states" (
-        "id", "root_message_id", "user_id", "last_read_at", "last_read_message_id", "created_at", "updated_at"
+      INSERT INTO "user_read_states" (
+        "scope_kind", "scope_id", "actor_id", "last_read_at", "last_read_message_id", "created_at", "updated_at"
       ) VALUES (
-        gen_random_uuid(),
+        'message_conversation',
         ${input.rootMessageId}::uuid,
         ${input.userId}::uuid,
         (${cursor.at}::timestamptz AT TIME ZONE 'UTC'),
@@ -417,35 +419,37 @@ export const markThreadRead = async (
         CURRENT_TIMESTAMP,
         CURRENT_TIMESTAMP
       )
-      ON CONFLICT ("root_message_id", "user_id") DO UPDATE
+      ON CONFLICT ("scope_kind", "scope_id", "actor_id") DO UPDATE
       SET
         "last_read_at" = CASE
-          WHEN EXCLUDED."last_read_at" > "message_conversation_read_states"."last_read_at"
+          WHEN "user_read_states"."last_read_at" IS NULL
+            OR EXCLUDED."last_read_at" > "user_read_states"."last_read_at"
             OR (
-              EXCLUDED."last_read_at" = "message_conversation_read_states"."last_read_at"
+              EXCLUDED."last_read_at" = "user_read_states"."last_read_at"
               AND EXCLUDED."last_read_message_id" IS DISTINCT FROM ${input.rootMessageId}::uuid
               AND (
-                "message_conversation_read_states"."last_read_message_id" = ${input.rootMessageId}::uuid
+                "user_read_states"."last_read_message_id" = ${input.rootMessageId}::uuid
                 OR COALESCE(EXCLUDED."last_read_message_id"::text, '')
-                  > COALESCE("message_conversation_read_states"."last_read_message_id"::text, '')
+                  > COALESCE("user_read_states"."last_read_message_id"::text, '')
               )
             )
           THEN EXCLUDED."last_read_at"
-          ELSE "message_conversation_read_states"."last_read_at"
+          ELSE "user_read_states"."last_read_at"
         END,
         "last_read_message_id" = CASE
-          WHEN EXCLUDED."last_read_at" > "message_conversation_read_states"."last_read_at"
+          WHEN "user_read_states"."last_read_at" IS NULL
+            OR EXCLUDED."last_read_at" > "user_read_states"."last_read_at"
             OR (
-              EXCLUDED."last_read_at" = "message_conversation_read_states"."last_read_at"
+              EXCLUDED."last_read_at" = "user_read_states"."last_read_at"
               AND EXCLUDED."last_read_message_id" IS DISTINCT FROM ${input.rootMessageId}::uuid
               AND (
-                "message_conversation_read_states"."last_read_message_id" = ${input.rootMessageId}::uuid
+                "user_read_states"."last_read_message_id" = ${input.rootMessageId}::uuid
                 OR COALESCE(EXCLUDED."last_read_message_id"::text, '')
-                  > COALESCE("message_conversation_read_states"."last_read_message_id"::text, '')
+                  > COALESCE("user_read_states"."last_read_message_id"::text, '')
               )
             )
           THEN EXCLUDED."last_read_message_id"
-          ELSE "message_conversation_read_states"."last_read_message_id"
+          ELSE "user_read_states"."last_read_message_id"
         END,
         "updated_at" = CURRENT_TIMESTAMP
     `)
@@ -458,16 +462,17 @@ export const markThreadRead = async (
   const baseline = Prisma.sql`(${legacyReadState?.lastReadAt ?? new Date(0)}::timestamptz AT TIME ZONE 'UTC')`
   await prisma.$executeRaw(Prisma.sql`
     WITH clear_marks AS (
-      DELETE FROM message_unread_marks mark USING channel_members cm, messages m
-      WHERE NOT ${input.preserveUnreadMarks === true} AND cm.id = mark.member_id
-          AND cm.user_id = ${input.userId}::uuid AND m.id = mark.message_id
+      DELETE FROM user_read_states mark USING channel_members cm, messages m
+      WHERE mark.scope_kind = 'message_unread'
+        AND NOT ${input.preserveUnreadMarks === true} AND cm.id = mark.actor_id
+        AND cm.user_id = ${input.userId}::uuid AND m.id = mark.scope_id
         AND m.thread_id = ${input.threadId}::uuid AND m.root_message_id IS NULL
     )
-    INSERT INTO "message_conversation_read_states" (
-      "id", "root_message_id", "user_id", "last_read_at", "last_read_message_id", "created_at", "updated_at"
+    INSERT INTO "user_read_states" (
+      "scope_kind", "scope_id", "actor_id", "last_read_at", "last_read_message_id", "created_at", "updated_at"
     )
     SELECT
-      gen_random_uuid(),
+      'message_conversation',
       m.id,
       ${input.userId}::uuid,
       GREATEST(m.created_at, ${baseline}),
@@ -477,18 +482,19 @@ export const markThreadRead = async (
     FROM "messages" m
     WHERE m.thread_id = ${input.threadId}::uuid
       AND m.root_message_id IS NULL
-    ON CONFLICT ("root_message_id", "user_id") DO UPDATE
+    ON CONFLICT ("scope_kind", "scope_id", "actor_id") DO UPDATE
       SET "last_read_message_id" = CASE
-        WHEN EXCLUDED."last_read_at" > "message_conversation_read_states"."last_read_at"
+        WHEN "user_read_states"."last_read_at" IS NULL
+          OR EXCLUDED."last_read_at" > "user_read_states"."last_read_at"
           OR (
-            EXCLUDED."last_read_at" = "message_conversation_read_states"."last_read_at"
-            AND "message_conversation_read_states"."last_read_message_id" IS NULL
+            EXCLUDED."last_read_at" = "user_read_states"."last_read_at"
+            AND "user_read_states"."last_read_message_id" IS NULL
           )
         THEN EXCLUDED."last_read_message_id"
-        ELSE "message_conversation_read_states"."last_read_message_id"
+        ELSE "user_read_states"."last_read_message_id"
       END,
       "last_read_at" = GREATEST(
-        "message_conversation_read_states"."last_read_at",
+        COALESCE("user_read_states"."last_read_at", EXCLUDED."last_read_at"),
         EXCLUDED."last_read_at"
       ),
       "updated_at" = CURRENT_TIMESTAMP

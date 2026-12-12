@@ -61,21 +61,23 @@ const conversationFiles = async (
   return named.map((file) => file.id)
 }
 
-const linkRow = (tx: Prisma.TransactionClient | PrismaClient, input: {
+const linkRow = async (tx: Prisma.TransactionClient | PrismaClient, input: {
   organizationId: string; conversationId: string; taskId: string; userId: string
   span?: CreateCommsConversationTicket['span']
-}) => tx.commsConversationTicket.upsert({
-  where: { taskId: input.taskId },
-  create: {
-    organizationId: input.organizationId,
-    conversationId: input.conversationId,
-    taskId: input.taskId,
-    fromMessageId: input.span?.fromMessageId ?? null,
-    toMessageId: input.span?.toMessageId ?? null,
-    createdByUserId: input.userId,
-  },
-  update: {},
-})
+}) => {
+  await tx.task.updateMany({
+    where: { id: input.taskId, organizationId: input.organizationId, commsConversationId: null },
+    data: {
+      commsConversationId: input.conversationId,
+      commsTicketMeta: {
+        fromMessageId: input.span?.fromMessageId ?? null,
+        toMessageId: input.span?.toMessageId ?? null,
+        createdByUserId: input.userId,
+        linkedAt: new Date().toISOString(),
+      },
+    },
+  })
+}
 
 export const createConversationTicket = async (
   deps: ConversationTicketDeps,
@@ -93,11 +95,11 @@ export const createConversationTicket = async (
   // A retry of the same create by the same person finishes it, never a second ticket.
   const existing = await prisma.task.findUnique({
     where: { id: body.requestId },
-    select: { organizationId: true, createdByUserId: true, clientConversation: { select: { conversationId: true } } },
+    select: { organizationId: true, createdByUserId: true, commsConversationId: true },
   })
   if (existing) {
     if (existing.organizationId !== organizationId || existing.createdByUserId !== userId
-      || (existing.clientConversation && existing.clientConversation.conversationId !== conversationId)) {
+      || (existing.commsConversationId && existing.commsConversationId !== conversationId)) {
       throw new CommsTicketError(409, 'REQUEST_CONFLICT', 'This request belongs to another ticket.')
     }
     await linkRow(prisma, { organizationId, conversationId, taskId: body.requestId, userId, span: body.span })
@@ -167,21 +169,21 @@ export const listConversationTickets = async (
 ): Promise<CommsConversationTickets> => {
   const access = await loadCommsConversationAccess(prisma, actor, conversationId)
   if (!access || !actor.tenant.teamId) throw new CommsTicketError(404, 'NOT_FOUND', 'Conversation not found.')
-  const links = await prisma.commsConversationTicket.findMany({
-    where: { conversationId, organizationId: actor.tenant.organizationId },
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 50, select: { taskId: true },
+  const links = await prisma.task.findMany({
+    where: { commsConversationId: conversationId, organizationId: actor.tenant.organizationId },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 50, select: { id: true },
   })
   if (links.length === 0) return { tickets: [], hidden: 0 }
   const readable = await prisma.task.findMany({
     where: { AND: [
-      { id: { in: links.map((link) => link.taskId) }, organizationId: actor.tenant.organizationId },
+      { id: { in: links.map((link) => link.id) }, organizationId: actor.tenant.organizationId },
       projectTaskVisibilityWhere(await ticketVisibility(prisma, actor)),
     ] },
     select: { id: true, projectId: true, title: true, status: true },
   })
   const byId = new Map(readable.map((task) => [task.id, task]))
   const tickets = links.flatMap((link) => {
-    const task = byId.get(link.taskId)
+    const task = byId.get(link.id)
     return task ? [{ taskId: task.id, projectId: task.projectId, title: task.title ?? '', status: task.status }] : []
   })
   return { tickets, hidden: links.length - tickets.length }
@@ -201,11 +203,11 @@ export const taskClientConversation = async (
   actor: AuthorizedActionContext,
   taskId: string,
 ): Promise<TaskClientConversation | null> => {
-  const link = await prisma.commsConversationTicket.findUnique({
-    where: { taskId }, select: { conversationId: true, organizationId: true },
+  const link = await prisma.task.findUnique({
+    where: { id: taskId }, select: { commsConversationId: true, organizationId: true },
   })
-  if (!link || link.organizationId !== actor.tenant.organizationId) return null
+  if (!link?.commsConversationId || link.organizationId !== actor.tenant.organizationId) return null
   const readable = actor.actor.actorType === 'user'
-    && Boolean(await loadCommsConversationAccess(prisma, actor, link.conversationId))
-  return { conversationId: link.conversationId, readable }
+    && Boolean(await loadCommsConversationAccess(prisma, actor, link.commsConversationId))
+  return { conversationId: link.commsConversationId, readable }
 }
