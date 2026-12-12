@@ -9,9 +9,9 @@ import {
   buildMeResponse,
   createActorContextFromClaims,
 } from './auth.js'
-import { attemptPersonalAssistantAvatar } from './personal-assistant-avatar.js'
+import { attemptPersonalAssistantAvatar } from '../sections/agents/public.js'
 import { RefreshTokenIssuanceError } from './refresh-token.js'
-import { ensureSystemAgentsForMember } from './system-agents-bootstrap.js'
+import { ensureSystemAgentsForMember } from '../sections/agents/public.js'
 import { loadSessionUserByEmail } from './users.js'
 
 type LocalPasswordCredentials = {

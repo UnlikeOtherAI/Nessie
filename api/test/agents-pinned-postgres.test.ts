@@ -10,8 +10,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { registerAgentsPinnedRoutes } from '../src/routes/agents-pinned.js'
-import { countedAgentWhere } from '../src/services/agent-model-pins.js'
+import { registerAgentsPinnedRoutes } from '../src/sections/agents/routes/agents-pinned.js'
+import { countedAgentWhere } from '../src/sections/agents/services/agent-model-pins.js'
 
 /**
  * `GET /api/agents/pinned` — the agents behind a disabled model row's "Still
@@ -114,9 +114,11 @@ const withApp = async (
   try {
     await cleanup(prisma)
     await seed(prisma)
-    registerAgentsPinnedRoutes(app, { prisma, requireActorContext: () => actor } as unknown as Parameters<
-      typeof registerAgentsPinnedRoutes
-    >[1])
+    await app.register(async (scoped) => {
+      registerAgentsPinnedRoutes(scoped, { prisma, requireActorContext: () => actor } as unknown as Parameters<
+        typeof registerAgentsPinnedRoutes
+      >[1])
+    }, { prefix: '/api/v1/agents' })
     await run(async (url) => {
       const res = await app.inject({ method: 'GET', url })
       const body = res.json() as { data?: Array<{ name: string }> }
@@ -129,7 +131,7 @@ const withApp = async (
   }
 }
 
-const pinned = (fields: Record<string, string>) => `/api/agents/pinned?${new URLSearchParams(fields).toString()}`
+const pinned = (fields: Record<string, string>) => `/api/v1/agents/pinned?${new URLSearchParams(fields).toString()}`
 
 dbTest('an owner sees the agents on the pair they may see, and nothing the count leaves out', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject) => {

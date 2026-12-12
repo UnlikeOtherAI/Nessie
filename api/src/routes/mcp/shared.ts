@@ -26,7 +26,7 @@ import { ToolGrantError, TOOL_GRANT_ERROR_CODES } from '../../services/tool-gran
 import {
   AGENT_TOOL_POLICY_ERROR_CODES,
   AgentToolPolicyError,
-} from '../../services/agent-tool-policy.js'
+} from '../../sections/agents/public.js'
 
 /**
  * Shared types + helpers for the per-topic MCP sub-registrars.

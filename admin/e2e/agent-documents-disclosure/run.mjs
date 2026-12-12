@@ -47,14 +47,14 @@ const main = async () => {
     }
     const me = await call('/api/auth/me')
     const organizationId = me.context.organizationId
-    const agent = await call('/api/agents', {
+    const agent = await call('/api/v1/agents', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: `Disclosure browser ${Date.now()}`, role: 'assistant' }),
     })
     // The agent's documents home, provisioned by the read the Instructions
     // tab makes — the same door a person opens, not a second provisioning path.
-    const docs = await call(`/api/agents/${agent.id}/docs`)
+    const docs = await call(`/api/v1/agents/${agent.id}/docs`)
     const spaceId = docs.space?.id
     assert.ok(spaceId, 'the agent has a readable documents home')
     // Short enough that the documents list shows each name whole: it

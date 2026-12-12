@@ -136,7 +136,7 @@ export const useDesignerChat = (
 
       try {
         const baseUrl = getBaseUrl()
-        const response = await fetch(`${baseUrl}/api/designer/chat`, {
+        const response = await fetch(`${baseUrl}/api/v1/agents/designer/chat`, {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${token}`,

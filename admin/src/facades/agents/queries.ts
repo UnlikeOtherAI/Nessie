@@ -45,7 +45,7 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
     queryKey: scope === 'all' ? agentKeys.allScopes : agentKeys.all,
     queryFn: () =>
       apiClient.get(
-        scope === 'all' ? '/api/agents?scope=all' : '/api/agents',
+        scope === 'all' ? '/api/v1/agents?scope=all' : '/api/v1/agents',
         AgentRecordSchema.array(),
       ),
     enabled: options?.enabled ?? true,
@@ -110,7 +110,7 @@ export const usePausedPrivateAgentCount = (enabled: boolean) => {
   return useQuery<PausedPrivateAgentCount>({
     enabled,
     queryKey: agentKeys.pausedPrivateCount,
-    queryFn: () => apiClient.get('/api/agents/paused-private-count'),
+    queryFn: () => apiClient.get('/api/v1/agents/paused-private-count'),
   })
 }
 
@@ -122,8 +122,8 @@ export const useAgentModelOptions = (agentId?: string) => {
     placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(
       agentId
-        ? `/api/agents/models?agentId=${encodeURIComponent(agentId)}`
-        : '/api/agents/models',
+        ? `/api/v1/agents/models?agentId=${encodeURIComponent(agentId)}`
+        : '/api/v1/agents/models',
     ),
     staleTime: 60_000,
   })
@@ -133,7 +133,7 @@ export const useAgentModelOptions = (agentId?: string) => {
 export const fetchAgentStatus = (
   apiClient: ApiClient,
   agentId: string,
-): Promise<AgentStatusResponse> => apiClient.get(`/api/agents/${agentId}/status`)
+): Promise<AgentStatusResponse> => apiClient.get(`/api/v1/agents/${agentId}/status`)
 
 export const useAgentStatus = (agentId?: string) => {
   const apiClient = useApiClient()
@@ -159,7 +159,7 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
     ),
     queryKey: agentKeys.availability(agentId),
     queryFn: () => apiClient.get(
-      `/api/agents/${agentId ?? ''}/availability`,
+      `/api/v1/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
     ),
     refetchInterval: 30_000,
@@ -172,7 +172,7 @@ export const useAgentActivity = (agentId?: string) => {
   return useQuery<AgentActivityResponse>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.activity(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/activity`),
+    queryFn: () => apiClient.get(`/api/v1/agents/${agentId}/activity`),
     enabled: Boolean(agentId),
   })
 }
@@ -183,7 +183,7 @@ export const useAgentRunFailures = (agentId?: string) => {
   return useQuery<AgentRunFailuresResponse>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.runFailures(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/run-failures`),
+    queryFn: () => apiClient.get(`/api/v1/agents/${agentId}/run-failures`),
     enabled: Boolean(agentId),
   })
 }
@@ -194,7 +194,7 @@ export const useAgentChildren = (agentId?: string) => {
   return useQuery<AgentChild[]>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.children(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/children`),
+    queryFn: () => apiClient.get(`/api/v1/agents/${agentId}/children`),
     enabled: Boolean(agentId),
   })
 }
@@ -202,7 +202,7 @@ export const useAgentChildren = (agentId?: string) => {
 export const fetchAgentDocuments = (
   apiClient: ApiClient,
   agentId: string,
-): Promise<AgentDocumentsResponse> => apiClient.get(`/api/agents/${agentId}/docs`)
+): Promise<AgentDocumentsResponse> => apiClient.get(`/api/v1/agents/${agentId}/docs`)
 
 export const useAgentDocuments = (agentId?: string) => {
   const apiClient = useApiClient()
@@ -238,7 +238,7 @@ const agentConversationsPath = (
   if (text) search.set('q', text)
   if (cursor) search.set('cursor', cursor)
   const suffix = search.size > 0 ? `?${search.toString()}` : ''
-  return `/api/agents/${encodeURIComponent(agentId)}/conversations${suffix}`
+  return `/api/v1/agents/${encodeURIComponent(agentId)}/conversations${suffix}`
 }
 
 /**
@@ -379,7 +379,7 @@ export const useRunToolCalls = (agentId?: string, runId?: string) => {
   return useQuery<ToolCallEntry[]>({
     placeholderData: keepPreviousData,
     queryKey: agentKeys.runTools(agentId, runId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/runs/${runId}/tools`),
+    queryFn: () => apiClient.get(`/api/v1/agents/${agentId}/runs/${runId}/tools`),
     enabled: Boolean(agentId && runId),
   })
 }
@@ -392,7 +392,7 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
     // Private questions from the previous DM must never paint under another agent.
     placeholderData: undefined,
     queryFn: () => apiClient.get(
-      `/api/agents/${encodeURIComponent(agentId)}/conversation-suggestions?channelId=${encodeURIComponent(channelId)}`,
+      `/api/v1/agents/${encodeURIComponent(agentId)}/conversation-suggestions?channelId=${encodeURIComponent(channelId)}`,
       AgentConversationSuggestionsSchema,
     ),
     staleTime: 0,

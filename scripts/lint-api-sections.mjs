@@ -30,20 +30,112 @@ const SECTIONS_ROOT = 'api/src/sections'
 // entry the moment the target section moves under `api/src/sections/`.
 const LEGACY_SECTION_ALLOWLIST = new Map([
   [
-    'api/src/sections/inference/routes/model-tiers.ts -> api/src/routes/agent-model-team',
-    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
-  ],
-  [
-    'api/src/sections/inference/services/inference-model-catalog.ts -> api/src/services/agent-model-pins',
-    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
-  ],
-  [
-    'api/src/sections/inference/services/team-inference-model-catalog.ts -> api/src/services/agent-model-pins',
-    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
-  ],
-  [
     'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/agents/contracts/agents.ts -> api/src/contracts/messaging',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/contracts/agents.ts -> api/src/contracts/team',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/index.ts -> api/src/services/dashboard-runtime',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-conversations.ts -> api/src/contracts/messaging',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-conversations.ts -> api/src/services/channel-posting-policy',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-conversations.ts -> api/src/services/message-create',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-conversations.ts -> api/src/services/message-delivery',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-conversations.ts -> api/src/services/message-read-model',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-conversations.ts -> api/src/services/message-read-state',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-avatar.ts -> api/src/services/attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-bindings.ts -> api/src/services/policy',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-documents.ts -> api/src/routes/knowledge-base-access',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/agents/routes/agent-update.ts -> api/src/routes/knowledge-base-access',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/agents/routes/agents.ts -> api/src/routes/knowledge-base-access',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/agents/services/agent-card-response-announce.ts -> api/src/services/message-delivery',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/services/agent-card-response.ts -> api/src/services/browser-login-handover',
+    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/agents/services/agent-card-secret-placement.ts -> api/src/services/browserbase-card-connection',
+    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/agents/services/agent-card-secret-placement.ts -> api/src/services/infisical-vault',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/agents/services/agent-card-secret-placement.ts -> api/src/services/secret-vault-write',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/agents/services/agent-cards.ts -> api/src/services/message-read-state',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/services/agent-read-model.ts -> api/src/services/tool-call-attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/agents/services/designer.ts -> api/src/services/web-search',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/agents/services/outcome-job-artifact-read.ts -> api/src/services/attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/agents/services/run-thinking.ts -> api/src/contracts/messaging',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/agents/services/run-thinking.ts -> api/src/services/tool-call-attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/agents/services/runs.ts -> api/src/services/approval-resume',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
   ],
 ])
 

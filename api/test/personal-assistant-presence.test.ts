@@ -11,7 +11,7 @@ import {
 } from '@nessie/team-admin'
 
 import { listChannelsForUser } from '../src/services/channels.js'
-import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
+import { ensurePersonalAssistantBootstrap } from '../src/sections/agents/services/personal-assistant.js'
 import { setOrganizationMemberDeactivated } from '../src/services/users.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip

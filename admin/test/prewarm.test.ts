@@ -120,8 +120,8 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
   assert.deepEqual(calls, [
     'GET /api/threads/thread-9/messages',
     'GET /api/projects/proj-1/boards',
-    'GET /api/agents/agent-1/status',
-    'GET /api/agents/agent-docs-1/docs',
+    'GET /api/v1/agents/agent-1/status',
+    'GET /api/v1/agents/agent-docs-1/docs',
     'GET /api/dashboards/dash-1',
     'GET /api/knowledge-base/spaces/space-1',
     'GET /api/knowledge-base/spaces/space-1/pages',

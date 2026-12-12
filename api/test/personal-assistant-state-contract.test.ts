@@ -5,7 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
+import { ensurePersonalAssistantBootstrap } from '../src/sections/agents/services/personal-assistant.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

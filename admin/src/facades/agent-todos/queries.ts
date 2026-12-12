@@ -15,7 +15,7 @@ export const useAgentTodoTemplates = (
     placeholderData: keepPreviousData,
     queryKey: agentTodoKeys.templates(agentId, includeArchived),
     queryFn: () => apiClient.get(
-      `/api/agents/${agentId}/todo-templates${includeArchived ? '?includeArchived=true' : ''}`,
+      `/api/v1/agents/${agentId}/todo-templates${includeArchived ? '?includeArchived=true' : ''}`,
     ),
     enabled: (options?.enabled ?? true) && Boolean(agentId),
   })
@@ -27,7 +27,7 @@ export const useAgentTodos = (agentId?: string, enabled = true) => {
   return useQuery<AgentTodoRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: agentTodoKeys.instances(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/todos`),
+    queryFn: () => apiClient.get(`/api/v1/agents/${agentId}/todos`),
     enabled: enabled && Boolean(agentId),
   })
 }
@@ -37,7 +37,7 @@ export const useAgentTodoById = (todoId?: string) => {
   return useQuery<AgentTodoRecord>({
     placeholderData: keepPreviousData,
     queryKey: agentTodoKeys.card(todoId),
-    queryFn: () => apiClient.get(`/api/todos/${todoId}`),
+    queryFn: () => apiClient.get(`/api/v1/agents/todos/${todoId}`),
     enabled: Boolean(todoId),
   })
 }

@@ -17,7 +17,7 @@ import {
   PreparedExecutorWorkspacePromotionSchema,
 } from '../contracts/executors.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { announceClosedExecutorReviewCards } from '../services/agent-card-executor-review.js'
+import { announceClosedExecutorReviewCards } from '../sections/agents/public.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { requireFreshExecutorVerification } from './executor-fresh-verification.js'
 import { sendExecutorError } from './executor-route-errors.js'

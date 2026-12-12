@@ -11,7 +11,7 @@ import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
 import { registerThreadRoutes } from '../src/routes/threads.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
-import { loadAgentActivity, loadRunToolCalls } from '../src/services/agent-read-model.js'
+import { loadAgentActivity, loadRunToolCalls } from '../src/sections/agents/services/agent-read-model.js'
 import {
   ATTACHMENT_SECRET,
   attachmentTestPrisma,

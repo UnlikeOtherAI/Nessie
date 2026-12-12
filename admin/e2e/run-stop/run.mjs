@@ -18,7 +18,7 @@ import { verifyMessageActions } from './message-actions-proof.mjs'
  * - the Stop icon on the channel bubble, the thread bubble and the agent
  *   page's status pill while their run is live — on the pill in the two
  *   suspended states too, where no bubble is left to carry it;
- * - the request: `POST /api/runs/<that run>/cancel`, once, and pressing Stop
+ * - the request: `POST /api/v1/agents/runs/<that run>/cancel`, once, and pressing Stop
  *   never also opens the thought process;
  * - the pending state: "Stopping…" holds after the API has answered, because
  *   Stop is cooperative, and ends only when the run leaves its live state
@@ -54,7 +54,7 @@ const openCase = async (browser, contextOptions) => {
   await context.route('**/api/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
-    const cancel = /^\/api\/runs\/([^/]+)\/cancel$/.exec(path)
+    const cancel = /^\/api\/v1\/agents\/runs\/([^/]+)\/cancel$/.exec(path)
     if (cancel && request.method() === 'POST') {
       const runId = cancel[1]
       state.cancels.push(runId)
@@ -68,7 +68,7 @@ const openCase = async (browser, contextOptions) => {
       await new Promise((done) => { setTimeout(done, 400) })
       return route.fulfill({ json: { data: { status: 'cancel_requested' } }, status: 202 })
     }
-    if (path === `/api/agents/${AGENT_PAGE_ID}/status` && request.method() === 'GET') {
+    if (path === `/api/v1/agents/${AGENT_PAGE_ID}/status` && request.method() === 'GET') {
       return route.fulfill({
         json: {
           data: {

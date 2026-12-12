@@ -17,7 +17,7 @@ export const seedAccounts = async (seed) => {
   const userId = me.user.id
   const organizationId = me.context.organizationId
   const teamId = seed.team.id
-  const agent = await call('/api/agents', {
+  const agent = await call('/api/v1/agents', {
     body: { name: `Inbox Helper ${suffix}`, systemPrompt: 'Answers from the shared inbox.' },
     method: 'POST',
     token: seed.token,
@@ -140,7 +140,7 @@ export const seedAccounts = async (seed) => {
         await prisma.cloudBrowserConnection.deleteMany({ where: { id: { in: created.browsers } } })
         await prisma.$disconnect()
         // Made through the product's route, so removed through it too.
-        await call(`/api/agents/${agent.id}`, { method: 'DELETE', token: seed.token })
+        await call(`/api/v1/agents/${agent.id}`, { method: 'DELETE', token: seed.token })
       },
       ids: {
         companyBrowser: companyBrowser.id,
@@ -163,7 +163,7 @@ export const seedAccounts = async (seed) => {
     }
   } catch (error) {
     await prisma.$disconnect()
-    await call(`/api/agents/${agent.id}`, { method: 'DELETE', token: seed.token }).catch(() => undefined)
+    await call(`/api/v1/agents/${agent.id}`, { method: 'DELETE', token: seed.token }).catch(() => undefined)
     throw error
   }
 }

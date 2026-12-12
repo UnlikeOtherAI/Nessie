@@ -263,7 +263,7 @@ export const useSetConversationStart = () => {
   >({
     mutationFn: ({ channelId, startWithLatestConversation }) =>
       apiClient.patch<SetConversationStartBody>(
-        `/api/channels/${encodeURIComponent(channelId)}/conversation-start`,
+        `/api/v1/agents/channels/${encodeURIComponent(channelId)}/conversation-start`,
         { startWithLatestConversation },
       ),
     onMutate: ({ channelId, startWithLatestConversation }) => {

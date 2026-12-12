@@ -99,7 +99,7 @@ export const exerciseConversationStart = async ({
   assert.equal(await sidebarRows(desktop).filter({ hasText: 'New conversation' }).count(), 0,
     'leaving it takes it off the list')
   const listed = await api(
-    `/api/agents/${fixture.agent.id}/conversations?channelId=${fixture.dmRoom.id}`, ownerToken,
+    `/api/v1/agents/${fixture.agent.id}/conversations?channelId=${fixture.dmRoom.id}`, ownerToken,
   )
   assert.equal(listed.status, 200)
   assert.ok(listed.payload.data.every((row) => row.id !== emptyThreadId),
@@ -128,7 +128,7 @@ export const exerciseConversationStart = async ({
     && toggleBox.y + toggleBox.height > panelBox.y + panelBox.height * 0.75,
   'the switch sits in the home’s bottom-right corner')
   const saved = desktop.waitForResponse((response) => response.request().method() === 'PATCH'
-    && response.url().endsWith(`/api/channels/${fixture.dmRoom.id}/conversation-start`))
+    && response.url().endsWith(`/api/v1/agents/channels/${fixture.dmRoom.id}/conversation-start`))
   await toggle.click()
   assert.equal((await saved).status(), 200)
   assert.equal(await toggle.getAttribute('aria-checked'), 'true')
@@ -185,7 +185,7 @@ export const exerciseConversationStart = async ({
     .getByRole('switch', { name: START_WITH_LATEST })
   await off.waitFor({ timeout: 30_000 })
   const unsaved = desktop.waitForResponse((response) => response.request().method() === 'PATCH'
-    && response.url().endsWith(`/api/channels/${fixture.dmRoom.id}/conversation-start`))
+    && response.url().endsWith(`/api/v1/agents/channels/${fixture.dmRoom.id}/conversation-start`))
   await off.click()
   assert.equal((await unsaved).status(), 200)
   await goto(desktop, elsewhere)

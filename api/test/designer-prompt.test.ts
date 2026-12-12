@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { AgentToolCatalog } from '@nessie/team-admin'
-import { createDesignerToolCatalog } from '../src/services/designer-tool-catalog.js'
+import { createDesignerToolCatalog } from '../src/sections/agents/services/designer-tool-catalog.js'
 
 import {
   buildDesignerSystemPrompt,
   DESIGNER_TOOLS,
   type DesignerChatInput,
-} from '../src/services/designer-prompt.js'
+} from '../src/sections/agents/services/designer-prompt.js'
 
 /**
  * The sidebar and the Agent Designer DM are one specialist (D9). These cases

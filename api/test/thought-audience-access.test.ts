@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { checkThoughtAudienceAccess } from '../src/services/thought-audience-access.js'
+import { checkThoughtAudienceAccess } from '../src/sections/agents/services/thought-audience-access.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const memberId = '00000000-0000-4000-8000-000000000002'

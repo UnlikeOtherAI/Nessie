@@ -5,7 +5,7 @@ import { prepareExecutorAccessChange, type ExecutorAccessChange } from '@nessie/
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 import { createRequestHelpers } from '../../src/lib/request-helpers.js'
-import { registerAgentCardRoutes } from '../../src/routes/agent-cards.js'
+import { registerAgentCardRoutes } from '../../src/sections/agents/routes/agent-cards.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 
 export const REVIEW_CARD = {
@@ -169,16 +169,18 @@ export const routeDeps = (prisma: PrismaClient, s: Seed, userId: string, publish
 
 export const press = async (prisma: PrismaClient, s: Seed, cardId: string, userId = s.userId, published: Published[] = [], actionKey = 'review') => {
   const app = Fastify()
-  registerAgentCardRoutes(app, {
-    ...routeDeps(prisma, s, userId, published),
-    dashboardCredentials: {},
-    mcpSecretStore: {},
-    messageMemoryCaptureConfig: null,
-  } as unknown as RouteDeps & { dashboardCredentials: unknown })
+  await app.register(async (scoped) => {
+    registerAgentCardRoutes(scoped, {
+      ...routeDeps(prisma, s, userId, published),
+      dashboardCredentials: {},
+      mcpSecretStore: {},
+      messageMemoryCaptureConfig: null,
+    } as unknown as Parameters<typeof registerAgentCardRoutes>[1])
+  }, { prefix: '/api/v1/agents' })
   const response = await app.inject({
     method: 'POST',
     payload: { actionKey },
-    url: `/api/agent-cards/${cardId}/respond`,
+    url: `/api/v1/agents/cards/${cardId}/respond`,
   })
   await app.close()
   return response

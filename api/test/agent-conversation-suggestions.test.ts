@@ -6,7 +6,7 @@ import type { ModelClient, ModelMessage } from '@nessie/runtime'
 import {
   loadAgentConversationSuggestions,
   SUGGESTION_COOLDOWN_MS,
-} from '../src/services/agent-conversation-suggestions.js'
+} from '../src/sections/agents/services/agent-conversation-suggestions.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const questions = ['Jak připravíme další verzi?', 'Co zbývá ověřit před vydáním?', 'Který krok mám udělat dnes?']

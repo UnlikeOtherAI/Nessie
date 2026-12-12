@@ -268,7 +268,7 @@ export const seedTriggerHealthAlert = async (seed) => {
   const suffix = Date.now().toString(36)
   const title = `Reauthorize schedule ${suffix}`
   const owner = await seedTriggerOwner(seed, suffix)
-  const agent = await call('/api/agents', {
+  const agent = await call('/api/v1/agents', {
     body: { name: `Trigger health ${suffix}`, systemPrompt: 'Navigation alert proof.' },
     method: 'POST',
     token: owner.token,
@@ -410,7 +410,7 @@ export const seedMessageHistory = async (token, threadId) => {
 /** Seed an agent-owned history that crosses the message details' first-page boundary. */
 export const seedAgentMessageHistory = async (seed) => {
   const suffix = Date.now().toString(36)
-  const createAgent = (name) => call('/api/agents', {
+  const createAgent = (name) => call('/api/v1/agents', {
     body: { name, systemPrompt: 'Navigation pagination proof.' },
     method: 'POST',
     token: seed.token,

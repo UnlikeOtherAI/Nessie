@@ -49,7 +49,7 @@ const client = {
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Google when you ask.' } : []
     if (path === '/api/workflow-runs?status=failed') return []
     if (path === '/api/gmail/send-grants') return { grants: [] }
-    if (path === '/api/personal-assistant') return { agent: null }
+    if (path === '/api/v1/agents/personal-assistant') return { agent: null }
     if (path.includes('billing')) throw Error('Billing unavailable in fixture')
     throw Error(`Unexpected GET ${path}`)
   },

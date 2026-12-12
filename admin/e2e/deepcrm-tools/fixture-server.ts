@@ -394,9 +394,9 @@ const read = (rawPath: string): unknown => {
   if (path === '/api/mcp/tools/policy-targets') return [policyTarget(AGENT), policyTarget(PA)]
   if (path === '/api/teams') return [{ id: SALES, name: 'Sales' }, { id: SUPPORT, name: 'Support' }]
   if (path === '/api/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
-  if (path === '/api/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
-  if (path.startsWith('/api/agents/')) return agentRecordFor(path.split('/')[3] ?? '')
-  if (path === '/api/personal-assistant') return agentRecordFor(PA)
+  if (path === '/api/v1/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
+  if (path === '/api/v1/agents/personal-assistant') return agentRecordFor(PA)
+  if (path.startsWith('/api/v1/agents/')) return agentRecordFor(path.split('/')[4] ?? '')
   if (path === '/api/agent-email/config') return { available: false, reason: 'Not set up here.' }
   if (path === '/api/apps/deep-crm') return deepCrmApp()
   if (path === THOUGHT_LOG_PATH) return thoughtLog()
@@ -453,7 +453,7 @@ const write = async (method: string, path: string, body: unknown): Promise<unkno
     grant(single[2]!, { enabled: (body as { enabled: boolean }).enabled, toolRegistryEntryId: single[1]! })
     return policyTarget(single[2]!)
   }
-  const agentPut = path.match(/^\/api\/agents\/([^/]+)$/)
+  const agentPut = path.match(/^\/api\/v1\/agents\/([^/]+)$/)
   if (method === 'PUT' && agentPut) {
     // The generic PUT replaces the ordinary policy and never touches an explicit grant's key.
     const agent = agentState(agentPut[1]!)

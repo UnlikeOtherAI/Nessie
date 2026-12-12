@@ -114,7 +114,7 @@ export const accessOwner = async (browser, viewport) => {
   const sent = (await waitForWrites(page, before + 2)).slice(before)
   assert.deepEqual(sent.map((call) => `${call.method} ${call.path}`), [
     `PATCH /api/mcp/tools/policy-targets/${AGENT}`,
-    `PUT /api/agents/${AGENT}`,
+    `PUT /api/v1/agents/${AGENT}`,
   ], 'the batch grant, then the generic PUT')
   assert.deepEqual(sent[0].body, {
     entries: [deleteId, ...mergeIds].map((id) => ({ enabled: true, toolRegistryEntryId: id })),
@@ -171,7 +171,7 @@ export const accessMember = async (browser, viewport) => {
   await page.waitForTimeout(300)
   assert.deepEqual((await writes(page)).slice(before).map((call) => call.method), ['PUT'],
     'a member saves through the agent PUT alone')
-  assert.equal(sent[0].path, `/api/agents/${AGENT}`)
+  assert.equal(sent[0].path, `/api/v1/agents/${AGENT}`)
   await shoot(page, 'access-member-saved', viewport, { fullPage: false })
   await close('access-member')
 }

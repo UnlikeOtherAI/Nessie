@@ -7,11 +7,11 @@ import { Pool } from 'pg'
 import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
 
-import { backfillProtectedMcpToolGrants } from '../services/agent-tool-policy-registry.js'
+import { backfillProtectedMcpToolGrants } from '../sections/agents/public.js'
 import { runRefreshCredentialSweep } from '../services/api-maintenance.js'
 import {
   reconcilePersonalAssistantDefaultToolGrantsAtStartup,
-} from '../services/personal-assistant-default-tool-grants.js'
+} from '../sections/agents/public.js'
 import { seedDefaultPolicies } from '../services/policy-seed.js'
 
 /**

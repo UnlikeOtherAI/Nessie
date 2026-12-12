@@ -18,7 +18,7 @@ import {
   revokeUserRefreshFamilies,
   revokeUserSession,
 } from '../services/refresh-session-management.js'
-import { attemptSystemAgentsBootstrap } from '../services/system-agents-bootstrap.js'
+import { attemptSystemAgentsBootstrap } from '../sections/agents/public.js'
 import {
   AUTH_LOCK_TRANSACTION_OPTIONS,
   lockUserSessions,

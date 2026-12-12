@@ -123,7 +123,7 @@ const openContext = async (browser, { leases, width }) => {
     if (path === `/api/executors/${executorId}/access`) return respond(access)
     if (path === `/api/executors/${executorId}/leases`) return respond(state.machine)
     if (path === '/api/users') return respond(users)
-    if (path === '/api/agents') return respond([])
+    if (path === '/api/v1/agents') return respond([])
     if (path === '/api/v1/inference/local/hosts') {
       return route.fulfill({
         json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } },

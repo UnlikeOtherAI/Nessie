@@ -9,7 +9,7 @@ import {
 } from '@nessie/schemas'
 import { buildVisibleAgentWhere } from '@nessie/db'
 
-import { deleteAgent } from '../src/services/agent-delete.js'
+import { deleteAgent } from '../src/sections/agents/services/agent-delete.js'
 
 /**
  * Deleting an agent, against a real database.

@@ -40,7 +40,7 @@ export const useConversation = (
     placeholderData: keepPreviousData,
     queryKey: threadKeys.conversation(threadId),
     queryFn: () =>
-      apiClient.get(`/api/threads/${encodeURIComponent(threadId ?? '')}/conversation`),
+      apiClient.get(`/api/v1/agents/threads/${encodeURIComponent(threadId ?? '')}/conversation`),
     ...(refetchInterval === undefined
       ? {}
       : {

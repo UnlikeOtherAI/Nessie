@@ -18,7 +18,7 @@ import {
   ResumeAgentBrowserResponseSchema,
 } from '../contracts/browser-cloud.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { AgentCardResponseError, respondToAgentCard } from '../services/agent-card-response.js'
+import { AgentCardResponseError, respondToAgentCard } from '../sections/agents/public.js'
 import {
   findBrowserLoginCardForViewer,
   findTemporaryBrowserLoginCardForViewer,

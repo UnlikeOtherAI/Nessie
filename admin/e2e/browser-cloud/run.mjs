@@ -16,7 +16,7 @@ const json = (route, data, status = 200) => route.fulfill({
   body: JSON.stringify({ data }), contentType: 'application/json', status,
 })
 
-const createPrivateAgent = (token, name) => call('/api/agents', {
+const createPrivateAgent = (token, name) => call('/api/v1/agents', {
   body: { name, role: 'browser tester', visibility: 'private' }, method: 'POST', token,
 })
 
@@ -27,7 +27,7 @@ const grantBrowser = async (token, agentId) => {
   await call(`/api/mcp/tools/${browser.id}/policy-targets/${agentId}`, {
     body: { enabled: true }, method: 'PATCH', token,
   })
-  const agents = await call('/api/agents', { token })
+  const agents = await call('/api/v1/agents', { token })
   const agent = agents.find((candidate) => candidate.id === agentId)
   assert.equal(agent?.browserEnabled, true, 'a persisted browser_open grant must project browserEnabled')
 }

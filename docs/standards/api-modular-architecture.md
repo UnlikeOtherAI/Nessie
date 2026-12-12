@@ -230,7 +230,7 @@ When ready to split a section into an independent server/deployable:
 | Phase 2 | `billing-platform`, `identity` | Planned |
 | Phase 3 | `tasks`, `knowledge` | Planned |
 | Phase 4 | `messaging`, `comms` | Planned |
-| Phase 5 | `agents`, `workflows` | Planned |
+| Phase 5 | `agents` (`/api/v1/agents/*` — agents, personal assistant, global agents, conversations, cards, todos, designer, thoughts/experience, runs, outcome jobs, plans), `workflows` | `agents` complete; `workflows` planned |
 | Phase 6 | `executors`, `integrations`, retire legacy `RouteDeps` & `register-api-routes.ts` | Planned |
 
 ### Pilot Section Canonical Route Table (`inference`)
@@ -287,3 +287,72 @@ Base prefix: `/api/v1/inference`
 | `POST` | `/local/daemon/attempts/frame` | `/api/local-inference/daemon/attempts/frame` |
 | `POST` | `/local/daemon/attempts/result` | `/api/local-inference/daemon/attempts/result` |
 | `POST` | `/local/daemon/attempts/termination` | `/api/local-inference/daemon/attempts/termination` |
+
+### Migrated Section Canonical Route Table (`agents`)
+
+Base prefix: `/api/v1/agents`
+
+| Method | Path | Replaces |
+| --- | --- | --- |
+| `GET`, `POST` | `/` | `/api/agents` |
+| `GET` | `/paused-private-count` | `/api/agents/paused-private-count` |
+| `GET` | `/models` | `/api/agents/models` |
+| `GET` | `/pinned` | `/api/agents/pinned` |
+| `PUT`, `DELETE` | `/:agentId` | `/api/agents/:agentId` |
+| `PATCH` | `/:agentId/avatar` | `/api/agents/:agentId/avatar` |
+| `POST` | `/:agentId/avatar/generate` | `/api/agents/:agentId/avatar/generate` |
+| `POST` | `/:agentId/bindings` | `/api/agents/:agentId/bindings` |
+| `DELETE` | `/:agentId/bindings/:channelId` | `/api/agents/:agentId/bindings/:channelId` |
+| `POST` | `/:agentId/clone` | `/api/agents/:agentId/clone` |
+| `GET` | `/:agentId/status` | `/api/agents/:agentId/status` |
+| `GET` | `/:agentId/availability` | `/api/agents/:agentId/availability` |
+| `GET` | `/:agentId/activity` | `/api/agents/:agentId/activity` |
+| `GET` | `/:agentId/run-failures` | `/api/agents/:agentId/run-failures` |
+| `GET` | `/:agentId/messages` | `/api/agents/:agentId/messages` |
+| `GET` | `/:agentId/children` | `/api/agents/:agentId/children` |
+| `GET` | `/:agentId/runs/:runId/tools` | `/api/agents/:agentId/runs/:runId/tools` |
+| `GET` | `/:agentId/docs` | `/api/agents/:agentId/docs` |
+| `GET` | `/:agentId/specialists` | `/api/agents/:agentId/specialists` |
+| `GET` | `/:agentId/specialists/candidates` | `/api/agents/:agentId/specialists/candidates` |
+| `PUT`, `DELETE` | `/:agentId/specialists/:specialistId` | `/api/agents/:agentId/specialists/:specialistId` |
+| `GET`, `POST` | `/:agentId/conversations` | `/api/agents/:agentId/conversations` |
+| `GET` | `/:agentId/conversation-suggestions` | `/api/agents/:agentId/conversation-suggestions` |
+| `GET`, `PATCH` | `/threads/:threadId/conversation` | `GET /api/threads/:threadId/conversation`, `PATCH /api/threads/:threadId` |
+| `PATCH` | `/channels/:channelId/conversation-start` | `/api/channels/:channelId/conversation-start` |
+| `GET`, `POST` | `/:agentId/todo-templates` | `/api/agents/:agentId/todo-templates` |
+| `PUT` | `/:agentId/todo-templates/:templateId` | `/api/agents/:agentId/todo-templates/:templateId` |
+| `POST` | `/:agentId/todo-templates/:templateId/archive` | `/api/agents/:agentId/todo-templates/:templateId/archive` |
+| `GET`, `POST` | `/:agentId/todos` | `/api/agents/:agentId/todos` |
+| `GET` | `/:agentId/todos/:todoId` | `/api/agents/:agentId/todos/:todoId` |
+| `GET` | `/todos/:todoId` | `/api/todos/:todoId` |
+| `POST` | `/:agentId/todos/:todoId/run` | `/api/agents/:agentId/todos/:todoId/run` |
+| `POST` | `/:agentId/todos/:todoId/steps/:stepKey` | `/api/agents/:agentId/todos/:todoId/steps/:stepKey` |
+| `POST` | `/:agentId/todos/:todoId/cancel` | `/api/agents/:agentId/todos/:todoId/cancel` |
+| `POST` | `/global/:slug/home` | `/api/global-agents/:slug/home` |
+| `GET` | `/personal-assistant` | `/api/personal-assistant` |
+| `POST` | `/personal-assistant/bootstrap` | `/api/personal-assistant/bootstrap` |
+| `POST`, `DELETE` | `/personal-assistant/channels/:channelId` | `/api/channels/:channelId/personal-assistant` |
+| `GET` | `/cards/:cardId` | `/api/agent-cards/:cardId` |
+| `POST` | `/cards/:cardId/respond` | `/api/agent-cards/:cardId/respond` |
+| `POST` | `/designer/chat` | `/api/designer/chat` |
+| `POST` | `/designer/continue-in-chat` | `/api/designer/continue-in-chat` |
+| `POST` | `/thoughts` | `/api/thoughts` |
+| `POST` | `/thoughts/search` | `/api/thoughts/search` |
+| `PUT` | `/thoughts/:thoughtId/outcome` | `/api/thoughts/:id/outcome` |
+| `PUT` | `/thoughts/recalls/:recallId/signal` | `/api/thoughts/recalls/:id/signal` |
+| `POST` | `/thoughts/:thoughtId/link` | `/api/thoughts/:id/link` |
+| `GET` | `/experience/stats` | `/api/experience/stats` |
+| `GET` | `/runs/active` | `/api/runs/active` |
+| `POST` | `/runs/:runId/cancel` | `/api/runs/:runId/cancel` |
+| `POST` | `/runs/:runId/restart` | `/api/runs/:runId/restart` |
+| `POST` | `/runs/:runId/continue` | `/api/runs/:runId/continue` |
+| `GET` | `/outcome-jobs` | `/api/outcome-jobs` |
+| `GET` | `/outcome-jobs/:jobId` | `/api/outcome-jobs/:jobId` |
+| `GET` | `/outcome-jobs/:jobId/graph` | `/api/outcome-jobs/:jobId/graph` |
+| `POST` | `/outcome-jobs/:jobId/finish` | `/api/outcome-jobs/:jobId/finish` |
+| `POST` | `/outcome-jobs/:jobId/stop` | `/api/outcome-jobs/:jobId/stop` |
+| `POST` | `/outcome-jobs/:jobId/save-team` | `/api/outcome-jobs/:jobId/save-team` |
+| `POST` | `/outcome-jobs/:jobId/access/:blockId/resume` | `/api/outcome-jobs/:jobId/access/:blockId/resume` |
+| `GET`, `POST` | `/plans` | `/api/plans` |
+| `GET` | `/plans/:planId` | `/api/plans/:planId` |
+| `POST` | `/plans/:planId/steps` | `/api/plans/:planId/steps` |

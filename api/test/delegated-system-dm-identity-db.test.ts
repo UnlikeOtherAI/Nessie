@@ -11,7 +11,7 @@ import {
   ensureGlobalAgentBootstrap,
 } from '@nessie/team-admin'
 import { enqueueOrchestrateDecide } from '@nessie/db'
-import { resumeSuspendedRun } from '../src/services/run-resume-core.js'
+import { resumeSuspendedRun } from '../src/sections/agents/services/run-resume-core.js'
 import {
   resolveDelegatedRequesterUserId,
   resolveIdentityDelegatedToolIds,

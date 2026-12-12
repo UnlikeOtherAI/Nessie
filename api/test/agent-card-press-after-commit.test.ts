@@ -7,7 +7,7 @@ import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
+import { registerAgentCardRoutes } from '../src/sections/agents/routes/agent-cards.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -96,19 +96,21 @@ const press = async (
     tenant: { organizationId: seed.organizationId },
   } as unknown as AuthorizedActionContext
   const app = Fastify()
-  registerAgentCardRoutes(app, {
-    buildChannelRealtimeScopes,
-    dashboardCredentials: {},
-    mcpSecretStore: {},
-    messageMemoryCaptureConfig: null,
-    prisma,
-    realtimeHub: { publishWs },
-    requireActorContext: () => actorContext,
-  } as unknown as RouteDeps & { dashboardCredentials: unknown })
+  await app.register(async (scoped) => {
+    registerAgentCardRoutes(scoped, {
+      buildChannelRealtimeScopes,
+      dashboardCredentials: {},
+      mcpSecretStore: {},
+      messageMemoryCaptureConfig: null,
+      prisma,
+      realtimeHub: { publishWs },
+      requireActorContext: () => actorContext,
+    } as unknown as Parameters<typeof registerAgentCardRoutes>[1])
+  }, { prefix: '/api/v1/agents' })
   const response = await app.inject({
     method: 'POST',
     payload: { actionKey: 'accept' },
-    url: `/api/agent-cards/${seed.cardId}/respond`,
+    url: `/api/v1/agents/cards/${seed.cardId}/respond`,
   })
   await app.close()
   return response

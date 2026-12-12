@@ -260,7 +260,7 @@ export const ApiPage = () => (
       well and reject when <em>either</em> trips, so one address spraying many accounts
       and one account attacked from many addresses both run into a wall. Sign-in
       defaults to 10 attempts per IP and 5 per email address per ten minutes; posting a
-      message defaults to 60 per minute; writes under <code>/api/agents</code> to 60 per
+      message defaults to 60 per minute; writes under <code>/api/v1/agents</code> to 60 per
       minute. Every threshold is configurable per deployment, so treat these as the
       shipped defaults rather than a contract. Health checks and the realtime streams
       are exempt.
@@ -319,7 +319,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Agents</td>
-          <td><code>/api/agents</code></td>
+          <td><code>/api/v1/agents</code></td>
           <td>Agent definitions, their channel bindings, conversations, to-dos and status.</td>
         </tr>
         <tr>
@@ -374,7 +374,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Runs</td>
-          <td><code>/api/runs</code></td>
+          <td><code>/api/v1/agents/runs</code></td>
           <td>Live agent runs: cancel, continue, restart, bind to an executor.</td>
         </tr>
         <tr>

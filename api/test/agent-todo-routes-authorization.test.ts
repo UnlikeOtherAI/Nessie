@@ -48,24 +48,24 @@ dbTest('a bound channel member can list an agent templates and instances', async
       const createdTemplate = await ownerApp.inject({
         method: 'POST',
         payload: activeTemplatePayload,
-        url: `/api/agents/${seed.agentId}/todo-templates`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates`,
       })
       assert.equal(createdTemplate.statusCode, 201)
       const template = responseData<AgentTodoTemplateRecord>(createdTemplate)
       const createdTodo = await memberApp.inject({
         method: 'POST',
         payload: { templateId: template.id },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       assert.equal(createdTodo.statusCode, 201)
 
       const templates = await memberApp.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todo-templates`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates`,
       })
       const todos = await memberApp.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
 
       assert.equal(templates.statusCode, 200)
@@ -79,16 +79,16 @@ dbTest('a bound channel member can list an agent templates and instances', async
       const archived = await ownerApp.inject({
         method: 'POST',
         payload: {},
-        url: `/api/agents/${seed.agentId}/todo-templates/${template.id}/archive`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates/${template.id}/archive`,
       })
       assert.equal(archived.statusCode, 200)
       const defaultTemplates = await memberApp.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todo-templates`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates`,
       })
       const allTemplates = await memberApp.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todo-templates?includeArchived=true`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates?includeArchived=true`,
       })
       assert.deepEqual(responseData<AgentTodoTemplateRecord[]>(defaultTemplates), [])
       assert.deepEqual(
@@ -134,7 +134,7 @@ dbTest('to-do thread and run links are withheld from a viewer outside that threa
           steps: [{ instructions: 'Keep working.', key: 'work', title: 'Work' }],
           title: 'Linked checklist',
         },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       assert.equal(created.statusCode, 201)
       const todo = responseData<AgentTodoRecord>(created)
@@ -148,7 +148,7 @@ dbTest('to-do thread and run links are withheld from a viewer outside that threa
 
       const hiddenResponse = await memberApp.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}`,
       })
       assert.equal(hiddenResponse.statusCode, 200)
       const hidden = responseData<AgentTodoRecord>(hiddenResponse)
@@ -157,13 +157,13 @@ dbTest('to-do thread and run links are withheld from a viewer outside that threa
 
       const hiddenList = await memberApp.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       assert.equal(responseData<AgentTodoRecord[]>(hiddenList)[0]?.threadId, null)
 
       const visibleResponse = await ownerApp.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}`,
       })
       assert.equal(visibleResponse.statusCode, 200)
       const visible = responseData<AgentTodoRecord>(visibleResponse)
@@ -181,38 +181,38 @@ dbTest('an actor with no path to the agent gets AGENT_NOT_FOUND on every route',
     const templateId = randomUUID()
     const todoId = randomUUID()
     const routes = [
-      { method: 'GET' as const, url: `/api/agents/${seed.agentId}/todo-templates` },
+      { method: 'GET' as const, url: `/api/v1/agents/${seed.agentId}/todo-templates` },
       {
         method: 'POST' as const,
         payload: activeTemplatePayload,
-        url: `/api/agents/${seed.agentId}/todo-templates`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates`,
       },
       {
         method: 'PUT' as const,
         payload: { name: 'Hidden update' },
-        url: `/api/agents/${seed.agentId}/todo-templates/${templateId}`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates/${templateId}`,
       },
       {
         method: 'POST' as const,
         payload: {},
-        url: `/api/agents/${seed.agentId}/todo-templates/${templateId}/archive`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates/${templateId}/archive`,
       },
-      { method: 'GET' as const, url: `/api/agents/${seed.agentId}/todos` },
+      { method: 'GET' as const, url: `/api/v1/agents/${seed.agentId}/todos` },
       {
         method: 'POST' as const,
         payload: { templateId },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       },
-      { method: 'GET' as const, url: `/api/agents/${seed.agentId}/todos/${todoId}` },
+      { method: 'GET' as const, url: `/api/v1/agents/${seed.agentId}/todos/${todoId}` },
       {
         method: 'POST' as const,
         payload: { status: 'completed' },
-        url: `/api/agents/${seed.agentId}/todos/${todoId}/steps/hidden-step`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todoId}/steps/hidden-step`,
       },
       {
         method: 'POST' as const,
         payload: {},
-        url: `/api/agents/${seed.agentId}/todos/${todoId}/cancel`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todoId}/cancel`,
       },
     ]
 
@@ -233,7 +233,7 @@ dbTest('todosEnabled false returns AGENT_TODOS_DISABLED on every route', async (
     const app = createAgentTodoRouteApp(prisma, seed, 'owner')
     const templateId = randomUUID()
     const todoId = randomUUID()
-    const prefix = `/api/agents/${seed.disabledAgentId}`
+    const prefix = `/api/v1/agents/${seed.disabledAgentId}`
     const routes = [
       { method: 'GET' as const, url: `${prefix}/todo-templates` },
       { method: 'POST' as const, payload: activeTemplatePayload, url: `${prefix}/todo-templates` },
@@ -278,7 +278,7 @@ dbTest('template writes are owner-only while members can create and tick instanc
       const ownerCreate = await ownerApp.inject({
         method: 'POST',
         payload: activeTemplatePayload,
-        url: `/api/agents/${seed.agentId}/todo-templates`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates`,
       })
       assert.equal(ownerCreate.statusCode, 201)
       const template = responseData<AgentTodoTemplateRecord>(ownerCreate)
@@ -287,17 +287,17 @@ dbTest('template writes are owner-only while members can create and tick instanc
         {
           method: 'POST' as const,
           payload: activeTemplatePayload,
-          url: `/api/agents/${seed.agentId}/todo-templates`,
+          url: `/api/v1/agents/${seed.agentId}/todo-templates`,
         },
         {
           method: 'PUT' as const,
           payload: { name: 'Member rewrite' },
-          url: `/api/agents/${seed.agentId}/todo-templates/${template.id}`,
+          url: `/api/v1/agents/${seed.agentId}/todo-templates/${template.id}`,
         },
         {
           method: 'POST' as const,
           payload: {},
-          url: `/api/agents/${seed.agentId}/todo-templates/${template.id}/archive`,
+          url: `/api/v1/agents/${seed.agentId}/todo-templates/${template.id}/archive`,
         },
       ]
       for (const route of deniedWrites) {
@@ -309,14 +309,14 @@ dbTest('template writes are owner-only while members can create and tick instanc
       const created = await memberApp.inject({
         method: 'POST',
         payload: { templateId: template.id },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       assert.equal(created.statusCode, 201)
       const todo = responseData<AgentTodoRecord>(created)
       const ticked = await memberApp.inject({
         method: 'POST',
         payload: { note: 'Evidence collected.', status: 'completed' },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/steps/collect-evidence`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/steps/collect-evidence`,
       })
       assert.equal(ticked.statusCode, 200)
       const current = responseData<AgentTodoRecord>(ticked)
@@ -340,7 +340,7 @@ dbTest('a non-creator member gets a reason-coded refusal for tick and cancel', a
           steps: [{ key: 'owned-step', title: 'Owned step', instructions: 'Do it.' }],
           title: 'Member-owned checklist',
         },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       assert.equal(created.statusCode, 201)
       const todo = responseData<AgentTodoRecord>(created)
@@ -349,12 +349,12 @@ dbTest('a non-creator member gets a reason-coded refusal for tick and cancel', a
         {
           method: 'POST' as const,
           payload: { status: 'completed' },
-          url: `/api/agents/${seed.agentId}/todos/${todo.id}/steps/owned-step`,
+          url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/steps/owned-step`,
         },
         {
           method: 'POST' as const,
           payload: {},
-          url: `/api/agents/${seed.agentId}/todos/${todo.id}/cancel`,
+          url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/cancel`,
         },
       ]) {
         const response = await peerApp.inject(route)

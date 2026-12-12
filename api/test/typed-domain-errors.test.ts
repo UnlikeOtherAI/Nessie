@@ -7,7 +7,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { registerMailboxRoutes } from '../src/routes/mailbox.js'
-import { registerPlanRoutes } from '../src/routes/plans.js'
+import { registerPlanRoutes } from '../src/sections/agents/routes/plans.js'
 import { registerToolRoutes } from '../src/routes/tools.js'
 import { registerExecutionEnvironmentRoutes } from '../src/routes/execution-environments.js'
 import { registerCapabilityRoutes } from '../src/routes/capabilities.js'
@@ -204,12 +204,20 @@ dbTest('execution-environments: a channelId outside the org maps to 404 EXECUTIO
 dbTest('plans: two steps racing for the same sequence leave one PLAN_STEP_SEQUENCE_CONFLICT', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerPlanRoutes, prisma, actorFor(s))
+  const app = buildApp(
+    (instance, deps) => {
+      void instance.register(async (scoped) => {
+        registerPlanRoutes(scoped, deps)
+      }, { prefix: '/api/v1/agents' })
+    },
+    prisma,
+    actorFor(s),
+  )
   try {
     const created = await app.inject({
       method: 'POST',
       payload: { goal: 'Ship the thing' },
-      url: '/api/plans',
+      url: '/api/v1/agents/plans',
     })
     assert.equal(created.statusCode, 201, created.body)
     const planId = (created.json() as { data: { id: string } }).data.id
@@ -218,12 +226,12 @@ dbTest('plans: two steps racing for the same sequence leave one PLAN_STEP_SEQUEN
       app.inject({
         method: 'POST',
         payload: { sequence: 0, title: 'Step A', type: 'task' },
-        url: `/api/plans/${planId}/steps`,
+        url: `/api/v1/agents/plans/${planId}/steps`,
       }),
       app.inject({
         method: 'POST',
         payload: { sequence: 0, title: 'Step B', type: 'task' },
-        url: `/api/plans/${planId}/steps`,
+        url: `/api/v1/agents/plans/${planId}/steps`,
       }),
     ])
     const statuses = [first.statusCode, second.statusCode].sort()

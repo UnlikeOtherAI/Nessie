@@ -179,7 +179,7 @@ try {
   const teamName = (await prisma.team.findUniqueOrThrow({ where: { id: scope.teamId } })).name
   await prepareTeam(prisma, { ownerId, teamId: scope.teamId })
   // A shared agent, as a person creates one.
-  const created = await request('/api/agents', {
+  const created = await request('/api/v1/agents', {
     body: { name: 'Sales Assistant', systemPrompt: 'Works the team’s customer records.' },
     method: 'POST', token: seed.token,
   })

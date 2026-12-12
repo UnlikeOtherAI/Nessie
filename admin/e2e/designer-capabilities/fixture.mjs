@@ -58,7 +58,7 @@ export const seedDesignerFixture = async (prisma, seedScope) => {
     provider: 'kimi', providerAccountId: randomUUID(),
   } })
   const { ensurePersonalAssistantBootstrap } =
-    await import('../../../api/src/services/personal-assistant.ts')
+    await import('../../../api/src/sections/agents/public.ts')
   const assistant = await ensurePersonalAssistantBootstrap(prisma, {
     organizationId: scope.organizationId, userId: scope.userId,
   })

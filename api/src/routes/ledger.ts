@@ -41,7 +41,7 @@ import {
 import {
   clampRunTimingLimit,
   getRecentRunTimings,
-} from '../services/run-timing-summary.js'
+} from '../sections/agents/public.js'
 import type { RouteDeps } from './types.js'
 
 /**

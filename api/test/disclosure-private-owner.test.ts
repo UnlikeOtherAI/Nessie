@@ -8,7 +8,7 @@ import {
   loadAgentActivity,
   loadAgentMessages,
   loadRunToolCalls,
-} from '../src/services/agent-read-model.js'
+} from '../src/sections/agents/services/agent-read-model.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

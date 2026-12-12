@@ -36,6 +36,6 @@ test('team availability calls team-scoped catalogue endpoints', () => {
 })
 
 test('editing an agent asks for that agent team model policy explicitly', () => {
-  assert.match(agentQueriesSource, /\/api\/agents\/models\?agentId=/)
+  assert.match(agentQueriesSource, /\/api\/v1\/agents\/models\?agentId=/)
   assert.match(agentFormSource, /useAgentModelOptions\(agent\?\.id\)/)
 })

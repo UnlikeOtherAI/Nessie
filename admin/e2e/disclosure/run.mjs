@@ -193,7 +193,7 @@ const main = async () => {
       { agentId: fixture.scope.agentId, kind: 'agent' }]
     await setActivitySubscriptions(audiencePage.page, publicAgentScopes)
     await reloadWithRealtimeProbes(audiencePage.page, audienceToken, publicAgentScopes)
-    assert.ok((await api('/api/agents', audienceToken)).data.some((agent) => agent.id === fixture.scope.agentId),
+    assert.ok((await api('/api/v1/agents', audienceToken)).data.some((agent) => agent.id === fixture.scope.agentId),
       'the public-channel reader can select the shared agent through the normal directory')
 
     await assertKeyboardMentionSelection(
@@ -308,15 +308,15 @@ const main = async () => {
 
     for (const [label, token] of [['group reader', audienceToken], ['agent owner', ownerToken]]) {
       for (const path of [
-        `/api/agents/${fixture.scope.agentId}/messages`,
-        `/api/agents/${fixture.scope.agentId}/activity`,
+        `/api/v1/agents/${fixture.scope.agentId}/messages`,
+        `/api/v1/agents/${fixture.scope.agentId}/activity`,
       ]) {
         const response = await fetch(`${API_URL}${path}`, { headers: { authorization: `Bearer ${token}` } })
         assert.equal(response.status, 200, `${label} can reach the visible shared agent: ${path}`)
         assertWithheld(await response.text(), `${label} ${path}`)
       }
       const toolsResponse = await fetch(
-        `${API_URL}/api/agents/${fixture.scope.agentId}/runs/${firstRun.id}/tools`,
+        `${API_URL}/api/v1/agents/${fixture.scope.agentId}/runs/${firstRun.id}/tools`,
         { headers: { authorization: `Bearer ${token}` } },
       )
       assert.equal(toolsResponse.status, 200, `${label} receives a filtered private run-tool response`)

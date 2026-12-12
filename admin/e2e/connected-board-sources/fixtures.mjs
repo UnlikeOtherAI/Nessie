@@ -98,7 +98,7 @@ export const createConnectedBoardSourceFixtures = () => {
   const noTicketWork = { cards: [], pickups: [], viewerCanCreateTriggers: false }
 
   const shell = (pathname) => {
-    if (pathname === '/api/agents' || pathname === '/api/agents/all') return teamAgents
+    if (pathname === '/api/v1/agents' || pathname === '/api/v1/agents/all') return teamAgents
     if (pathname === '/api/users') return watcherPeople
     if (pathname === '/api/channels' || pathname === '/api/teams' || pathname === '/api/favorites') return []
     if (pathname === '/api/integrations/products') return []
@@ -106,7 +106,7 @@ export const createConnectedBoardSourceFixtures = () => {
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/workflow-runs') return []
     if (pathname === '/api/direct-messages/unread') return { items: [] }
-    if (pathname === '/api/personal-assistant') return null
+    if (pathname === '/api/v1/agents/personal-assistant') return null
     if (pathname === '/api/alerts' || pathname === '/api/presence') return []
     // The shell's platform announcements: no banner, and a feed with nothing
     // in it.
