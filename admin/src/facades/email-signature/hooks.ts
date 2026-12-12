@@ -1,44 +1,34 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   MailboxSignatureSettingsSchema,
   NamedSignatureSchema,
   SignatureCatalogSchema,
   SignatureChoiceSchema,
-  type NamedSignatureBody,
-  type SignatureCatalog,
   SignatureFieldSchema,
   SignatureOverviewSchema,
   SignatureTemplateSchema,
   SignatureValuesSchema,
   type CreateSignatureFieldBody,
-  type SignatureOverview,
   type MailboxSignatureSettings,
+  type NamedSignatureBody,
+  type SignatureCatalog,
+  type SignatureOverview,
   type UpdateMailboxSignatureSettingsBody,
   type UpdateSignatureFieldBody,
   type UpdateSignatureTemplateBody,
 } from '@nessie/schemas'
-
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { emailSignatureKeys } from './keys'
-
-/**
- * Company email signature (docs/plans/2026-10-21-email-signatures.md):
- * an organisation default, named templates, admin-defined merge fields, the values a
- * person fills for them, and each mailbox's signature settings.
- */
 
 const BASE = '/api/email-signature'
 
-export const useSignatureOverview = (enabled = true) => {
-  const client = useApiClient()
-  return useQuery({
+export const useSignatureOverview = (enabled = true) =>
+  useApiQuery({
     enabled,
+    path: BASE,
     queryKey: emailSignatureKeys.overview,
-    queryFn: () => client.get(BASE, SignatureOverviewSchema),
+    schema: SignatureOverviewSchema,
   })
-}
 
 const useSignatureCatalogKey = () => {
   const { me } = useAuthSession()
@@ -46,22 +36,23 @@ const useSignatureCatalogKey = () => {
 }
 
 export const useSignatureCatalog = () => {
-  const client = useApiClient()
   const queryKey = useSignatureCatalogKey()
-  return useQuery({ queryKey, queryFn: () => client.get(`${BASE}/catalog`, SignatureCatalogSchema),
-    enabled: Boolean(queryKey[4]), placeholderData: undefined })
+  return useApiQuery({
+    enabled: Boolean(queryKey[4]),
+    path: `${BASE}/catalog`,
+    queryKey,
+    schema: SignatureCatalogSchema,
+  })
 }
 
 export const useChooseSignature = () => {
-  const client = useApiClient()
-  const cache = useQueryClient()
   const key = useSignatureCatalogKey()
-  return useMutation({
-    mutationFn: (signatureId: string | null) =>
-      client.put(`${BASE}/choice`, { signatureId }, undefined, SignatureChoiceSchema),
-    onSuccess: ({ signatureId }) => {
-      cache.setQueryData<SignatureCatalog>(key, (current) => current ? { ...current, signatureId } : current)
-      void cache.invalidateQueries({ queryKey: key })
+  return useApiMutation({
+    invalidate: [key],
+    mutationFn: (api, signatureId: string | null) =>
+      api.put(`${BASE}/choice`, { signatureId }, undefined, SignatureChoiceSchema),
+    onSuccess: ({ signatureId }, _vars, { queryClient }) => {
+      queryClient.setQueryData<SignatureCatalog>(key, (current) => (current ? { ...current, signatureId } : current))
     },
   })
 }
@@ -69,126 +60,83 @@ export const useChooseSignature = () => {
 type SignatureWrite = { id: string; template: NamedSignatureBody }
   | { scope: 'organization' | 'team'; template: NamedSignatureBody }
 
-export const useSaveNamedSignature = () => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (write: SignatureWrite) => 'id' in write
-      ? client.put(`${BASE}/templates/${encodeURIComponent(write.id)}`, write.template, undefined, NamedSignatureSchema)
-      : client.post(`${BASE}/templates`, write, undefined, NamedSignatureSchema),
-    onSuccess: () => cache.invalidateQueries({ queryKey: emailSignatureKeys.catalogs }),
+export const useSaveNamedSignature = () =>
+  useApiMutation({
+    invalidate: [emailSignatureKeys.catalogs],
+    mutationFn: (api, write: SignatureWrite) => ('id' in write
+      ? api.put(`${BASE}/templates/${encodeURIComponent(write.id)}`, write.template, undefined, NamedSignatureSchema)
+      : api.post(`${BASE}/templates`, write, undefined, NamedSignatureSchema)),
   })
-}
 
-export const useDeleteNamedSignature = () => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => client.delete(`${BASE}/templates/${encodeURIComponent(id)}`),
-    onSuccess: () => void cache.invalidateQueries({ queryKey: emailSignatureKeys.catalogs }),
+export const useDeleteNamedSignature = () =>
+  useApiMutation({
+    invalidate: [emailSignatureKeys.catalogs],
+    mutationFn: (api, id: string) => api.delete(`${BASE}/templates/${encodeURIComponent(id)}`),
   })
-}
 
-export const useUpdateSignatureTemplate = () => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    // The route answers with the saved template alone, not the overview — the
-    // first live save was refused client-side by parsing it as the overview.
-    mutationFn: (body: UpdateSignatureTemplateBody) =>
-      client.put(`${BASE}/template`, body, undefined, SignatureTemplateSchema),
-    onSuccess: (template) => {
-      cache.setQueryData<SignatureOverview>(
+export const useUpdateSignatureTemplate = () =>
+  useApiMutation({
+    invalidate: [emailSignatureKeys.overview, emailSignatureKeys.mailboxes],
+    mutationFn: (api, body: UpdateSignatureTemplateBody) =>
+      api.put(`${BASE}/template`, body, undefined, SignatureTemplateSchema),
+    onSuccess: (template, _vars, { queryClient }) => {
+      queryClient.setQueryData<SignatureOverview>(
         emailSignatureKeys.overview,
         (current) => (current ? { ...current, template } : current),
       )
-      void cache.invalidateQueries({ queryKey: emailSignatureKeys.overview })
-      void cache.invalidateQueries({ queryKey: emailSignatureKeys.mailboxes })
     },
   })
-}
 
-export const useCreateSignatureField = () => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (body: CreateSignatureFieldBody) =>
-      client.post(`${BASE}/fields`, body, undefined, SignatureFieldSchema),
-    onSuccess: () => void cache.invalidateQueries({ queryKey: emailSignatureKeys.overview }),
+export const useCreateSignatureField = () =>
+  useApiMutation({
+    invalidate: [emailSignatureKeys.overview],
+    mutationFn: (api, body: CreateSignatureFieldBody) => api.post(`${BASE}/fields`, body, undefined, SignatureFieldSchema),
   })
-}
 
-export const useUpdateSignatureField = () => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: ({ fieldId, ...body }: UpdateSignatureFieldBody & { fieldId: string }) =>
-      client.patch(`${BASE}/fields/${encodeURIComponent(fieldId)}`, body, undefined, SignatureFieldSchema),
-    onSuccess: () => void cache.invalidateQueries({ queryKey: emailSignatureKeys.overview }),
+export const useUpdateSignatureField = () =>
+  useApiMutation({
+    invalidate: [emailSignatureKeys.overview],
+    mutationFn: (api, { fieldId, ...body }: UpdateSignatureFieldBody & { fieldId: string }) =>
+      api.patch(`${BASE}/fields/${encodeURIComponent(fieldId)}`, body, undefined, SignatureFieldSchema),
   })
-}
 
-export const useDeleteSignatureField = () => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (fieldId: string) => client.delete(`${BASE}/fields/${encodeURIComponent(fieldId)}`),
-    onSuccess: () => void cache.invalidateQueries({ queryKey: emailSignatureKeys.overview }),
+export const useDeleteSignatureField = () =>
+  useApiMutation({
+    invalidate: [emailSignatureKeys.overview],
+    mutationFn: (api, fieldId: string) => api.delete(`${BASE}/fields/${encodeURIComponent(fieldId)}`),
   })
-}
 
-/** The fill-in form: a person's own values, or anyone's for an org admin. */
-export const useSignatureValues = (userId: string | null) => {
-  const client = useApiClient()
-  return useQuery({
+export const useSignatureValues = (userId: string | null) =>
+  useApiQuery({
     enabled: Boolean(userId),
-    // Somebody's contact details; never another person's under this name.
-    placeholderData: undefined,
+    path: `${BASE}/values/${encodeURIComponent(userId ?? '')}`,
     queryKey: emailSignatureKeys.values(userId ?? 'none'),
-    queryFn: () =>
-      client.get(`${BASE}/values/${encodeURIComponent(userId ?? '')}`, SignatureValuesSchema),
+    schema: SignatureValuesSchema,
   })
-}
 
-export const useUpdateSignatureValues = (userId: string | null) => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (values: Record<string, string>) =>
-      client.put(`${BASE}/values/${encodeURIComponent(userId ?? '')}`, { values }, undefined, SignatureValuesSchema),
-    onSuccess: (saved) => cache.setQueryData(emailSignatureKeys.values(userId ?? 'none'), saved),
-  })
-}
-
-/** A connected mailbox's or Gmail account's settings, by its `<kind>:<id>` account id. */
-export const useMailboxSignatureSettings = (accountId: string | null) => {
-  const client = useApiClient()
-  return useQuery({
-    enabled: Boolean(accountId),
-    placeholderData: undefined,
-    queryKey: emailSignatureKeys.mailbox(accountId ?? 'none'),
-    queryFn: () =>
-      client.get(
-        `/api/accounts/${encodeURIComponent(accountId ?? '')}/signature`,
-        MailboxSignatureSettingsSchema,
-      ),
-  })
-}
-
-export const useSetMailboxSignatureSettings = (accountId: string | null) => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (body: UpdateMailboxSignatureSettingsBody) =>
-      client.put(
-        `/api/accounts/${encodeURIComponent(accountId ?? '')}/signature`,
-        body,
-        undefined,
-        MailboxSignatureSettingsSchema,
-      ),
-    onSuccess: (settings: MailboxSignatureSettings) => {
-      cache.setQueryData(emailSignatureKeys.mailbox(accountId ?? 'none'), settings)
-      void cache.invalidateQueries({ queryKey: emailSignatureKeys.overview })
+export const useUpdateSignatureValues = (userId: string | null) =>
+  useApiMutation({
+    mutationFn: (api, values: Record<string, string>) =>
+      api.put(`${BASE}/values/${encodeURIComponent(userId ?? '')}`, { values }, undefined, SignatureValuesSchema),
+    onSuccess: (saved, _vars, { queryClient }) => {
+      queryClient.setQueryData(emailSignatureKeys.values(userId ?? 'none'), saved)
     },
   })
-}
+
+export const useMailboxSignatureSettings = (accountId: string | null) =>
+  useApiQuery({
+    enabled: Boolean(accountId),
+    path: `/api/accounts/${encodeURIComponent(accountId ?? '')}/signature`,
+    queryKey: emailSignatureKeys.mailbox(accountId ?? 'none'),
+    schema: MailboxSignatureSettingsSchema,
+  })
+
+export const useSetMailboxSignatureSettings = (accountId: string | null) =>
+  useApiMutation<MailboxSignatureSettings, UpdateMailboxSignatureSettingsBody>({
+    invalidate: [emailSignatureKeys.overview],
+    mutationFn: (api, body) =>
+      api.put(`/api/accounts/${encodeURIComponent(accountId ?? '')}/signature`, body, undefined, MailboxSignatureSettingsSchema),
+    onSuccess: (settings, _vars, { queryClient }) => {
+      queryClient.setQueryData(emailSignatureKeys.mailbox(accountId ?? 'none'), settings)
+    },
+  })

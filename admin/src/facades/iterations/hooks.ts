@@ -1,10 +1,8 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import { projectKeys } from '../projects/keys'
 import { refreshProjectAdministrationAfterForbidden } from '../projects/administration'
 import { taskKeys } from '../tasks/keys'
 import { iterationKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
 export type IterationStatus = 'planned' | 'active' | 'completed'
 
@@ -51,63 +49,39 @@ export type ProjectInsights = {
   } | null
 }
 
-export const useProjectInsights = (projectId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<ProjectInsights>({
-    placeholderData: keepPreviousData,
+export const useProjectInsights = (projectId?: string) =>
+  useApiQuery<ProjectInsights>({
+    enabled: Boolean(projectId),
+    keepPrevious: true,
+    path: `/api/projects/${projectId}/insights`,
     queryKey: projectKeys.insights(projectId ?? ''),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/insights`),
-    enabled: Boolean(projectId),
   })
-}
 
-export const useIterations = (projectId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<Iteration[]>({
-    placeholderData: keepPreviousData,
+export const useIterations = (projectId?: string) =>
+  useApiQuery<Iteration[]>({
+    enabled: Boolean(projectId),
+    keepPrevious: true,
+    path: `/api/projects/${projectId}/iterations`,
     queryKey: iterationKeys.forProject(projectId ?? ''),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/iterations`),
-    enabled: Boolean(projectId),
   })
-}
 
-export const useCreateIteration = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: CreateIterationInput) =>
-      apiClient.post<Iteration>(`/api/projects/${projectId}/iterations`, input),
-    onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: iterationKeys.forProject(projectId) }),
+export const useCreateIteration = (projectId: string) =>
+  useApiMutation<Iteration, CreateIterationInput>({
+    invalidate: [iterationKeys.forProject(projectId)],
+    mutationFn: (api, input) => api.post(`/api/projects/${projectId}/iterations`, input),
+    onError: (error, _vars, { queryClient }) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
   })
-}
 
-export const useUpdateIteration = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { id: string } & UpdateIterationInput) => {
-      const { id, ...body } = input
-      return apiClient.patch<Iteration>(`/api/iterations/${id}`, body)
-    },
-    onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: iterationKeys.forProject(projectId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
-    },
+export const useUpdateIteration = (projectId: string) =>
+  useApiMutation<Iteration, { id: string } & UpdateIterationInput>({
+    invalidate: [iterationKeys.forProject(projectId), taskKeys.all],
+    mutationFn: (api, { id, ...body }) => api.patch(`/api/iterations/${id}`, body),
+    onError: (error, _vars, { queryClient }) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
   })
-}
 
-export const useDeleteIteration = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (iterationId: string) =>
-      apiClient.delete<{ ok: true }>(`/api/iterations/${iterationId}`),
-    onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: iterationKeys.forProject(projectId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
-    },
+export const useDeleteIteration = (projectId: string) =>
+  useApiMutation<{ ok: true }, string>({
+    invalidate: [iterationKeys.forProject(projectId), taskKeys.all],
+    mutationFn: (api, iterationId) => api.delete(`/api/iterations/${iterationId}`),
+    onError: (error, _vars, { queryClient }) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
   })
-}

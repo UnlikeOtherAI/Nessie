@@ -103,6 +103,7 @@ export const useAdmittedQuery = <TData>({
 }
 
 export type ApiMutationOptions<TData, TVariables> = {
+  gcTime?: number
   /** Query keys invalidated automatically on success. */
   invalidate?: readonly QueryKey[] | ((data: TData, variables: TVariables) => readonly QueryKey[])
   mutationFn: (apiClient: ApiClient, variables: TVariables) => Promise<TData>
@@ -114,6 +115,7 @@ export type ApiMutationOptions<TData, TVariables> = {
     context: { queryClient: QueryClient },
   ) => unknown
   onSuccess?: (data: TData, variables: TVariables, context: { queryClient: QueryClient }) => unknown
+  scope?: { id: string }
 }
 
 /**
@@ -121,15 +123,19 @@ export type ApiMutationOptions<TData, TVariables> = {
  * `useApiClient()`, and declarative query-key invalidation.
  */
 export const useApiMutation = <TData = unknown, TVariables = void>({
+  gcTime,
   invalidate,
   mutationFn,
   onError,
   onSettled,
   onSuccess,
+  scope,
 }: ApiMutationOptions<TData, TVariables>) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation<TData, Error, TVariables>({
+    ...(gcTime !== undefined ? { gcTime } : {}),
+    ...(scope ? { scope } : {}),
     mutationFn: (variables) => mutationFn(apiClient, variables),
     onError: onError ? (error, variables) => onError(error, variables, { queryClient }) : undefined,
     onSettled: onSettled
