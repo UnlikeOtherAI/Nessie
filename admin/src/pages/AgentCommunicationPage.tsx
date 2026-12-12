@@ -1,4 +1,3 @@
-import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +7,7 @@ import { buildFeedItems } from '../components/features/channels/channel-feed'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { communicationHistoryPath, useAgentCommunication } from '../facades/agents/communications'
-import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
+import { useBack } from '../navigation/useBack'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import type { AgentRecord, ThreadMessageRecord } from '../lib/api-client'
 
@@ -21,8 +20,6 @@ export const AgentCommunicationPage = () => {
   const { agentId, communicationId } = useParams<{ agentId: string; communicationId: string }>()
   const { t, i18n } = useTranslation('agentConversations')
   const { token, me } = useAuthSession()
-  const navigate = useOpenRoute()
-  const navigation = usePhoneNavigation()
   const query = useAgentCommunication(agentId, communicationId)
   const detail = query.isError ? undefined : query.data
   const messages = useMemo<ThreadMessageRecord[]>(() => detail?.messages.map((message) => ({
@@ -30,11 +27,7 @@ export const AgentCommunicationPage = () => {
     ...(message.notice ? { metadata: { agentPresentationNotice: message.notice } } : {}),
   })) ?? [], [detail])
   const identities = useMemo(() => new Map(detail?.participants.map((person) => [person.id, person]) ?? []), [detail])
-  const fallback = communicationHistoryPath(agentId ?? '')
-  const back = () => {
-    if (navigation) navigation.back({ fallback })
-    else void navigate(fallback)
-  }
+  const back = useBack(communicationHistoryPath(agentId ?? ''), { replace: false })
   return (
     <div className="flex h-full min-w-0 flex-col" data-testid="agent-communication-detail">
       <ScreenHeader title={detail?.title ?? t('panel.title')} backLabel={t('navigation.parents.backConversations', { ns: 'shell' })} onBack={back} />

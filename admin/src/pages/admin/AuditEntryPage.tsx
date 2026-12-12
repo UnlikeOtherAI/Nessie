@@ -1,5 +1,4 @@
 import { auditLogPath } from '../../components/features/audit/audit-filters'
-import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -11,7 +10,7 @@ import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useAuditEntry } from '../../facades/audit/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+import { useBack } from '../../navigation/useBack'
 
 /**
  * Admin › Security › one audit entry (`/admin/security/audit/:entryId`),
@@ -23,14 +22,7 @@ export const AuditEntryPage = () => {
   const { entryId } = useParams<{ entryId: string }>()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const entry = useAuditEntry(entryId, isOrganizationAdmin)
-  const navigation = usePhoneNavigation()
-  const navigate = useOpenRoute()
-  // Back pops to the filtered trail the row was opened from; a cold link
-  // lands on the trail itself.
-  const back = () => {
-    if (navigation) navigation.back({ fallback: auditLogPath({}) })
-    else void navigate(auditLogPath({}))
-  }
+  const back = useBack(auditLogPath({}))
 
   return (
     <section className="flex h-full min-h-0 flex-col">
