@@ -40,7 +40,7 @@ Additional facts:
   normalizing into the `CommsEvent`
   store via the provider-agnostic `@nessie/comms-connect` core. Env names
   match the API OAuth-start source of truth
-  (`api/src/routes/comms/oauth-config.ts`).
+  (`api/src/services/comms/oauth-config.ts`).
 - Prisma-aware credential loading lives in `@nessie/team-admin`, shared
   by API and worker: it decrypts only the selected connection, serializes
   expired token refresh under a credential-row lock, preserves a stored
@@ -123,7 +123,7 @@ operator turns it on:
   `integrations.slackPostingEnabled`), `true` or `false`. Unset, it is
   `false`; any other value stops the process.
 - **Enforced** in two places. The Slack start asks for `chat:write` only when
-  it is on (`getCommsOAuthConfig` in `api/src/routes/comms/oauth-config.ts`,
+  it is on (`getCommsOAuthConfig` in `api/src/services/comms/oauth-config.ts`,
   which every start reads with the setting). When it is off, runs never admit
   `slack_message_post` (`operatorWithheldToolIds` in
   `worker/src/run/execute/operator-withheld-tools.ts`, added to the withheld

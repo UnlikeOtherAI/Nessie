@@ -133,7 +133,7 @@ didn't connect" when the address comes back with `error`. Settings › Accounts
 passes nothing and keeps its behaviour.
 
 The server keeps `returnTo` only when it sits under the selected team's own
-app address (`api/src/routes/comms/return-address.ts`). A family uses its
+app address (`api/src/services/comms/return-address.ts`). A family uses its
 family address (`NESSIE_FAMILY_ORIGIN` + `/app`) when configured. A work team
 can return to its registered `<organisation>.<base>/<team>` address, resolved
 from the selected team's UOA binding. The shared admin origin
