@@ -41,11 +41,11 @@ const agentWithRun = (status: RunStatus) => {
     systemManaged: false,
     updatedAt: now,
   })
-  type RunsQuery = { include: { runs: { where: { status: { in: string[] } } } } }
+  type RunsQuery = { runs: { where: { status: { in: string[] } } } }
   return {
     agent: {
-      findFirst: async ({ include }: RunsQuery) => agentRow(include.runs.where.status.in),
-      findMany: async ({ include }: RunsQuery) => [agentRow(include.runs.where.status.in)],
+      findFirst: async ({ include }: { include: RunsQuery }) => agentRow(include.runs.where.status.in),
+      findMany: async ({ select }: { select: RunsQuery }) => [agentRow(select.runs.where.status.in)],
     },
     runBasisScope: { findMany: async () => [] },
   } as unknown as PrismaClient

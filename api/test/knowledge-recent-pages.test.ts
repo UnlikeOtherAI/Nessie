@@ -100,6 +100,7 @@ const pagesBySpace: Record<string, KnowledgeRecentPageRecord> = {
 type ProviderCall = ListRecentPagesInput
 
 const makeApp = (options: {
+  withheldPageId?: string
   projectAccessible?: boolean
   projectMemberships?: string[]
 } = {}) => {
@@ -131,12 +132,11 @@ const makeApp = (options: {
   // A provider that resolves the same access question the SQL pre-filter
   // encodes, so the route test proves the viewer actually reaches it.
   const knowledgeProvider = {
-    // The route re-reads each recent page and checks its retained versions
-    // against the viewer's disclosure; these fixtures carry no restricted
-    // version, and the check needs only the page's identity.
-    getPage: async (requestedOrganizationId: string, id: string) =>
-      ({ id, organizationId: requestedOrganizationId }) as never,
-    listVersions: async () => [],
+    listPageSummaries: async (input: { organizationId: string; pageIds: string[] }) => {
+      assert.equal(input.organizationId, organizationId)
+      return Object.values(pagesBySpace).filter(page =>
+        input.pageIds.includes(page.id) && page.id !== options.withheldPageId)
+    },
     listRecentPages: async (input: ListRecentPagesInput) => {
       calls.push(input)
       const readable = [openSpace, privateSpace].filter((space) =>
@@ -170,6 +170,14 @@ test('recent pages never leak a space the caller cannot read', async () => {
     [openPageId],
   )
   await app.close()
+})
+
+test('recent pages exclude a readable space’s page when the disclosure check withholds its summary', async t => {
+  const { app } = makeApp({ withheldPageId: openPageId })
+  t.after(() => app.close())
+  const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/recent-pages?projectId=${projectId}` })
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(response.json().data, [])
 })
 
 test('recent pages hide even the project-visible space from a non-member', async () => {
