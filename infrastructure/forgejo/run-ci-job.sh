@@ -12,15 +12,17 @@ network=nessie-ci
 runner_image=data.forgejo.org/forgejo/runner@sha256:89b58bbed7d829a0a9f50044440c6d7139df656fdb0e47767c1d7b46e48da3ac
 engine_image=docker@sha256:5e9c9ba41ba85de700f2b27e8fca05e85c05c68a5412ac7fd790b07fe039262f
 inner=(docker exec -i "$engine" docker -H unix:///run/user/1000/docker.sock)
-# A slot's engine runs on four CPUs, and each CPU serves two slots. A job then
-# sizes itself for four CPUs: Node runs three test files at once, where it ran
-# eleven in every slot when it saw the whole machine.
+# Each slot gets a soft 6-CPU CFS budget (instead of hard 4-CPU pinning) so
+# when only 1 or 2 PRs are active they burst across all 12 host CPUs with zero
+# stranded cores, while explicit --test-concurrency and TURBO_CONCURRENCY prevent
+# worker stampedes when all 6 slots are busy.
 cpus=$(nproc)
-row=$(( cpus >= 4 ? cpus / 4 : 1 ))
-first=$(( ((slot - 1) * 4 + (slot - 1) / row * 2) % cpus ))
-cpuset=$(( first % cpus )),$(( (first + 1) % cpus )),$(( (first + 2) % cpus )),$(( (first + 3) % cpus ))
+slot_cpus=${NESSIE_CI_SLOT_CPUS:-$(( cpus >= 6 ? 6 : cpus ))}
+local_cache=/var/cache/nessie-forgejo/local
+mkdir -p "$local_cache/turbo" "$local_cache/compile-cache" "$local_cache/tsbuildinfo"
+chmod 1777 "$local_cache" "$local_cache/turbo" "$local_cache/compile-cache" "$local_cache/tsbuildinfo"
 # The engine is replaced when what it should be started with changes.
-spec="$engine_image cpuset=$cpuset memory=16g"
+spec="$engine_image cpus=$slot_cpus memory=16g cache=$local_cache"
 
 # A restarted supervisor can reattach to a job it already launched.
 if [[ $(docker inspect -f '{{.State.Running}}' "$runner" 2>/dev/null || true) == true ]]; then
@@ -52,9 +54,10 @@ start_engine() {
     -c 'find /socket -mindepth 1 -delete && chown 1000:1000 /socket'
   docker run -d --name "$engine" --label "nessie-ci-spec=$spec" --privileged \
     --security-opt apparmor=rootlesskit --network "$network" --memory=16g \
-    --cpuset-cpus="$cpuset" --pids-limit=8192 --oom-score-adj=500 \
+    --cpus="$slot_cpus" --pids-limit=8192 --oom-score-adj=500 \
     -e DOCKER_TLS_CERTDIR= -v "$prefix-socket:/run/user/1000" \
     -v "$prefix-data:/home/rootless/.local/share/docker" \
+    -v "$local_cache:/cache/nessie-ci" \
     "$engine_image" dockerd --host=unix:///run/user/1000/docker.sock >/dev/null
   for ((i=0; i<60; i++)); do
     if "${inner[@]}" info >/dev/null 2>&1; then return 0; fi

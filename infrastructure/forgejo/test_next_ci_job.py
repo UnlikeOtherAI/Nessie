@@ -109,7 +109,7 @@ class QueueSelection(unittest.TestCase):
         order = []
         while (handle := self.pick(reserved={str(taken) for taken in order})):
             order.append(handle)
-        self.assertEqual(order, [scope, build, prepare, images, lint, legs])
+        self.assertEqual(order, [scope, build, prepare, legs, images, lint])
 
     def test_a_running_job_is_superseded_once_its_queue_branch_moves_on(self):
         self.run_for(1, sha="replaced")
@@ -141,6 +141,23 @@ class QueueSelection(unittest.TestCase):
         candidate = self.job(3)
         self.assertEqual(self.pick(slot=3), candidate)
         self.assertEqual(self.pick(slot=1), candidate)
+
+    def test_a_lane_caps_at_four_slots_while_sibling_lane_is_building(self):
+        # Lane 1 already has 4 running test jobs; Lane 2 is still running `build`.
+        self.run_for(1, ref="refs/heads/queue/main", sha="lane1")
+        self.run_for(2, ref="refs/heads/queue/lane-2", sha="lane2")
+        for idx in range(4):
+            self.job(1, f"api-shards-{idx}", status=6)
+        extra_lane1 = self.job(1, "other-tests")
+        self.job(2, "build", status=6)
+        # Lane 1 must not grab a 5th slot while Lane 2 is compiling `build`.
+        self.assertIsNone(self.pick(heads={"refs/heads/queue/main": "lane1", "refs/heads/queue/lane-2": "lane2"}))
+        # Once Lane 2 is no longer building (finished), Lane 1 can take the slot.
+        self.db.execute("UPDATE action_run_job SET status = 1 WHERE run_id = 2 AND job_id = 'build'")
+        self.assertEqual(
+            self.pick(heads={"refs/heads/queue/main": "lane1", "refs/heads/queue/lane-2": "lane2"}),
+            extra_lane1,
+        )
 
 
 if __name__ == "__main__":

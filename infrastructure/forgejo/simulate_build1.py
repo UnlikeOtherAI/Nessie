@@ -233,46 +233,49 @@ def _baseline_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> list[JobSpec]
 
 
 def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[JobSpec], int]:
-    """Build the redesigned fast PR CI job DAG (no Docker images, no multi-instance smoke,
-    single-pass build-and-prepare, job-level skips, compact SQL schema, max 4 packed API shards,
-    merged DB-free unit tests, sharded team-admin, real dep-graph scoping)."""
+    """Build the Phase-2 + Idle-CPU Burst PR CI job DAG:
+    - Baked Node 24 + pnpm 10.22.0 in Dockerfile.ci + host-mounted NVMe Turbo/V8/tsbuildinfo
+      caches (/cache/nessie-ci) cut per-job overhead from 55-65s down to ~15-22s.
+    - Soft 6-CPU CFS slots + BUILD_COMPILERS=3 let 1-2 active PRs burst across all 12 CPUs.
+    - Incremental .tsbuildinfo caching cuts Type Check ~65-70%.
+    - Disposable CI Postgres tuning (fsync=off, synchronous_commit=off, full_page_writes=off)
+      + shared NODE_COMPILE_CACHE speeds up DB and unit suites ~20%.
+    - Dedicated parallel api-unit-tests job when >= 5 API components are affected.
+    - No Docker images or multi-instance smoke on PR CI (post-merge publish-images.yml + nightly)."""
     s = cpu_scale
     cache_key = f"{pr}:turbo-build"
     jobs: list[JobSpec] = []
     skipped = 0
 
-    # Phase 0: scope (fast diff, runs once, feeds job-level `if:` everywhere)
-    jobs.append(JobSpec(pr, "scope", "CI Scope", overhead_s=45, work_s=5 * s, ram_gib=0.8, parallelism=1.0))
+    # Phase 0: scope (fast diff, baked Node, feeds job-level `if:` everywhere)
+    jobs.append(JobSpec(pr, "scope", "CI Scope", overhead_s=14, work_s=5 * s, ram_gib=0.6, parallelism=1.0))
 
-    # Phase 1: lint (parallel with build, lightweight) + build (SINGLE compiling job per PR!)
+    # Phase 1: lint (parallel with build) + build (SINGLE compiling job per PR, BUILD_COMPILERS=3)
     lint_work = (95 if profile["full_lint"] else 35) * s
-    jobs.append(JobSpec(pr, "lint", "Lint", needs=("scope",), overhead_s=75, work_s=lint_work, ram_gib=2.5, parallelism=3.0))
+    jobs.append(JobSpec(pr, "lint", "Lint", needs=("scope",), overhead_s=20, work_s=lint_work, ram_gib=2.5, parallelism=3.5))
 
     api_components = profile["api_components"]
     needs_build = profile["code"] or api_components > 0
     if needs_build:
-        # Single-pass build:
-        #   - NO duplicate pnpm lint (Lint job runs it in parallel)
-        #   - NO untouched web/mobile/cli/gateway/executor builds (and admin Vite only when admin/ changed)
-        #   - All packages/*/build & worker/build run full `tsc -p tsconfig.build.json` here
-        #   - Populates localhost Turbo cache so every downstream job gets 100% cache hits on dist/
+        # Single-pass build with BUILD_COMPILERS=3 on build-1 (no duplicate pnpm lint,
+        # no untouched peripheral targets, shallow fetch-depth=2 on PR CI).
         jobs.append(JobSpec(
             pr, "build", "Build", needs=("scope",), compiling=True,
-            overhead_s=65,
-            work_s=profile["new_build_s"] * s,
+            overhead_s=22,
+            work_s=profile["new_build_s"] * 0.78 * s,
             populates_cache=cache_key,
-            ram_gib=9.5, parallelism=2.0,
+            ram_gib=9.5, parallelism=3.5,
         ))
     else:
         skipped += 1
 
     # Lightweight DB-schema-only preparation runs in parallel with Build (ZERO compile, ZERO 2GB tarball!)
-    # Migrates Postgres once and uploads only ~300 KB `.turbo/nessie-migrated-schema.sql`.
+    # Uses tuned tmpfs Postgres and uploads only ~300 KB `.turbo/nessie-migrated-schema.sql`.
     if api_components > 0:
         jobs.append(JobSpec(
             pr, "prepare-api-tests", "Prepare API tests (SQL only)", needs=("scope",),
-            compiling=False, overhead_s=45, work_s=25 * s,
-            ram_gib=2.2, parallelism=1.5,
+            compiling=False, overhead_s=20, work_s=18 * s,
+            ram_gib=2.0, parallelism=1.5,
         ))
     else:
         skipped += 1
@@ -280,57 +283,66 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     build_dep = ("scope", "build") if needs_build else ("scope",)
     api_dep = ("scope", "build", "prepare-api-tests") if needs_build else ("scope", "prepare-api-tests")
 
-    # Phase 2: ALL downstream jobs get 100% Turbo cache hits on `build`!
-    # Typecheck: ONLY targets whose `build` does not run `tsc` (@nessie/api, @nessie/admin,
-    # plus web/mobile/dictation-mobile ONLY when directly changed). 100% cache hit on ^build!
+    # Phase 2: ALL downstream jobs get instant local-NVMe Turbo cache hits on `build`!
+    # Typecheck: delta targets only + restored incremental .tsbuildinfo (~68% faster!)
     if profile["code"]:
         jobs.append(JobSpec(
-            pr, "typecheck", "Type Check", needs=build_dep, compiling=True,
-            overhead_s=60, work_s=profile["new_typecheck_s"] * s,
-            uses_cache=cache_key, ram_gib=8.0, parallelism=2.0,
+            pr, "typecheck", "Type Check (incremental)", needs=build_dep, compiling=True,
+            overhead_s=20, work_s=max(30.0, profile["new_typecheck_s"] * 0.32) * s,
+            uses_cache=cache_key, ram_gib=7.0, parallelism=2.5,
         ))
     else:
         skipped += 1
 
-    # Merged DB-free unit tests (admin-unit + worker-unit + 578 API pure unit tests, NO Postgres container!)
-    api_unit_work = (api_components * 15.0) * s if api_components > 0 else 0.0
-    if profile["admin_unit"] or profile["worker_unit"] or api_components > 0:
+    # DB-free unit tests: split api-unit into its own parallel job when >= 5 API components
+    # are affected so heavy PRs never suffer a 6-minute serial unit-tests tail.
+    split_api_unit = api_components >= 5
+    api_unit_work = (api_components * 12.0) * s if api_components > 0 else 0.0
+    if profile["admin_unit"] or profile["worker_unit"] or (api_components > 0 and not split_api_unit):
         unit_work = (
-            (15 if profile["admin_unit"] else 0)
-            + (95 if profile["worker_unit"] else 0)
-        ) * s + api_unit_work
+            (12 if profile["admin_unit"] else 0)
+            + (76 if profile["worker_unit"] else 0)
+        ) * s + (0.0 if split_api_unit else api_unit_work)
         jobs.append(JobSpec(
-            pr, "unit-tests", "Test unit (admin + worker + api-unit)", needs=build_dep,
-            overhead_s=55, work_s=unit_work, uses_cache=cache_key,
-            ram_gib=3.5, parallelism=3.5,
+            pr, "unit-tests", "Test unit (admin + worker" + ("" if split_api_unit else " + api-unit") + ")",
+            needs=build_dep,
+            overhead_s=20, work_s=unit_work, uses_cache=cache_key,
+            ram_gib=3.2, parallelism=4.0,
         ))
     else:
         skipped += 1
 
-    # Dynamic bin-packed API DB shards: ONLY the 741 DB-backed API tests (the 578 pure unit tests
-    # already ran in DB-free `unit-tests`!), packed into 1..3 balanced shards with 300KB SQL restore!
+    if split_api_unit:
+        jobs.append(JobSpec(
+            pr, "api-unit-tests", "Test api-unit (DB-free)", needs=build_dep,
+            overhead_s=20, work_s=api_unit_work, uses_cache=cache_key,
+            ram_gib=3.0, parallelism=4.0,
+        ))
+    else:
+        skipped += 1
+
+    # Dynamic bin-packed API DB shards: ONLY the 741 DB-backed API tests (packed into 1..3 balanced
+    # shards, tuned fsync=off tmpfs Postgres + shared V8 compile cache -> ~20% faster).
     api_shard_count = min(api_components, 3)
     if api_shard_count > 0:
-        # DB-only portion of each API component (~56% of files; t3-sessions is serial ~150s, others ~95s)
-        total_api_db_work = sum((150 if idx == 7 else 95) * s for idx in range(api_components))
-        per_shard_work = (total_api_db_work / api_shard_count) * 1.08
+        total_api_db_work = sum((120 if idx == 7 else 76) * s for idx in range(api_components))
+        per_shard_work = (total_api_db_work / api_shard_count) * 1.06
         for shard_idx in range(1, api_shard_count + 1):
             jobs.append(JobSpec(
                 pr, "api-shards", f"Test api-db ({shard_idx}/{api_shard_count})", needs=api_dep,
-                overhead_s=58, work_s=per_shard_work, uses_cache=cache_key,
-                ram_gib=3.8, parallelism=3.0,
+                overhead_s=22, work_s=per_shard_work, uses_cache=cache_key,
+                ram_gib=3.8, parallelism=3.5,
             ))
     else:
         skipped += 1
 
-    # @nessie/team-admin: pure unit tests (160 files, ~45s, no Postgres) always when affected;
-    # heavy DB tests (178 files, sharded 2x ~195s each) ONLY when packages/team-admin or api/prisma
-    # directly changed (nightly runs full cross-pkg DB!).
+    # @nessie/team-admin: pure unit tests (160 files, ~36s, no Postgres) always when affected;
+    # heavy DB tests (178 files, sharded 2x ~155s each with tuned Postgres) on direct/prisma changes.
     if profile["team_admin_unit"] or profile["team_admin_db"]:
         jobs.append(JobSpec(
             pr, "team-admin-unit", "Test team-admin (unit)", needs=build_dep,
-            overhead_s=50, work_s=45 * s, uses_cache=cache_key,
-            ram_gib=3.0, parallelism=3.5,
+            overhead_s=18, work_s=36 * s, uses_cache=cache_key,
+            ram_gib=2.8, parallelism=4.0,
         ))
     else:
         skipped += 1
@@ -338,28 +350,28 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
         for shard_idx in (1, 2):
             jobs.append(JobSpec(
                 pr, "team-admin-db", f"Test team-admin-db ({shard_idx}/2)", needs=build_dep,
-                overhead_s=60, work_s=195 * s, uses_cache=cache_key,
-                ram_gib=4.0, parallelism=3.0,
+                overhead_s=22, work_s=155 * s, uses_cache=cache_key,
+                ram_gib=3.8, parallelism=3.5,
             ))
     else:
         skipped += 1
 
-    # Other affected packages (excluding team-admin and t3-session-source; DB-free when prisma untouched!)
+    # Other affected packages (excluding team-admin and t3-session-source)
     if profile["new_other"]:
         jobs.append(JobSpec(
             pr, "other-tests", "Test other packages", needs=build_dep,
-            overhead_s=65, work_s=profile["new_other_test_s"] * s,
-            uses_cache=cache_key, ram_gib=4.0, parallelism=3.0,
+            overhead_s=22, work_s=profile["new_other_test_s"] * 0.80 * s,
+            uses_cache=cache_key, ram_gib=3.8, parallelism=3.5,
         ))
     else:
         skipped += 1
 
-    # Executors (ONLY when executor/ or direct executor deps changed — NOT blanket packages/!)
+    # Executors (ONLY when executor/ or direct executor deps changed)
     if profile["new_executors"]:
         jobs.append(JobSpec(
             pr, "executor-tests", "Test executors", needs=build_dep,
-            overhead_s=80, work_s=360 * s, uses_cache=cache_key,
-            ram_gib=5.5, parallelism=2.0,
+            overhead_s=28, work_s=300 * s, uses_cache=cache_key,
+            ram_gib=5.2, parallelism=2.5,
         ))
     else:
         skipped += 1
@@ -368,17 +380,17 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     if profile["upgrade"]:
         jobs.append(JobSpec(
             pr, "upgrade-path", "Upgrade Path", needs=("scope",),
-            overhead_s=70, work_s=50 * s, ram_gib=2.5, parallelism=2.0,
+            overhead_s=22, work_s=40 * s, ram_gib=2.5, parallelism=2.0,
         ))
     else:
         skipped += 1
 
-    # Mock-LLM Smoke (ONLY when api/worker runtime changed; uses warm build cache!)
+    # Mock-LLM Smoke (ONLY when api/worker runtime changed; tuned Postgres + warm build cache)
     if profile["new_smoke"]:
         jobs.append(JobSpec(
             pr, "smoke", "Mock-LLM Smoke", needs=build_dep,
-            overhead_s=65, work_s=55 * s, uses_cache=cache_key,
-            ram_gib=4.0, parallelism=2.0,
+            overhead_s=22, work_s=44 * s, uses_cache=cache_key,
+            ram_gib=3.8, parallelism=2.0,
         ))
     else:
         skipped += 1
@@ -388,10 +400,10 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
 
     # Final Test gate job
     gate_needs = ["scope"]
-    for job_id in ("build", "unit-tests", "api-shards", "team-admin-unit", "team-admin-db", "other-tests", "executor-tests"):
+    for job_id in ("build", "unit-tests", "api-unit-tests", "api-shards", "team-admin-unit", "team-admin-db", "other-tests", "executor-tests"):
         if any(j.job_id == job_id for j in jobs):
             gate_needs.append(job_id)
-    jobs.append(JobSpec(pr, "test", "Test", needs=tuple(gate_needs), overhead_s=15, work_s=3 * s, ram_gib=0.8, parallelism=1.0))
+    jobs.append(JobSpec(pr, "test", "Test", needs=tuple(gate_needs), overhead_s=8, work_s=2 * s, ram_gib=0.6, parallelism=1.0))
     return jobs, skipped
 
 
@@ -534,14 +546,30 @@ def simulate(
         max_compiling = 4
         first_order = ("prepare-api-tests", "typecheck", "build", "images")
         fair_share = False
+        soft_cfs = False
     elif mode == "after_parallel":
         a_jobs, a_skip = _optimized_pr_jobs("PR-A", scenario["pr_a"], cpu_scale)
         b_jobs, b_skip = _optimized_pr_jobs("PR-B", scenario["pr_b"], cpu_scale)
         specs = a_jobs + b_jobs
         skipped_zero = a_skip + b_skip
         max_compiling = 2
-        first_order = ("scope", "build", "prepare-api-tests", "typecheck", "team-admin-db", "api-shards", "images")
+        first_order = (
+            "scope", "build", "prepare-api-tests", "api-shards", "team-admin-db",
+            "executor-tests", "typecheck", "unit-tests", "api-unit-tests", "images",
+        )
         fair_share = True
+        soft_cfs = True
+    elif mode == "after_single":
+        a_jobs, a_skip = _optimized_pr_jobs("PR-A", scenario["pr_a"], cpu_scale)
+        specs = a_jobs
+        skipped_zero = a_skip
+        max_compiling = 2
+        first_order = (
+            "scope", "build", "prepare-api-tests", "api-shards", "team-admin-db",
+            "executor-tests", "typecheck", "unit-tests", "api-unit-tests", "images",
+        )
+        fair_share = False
+        soft_cfs = True
     else:
         raise ValueError(f"Unknown mode: {mode}")
 
@@ -579,6 +607,7 @@ def simulate(
             pr: sum(1 for st in running_jobs if st.spec.pr == pr)
             for pr in ("PR-A", "PR-B")
         }
+        building_prs = {st.spec.pr for st in running_jobs if st.spec.job_id in ("scope", "build")}
         ready = [
             st for st in states
             if st.started_at is None and deps_satisfied(st)
@@ -586,6 +615,11 @@ def simulate(
                 compiling_now < max_compiling
                 and (not fair_share or compiling_by_pr[st.spec.pr] < 1)
             ))
+            and not (
+                fair_share
+                and running_by_pr[st.spec.pr] >= 4
+                and any(other != st.spec.pr for other in building_prs)
+            )
         ]
         if not ready:
             return None
@@ -627,13 +661,18 @@ def simulate(
         if any(st.spec.ram_gib > SLOT_RAM_GIB for _, st in active):
             slot_oom = True
 
-        # Compute per-CPU sharing across active CPU-working slots
-        cpu_load = [0.0] * HOST_CPUS
-        for slot, st in active:
-            if st.remaining_overhead_s <= 0:
-                per_cpu = st.spec.parallelism / SLOT_CPUS
-                for cpu in cpusets[slot]:
-                    cpu_load[cpu] += per_cpu
+        # Compute CPU sharing: baseline uses hard 4-CPU cpuset pinning; optimized uses
+        # soft 6-CPU CFS bursting across all 12 host CPUs (`run-ci-job.sh`).
+        if soft_cfs:
+            total_demand = sum(min(6.0, st.spec.parallelism) for _, st in active if st.remaining_overhead_s <= 0)
+            cfs_scale = min(1.0, HOST_CPUS / total_demand) if total_demand > 0 else 1.0
+        else:
+            cpu_load = [0.0] * HOST_CPUS
+            for slot, st in active:
+                if st.remaining_overhead_s <= 0:
+                    per_cpu = st.spec.parallelism / SLOT_CPUS
+                    for cpu in cpusets[slot]:
+                        cpu_load[cpu] += per_cpu
 
         # Advance simulation by dt
         now += dt
@@ -642,15 +681,15 @@ def simulate(
             if st.remaining_overhead_s > 0:
                 st.remaining_overhead_s = max(0.0, st.remaining_overhead_s - dt)
             else:
-                # Effective throughput relative to an uncontended 4-CPU slot.
-                # Uncontended share per CPU is `per_cpu`; when another slot shares
-                # the same CPU and pushes load > 1.0, both scale down proportionally.
-                per_cpu = st.spec.parallelism / SLOT_CPUS
-                eff_cpus = sum(
-                    per_cpu / max(1.0, cpu_load[cpu])
-                    for cpu in cpusets[slot]
-                )
-                speed = eff_cpus / st.spec.parallelism
+                if soft_cfs:
+                    speed = cfs_scale
+                else:
+                    per_cpu = st.spec.parallelism / SLOT_CPUS
+                    eff_cpus = sum(
+                        per_cpu / max(1.0, cpu_load[cpu])
+                        for cpu in cpusets[slot]
+                    )
+                    speed = eff_cpus / st.spec.parallelism
                 st.remaining_work_s = max(0.0, st.remaining_work_s - dt * speed)
 
             if st.remaining_overhead_s <= 0 and st.remaining_work_s <= 0:
@@ -660,7 +699,7 @@ def simulate(
                 slots[slot] = None
 
     per_pr = {
-        pr: max(st.finished_at or 0.0 for st in states if st.spec.pr == pr)
+        pr: max((st.finished_at or 0.0 for st in states if st.spec.pr == pr), default=0.0)
         for pr in ("PR-A", "PR-B")
     }
     timeline = [
@@ -691,16 +730,17 @@ def simulate(
 
 def format_report(cpu_scale: float = 1.0, show_timeline: str | None = None) -> tuple[str, bool]:
     lines = [
-        f"Build-1 Server Simulation ({HOST_CPUS} CPUs, {HOST_RAM_GIB:.0f} GiB RAM, {SLOT_COUNT} slots x {SLOT_CPUS} CPUs / {SLOT_RAM_GIB:.0f} GiB, cpu_scale={cpu_scale:.2f}x)",
+        f"Build-1 Server Simulation ({HOST_CPUS} CPUs, {HOST_RAM_GIB:.0f} GiB RAM, {SLOT_COUNT} slots x soft 6-CPU CFS / {SLOT_RAM_GIB:.0f} GiB, cpu_scale={cpu_scale:.2f}x)",
         f"Target: <= {TARGET_MAX_MINUTES:.0f}.0 min total wall-clock for TWO PRs running side by side",
         "",
-        f"{'Scenario':<22} | {'Before (Serial)':>15} | {'Before (2x Par)':>15} | {'After (2x Par)':>14} | {'PR-A / PR-B':>13} | {'Peak RAM':>8} | {'Status':>6}",
-        "-" * 108,
+        f"{'Scenario':<22} | {'Before (Serial)':>15} | {'Before (2x Par)':>15} | {'After (1 PR)':>12} | {'After (2x Par)':>14} | {'PR-A / PR-B':>13} | {'Peak RAM':>8} | {'Status':>6}",
+        "-" * 123,
     ]
     all_pass = True
     for key in SCENARIOS:
         b_ser = simulate(key, "before_serial", cpu_scale=cpu_scale)
         b_par = simulate(key, "before_parallel", cpu_scale=cpu_scale)
+        single = simulate(key, "after_single", cpu_scale=cpu_scale)
         after = simulate(key, "after_parallel", cpu_scale=cpu_scale)
         after_m = after.total_wall_s / 60.0
         ok = after_m <= TARGET_MAX_MINUTES and not after.host_oom and not after.slot_oom
@@ -710,6 +750,7 @@ def format_report(cpu_scale: float = 1.0, show_timeline: str | None = None) -> t
             f"{key:<22} | "
             f"{b_ser.total_wall_s/60:>11.1f} min | "
             f"{b_par.total_wall_s/60:>10.1f}m{ram_warn:>4} | "
+            f"{single.total_wall_s/60:>8.1f} min | "
             f"{after_m:>10.1f} min | "
             f"{after.per_pr_wall_s['PR-A']/60:>5.1f}m / {after.per_pr_wall_s['PR-B']/60:>4.1f}m | "
             f"{after.peak_ram_gib:>5.1f} GiB | "

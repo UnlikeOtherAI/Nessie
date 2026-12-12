@@ -160,22 +160,30 @@ a missing Prisma delegate is not a revoked user scenario.
 
 ## CI with isolated databases
 
-CI runs a single-pass `build` job first so its compiled `dist/` outputs warm
-Turbo's shared cache before downstream jobs start. On PR CI (`queue/*` and
-`pull_request` runs), `build` skips duplicate `pnpm lint` (the parallel `lint`
-job already runs it) and skips untouched peripheral targets (`@nessie/web`,
-`@nessie/cli`, `@nessie/gateway`, `@nessie/executor`, mobile targets, and
-`@nessie/admin` Vite unless `admin/` or the dictation wire contract changed).
-`typecheck` runs after `build` and, on PR CI, checks only affected targets
-whose `build` does not already run `tsc` (`@nessie/api`, `@nessie/admin`, plus
+CI runs a single-pass `build` job first (`BUILD_COMPILERS = 3` on build-1) so
+its compiled `dist/` outputs warm the host-mounted Turbo cache before
+downstream jobs start. On PR CI (`queue/*` and `pull_request` runs), `build`
+skips duplicate `pnpm lint` (the parallel `lint` job already runs it) and skips
+untouched peripheral targets (`@nessie/web`, `@nessie/cli`, `@nessie/gateway`,
+`@nessie/executor`, mobile targets, and `@nessie/admin` Vite unless `admin/` or
+the dictation wire contract changed). `typecheck` runs after `build`, restores
+incremental `.tsbuildinfo` caches from `/cache/nessie-ci/tsbuildinfo` (or
+Actions cache fallback), and on PR CI checks only affected targets whose
+`build` does not already run `tsc` (`@nessie/api`, `@nessie/admin`, plus
 web/mobile only when directly changed — all `packages/*` and `@nessie/worker`
 already run `tsc -p tsconfig.build.json` inside `build`).
 
-Test jobs fan out after `build` with warm Turbo cache hits:
+Test jobs fan out after `build` with warm Turbo and V8 compile cache hits
+(`.github/actions/setup-toolchain` and `.github/actions/setup-turbo-cache`),
+and ephemeral CI Postgres containers are tuned via `scripts/tune-ci-postgres.sh`
+(`fsync=off`, `full_page_writes=off`, `synchronous_commit=off`, `jit=off`):
 
 - `unit-tests` (DB-free, no Postgres service container) runs affected
-  `admin-unit`, `worker-unit`, and on PR CI the DB-free subset of affected API
-  unit tests (`api/scripts/run-api-component.mjs --mode=unit`).
+  `admin-unit`, `worker-unit`, and on PR CI small (`<= 4` components) DB-free
+  API unit tests (`api/scripts/run-api-component.mjs --mode=unit`).
+- `api-unit-tests` (DB-free) splits off in parallel when `>= 5` API components
+  are uncached on PR CI (`split_api_unit == 'true'`) so heavy PRs never stall
+  behind a single serial unit-test job.
 - `api-shards` (Postgres) packs affected uncached API components into at most
   three balanced shards (`MAX_API_CI_SHARDS = 3` in `scripts/ci-tests.mjs`),
   running DB-backed API tests (`--mode=db`) on PR CI and all API tests on

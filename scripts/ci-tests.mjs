@@ -1473,6 +1473,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         })
       writeCiOutputs({
         has_shards: result.hasShards ? 'true' : 'false',
+        split_api_unit: (mode === 'db' && result.uncachedComponents.length >= 5) ? 'true' : 'false',
         cached_components: JSON.stringify(result.cachedComponents),
         uncached_components: JSON.stringify(result.uncachedComponents),
         matrix: JSON.stringify(result.matrix),
@@ -1522,6 +1523,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const optionalLegResults = process.env.UNIT_TESTS_RESULT !== undefined
         ? {
           'unit-tests': { expected: process.env.EXPECT_UNIT_TESTS, result: process.env.UNIT_TESTS_RESULT?.trim() },
+          ...(process.env.API_UNIT_TESTS_RESULT !== undefined
+            ? { 'api-unit-tests': { expected: process.env.EXPECT_API_UNIT_TESTS, result: process.env.API_UNIT_TESTS_RESULT?.trim() } }
+            : {}),
           'team-admin-tests': { expected: process.env.EXPECT_TEAM_ADMIN_TESTS, result: process.env.TEAM_ADMIN_TESTS_RESULT?.trim() },
           'other-tests': { expected: process.env.EXPECT_OTHER_TESTS, result: process.env.OTHER_TESTS_RESULT?.trim() },
           'executor-tests': { expected: process.env.EXPECT_EXECUTOR_TESTS, result: process.env.EXECUTOR_TESTS_RESULT?.trim() },

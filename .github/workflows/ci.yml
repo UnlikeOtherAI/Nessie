@@ -43,9 +43,10 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
   QUEUE: ${{ startsWith(github.ref, 'refs/heads/queue/') }}
   # Compilers running at once inside one slot. With MAX_COMPILING=2 on build-1
-  # (1 compiling job per PR across two side-by-side PRs), two compilers per slot
-  # peak at ~20-26 GiB across 60 GiB host RAM with zero CPU thrashing.
+  # and soft 6-CPU CFS slots, PR builds run 3 concurrent tasks (lightweight
+  # packages/* plus apps well inside 16 GiB/slot) while typecheck stays at 2.
   COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 2 }}
+  BUILD_COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 3 }}
   CI_RUN_ADMIN_E2E: ${{ inputs.run_admin_e2e || '' }}
   CI_FORCE_FULL: ${{ inputs.force_full }}
 
@@ -116,18 +117,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
@@ -162,21 +156,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          fetch-depth: 0
+          fetch-depth: ${{ needs.scope.outputs.is_pr_ci == '1' && 2 || 0 }}
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
@@ -207,7 +194,11 @@ jobs:
           free -m
           if [ "${IS_PR_CI:-}" = "1" ]; then
             pnpm --filter @nessie/api prisma:generate
-            /usr/bin/time -v node scripts/with-turbo-cache.mjs run build
+            # Direct turbo invocation allows BUILD_COMPILERS (3 on build-1) for
+            # lightweight packages/* + apps inside the 16 GiB slot while keeping
+            # TURBO_CACHE_DIR / remote cache active.
+            # shellcheck disable=SC2086
+            /usr/bin/time -v pnpm exec turbo run build --concurrency="$BUILD_COMPILERS" ${TURBO_SCOPE:-}
           else
             /usr/bin/time -v pnpm build
           fi
@@ -215,7 +206,7 @@ jobs:
           IS_PR_CI: ${{ needs.scope.outputs.is_pr_ci }}
           TURBO_SCM_BASE: ${{ needs.scope.outputs.base || 'origin/main' }}
           TURBO_SCOPE: ${{ needs.scope.outputs.is_pr_ci == '1' && needs.scope.outputs.pr_build_scope || needs.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: ${{ env.COMPILERS }}
+          TURBO_CONCURRENCY: ${{ env.BUILD_COMPILERS }}
           VITE_API_BASE_URL: https://api.nessie.works
 
       - name: Check the admin's size
@@ -309,24 +300,53 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+
+      - name: Restore incremental TypeScript build info (host NVMe)
+        id: tsbuildinfo_host
+        if: github.event_name != 'schedule'
+        run: |
+          base="${BASE_SHA:-}"
+          root="/cache/nessie-ci/tsbuildinfo"
+          src=""
+          if [ -n "$base" ] && [ -d "$root/$base" ]; then
+            src="$root/$base"
+          elif [ -d "$root/latest" ]; then
+            src="$root/latest"
+          fi
+          if [ -n "$src" ]; then
+            [ -d "$src/api" ] && mkdir -p api/.artifacts/compile-cache && cp -a "$src/api" api/.artifacts/compile-cache/typecheck || true
+            [ -f "$src/admin.tsbuildinfo" ] && mkdir -p admin/.artifacts && cp -a "$src/admin.tsbuildinfo" admin/.artifacts/typecheck.tsbuildinfo || true
+            [ -f "$src/worker.tsbuildinfo" ] && mkdir -p worker/.artifacts && cp -a "$src/worker.tsbuildinfo" worker/.artifacts/typecheck.tsbuildinfo || true
+            echo "restored=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "restored=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          BASE_SHA: ${{ needs.scope.outputs.base }}
+
+      - name: Restore incremental TypeScript build info (Actions cache fallback)
+        if: github.event_name != 'schedule' && steps.tsbuildinfo_host.outputs.restored != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            api/.artifacts/compile-cache/typecheck
+            admin/.artifacts/typecheck.tsbuildinfo
+            worker/.artifacts/typecheck.tsbuildinfo
+          key: tsbuildinfo-v1-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            tsbuildinfo-v1-${{ runner.os }}-${{ needs.scope.outputs.base }}
+            tsbuildinfo-v1-${{ runner.os }}-
 
       - name: Generate Prisma client
         run: pnpm --filter @nessie/api prisma:generate
@@ -351,6 +371,32 @@ jobs:
           TURBO_SCOPE: ${{ needs.scope.outputs.is_pr_ci == '1' && needs.scope.outputs.pr_typecheck_scope || needs.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
 
+      - name: Save incremental TypeScript build info (host NVMe)
+        if: success() && github.event_name != 'schedule'
+        run: |
+          root="/cache/nessie-ci/tsbuildinfo"
+          if [ -d "$root" ] && [ -w "$root" ]; then
+            tmp="$root/.tmp-${GITHUB_SHA}-$$"
+            mkdir -p "$tmp"
+            [ -d api/.artifacts/compile-cache/typecheck ] && cp -a api/.artifacts/compile-cache/typecheck "$tmp/api" || true
+            [ -f admin/.artifacts/typecheck.tsbuildinfo ] && cp -a admin/.artifacts/typecheck.tsbuildinfo "$tmp/admin.tsbuildinfo" || true
+            [ -f worker/.artifacts/typecheck.tsbuildinfo ] && cp -a worker/.artifacts/typecheck.tsbuildinfo "$tmp/worker.tsbuildinfo" || true
+            rm -rf "$root/${GITHUB_SHA}"
+            mv "$tmp" "$root/${GITHUB_SHA}"
+            rm -rf "$root/latest"
+            cp -a "$root/${GITHUB_SHA}" "$root/latest" || true
+          fi
+
+      - name: Save incremental TypeScript build info (Actions cache fallback)
+        if: success() && github.event_name != 'schedule' && steps.tsbuildinfo_host.outputs.restored != 'true' && (env.QUEUE == 'true' || github.ref == 'refs/heads/main')
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            api/.artifacts/compile-cache/typecheck
+            admin/.artifacts/typecheck.tsbuildinfo
+            worker/.artifacts/typecheck.tsbuildinfo
+          key: tsbuildinfo-v1-${{ runner.os }}-${{ github.sha }}
+
       - name: Typecheck Admin E2E fixtures
         if: needs.scope.outputs.admin_e2e == '1'
         run: pnpm --filter @nessie/admin run typecheck:e2e
@@ -367,6 +413,7 @@ jobs:
     timeout-minutes: 20
     outputs:
       has_shards: ${{ steps.matrix.outputs.has_shards || 'false' }}
+      split_api_unit: ${{ steps.matrix.outputs.split_api_unit || 'false' }}
       matrix: ${{ steps.matrix.outputs.matrix || '{"include":[]}' }}
       cached_components: ${{ steps.matrix.outputs.cached_components || '[]' }}
       uncached_components: ${{ steps.matrix.outputs.uncached_components || '[]' }}
@@ -397,7 +444,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-          submodules: false
+          submodules: recursive
           persist-credentials: false
 
       - name: Compute per-component API pass keys
@@ -507,12 +554,9 @@ jobs:
           CACHE_HIT_BILLING_OPS: ${{ steps.pass_billing_ops.outputs.cache-hit }}
         run: node scripts/ci-tests.mjs --api-shard-matrix
 
-      - uses: pnpm/action-setup@v4
+      - name: Setup toolchain
         if: steps.matrix.outputs.has_shards == 'true'
-      - uses: actions/setup-node@v4
-        if: steps.matrix.outputs.has_shards == 'true'
-        with:
-          node-version: 24
+        uses: ./.github/actions/setup-toolchain
       - name: Install dependencies
         if: steps.matrix.outputs.has_shards == 'true'
         uses: ./.github/actions/install-dependencies
@@ -523,6 +567,7 @@ jobs:
         if: steps.matrix.outputs.has_shards == 'true'
         run: |
           mkdir -p .turbo
+          bash scripts/tune-ci-postgres.sh "$DATABASE_URL" nessie_test
           pnpm --filter @nessie/api prisma:generate
           pnpm --filter @nessie/api prisma:migrate:deploy
           pg_dump --no-owner --no-acl "$DATABASE_URL" \
@@ -538,8 +583,10 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
-  # Merged DB-free unit test job (admin-unit + worker-unit + PR-CI API pure
-  # unit tests) with NO Postgres service container and warm Turbo build cache!
+  # Merged DB-free unit test job (admin-unit + worker-unit + small PR-CI API
+  # pure unit tests) with NO Postgres service container and warm Turbo build cache!
+  # When >= 5 API components are uncached on PR CI (`split_api_unit == 'true'`),
+  # API unit tests run in parallel inside `api-unit-tests` to prevent a serial tail.
   unit-tests:
     name: Test unit (admin + worker + api-unit)
     needs: [scope, build, prepare-api-tests]
@@ -551,7 +598,7 @@ jobs:
       && (
         needs.scope.outputs.test_admin_unit == '1'
         || needs.scope.outputs.test_worker_unit == '1'
-        || (needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true')
+        || (needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true' && needs.prepare-api-tests.outputs.split_api_unit != 'true')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -566,15 +613,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
 
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
@@ -593,7 +636,6 @@ jobs:
         env:
           CI_TEST_GROUP: admin-unit
           AFFECTED_ADMIN_COMPONENTS: ${{ needs.scope.outputs.affected_admin_components }}
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
         run: node scripts/ci-tests.mjs
 
@@ -602,15 +644,60 @@ jobs:
         env:
           CI_TEST_GROUP: worker-unit
           AFFECTED_WORKER_COMPONENTS: ${{ needs.scope.outputs.affected_worker_components }}
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
         run: node scripts/ci-tests.mjs
 
       - name: Run API pure unit tests (DB-free)
-        if: needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true'
+        if: needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true' && needs.prepare-api-tests.outputs.split_api_unit != 'true'
         env:
           UNCACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.uncached_components }}
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/api-unit-compile-cache
+        run: node scripts/ci-tests.mjs --api-unit-tests
+
+  # Dedicated DB-free API unit test job when >= 5 API components are uncached on
+  # PR CI, keeping `unit-tests` short and letting API unit tests run in parallel.
+  api-unit-tests:
+    name: Test api-unit (DB-free)
+    needs: [scope, build, prepare-api-tests]
+    if: >-
+      always()
+      && needs.scope.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && needs.prepare-api-tests.result == 'success'
+      && needs.scope.outputs.is_pr_ci == '1'
+      && needs.prepare-api-tests.outputs.split_api_unit == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
+      NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+        with:
+          deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+
+      - name: Generate Prisma client and restore prerequisites
+        run: |
+          pnpm --filter @nessie/api prisma:generate
+          pnpm exec turbo run build --concurrency="$COMPILERS" --filter=@nessie/api^...
+
+      - name: Run API pure unit tests (DB-free)
+        env:
+          UNCACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.uncached_components }}
         run: node scripts/ci-tests.mjs --api-unit-tests
 
   # Dynamic packed API DB shards (max 3 shards instead of 20!). Uses warm
@@ -654,15 +741,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
 
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
@@ -692,7 +775,7 @@ jobs:
 
       - name: Restore shard database
         run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
+          bash scripts/tune-ci-postgres.sh "$DATABASE_URL" nessie_test
           if [ -s .turbo/nessie-migrated-schema.sql ]; then
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f .turbo/nessie-migrated-schema.sql || {
               echo "::warning::Pre-migrated SQL snapshot restore failed; falling back to prisma:migrate:deploy"
@@ -709,7 +792,6 @@ jobs:
           CI_API_COMPONENT: ${{ matrix.component }}
           CI_TEST_SHARD: ${{ matrix.shard }}
           CI_API_MODE: ${{ matrix.mode }}
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/api-node-compile-cache
         run: node scripts/ci-tests.mjs --prepared-api-shard
 
       - name: Write shard verification markers
@@ -748,14 +830,10 @@ jobs:
           submodules: recursive
           fetch-depth: 1
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
@@ -766,8 +844,6 @@ jobs:
           pnpm --filter @nessie/api prisma:generate
           pnpm exec turbo run build --filter=@nessie/team-admin^... --concurrency="$COMPILERS"
       - name: Run team-admin unit tests
-        env:
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/team-admin-unit-cache
         run: pnpm --filter @nessie/team-admin run test:unit
 
   # @nessie/team-admin DB integration tests (178 files, sharded 2x with
@@ -812,14 +888,10 @@ jobs:
           submodules: recursive
           fetch-depth: 1
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
@@ -829,13 +901,12 @@ jobs:
         run: |
           pnpm --filter @nessie/api prisma:generate
           pnpm exec turbo run build --filter=@nessie/team-admin^... --concurrency="$COMPILERS"
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
+          bash scripts/tune-ci-postgres.sh "$DATABASE_URL" nessie_test
           pnpm --filter @nessie/api prisma:migrate:deploy
           vacuumdb --dbname="$DATABASE_URL" --analyze
       - name: Run team-admin DB shard
         env:
           CI_TEST_SHARD: ${{ matrix.shard }}
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/team-admin-db-cache
         run: pnpm --filter @nessie/team-admin run test:db
 
   other-tests:
@@ -873,14 +944,10 @@ jobs:
           submodules: recursive
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
@@ -903,7 +970,7 @@ jobs:
       - name: Generate Prisma client and migrate database
         run: |
           pnpm --filter @nessie/api prisma:generate
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
+          bash scripts/tune-ci-postgres.sh "$DATABASE_URL" nessie_test
           pnpm --filter @nessie/api prisma:migrate:deploy
           vacuumdb --dbname="$DATABASE_URL" --analyze
 
@@ -914,7 +981,6 @@ jobs:
           TURBO_SCOPE: ${{ needs.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
           CI_TEST_GROUP: other
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
 
       - name: Run Admin UI and E2E checks (on request)
         if: needs.scope.outputs.admin_e2e == '1'
@@ -955,16 +1021,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
@@ -973,7 +1035,7 @@ jobs:
       - name: Generate Prisma client and migrate database
         run: |
           pnpm --filter @nessie/api prisma:generate
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
+          bash scripts/tune-ci-postgres.sh "$DATABASE_URL" nessie_test
           pnpm --filter @nessie/api prisma:migrate:deploy
           vacuumdb --dbname="$DATABASE_URL" --analyze
       - name: Run executor packages
@@ -1001,13 +1063,12 @@ jobs:
           TURBO_SCOPE: ${{ needs.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
           CI_TEST_GROUP: executors
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
 
   # Fail-closed required `Test` gate: verifies every expected test job passed
   # and every affected API component has valid receipts or cached passes.
   test:
     name: Test
-    needs: [scope, prepare-api-tests, api-shards, unit-tests, team-admin-unit, team-admin-db, other-tests, executor-tests]
+    needs: [scope, prepare-api-tests, api-shards, unit-tests, api-unit-tests, team-admin-unit, team-admin-db, other-tests, executor-tests]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1036,7 +1097,9 @@ jobs:
           PREPARED_RESULT: ${{ needs.prepare-api-tests.result }}
           API_SHARDS_RESULT: ${{ needs.api-shards.result }}
           UNIT_TESTS_RESULT: ${{ needs.unit-tests.result }}
-          EXPECT_UNIT_TESTS: ${{ (needs.scope.outputs.test_admin_unit == '1' || needs.scope.outputs.test_worker_unit == '1' || (needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true')) && '1' || '' }}
+          EXPECT_UNIT_TESTS: ${{ (needs.scope.outputs.test_admin_unit == '1' || needs.scope.outputs.test_worker_unit == '1' || (needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true' && needs.prepare-api-tests.outputs.split_api_unit != 'true')) && '1' || '' }}
+          API_UNIT_TESTS_RESULT: ${{ needs.api-unit-tests.result }}
+          EXPECT_API_UNIT_TESTS: ${{ (needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.split_api_unit == 'true') && '1' || '' }}
           TEAM_ADMIN_TESTS_RESULT: ${{ needs.scope.outputs.test_team_admin_db == '1' && (needs.team-admin-unit.result == 'success' && needs.team-admin-db.result == 'success' && 'success' || 'failure') || needs.team-admin-unit.result }}
           EXPECT_TEAM_ADMIN_TESTS: ${{ (needs.scope.outputs.test_team_admin_unit == '1' || needs.scope.outputs.test_team_admin_db == '1') && '1' || '' }}
           OTHER_TESTS_RESULT: ${{ needs.other-tests.result }}
@@ -1139,20 +1202,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: false
+          submodules: recursive
           fetch-depth: 1
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
-      - name: Generate Prisma client
-        run: pnpm --filter @nessie/api prisma:generate
+      - name: Generate Prisma client and tune database
+        run: |
+          pnpm --filter @nessie/api prisma:generate
+          bash scripts/tune-ci-postgres.sh "$DATABASE_URL" nessie_upgrade_ci
       - name: Restore baseline fixture
         run: gunzip -c api/prisma/upgrade-fixtures/baseline.sql.gz | psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL"
       - name: Verify pre-squash 999-row history and seed smoke data
@@ -1203,14 +1266,10 @@ jobs:
           submodules: recursive
           fetch-depth: 1
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
@@ -1221,7 +1280,9 @@ jobs:
           pnpm --filter @nessie/api prisma:generate
           pnpm exec turbo run build --filter=@nessie/worker... --concurrency="$COMPILERS"
       - name: Apply database migrations
-        run: pnpm --filter @nessie/api prisma:migrate:deploy
+        run: |
+          bash scripts/tune-ci-postgres.sh "$DATABASE_URL" nessie_test
+          pnpm --filter @nessie/api prisma:migrate:deploy
       - name: Run mock-LLM smoke test
         run: pnpm --filter @nessie/worker test:smoke
 
@@ -1259,14 +1320,10 @@ jobs:
           submodules: recursive
           fetch-depth: 1
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Share Turbo's cache
-        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
-        with:
-          server-port: '0'
+      - name: Setup toolchain
+        uses: ./.github/actions/setup-toolchain
+      - name: Setup Turbo and compile caches
+        uses: ./.github/actions/setup-turbo-cache
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
@@ -1277,7 +1334,9 @@ jobs:
           pnpm --filter @nessie/api prisma:generate
           pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker... --concurrency="$COMPILERS"
       - name: Apply database migrations
-        run: pnpm --filter @nessie/api prisma:migrate:deploy
+        run: |
+          bash scripts/tune-ci-postgres.sh "$DATABASE_URL" nessie_test
+          pnpm --filter @nessie/api prisma:migrate:deploy
       - name: Start shared object storage
         run: |
           fixture="$RUNNER_TEMP/nessie-minio"
