@@ -57,9 +57,9 @@ const fixture = async () => {
       credentialTeams.push(principal.principalId)
       return { credentialRef: 'repaired-ref' }
     } },
-    mcpCredentialFailure: { findUnique: async (args: { where: {
-      instanceId_credentialRef: { credentialRef: string }
-    } }) => args.where.instanceId_credentialRef.credentialRef === 'failed-ref' ? { failedAt: new Date(0) } : null },
+    operationReceipt: { findUnique: async (args: { where: {
+      scopeKind_scopeId_operationKey: { operationKey: string }
+    } }) => args.where.scopeKind_scopeId_operationKey.operationKey === 'failed-ref' ? { createdAt: new Date(0) } : null },
     agentTriggerMcpDependency: { findMany: async () => [] },
   } as unknown as PrismaClient
   const dependencies = custody.depsFor(url => {

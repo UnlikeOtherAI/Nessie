@@ -85,7 +85,9 @@ dbTest('invalid complete context is refused before inference, page admission or 
     await assert.rejects(answerSiteAgent(f.deps, f.actors[0]!, input), { code: 'SITE_AGENT_PAGE_CHANGED' })
     assert.equal(f.modelCalls.length, 0)
     assert.equal(await f.prisma.siteAgentPageObservation.count({ where: { installationId: f.installation.id } }), 0)
-    assert.equal(await f.prisma.siteAgentSessionQuota.count({ where: { installationId: f.installation.id } }), 0)
+    assert.equal(await f.prisma.systemCursor.count({
+      where: { namespace: 'site_agent_session_quota', groupKey: f.installation.id },
+    }), 0)
   } finally { await f.close() }
 })
 

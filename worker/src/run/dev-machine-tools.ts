@@ -16,9 +16,13 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   const teamId = devRunTeam(context)
   const actor = actorContextInTeam(context.actorContext, teamId)
   const work = await devCapacityTicket(context)
-  const placement = work ? DevPlacementSchema.parse(await context.prisma.devTicketPlacement.findUnique({
-    where: { taskId: work.taskId }, select: { platform: true, pinnedMachineId: true },
-  }) ?? { platform: null, pinnedMachineId: null }) : null
+  const taskPlacement = work ? await context.prisma.task.findUnique({
+    where: { id: work.taskId }, select: { devPlacementPlatform: true, devPlacementMachineId: true },
+  }) : null
+  const placement = work ? DevPlacementSchema.parse({
+    platform: taskPlacement?.devPlacementPlatform ?? null,
+    pinnedMachineId: taskPlacement?.devPlacementMachineId ?? null,
+  }) : null
   const environments: Array<{ machineId: string | null; item: z.infer<typeof DevCapacityEnvironmentSchema> }> = []
   if (context.resolvedBuiltinToolIds?.has('dev_thread_start') && context.mcpSecrets) {
     const rows = await context.prisma.devEnvironment.findMany({ where: { teamId,

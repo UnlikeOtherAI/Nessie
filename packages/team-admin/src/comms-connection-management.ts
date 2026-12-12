@@ -172,7 +172,10 @@ export const disconnectOwnedCommsConnection = async (
         options.onProviderRevokeError?.(error)
       }
     }
-    await tx.gmailMailboxTransfer.deleteMany({ where: { sourceId: current.id } })
+    await tx.commsConnection.update({
+      where: { id: current.id },
+      data: { pendingTransfer: Prisma.DbNull, pendingTransferExpiresAt: null },
+    })
     await tx.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: current.id } })
     await deleteProgramMailboxGrants(tx, { commsConnectionId: current.id })
     await tx.commsConnectionCredential.deleteMany({ where: { connectionId: current.id } })

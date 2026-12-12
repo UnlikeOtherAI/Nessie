@@ -115,7 +115,7 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   const rejectedUse = { instanceId: instance.id, credentialRef: failedRef }
   assert.equal(await recovery.reject(rejectedUse, new McpAuthError('forbidden', { statusCode: 403 })), false)
   assert.equal(await recovery.reject(rejectedUse, new Error('timeout HTTP401 in prose')), false)
-  assert.equal(await prisma.mcpCredentialFailure.count({ where: { instanceId: instance.id } }), 0)
+  assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'mcp_credential_failure', scopeId: instance.id } }), 0)
   await Promise.all([recordMcpCredentialFailure(prisma, { instanceId: instance.id, credentialRef: failedRef }),
     recordMcpCredentialFailure(prisma, { instanceId: instance.id, credentialRef: failedRef })])
   assert.equal(await recovery.reject(rejectedUse, new McpAuthError('rejected', { statusCode: 401 })), true)

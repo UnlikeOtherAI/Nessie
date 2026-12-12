@@ -12,7 +12,8 @@ export async function sweepT3Broker(prisma: PrismaClient, now = new Date()) {
       UNION ALL SELECT executor_id, expires_at FROM executor_t3_deliveries
         WHERE expires_at <= ${now} AND state <> 'expired'
       UNION ALL SELECT executor_id, expires_at FROM executor_t3_runtimes WHERE expires_at <= ${now}
-      UNION ALL SELECT executor_id, expires_at FROM executor_t3_inspection_runtimes WHERE expires_at <= ${now}
+      UNION ALL SELECT executor_id, inspection_runtime_expires_at AS expires_at FROM executor_t3_environments
+        WHERE inspection_runtime_expires_at IS NOT NULL AND inspection_runtime_expires_at <= ${now}
     ) pending GROUP BY executor_id ORDER BY min(expires_at), executor_id LIMIT 20`)
   let erased = 0
   for (const { executorId } of due) {
@@ -34,12 +35,12 @@ export async function sweepT3Broker(prisma: PrismaClient, now = new Date()) {
       if (runtimes.length) await tx.executorT3Runtime.deleteMany({ where: {
         executorId, environmentId: { in: runtimes.map(row => row.environmentId) }, expiresAt: { lte: now },
       } })
-      const inspections = await tx.executorT3InspectionRuntime.findMany({
-        where: { executorId, expiresAt: { lte: now } },
-        select: { environmentId: true }, orderBy: { expiresAt: 'asc' }, take: 100 })
-      if (inspections.length) await tx.executorT3InspectionRuntime.deleteMany({ where: {
-        executorId, environmentId: { in: inspections.map(row => row.environmentId) }, expiresAt: { lte: now },
-      } })
+      const inspections = await tx.executorT3Environment.findMany({
+        where: { executorId, inspectionRuntimeExpiresAt: { lte: now } },
+        select: { environmentId: true }, orderBy: { inspectionRuntimeExpiresAt: 'asc' }, take: 100 })
+      if (inspections.length) await tx.executorT3Environment.updateMany({ where: {
+        executorId, environmentId: { in: inspections.map(row => row.environmentId) }, inspectionRuntimeExpiresAt: { lte: now },
+      }, data: { inspectionRuntime: Prisma.DbNull, inspectionRuntimeExpiresAt: null } })
       return rows.length
     })
     await expireT3Deliveries(prisma, executorId, 100, now)

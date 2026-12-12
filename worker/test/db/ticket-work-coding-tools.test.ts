@@ -233,8 +233,10 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     assert.deepEqual(read.lastObservedTurn, { [started]: 1 })
     assert.equal(Number(read.costUsd), 0.4)
     assert.deepEqual(read.sessionCosts, { [started]: 0.4 })
-    const day = await prisma.executorStandingPolicyDailySpend.findFirstOrThrow({ where: { policyId } })
-    assert.equal(Number(day.costUsd), 0.4, 'and to the policy\'s day')
+    const day = await prisma.systemCursor.findFirstOrThrow({
+      where: { namespace: 'executor_policy_daily_spend', groupKey: policyId },
+    })
+    assert.equal(Number(day.cursorText), 0.4, 'and to the policy\'s day')
     // A second read of the same total adds nothing.
     await call('coding_session_wait', {})
     assert.equal(Number((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).costUsd), 0.4)

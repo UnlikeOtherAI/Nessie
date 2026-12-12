@@ -254,30 +254,36 @@ dbTest('a result published between the first lookup and claim acquisition avoids
   const world = await websiteChatWorld(t, { modelConfig, welcomeTranslation: { createClient } })
   await policy(world)
 
-  const lookup = world.prisma.websiteChatWelcomeTranslation.findFirst.bind(world.prisma.websiteChatWelcomeTranslation)
+  const lookup = world.prisma.commsWebsiteChatWidget.findUnique.bind(world.prisma.commsWebsiteChatWidget)
   let publishedAfterMiss = false
-  world.prisma.websiteChatWelcomeTranslation.findFirst = (async (args) => {
+  world.prisma.commsWebsiteChatWidget.findUnique = (async (args) => {
     assert.ok(args)
     const initial = await lookup(args)
-    if (!initial && !publishedAfterMiss) {
+    const select = (args as { select?: Record<string, unknown> }).select
+    if (select && Object.keys(select).length === 1 && select.welcomeTranslations && !publishedAfterMiss) {
       publishedAfterMiss = true
-      const widget = await world.prisma.commsWebsiteChatWidget.findUniqueOrThrow({
+      const widget = await lookup({
         where: { endpointId: world.endpointId },
       })
+      assert.ok(widget)
       const source = WebsiteChatAppearanceSchema.parse(widget.appearance).welcome
-      await world.prisma.websiteChatWelcomeTranslation.create({ data: {
-        endpointId: world.endpointId,
-        welcomeRevision: widget.welcomeRevision,
-        sourceHash: createHash('sha256').update(source).digest('hex'),
-        targetLanguage: 'fr',
-        provider: 'openai',
-        model: 'gpt-6-luna',
-        policyRevision: 1,
-        translatedText: 'Bonjour.',
-      } })
+      await world.prisma.commsWebsiteChatWidget.update({
+        where: { endpointId: world.endpointId },
+        data: {
+          welcomeTranslations: [{
+            welcomeRevision: widget.welcomeRevision,
+            sourceHash: createHash('sha256').update(source).digest('hex'),
+            targetLanguage: 'fr',
+            provider: 'openai',
+            model: 'gpt-6-luna',
+            policyRevision: 1,
+            translatedText: 'Bonjour.',
+          }],
+        },
+      })
     }
     return initial
-  }) as typeof world.prisma.websiteChatWelcomeTranslation.findFirst
+  }) as typeof world.prisma.commsWebsiteChatWidget.findUnique
 
   const response = await world.call('GET', '/config?language=fr')
   assert.equal(response.statusCode, 200)
@@ -311,17 +317,23 @@ dbTest('failed welcome translations are retried and a mid-flight manager revocat
 
   const first = await world.call('GET', '/config?language=es')
   assert.equal(first.json().appearance.welcome, 'Hi! Ask us anything. A person or our assistant will answer right here.')
-  assert.equal(await world.prisma.websiteChatWelcomeTranslation.count({ where: { endpointId: world.endpointId } }), 0)
+  assert.equal(
+    ((await world.prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: world.endpointId } })).welcomeTranslations as unknown[]).length,
+    0,
+  )
   const second = await world.call('GET', '/config?language=es')
   assert.equal(second.json().appearance.welcome, 'Hola, ¿en qué podemos ayudarte?')
   assert.equal(calls, 2)
 
-  await world.prisma.websiteChatWelcomeTranslation.deleteMany({ where: { endpointId: world.endpointId } })
   await world.prisma.commsWebsiteChatWidget.update({ where: { endpointId: world.endpointId }, data: {
     welcomeRevision: { increment: 1 },
+    welcomeTranslations: [],
   } })
   revokeDuringCall = true
   const revoked = await world.call('GET', '/config?language=es')
   assert.equal(revoked.json().appearance.welcome, 'Hi! Ask us anything. A person or our assistant will answer right here.')
-  assert.equal(await world.prisma.websiteChatWelcomeTranslation.count({ where: { endpointId: world.endpointId } }), 0)
+  assert.equal(
+    ((await world.prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: world.endpointId } })).welcomeTranslations as unknown[]).length,
+    0,
+  )
 })

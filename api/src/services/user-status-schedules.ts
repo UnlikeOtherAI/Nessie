@@ -1,4 +1,13 @@
-import type { UserStatusSchedule } from '@prisma/client'
+export type UserStatusScheduleLike = {
+  enabled: boolean
+  kind: 'date_range' | 'weekly'
+  startsAt: Date | null
+  endsAt: Date | null
+  dayOfWeek: number | null
+  startTime: string | null
+  endTime: string | null
+  timezone: string
+}
 
 const localTimeParts = (date: Date, timezone: string): { day: number; minutes: number } => {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -21,7 +30,7 @@ const timeToMinutes = (value: string): number => {
 }
 
 export const isScheduleActive = (
-  schedule: UserStatusSchedule,
+  schedule: UserStatusScheduleLike,
   now = new Date(),
 ): boolean => {
   if (!schedule.enabled) return false

@@ -1,9 +1,9 @@
+import { randomUUID } from 'node:crypto'
+
 import type {
   Prisma,
   PrismaClient,
   UserStatus,
-  UserStatusRule,
-  UserStatusSchedule,
 } from '@prisma/client'
 import {
   parseAgentId,
@@ -23,15 +23,123 @@ import type {
 } from '../contracts/users-presence.js'
 import { isScheduleActive } from './user-status-schedules.js'
 
-const statusInclude = {
-  schedules: { orderBy: { createdAt: 'asc' } },
-  rules: { orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }] },
-} satisfies Prisma.UserStatusInclude
-
-export type StatusWithRelations = UserStatus & {
-  schedules: UserStatusSchedule[]
-  rules: UserStatusRule[]
+type StoredSchedule = {
+  id: string
+  statusId: string
+  kind: 'date_range' | 'weekly'
+  label: string | null
+  enabled: boolean
+  startsAt: string | null
+  endsAt: string | null
+  dayOfWeek: number | null
+  startTime: string | null
+  endTime: string | null
+  timezone: string
+  createdAt: string
+  updatedAt: string
 }
+
+type StoredRule = {
+  id: string
+  statusId: string
+  scope: 'fallback' | 'channel' | 'project'
+  channelId: string | null
+  projectId: string | null
+  agentId: string | null
+  agentEnabled: boolean
+  instructions: string
+  priority: number
+  createdAt: string
+  updatedAt: string
+}
+
+type ParsedSchedule = Omit<StoredSchedule, 'startsAt' | 'endsAt' | 'createdAt' | 'updatedAt'> & {
+  startsAt: Date | null
+  endsAt: Date | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+type ParsedRule = Omit<StoredRule, 'createdAt' | 'updatedAt'> & {
+  createdAt: Date
+  updatedAt: Date
+}
+
+const readSchedules = (value: unknown): ParsedSchedule[] => {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object')
+    .map((entry) => ({
+      id: String(entry.id),
+      statusId: String(entry.statusId),
+      kind: entry.kind === 'date_range' ? 'date_range' as const : 'weekly' as const,
+      label: typeof entry.label === 'string' ? entry.label : null,
+      enabled: entry.enabled !== false,
+      startsAt: typeof entry.startsAt === 'string' ? new Date(entry.startsAt) : (entry.startsAt instanceof Date ? entry.startsAt : null),
+      endsAt: typeof entry.endsAt === 'string' ? new Date(entry.endsAt) : (entry.endsAt instanceof Date ? entry.endsAt : null),
+      dayOfWeek: typeof entry.dayOfWeek === 'number' ? entry.dayOfWeek : null,
+      startTime: typeof entry.startTime === 'string' ? entry.startTime : null,
+      endTime: typeof entry.endTime === 'string' ? entry.endTime : null,
+      timezone: typeof entry.timezone === 'string' ? entry.timezone : 'UTC',
+      createdAt: entry.createdAt instanceof Date ? entry.createdAt : new Date(String(entry.createdAt)),
+      updatedAt: entry.updatedAt instanceof Date ? entry.updatedAt : new Date(String(entry.updatedAt)),
+    }))
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+}
+
+const readRules = (value: unknown): ParsedRule[] => {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object')
+    .map((entry) => ({
+      id: String(entry.id),
+      statusId: String(entry.statusId),
+      scope: entry.scope === 'channel' || entry.scope === 'project' ? entry.scope : 'fallback' as const,
+      channelId: typeof entry.channelId === 'string' ? entry.channelId : null,
+      projectId: typeof entry.projectId === 'string' ? entry.projectId : null,
+      agentId: typeof entry.agentId === 'string' ? entry.agentId : null,
+      agentEnabled: entry.agentEnabled !== false,
+      instructions: String(entry.instructions ?? ''),
+      priority: typeof entry.priority === 'number' ? entry.priority : 0,
+      createdAt: entry.createdAt instanceof Date ? entry.createdAt : new Date(String(entry.createdAt)),
+      updatedAt: entry.updatedAt instanceof Date ? entry.updatedAt : new Date(String(entry.updatedAt)),
+    }))
+    .sort((a, b) => a.priority - b.priority || a.createdAt.getTime() - b.createdAt.getTime())
+}
+
+const serializeSchedules = (items: ParsedSchedule[]): Prisma.InputJsonValue =>
+  items.map((schedule): StoredSchedule => ({
+    id: schedule.id,
+    statusId: schedule.statusId,
+    kind: schedule.kind,
+    label: schedule.label,
+    enabled: schedule.enabled,
+    startsAt: schedule.startsAt?.toISOString() ?? null,
+    endsAt: schedule.endsAt?.toISOString() ?? null,
+    dayOfWeek: schedule.dayOfWeek,
+    startTime: schedule.startTime,
+    endTime: schedule.endTime,
+    timezone: schedule.timezone,
+    createdAt: schedule.createdAt.toISOString(),
+    updatedAt: schedule.updatedAt.toISOString(),
+  })) as unknown as Prisma.InputJsonValue
+
+const serializeRules = (items: ParsedRule[]): Prisma.InputJsonValue =>
+  items.map((rule): StoredRule => ({
+    id: rule.id,
+    statusId: rule.statusId,
+    scope: rule.scope,
+    channelId: rule.channelId,
+    projectId: rule.projectId,
+    agentId: rule.agentId,
+    agentEnabled: rule.agentEnabled,
+    instructions: rule.instructions,
+    priority: rule.priority,
+    createdAt: rule.createdAt.toISOString(),
+    updatedAt: rule.updatedAt.toISOString(),
+  })) as unknown as Prisma.InputJsonValue
+
+export type StatusWithRelations = UserStatus
 
 type StatusOwner = {
   organizationId: string
@@ -91,7 +199,7 @@ const isManualStatusActive = (status: StatusWithRelations, now: Date): boolean =
   status.isActive && (!status.manualExpiresAt || status.manualExpiresAt > now)
 
 const isStatusActiveNow = (status: StatusWithRelations, now = new Date()): boolean =>
-  isManualStatusActive(status, now) || status.schedules.some((schedule) => isScheduleActive(schedule, now))
+  isManualStatusActive(status, now) || readSchedules(status.schedules).some((schedule) => isScheduleActive(schedule, now))
 
 const expirationFromNow = (minutes: number | null, now = new Date()): Date | null =>
   minutes === null ? null : new Date(now.getTime() + minutes * 60_000)
@@ -108,7 +216,7 @@ const mapStatus = (status: StatusWithRelations, now = new Date()): UserStatusRec
   manualExpiresAt: status.manualExpiresAt?.toISOString() ?? null,
   agentEnabled: status.agentEnabled,
   agentInstructions: status.agentInstructions,
-  schedules: status.schedules.map((schedule) => ({
+  schedules: readSchedules(status.schedules).map((schedule) => ({
     id: schedule.id,
     statusId: schedule.statusId,
     kind: schedule.kind,
@@ -123,7 +231,7 @@ const mapStatus = (status: StatusWithRelations, now = new Date()): UserStatusRec
     createdAt: schedule.createdAt.toISOString(),
     updatedAt: schedule.updatedAt.toISOString(),
   })),
-  rules: status.rules.map((rule) => ({
+  rules: readRules(status.rules).map((rule) => ({
     id: rule.id,
     statusId: rule.statusId,
     scope: rule.scope,
@@ -146,7 +254,7 @@ export const resolveActiveStatus = (
 ): UserActiveStatus | null => {
   const status =
     statuses.find((entry) => isManualStatusActive(entry, now)) ??
-    statuses.find((entry) => entry.schedules.some((schedule) => isScheduleActive(schedule, now)))
+    statuses.find((entry) => readSchedules(entry.schedules).some((schedule) => isScheduleActive(schedule, now)))
   return status && isStatusActiveNow(status, now)
     ? { id: status.id, label: status.label, emoji: status.emoji, activeNow: true }
     : null
@@ -159,7 +267,6 @@ const ensureStatus = async (
 ): Promise<StatusWithRelations> => {
   const status = await prisma.userStatus.findFirst({
     where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
-    include: statusInclude,
   })
   if (!status) {
     throw new UserStatusServiceError(404, 'STATUS_NOT_FOUND', 'Status not found')
@@ -251,7 +358,6 @@ export const listUserStatuses = async (
 ): Promise<UserStatusRecord[]> => {
   const statuses = await prisma.userStatus.findMany({
     where: { organizationId: owner.organizationId, userId: owner.userId },
-    include: statusInclude,
     orderBy: { createdAt: 'asc' },
   })
   return statuses.map((status) => mapStatus(status))
@@ -272,7 +378,6 @@ export const createUserStatus = async (
       agentEnabled: input.agentEnabled ?? false,
       agentInstructions: cleanNullable(input.agentInstructions),
     },
-    include: statusInclude,
   })
   return mapStatus(status)
 }
@@ -308,7 +413,6 @@ export const updateUserStatus = async (
         ? { agentInstructions: cleanNullable(input.agentInstructions) }
         : {}),
     },
-    include: statusInclude,
   })
   return mapStatus(status)
 }
@@ -339,7 +443,6 @@ export const setActiveUserStatus = async (
         isActive: true,
         manualExpiresAt: expirationFromNow(existing.clearAfterMinutes),
       },
-      include: statusInclude,
     })
   })
   return mapStatus(status)
@@ -361,28 +464,34 @@ export const createUserStatusSchedule = async (
   statusId: string,
   input: CreateUserStatusScheduleBody,
 ): Promise<UserStatusRecord> => {
-  await ensureStatus(prisma, owner, statusId)
+  const current = await ensureStatus(prisma, owner, statusId)
   const startsAt = input.kind === 'date_range' ? toDate(input.startsAt) ?? null : null
   const endsAt = input.kind === 'date_range' ? toDate(input.endsAt) ?? null : null
   const dayOfWeek = input.kind === 'weekly' ? input.dayOfWeek ?? null : null
   const startTime = input.kind === 'weekly' ? input.startTime ?? null : null
   const endTime = input.kind === 'weekly' ? input.endTime ?? null : null
   validateSchedule({ kind: input.kind, startsAt, endsAt, dayOfWeek, startTime, endTime })
-  await prisma.userStatusSchedule.create({
-    data: {
-      statusId,
-      kind: input.kind,
-      label: cleanNullable(input.label),
-      enabled: input.enabled ?? true,
-      startsAt,
-      endsAt,
-      dayOfWeek,
-      startTime,
-      endTime,
-      timezone: normalizeTimezone(input.timezone),
-    },
+  const now = new Date()
+  const next: ParsedSchedule = {
+    id: randomUUID(),
+    statusId,
+    kind: input.kind,
+    label: cleanNullable(input.label) ?? null,
+    enabled: input.enabled ?? true,
+    startsAt,
+    endsAt,
+    dayOfWeek,
+    startTime,
+    endTime,
+    timezone: normalizeTimezone(input.timezone),
+    createdAt: now,
+    updatedAt: now,
+  }
+  const updated = await prisma.userStatus.update({
+    where: { id: statusId },
+    data: { schedules: serializeSchedules([...readSchedules(current.schedules), next]) },
   })
-  return getUserStatus(prisma, owner, statusId)
+  return mapStatus(updated)
 }
 
 export const updateUserStatusSchedule = async (
@@ -392,32 +501,38 @@ export const updateUserStatusSchedule = async (
   scheduleId: string,
   input: UpdateUserStatusScheduleBody,
 ): Promise<UserStatusRecord> => {
-  const schedule = await prisma.userStatusSchedule.findFirst({
-    where: { id: scheduleId, statusId, status: { organizationId: owner.organizationId, userId: owner.userId } },
+  const current = await prisma.userStatus.findFirst({
+    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
   })
-  if (!schedule) {
+  const schedules = current ? readSchedules(current.schedules) : []
+  const index = schedules.findIndex((entry) => entry.id === scheduleId)
+  if (!current || index < 0) {
     throw new UserStatusServiceError(404, 'SCHEDULE_NOT_FOUND', 'Schedule not found')
   }
+  const schedule = schedules[index]!
   const startsAt = toDate(input.startsAt) ?? schedule.startsAt
   const endsAt = toDate(input.endsAt) ?? schedule.endsAt
   const dayOfWeek = input.dayOfWeek === undefined ? schedule.dayOfWeek : input.dayOfWeek
   const startTime = input.startTime === undefined ? schedule.startTime : input.startTime
   const endTime = input.endTime === undefined ? schedule.endTime : input.endTime
   validateSchedule({ kind: schedule.kind, startsAt, endsAt, dayOfWeek, startTime, endTime })
-  await prisma.userStatusSchedule.update({
-    where: { id: scheduleId },
-    data: {
-      ...(input.label !== undefined ? { label: cleanNullable(input.label) } : {}),
-      ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
-      ...(input.startsAt !== undefined ? { startsAt } : {}),
-      ...(input.endsAt !== undefined ? { endsAt } : {}),
-      ...(input.dayOfWeek !== undefined ? { dayOfWeek } : {}),
-      ...(input.startTime !== undefined ? { startTime } : {}),
-      ...(input.endTime !== undefined ? { endTime } : {}),
-      ...(input.timezone !== undefined ? { timezone: normalizeTimezone(input.timezone) } : {}),
-    },
+  schedules[index] = {
+    ...schedule,
+    label: input.label !== undefined ? (cleanNullable(input.label) ?? null) : schedule.label,
+    enabled: input.enabled !== undefined ? input.enabled : schedule.enabled,
+    startsAt: input.startsAt !== undefined ? startsAt : schedule.startsAt,
+    endsAt: input.endsAt !== undefined ? endsAt : schedule.endsAt,
+    dayOfWeek,
+    startTime,
+    endTime,
+    timezone: input.timezone !== undefined ? normalizeTimezone(input.timezone) : schedule.timezone,
+    updatedAt: new Date(),
+  }
+  const updated = await prisma.userStatus.update({
+    where: { id: statusId },
+    data: { schedules: serializeSchedules(schedules) },
   })
-  return getUserStatus(prisma, owner, statusId)
+  return mapStatus(updated)
 }
 
 export const deleteUserStatusSchedule = async (
@@ -426,13 +541,19 @@ export const deleteUserStatusSchedule = async (
   statusId: string,
   scheduleId: string,
 ): Promise<UserStatusRecord> => {
-  const result = await prisma.userStatusSchedule.deleteMany({
-    where: { id: scheduleId, statusId, status: { organizationId: owner.organizationId, userId: owner.userId } },
+  const current = await prisma.userStatus.findFirst({
+    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
   })
-  if (result.count === 0) {
+  const schedules = current ? readSchedules(current.schedules) : []
+  const filtered = schedules.filter((entry) => entry.id !== scheduleId)
+  if (!current || filtered.length === schedules.length) {
     throw new UserStatusServiceError(404, 'SCHEDULE_NOT_FOUND', 'Schedule not found')
   }
-  return getUserStatus(prisma, owner, statusId)
+  const updated = await prisma.userStatus.update({
+    where: { id: statusId },
+    data: { schedules: serializeSchedules(filtered) },
+  })
+  return mapStatus(updated)
 }
 
 export const createUserStatusRule = async (
@@ -441,19 +562,25 @@ export const createUserStatusRule = async (
   statusId: string,
   input: CreateRuleInput,
 ): Promise<UserStatusRecord> => {
-  await ensureStatus(prisma, owner, statusId)
+  const current = await ensureStatus(prisma, owner, statusId)
   const normalized = normalizeRule(input)
   await validateRuleTargets(prisma, owner, normalized)
-  await prisma.userStatusRule.create({
-    data: {
-      statusId,
-      ...normalized,
-      agentEnabled: input.agentEnabled ?? true,
-      instructions: input.instructions.trim(),
-      priority: input.priority ?? 0,
-    },
+  const now = new Date()
+  const next: ParsedRule = {
+    id: randomUUID(),
+    statusId,
+    ...normalized,
+    agentEnabled: input.agentEnabled ?? true,
+    instructions: input.instructions.trim(),
+    priority: input.priority ?? 0,
+    createdAt: now,
+    updatedAt: now,
+  }
+  const updated = await prisma.userStatus.update({
+    where: { id: statusId },
+    data: { rules: serializeRules([...readRules(current.rules), next]) },
   })
-  return getUserStatus(prisma, owner, statusId)
+  return mapStatus(updated)
 }
 
 export const updateUserStatusRule = async (
@@ -463,12 +590,15 @@ export const updateUserStatusRule = async (
   ruleId: string,
   input: UpdateRuleInput,
 ): Promise<UserStatusRecord> => {
-  const existing = await prisma.userStatusRule.findFirst({
-    where: { id: ruleId, statusId, status: { organizationId: owner.organizationId, userId: owner.userId } },
+  const current = await prisma.userStatus.findFirst({
+    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
   })
-  if (!existing) {
+  const rules = current ? readRules(current.rules) : []
+  const index = rules.findIndex((entry) => entry.id === ruleId)
+  if (!current || index < 0) {
     throw new UserStatusServiceError(404, 'RULE_NOT_FOUND', 'Rule not found')
   }
+  const existing = rules[index]!
   const nextScope = input.scope ?? existing.scope
   const normalized = normalizeRule({
     ...input,
@@ -478,16 +608,19 @@ export const updateUserStatusRule = async (
     agentId: input.agentId === undefined ? existing.agentId : input.agentId,
   })
   await validateRuleTargets(prisma, owner, normalized)
-  await prisma.userStatusRule.update({
-    where: { id: ruleId },
-    data: {
-      ...normalized,
-      ...(input.agentEnabled !== undefined ? { agentEnabled: input.agentEnabled } : {}),
-      ...(input.instructions !== undefined ? { instructions: input.instructions.trim() } : {}),
-      ...(input.priority !== undefined ? { priority: input.priority } : {}),
-    },
+  rules[index] = {
+    ...existing,
+    ...normalized,
+    agentEnabled: input.agentEnabled !== undefined ? input.agentEnabled : existing.agentEnabled,
+    instructions: input.instructions !== undefined ? input.instructions.trim() : existing.instructions,
+    priority: input.priority !== undefined ? input.priority : existing.priority,
+    updatedAt: new Date(),
+  }
+  const updated = await prisma.userStatus.update({
+    where: { id: statusId },
+    data: { rules: serializeRules(rules) },
   })
-  return getUserStatus(prisma, owner, statusId)
+  return mapStatus(updated)
 }
 
 export const deleteUserStatusRule = async (
@@ -496,11 +629,17 @@ export const deleteUserStatusRule = async (
   statusId: string,
   ruleId: string,
 ): Promise<UserStatusRecord> => {
-  const result = await prisma.userStatusRule.deleteMany({
-    where: { id: ruleId, statusId, status: { organizationId: owner.organizationId, userId: owner.userId } },
+  const current = await prisma.userStatus.findFirst({
+    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
   })
-  if (result.count === 0) {
+  const rules = current ? readRules(current.rules) : []
+  const filtered = rules.filter((entry) => entry.id !== ruleId)
+  if (!current || filtered.length === rules.length) {
     throw new UserStatusServiceError(404, 'RULE_NOT_FOUND', 'Rule not found')
   }
-  return getUserStatus(prisma, owner, statusId)
+  const updated = await prisma.userStatus.update({
+    where: { id: statusId },
+    data: { rules: serializeRules(filtered) },
+  })
+  return mapStatus(updated)
 }

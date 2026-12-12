@@ -234,9 +234,13 @@ dbTest('page fences bind session, team and token epoch and enforce a server roun
         scope, observationId: row.id, pageEpoch: input.page.epoch,
         instanceId: input.page.instanceId }), { code: 'SITE_AGENT_PAGE_CHANGED' })
     }
-    await f.prisma.siteAgentSessionQuota.update({ where: { installationId_sessionId: {
-      installationId: f.installation.id, sessionId: authority.scope.sessionId,
-    } }, data: { turns: 60 } })
+    await f.prisma.systemCursor.update({
+      where: { namespace_scopeKey: {
+        namespace: 'site_agent_session_quota',
+        scopeKey: `${f.installation.id}:${authority.scope.sessionId}`,
+      } },
+      data: { valueBigInt: 60n },
+    })
     await assert.rejects(answerSiteAgent(f.deps, actor, input), { code: 'SITE_AGENT_RATE_LIMIT' })
     assert.equal(f.modelCalls.length, 0)
     for (let index = 0; index < 15; index++) {
@@ -275,9 +279,13 @@ dbTest('two tabs of one session keep independent page fences while sharing the p
       page: { ...first.page, epoch: randomUUID() } })
     await requireSiteAgentObservation(f.prisma, secondFence)
     await assert.rejects(answerSiteAgent(f.deps, actor, first), { code: 'SITE_AGENT_PAGE_CHANGED' })
-    await f.prisma.siteAgentSessionQuota.update({ where: { installationId_sessionId: {
-      installationId: f.installation.id, sessionId: scope.sessionId,
-    } }, data: { turns: 60 } })
+    await f.prisma.systemCursor.update({
+      where: { namespace_scopeKey: {
+        namespace: 'site_agent_session_quota',
+        scopeKey: `${f.installation.id}:${scope.sessionId}`,
+      } },
+      data: { valueBigInt: 60n },
+    })
     const third = f.input()
     third.page.instanceId = randomUUID()
     await assert.rejects(answerSiteAgent(f.deps, actor, third), { code: 'SITE_AGENT_RATE_LIMIT' })

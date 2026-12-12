@@ -41,10 +41,11 @@ export const devRunningCount = async (tx: Prisma.TransactionClient, id: string,
   const [row] = await tx.$queryRaw<Array<{ count: number }>>`
     SELECT (SELECT COUNT(*) FROM executor_host_sessions WHERE executor_id = ${id}::uuid
               AND status IN ('working', 'starting'))::int +
-           (SELECT COUNT(*) FROM dev_session_slots s WHERE s.executor_id = ${id}::uuid
-              AND s.command_id IS DISTINCT FROM ${exceptCommand ?? null}::uuid
-              AND NOT EXISTS (SELECT FROM executor_host_sessions h WHERE h.executor_id = s.executor_id
-                              AND h.session_id::text = s.session_id))::int +
+           (SELECT COUNT(*) FROM operation_receipts s WHERE s.scope_kind = 'dev_session_slot'
+              AND s.scope_id = ${id}
+              AND s.operation_key IS DISTINCT FROM ${exceptCommand ?? null}
+              AND NOT EXISTS (SELECT FROM executor_host_sessions h WHERE h.executor_id = ${id}::uuid
+                              AND h.session_id::text = s.input_hash))::int +
            (SELECT COUNT(*) FROM dev_thread_links l JOIN dev_environments e ON e.id = l.environment_id
               WHERE e.machine_id = ${id}::uuid AND e.instance_id IS NOT NULL
                 AND l.state IN (${Prisma.join(liveDevThreadStates)})

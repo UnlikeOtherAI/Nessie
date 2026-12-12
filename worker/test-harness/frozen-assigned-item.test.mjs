@@ -97,8 +97,10 @@ test('signed owner starts and journal recovery read the planned assigned item', 
     const fence = randomUUID()
     assert.equal((await claimRunExecution(db, runId, fence)).claimed, true)
     const journal = 'Completed sample ' + randomUUID()
-    await db.taskSetStep.create({ data: { attemptId: claim.attempt.id, sequence: 0, inputHash: randomUUID(),
-      completedAt: new Date(), result: { outputText: journal, finishReason: 'stop', toolCalls: [], invocations: [] } } })
+    await db.taskSetAttempt.update({ where: { id: claim.attempt.id }, data: { steps: [{
+      id: randomUUID(), sequence: 0, inputHash: randomUUID(), createdAt: new Date().toISOString(),
+      completedAt: new Date().toISOString(), result: { outputText: journal, finishReason: 'stop', toolCalls: [], invocations: [] },
+    }] } })
     log(row, 'claimed', { runId, attemptId: claim.attempt.id, journal })
     const route = '/api/task-sets/' + row.taskScope + '/items/' + row.target
     if (row.arm === 'deny') {

@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { SYSTEM_CURSOR_NAMESPACE } from '@nessie/db'
 import { SITE_AGENT_ROUTE_TEMPLATES, type SiteAgentPage, type SiteAgentPublicationContext } from '@nessie/schemas'
 
 import { requireSiteAgentScope, SiteAgentError } from './site-agent-authority.js'
@@ -32,12 +33,20 @@ export const consumeSiteAgentQuota = async (tx: Prisma.TransactionClient, input:
   installationId: string; sessionId: string
 }): Promise<void> => {
   const now = new Date()
-  const previous = await tx.siteAgentSessionQuota.findUnique({ where: { installationId_sessionId: input } })
-  const withinWindow = previous && previous.expiresAt > now
-  const turns = (withinWindow ? previous.turns : 0) + 1
+  const key = {
+    namespace: SYSTEM_CURSOR_NAMESPACE.SITE_AGENT_SESSION_QUOTA,
+    scopeKey: `${input.installationId}:${input.sessionId}`,
+  }
+  const previous = await tx.systemCursor.findUnique({ where: { namespace_scopeKey: key } })
+  const withinWindow = previous && previous.timestampValue && previous.timestampValue > now
+  const turns = (withinWindow ? Number(previous.valueBigInt ?? 0n) : 0) + 1
   if (turns > MAX_TURNS) throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', 'Please wait before asking again.')
-  const data = { ...input, turns, expiresAt: withinWindow ? previous.expiresAt : new Date(now.getTime() + WINDOW_MS) }
-  await tx.siteAgentSessionQuota.upsert({ where: { installationId_sessionId: input }, create: data, update: data })
+  const expiresAt = withinWindow ? previous.timestampValue! : new Date(now.getTime() + WINDOW_MS)
+  await tx.systemCursor.upsert({
+    where: { namespace_scopeKey: key },
+    create: { ...key, groupKey: input.installationId, valueBigInt: BigInt(turns), timestampValue: expiresAt },
+    update: { valueBigInt: BigInt(turns), timestampValue: expiresAt },
+  })
 }
 
 /** A route change replaces the old fence, even when no inference follows it. */

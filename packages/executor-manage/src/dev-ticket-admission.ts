@@ -8,7 +8,19 @@ export const recordDevAdmission = async (tx: Prisma.TransactionClient, taskId: s
 }
 
 export async function lockedDevPlacement(tx: Prisma.TransactionClient, taskId: string) {
-  // Placement writes lock the ticket, including the first write when no placement row exists yet.
+  // Placement writes lock the ticket, including the first write when no placement is set yet.
   await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${taskId}::uuid FOR SHARE`
-  return tx.devTicketPlacement.findUnique({ where: { taskId } })
+  const row = await tx.task.findUnique({
+    where: { id: taskId },
+    select: { devPlacementPlatform: true, devPlacementMachineId: true, devPlacementSetByUserId: true },
+  })
+  if (!row || (row.devPlacementPlatform === null && row.devPlacementMachineId === null && row.devPlacementSetByUserId === null)) {
+    return null
+  }
+  return {
+    taskId,
+    platform: row.devPlacementPlatform,
+    pinnedMachineId: row.devPlacementMachineId,
+    setByUserId: row.devPlacementSetByUserId!,
+  }
 }

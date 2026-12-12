@@ -138,10 +138,16 @@ export const processTaskSetItem = async (
     })
     return { result: answer, disclosure: disclosure() }
   }
-  const receipts = (await deps.prisma.taskSetStep.findMany({
-    where: { attemptId: attempt.id, completedAt: { not: null }, sequence: { gte: 0 } },
-    orderBy: { sequence: 'asc' }, select: { result: true },
-  })).map((step) => step.result)
+  const attemptSteps = await deps.prisma.taskSetAttempt.findUnique({
+    where: { id: attempt.id },
+    select: { steps: true },
+  })
+  const receipts = (Array.isArray(attemptSteps?.steps)
+    ? (attemptSteps.steps as Array<{ sequence: number; completedAt: string | null; result: unknown }>)
+      .filter((step) => step && typeof step === 'object' && step.completedAt !== null && step.sequence >= 0)
+      .sort((a, b) => a.sequence - b.sequence)
+      .map((step) => step.result)
+    : [])
   const finished = taskSetFinalResponse(receipts)
   if (finished) return complete(finished, taskSetAnswerSoFar(receipts))
   if (processor.localInferenceBindingId) {

@@ -56,12 +56,20 @@ export const getAppConnectionRecoveryState = async (
     organizationId, userId, instance, teamId, liveRole, actor)) return null
   const currentRef = await resolveCredentialRef(prisma, instance.id, { userId, organizationId, teamId,
     expectedInstanceScope: { scopeType: instance.scopeType, scopeId: instance.scopeId } })
-  const failure = await prisma.mcpCredentialFailure.findUnique({
-    where: { instanceId_credentialRef: { instanceId: instance.id, credentialRef: request.recoveryCredentialRef } },
+  const failure = await prisma.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: {
+      scopeKind: 'mcp_credential_failure',
+      scopeId: instance.id,
+      operationKey: request.recoveryCredentialRef,
+    } },
   })
   if (!failure) return null
-  const currentFailure = currentRef ? await prisma.mcpCredentialFailure.findUnique({
-    where: { instanceId_credentialRef: { instanceId: instance.id, credentialRef: currentRef } },
+  const currentFailure = currentRef ? await prisma.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: {
+      scopeKind: 'mcp_credential_failure',
+      scopeId: instance.id,
+      operationKey: currentRef,
+    } },
   }) : failure
   const dependencies = await loadRecoverableAppDependencies(prisma, {
     organizationId, userId, teamId, instanceId: instance.id,
@@ -70,7 +78,7 @@ export const getAppConnectionRecoveryState = async (
   return {
     recovered: Boolean(currentRef && currentRef !== request.recoveryCredentialRef
       && request.status !== 'needs_secret' && !currentFailure && instance.lifecycleState === 'active'),
-    recovery: { failedAt: failure.failedAt.toISOString(), pausedRoutineCount: dependencies.length,
+    recovery: { failedAt: failure.createdAt.toISOString(), pausedRoutineCount: dependencies.length,
       resumedAt: request.recoveryResumedAt?.toISOString() ?? null },
   }
 }

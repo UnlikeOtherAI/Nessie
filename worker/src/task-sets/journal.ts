@@ -1,9 +1,26 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { taskSetJson } from '@nessie/team-admin'
 import { RunFencedError } from '../run/execute/lifecycle.js'
 import { TaskSetBlocked } from './state.js'
 import type { TaskSetClaim } from './processor.js'
+
+export type StoredTaskSetStep = {
+  id: string
+  sequence: number
+  inputHash: string
+  result: unknown
+  createdAt: string
+  completedAt: string | null
+}
+
+export const readTaskSetSteps = (value: unknown): StoredTaskSetStep[] =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is StoredTaskSetStep =>
+      Boolean(entry) && typeof entry === 'object'
+      && typeof (entry as Record<string, unknown>).sequence === 'number'
+      && typeof (entry as Record<string, unknown>).inputHash === 'string')
+    : []
 
 export const assertTaskSetFence = async (
   tx: Prisma.TransactionClient, claim: TaskSetClaim, fence: string,
@@ -25,13 +42,26 @@ export const taskSetJournalStep = async <T>(input: {
   const inputHash = createHash('sha256').update(JSON.stringify(input.request)).digest('hex')
   const previous = await input.prisma.$transaction(async (tx) => {
     await assertTaskSetFence(tx, input.claim, input.fence)
-    const where = { attemptId_sequence: { attemptId: input.claim.attempt.id, sequence: input.sequence } }
-    const row = await tx.taskSetStep.findUnique({ where })
+    const attempt = await tx.taskSetAttempt.findUniqueOrThrow({
+      where: { id: input.claim.attempt.id },
+      select: { steps: true },
+    })
+    const steps = readTaskSetSteps(attempt.steps)
+    const row = steps.find((step) => step.sequence === input.sequence)
     if (row && row.inputHash !== inputHash) throw new TaskSetBlocked('processor_checkpoint_changed')
     if (row) return row
-    await tx.taskSetStep.create({ data: {
-      attemptId: input.claim.attempt.id, sequence: input.sequence, inputHash,
-    } })
+    const next: StoredTaskSetStep = {
+      id: randomUUID(),
+      sequence: input.sequence,
+      inputHash,
+      result: null,
+      createdAt: new Date().toISOString(),
+      completedAt: null,
+    }
+    await tx.taskSetAttempt.update({
+      where: { id: input.claim.attempt.id },
+      data: { steps: [...steps, next] as unknown as Prisma.InputJsonValue },
+    })
     return null
   })
   if (previous?.completedAt) return previous.result as T
@@ -39,9 +69,17 @@ export const taskSetJournalStep = async <T>(input: {
   const result = await input.execute()
   await input.prisma.$transaction(async (tx) => {
     await assertTaskSetFence(tx, input.claim, input.fence)
-    await tx.taskSetStep.update({
-      where: { attemptId_sequence: { attemptId: input.claim.attempt.id, sequence: input.sequence } },
-      data: { result: taskSetJson(result), completedAt: new Date() },
+    const attempt = await tx.taskSetAttempt.findUniqueOrThrow({
+      where: { id: input.claim.attempt.id },
+      select: { steps: true },
+    })
+    const steps = readTaskSetSteps(attempt.steps).map((step) =>
+      step.sequence === input.sequence
+        ? { ...step, result: taskSetJson(result), completedAt: new Date().toISOString() }
+        : step)
+    await tx.taskSetAttempt.update({
+      where: { id: input.claim.attempt.id },
+      data: { steps: steps as unknown as Prisma.InputJsonValue },
     })
   })
   return result

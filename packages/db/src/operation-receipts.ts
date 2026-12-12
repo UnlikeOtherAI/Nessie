@@ -20,6 +20,11 @@ export const OPERATION_RECEIPT_SCOPE = {
   AGENT_SPECIALIST_GRAPH: 'agent_specialist_graph',
   AGENT_TRIGGER_SUBJECT_THREAD: 'agent_trigger_subject_thread',
   COMMS_CONV_TRANSLATION_PREF: 'comms_conv_translation_pref',
+  DEV_SESSION_PAUSE: 'dev_session_pause',
+  DEV_SESSION_SLOT: 'dev_session_slot',
+  AGENT_CONVERSATION_SUGGESTIONS: 'agent_conversation_suggestions',
+  MCP_CREDENTIAL_FAILURE: 'mcp_credential_failure',
+  UOA_REVOCATION_RECEIPT: 'uoa_revocation_receipt',
 } as const
 
 export type OperationReceiptScope =

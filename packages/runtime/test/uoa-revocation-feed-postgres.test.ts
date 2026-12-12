@@ -13,7 +13,7 @@ databaseTest('expired cursor checkpoints before rechecking and preserves events 
   const settings = { sourceDomain: domain, authBaseUrl: 'https://auth.example', clientSecret: 'unused',
     configUrl: 'https://nessie.example/config', kid: 'test', privateKeyPem: 'unused' }
   t.after(async () => {
-    await prisma.uoaRevocationReceipt.deleteMany({ where: { clientDomain: domain } })
+    await prisma.operationReceipt.deleteMany({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } })
     await prisma.systemCursor.deleteMany({ where: { namespace: 'uoa_revocation_feed', scopeKey: domain } })
     await prisma.uoaAssuranceCredential.deleteMany({ where: { clientDomain: domain } })
     await prisma.$disconnect()
@@ -61,7 +61,9 @@ databaseTest('expired cursor checkpoints before rechecking and preserves events 
   assert.deepEqual(calls, ['feed:expired', 'checkpoint', 'recheck', 'recheck', 'feed:before'])
   state = await prisma.systemCursor.findUniqueOrThrow({ where: feedKey })
   assert.equal(state.cursorText, 'after')
-  assert.equal(await prisma.uoaRevocationReceipt.count({ where: { clientDomain: domain, eventId: duringWalk.id } }), 1)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain, operationKey: duringWalk.id },
+  }), 1)
 })
 
 databaseTest('foreign event rolls back the complete feed page and its cursor', async (t) => {
@@ -70,7 +72,7 @@ databaseTest('foreign event rolls back the complete feed page and its cursor', a
   const settings = { sourceDomain: domain, authBaseUrl: 'https://auth.example', clientSecret: 'unused',
     configUrl: 'https://nessie.example/config', kid: 'test', privateKeyPem: 'unused' }
   t.after(async () => {
-    await prisma.uoaRevocationReceipt.deleteMany({ where: { clientDomain: domain } })
+    await prisma.operationReceipt.deleteMany({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } })
     await prisma.systemCursor.deleteMany({ where: { namespace: 'uoa_revocation_feed', scopeKey: domain } })
     await prisma.$disconnect()
   })
@@ -82,5 +84,5 @@ databaseTest('foreign event rolls back the complete feed page and its cursor', a
     next_cursor: 'incorrect', has_more: false }) }), { name: 'UoaRevocationConflictError' })
   const state = await prisma.systemCursor.findUniqueOrThrow({ where: { namespace_scopeKey: { namespace: 'uoa_revocation_feed', scopeKey: domain } } })
   assert.equal(state.cursorText, 'original')
-  assert.equal(await prisma.uoaRevocationReceipt.count({ where: { clientDomain: domain } }), 0)
+  assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } }), 0)
 })

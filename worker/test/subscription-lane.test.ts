@@ -109,7 +109,6 @@ test('a healthy link pins the subscription and its credential generation', async
   deps.subscriptionSecrets = secrets
   Object.assign(deps.prisma, {
     modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
-    modelSubscriptionModelRestriction: { findMany: async () => [] },
   })
   const adapter = requireSubscriptionAdapter('glm')
   const original = adapter.discoverModels
@@ -142,7 +141,6 @@ test('only a confirmed missing model carries replacement choices', async (t) => 
     deps.subscriptionSecrets = secrets
     Object.assign(deps.prisma, {
       modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
-      modelSubscriptionModelRestriction: { findMany: async () => [] },
     })
     return deps
   }
@@ -172,7 +170,6 @@ test('Kimi admission pins confirmed capacity, conservatively bounds unknown capa
   deps.subscriptionSecrets = secrets
   Object.assign(deps.prisma, {
     modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
-    modelSubscriptionModelRestriction: { findMany: async () => [] },
   })
   const adapter = requireSubscriptionAdapter('kimi')
   const original = adapter.discoverModels
@@ -206,8 +203,10 @@ test('Kimi model denial records a model restriction without changing account hea
   let restriction: unknown
   const deps = depsWith()
   Object.assign(deps.prisma, {
-    modelSubscription: { findUnique: async () => ({ credentialEpoch: 7, status: 'active' }) },
-    modelSubscriptionModelRestriction: { upsert: async (input: unknown) => { restriction = input } },
+    modelSubscription: {
+      findUnique: async () => ({ credentialEpoch: 7, status: 'active', modelRestrictions: [] }),
+      update: async (input: unknown) => { restriction = input },
+    },
   })
   const context = baseContext({ provider: 'subscription/kimi', model: 'k3' })
   context.run.modelSubscriptionId = '11111111-1111-4111-8111-111111111111'
@@ -347,7 +346,6 @@ const uoaOwnerLane = async (t: { after: (fn: () => void) => void }, requesterUse
   Object.assign(deps.prisma, {
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
-    modelSubscriptionModelRestriction: { findMany: async () => [] },
   })
   const scopes: HumanAuthorityScope[] = []
   deps.humanAuthorityAdmission = (async (scope: HumanAuthorityScope) => {

@@ -81,7 +81,6 @@ const buildOrganizationUserInclude = (organizationId: string, teamId?: string) =
     },
     statuses: {
       where: { organizationId },
-      include: { schedules: true, rules: true },
       orderBy: { createdAt: 'asc' },
     },
   }) satisfies Prisma.UserInclude
@@ -174,7 +173,6 @@ export const listUoaUsersForTeam = async (
       id: true,
       statuses: {
         where: { organizationId },
-        include: { schedules: true, rules: true },
         orderBy: { createdAt: 'asc' },
       },
       uoaSub: true,
@@ -322,9 +320,7 @@ export const createUserForOrganization = async (
         organizationMembers: {
           select: { role: true },
         },
-        statuses: {
-          include: { schedules: true, rules: true },
-        },
+        statuses: true,
       },
     })
 
@@ -388,7 +384,6 @@ export const createUserForOrganization = async (
       },
       statuses: {
         where: { organizationId: input.organizationId },
-        include: { schedules: true, rules: true },
         orderBy: { createdAt: 'asc' },
       },
     },

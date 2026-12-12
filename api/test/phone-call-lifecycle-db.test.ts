@@ -218,7 +218,8 @@ test('concurrent transcript replay is one immutable row and a parent admits one 
       assert.deepEqual(own.map(row => row.id), [historicalPrivate.id])
       await Promise.all(Array.from({ length: 5 }, () => recordPhoneAssistantText(f.prisma, call.id,
         { itemId: 'provider-item', contentIndex: 0, text: 'Generated answer' })))
-      assert.equal(await f.prisma.phoneCallTranscript.count({ where: { callId: call.id } }), 1)
+      const callRow = await f.prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } })
+      assert.equal(Array.isArray(callRow.transcriptItems) ? callRow.transcriptItems.length : 0, 1)
       await assert.rejects(recordPhoneAssistantText(f.prisma, call.id,
         { itemId: 'provider-item', contentIndex: 0, text: 'Conflicting answer' }))
       const requests = await Promise.allSettled(Array.from({ length: 2 }, () => f.prisma.phoneCallTransfer.create({
@@ -237,7 +238,6 @@ test('concurrent transcript replay is one immutable row and a parent admits one 
       })
       assert.equal(usage.people.find(row => row.subject === 'teammate')?.unsettledCalls, 1)
     } finally {
-      await f.prisma.phoneCallTranscript.deleteMany({ where: { callId: call.id } })
       await f.prisma.phoneCallEvent.deleteMany({ where: { callId: call.id } })
       await f.prisma.phoneCallTransfer.deleteMany({ where: { callId: call.id } })
       await f.prisma.phoneCall.deleteMany({ where: { id: { in: [call.id, historicalPrivate.id, shared.id] } } })

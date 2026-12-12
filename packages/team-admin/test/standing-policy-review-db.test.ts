@@ -237,13 +237,14 @@ dbTest('the heartbeat charges each ticket for its own sessions, and never stops 
       { ownerKey: otherKey, sessionId: randomUUID(), totalCostUsd: 99 },
     ])
     const spent = async () => {
+      const dayKey = utcDay(new Date()).toISOString().slice(0, 10)
       const [record, day] = await Promise.all([
         prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } }),
-        prisma.executorStandingPolicyDailySpend.findUnique({
-          where: { policyId_day: { day: utcDay(new Date()), policyId } },
+        prisma.systemCursor.findUnique({
+          where: { namespace_scopeKey: { namespace: 'executor_policy_daily_spend', scopeKey: `${policyId}:${dayKey}` } },
         }),
       ])
-      return [Number(record.costUsd), Number(day?.costUsd ?? 0), record.status]
+      return [Number(record.costUsd), Number(day?.cursorText ?? 0), record.status]
     }
     await heartbeat(prisma, { executorId: world.minis, key, localMcp: report(3) })
     assert.deepEqual(await spent(), [3, 3, 'active'], 'charged with no run reading the session')
@@ -318,7 +319,11 @@ dbTest('a spent day stops no running work and queues no new work', async () => {
     const policyId = await confirmPolicy(world, [world.minis, studio])
     const running = await world.work({ executorId: world.minis, policyId, status: 'active', taskId: await world.task('A') })
     const waiting = await world.work({ policyId, status: 'queued', taskId: await world.task('B') })
-    await prisma.executorStandingPolicyDailySpend.create({ data: { costUsd: 60, day: utcDay(new Date()), policyId } })
+    const dayKey = utcDay(new Date()).toISOString().slice(0, 10)
+    await prisma.systemCursor.create({ data: {
+      namespace: 'executor_policy_daily_spend', scopeKey: `${policyId}:${dayKey}`,
+      groupKey: policyId, cursorText: '60',
+    } })
     // The running machine's heartbeat, past the day's $60 target, leaves its work running.
     const key = await pairKey(prisma, world.minis)
     await heartbeat(prisma, { executorId: world.minis, key, localMcp: bridgeReport([]) })

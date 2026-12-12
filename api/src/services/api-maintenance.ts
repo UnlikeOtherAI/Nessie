@@ -2,7 +2,7 @@ import { reconcileParkedCards } from '@nessie/worker/parked-card'
 import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-recovery.js'
 import { createMaintenanceTimers } from './maintenance-timers.js'
 import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type { FileService, HumanAuthorityAdmission } from '@nessie/runtime'
 import { cleanupTicketCommentPublications, sweepQueuedWorkflowRuns } from '@nessie/team-admin'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
@@ -87,9 +87,12 @@ export const runRefreshCredentialSweep = async (
   try {
     await withSweepLock(lockPool, REFRESH_CREDENTIAL_SWEEP_LOCK, async () => {
       await sweepExpiredUoaSessionCredentials(prisma)
-      const expired = { expiresAt: { lte: new Date() } }
-      await prisma.mailboxShareRequest.deleteMany({ where: expired })
-      await prisma.gmailMailboxTransfer.deleteMany({ where: expired })
+      const now = new Date()
+      await prisma.mailboxShareRequest.deleteMany({ where: { expiresAt: { lte: now } } })
+      await prisma.commsConnection.updateMany({
+        where: { pendingTransferExpiresAt: { lte: now } },
+        data: { pendingTransfer: Prisma.DbNull, pendingTransferExpiresAt: null },
+      })
     })
   } catch {
     console.error(

@@ -190,9 +190,13 @@ for (const change of ['model', 'epoch', 'owner', 'discovery', 'removed', 'disabl
       const adapter = requireSubscriptionAdapter('kimi')
       if (change === 'discovery') adapter.discoverModels = async () => { throw new Error('provider unavailable') }
       if (change === 'removed') adapter.discoverModels = async () => []
-      if (change === 'disabled') await prisma.modelSubscriptionModelRestriction.create({ data: {
-        subscriptionId: seed.subscriptionId, epoch: 1, model: 'next-model', reason: 'Refused by provider',
-      } })
+      if (change === 'disabled') await prisma.modelSubscription.update({
+        where: { id: seed.subscriptionId },
+        data: { modelRestrictions: [{
+          epoch: 1, model: 'next-model', reason: 'Refused by provider', contextWindowTokens: null,
+          createdAt: new Date().toISOString(),
+        }] },
+      })
       const response = await press(prisma, seed, async () => {}, secrets)
       assert.ok([403, 404, 409].includes(response.statusCode), response.body)
       const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: seed.cardId } })

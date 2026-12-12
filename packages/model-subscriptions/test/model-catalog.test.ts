@@ -14,20 +14,28 @@ import { createInMemorySubscriptionSecretStore } from '../src/secret-store.js'
 import { requireSubscriptionAdapter, classifyKimiFailure } from '../src/adapters.js'
 
 const fixture = async () => {
-  const row = { id: randomUUID(), userId: 'owner', organizationId: 'org', provider: 'kimi', status: 'active', credentialEpoch: 1 }
   const restrictions: Array<{
-    subscriptionId: string; epoch: number; model: string; reason: string; contextWindowTokens: number | null
+    epoch: number; model: string; reason: string; contextWindowTokens: number | null; createdAt?: string
   }> = []
+  const row = {
+    id: randomUUID(), userId: 'owner', organizationId: 'org', provider: 'kimi', status: 'active', credentialEpoch: 1,
+    get modelRestrictions() { return restrictions },
+  }
   const membership = { deactivatedAt: null as Date | null }
   const prisma = {
-    modelSubscription: { findFirst: async () => row, findUnique: async () => row },
+    modelSubscription: {
+      findFirst: async () => row,
+      findUnique: async () => row,
+      update: async ({ data }: { data: { modelRestrictions?: typeof restrictions } }) => {
+        if (data.modelRestrictions) {
+          restrictions.length = 0
+          restrictions.push(...data.modelRestrictions)
+        }
+        return row
+      },
+    },
     organizationMember: { findUnique: async () => membership },
     modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-bundle' }) },
-    modelSubscriptionModelRestriction: {
-      findMany: async ({ where }: { where: { epoch: number } }) => restrictions.filter((r) => r.epoch === where.epoch),
-      deleteMany: async () => { restrictions.length = 0 },
-      upsert: async ({ create }: { create: typeof restrictions[number] }) => { restrictions.push(create) },
-    },
   } as unknown as PrismaClient
   const store = createInMemorySubscriptionSecretStore()
   await store.write({ name: 'test-bundle', bundle: { accessToken: 'test-only-key' } })

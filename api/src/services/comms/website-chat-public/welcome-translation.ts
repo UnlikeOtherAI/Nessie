@@ -187,9 +187,43 @@ const authorizeWelcome = async (
 const sameWelcomeKey = (left: WelcomeKey, right: WelcomeKey): boolean =>
   JSON.stringify(left) === JSON.stringify(right)
 
+type StoredWelcomeTranslation = {
+  welcomeRevision: number
+  sourceHash: string
+  targetLanguage: string
+  provider: string
+  model: string
+  policyRevision: number
+  translatedText: string
+}
+
+const readWelcomeTranslations = (value: unknown): StoredWelcomeTranslation[] =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is StoredWelcomeTranslation =>
+      Boolean(entry) && typeof entry === 'object'
+      && typeof (entry as Record<string, unknown>).welcomeRevision === 'number'
+      && typeof (entry as Record<string, unknown>).sourceHash === 'string'
+      && typeof (entry as Record<string, unknown>).targetLanguage === 'string'
+      && typeof (entry as Record<string, unknown>).provider === 'string'
+      && typeof (entry as Record<string, unknown>).model === 'string'
+      && typeof (entry as Record<string, unknown>).policyRevision === 'number'
+      && typeof (entry as Record<string, unknown>).translatedText === 'string')
+    : []
+
+const matchesWelcomeKey = (entry: StoredWelcomeTranslation, key: WelcomeKey): boolean =>
+  entry.welcomeRevision === key.welcomeRevision
+  && entry.sourceHash === key.sourceHash
+  && entry.targetLanguage === key.targetLanguage
+  && entry.provider === key.provider
+  && entry.model === key.model
+  && entry.policyRevision === key.policyRevision
+
 const readCached = async (prisma: PrismaClient, key: WelcomeKey): Promise<string | null> => {
-  const cached = await prisma.websiteChatWelcomeTranslation.findFirst({ where: key, select: { translatedText: true } })
-  return cached?.translatedText ?? null
+  const widget = await prisma.commsWebsiteChatWidget.findUnique({
+    where: { endpointId: key.endpointId },
+    select: { welcomeTranslations: true },
+  })
+  return readWelcomeTranslations(widget?.welcomeTranslations).find((entry) => matchesWelcomeKey(entry, key))?.translatedText ?? null
 }
 
 const acquireClaim = async (prisma: PrismaClient, key: WelcomeKey, token: string, now: Date): Promise<boolean> => {
@@ -313,7 +347,26 @@ const publishIfCurrent = async (
     },
   })
   if (consumed.count !== 1) return false
-  await tx.websiteChatWelcomeTranslation.create({ data: { ...context.key, translatedText } })
+  const current = await tx.commsWebsiteChatWidget.findUniqueOrThrow({
+    where: { endpointId: context.key.endpointId },
+    select: { welcomeTranslations: true },
+  })
+  const existing = readWelcomeTranslations(current.welcomeTranslations)
+  if (!existing.some((entry) => matchesWelcomeKey(entry, context.key))) {
+    const next: StoredWelcomeTranslation = {
+      welcomeRevision: context.key.welcomeRevision,
+      sourceHash: context.key.sourceHash,
+      targetLanguage: context.key.targetLanguage,
+      provider: context.key.provider,
+      model: context.key.model,
+      policyRevision: context.key.policyRevision,
+      translatedText,
+    }
+    await tx.commsWebsiteChatWidget.update({
+      where: { endpointId: context.key.endpointId },
+      data: { welcomeTranslations: [...existing, next] as unknown as Prisma.InputJsonValue },
+    })
+  }
   return true
 })
 

@@ -3,7 +3,7 @@ import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
 import { COMMS_SUBSCRIPTIONS_RENEW_TOPIC, COMMS_SYNC_INCREMENTAL_TOPIC, type GoogleCapabilityId } from '@nessie/schemas'
 import { scopesForCapabilities, usableCapabilities } from '@nessie/schemas/google-capabilities'
 import { deleteProgramMailboxGrants, prepareCommsSourceAuthority } from '@nessie/team-admin'
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { RouteDeps } from '../types.js'
 
@@ -29,17 +29,46 @@ export const transferMailCapabilities = (row: {
     disabledCapabilities: strings(row.disabledCapabilities) as GoogleCapabilityId[],
   }).filter((id) => id.startsWith('gmail.'))
 
+export type StoredGmailTransfer = {
+  id: string
+  recipientUserId: string
+  authorizationRevision: number
+  consentOrigin: Prisma.JsonValue
+}
+
+export const parseStoredGmailTransfer = (value: unknown): StoredGmailTransfer | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const t = value as Record<string, unknown>
+  if (typeof t.id !== 'string' || typeof t.recipientUserId !== 'string'
+    || typeof t.authorizationRevision !== 'number') return null
+  return {
+    id: t.id,
+    recipientUserId: t.recipientUserId,
+    authorizationRevision: t.authorizationRevision,
+    consentOrigin: (t.consentOrigin ?? null) as Prisma.JsonValue,
+  }
+}
+
 export const recipientTransfer = async (prisma: PrismaClient, actor: Scope, id: string) => {
-  const transfer = await prisma.gmailMailboxTransfer.findFirst({
-    where: { id, recipientUserId: actor.userId, expiresAt: { gt: new Date() }, source: {
+  const sources = await prisma.commsConnection.findMany({
+    where: {
       organizationId: actor.organizationId, teamId: actor.teamId, provider: 'google',
       status: 'active', transferredAt: null, providerAccountId: { not: null },
-    } }, include: { source: true },
+      pendingTransferExpiresAt: { gt: new Date() },
+    },
   })
-  if (!transfer || transfer.authorizationRevision !== transfer.source.authorizationRevision) {
+  const match = sources
+    .map((source) => ({ source, transfer: parseStoredGmailTransfer(source.pendingTransfer) }))
+    .find(({ transfer }) => transfer && transfer.id === id && transfer.recipientUserId === actor.userId)
+  if (!match?.transfer || match.transfer.authorizationRevision !== match.source.authorizationRevision) {
     throw new GmailTransferError('transfer_unavailable')
   }
-  return transfer
+  return {
+    ...match.transfer,
+    sourceId: match.source.id,
+    expiresAt: match.source.pendingTransferExpiresAt!,
+    source: match.source,
+  }
 }
 
 /** A fresh grant for the named recipient. Neither ordinary reconnect nor a token refresh can complete a transfer. */
@@ -64,12 +93,15 @@ export const prepareGmailCutover = async (
   }, transfer.consentOrigin, { humanAuthority: deps.humanAuthority })
   return { sourceId: source.id, ownerUserId: source.ownerUserId, async retire(tx: Prisma.TransactionClient) {
     await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${source.id}::uuid FOR UPDATE`
-    const current = await tx.gmailMailboxTransfer.findFirst({ where: {
-      id: transfer.id, sourceId: source.id, recipientUserId: recipient.userId,
-      expiresAt: { gt: new Date() }, source: { status: 'active', authorizationRevision: transfer.authorizationRevision,
-        transferredAt: null, providerAccountId: connect.providerAccountId, externalUserId: source.externalUserId },
+    const currentSource = await tx.commsConnection.findFirst({ where: {
+      id: source.id, status: 'active', authorizationRevision: transfer.authorizationRevision,
+      transferredAt: null, providerAccountId: connect.providerAccountId, externalUserId: source.externalUserId,
+      pendingTransferExpiresAt: { gt: new Date() },
     } })
-    if (!current) throw new GmailTransferError('transfer_unavailable')
+    const current = currentSource ? parseStoredGmailTransfer(currentSource.pendingTransfer) : null
+    if (!current || current.id !== transfer.id || current.recipientUserId !== recipient.userId) {
+      throw new GmailTransferError('transfer_unavailable')
+    }
     await consumeOwner(tx, current.consentOrigin)
     const duplicate = await tx.commsConnection.count({ where: {
       id: { not: source.id }, organizationId: source.organizationId, teamId: source.teamId,
@@ -98,9 +130,8 @@ export const prepareGmailCutover = async (
     await tx.commsConnection.update({ where: { id: source.id }, data: {
       transferredAt: new Date(), authorizationRevision: { increment: 1 }, status: 'disconnected',
       externalTenantId: `transferred:${source.id}`, mailAutomationSettings: {}, grantedScopes: [],
-      syncClaimId: null, syncLeaseUntil: null,
+      syncClaimId: null, syncLeaseUntil: null, pendingTransfer: Prisma.DbNull, pendingTransferExpiresAt: null,
     } })
-    await tx.gmailMailboxTransfer.delete({ where: { id: current.id } })
   }, async finish(tx: Prisma.TransactionClient, destinationId: string) {
     await enqueueQueueJob(tx, { topic: COMMS_SYNC_INCREMENTAL_TOPIC, payload: { connectionId: destinationId } })
     await enqueueQueueJob(tx, { topic: COMMS_SUBSCRIPTIONS_RENEW_TOPIC, payload: { connectionId: destinationId } })

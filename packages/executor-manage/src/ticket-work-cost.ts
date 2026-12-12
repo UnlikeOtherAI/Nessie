@@ -30,10 +30,11 @@ export const addTicketWorkCostInTransaction = async (
     select: { policyId: true, policy: { select: { status: true } } },
   })
   if (!work.policyId || work.policy?.status !== 'live') return
-  const day = utcDay(input.now ?? new Date())
+  const dayKey = utcDay(input.now ?? new Date()).toISOString().slice(0, 10)
+  const scopeKey = `${work.policyId}:${dayKey}`
   await tx.$executeRaw(Prisma.sql`
-    INSERT INTO executor_standing_policy_daily_spend (policy_id, day, cost_usd, updated_at)
-    VALUES (${work.policyId}::uuid, ${day.toISOString().slice(0, 10)}::date, ${delta}, now())
-    ON CONFLICT (policy_id, day)
-    DO UPDATE SET cost_usd = executor_standing_policy_daily_spend.cost_usd + EXCLUDED.cost_usd, updated_at = now()`)
+    INSERT INTO system_cursors (namespace, scope_key, group_key, cursor_text, updated_at)
+    VALUES ('executor_policy_daily_spend', ${scopeKey}, ${work.policyId}, ${delta}::text, now())
+    ON CONFLICT (namespace, scope_key)
+    DO UPDATE SET cursor_text = (COALESCE(system_cursors.cursor_text::numeric, 0) + ${delta})::text, updated_at = now()`)
 }

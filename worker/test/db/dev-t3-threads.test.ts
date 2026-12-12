@@ -206,16 +206,20 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const outsider = { ...context, channel: { ...context.channel, owningTeamId: elsewhere.id } }
     await assert.rejects(runDevMachines(outsider, connect), /No access/)
     await prisma.devEnvironment.update({ where: { id: environmentId }, data: { teamId, machineId: host.id } })
-    await prisma.devTicketPlacement.create({ data: { taskId, pinnedMachineId: other.id, setByUserId: seed.editorId } })
+    await prisma.task.update({ where: { id: taskId }, data: {
+      devPlacementMachineId: other.id, devPlacementSetByUserId: seed.editorId,
+    } })
     const offer = await capacity()
     assert.equal(offer.machines.find((m: { id: string }) => m.id === host.id).environments[0].id, environmentId)
     assert.equal(offer.placement.pinnedMachineId, other.id)
     assert.ok(!JSON.stringify(offer).includes(hidden.id))
     await assert.rejects(runDevThread('dev_thread_start', start(), context, connect), /pinned_elsewhere/)
     assert.ok(!calls.includes('t3_thread_launch'))
-    await prisma.devTicketPlacement.update({ where: { taskId }, data: { pinnedMachineId: null, platform: 'linux' } })
+    await prisma.task.update({ where: { id: taskId }, data: { devPlacementMachineId: null, devPlacementPlatform: 'linux' } })
     await assert.rejects(runDevThread('dev_thread_start', start(), context, connect), /platform_mismatch/)
-    await prisma.devTicketPlacement.delete({ where: { taskId } })
+    await prisma.task.update({ where: { id: taskId }, data: {
+      devPlacementMachineId: null, devPlacementPlatform: null, devPlacementSetByUserId: null,
+    } })
     const link = await runDevThread('dev_thread_start', start(), context, connect)
     assert.ok('sessionId' in link)
     assert.ok((await changeDevPause(prisma, secret, seed.actorContext, host.id, { until: null }))?.pause)

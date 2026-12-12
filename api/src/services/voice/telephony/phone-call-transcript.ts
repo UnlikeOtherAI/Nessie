@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { PhoneCall, Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
@@ -10,17 +11,53 @@ export const mayReadPhoneTranscript = (call: Pick<PhoneCall,
   'direction' | 'callerSubject' | 'initiatedBySubject'>, subject: string | null): boolean =>
   Boolean(subject && subject === (call.direction === 'inbound' ? call.callerSubject : call.initiatedBySubject))
 
+type StoredPhoneTranscriptItem = {
+  id: string
+  itemId: string
+  contentIndex: number
+  text: string
+  receivedAt: string
+}
+
+export const readPhoneTranscriptItems = (value: unknown): StoredPhoneTranscriptItem[] =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is StoredPhoneTranscriptItem =>
+      Boolean(entry) && typeof entry === 'object'
+      && typeof (entry as Record<string, unknown>).id === 'string'
+      && typeof (entry as Record<string, unknown>).itemId === 'string'
+      && typeof (entry as Record<string, unknown>).contentIndex === 'number'
+      && typeof (entry as Record<string, unknown>).text === 'string'
+      && typeof (entry as Record<string, unknown>).receivedAt === 'string')
+    : []
+
 /** Provider item identity deduplicates retried output; disagreement never overwrites evidence. */
 export const recordPhoneAssistantText = async (prisma: PrismaClient, callId: string,
   value: AssistantTelephoneText) => {
   const item = AssistantTelephoneText.parse(value)
-  // Prisma's empty-update upsert can race as a read then create. The database resolves
-  // concurrent replays with its unique key before we compare the immutable text.
-  await prisma.phoneCallTranscript.createMany({ data: [{ callId, ...item }], skipDuplicates: true })
-  const saved = await prisma.phoneCallTranscript.findUniqueOrThrow({ where: { callId_itemId_contentIndex: {
-    callId, itemId: item.itemId, contentIndex: item.contentIndex,
-  } } })
-  if (saved.text !== item.text) throw new Error('Telephone provider transcript changed')
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM phone_calls WHERE id = ${callId}::uuid FOR UPDATE`
+    const call = await tx.phoneCall.findUniqueOrThrow({
+      where: { id: callId },
+      select: { transcriptItems: true },
+    })
+    const existing = readPhoneTranscriptItems(call.transcriptItems)
+    const found = existing.find((entry) => entry.itemId === item.itemId && entry.contentIndex === item.contentIndex)
+    if (found) {
+      if (found.text !== item.text) throw new Error('Telephone provider transcript changed')
+      return
+    }
+    const next: StoredPhoneTranscriptItem = {
+      id: randomUUID(),
+      itemId: item.itemId,
+      contentIndex: item.contentIndex,
+      text: item.text,
+      receivedAt: new Date().toISOString(),
+    }
+    await tx.phoneCall.update({
+      where: { id: callId },
+      data: { transcriptItems: [...existing, next] as unknown as Prisma.InputJsonValue },
+    })
+  })
 }
 
 /** Mutable allocation ownership cannot prove that an old outbound call was shared.

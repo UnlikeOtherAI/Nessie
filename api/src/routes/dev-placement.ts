@@ -24,12 +24,16 @@ export const registerDevPlacementRoutes = (app: FastifyInstance, deps: RouteDeps
       if (update) await db.$queryRaw`SELECT id FROM tasks WHERE id = ${taskId}::uuid FOR NO KEY UPDATE`
       const task = await db.task.findFirst({ where: { id: taskId, organizationId: actor.tenant.organizationId,
         project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) } },
-      select: { projectId: true, board: { select: { archivedAt: true } } } })
+      select: {
+        projectId: true,
+        devPlacementMachineId: true,
+        devPlacementPlatform: true,
+        board: { select: { archivedAt: true } },
+      } })
       if (!task?.projectId) return { error: 'NOT_FOUND' } as const
       const canEdit = !task.board?.archivedAt && await canActorEditProjectBoards(db, actor, task.projectId)
       if (update && !canEdit) return { error: 'FORBIDDEN' } as const
-      const stored = update ?? await db.devTicketPlacement.findUnique({ where: { taskId },
-        select: { pinnedMachineId: true, platform: true } }) ?? { pinnedMachineId: null, platform: null }
+      const stored = update ?? { pinnedMachineId: task.devPlacementMachineId, platform: task.devPlacementPlatform }
       const placement = DevPlacementSchema.parse(stored)
       const admissionPlacement = { ...placement }
       if (placement.pinnedMachineId && !await devMachineVisible(db, actor, placement.pinnedMachineId)) {
@@ -37,8 +41,14 @@ export const registerDevPlacementRoutes = (app: FastifyInstance, deps: RouteDeps
         placement.pinnedMachineId = null
       }
       if (update) {
-        await db.devTicketPlacement.upsert({ where: { taskId }, create: { taskId, ...update, setByUserId },
-          update: { ...update, setByUserId } })
+        await db.task.update({
+          where: { id: taskId },
+          data: {
+            devPlacementPlatform: update.platform,
+            devPlacementMachineId: update.pinnedMachineId,
+            devPlacementSetByUserId: setByUserId,
+          },
+        })
       }
       return { placement, admissionPlacement, canEdit } as const
     })

@@ -152,9 +152,7 @@ test('weekly schedules reject invalid timezones before persisting', async () => 
   const prisma = {
     userStatus: {
       findFirst: async () => makeStatus({ schedules: [] }),
-    },
-    userStatusSchedule: {
-      create: async () => {
+      update: async () => {
         throw new Error('schedule should not be created')
       },
     },

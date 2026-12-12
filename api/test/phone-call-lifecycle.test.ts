@@ -27,26 +27,26 @@ test('telephone private history belongs to its participant, not another team man
 })
 
 test('provider item replay preserves original text and rejects conflicting evidence', async () => {
-  const rows = new Map<string, { text: string }>()
-  const prisma = { phoneCallTranscript: {
-    createMany: async (args: { data: { itemId: string; text: string }[]; skipDuplicates: boolean }) => {
-      assert.equal(args.skipDuplicates, true)
-      const row = args.data[0]!
-      if (!rows.has(row.itemId)) rows.set(row.itemId, row)
-      return { count: 1 }
+  let transcriptItems: Array<{ id: string; itemId: string; contentIndex: number; text: string; receivedAt: string }> = []
+  const tx = {
+    $queryRaw: async () => [{ id }],
+    phoneCall: {
+      findUniqueOrThrow: async () => ({ transcriptItems }),
+      update: async (args: { data: { transcriptItems: typeof transcriptItems } }) => {
+        transcriptItems = args.data.transcriptItems
+        return { id, transcriptItems }
+      },
     },
-    findUniqueOrThrow: async (args: { where: { callId_itemId_contentIndex: { itemId: string } } }) => {
-      const row = rows.get(args.where.callId_itemId_contentIndex.itemId)
-      if (!row) throw new Error('Missing transcript row')
-      return row
-    },
-  } } as unknown as PrismaClient
+  }
+  const prisma = {
+    $transaction: async <T>(fn: (client: unknown) => Promise<T>) => fn(tx),
+  } as unknown as PrismaClient
   const entry = { itemId: 'item', contentIndex: 0, text: 'Ahoj, tady je odpověď.' }
   await recordPhoneAssistantText(prisma, id, entry)
   await recordPhoneAssistantText(prisma, id, entry)
-  assert.equal(rows.size, 1)
+  assert.equal(transcriptItems.length, 1)
   await assert.rejects(recordPhoneAssistantText(prisma, id, { ...entry, text: 'changed' }), /changed/)
-  assert.equal(rows.get('item')?.text, entry.text)
+  assert.equal(transcriptItems[0]?.text, entry.text)
 })
 
 test('transfer consumes remaining paid time and emits bounded unrecorded child callbacks', () => {

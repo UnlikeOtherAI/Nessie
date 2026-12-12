@@ -110,7 +110,9 @@ dbTest('a 401 from a first-party handler pauses its routine through the rejected
   const stopped = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
   assert.equal(stopped.status, 'needs_reauthorization')
   assert.equal(stopped.enabled, false)
-  assert.equal(await prisma.mcpCredentialFailure.count({ where: { instanceId: instance.id, credentialRef } }), 1)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: 'mcp_credential_failure', scopeId: instance.id, operationKey: credentialRef },
+  }), 1)
   const offers = await prisma.agentAppConnectionRequest.findMany({ where: { organizationId: organization.id } })
   assert.equal(offers.length, 1)
   assert.equal(offers[0]?.recoveryCredentialRef, credentialRef)

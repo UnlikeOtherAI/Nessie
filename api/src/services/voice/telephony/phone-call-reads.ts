@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveSelectedTeamManagement, SmsDomainError } from '@nessie/team-admin'
 import { z } from 'zod'
 import type { RouteDeps } from '../../../routes/types.js'
-import { mayReadPhoneTranscript, phoneCallListWhere } from './phone-call-transcript.js'
+import { mayReadPhoneTranscript, phoneCallListWhere, readPhoneTranscriptItems } from './phone-call-transcript.js'
 import { publicPhoneTransfer } from './phone-transfer.js'
 import { readPhoneCallUsage } from './phone-call-usage.js'
 import { PhoneBillingOperation } from './phone-call-funding.js'
@@ -59,12 +59,11 @@ export const readPhoneHistory = async (prisma: PrismaClient, actor: AuthorizedAc
   if (!call || !mayReadPhoneTranscript(call, actor.actionContext.uoaIdentity?.subject ?? null)) {
     throw new SmsDomainError('VOICE_CALL_NOT_FOUND', 404)
   }
-  const [entries, transfer] = await Promise.all([
-    prisma.phoneCallTranscript.findMany({ where: { callId: call.id },
-      orderBy: [{ receivedAt: 'asc' }, { id: 'asc' }], take: 257,
-      select: { id: true, text: true, receivedAt: true } }),
-    prisma.phoneCallTransfer.findUnique({ where: { callId: call.id } }),
-  ])
+  const entries = readPhoneTranscriptItems(call.transcriptItems)
+    .sort((a, b) => a.receivedAt.localeCompare(b.receivedAt) || a.id.localeCompare(b.id))
+    .slice(0, 257)
+    .map((entry) => ({ id: entry.id, text: entry.text, receivedAt: new Date(entry.receivedAt) }))
+  const transfer = await prisma.phoneCallTransfer.findUnique({ where: { callId: call.id } })
   const endings = await phoneCallEndings(prisma, call.organizationId, [call.id])
   return { id: call.id, status: call.status, startedAt: call.answeredAt, endedAt: call.endedAt,
     endedFor: endings.get(call.id) ?? null,

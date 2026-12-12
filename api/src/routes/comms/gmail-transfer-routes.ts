@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { Prisma } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { captureSavedActorAuthority } from '@nessie/runtime'
 import { TransferPrivateMailboxBodySchema, UserRecordSchema, type AuthorizedActionContext } from '@nessie/schemas'
@@ -9,7 +11,7 @@ import { requireMailMutationRequest } from '../connected-mail.js'
 import { privateMailboxRecipients } from '../private-mailbox-transfer.js'
 import { sendMemberManagementError } from '../member-management-errors.js'
 import type { RouteDeps } from '../types.js'
-import { GmailTransferError, transferMailCapabilities, transferSourceWhere } from './gmail-transfer.js'
+import { GmailTransferError, parseStoredGmailTransfer, transferMailCapabilities, transferSourceWhere } from './gmail-transfer.js'
 
 const Id = z.object({ id: z.string().uuid() })
 const scopeOf = (actor: AuthorizedActionContext) => ({
@@ -66,12 +68,18 @@ export const registerGmailTransferRoutes = (app: FastifyInstance, deps: RouteDep
           throw new GmailTransferError('transfer_unavailable')
         }
         // A new consent replaces the old invitation and invalidates any OAuth start bound to its id.
-        await tx.gmailMailboxTransfer.deleteMany({ where: { sourceId: source.id } })
-        await tx.gmailMailboxTransfer.create({ data: {
-          sourceId: source.id, recipientUserId: input.recipientUserId,
-          authorizationRevision: source.authorizationRevision,
-          consentOrigin: consent.origin, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-        } })
+        await tx.commsConnection.update({
+          where: { id: source.id },
+          data: {
+            pendingTransfer: {
+              id: randomUUID(),
+              recipientUserId: input.recipientUserId,
+              authorizationRevision: source.authorizationRevision,
+              consentOrigin: consent.origin,
+            } as unknown as Prisma.InputJsonValue,
+            pendingTransferExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+          },
+        })
       })
       return createApiResponse({ pending: true })
     } catch (error) {
@@ -86,19 +94,25 @@ export const registerGmailTransferRoutes = (app: FastifyInstance, deps: RouteDep
     const actor = human(request, reply)
     if (!actor) return reply
     const scope = scopeOf(actor)
-    const transfers = await prisma.gmailMailboxTransfer.findMany({ where: {
-      expiresAt: { gt: new Date() }, source: {
-        organizationId: scope.organizationId, teamId: scope.teamId, provider: 'google', status: 'active',
-      }, OR: [{ recipientUserId: scope.userId }, { source: { ownerUserId: scope.userId } }],
-    }, select: { id: true, recipientUserId: true, expiresAt: true, authorizationRevision: true, source: {
-      select: { id: true, externalUserId: true, authorizationRevision: true },
-    } } })
-    return createApiResponse({ transfers: transfers.filter((row) =>
-      row.authorizationRevision === row.source.authorizationRevision).map((row) => ({
-      id: row.id, address: row.source.externalUserId, expiresAt: row.expiresAt.toISOString(),
-      incoming: row.recipientUserId === scope.userId,
-      ...(row.recipientUserId === scope.userId ? {} : { sourceId: row.source.id }),
-    })) })
+    const sources = await prisma.commsConnection.findMany({ where: {
+      organizationId: scope.organizationId, teamId: scope.teamId, provider: 'google', status: 'active',
+      pendingTransferExpiresAt: { gt: new Date() },
+    }, select: {
+      id: true, ownerUserId: true, externalUserId: true, authorizationRevision: true,
+      pendingTransfer: true, pendingTransferExpiresAt: true,
+    } })
+    const transfers = sources.flatMap((source) => {
+      const row = parseStoredGmailTransfer(source.pendingTransfer)
+      if (!row || !source.pendingTransferExpiresAt) return []
+      if (row.recipientUserId !== scope.userId && source.ownerUserId !== scope.userId) return []
+      if (row.authorizationRevision !== source.authorizationRevision) return []
+      return [{
+        id: row.id, address: source.externalUserId, expiresAt: source.pendingTransferExpiresAt.toISOString(),
+        incoming: row.recipientUserId === scope.userId,
+        ...(row.recipientUserId === scope.userId ? {} : { sourceId: source.id }),
+      }]
+    })
+    return createApiResponse({ transfers })
   })
   app.post('/api/comms/google/transfers/:id/cancel', async (request, reply) => {
     const actor = human(request, reply)
@@ -106,11 +120,19 @@ export const registerGmailTransferRoutes = (app: FastifyInstance, deps: RouteDep
     const params = parseInput(Id, request.params, reply)
     if (!params) return reply
     const scope = scopeOf(actor)
-    const removed = await prisma.gmailMailboxTransfer.deleteMany({ where: {
-      id: params.id, source: { organizationId: scope.organizationId, teamId: scope.teamId },
-      OR: [{ recipientUserId: scope.userId }, { source: { ownerUserId: scope.userId } }],
-    } })
-    if (!removed.count) return sendApiError(reply, 404, 'NOT_FOUND', 'This request has ended.')
+    const candidates = await prisma.commsConnection.findMany({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId, pendingTransferExpiresAt: { not: null } },
+      select: { id: true, ownerUserId: true, pendingTransfer: true },
+    })
+    const target = candidates.find((source) => {
+      const row = parseStoredGmailTransfer(source.pendingTransfer)
+      return row && row.id === params.id && (row.recipientUserId === scope.userId || source.ownerUserId === scope.userId)
+    })
+    if (!target) return sendApiError(reply, 404, 'NOT_FOUND', 'This request has ended.')
+    await prisma.commsConnection.update({
+      where: { id: target.id },
+      data: { pendingTransfer: Prisma.DbNull, pendingTransferExpiresAt: null },
+    })
     return createApiResponse({ cancelled: true })
   })
 }

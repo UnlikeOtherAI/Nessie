@@ -161,7 +161,8 @@ dbTest('a stale translation owner cannot publish after a claim-token takeover', 
   assert.equal(calls, 1)
   assert.equal(result, null, 'the stale owner cannot return a success it did not publish')
   assert.ok(replacementToken)
-  assert.equal(await world.prisma.websiteChatWelcomeTranslation.count({ where: { endpointId: world.endpointId } }), 0)
+  const w1 = await world.prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: world.endpointId } })
+  assert.equal(Array.isArray(w1.welcomeTranslations) ? w1.welcomeTranslations.length : 0, 0)
   assert.equal(await world.prisma.operationReceipt.count({
     where: {
       scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM,
@@ -203,6 +204,7 @@ dbTest('a welcome edit while a model call is held prevents the stale result from
   const response = await pending
   assert.equal(response.statusCode, 200)
   assert.equal(response.json().appearance.welcome, 'A newly edited greeting.')
-  assert.equal(await world.prisma.websiteChatWelcomeTranslation.count({ where: { endpointId: world.endpointId } }), 0)
+  const w1 = await world.prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: world.endpointId } })
+  assert.equal(Array.isArray(w1.welcomeTranslations) ? w1.welcomeTranslations.length : 0, 0)
   assert.equal(calls, 1)
 })

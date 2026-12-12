@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, enqueueQueueJob } from '@nessie/db'
+import { channelInTeamWhere, enqueueQueueJob, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { AgentAccessUnavailableError, createUoaHumanAdmission,
   type HumanAuthorityAdmission, type LedgerAttribution, type ModelClient } from '@nessie/runtime'
 import {
@@ -49,9 +49,35 @@ export type AgentHomeSuggestionInput = {
   userId: string
 }
 
-const suggestionKey = (input: AgentHomeSuggestionInput) => ({
-  organizationId: input.organizationId, userId: input.userId, agentId: input.agentId,
+const suggestionReceiptKey = (input: { organizationId: string; userId: string; agentId: string }) => ({
+  scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_CONVERSATION_SUGGESTIONS,
+  scopeId: `${input.organizationId}:${input.userId}`,
+  operationKey: input.agentId,
 })
+
+type SuggestionReceiptPayload = {
+  generatedAt?: string | null
+  questions?: string[]
+  sources?: unknown
+}
+
+const parseSuggestionReceipt = (row: {
+  inputHash: string | null
+  expiresAt: Date | null
+  payload: unknown
+} | null) => {
+  if (!row) return null
+  const payload = (row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload))
+    ? row.payload as SuggestionReceiptPayload
+    : {}
+  return {
+    attemptedAt: row.expiresAt,
+    activityHash: row.inputHash,
+    generatedAt: typeof payload.generatedAt === 'string' ? new Date(payload.generatedAt) : null,
+    questions: Array.isArray(payload.questions) ? payload.questions : [],
+    sources: payload.sources ?? [],
+  }
+}
 
 /** A suggestion is sent into this DM, so its audience must remain exactly its owner. */
 const readSuggestionHome = async (
@@ -157,10 +183,12 @@ export const loadAgentConversationSuggestions = async (
   const { prisma } = deps
   const home = await readSuggestionHome(prisma, input)
   if (!home) return null
-  const key = suggestionKey(input)
-  const previous = await prisma.agentConversationSuggestions.findUnique({
-    where: { organizationId_userId_agentId: key },
+  const key = suggestionReceiptKey(input)
+  const previousRow = await prisma.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: key },
+    select: { inputHash: true, expiresAt: true, payload: true },
   })
+  const previous = parseSuggestionReceipt(previousRow)
   const previousSources = SourceSchema.array().max(30).safeParse(previous?.sources)
   const previousQuestions = QuestionsSchema.safeParse({ questions: previous?.questions })
   const cached = previous && previousSources.success && previousQuestions.success
@@ -187,16 +215,19 @@ export const loadAgentConversationSuggestions = async (
   // The job is enqueued in the claim's transaction, so a claim always has
   // exactly one job to spend it.
   const refreshing = await prisma.$transaction(async (tx) => {
-    await tx.agentConversationSuggestions.createMany({ data: [key], skipDuplicates: true })
-    const claimed = await tx.agentConversationSuggestions.updateMany({
+    await tx.operationReceipt.createMany({
+      data: [{ ...key, organizationId: input.organizationId, payload: { generatedAt: null, questions: [], sources: [] } }],
+      skipDuplicates: true,
+    })
+    const claimed = await tx.operationReceipt.updateMany({
       where: {
         ...key, OR: [
-          { attemptedAt: null },
-          { attemptedAt: { lte: new Date(now.getTime() - SUGGESTION_UNSETTLED_HOLD_MS) } },
-          ...(settled ? [{ attemptedAt: attempt }] : []),
+          { expiresAt: null },
+          { expiresAt: { lte: new Date(now.getTime() - SUGGESTION_UNSETTLED_HOLD_MS) } },
+          ...(settled ? [{ expiresAt: attempt }] : []),
         ],
       },
-      data: { attemptedAt: now },
+      data: { expiresAt: now },
     })
     if (claimed.count !== 1) return false
     const payload: AgentHomeSuggestionsJobPayload = {
@@ -245,14 +276,18 @@ export const generateAgentConversationSuggestions = async (
   payload: AgentHomeSuggestionsJobPayload,
 ): Promise<void> => {
   const { prisma } = deps
-  const key = suggestionKey(payload)
+  const key = suggestionReceiptKey(payload)
   const claimedAt = new Date(payload.claimedAt)
-  const owned = { ...key, attemptedAt: claimedAt }
-  const release = () => prisma.agentConversationSuggestions.updateMany({
+  const owned = { ...key, expiresAt: claimedAt }
+  const release = () => prisma.operationReceipt.updateMany({
     where: owned,
-    data: { attemptedAt: payload.previousAttemptedAt ? new Date(payload.previousAttemptedAt) : null },
+    data: { expiresAt: payload.previousAttemptedAt ? new Date(payload.previousAttemptedAt) : null },
   })
-  const current = await prisma.agentConversationSuggestions.findFirst({ where: owned })
+  const currentRow = await prisma.operationReceipt.findFirst({
+    where: owned,
+    select: { inputHash: true, expiresAt: true, payload: true },
+  })
+  const current = parseSuggestionReceipt(currentRow)
   // Superseded, or no way to call the model for this person: the attempt stays
   // unsettled, so a misconfigured deployment is asked at most once an hour.
   if (!current || !deps.modelClient || (deps.ledgerSigningConfigured && !payload.uoaIdentity)) return
@@ -303,14 +338,16 @@ export const generateAgentConversationSuggestions = async (
   if (!parsed.success || parsed.data.questions.some((question) => detectSecrets(question).length)) return
   if (!(await admitted())) return
   if (!(await sourcesStillReadable(prisma, payload, activity.sources))) return
-  await prisma.agentConversationSuggestions.updateMany({
+  const generatedAt = new Date(Math.max((deps.now?.() ?? new Date()).getTime(), claimedAt.getTime()))
+  await prisma.operationReceipt.updateMany({
     where: owned,
     data: {
-      questions: parsed.data.questions, sources: activity.sources,
-      // Never before its own claim, whatever this host's clock says: the read
-      // and the redelivery guard both order the two instants.
-      activityHash: activity.activityHash,
-      generatedAt: new Date(Math.max((deps.now?.() ?? new Date()).getTime(), claimedAt.getTime())),
+      inputHash: activity.activityHash,
+      payload: {
+        questions: parsed.data.questions,
+        sources: activity.sources,
+        generatedAt: generatedAt.toISOString(),
+      },
     },
   })
 }

@@ -95,11 +95,11 @@ export const patchWebsiteChat = async (
           welcomeRevision: { increment: 1 },
           welcomePublisherUserId: input.actorUserId,
           welcomePublisherUoaIdentity: authority ?? PrismaValues.DbNull,
+          welcomeTranslations: [],
         } : {}),
       },
     })
     if (welcomeChanged) {
-      await tx.websiteChatWelcomeTranslation.deleteMany({ where: { endpointId: input.endpointId } })
       await tx.operationReceipt.deleteMany({
         where: {
           scopeKind: OPERATION_RECEIPT_SCOPE.WEBSITE_CHAT_WELCOME_CLAIM,

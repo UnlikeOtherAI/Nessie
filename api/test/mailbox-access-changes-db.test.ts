@@ -34,10 +34,19 @@ dbTest('Gmail handover retires the former reader and held send, and renews deliv
     const sourceId = await persistConnectedAccount(prisma, { ...owner, ...persist, connect,
       sourceActor: actor(organizationId, memberId) })
     const source = await prisma.commsConnection.findUniqueOrThrow({ where: { id: sourceId } })
-    const transfer = await prisma.gmailMailboxTransfer.create({ data: { sourceId,
-      authorizationRevision: source.authorizationRevision,
-      consentOrigin: JSON.parse(JSON.stringify(source.authorizationOrigin)),
-      recipientUserId: outsiderId, expiresAt: new Date(Date.now() + 60_000) } })
+    const transfer = { id: randomUUID() }
+    await prisma.commsConnection.update({
+      where: { id: sourceId },
+      data: {
+        pendingTransfer: {
+          id: transfer.id,
+          authorizationRevision: source.authorizationRevision,
+          consentOrigin: JSON.parse(JSON.stringify(source.authorizationOrigin)),
+          recipientUserId: outsiderId,
+        },
+        pendingTransferExpiresAt: new Date(Date.now() + 60_000),
+      },
+    })
     const signIn = { ...connect, credential: { ...connect.credential, refreshToken: randomUUID() } }
     const readers = (userId: string) => listConnectedMailAccounts(prisma, { ...scope, userId })
     await assert.rejects(recipientTransfer(prisma, owner, transfer.id))

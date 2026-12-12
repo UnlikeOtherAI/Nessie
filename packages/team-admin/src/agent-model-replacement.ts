@@ -50,11 +50,14 @@ export const prepareAgentModelReplacement = async (prisma: PrismaClient, input: 
       credentialEpoch: binding.epoch, status: 'active',
     } })
     if (!subscription) throw stale()
-    const restriction = await tx.modelSubscriptionModelRestriction.findUnique({ where: {
-      subscriptionId_epoch_model: { subscriptionId: binding.subscriptionId, epoch: binding.epoch, model: input.model },
-    } })
-    if (restriction && restriction.contextWindowTokens === null) {
-      throw new AgentModelSelectionError('AGENT_MODEL_SUBSCRIPTION_UNKNOWN_MODEL', restriction.reason)
+    const restrictions = Array.isArray(subscription.modelRestrictions)
+      ? (subscription.modelRestrictions as Array<{
+        epoch?: number; model?: string; reason?: string; contextWindowTokens?: number | null
+      }>)
+      : []
+    const restriction = restrictions.find((entry) => entry.epoch === binding.epoch && entry.model === input.model)
+    if (restriction && (restriction.contextWindowTokens ?? null) === null) {
+      throw new AgentModelSelectionError('AGENT_MODEL_SUBSCRIPTION_UNKNOWN_MODEL', restriction.reason ?? 'Model restricted.')
     }
     const version = randomUUID()
     await tx.agent.update({ where: { id: agent.id }, data: { model: input.model, modelFundingVersion: version } })

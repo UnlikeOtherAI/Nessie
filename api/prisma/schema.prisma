@@ -1349,16 +1349,7 @@ enum ToolGrantSource {
   agent_override
 }
 
-enum UserStatusScheduleKind {
-  date_range
-  weekly
-}
 
-enum UserStatusRuleScope {
-  fallback
-  channel
-  project
-}
 
 enum IntegratedProductCategory {
   research
@@ -1426,7 +1417,6 @@ model User {
   kelpieJobs KelpieJob[]
   platformNewsLastSeenVersion           Int                                    @default(0) @map("platform_news_last_seen_version")
   platformNewsNotificationsMuted        Boolean                                @default(false) @map("platform_news_notifications_muted")
-  conversationSuggestions AgentConversationSuggestions[]
   executorSessionShares ExecutorHostSessionShare[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   email                                 String?                                @unique
@@ -1762,20 +1752,6 @@ model UoaAssuranceCredential {
   @@map("uoa_assurance_credentials")
 }
 
-/// Authenticated invalidation hints and their bounded revalidation progress.
-model UoaRevocationReceipt {
-  clientDomain String    @map("client_domain")
-  eventId      String    @map("event_id")
-  eventHash    String    @map("event_hash")
-  event        Json
-  cursor       String?   @db.Uuid
-  appliedAt    DateTime? @map("applied_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-
-  @@id([clientDomain, eventId])
-  @@index([clientDomain, appliedAt, createdAt])
-  @@map("uoa_revocation_receipts")
-}
 
 model Organization {
   operationReceipts OperationReceipt[]
@@ -1814,7 +1790,6 @@ model Organization {
   smsOperations SmsOperation[]
   phoneCalls PhoneCall[]
   hubspotSyncConnections HubspotSyncConnection[]
-  conversationSuggestions AgentConversationSuggestions[]
   websiteChatWidgets CommsWebsiteChatWidget[]
   commsEndpoints CommsEndpoint[]
   commsConversations CommsConversation[]
@@ -2266,7 +2241,6 @@ model Project {
   teams                    Team[]
   plans                    Plan[]
   approvalRequests         ApprovalRequest[]
-  statusRules              UserStatusRule[]
   tasks                    Task[]
   outcomeJobs              OutcomeJob[]
   boards                   Board[]
@@ -3288,7 +3262,6 @@ model Channel {
   threads                               Thread[]
   plans                                 Plan[]
   approvalRequests                      ApprovalRequest[]
-  statusRules                           UserStatusRule[]
   userAlerts                            UserAlert[]
   productIntegrationRuns                ProductIntegrationRun[]
   pushSurfacePresences                  UserPushSurfacePresence[]
@@ -4004,58 +3977,15 @@ model UserStatus {
   updatedAt         DateTime             @updatedAt @map("updated_at")
   organization      Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  schedules         UserStatusSchedule[]
-  rules             UserStatusRule[]
+  schedules         Json                 @default("[]")
+  rules             Json                 @default("[]")
 
   @@index([organizationId, userId])
   @@index([userId, isActive])
   @@map("user_statuses")
 }
 
-model UserStatusSchedule {
-  id        String                 @id @default(uuid()) @db.Uuid
-  statusId  String                 @map("status_id") @db.Uuid
-  kind      UserStatusScheduleKind
-  label     String?
-  enabled   Boolean                @default(true)
-  startsAt  DateTime?              @map("starts_at")
-  endsAt    DateTime?              @map("ends_at")
-  dayOfWeek Int?                   @map("day_of_week")
-  startTime String?                @map("start_time")
-  endTime   String?                @map("end_time")
-  timezone  String                 @default("UTC")
-  createdAt DateTime               @default(now()) @map("created_at")
-  updatedAt DateTime               @updatedAt @map("updated_at")
-  status    UserStatus             @relation(fields: [statusId], references: [id], onDelete: Cascade)
 
-  @@index([statusId])
-  @@index([kind, enabled])
-  @@map("user_status_schedules")
-}
-
-model UserStatusRule {
-  id           String              @id @default(uuid()) @db.Uuid
-  statusId     String              @map("status_id") @db.Uuid
-  scope        UserStatusRuleScope @default(fallback)
-  channelId    String?             @map("channel_id") @db.Uuid
-  projectId    String?             @map("project_id") @db.Uuid
-  agentId      String?             @map("agent_id") @db.Uuid
-  agentEnabled Boolean             @default(true) @map("agent_enabled")
-  instructions String
-  priority     Int                 @default(0)
-  createdAt    DateTime            @default(now()) @map("created_at")
-  updatedAt    DateTime            @updatedAt @map("updated_at")
-  status       UserStatus          @relation(fields: [statusId], references: [id], onDelete: Cascade)
-  channel      Channel?            @relation(fields: [channelId], references: [id], onDelete: Cascade)
-  project      Project?            @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  agent        Agent?              @relation(fields: [agentId], references: [id], onDelete: SetNull)
-
-  @@index([statusId, priority])
-  @@index([channelId])
-  @@index([projectId])
-  @@index([agentId])
-  @@map("user_status_rules")
-}
 
 enum MessageEmbeddingSource {
   deployment
@@ -4384,7 +4314,6 @@ model Agent {
   skillPolicy AgentSkillPolicy?
   skillSelections AgentSkillSelection[]
   kelpieJobs KelpieJob[]
-  conversationSuggestions AgentConversationSuggestions[]
   id                             String                          @id @default(uuid()) @db.Uuid
   name                           String
   role                           String                          @default("assistant")
@@ -4533,7 +4462,6 @@ model Agent {
   plans                          Plan[]
   resourceLocks                  ResourceLock[]
   toolGrants                     ToolGrant[]
-  statusRules                    UserStatusRule[]
   workflowStepRuns               WorkflowStepRun[]               @relation("WorkflowStepAssignedAgent")
   executionEnvironmentInstances  ExecutionEnvironmentInstance[]
   executorPrivateAssignments     ExecutorPrivateAssignment[]     @relation("ExecutorPrivateAssignmentAgent")
@@ -4632,7 +4560,6 @@ model SiteAgentInstallation {
   agent        Agent        @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
   procedures   SiteAgentProcedure[]
   observations SiteAgentPageObservation[]
-  sessionQuotas SiteAgentSessionQuota[]
   hostAuthorization SiteAgentHostAuthorization?
 
   @@unique([organizationId, agentId])
@@ -4679,16 +4606,6 @@ model SiteAgentPageObservation {
   @@map("site_agent_page_observations")
 }
 
-/// All tabs share one paid-work quota for their authenticated session.
-model SiteAgentSessionQuota {
-  installationId String @map("installation_id") @db.Uuid
-  sessionId String @map("session_id")
-  turns Int @default(0)
-  expiresAt DateTime @map("expires_at")
-  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  @@id([installationId, sessionId])
-  @@map("site_agent_session_quotas")
-}
 
 /// Reusable colleague relationships. Never spawned-worker ancestry.
 model AgentSpecialist {
@@ -7622,7 +7539,6 @@ model McpServerInstance {
   productIntegrationRuns ProductIntegrationRun[]
   appConnectionRequests  AgentAppConnectionRequest[]
   triggerDependencies    AgentTriggerMcpDependency[]
-  credentialFailures     McpCredentialFailure[]
   organization           Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, audienceTeamId], map: "mcp_instance_custom_team_idx")
@@ -7816,7 +7732,13 @@ model Task {
   // An epic's tickets, and the SetNull cascade's scan. The link is written
   // only by `task-hierarchy.ts` (docs/standards/ticket-types-and-epics.md);
   // the migration adds `tasks_parent_not_self`, which Prisma cannot express.
+  devPlacementPlatform    String?   @map("dev_placement_platform")
+  devPlacementMachineId   String?   @map("dev_placement_machine_id") @db.Uuid
+  devPlacementSetByUserId String?   @map("dev_placement_set_by_user_id") @db.Uuid
+  devPlacementMachine     Executor? @relation("TaskDevPlacementMachine", fields: [devPlacementMachineId], references: [id], onDelete: SetNull)
+
   @@index([parentTaskId, parentPosition, id])
+  @@index([devPlacementMachineId])
   @@map("tasks")
 }
 
@@ -8037,39 +7959,8 @@ model QueueJob {
   @@map("queue_jobs")
 }
 
-/// A paired user-controlled execution endpoint. It is intentionally separate
-/// from `McpServerInstance` and hosted `ExecutionEnvironment*` resources.
-model DevSessionPause {
-  executorId String @map("executor_id") @db.Uuid
-  sessionId  String @map("session_id") @db.Uuid
-  agentId    String @map("agent_id") @db.Uuid
-  until      DateTime?
-  executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
 
-  @@id([executorId, sessionId])
-  @@map("dev_session_pauses")
-}
 
-model DevSessionSlot {
-  commandId  String @id @map("command_id") @db.Uuid
-  executorId String @map("executor_id") @db.Uuid
-  sessionId  String? @map("session_id")
-  executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
-
-  @@index([executorId])
-  @@map("dev_session_slots")
-}
-
-model DevTicketPlacement {
-  taskId          String  @id @map("task_id") @db.Uuid
-  platform        String?
-  pinnedMachineId String? @map("pinned_machine_id") @db.Uuid
-  setByUserId     String  @map("set_by_user_id") @db.Uuid
-  machine         Executor? @relation(fields: [pinnedMachineId], references: [id], onDelete: SetNull)
-
-  @@index([pinnedMachineId])
-  @@map("dev_ticket_placements")
-}
 
 model Executor {
   devKind            String    @default("personal") @map("dev_kind")
@@ -8077,9 +7968,7 @@ model Executor {
   devPausedAt        DateTime? @map("dev_paused_at")
   devPausedUntil     DateTime? @map("dev_paused_until")
   devPausedBy        Json?     @map("dev_paused_by")
-  devSessionPauses DevSessionPause[]
-  devSessionSlots DevSessionSlot[]
-  devTicketPlacements DevTicketPlacement[]
+  devPlacementTasks Task[] @relation("TaskDevPlacementMachine")
   id                     String                          @id @default(uuid()) @db.Uuid
   organizationId         String                          @map("organization_id") @db.Uuid
   projectId              String?                         @map("project_id") @db.Uuid
@@ -8322,7 +8211,8 @@ model ExecutorT3Environment {
   roots ExecutorT3SourceRoot[]
   relays ExecutorT3Relay[]
   runtime ExecutorT3Runtime?
-  inspectionRuntime ExecutorT3InspectionRuntime?
+  inspectionRuntime          Json?     @map("inspection_runtime")
+  inspectionRuntimeExpiresAt DateTime? @map("inspection_runtime_expires_at")
 
   @@id([executorId, environmentId])
   @@map("executor_t3_environments")
@@ -8513,22 +8403,6 @@ model ExecutorT3CatalogEntry {
   @@map("executor_t3_catalog_entries")
 }
 
-/// Signed availability of a cold source/writer graph. Never retained readiness or effect permission.
-model ExecutorT3InspectionRuntime {
-  executorId String @map("executor_id") @db.Uuid
-  environmentId String @map("environment_id")
-  connectionEpoch BigInt @map("connection_epoch")
-  runtimeGeneration String @map("runtime_generation")
-  sourceRevision String @map("source_revision")
-  physicalRootKey String @map("physical_root_key")
-  captureGeneration String @map("capture_generation")
-  expiresAt DateTime @map("expires_at")
-  environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade, onUpdate: NoAction)
-
-  @@id([executorId, environmentId])
-  @@index([expiresAt], map: "executor_t3_inspection_runtimes_expiry_idx")
-  @@map("executor_t3_inspection_runtimes")
-}
 
 /// Signed retained graph readiness only; never a source, human or native effect grant.
 model ExecutorT3Runtime {
@@ -9485,7 +9359,6 @@ model ExecutorStandingPolicy {
   executors       ExecutorStandingPolicyExecutor[]
   ticketWork      AgentTicketWork[]
   bindings        ExecutorBinding[]
-  dailySpend      ExecutorStandingPolicyDailySpend[]
 
   @@index([triggerId, status])
   @@index([authorUserId, status])
@@ -9517,20 +9390,6 @@ model ExecutorStandingPolicyExecutor {
   @@map("executor_standing_policy_executors")
 }
 
-/// What a standing policy's ticket work spent on one UTC day, for its
-/// `dailyUsd` limit. Every cost added to a record under the policy is added
-/// here too, in the same transaction; a record's own `costUsd` is a lifetime
-/// total and cannot be split across midnight.
-model ExecutorStandingPolicyDailySpend {
-  policyId  String                 @map("policy_id") @db.Uuid
-  day       DateTime               @db.Date
-  costUsd   Decimal                @default(0) @map("cost_usd") @db.Decimal(20, 8)
-  updatedAt DateTime               @default(now()) @updatedAt @map("updated_at")
-  policy    ExecutorStandingPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
-
-  @@id([policyId, day])
-  @@map("executor_standing_policy_daily_spend")
-}
 
 enum TicketCodingSessionRole {
   implementer
@@ -11525,7 +11384,8 @@ model CommsConnection {
   mailboxAgentAccess    GmailMailboxAgentAccess[]
   programMailboxGrants  AgentAccessCredentialMailbox[]
   programMailboxStaging AgentAuthorizationMailbox[]
-  pendingTransfer       GmailMailboxTransfer?
+  pendingTransfer          Json?     @map("pending_transfer")
+  pendingTransferExpiresAt DateTime? @map("pending_transfer_expires_at")
   /// Changes to the user's provider authorization invalidate pending handovers.
   authorizationRevision Int       @default(0) @map("authorization_revision")
   transferredAt         DateTime? @map("transferred_at")
@@ -11571,18 +11431,6 @@ model MailboxShareRequest {
   @@map("mailbox_share_requests")
 }
 
-model GmailMailboxTransfer {
-  id                    String          @id @default(uuid()) @db.Uuid
-  sourceId              String          @unique @map("source_id") @db.Uuid
-  recipientUserId       String          @map("recipient_user_id") @db.Uuid
-  authorizationRevision Int             @map("authorization_revision")
-  consentOrigin         Json            @map("consent_origin")
-  expiresAt             DateTime        @map("expires_at")
-  source                CommsConnection @relation(fields: [sourceId], references: [id], onDelete: Cascade)
-
-  @@index([recipientUserId, expiresAt])
-  @@map("gmail_mailbox_transfers")
-}
 
 model GmailMailboxAgentAccess {
   connectionId  String   @map("connection_id") @db.Uuid
@@ -12781,7 +12629,7 @@ enum InferenceBillingSource {
 /// `providerAccountId` is part of the natural key and why an agent points at a
 /// subscription by id rather than by provider string.
 model ModelSubscription {
-  modelRestrictions ModelSubscriptionModelRestriction[]
+  modelRestrictions Json @default("[]") @map("model_restrictions")
   id                String                        @id @default(uuid()) @db.Uuid
   organizationId    String                        @map("organization_id") @db.Uuid
   userId            String                        @map("user_id") @db.Uuid
@@ -12828,20 +12676,6 @@ model ModelSubscription {
   @@map("model_subscriptions")
 }
 
-/// Provider-rejected models, scoped to a linked account and credential generation.
-/// Metadata only. A model denial does not invalidate the entire account.
-model ModelSubscriptionModelRestriction {
-  subscriptionId String @map("subscription_id") @db.Uuid
-  epoch Int
-  model String @db.VarChar(200)
-  reason String @db.VarChar(500)
-  contextWindowTokens Int? @map("context_window_tokens")
-  createdAt DateTime @default(now()) @map("created_at")
-  subscription ModelSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
-
-  @@id([subscriptionId, epoch, model])
-  @@map("model_subscription_model_restrictions")
-}
 
 /// The vault pointer for a subscription. Deliberately holds NO ciphertext:
 /// `docs/secret-management-spec.md` bars new secret-capture flows from putting
@@ -14665,43 +14499,13 @@ model TaskSetAttempt {
   createdAt       DateTime @default(now()) @map("created_at")
   statusChangedAt DateTime @default(now()) @map("status_changed_at")
   item            TaskSetItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  steps           TaskSetStep[]
+  steps           Json     @default("[]")
 
   @@unique([itemId, number])
   @@map("task_set_attempts")
 }
 
-model TaskSetStep {
-  id          String         @id @default(uuid()) @db.Uuid
-  attemptId   String         @map("attempt_id") @db.Uuid
-  sequence    Int
-  inputHash   String         @map("input_hash")
-  result      Json?
-  createdAt   DateTime       @default(now()) @map("created_at")
-  completedAt DateTime?      @map("completed_at")
-  attempt     TaskSetAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
 
-  @@unique([attemptId, sequence])
-  @@map("task_set_steps")
-}
-
-/// Private, derived homepage prompts; never an identity or transcript store.
-model AgentConversationSuggestions {
-  organizationId String @map("organization_id") @db.Uuid
-  userId String @map("user_id") @db.Uuid
-  agentId String @map("agent_id") @db.Uuid
-  attemptedAt DateTime? @map("attempted_at") @db.Timestamp(3)
-  generatedAt DateTime? @map("generated_at") @db.Timestamp(3)
-  activityHash String? @map("activity_hash")
-  questions String[] @default([])
-  sources Json @default("[]")
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@id([organizationId, userId, agentId])
-  @@map("agent_conversation_suggestions")
-}
 
 // Customer communication is separate from the per-user connector event store.
 // A shared endpoint is deliberately enrolled; a personal connection cannot
@@ -14988,7 +14792,7 @@ model CommsWebsiteChatWidget {
   supportAgent Agent?        @relation(fields: [supportAgentId], references: [id], onDelete: SetNull)
   crmIdentityUser User?      @relation("WebsiteChatCrmIdentity", fields: [crmIdentityUserId], references: [id], onDelete: SetNull)
   welcomePublisher User?     @relation("WebsiteChatWelcomePublisher", fields: [welcomePublisherUserId], references: [id], onDelete: SetNull)
-  welcomeTranslations WebsiteChatWelcomeTranslation[]
+  welcomeTranslations Json @default("[]") @map("welcome_translations")
 
   @@index([organizationId, teamId])
   @@map("comms_website_chat_widgets")
@@ -15022,24 +14826,6 @@ model CommsWebsiteChatVisitor {
   @@map("comms_website_chat_visitors")
 }
 
-/// Shared visitor-language copy keyed to an exact welcome generation and model policy.
-model WebsiteChatWelcomeTranslation {
-  id              String   @id @default(uuid()) @db.Uuid
-  endpointId      String   @map("endpoint_id") @db.Uuid
-  welcomeRevision Int      @map("welcome_revision")
-  sourceHash      String   @map("source_hash") @db.Char(64)
-  targetLanguage  String   @map("target_language") @db.VarChar(64)
-  provider        String   @db.VarChar(128)
-  model           String   @db.VarChar(255)
-  policyRevision  Int      @map("policy_revision")
-  translatedText  String   @map("translated_text") @db.Text
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  widget CommsWebsiteChatWidget @relation(fields: [endpointId], references: [endpointId], onDelete: Cascade)
-
-  @@unique([endpointId, welcomeRevision, sourceHash, targetLanguage, provider, model, policyRevision], map: "website_chat_welcome_translation_key")
-  @@map("website_chat_welcome_translations")
-}
 
 /// What a visitor's widget polls. Every writer inserts while holding the
 /// conversation's row lock until it commits, so within a conversation the id
@@ -15274,7 +15060,7 @@ model PhoneCall {
   agent Agent? @relation(fields: [agentId], references: [id], onDelete: Restrict)
   events PhoneCallEvent[]
   initiatedBySubject String? @map("initiated_by_subject")
-  transcript PhoneCallTranscript[]
+  transcriptItems Json @default("[]") @map("transcript_items")
   transfer PhoneCallTransfer?
   @@index([teamId, createdAt])
   @@index([organizationId, status])
@@ -16669,16 +16455,6 @@ model AgentTriggerMcpDependency {
   @@map("agent_trigger_mcp_dependencies")
 }
 
-/// A provider rejection belongs to the selected credential, never the shared install.
-model McpCredentialFailure {
-  instanceId    String @map("instance_id") @db.Uuid
-  credentialRef String @map("credential_ref")
-  failedAt      DateTime @default(now()) @map("failed_at")
-  instance      McpServerInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
-
-  @@id([instanceId, credentialRef])
-  @@map("mcp_credential_failures")
-}
 
 /// Explicit funding authorization. Empty scopeUserId is agent-wide; otherwise
 /// it names the sole reader of a private built-in home. Contains no profile or secret.
@@ -17985,19 +17761,6 @@ model DashboardSourceAuthorityEpoch {
   @@map("dashboard_source_authority_epochs")
 }
 
-/// Provider-authored assistant text. This is generated output, not caller ASR or proof of playback.
-model PhoneCallTranscript {
-  id String @id @default(uuid()) @db.Uuid
-  callId String @map("call_id") @db.Uuid
-  itemId String @map("item_id")
-  contentIndex Int @map("content_index")
-  text String @db.Text
-  receivedAt DateTime @default(now()) @map("received_at")
-  call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
-  @@unique([callId, itemId, contentIndex])
-  @@index([callId, receivedAt])
-  @@map("phone_call_transcripts")
-}
 
 /// A separate prepaid human leg. One transfer per call prevents parallel/retried dials.
 model PhoneCallTransfer {

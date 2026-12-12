@@ -1,4 +1,4 @@
-import { executorCodingSessionOwnerKey } from '@nessie/db'
+import { executorCodingSessionOwnerKey, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { AuthorizedActionContext, DevPauseBody } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { assertExecutorCommandBindingCurrent } from './executor-command-fence.js'
@@ -22,8 +22,26 @@ export const changeAgentSessionPause = async (prisma: PrismaClient, actor: Autho
     if (pause) {
       const until = pause.until ? new Date(pause.until) : null
       if (until && until <= new Date()) return false
-      await tx.devSessionPause.upsert({ where: { executorId_sessionId: target }, create: { ...target, agentId, until },
-        update: { until, agentId } })
-    } else await tx.devSessionPause.deleteMany({ where: { ...target, agentId } })
+      const key = { scopeKind: OPERATION_RECEIPT_SCOPE.DEV_SESSION_PAUSE, scopeId: executorId, operationKey: sessionId }
+      await tx.operationReceipt.upsert({
+        where: { scopeKind_scopeId_operationKey: key },
+        create: { ...key, expiresAt: until, payload: { agentId } },
+        update: { expiresAt: until, payload: { agentId } },
+      })
+    } else {
+      const existing = await tx.operationReceipt.findUnique({
+        where: { scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.DEV_SESSION_PAUSE, scopeId: executorId, operationKey: sessionId,
+        } },
+        select: { payload: true },
+      })
+      if (existing && (existing.payload as { agentId?: string } | null)?.agentId === agentId) {
+        await tx.operationReceipt.delete({
+          where: { scopeKind_scopeId_operationKey: {
+            scopeKind: OPERATION_RECEIPT_SCOPE.DEV_SESSION_PAUSE, scopeId: executorId, operationKey: sessionId,
+          } },
+        })
+      }
+    }
     return true
   })

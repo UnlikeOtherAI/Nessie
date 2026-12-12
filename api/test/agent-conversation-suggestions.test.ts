@@ -127,13 +127,13 @@ databaseTest('concurrent suggestion reads enqueue one job and redelivery preserv
   const fresh = await load()
   assert.deepEqual(fresh?.questions, questions, 'the next poll shows what the worker saved')
   assert.equal(fresh?.refreshing, false)
-  const key = { organizationId: org.id, userId, agentId: agent.id }
-  const attempted = (await prisma.agentConversationSuggestions.findUniqueOrThrow({
-    where: { organizationId_userId_agentId: key } })).attemptedAt
+  const key = { scopeKind: 'agent_conversation_suggestions', scopeId: `${org.id}:${userId}`, operationKey: agent.id }
+  const attempted = (await prisma.operationReceipt.findUniqueOrThrow({
+    where: { scopeKind_scopeId_operationKey: key } })).expiresAt
   await generateAgentConversationSuggestions({ prisma, modelClient, now: () => clock.now }, generated.at(-1)!)
   assert.equal(model.calls, 1, 'a redelivered job whose attempt already saved does nothing')
-  assert.deepEqual((await prisma.agentConversationSuggestions.findUniqueOrThrow({
-    where: { organizationId_userId_agentId: key } })).attemptedAt, attempted, 'and keeps the window spent')
+  assert.deepEqual((await prisma.operationReceipt.findUniqueOrThrow({
+    where: { scopeKind_scopeId_operationKey: key } })).expiresAt, attempted, 'and keeps the window spent')
 })
 
 databaseTest('an idle suggestion window waits for new activity and a terminal run', async t => {
@@ -300,15 +300,15 @@ databaseTest('queued suggestions re-admit the original reader and charge the hom
     await prisma.organizationMember.update({ where: { id: membership.id }, data: { deactivatedAt: null } })
     revokeDuringInference = true
     await generate()
-    const key = { organizationId_userId_agentId: {
-      organizationId: org.id, userId: user.id, agentId: agent.id,
+    const key = { scopeKind_scopeId_operationKey: {
+      scopeKind: 'agent_conversation_suggestions', scopeId: `${org.id}:${user.id}`, operationKey: agent.id,
     } }
-    assert.equal((await prisma.agentConversationSuggestions.findUniqueOrThrow({ where: key })).generatedAt, null,
+    assert.equal(((await prisma.operationReceipt.findUniqueOrThrow({ where: key })).payload as { generatedAt?: string | null })?.generatedAt ?? null, null,
       'revocation during inference withholds the result')
     await prisma.organizationMember.update({ where: { id: membership.id }, data: { deactivatedAt: null } })
     revokeDuringInference = false
     await generate()
-    assert.deepEqual((await prisma.agentConversationSuggestions.findUniqueOrThrow({ where: key })).questions, questions)
+    assert.deepEqual(((await prisma.operationReceipt.findUniqueOrThrow({ where: key })).payload as { questions?: string[] })?.questions, questions)
     await generate()
     assert.equal(calls, 2, 'redelivery after a successful save does not call the model again')
   } finally {

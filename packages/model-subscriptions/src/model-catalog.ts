@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import type { SubscriptionModelCatalog, SubscriptionModelOption } from '@nessie/schemas'
 import { requireSubscriptionAdapter } from './adapters.js'
 import { loadSpendableSubscription, resolveSubscriptionCredential, type SubscriptionCoordinatorDeps } from './coordinator.js'
@@ -62,14 +63,35 @@ export const resolveSubscriptionModels = async (
     while (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value!)
     cache.set(`${subscription.id}:${current.credentialEpoch}`, catalog)
   }
+  type StoredModelRestriction = {
+    epoch: number
+    model: string
+    reason: string
+    contextWindowTokens: number | null
+    createdAt: string
+  }
+  const readRestrictions = (value: unknown): StoredModelRestriction[] =>
+    Array.isArray(value)
+      ? value.filter((entry): entry is StoredModelRestriction =>
+        Boolean(entry) && typeof entry === 'object'
+        && typeof (entry as Record<string, unknown>).epoch === 'number'
+        && typeof (entry as Record<string, unknown>).model === 'string'
+        && typeof (entry as Record<string, unknown>).reason === 'string')
+      : []
+
+  const latestSub = await deps.prisma.modelSubscription.findUnique({
+    where: { id: subscription.id },
+    select: { modelRestrictions: true },
+  })
+  let allRestrictions = readRestrictions(latestSub?.modelRestrictions)
   if (input.forceRefresh) {
-    await deps.prisma.modelSubscriptionModelRestriction.deleteMany({
-      where: { subscriptionId: subscription.id, epoch: effectiveEpoch },
+    allRestrictions = allRestrictions.filter((row) => row.epoch !== effectiveEpoch)
+    await deps.prisma.modelSubscription.update({
+      where: { id: subscription.id },
+      data: { modelRestrictions: allRestrictions as unknown as Prisma.InputJsonValue },
     })
   }
-  const restrictions = await deps.prisma.modelSubscriptionModelRestriction.findMany({
-    where: { subscriptionId: subscription.id, epoch: effectiveEpoch },
-  })
+  const restrictions = allRestrictions.filter((row) => row.epoch === effectiveEpoch)
   return { ...catalog.catalog, models: catalog.catalog.models.map((model) => {
     const restriction = restrictions.find((row) => row.model === model.model)
     return !restriction ? model : { ...model,
@@ -101,11 +123,21 @@ export const recordSubscriptionModelRestriction = async (
   const reason = input.contextWindowTokens
     ? 'This plan permits up to 256K context for this model.'
     : 'The provider refused this model for this account. Refresh models after changing your plan.'
-  const data = { reason, contextWindowTokens: input.contextWindowTokens ?? null }
-  await deps.prisma.modelSubscriptionModelRestriction.upsert({
-    where: { subscriptionId_epoch_model: {
-      subscriptionId: input.subscriptionId, epoch: input.epoch, model: input.model,
-    } },
-    create: { ...input, ...data }, update: data,
+  const existing = Array.isArray(subscription.modelRestrictions)
+    ? (subscription.modelRestrictions as Array<{
+      epoch: number; model: string; reason: string; contextWindowTokens: number | null; createdAt: string
+    }>).filter((entry) => entry && typeof entry === 'object' && typeof entry.epoch === 'number' && typeof entry.model === 'string')
+    : []
+  const filtered = existing.filter((entry) => !(entry.epoch === input.epoch && entry.model === input.model))
+  filtered.push({
+    epoch: input.epoch,
+    model: input.model,
+    reason,
+    contextWindowTokens: input.contextWindowTokens ?? null,
+    createdAt: new Date().toISOString(),
+  })
+  await deps.prisma.modelSubscription.update({
+    where: { id: input.subscriptionId },
+    data: { modelRestrictions: filtered as unknown as Prisma.InputJsonValue },
   })
 }

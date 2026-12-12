@@ -15,8 +15,9 @@ export const devSessionInputPaused = async (tx: Prisma.TransactionClient,
   executorId: string, sessionId: string, now: Date) => {
   const [state] = await tx.$queryRaw<Array<{ paused: boolean }>>`
     SELECT (e.dev_paused_at IS NOT NULL AND (e.dev_paused_until IS NULL OR e.dev_paused_until > ${now}))
-        OR EXISTS (SELECT FROM dev_session_pauses p WHERE p.executor_id = e.id AND p.session_id::text = ${sessionId}
-          AND (p.until IS NULL OR p.until > ${now})) AS paused
+        OR EXISTS (SELECT FROM operation_receipts p WHERE p.scope_kind = 'dev_session_pause'
+          AND p.scope_id = e.id::text AND p.operation_key = ${sessionId}
+          AND (p.expires_at IS NULL OR p.expires_at > ${now})) AS paused
     FROM executors e WHERE e.id = ${executorId}::uuid FOR SHARE OF e`
   return state?.paused === true
 }
@@ -54,23 +55,26 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
     placement?.platform ? DevPlatformSchema.parse(placement.platform) : null, placement?.pinnedMachineId)
   if (ticket) await recordDevAdmission(tx, ticket.taskId, result.reason)
   if (result.reason) return result.reason
-  await tx.$executeRaw`INSERT INTO dev_session_slots (executor_id, command_id) VALUES (${id}::uuid, ${commandId}::uuid)
-    ON CONFLICT (command_id) DO NOTHING`
+  await tx.$executeRaw`INSERT INTO operation_receipts (scope_kind, scope_id, operation_key, created_at, updated_at)
+    VALUES ('dev_session_slot', ${id}, ${commandId}, now(), now())
+    ON CONFLICT (scope_kind, scope_id, operation_key) DO NOTHING`
   return null
 }
 
 export const retireIndexedDevSlots = async (tx: Prisma.TransactionClient, executorId: string) =>
-  tx.$executeRaw`DELETE FROM dev_session_slots s USING executor_host_sessions h
-    WHERE s.executor_id = ${executorId}::uuid AND h.executor_id = s.executor_id AND h.session_id::text = s.session_id`
+  tx.$executeRaw`DELETE FROM operation_receipts s USING executor_host_sessions h
+    WHERE s.scope_kind = 'dev_session_slot' AND s.scope_id = ${executorId}
+      AND h.executor_id = ${executorId}::uuid AND h.session_id::text = s.input_hash`
 
 export const reconcileDevStart = async (tx: Prisma.TransactionClient, executorId: string, commandId: string,
   result: Record<string, unknown>) => {
   const answer = parseCodingBridgeDocument(result)
   if (answer.kind === 'answer' && typeof answer.body.sessionId === 'string') {
-    const updated = await tx.$executeRaw`UPDATE dev_session_slots SET session_id = ${answer.body.sessionId}
-      WHERE command_id = ${commandId}::uuid`
+    const updated = await tx.$executeRaw`UPDATE operation_receipts SET input_hash = ${answer.body.sessionId}, updated_at = now()
+      WHERE scope_kind = 'dev_session_slot' AND scope_id = ${executorId} AND operation_key = ${commandId}`
     if (updated) await retireIndexedDevSlots(tx, executorId)
   } else if (result.requiresReconciliation !== true && (answer.kind === 'bridge_error' || result.success === false)) {
-    await tx.$executeRaw`DELETE FROM dev_session_slots WHERE command_id = ${commandId}::uuid`
+    await tx.$executeRaw`DELETE FROM operation_receipts
+      WHERE scope_kind = 'dev_session_slot' AND scope_id = ${executorId} AND operation_key = ${commandId}`
   }
 }

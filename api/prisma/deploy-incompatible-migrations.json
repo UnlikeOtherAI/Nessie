@@ -18,5 +18,9 @@
   {
     "migration": "20261212143500_wave2c_consolidate_15_tables",
     "reason": "Inlines 8 zero-trigger leaf child tables onto their parents, moves 3 receipt/mapping tables into operation_receipts, moves 3 ephemeral auth/handoff tables into ephemeral_auth_tokens, and unifies email_trusted_senders + email_blocked_senders into email_sender_rules (-15 net tables); old replicas query the dropped legacy tables."
+  },
+  {
+    "migration": "20261212150000_wave2d_consolidate_16_tables",
+    "reason": "Inlines 9 zero-trigger satellite/leaf tables onto their parents, moves 5 tables into operation_receipts, and moves 2 counter/quota tables into system_cursors (-16 net tables, -2 unused enums); old replicas query the dropped legacy tables."
   }
 ]

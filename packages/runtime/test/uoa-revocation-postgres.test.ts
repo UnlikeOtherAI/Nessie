@@ -20,17 +20,17 @@ databaseTest('concurrent deliveries share one durable receipt and reject conflic
   const domain = `receipt-${randomUUID()}.example`
   const event = eventFor(domain)
   t.after(async () => {
-    await prisma.uoaRevocationReceipt.deleteMany({ where: { clientDomain: domain } })
+    await prisma.operationReceipt.deleteMany({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } })
     await prisma.$disconnect()
   })
   await Promise.all(Array.from({ length: 4 }, () => receiveUoaRevocation(prisma, domain, event)))
-  assert.equal(await prisma.uoaRevocationReceipt.count({ where: { clientDomain: domain } }), 1)
+  assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } }), 1)
   await assert.rejects(receiveUoaRevocation(prisma, domain, { ...event, connection_id: 'conn-other' }),
     { name: 'UoaRevocationConflictError' })
   await assert.rejects(receiveUoaRevocation(prisma, 'foreign.example', event), { name: 'UoaRevocationConflictError' })
-  const stored = await prisma.uoaRevocationReceipt.findFirstOrThrow({ where: { clientDomain: domain } })
-  assert.equal(stored.appliedAt, null)
-  assert.deepEqual(stored.event, event)
+  const stored = await prisma.operationReceipt.findFirstOrThrow({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } })
+  assert.equal(stored.expiresAt, null)
+  assert.deepEqual(stored.payload, event)
 })
 
 databaseTest('delayed connection events preserve new valid proof and other source scopes', async (t) => {
@@ -43,7 +43,7 @@ databaseTest('delayed connection events preserve new valid proof and other sourc
     { id: randomUUID(), organizationId: 'org-b', connectionId: 'conn-a', subject: 'other-org' },
   ]
   t.after(async () => {
-    await prisma.uoaRevocationReceipt.deleteMany({ where: { clientDomain: domain } })
+    await prisma.operationReceipt.deleteMany({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } })
     await prisma.uoaAssuranceCredential.deleteMany({ where: { clientDomain: domain } })
     await prisma.$disconnect()
   })
@@ -71,7 +71,7 @@ databaseTest('upstream outage retains pending receipt and resumes its bounded pr
   const prisma = new PrismaClient()
   const domain = `retry-${randomUUID()}.example`
   t.after(async () => {
-    await prisma.uoaRevocationReceipt.deleteMany({ where: { clientDomain: domain } })
+    await prisma.operationReceipt.deleteMany({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } })
     await prisma.uoaAssuranceCredential.deleteMany({ where: { clientDomain: domain } })
     await prisma.$disconnect()
   })
@@ -84,16 +84,16 @@ databaseTest('upstream outage retains pending receipt and resumes its bounded pr
   await receiveUoaRevocation(prisma, domain, event)
   assert.equal(await recheckUoaRevocationReceipt(prisma, settingsFor(domain), event.id,
     async () => ({ status: 'unavailable' })), 'unavailable')
-  let receipt = await prisma.uoaRevocationReceipt.findFirstOrThrow({ where: { clientDomain: domain } })
-  assert.equal(receipt.cursor, null)
-  assert.equal(receipt.appliedAt, null)
+  let receipt = await prisma.operationReceipt.findFirstOrThrow({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } })
+  assert.equal(receipt.status, null)
+  assert.equal(receipt.expiresAt, null)
   let checks = 0
   const validate: typeof validateUoaAssurance = async () => { checks++; return allowed() }
   assert.equal(await recheckUoaRevocationReceipt(prisma, settingsFor(domain), event.id, validate), 'pending')
   assert.equal(checks, 20)
-  receipt = await prisma.uoaRevocationReceipt.findFirstOrThrow({ where: { clientDomain: domain } })
-  assert.ok(receipt.cursor)
-  assert.equal(receipt.appliedAt, null)
+  receipt = await prisma.operationReceipt.findFirstOrThrow({ where: { scopeKind: 'uoa_revocation_receipt', scopeId: domain } })
+  assert.ok(receipt.status)
+  assert.equal(receipt.expiresAt, null)
   assert.equal(await recheckUoaRevocationReceipt(prisma, settingsFor(domain), event.id, validate), 'applied')
   assert.equal(checks, 21)
 })

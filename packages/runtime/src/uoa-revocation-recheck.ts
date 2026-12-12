@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { UoaRevocationEventSchema } from '@nessie/schemas'
 import { validateUoaAssurance, type UoaAssuranceDecision } from './uoa-assurance-validation.js'
 import type { UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
@@ -10,14 +11,20 @@ export const recheckUoaRevocationReceipt = async (
   prisma: PrismaClient, settings: UoaDelegatedIdentitySettings, eventId: string,
   validate: typeof validateUoaAssurance = validateUoaAssurance,
 ): Promise<'pending' | 'applied' | 'unavailable'> => {
-  const key = { clientDomain_eventId: { clientDomain: settings.sourceDomain, eventId } }
-  const receipt = await prisma.uoaRevocationReceipt.findUniqueOrThrow({ where: key })
-  if (receipt.appliedAt) return 'applied'
-  const event = UoaRevocationEventSchema.parse(receipt.event)
+  const scope = {
+    scopeKind: OPERATION_RECEIPT_SCOPE.UOA_REVOCATION_RECEIPT,
+    scopeId: settings.sourceDomain,
+    operationKey: eventId,
+  }
+  const receipt = await prisma.operationReceipt.findUniqueOrThrow({
+    where: { scopeKind_scopeId_operationKey: scope },
+  })
+  if (receipt.expiresAt) return 'applied'
+  const event = UoaRevocationEventSchema.parse(receipt.payload)
   if (event.client_domain !== settings.sourceDomain) throw new Error('UOA_REVOCATION_AUDIENCE_INVALID')
   const proofs = await prisma.uoaAssuranceCredential.findMany({
     where: { ...uoaRevocationProofScope(event), revokedAt: null, kind: 'session',
-      ...(receipt.cursor ? { id: { gt: receipt.cursor } } : {}) },
+      ...(receipt.status ? { id: { gt: receipt.status } } : {}) },
     orderBy: { id: 'asc' }, take: 20,
   })
   const denied: string[] = []
@@ -32,10 +39,10 @@ export const recheckUoaRevocationReceipt = async (
   const complete = proofs.length < 20
   await prisma.$transaction(async (tx) => {
     // A process lease owns the walk. This guard also refuses stale concurrent batches.
-    const changed = await tx.uoaRevocationReceipt.updateMany({
-      where: { clientDomain: settings.sourceDomain, eventId, cursor: receipt.cursor, appliedAt: null },
-      data: { ...(proofs.length ? { cursor: proofs.at(-1)!.id } : {}),
-        ...(complete ? { appliedAt: new Date() } : {}) },
+    const changed = await tx.operationReceipt.updateMany({
+      where: { ...scope, status: receipt.status, expiresAt: null },
+      data: { ...(proofs.length ? { status: proofs.at(-1)!.id } : {}),
+        ...(complete ? { expiresAt: new Date() } : {}) },
     })
     if (!changed.count) return
     await revokeCapturedUoaCredentials(tx, denied, new Date())

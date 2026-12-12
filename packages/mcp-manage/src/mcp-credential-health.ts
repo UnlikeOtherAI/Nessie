@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { McpAuthError } from '@nessie/mcp-client'
 import { recordTriggerHealthFailureInTransaction } from '@nessie/team-admin'
 import { resolveCredentialRef } from './mcp-credentials.js'
@@ -26,8 +27,12 @@ export const recordTriggerMcpDependency = async (
       update: { credentialRef: use.credentialRef },
     })
   }
-  const failure = await tx.mcpCredentialFailure.findUnique({
-    where: { instanceId_credentialRef: { instanceId: use.instanceId, credentialRef: use.credentialRef } },
+  const failure = await tx.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.MCP_CREDENTIAL_FAILURE,
+      scopeId: use.instanceId,
+      operationKey: use.credentialRef,
+    } },
   })
   return !failure
 })
@@ -38,9 +43,15 @@ export const recordMcpCredentialFailure = async (
   use: CredentialUse,
 ) => prisma.$transaction(async (tx) => {
   await lockCredential(tx, use)
-  const failure = await tx.mcpCredentialFailure.upsert({
-    where: { instanceId_credentialRef: use }, create: use, update: {},
+  const key = {
+    scopeKind: OPERATION_RECEIPT_SCOPE.MCP_CREDENTIAL_FAILURE,
+    scopeId: use.instanceId,
+    operationKey: use.credentialRef,
+  }
+  const failureRow = await tx.operationReceipt.upsert({
+    where: { scopeKind_scopeId_operationKey: key }, create: key, update: {},
   })
+  const failure = { instanceId: use.instanceId, credentialRef: use.credentialRef, failedAt: failureRow.createdAt }
   const dependencies = await tx.agentTriggerMcpDependency.findMany({
     where: { ...use, trigger: { enabled: true, status: 'active' } },
     include: { trigger: true },
@@ -76,8 +87,12 @@ export const areTriggerMcpCredentialsRecovered = async (
       teamId: instance.scopeType === 'team' ? instance.scopeId : undefined,
       projectId: instance.scopeType === 'project' ? instance.scopeId : undefined })
     if (!ref || dependency.pausedHealthRevision !== null && ref === dependency.credentialRef) return false
-    if (await prisma.mcpCredentialFailure.findUnique({
-      where: { instanceId_credentialRef: { instanceId: instance.id, credentialRef: ref } },
+    if (await prisma.operationReceipt.findUnique({
+      where: { scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.MCP_CREDENTIAL_FAILURE,
+        scopeId: instance.id,
+        operationKey: ref,
+      } },
     })) return false
   }
   return true

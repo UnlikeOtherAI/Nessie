@@ -218,11 +218,7 @@ export const listOrganizationPresence = async (
   const [rows, statuses] = await Promise.all([
     prisma.userPresence.findMany({ where: { organizationId } }),
     prisma.userStatus.findMany({
-      where: {
-        organizationId,
-        OR: [{ isActive: true }, { schedules: { some: { enabled: true } } }],
-      },
-      include: { schedules: true, rules: true },
+      where: { organizationId },
     }),
   ])
 
@@ -259,7 +255,6 @@ export const getPresenceEntry = async (
     prisma.userPresence.findUnique({ where: { userId } }),
     prisma.userStatus.findMany({
       where: { organizationId, userId },
-      include: { schedules: true, rules: true },
     }),
   ])
   return buildEntry(userId, row, resolveActiveStatus(statuses), Date.now())

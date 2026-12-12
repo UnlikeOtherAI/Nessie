@@ -121,10 +121,16 @@ databaseTest('human approval sponsors exactly one registered paired T3 delivery'
     challenge: {}, challengeDigest: 'sha256:' + sha('fixture'), executorRevision: 1, connectionEpoch,
     expiresAt, approvedAt: new Date(), localProof: {}, localProofDigest: 'sha256:' + sha('fixture-proof'),
   } })
-  await prisma.executorT3InspectionRuntime.create({ data: {
-    ...target, captureGeneration, connectionEpoch, expiresAt, runtimeGeneration: 'synthetic-inspection',
-    physicalRootKey: world.physicalRootKey, sourceRevision: T3_SOURCE_COMMIT,
-  } })
+  await prisma.executorT3Environment.update({
+    where: { executorId_environmentId: target },
+    data: {
+      inspectionRuntime: {
+        captureGeneration, connectionEpoch: connectionEpoch.toString(), runtimeGeneration: 'synthetic-inspection',
+        physicalRootKey: world.physicalRootKey, sourceRevision: T3_SOURCE_COMMIT,
+      },
+      inspectionRuntimeExpiresAt: expiresAt,
+    },
+  })
   const seedProgram = async () => {
     const token = generateAgentCredentialToken()
     const credential = await prisma.agentAccessCredential.create({ data: {

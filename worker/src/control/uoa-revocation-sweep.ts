@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { withSweepLock, type SweepLockPool } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, withSweepLock, type SweepLockPool } from '@nessie/db'
 import { loadUoaDelegatedIdentitySettings, pullUoaRevocations, recheckUoaRevocationReceipt,
   pruneExpiredUoaAssurance, type UoaAssuranceResolver } from '@nessie/runtime'
 
@@ -22,13 +22,14 @@ export const startUoaRevocationSweep = (deps: {
         // Announcement only: the receipts above are the record, and every use re-reads local custody.
         await deps.realtimeTransport?.publishUoaChange(null).catch(() => undefined)
       }
-      const receipts = await deps.prisma.uoaRevocationReceipt.findMany({
-        where: { clientDomain: settings.sourceDomain, appliedAt: null }, orderBy: { createdAt: 'asc' }, take: 2,
-        select: { eventId: true },
+      const receipts = await deps.prisma.operationReceipt.findMany({
+        where: { scopeKind: OPERATION_RECEIPT_SCOPE.UOA_REVOCATION_RECEIPT, scopeId: settings.sourceDomain, expiresAt: null },
+        orderBy: { createdAt: 'asc' }, take: 2,
+        select: { operationKey: true },
       })
       for (const receipt of receipts) {
         if (deps.abortSignal.aborted) return
-        if (await recheckUoaRevocationReceipt(deps.prisma, settings, receipt.eventId) === 'unavailable') return
+        if (await recheckUoaRevocationReceipt(deps.prisma, settings, receipt.operationKey) === 'unavailable') return
       }
     }).catch((error: unknown) => {
       // Do not log provider payloads, cursors or credential material.

@@ -37,9 +37,11 @@ test('task-set processor rechecks assigned item input on journal recovery', {
   assert.ok(claim && !('blocked' in claim))
   const fence = randomUUID()
   assert.equal((await claimRunExecution(prisma, claim.attempt.runId, fence)).claimed, true)
-  await prisma.taskSetStep.create({ data: { attemptId: claim.attempt.id, sequence: 0,
-    inputHash: randomUUID(), completedAt: new Date(), result: { outputText: 'Journaled result', finishReason: 'stop',
-      toolCalls: [], invocations: [] } } })
+  await prisma.taskSetAttempt.update({ where: { id: claim.attempt.id }, data: { steps: [{
+    id: randomUUID(), sequence: 0, inputHash: randomUUID(), createdAt: new Date().toISOString(),
+    completedAt: new Date().toISOString(), result: { outputText: 'Journaled result', finishReason: 'stop',
+      toolCalls: [], invocations: [] },
+  }] } })
   const deps = { prisma, humanAuthorityAdmission: localFixtureAdmission(prisma) } as ExecutionDependencies
   for (const arm of ['allow', 'deny'] as const) {
     if (arm === 'deny') await prisma.channelMember.deleteMany({ where: { channelId: room.id, userId: scope.userId } })
