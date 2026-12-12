@@ -122,7 +122,7 @@ export const registerKnowledgeFinderRoutes = (
       }, 'Could not provision required agent documents while building the Finder root')
     }
     const { root, myDocumentsCreated } = await buildKnowledgeRoot(prisma, {
-      // The same reader GET /api/projects is scoped by, so a project an
+      // The same reader GET /api/v1/tasks/projects is scoped by, so a project an
       // organisation owner/admin reaches without a membership has a folder
       // here too — the two surfaces must agree.
       accessibleProjectIds: await listAccessibleProjectIds(actorContext),

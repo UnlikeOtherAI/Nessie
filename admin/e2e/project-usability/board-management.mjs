@@ -35,7 +35,7 @@ const waitForSettings = async (page, projectId, boardId, tab) => {
 const waitForBoard = async (call, token, projectId, name, expected = {}) => {
   const deadline = Date.now() + 20_000
   while (Date.now() < deadline) {
-    const boards = await call(`/api/projects/${projectId}/boards`, { token })
+    const boards = await call(`/api/v1/tasks/projects/${projectId}/boards`, { token })
     const board = boards.find((item) => item.name === name)
     if (board && Object.entries(expected).every(([key, value]) => board[key] === value)) return board
     await sleep()
@@ -56,7 +56,7 @@ const waitForBoardColumn = async (call, token, projectId, boardName, columnName)
 const waitForWatcher = async (api, token, projectId, boardId, recipientId) => {
   const deadline = Date.now() + 20_000
   while (Date.now() < deadline) {
-    const watchers = await api(`/api/projects/${projectId}/boards/${boardId}/watchers`, { token })
+    const watchers = await api(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/watchers`, { token })
     if (watchers.some((watcher) => watcher.recipientId === recipientId)) return
     await sleep()
   }

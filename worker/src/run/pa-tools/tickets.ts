@@ -148,7 +148,7 @@ export const runTicketReadTool = async (
 
 const BoardInput = z.object({ projectId: IdSchema.optional() })
 
-// Mirrors `GET /api/projects/:projectId/boards`: a project has many boards,
+// Mirrors `GET /api/v1/tasks/projects/:projectId/boards`: a project has many boards,
 // and a `columnId` only means something together with the board it is on.
 export const runTicketBoardReadTool = async (
   context: BuiltinToolRuntimeContext,
@@ -338,7 +338,7 @@ export const runTicketUpdateTool = async (
 const FieldsInput = z.object({ projectId: IdSchema })
 
 /**
- * Mirrors `GET /api/projects/:projectId/fields`. A `select` field's value is an
+ * Mirrors `GET /api/v1/tasks/projects/:projectId/fields`. A `select` field's value is an
  * option id rather than its label, so the model has to be able to read the ids
  * instead of guessing them from what a card shows.
  */

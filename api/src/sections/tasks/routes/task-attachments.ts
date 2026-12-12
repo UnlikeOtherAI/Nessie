@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
 
 import {
   LinkTaskAttachmentsBodySchema,
@@ -8,14 +9,20 @@ import {
 } from '@nessie/schemas'
 import { publishTaskActivity } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { createApiResponse, parseInput } from '../../../platform/http.js'
+import type { TasksSectionDeps } from '../deps.js'
 import {
   linkTaskAttachments,
   listTaskAttachments,
   removeTaskAttachment,
 } from '../services/task-attachments.js'
 import { createTaskActivityGate, sendTaskActivityError } from './task-activity-gate.js'
-import type { RouteDeps } from './types.js'
+
+const TaskIdParamsSchema = z.object({ taskId: z.string().min(1) })
+const TaskAttachmentParamsSchema = z.object({
+  taskId: z.string().min(1),
+  attachmentId: z.string().min(1),
+})
 
 /**
  * A ticket's files. Bytes only ever arrive through `POST /api/uploads`; these
@@ -23,12 +30,20 @@ import type { RouteDeps } from './types.js'
  * file; removal is a mark (who, when, why) and the bytes stay downloadable,
  * so the answer is the updated record rather than a bare 204.
  */
-export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerTaskAttachmentRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    TasksSectionDeps,
+    'listAccessibleProjectIds' | 'prisma' | 'realtimeHub' | 'requireActorContext' | 'requireUserActor'
+  >,
+): void => {
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
 
-  app.get('/api/tasks/:taskId/attachments', async (request, reply) => {
-    const { taskId } = request.params as { taskId: string }
+  app.get('/:taskId/attachments', async (request, reply) => {
+    const params = parseInput(TaskIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId } = params
     const access = await gate(request, reply, taskId)
     if (!access) return reply
     const result = await listTaskAttachments(prisma, access.actor, { taskId })
@@ -39,8 +54,10 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(TaskAttachmentListSchema.parse(result))
   })
 
-  app.post('/api/tasks/:taskId/attachments', async (request, reply) => {
-    const { taskId } = request.params as { taskId: string }
+  app.post('/:taskId/attachments', async (request, reply) => {
+    const params = parseInput(TaskIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId } = params
     const body = parseInput(LinkTaskAttachmentsBodySchema, request.body, reply)
     if (!body) return reply
     const access = await gate(request, reply, taskId)
@@ -60,8 +77,10 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(TaskAttachmentListSchema.parse({ attachments: result.attachments }))
   })
 
-  app.delete('/api/tasks/:taskId/attachments/:attachmentId', async (request, reply) => {
-    const { taskId, attachmentId } = request.params as { taskId: string; attachmentId: string }
+  app.delete('/:taskId/attachments/:attachmentId', async (request, reply) => {
+    const params = parseInput(TaskAttachmentParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId, attachmentId } = params
     // The body is optional: a bare DELETE (no content type) is a removal without a reason.
     const body = parseInput(RemoveTaskAttachmentBodySchema, request.body ?? {}, reply)
     if (!body) return reply

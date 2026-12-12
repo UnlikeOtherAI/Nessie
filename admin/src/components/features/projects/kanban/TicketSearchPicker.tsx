@@ -37,7 +37,7 @@ const takesTickets = (ticket: TaskRecord, isEpic: boolean): boolean =>
 
 /**
  * Pick one ticket of a board, found through the human ticket search
- * (`GET /api/tasks/search`) — the Epic field's epics, *Add existing…*'s
+ * (`GET /api/v1/tasks/search`) — the Epic field's epics, *Add existing…*'s
  * tickets in no epic. Text narrows it on the server; with none, the filter
  * alone lists. A listbox in the shared popover: arrow keys move, Enter picks,
  * Escape closes back to the trigger.

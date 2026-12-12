@@ -77,7 +77,7 @@ const ensureChannels = async (token) => {
 }
 
 const ensureProject = async (token) => {
-  const projects = await call('/api/projects', { token })
+  const projects = await call('/api/v1/tasks/projects', { token })
   const teams = await call('/api/teams', { token })
   if (projects.length > 0) {
     const project = projects.find((candidate) =>
@@ -89,7 +89,7 @@ const ensureProject = async (token) => {
   }
   const team = teams[0]
   if (!team) throw new Error('the fixture needs an existing team before creating a project')
-  const project = await call('/api/projects', {
+  const project = await call('/api/v1/tasks/projects', {
     body: { name: 'Navigation E2E Project', teamId: team.id },
     method: 'POST',
     token,
@@ -103,10 +103,10 @@ const ensureProject = async (token) => {
  * Idempotent: the suite reuses a database that may already carry it.
  */
 export const ensureSecondBoard = async (token, projectId, name) => {
-  const boards = await call(`/api/projects/${projectId}/boards`, { token })
+  const boards = await call(`/api/v1/tasks/projects/${projectId}/boards`, { token })
   const existing = boards.find((board) => board.name === name)
   if (existing) return existing
-  return call(`/api/projects/${projectId}/boards`, {
+  return call(`/api/v1/tasks/projects/${projectId}/boards`, {
     body: { name },
     method: 'POST',
     token,

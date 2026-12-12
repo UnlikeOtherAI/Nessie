@@ -51,7 +51,7 @@ export const useBoardSourceProviders = () => {
   const apiClient = useApiClient()
   return useQuery<BoardSourceProviderMethods[]>({
     queryKey: boardSourceKeys.providers,
-    queryFn: () => apiClient.get('/api/board-sources/providers'),
+    queryFn: () => apiClient.get('/api/v1/tasks/board-sources/providers'),
     staleTime: 5 * 60 * 1000,
   })
 }
@@ -69,7 +69,7 @@ export const useConnectWithApiKey = () => {
       values: Record<string, string>
     }) =>
       apiClient.post<{ connectionId: string }>(
-        `/api/board-sources/connections/${input.provider}/api-key`,
+        `/api/v1/tasks/board-sources/connections/${input.provider}/api-key`,
         { values: input.values },
       ),
     onSuccess: () => {
@@ -83,7 +83,7 @@ export const useBoardSourceConnections = () => {
   const apiClient = useApiClient()
   return useQuery<BoardSourceConnectionRecord[]>({
     queryKey: boardSourceKeys.connections,
-    queryFn: () => apiClient.get('/api/board-sources/connections'),
+    queryFn: () => apiClient.get('/api/v1/tasks/board-sources/connections'),
   })
 }
 
@@ -96,7 +96,7 @@ export const useConnectionContainers = (connectionId?: string) => {
     placeholderData: keepPreviousData,
     queryKey: boardSourceKeys.containers(connectionId),
     queryFn: () =>
-      apiClient.get(`/api/board-sources/connections/${connectionId}/containers`),
+      apiClient.get(`/api/v1/tasks/board-sources/connections/${connectionId}/containers`),
     enabled: Boolean(connectionId),
   })
 }
@@ -106,7 +106,7 @@ export const useStartConnection = () => {
   return useMutation({
     mutationFn: (input: { provider: BoardSourceProvider; reauthorizeConnectionId?: string }) =>
       apiClient.post<{ authorizeUrl: string }>(
-        `/api/board-sources/connections/${input.provider}/start`,
+        `/api/v1/tasks/board-sources/connections/${input.provider}/start`,
         { reauthorizeConnectionId: input.reauthorizeConnectionId },
       ),
   })
@@ -117,7 +117,7 @@ export const useDeleteConnection = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (connectionId: string) =>
-      apiClient.delete<{ ok: true }>(`/api/board-sources/connections/${connectionId}`),
+      apiClient.delete<{ ok: true }>(`/api/v1/tasks/board-sources/connections/${connectionId}`),
     onSuccess: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections }),
       queryClient.invalidateQueries({ queryKey: accountKeys.all }),
@@ -134,7 +134,7 @@ export const useProjectSources = (projectId?: string, boardId?: string) => {
     queryKey: projectKeys.sources(projectId ?? '', boardId),
     queryFn: () =>
       apiClient.get(
-        `/api/projects/${projectId}/sources${boardId ? `?boardId=${boardId}` : ''}`,
+        `/api/v1/tasks/projects/${projectId}/sources${boardId ? `?boardId=${boardId}` : ''}`,
       ),
     enabled: Boolean(projectId),
     // A sync is claimed by a sweep up to half a minute after the press and then
@@ -162,7 +162,7 @@ export const useProjectSource = (projectId?: string, sourceId?: string) => {
   return useQuery<BoardSourceDetailRecord>({
     placeholderData: keepPreviousData,
     queryKey: projectKeys.source(projectId ?? '', sourceId),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/sources/${sourceId}`),
+    queryFn: () => apiClient.get(`/api/v1/tasks/projects/${projectId}/sources/${sourceId}`),
     enabled: Boolean(projectId && sourceId),
   })
 }
@@ -184,7 +184,7 @@ export const useCreateProjectSource = (projectId: string) => {
       connectionId: string
       container: Record<string, unknown>
       name?: string
-    }) => apiClient.post<BoardSourceRecord>(`/api/projects/${projectId}/sources`, input),
+    }) => apiClient.post<BoardSourceRecord>(`/api/v1/tasks/projects/${projectId}/sources`, input),
     onSuccess: () => invalidateSources(queryClient, projectId),
   })
 }
@@ -202,7 +202,7 @@ export const useUpdateProjectSource = (projectId: string) => {
     }) => {
       const { id, ...body } = input
       return apiClient.patch<BoardSourceRecord>(
-        `/api/projects/${projectId}/sources/${id}`,
+        `/api/v1/tasks/projects/${projectId}/sources/${id}`,
         body,
       )
     },
@@ -227,7 +227,7 @@ export const usePutSourceMappings = (projectId: string) => {
     }) => {
       const { id, ...body } = input
       return apiClient.put<BoardSourceRecord>(
-        `/api/projects/${projectId}/sources/${id}/mappings`,
+        `/api/v1/tasks/projects/${projectId}/sources/${id}/mappings`,
         body,
       )
     },
@@ -242,7 +242,7 @@ export const useSourceAction = (projectId: string) => {
   return useMutation({
     mutationFn: (input: { id: string; action: 'sync' | 'pause' | 'resume' | 'retry' }) =>
       apiClient.post<{ ok: true }>(
-        `/api/projects/${projectId}/sources/${input.id}/${input.action}`,
+        `/api/v1/tasks/projects/${projectId}/sources/${input.id}/${input.action}`,
         {},
       ),
     onSuccess: () => invalidateSources(queryClient, projectId),
@@ -254,7 +254,7 @@ export const useDeleteProjectSource = (projectId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (sourceId: string) =>
-      apiClient.delete<{ ok: true }>(`/api/projects/${projectId}/sources/${sourceId}`),
+      apiClient.delete<{ ok: true }>(`/api/v1/tasks/projects/${projectId}/sources/${sourceId}`),
     onSuccess: () => invalidateSources(queryClient, projectId),
   })
 }

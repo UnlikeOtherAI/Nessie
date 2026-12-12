@@ -10,7 +10,7 @@ import type {
 } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerTicketWorkRoutes } from '../src/routes/ticket-work.js'
+import { registerTicketWorkRoutes } from '../src/sections/tasks/routes/ticket-work.js'
 
 // What the project sees of a ticket's work, through the real routes against
 // Postgres (docs/standards/ticket-work.md → "What the project sees"): the
@@ -124,17 +124,19 @@ const withRoutes = async (
   let viewer = { id: s.editor.id, roles: ['member'] }
   const accessible = () => (viewer.id === s.outsider.id ? [] : [s.project.id])
   const app = Fastify({ logger: false })
-  registerTicketWorkRoutes(app, {
-    isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
-    listAccessibleProjectIds: async () => accessible(),
-    prisma,
-    requireActorContext: () => ({
-      actor: { actorType: 'user', actorId: viewer.id, roles: viewer.roles },
-      actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.organization.id },
-    }),
-    requireUserActor: () => true,
-  } as never)
+  await app.register(async (scopedApp) => {
+    registerTicketWorkRoutes(scopedApp, {
+      isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
+      listAccessibleProjectIds: async () => accessible(),
+      prisma,
+      requireActorContext: () => ({
+        actor: { actorType: 'user', actorId: viewer.id, roles: viewer.roles },
+        actionContext: { requestId: randomUUID() },
+        tenant: { organizationId: s.organization.id },
+      }),
+      requireUserActor: () => true,
+    } as never)
+  }, { prefix: '/api/v1/tasks' })
   await app.ready()
   try {
     await run({ app, as: (id, roles = ['member']) => { viewer = { id, roles } }, s, prisma })
@@ -151,7 +153,7 @@ const read = async <T>(app: ReturnType<typeof Fastify>, url: string): Promise<{ 
 
 dbTest('the chip names the work, its last wake and its limit, and links the thread for its readers', async () => {
   await withRoutes(async ({ app, as, s }) => {
-    const { status, data } = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)
+    const { status, data } = await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${s.working.id}/work`)
     assert.equal(status, 200)
     assert.equal(data.records.length, 1)
     const [record] = data.records
@@ -167,16 +169,16 @@ dbTest('the chip names the work, its last wake and its limit, and links the thre
 
     // A thread in a room the reader is not in: the chip, and no door.
     as(s.member.id)
-    const closed = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.closed.id}/work`)
+    const closed = await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${s.closed.id}/work`)
     assert.equal(closed.data.records[0]!.status, 'parked')
     assert.equal(closed.data.records[0]!.thread, null)
     as(s.editor.id)
-    const opened = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.closed.id}/work`)
+    const opened = await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${s.closed.id}/work`)
     assert.equal(opened.data.records[0]!.thread?.id, s.closedRecord.threadId)
 
     // Someone who cannot read the ticket is told nothing about it.
     as(s.outsider.id)
-    assert.equal((await read(app, `/api/tasks/${s.working.id}/work`)).status, 404)
+    assert.equal((await read(app, `/api/v1/tasks/${s.working.id}/work`)).status, 404)
   })
 })
 
@@ -200,21 +202,21 @@ dbTest('a move that started nothing is said on the ticket until work starts afte
       data: { organizationId: s.organization.id, projectId: s.project.id, title: 'Moved by an agent' },
     })
     await skip(fresh.id, 'agent_origin', new Date())
-    const said = await read<TaskTicketWorkRecord>(app, `/api/tasks/${fresh.id}/work`)
+    const said = await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${fresh.id}/work`)
     assert.deepEqual(said.data.records, [])
     assert.equal(said.data.lastSkip?.reason, 'agent_origin')
     assert.equal(said.data.lastSkip?.agentName, 'CTO')
 
     // Older than the work that did start: nothing to say any more.
     await skip(s.working.id, 'token_origin', new Date(Date.now() - 60 * 60 * 1000))
-    assert.equal((await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)).data.lastSkip, null)
+    assert.equal((await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${s.working.id}/work`)).data.lastSkip, null)
 
     // Bookkeeping skips are the Triggers page's, not the ticket's.
     const other = await prisma.task.create({
       data: { organizationId: s.organization.id, projectId: s.project.id, title: 'Between start columns' },
     })
     await skip(other.id, 'already_in_pickup_column', new Date())
-    assert.equal((await read<TaskTicketWorkRecord>(app, `/api/tasks/${other.id}/work`)).data.lastSkip, null)
+    assert.equal((await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${other.id}/work`)).data.lastSkip, null)
 
     // A pickup that failed and switched its trigger off is said on the ticket.
     const failed = await prisma.task.create({
@@ -233,7 +235,7 @@ dbTest('a move that started nothing is said on the ticket until work starts afte
         triggerId: s.trigger.id,
       },
     })
-    const readFailed = () => read<TaskTicketWorkRecord>(app, `/api/tasks/${failed.id}/work`)
+    const readFailed = () => read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${failed.id}/work`)
     assert.equal((await readFailed()).data.lastSkip, null, 'a failure still being retried is not the ticket\'s news yet')
     await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { status: 'error', enabled: false } })
     assert.equal((await readFailed()).data.lastSkip?.reason, 'trigger_failed')
@@ -243,7 +245,7 @@ dbTest('a move that started nothing is said on the ticket until work starts afte
 dbTest('the board says which columns start work, which cards work is on, and who may add a doorway', async () => {
   await withRoutes(async ({ app, as, s }) => {
     const { status, data } = await read<BoardTicketWorkRecord>(
-      app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`,
+      app, `/api/v1/tasks/projects/${s.project.id}/boards/${s.board.id}/ticket-work`,
     )
     assert.equal(status, 200)
     assert.deepEqual(data.pickups, [
@@ -261,16 +263,16 @@ dbTest('the board says which columns start work, which cards work is on, and who
     assert.equal(data.viewerCanCreateTriggers, false)
     as(s.editor.id, ['owner'])
     assert.equal((await read<BoardTicketWorkRecord>(
-      app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`,
+      app, `/api/v1/tasks/projects/${s.project.id}/boards/${s.board.id}/ticket-work`,
     )).data.viewerCanCreateTriggers, true, 'the Triggers routes\' own owner gate')
     as(s.outsider.id)
-    assert.equal((await read(app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`)).status, 404)
+    assert.equal((await read(app, `/api/v1/tasks/projects/${s.project.id}/boards/${s.board.id}/ticket-work`)).status, 404)
   })
 })
 
 dbTest('a work thread says who may write in it; an ordinary thread is none', async () => {
   await withRoutes(async ({ app, as, s }) => {
-    const url = `/api/threads/${s.workingRecord.threadId}/ticket-work`
+    const url = `/api/v1/tasks/threads/${s.workingRecord.threadId}/ticket-work`
     const editor = await read<TicketWorkThreadGate>(app, url)
     assert.equal(editor.status, 200)
     assert.equal(editor.data.taskId, s.working.id)
@@ -283,10 +285,10 @@ dbTest('a work thread says who may write in it; an ordinary thread is none', asy
     assert.equal(outsider.status, 200)
     assert.equal(outsider.data.viewerCanPost, false)
     // A room they are not in is not theirs to ask about.
-    assert.equal((await read(app, `/api/threads/${s.closedRecord.threadId}/ticket-work`)).status, 404)
+    assert.equal((await read(app, `/api/v1/tasks/threads/${s.closedRecord.threadId}/ticket-work`)).status, 404)
 
     as(s.editor.id)
-    const ordinary = await read<TicketWorkThreadGate | null>(app, `/api/threads/${s.ordinaryThread.id}/ticket-work`)
+    const ordinary = await read<TicketWorkThreadGate | null>(app, `/api/v1/tasks/threads/${s.ordinaryThread.id}/ticket-work`)
     assert.equal(ordinary.status, 200)
     assert.equal(ordinary.data, null)
   })
@@ -295,7 +297,7 @@ dbTest('a work thread says who may write in it; an ordinary thread is none', asy
 dbTest('a work thread says whether a message there reaches the agent, and why not', async () => {
   await withRoutes(async ({ app, s, prisma }) => {
     const outcome = async (threadId: string) =>
-      (await read<TicketWorkThreadGate>(app, `/api/threads/${threadId}/ticket-work`)).data.messageOutcome
+      (await read<TicketWorkThreadGate>(app, `/api/v1/tasks/threads/${threadId}/ticket-work`)).data.messageOutcome
     assert.equal(await outcome(s.workingRecord.threadId), 'wakes')
     const finished = await prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: s.finished.id } })
     assert.equal(await outcome(finished.threadId), 'work_ended')
@@ -322,7 +324,7 @@ dbTest('the chip lists the ticket\'s work history, and a refused re-entry says t
     const base = Date.now() - 10_000
     await row('work_started', { status: 'active', reason: null, by: s.editor.id }, new Date(base))
     await row('work_paused', { status: 'parked', reason: null, by: `agent:${s.cto.id}` }, new Date(base + 1000))
-    const { data } = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)
+    const { data } = await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${s.working.id}/work`)
     assert.deepEqual(
       data.history.map((entry) => [entry.eventType, entry.agentName, entry.byName]),
       [['work_paused', 'CTO', 'CTO'], ['work_started', 'CTO', 'Ondrej']],
@@ -353,10 +355,10 @@ dbTest('the chip lists the ticket\'s work history, and a refused re-entry says t
     })
     // An agent's ordinary move of live work is the Triggers page's business…
     await followSkip(false)
-    assert.equal((await read<TaskTicketWorkRecord>(app, `/api/tasks/${parked.id}/work`)).data.lastSkip, null)
+    assert.equal((await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${parked.id}/work`)).data.lastSkip, null)
     // …a refused re-entry is the ticket's.
     await followSkip(true)
-    const said = await read<TaskTicketWorkRecord>(app, `/api/tasks/${parked.id}/work`)
+    const said = await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${parked.id}/work`)
     assert.deepEqual([said.data.lastSkip?.reason, said.data.lastSkip?.reentry], ['agent_origin', true])
     assert.equal(said.data.records[0]?.id, record.id)
   })
@@ -383,9 +385,9 @@ dbTest('the chip names the pending reminder and the open question, and only a bo
       data: { organizationId: s.organization.id, userId: reader.id, role: 'member' },
     })
     const cancel = (reminderId: string) =>
-      app.inject({ method: 'DELETE', url: `/api/tasks/${s.working.id}/work/reminders/${reminderId}` })
+      app.inject({ method: 'DELETE', url: `/api/v1/tasks/${s.working.id}/work/reminders/${reminderId}` })
     try {
-      const seen = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)
+      const seen = await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${s.working.id}/work`)
       assert.equal(seen.data.viewerCanEditBoard, true)
       assert.deepEqual(seen.data.records[0]!.pendingReminder, {
         id: reminder.id, dueAt: dueAt.toISOString(), note: 'waiting for CI',
@@ -393,7 +395,7 @@ dbTest('the chip names the pending reminder and the open question, and only a bo
       assert.equal(seen.data.records[0]!.awaitingAnswerAt, askedAt.toISOString())
 
       as(reader.id)
-      const read_ = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)
+      const read_ = await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${s.working.id}/work`)
       assert.equal(read_.status, 200)
       assert.equal(read_.data.viewerCanEditBoard, false, 'no Cancel for a reader who cannot edit the board')
       assert.equal(read_.data.records[0]!.pendingReminder?.note, 'waiting for CI', 'but the reminder is said')
@@ -426,7 +428,7 @@ dbTest('the chip names the pending reminder and the open question, and only a bo
       const again = await cancel(reminder.id)
       assert.equal(again.statusCode, 404)
       assert.equal((again.json() as { error: { code: string } }).error.code, 'REMINDER_NOT_FOUND')
-      const after = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)
+      const after = await read<TaskTicketWorkRecord>(app, `/api/v1/tasks/${s.working.id}/work`)
       assert.equal(after.data.records[0]!.pendingReminder, null)
 
       // A reminder on another ticket's work is not this ticket's to cancel.

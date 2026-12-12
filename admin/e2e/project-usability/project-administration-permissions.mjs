@@ -112,7 +112,7 @@ export const exerciseProjectAdministrationPermissions = async ({
       await page.getByLabel('Sprint name').fill(sprintName)
       await backlogControls.addSprint.click()
       await waitFor(
-        async () => (await api(`/api/projects/${project.id}/iterations`, { token: session.token }))
+        async () => (await api(`/api/v1/tasks/projects/${project.id}/iterations`, { token: session.token }))
           .some((iteration) => iteration.name === sprintName),
         'a plain project member could not create a sprint',
       )
@@ -129,7 +129,7 @@ export const exerciseProjectAdministrationPermissions = async ({
       }))
       const refusal = page.waitForResponse((response) =>
         response.request().method() === 'PATCH'
-        && /\/api\/iterations\//u.test(new URL(response.url()).pathname),
+        && /\/api\/v1\/tasks\/iterations\//u.test(new URL(response.url()).pathname),
       )
       await start.click()
       assert.equal((await refusal).status(), 404, 'a removed member reaches the server and is refused')

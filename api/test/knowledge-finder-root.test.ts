@@ -15,7 +15,7 @@ import { seedDefaultPolicies } from '../src/services/policy-seed.js'
  * The root column in one read. What it must get right: My Documents is
  * provisioned rather than missing, every project the caller can reach has its
  * Documents folder provisioned by the read itself (a project visible in
- * `GET /api/projects` but folderless here is the drift that hid an owner's own
+ * `GET /api/v1/tasks/projects` but folderless here is the drift that hid an owner's own
  * project), the third group is the read-time "neither personal nor a project's
  * Documents" rule, and none of it describes a folder the caller cannot read.
  *
@@ -51,7 +51,7 @@ dbTest('the documents root names exactly the folders a person can open', async (
     data: { projectId: project.id, userId: alice.id, role: 'owner' },
   })
   // A second live project nobody belongs to: an organisation owner/admin must
-  // still see its folder, because `GET /api/projects` shows them the project.
+  // still see its folder, because `GET /api/v1/tasks/projects` shows them the project.
   const unjoined = await prisma.project.create({
     data: { name: `Unjoined-${suffix.slice(0, 6)}`, organizationId: organization.id },
   })
@@ -91,7 +91,7 @@ dbTest('the documents root names exactly the folders a person can open', async (
     fileService: { usageForScope: async () => 0n },
     isProjectAccessibleToActor: async () => true,
     // The real reader, not a stub: the point of the route is that the root and
-    // GET /api/projects are scoped by the same entitlement.
+    // GET /api/v1/tasks/projects are scoped by the same entitlement.
     listAccessibleProjectIds: async (actorContext: AuthorizedActionContext) =>
       listAccessibleProjectIds(prisma, {
         isOrganizationAdmin: isAdminActor(actorContext),
@@ -181,7 +181,7 @@ dbTest('the documents root names exactly the folders a person can open', async (
   assert.notEqual(carolRoot.myDocuments.spaceId, first.myDocuments.spaceId)
 
   // An organisation owner reaches every live project — the same set
-  // `GET /api/projects` lists — so the project nobody joined has a folder
+  // `GET /api/v1/tasks/projects` lists — so the project nobody joined has a folder
   // here too, provisioned by this very read.
   const ownerRoot = await rootAs('owner')
   assert.deepEqual(

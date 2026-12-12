@@ -153,7 +153,7 @@ direction, though inverting it happens to resolve both:
   `"{Name} Team"`, because there was **no way to create a project inside an
   existing team** — `createTeamForUser` required a `projectId`, so the
   dialog manufactured a team to hold the project. The shape of the creation
-  API was the bug. `POST /api/projects` now takes the existing `teamId` and
+  API was the bug. `POST /api/v1/tasks/projects` now takes the existing `teamId` and
   writes `Project.teamId`; the dialog sends the session's active team.
 - Several teams hanging off one project is a **missing `@unique` on
   `Team.projectId`**, not a direction problem. Adding that constraint would fix
@@ -287,7 +287,7 @@ their own gates, not project or channel settings.
 
 **Project membership is Nessie's own.** UOA owns organisation and team
 membership; it has never heard of a project. So `POST`/`DELETE
-/api/projects/:projectId/members` manage a project's members in a UOA-bound
+/api/v1/tasks/projects/:projectId/members` manage a project's members in a UOA-bound
 organisation exactly as in an unbound one, and
 `requireUnboundMembershipManagement` does not gate them. The one exception is
 the anchor project a UOA-bound team carries (`Team.projectId` with
@@ -306,7 +306,7 @@ refusal is said there in the page's own words.
 renaming — and every delete is a **soft delete**. Nothing guards the last member
 of a project either: any member may remove any member, themselves included.
 
-- `DELETE /api/projects/:projectId` (`deleteProject`) stamps
+- `DELETE /api/v1/tasks/projects/:projectId` (`deleteProject`) stamps
   `Project.deletedAt`, and `deletedAt` with `archivedAt` on every channel still
   in it, in one transaction. No row is removed: boards, tasks, fields, sources,
   iterations, members, channels and their history stay intact for a restore.
@@ -349,12 +349,12 @@ A project carries a `visibility` a person chooses when creating it —
 user-selectable, never offered in a create form, and never returned by a read
 that shapes a room for a non-member.
 
-Any active organisation member may read `GET /api/projects/directory`
+Any active organisation member may read `GET /api/v1/tasks/projects/directory`
 (`listProjectDirectory`), reachable from the Projects sidebar as "Browse all
 projects". It lists live projects, shaped by role:
 
 - A **protected** project the viewer is not in is **absent** for them. It is
-  discoverable by direct URL and by an explicit `/api/projects/search` query
+  discoverable by direct URL and by an explicit `/api/v1/tasks/projects/search` query
   rather than listed — "not in the browse listing" is the rule, not
   "invisible".
 - For a project they are not in, **only its name, description, visibility and
@@ -366,7 +366,7 @@ projects". It lists live projects, shaped by role:
 - A member of the project, or an organisation owner or admin, gets
   `access: 'full'` with the ordinary project record.
 
-`GET /api/projects/:projectId` is the doorway a protected project is opened
+`GET /api/v1/tasks/projects/:projectId` is the doorway a protected project is opened
 through, and answers the same discriminated union: `full` for a member, an
 org owner/admin, or anyone looking at a public project; `limited` for an
 organisation member opening a protected project they are not in; `404` for
@@ -387,7 +387,7 @@ every existing project.
 
 The directory is read-only: it carries no modify controls, and the project write
 routes still answer an outsider `404 PROJECT_NOT_FOUND`. `Project.description`
-is written by the project's members through `PATCH /api/projects/:projectId`,
+is written by the project's members through `PATCH /api/v1/tasks/projects/:projectId`,
 which also accepts `visibility`; the project's Settings › General offers both,
 and says what making a project protected or public does before it is saved.
 
@@ -435,7 +435,7 @@ the same predicate.
 `createProjectForUser`
 ([packages/team-admin/src/project-structure.ts](../../packages/team-admin/src/project-structure.ts))
 writes it, public and memberless, in the project's own team — the same function
-behind `POST /api/projects` and the `project_create` tool. Creating a project
+behind `POST /api/v1/tasks/projects` and the `project_create` tool. Creating a project
 never creates a shared channel and never a channel named after the project; the
 `project_create` tool result tells the model the project already has `#general`
 and to create another channel only when the person asked for one.

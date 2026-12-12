@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { registerTaskAttachmentRoutes } from '../src/routes/task-attachments.js'
+import { registerTaskAttachmentRoutes } from '../src/sections/tasks/routes/task-attachments.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
 import { createRouteHarness } from './task-activity-route-harness.js'
 
@@ -11,12 +11,12 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 runDatabaseTest('attachment routes link only the caller\'s uploads and remove by marking, through the task door', async (t) => {
   const prisma = new PrismaClient()
-  const h = await createRouteHarness(prisma, [registerTaskAttachmentRoutes, registerUploadRoutes])
+  const h = await createRouteHarness(prisma, [registerTaskAttachmentRoutes], [registerUploadRoutes])
   t.after(async () => {
     await h.close()
     await prisma.$disconnect()
   })
-  const base = `/api/tasks/${h.ids.taskId}/attachments`
+  const base = `/api/v1/tasks/${h.ids.taskId}/attachments`
   const mine = await h.upload(h.ids.memberId)
   const theirs = await h.upload(h.ids.secondMemberId)
 

@@ -358,8 +358,8 @@ reaches them too — `identityDelegatedOnly` stays the narrow marker for the
 
 | Tool | Mirrors | Authorization |
 | --- | --- | --- |
-| `project_list` | `GET /api/projects` (+ `GET /api/teams` for the teams inside) | any active member; owners see every project, everybody else the ones they are a `ProjectMember` of |
-| `project_create` | `POST /api/projects` | **organisation owner** (`requireOwner`) |
+| `project_list` | `GET /api/v1/tasks/projects` (+ `GET /api/teams` for the teams inside) | any active member; owners see every project, everybody else the ones they are a `ProjectMember` of |
+| `project_create` | `POST /api/v1/tasks/projects` | **organisation owner** (`requireOwner`) |
 | `team_create` | `POST /api/teams` | **organisation owner** (`requireOwner`) |
 
 The two writes are owner actions, so they stay **visible** to non-owners and

@@ -15,7 +15,7 @@ import type { KnowledgeProvider, KnowledgeSpaceRecord } from './types.js'
  * must not page.
  *
  * The project set is the caller's accessible-project read — the same
- * entitlement `GET /api/projects` is scoped by — so a project an organisation
+ * entitlement `GET /api/v1/tasks/projects` is scoped by — so a project an organisation
  * owner/admin reaches without a membership is a row here too; listing it in
  * one surface and not the other is the drift that hid an owner's own project.
  * Every listed project's Documents space is provisioned by the read itself

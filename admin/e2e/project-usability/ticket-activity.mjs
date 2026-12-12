@@ -87,7 +87,7 @@ export const exerciseTicketActivity = async ({
   await newDialog.getByRole('button', { name: 'Create task' }).click()
   await newDialog.waitFor({ state: 'hidden' })
   await boardCard(page, title).waitFor()
-  const task = (await api(`/api/projects/${projectId}/boards/${board.id}/tasks`, { token })).tasks.find((item) => item.title === title)
+  const task = (await api(`/api/v1/tasks/projects/${projectId}/boards/${board.id}/tasks`, { token })).tasks.find((item) => item.title === title)
   assert.ok(task, 'the task created in the dialog is on the board')
   onTaskCreated(task.id)
   assert.match(task.detail ?? '', /^## Acceptance criteria/mu, 'the description is stored as Markdown with its heading')
@@ -131,7 +131,7 @@ export const exerciseTicketActivity = async ({
   const attachmentRow = attachments.locator('li[data-attachment-id]').filter({ hasText: filename })
   await attachmentRow.waitFor({ timeout: 30_000 })
   const attachmentId = await attachmentRow.getAttribute('data-attachment-id')
-  const listed = (await api(`/api/tasks/${task.id}/attachments`, { token })).attachments
+  const listed = (await api(`/api/v1/tasks/${task.id}/attachments`, { token })).attachments
   const stored = listed.find((item) => item.id === attachmentId)
   assert.ok(stored, 'the uploaded row is the ticket attachment the API lists')
   const downloaded = page.waitForResponse((response) => new URL(response.url()).pathname === stored.downloadPath)
@@ -151,7 +151,7 @@ export const exerciseTicketActivity = async ({
   const removalLine = attachmentRow.getByTestId('attachment-removal')
   await removalLine.getByText(viewer.displayName, { exact: true }).waitFor()
   await removalLine.getByText(`“${removalReason}”`, { exact: true }).waitFor()
-  const removedRecord = (await api(`/api/tasks/${task.id}/attachments`, { token })).attachments
+  const removedRecord = (await api(`/api/v1/tasks/${task.id}/attachments`, { token })).attachments
     .find((item) => item.id === attachmentId)
   assert.equal(removedRecord?.removed?.byUserId, viewer.id, 'the API records the signed-in person as the remover')
   assert.equal(removedRecord?.removed?.reason, removalReason, 'and the reason they gave')
@@ -183,19 +183,19 @@ export const exerciseTicketActivity = async ({
   // A label belongs to a board and follows the ticket by name. The dialog's
   // column field offers the ticket's own board only, so the cross-board move
   // is the move route a drop onto another board's column calls.
-  const otherBoard = await api(`/api/projects/${projectId}/boards`, {
+  const otherBoard = await api(`/api/v1/tasks/projects/${projectId}/boards`, {
     body: { copyColumnsFromBoardId: board.id, name: `Labels move ${runId}` }, method: 'POST', token,
   })
   const otherColumn = [...otherBoard.columns].sort((left, right) => left.position - right.position)[0]
   assert.ok(otherColumn, 'the second board has a column')
-  await api(`/api/tasks/${task.id}/move`, { body: { columnId: otherColumn.id }, method: 'POST', token })
+  await api(`/api/v1/tasks/${task.id}/move`, { body: { columnId: otherColumn.id }, method: 'POST', token })
   await gotoBoard(page, adminUrl, projectId, otherBoard.id)
   await cardShowsLabel(page, title, renamedLabel)
   dialog = await openTaskDetails(page, title)
   await dialog.locator('.admin-token-input-token').filter({ hasText: renamedLabel }).waitFor({ timeout: 10_000 })
   await openLabelsFromField(page, dialog, projectId, otherBoard.id)
   await page.getByRole('button', { name: `Rename ${renamedLabel}`, exact: true }).waitFor({ timeout: 60_000 })
-  const otherLabels = (await api(`/api/projects/${projectId}/boards/${otherBoard.id}/labels`, { token })).labels
+  const otherLabels = (await api(`/api/v1/tasks/projects/${projectId}/boards/${otherBoard.id}/labels`, { token })).labels
   assert.ok(
     otherLabels.some((label) => label.name === renamedLabel && label.boardId === otherBoard.id),
     "the label is now the second board's own",
@@ -204,7 +204,7 @@ export const exerciseTicketActivity = async ({
 
   // Back where it started, for the phone half; the label comes with it again.
   const firstColumn = [...board.columns].sort((left, right) => left.position - right.position)[0]
-  await api(`/api/tasks/${task.id}/move`, { body: { columnId: firstColumn.id }, method: 'POST', token })
+  await api(`/api/v1/tasks/${task.id}/move`, { body: { columnId: firstColumn.id }, method: 'POST', token })
   await gotoBoard(page, adminUrl, projectId, board.id)
   await cardShowsLabel(page, title, renamedLabel)
   return { labelName: renamedLabel, title }

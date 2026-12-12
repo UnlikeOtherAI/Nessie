@@ -30,7 +30,7 @@ win. Every rule here shipped in T3.
   comes due on a parked record is cancelled rather than fired, and
   `check_back_in` on a parked ticket is refused — its work waits for the
   people reviewing it, and a person moving it back wakes the agent. The chip's
-  Cancel is `DELETE /api/tasks/:taskId/work/reminders/:reminderId`, for a
+  Cancel is `DELETE /api/v1/tasks/:taskId/work/reminders/:reminderId`, for a
   board editor only (403 `TICKET_WORK_REMINDER_READ_ONLY` for another reader);
   a cancel writes a `reminder_cancelled` row in the work thread naming who
   (*"Reminder cancelled: Ondrej cancelled the agent's reminder"*) and an audit

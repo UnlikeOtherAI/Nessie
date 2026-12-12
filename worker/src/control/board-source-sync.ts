@@ -429,7 +429,7 @@ export const webhookCallbackUrl = (
   publicApiUrl: string,
   provider: string,
   token: string,
-): string => `${publicApiUrl}/api/board-sources/webhooks/${provider}/${token}`
+): string => `${publicApiUrl}/api/v1/tasks/board-sources/webhooks/${provider}/${token}`
 
 const handleSyncFailure = async (
   deps: BoardSourceSyncDeps,

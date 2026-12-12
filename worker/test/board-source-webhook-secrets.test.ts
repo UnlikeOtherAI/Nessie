@@ -114,7 +114,7 @@ test('a delivery verifies against the secret this source’s own registration re
   // drift from the URL the provider is actually calling.
   assert.equal(
     secrets?.callbackUrl,
-    'https://nessie.example/api/board-sources/webhooks/linear/callback-token',
+    'https://nessie.example/api/v1/tasks/board-sources/webhooks/linear/callback-token',
   )
   clearBoardSourceAdapters()
 })

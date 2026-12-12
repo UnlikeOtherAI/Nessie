@@ -12,7 +12,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { getTask } from '../src/services/tasks.js'
+import { getTask } from '../src/sections/tasks/public.js'
 
 // A task's comments and files through the MCP server, against a real
 // database. Each tool is an adapter over the function the comment and

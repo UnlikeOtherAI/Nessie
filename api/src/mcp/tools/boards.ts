@@ -14,16 +14,16 @@ import {
   type ProjectTaskRecord,
 } from '@nessie/team-admin'
 
-import { taskActorFromContext } from '../../services/task-labels.js'
-import { listTaskAttachments } from '../../services/task-attachments.js'
 import {
   createHumanTask,
   describeTaskPlacement,
   listBoardTasksForUser,
+  listTaskAttachments,
   moveTaskToColumn,
+  taskActorFromContext,
   taskViewerOf,
   updateTask,
-} from '../../services/tasks.js'
+} from '../../sections/tasks/public.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 

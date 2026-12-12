@@ -8,11 +8,11 @@ import {
 } from '@nessie/schemas'
 import type { TaskActor } from '@nessie/team-admin'
 
-import { sendApiError } from '../lib/api.js'
-import { taskEventOriginFor } from '../lib/task-event-origin.js'
+import { sendApiError } from '../../../platform/http.js'
+import { taskEventOriginFor } from '../../../platform/lib.js'
+import type { TasksSectionDeps } from '../deps.js'
 import { taskActorFromContext } from '../services/task-labels.js'
 import { getTask } from '../services/tasks.js'
-import type { RouteDeps } from './types.js'
 
 /**
  * The read gate every comment and attachment route shares: a signed-in
@@ -21,7 +21,12 @@ import type { RouteDeps } from './types.js'
  * shared function the route then calls re-asks the project question itself,
  * because an MCP tool or a worker builtin reaches it without this gate.
  */
-export const createTaskActivityGate = (deps: RouteDeps) => async (
+export const createTaskActivityGate = (
+  deps: Pick<
+    TasksSectionDeps,
+    'listAccessibleProjectIds' | 'prisma' | 'requireActorContext' | 'requireUserActor'
+  >,
+) => async (
   request: FastifyRequest,
   reply: FastifyReply,
   taskId: string,

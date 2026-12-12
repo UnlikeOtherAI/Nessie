@@ -271,9 +271,9 @@ const get = async (path: string) => {
     return { agent: personalAssistant, channel: paConversation, thread: null }
   }
   if (route === '/api/channels') return channels
-  if (route === `/api/projects/${PROJECT}/boards`) return [board]
-  if (route === `/api/projects/${PROJECT}/fields`) return []
-  if (route === `/api/tasks/${EPIC.id}/work`) return epicWork
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return [board]
+  if (route === `/api/v1/tasks/projects/${PROJECT}/fields`) return []
+  if (route === `/api/v1/tasks/${EPIC.id}/work`) return epicWork
   if (route === `/api/triggers/${TICKET_TRIGGER}/history`) return history
   // The trigger's page: an owner reads the list, its author the one trigger.
   if (route === '/api/triggers') return [ticketTrigger]

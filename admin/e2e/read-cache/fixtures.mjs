@@ -98,12 +98,12 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       pending.push(path)
       await barrier
     }
-    if (barrier && (path === '/api/projects' || path === '/api/teams' || path === '/api/channels'
+    if (barrier && (path === '/api/v1/tasks/projects' || path === '/api/teams' || path === '/api/channels'
       || path.includes('/boards') || path.endsWith('/messages'))) {
       pending.push(path)
       await barrier
     }
-    if (path === '/api/projects') return json([{
+    if (path === '/api/v1/tasks/projects') return json([{
       id: ids.project, organizationId: ids.org, name: 'Delivery', avatarEmoji: null,
       avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: timestamp,
     }])
@@ -128,7 +128,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     }
     if (path.endsWith('/conversation-suggestions')) return json({ questions: [], generatedAt: null })
     if (path === '/api/news') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
-    if (path === `/api/projects/${ids.project}/boards`) return json([board])
+    if (path === `/api/v1/tasks/projects/${ids.project}/boards`) return json([board])
     if (path.endsWith('/tasks') && path.includes('/boards/')) {
       if (denied) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access removed' } } })
       return json({ tasks: [{ ...task, title: revision ? 'Updated delivery ticket' : task.title }], truncated: false, epics: [] })

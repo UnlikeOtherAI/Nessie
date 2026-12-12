@@ -177,7 +177,7 @@ const mount = async () => {
   const calls: ConnectCall[] = []
   const apiClient = {
     delete: async () => undefined,
-    get: async (path: string) => path === '/api/projects' ? [project] : [channel],
+    get: async (path: string) => path === '/api/v1/tasks/projects' ? [project] : [channel],
     patch: async () => undefined,
     post: async (path: string, body: unknown) => {
       calls.push({ body, path })
