@@ -9,7 +9,7 @@ import { listInheritedContextEvidence, readInheritedContextEvidence,
   readInheritedContextEvidenceEnvelope } from './inherited-context-evidence.js'
 import { listContextEvidencePage } from './context-evidence-directory.js'
 import { goalRevisionReceipt, retainGoalRevisionArchives } from './context-goal-archive.js'
-import { loadRunContextPolicy } from './context-policy-store.js'
+import { loadRunContextPolicy } from './context-policy-read.js'
 import {
   admitContextBlock, applyManagedContextEdit, assembleContextManifest, createContextManifest,
   hashContextContent, hashJsonValue, inspectManagedContext,

@@ -13,7 +13,7 @@ import { confirmCrmMessageSuggestion, CrmSuggestionDecisionError,
 import { createCrmMessageSuggestionDeps, readCrmMessageSuggestions } from '../../services/comms/crm-message-suggestion-service.js'
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { sendCustomerProviderError } from './customer-read.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 
 const ConversationParams = z.object({ id: z.string().uuid() }).strict()

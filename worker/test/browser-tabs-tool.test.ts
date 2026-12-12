@@ -10,7 +10,7 @@ import { refsFor, resolveBrowserElement, invalidateCommonBrowserReferences }
   from '../src/run/browser-cloud/observed-references.js'
 import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
 import { __testing, acquireCdp } from '../src/run/browser-cloud/session-pool.js'
-import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from '../src/run/execute/ticket-work-standing-gate.js'
+import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from '../src/run/execute/run-tool-restrictions.js'
 import { buildBrowserActApprovalHook } from '../src/run/browser-cloud/act-approval-gate.js'
 
 /**

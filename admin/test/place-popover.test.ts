@@ -7,7 +7,7 @@ import {
   POPOVER_GUTTER,
   type PopoverAnchorRect,
   type PopoverPlacement,
-} from '../src/components/overlays/placePopover.js'
+} from '../src/lib/popover-placement.js'
 
 /**
  * The one placement helper (docs/navigation/overview.md §7). Five call sites used to

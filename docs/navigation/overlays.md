@@ -265,7 +265,7 @@ the same hook: `anchorRef` (or an `anchorRect`, for a text caret), `placement`,
 `label`, `role` (`menu | listbox | dialog | tooltip`), outside press on
 capture-phase `pointerdown`, Escape from the hook, and the popover layer — no CSS
 transition of its own. It places itself through **one** `placePopover`
-(`components/overlays/placePopover.ts`): given an anchor rect, the panel's
+(`lib/popover-placement.ts`): given an anchor rect, the panel's
 measured size, a preferred placement (`bottom-start | bottom-end | top-start |
 top-end | right | left`) and the clipping bounds (`viewportBounds()`, or a
 container rect), it flips to the opposite side when the preferred one does not

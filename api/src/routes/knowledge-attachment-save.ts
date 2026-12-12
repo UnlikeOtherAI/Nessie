@@ -5,7 +5,7 @@ import { SaveChatAttachmentToDocsBodySchema, SavedChatAttachmentDocumentSchema }
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { KnowledgeAttachmentSaveError, saveChatAttachmentToDocs } from '../services/knowledge-attachment-save.js'
 import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
-import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
+import { apiKnowledgeProviderOptions } from '../services/knowledge-provider-options.js'
 import { sendFileServiceError } from './uploads.js'
 
 const paramsSchema = z.object({ id: z.string().uuid() })

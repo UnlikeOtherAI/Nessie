@@ -16,8 +16,7 @@ import type {
 import { commsConversationWhere, type CommsConversationScope } from '../conversation-query.js'
 import { commsCustomerPictureUrl } from '../overview.js'
 import { contactRecordKey, type ContactRecordRead, type ContactRecordReader } from './record-reader.js'
-import { identityAssignmentViews } from './assignment.js'
-import type { ContactServiceDeps } from './deps.js'
+import { identityAssignmentViews, type AssignmentReadDeps } from './assignment-read.js'
 
 /**
  * What a screen shows for a contact (contact-identities/identity-model.md §3,
@@ -195,7 +194,7 @@ export const loadContactLabels = async (
 
 /** A contact's identities as the wire shows them, newest first. */
 export const loadContactIdentities = async (
-  deps: ContactServiceDeps,
+  deps: AssignmentReadDeps,
   actor: AuthorizedActionContext,
   contactId: string,
 ): Promise<CommsContactIdentity[]> => {
@@ -203,7 +202,7 @@ export const loadContactIdentities = async (
     where: { contactId },
     include: { streams: { select: { endpoint: { select: { id: true, label: true } } } } },
   })
-  const assignments = await identityAssignmentViews(deps, actor, rows.map((row) => row.id))
+  const assignments = await identityAssignmentViews(deps, actor, rows)
   return rows.sort(newestFirst).map((row) => ({
     id: row.id,
     provider: row.provider,

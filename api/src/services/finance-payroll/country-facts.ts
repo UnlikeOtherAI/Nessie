@@ -5,7 +5,7 @@ import { PayrollCountryFactsSchema, PayrollCountryFactsWriteSchema, type Payroll
 import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
 import { payrollRules } from './access.js'
-import { lockPayrollBook } from './command.js'
+import { lockPayrollBook } from './book-lock.js'
 import { conflict, digest, invalid, missing } from './records.js'
 
 type Tx = Prisma.TransactionClient

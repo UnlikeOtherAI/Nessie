@@ -3,13 +3,11 @@ import test from 'node:test'
 
 import type { VoiceSession } from '@prisma/client'
 import { readVoiceCallRecord, type VoiceTranscriptLine } from '@nessie/schemas'
-import { createVoiceToolCatalog } from '../src/services/voice/voice-tools.js'
-
 import {
-  buildVoiceFunctionDeclarations,
-  buildVoiceSystemInstruction,
-  voiceToolNames,
-} from '../src/services/voice/voice-context.js'
+  createVoiceToolCatalog, voiceToolDeclarations, voiceToolNames,
+} from '../src/services/voice/voice-tool-catalog.js'
+
+import { buildVoiceSystemInstruction } from '../src/services/voice/voice-context.js'
 import {
   callMetadata,
   renderCallSummary,
@@ -100,7 +98,7 @@ test('a caller with no display name still gets a usable instruction', () => {
 })
 
 test('the declared tools match the registry, so the model cannot be told about one that will not run', () => {
-  const declarations = buildVoiceFunctionDeclarations()
+  const declarations = voiceToolDeclarations()
   const declared = declarations.map((entry) => entry['name']).sort()
   // The names the instruction promises and the functions Gemini is given have
   // to be the same set, or the model either invents or under-reports.

@@ -67,6 +67,9 @@ dbTest('individual person and business assignments preserve siblings, retry rece
     assert.equal(second.contactId, email.contactId, 'same CRM person groups the two identities')
     assert.deepEqual(CommsContactAssignResultSchema.parse((await put(phone.contactId, phone.id,
       1, null, person, key)).json().data), second, 'same request returns the committed receipt')
+    const reused = await put(phone.contactId, phone.id, 1, null, business, key)
+    assert.equal(reused.statusCode, 409)
+    assert.equal(reused.json().error.code, 'CONTACT_REQUEST_REUSED')
     assert.equal((await prisma.commsContact.findUniqueOrThrow({ where: { id: phone.contactId } })).mergedIntoId,
       email.contactId)
     const grouped = CommsContactDetailSchema.parse((await api.get(`/api/comms/contacts/${email.contactId}`)).json().data)

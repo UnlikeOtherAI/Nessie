@@ -9,7 +9,7 @@ import { readEmailPictureBytes } from '@nessie/team-admin/email-media'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { checkActorEmailMedia, createApiEmailDocumentLinks,
   emailMediaPersonForRequest, guardEmailMedia, storeEmailLinkPreview } from '../services/email-media.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const ImageParams = z.object({ imageId: z.string().uuid() }).strict()

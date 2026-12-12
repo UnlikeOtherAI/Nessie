@@ -146,6 +146,10 @@ test('resolveAffectedApiComponents targets single components, coupled paths, doc
   assert.deepEqual(resolveAffectedApiComponents(['infrastructure/compose/redeploy.sh']), ['billing-ops'])
   assert.deepEqual(resolveAffectedApiComponents(['executor/src/coding-session/codex-driver.ts']), ['t3-sessions'])
   assert.deepEqual(resolveAffectedApiComponents(['admin/src/facades/secrets/reveal.ts']), ['billing-ops'])
+  for (const input of [
+    'admin/src/components/features/channels/agent-card-surface.ts',
+    'admin/src/facades/voice/gemini-live-protocol.ts',
+  ]) assert.deepEqual(resolveAffectedApiComponents([input]), ['conversations'], input)
 
   // Shared API infrastructure & workspace dependencies trigger all 10 components.
   const globalInputs = [
@@ -154,6 +158,7 @@ test('resolveAffectedApiComponents targets single components, coupled paths, doc
     'api/src/routes/types.ts',
     'api/src/db/index.ts',
     'api/src/lib/public-origin.ts',
+    'api/src/services/rate-limit-rules.ts',
     'api/prisma/schema.prisma',
     'api/test/support/memory-file-service.ts',
     'api/scripts/compile-api.mjs',

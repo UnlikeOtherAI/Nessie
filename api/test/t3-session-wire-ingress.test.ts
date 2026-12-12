@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
 import websocket from '@fastify/websocket'
-import { createT3SessionGatewayIngress, registerT3SessionGateway } from '../src/services/t3-session-gateway/index.js'
+import { createT3SessionGatewayIngress, registerT3SessionGateway } from '../src/routes/t3-session-gateway/index.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { base, protocolHeaders } from './support/t3-session-wire.js'
 

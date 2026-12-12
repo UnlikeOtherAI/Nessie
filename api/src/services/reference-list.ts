@@ -5,7 +5,7 @@ import { canReadAgentMailbox } from '@nessie/runtime'
 import { CustomerProviderError } from '@nessie/team-admin'
 import { CrmRecordDetailSchema, type AuthorizedActionContext, type ReferenceListDetail,
   type ReferenceListRow, type StoredReferenceList } from '@nessie/schemas'
-import { createKnowledgeAccess } from '../routes/knowledge-base-access.js'
+import { createKnowledgeReader } from './knowledge-reader.js'
 import type { RouteDeps } from '../routes/types.js'
 import { createCrmRecordService } from './comms/crm-records/service.js'
 import { CrmRecordError } from './comms/crm-records/provider.js'
@@ -41,11 +41,13 @@ export const readReferenceRows = async (deps: RouteDeps, actor: AuthorizedAction
   const teamId = selectedTeamIdOf(actor.tenant)
   if (sources.kind === 'documents') {
     if (!(await checkPolicy(deps.prisma, actor, 'knowledge_page', 'read')).allowed) return []
-    const access = createKnowledgeAccess(deps)
+    const access = createKnowledgeReader(deps)
     const viewer = await access.buildViewer(actor)
     return projectReferenceRows(sources.pageIds, item, id => id, async id => {
       const page = await access.provider.getPage(organizationId, id)
-      if (!page || page.deletedAt || !await access.accessPageSpace(actor, page, viewer, 'read', null, true)) return null
+      if (!page || page.deletedAt) return null
+      const decision = await access.resolvePageSpace(actor, page, viewer, 'read', true)
+      if ('denied' in decision) return null
       const readable = await readableKnowledgePage(access.provider, page, access.buildDisclosureViewer(viewer),
         sources.publishedOnly)
       if (!readable) return null

@@ -11,7 +11,7 @@ import { listCommsActivityHistory } from '../services/comms/activity-history.js'
 import { loadCommsAccountActivity } from '../services/comms/account-activity.js'
 import { createCommsEndpointAgentAccess } from '../services/comms/endpoint-agent-access.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()

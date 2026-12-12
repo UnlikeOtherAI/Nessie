@@ -4,7 +4,7 @@ import {
   type KnowledgePageVersionRecord,
   type SpaceViewer,
 } from '@nessie/knowledge'
-import type { KnowledgeAccess } from '../mcp/tool-context.js'
+import type { KnowledgeAccess } from '../services/knowledge-reader.js'
 
 /**
  * The route-side adapters of the two version readers in `@nessie/knowledge`,

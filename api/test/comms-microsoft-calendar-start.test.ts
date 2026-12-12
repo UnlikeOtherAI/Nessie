@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { buildAuthorizeUrl, getCommsOAuthConfig, resolveStartCapabilities } from '../src/routes/comms/oauth-config.js'
+import { buildAuthorizeUrl, getCommsOAuthConfig, resolveStartCapabilities } from '../src/services/comms/oauth-config.js'
 
 /**
  * What `POST /api/comms/connections/:provider/start` asks each provider for,

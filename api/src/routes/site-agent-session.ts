@@ -4,7 +4,8 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
 import { revokeUserSession } from '../services/refresh-session-management.js'
 import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
 const End = z.object({ frameRefreshToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict()

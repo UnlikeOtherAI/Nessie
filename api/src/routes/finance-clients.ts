@@ -8,7 +8,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createFinanceClientService } from '../services/finance-clients/service.js'
 import { financeClientFailure } from '../services/finance-clients/errors.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const EmptyQuery = z.object({}).strict()

@@ -6,7 +6,7 @@ import { z } from 'zod'
 
 import type { ManagedChallengeFetch } from '../services/comms/public-forms/managed-challenge.js'
 import { publicFormInstallOrigin, type PublicFormProtectionDeps } from '../services/comms/public-forms/protection.js'
-import { commsAdminBaseUrl } from './comms/oauth-config.js'
+import { commsAdminBaseUrl } from '../services/comms/oauth-config.js'
 import type { RouteDeps } from './types.js'
 
 /**

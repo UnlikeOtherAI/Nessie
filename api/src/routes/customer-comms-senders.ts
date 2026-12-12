@@ -5,7 +5,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { CommsSenderQuerySchema, readCommsSender, CommsSenderReadError } from '../services/comms/sender-reader.js'
 import { CommsSenderRequestError } from '../services/comms/sender-request.js'
 import { prepareCommsSenderRequest } from '../services/comms/sender-prepare.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 const Params = z.object({ id: z.string().uuid() }).strict()
 const Query = CommsSenderQuerySchema

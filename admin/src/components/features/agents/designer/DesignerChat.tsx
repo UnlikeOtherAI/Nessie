@@ -12,7 +12,7 @@ import { VoiceDictationControl } from '../../channels/VoiceDictationControl'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from '../../channels/voice-dictation-state'
 import { formatDictationInsertion } from '../../../../lib/dictation-text'
 import { agentDisplayName } from '../../../../facades/agents/agent-display-name'
-import type { AgentIdentity } from '../../../shared/agent-identity'
+import type { AgentIdentity } from '../../../../lib/agent-identity'
 import { MessageMarkdown } from '../../../shared/MessageMarkdown'
 import { BillingRecoveryNotice } from '../../billing/BillingRecoveryNotice'
 

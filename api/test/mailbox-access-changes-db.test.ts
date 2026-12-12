@@ -7,7 +7,7 @@ import { listConnectedMailAccounts, sendCommsMailboxReply } from '@nessie/team-a
 import type { ConnectResult } from '@nessie/comms-connect'
 import type { searchMailbox } from '@nessie/agent-mail'
 import { actor, commsRouteDeps, withFixture } from './comms-fixture.js'
-import { prepareGmailCutover, recipientTransfer } from '../src/routes/comms/gmail-transfer.js'
+import { prepareGmailCutover, recipientTransfer } from '../src/services/comms/gmail-transfer.js'
 import { persistConnectedAccount } from '../src/routes/comms/persist.js'
 import { loadCommsConversationAccess } from '../src/services/comms/access.js'
 import { reviewGoogleMailboxShare, shareGoogleMailbox } from '../src/services/comms/gmail-sharing.js'

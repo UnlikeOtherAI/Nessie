@@ -1,7 +1,7 @@
 import { canReadSpace, readCanonicalAgentCore } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import type { createKnowledgeAccess } from '../routes/knowledge-base-access.js'
+import type { KnowledgeAccess } from './knowledge-reader.js'
 import type { RouteDeps } from '../routes/types.js'
 
 /**
@@ -13,7 +13,7 @@ import type { RouteDeps } from '../routes/types.js'
  */
 export const readAgentCoreForPerson = async (
   deps: Pick<RouteDeps, 'fileService' | 'prisma'>,
-  coreKnowledge: Pick<ReturnType<typeof createKnowledgeAccess>, 'buildViewer' | 'canReadVersion' | 'provider'>,
+  coreKnowledge: Pick<KnowledgeAccess, 'buildViewer' | 'canReadVersion' | 'provider'>,
   actorContext: AuthorizedActionContext,
   agentId: string,
 ): Promise<Awaited<ReturnType<typeof readCanonicalAgentCore>> | 'denied'> => {

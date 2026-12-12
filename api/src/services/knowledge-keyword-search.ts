@@ -1,12 +1,12 @@
-import { htmlToPlainText, type SpaceViewer } from '@nessie/knowledge'
+import type { SpaceViewer } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { z } from 'zod'
-import type { SearchKnowledgePagesBodySchema } from '../contracts/knowledge-base.js'
-import type { KnowledgeAccess } from '../mcp/tool-context.js'
+import type { SearchKnowledgePagesBody } from '../contracts/knowledge-base.js'
+import type { KnowledgeAccess } from './knowledge-reader.js'
+import { publishedKnowledgeSnippet } from './knowledge-search-snippet.js'
 
 export const searchKnowledgePagesByKeyword = async (
   access: KnowledgeAccess, actor: AuthorizedActionContext, viewer: SpaceViewer,
-  body: z.infer<typeof SearchKnowledgePagesBodySchema>,
+  body: SearchKnowledgePagesBody,
 ) => {
   const result = await access.provider.searchPages({
     ...body, organizationId: actor.tenant.organizationId, viewer,
@@ -18,7 +18,7 @@ export const searchKnowledgePagesByKeyword = async (
     const page = pages.get(hit.page.id)
     if (!page) return []
     return [{ page,
-      snippet: page.publishedReadOnly ? htmlToPlainText(page.publishedVersion?.body ?? '').slice(0, 280) : hit.snippet,
+      snippet: page.publishedReadOnly ? publishedKnowledgeSnippet(page) : hit.snippet,
     }]
   }) }
 }

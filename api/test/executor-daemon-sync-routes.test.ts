@@ -8,7 +8,8 @@ import { createSpreadsheetPage, createSpreadsheetService, createSpreadsheetSnaps
 import Fastify from 'fastify'
 
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
+import { rateLimitFor } from '../src/services/rate-limit-rules.js'
+import { resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
 import { registerExecutorDaemonSyncRoutes } from '../src/routes/executor-daemon-sync-routes.js'
 import { goLive, seedSyncWorld, syncPrisma } from '../../packages/executor-manage/test/folder-sync-fixture.js'
 

@@ -5,10 +5,10 @@ import { useAuthedObjectUrl } from '../../hooks/useAuthedFile'
 import { useAgentIdentity } from '../../providers/AgentIdentityProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { IdentityTile } from '../primitives/IdentityTile'
-import { getAgentGlyph, type AgentIdentity } from './agent-identity'
+import { getAgentGlyph, type AgentIdentity } from '../../lib/agent-identity'
 
-export type { AgentIdentity } from './agent-identity'
-export { getAgentGlyph } from './agent-identity'
+export type { AgentIdentity } from '../../lib/agent-identity'
+export { getAgentGlyph } from '../../lib/agent-identity'
 
 /** Retained name for the many call sites that already import it. */
 export type AgentAvatarSource = AgentIdentity

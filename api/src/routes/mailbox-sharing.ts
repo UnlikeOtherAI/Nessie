@@ -7,7 +7,7 @@ import { approveMailboxShare, MailboxShareError, canShareMailboxInTeam, reviewIm
   verifyMailboxShare } from '../services/comms/mailbox-sharing.js'
 import { reviewGoogleMailboxShare, shareGoogleMailbox } from '../services/comms/gmail-sharing.js'
 import { readRequestTeamName } from '../services/request-team-name.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const Id = z.object({ id: z.string().uuid() })
