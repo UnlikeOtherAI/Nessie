@@ -8,7 +8,7 @@ here; **this file is the rule.**
 Direct @mentions write durable per-recipient `UserAlert` rows in the
 message-create transaction (self skipped, broadcast none, agent-authored
 identical; mute suppresses push, never the row) and surface via
-`GET /api/alerts` + `POST /api/alerts/read`, realtime
+`GET /api/v1/messaging/alerts` + `POST /api/v1/messaging/alerts/read`, realtime
 `alert.created`/`alert.read`, the admin top-bar bell, and mention-framed push
 (`<author> mentioned you in <channel>`). `team_invitation` alerts are
 reconciled from every verified UOA `/org/me` read, follow the user's current
@@ -65,14 +65,14 @@ deactivated member are never candidates, in the composer or on the server.
   never by parsing an `@` out of the text.
 - **Invite before sending.** Before a draft that @mentions people is posted in
   a standard channel, the composer (`useMentionInviteGate`) asks
-  `GET /api/channels/:channelId/mention-audience?userIds=…` which of them cannot
+  `GET /api/v1/messaging/channels/:channelId/mention-audience?userIds=…` which of them cannot
   read the room (`resolveChannelMentionAudience`). The server answers: an open
   channel, a DM and a system conversation have no outsiders (no prompt — DM
   membership is fixed); a private or protected channel's outsiders are the
   named active members with no `ChannelMember` row; an unknown id is dropped,
   and a reader who cannot see the channel gets `404 CHANNEL_NOT_FOUND`.
   `viewerCanAddMembers` is `canModifyChannel`, the gate
-  `POST /api/channels/:channelId/members` applies, so the dialog never offers
+  `POST /api/v1/messaging/channels/:channelId/members` applies, so the dialog never offers
   an invite the write would refuse — it says so and offers only "Send without
   inviting". **Invite and send** adds each person through that member write,
   then posts; **Send without inviting** posts unchanged; **Cancel** puts the

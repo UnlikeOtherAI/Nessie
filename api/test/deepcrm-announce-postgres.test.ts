@@ -4,7 +4,7 @@ import { DeepCrmToolGroupsResponseSchema, UserAlertRecordSchema } from '@nessie/
 
 import { registerCommsCustomerAuthorityRoutes } from '../src/sections/comms/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
-import { listUserAlerts } from '../src/services/alerts.js'
+import { listUserAlerts } from '../src/sections/messaging/services/alerts.js'
 import type { CustomerProvider } from '../src/sections/comms/services/comms/customer-provider.js'
 import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
 import {

@@ -34,7 +34,7 @@ file is the rule**.
   rows. A private agent is created atomically with its exact owner-only
   `agent:{org}:{owner}:{agent}` home DM, and the worker refuses any run outside
   that home or the agent's own trigger thread before inference. Addressing it
-  from New message (`POST /api/channels/conversations`) opens that home, for
+  from New message (`POST /api/v1/messaging/channels/conversations`) opens that home, for
   its live owner alone and at member level (`resolvePrivateAgentConversation`,
   after the DM-homed system agents), and its record carries `dmAddressable` so
   the address book offers it to that owner; named with anybody else it is

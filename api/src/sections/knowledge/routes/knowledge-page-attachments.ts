@@ -4,7 +4,7 @@ import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { toAttachmentRecord } from '../../../contracts/messaging.js'
+import { toAttachmentRecord } from '../../messaging/public.js'
 import { NonEmptyStringSchema } from '../../../platform/contracts.js'
 import {
   createApiResponse,

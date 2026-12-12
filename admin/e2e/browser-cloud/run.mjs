@@ -140,7 +140,7 @@ const waitForChannelRealtimeSubscription = (page, channelId, timeoutMs = 10_000)
     else resolve()
   }
   const onSocket = (socket) => {
-    if (new URL(socket.url()).pathname !== '/api/activity') return
+    if (new URL(socket.url()).pathname !== '/api/v1/messaging/activity') return
     socket.on('framereceived', ({ payload }) => {
       try {
         const message = JSON.parse(payload)

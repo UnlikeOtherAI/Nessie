@@ -22,7 +22,7 @@ export const THOUGHT_LINES: ThinkingEntry[] = [
   { content: 'Done. I will tell Ondrej where to find her.', id: '6', kind: 'reasoning' },
 ]
 
-/** `GET /api/threads/:threadId/runs/:runId/thinking` for the run above. */
+/** `GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking` for the run above. */
 export const thoughtLog = (): RunThinkingLog => ({
   entries: THOUGHT_LINES.map((entry, index) => ({
     content: entry.content,
@@ -34,4 +34,4 @@ export const thoughtLog = (): RunThinkingLog => ({
   truncated: false,
 })
 
-export const THOUGHT_LOG_PATH = `/api/threads/${THOUGHT_THREAD}/runs/${THOUGHT_RUN}/thinking`
+export const THOUGHT_LOG_PATH = `/api/v1/messaging/threads/${THOUGHT_THREAD}/runs/${THOUGHT_RUN}/thinking`

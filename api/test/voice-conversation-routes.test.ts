@@ -6,8 +6,8 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerVoiceConversationRoutes } from '../src/routes/voice-conversation.js'
-import { runVoiceToolCall } from '../src/services/voice/voice-tools.js'
+import { registerVoiceConversationRoutes } from '../src/sections/messaging/routes/voice-conversation.js'
+import { runVoiceToolCall } from '../src/sections/messaging/services/voice/voice-tools.js'
 
 /**
  * The call's conversation bridge, which is the only way a *native* call can
@@ -149,23 +149,25 @@ const teardown = async (seeded: Seed): Promise<void> => {
 const appFor = async (seeded: Seed, actor?: AuthorizedActionContext): Promise<FastifyInstance> => {
   const app = Fastify()
   const actorContext = actor ?? actorContextFor(seeded)
-  registerVoiceConversationRoutes(
-    app,
-    {
-      buildChannelRealtimeScopes: (input: { channelId: string }) =>
-        [{ kind: 'channel', channelId: input.channelId }],
-      messageMemoryCaptureConfig: null,
-      prisma: seeded.prisma,
-      realtimeHub: {
-        publishWs: async (_scopes: unknown, input: { data: unknown; event: string }) => {
-          seeded.published.push({ data: input.data as Record<string, unknown>, event: input.event })
+  await app.register(async (scoped) => {
+    registerVoiceConversationRoutes(
+      scoped,
+      {
+        buildChannelRealtimeScopes: (input: { channelId: string }) =>
+          [{ kind: 'channel', channelId: input.channelId }],
+        messageMemoryCaptureConfig: null,
+        prisma: seeded.prisma,
+        realtimeHub: {
+          publishWs: async (_scopes: unknown, input: { data: unknown; event: string }) => {
+            seeded.published.push({ data: input.data as Record<string, unknown>, event: input.event })
+          },
         },
-      },
-      requireActorContext: () => actorContext,
-      requireUserActor: () => true,
-    } as never,
-    { config: { voiceCredential: true } },
-  )
+        requireActorContext: () => actorContext,
+        requireUserActor: () => true,
+      } as never,
+      { config: { voiceCredential: true } },
+    )
+  }, { prefix: '/api/v1/messaging' })
   await app.ready()
   return app
 }
@@ -179,7 +181,7 @@ const paSend = (
   app.inject({
     method: 'POST',
     payload: { text },
-    url: `/api/voice/sessions/${sessionId}/pa-send`,
+    url: `/api/v1/messaging/voice/sessions/${sessionId}/pa-send`,
     ...(idempotencyKey ? { headers: { 'idempotency-key': idempotencyKey } } : {}),
   })
 
@@ -425,7 +427,7 @@ dbTest('the reply poll finds the answer wherever the run chose to put it', async
 
     const response = await app.inject({
       method: 'GET',
-      url: `/api/voice/sessions/${seeded.sessionId}/replies?after=${messageId}`,
+      url: `/api/v1/messaging/voice/sessions/${seeded.sessionId}/replies?after=${messageId}`,
     })
     assert.equal(response.statusCode, 200)
     const { replies } = response.json().data as {
@@ -469,7 +471,7 @@ dbTest('a reply poll cannot read a message from a conversation the call is not i
     // establish where a message sits in a conversation this call is not part of.
     const response = await app.inject({
       method: 'GET',
-      url: `/api/voice/sessions/${seeded.sessionId}/replies?after=${foreign.id}`,
+      url: `/api/v1/messaging/voice/sessions/${seeded.sessionId}/replies?after=${foreign.id}`,
     })
     assert.equal(response.statusCode, 404)
     assert.equal(response.json().error.code, 'VOICE_REPLY_ANCHOR_NOT_FOUND')

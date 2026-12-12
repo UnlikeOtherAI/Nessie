@@ -376,7 +376,7 @@ const main = async () => {
     assert.ok(afterShare.includes(SHARED_SUMMARY), 'author’s one-reply share reaches the intended group')
     await audiencePage.page.screenshot({ path: resolve(SCREENSHOTS, 'after-source-author-share.png'), fullPage: true })
 
-    const sourceSearch = await api(`/api/channels/${fixture.group.id}/messages/search?query=Kestrel`, audienceToken)
+    const sourceSearch = await api(`/api/v1/messaging/channels/${fixture.group.id}/messages/search?query=Kestrel`, audienceToken)
     assertWithheld(JSON.stringify(sourceSearch.data), 'recipient search API after one-reply share')
     assert.equal(
       sourceSearch.data.some((result) => result.id === forwarded.id),

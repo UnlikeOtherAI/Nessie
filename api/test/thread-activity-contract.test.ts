@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ListThreadActivityQuerySchema } from '../src/contracts/thread-activity.js'
+import { ListThreadActivityQuerySchema } from '../src/sections/messaging/contracts/thread-activity.js'
 
 test('accepts the explicit unread thread activity filter', () => {
   assert.deepEqual(ListThreadActivityQuerySchema.parse({ unread: 'true' }), { unread: 'true' })

@@ -28,7 +28,7 @@ in another organisation must be indistinguishable from one that does not
 exist (`CallLinkError('TEAM_NOT_FOUND')`). `CreateCallLinkInput.entitlement`
 states how the caller earned the right to mint the link, because the two
 callers reach a team differently: `'team_member'` is `POST
-/api/meetings/links` and `meeting_link_create`, which both name a team
+/api/v1/messaging/meetings/links` and `meeting_link_create`, which both name a team
 directly and so require a live `TeamMember` row; `'channel_member'` is
 `call_start`, which names a channel and inherits `startCallForUser`'s already
 narrower channel-membership check, so re-requiring `TeamMember` here would

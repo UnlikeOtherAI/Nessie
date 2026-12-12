@@ -8,7 +8,7 @@ import {
   listFavorites,
   setFavorite,
   unsetFavorite,
-} from '../src/services/favorites.js'
+} from '../src/sections/messaging/services/favorites.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-00000000000a'

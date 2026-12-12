@@ -242,7 +242,7 @@ component (`admin/src/components/shared/ToolScreenshots.tsx`) in both:
   the worker's thought recorder names that `ToolCall` on the line once the
   call ends (`run_thinking_chunks.tool_call_id`, paired by the provider's call
   id; a call id two calls in flight share links neither). The full thought log
-  (`GET /api/threads/:threadId/runs/:runId/thinking`) carries each named
+  (`GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking`) carries each named
   line's refs; a live line never does, so the dialog always reads the full
   log, and reads it again each time another line is known to have returned —
   something followed it, or the run stopped streaming.

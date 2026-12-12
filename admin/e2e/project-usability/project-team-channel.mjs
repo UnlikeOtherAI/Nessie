@@ -41,7 +41,7 @@ const createProjectThroughSidebar = async ({ name, page }) => {
   await page.locator('#sidebar-nav-projects').getByRole('button', { name, exact: true }).waitFor()
 }
 
-// `DELETE /api/channels/:id` deliberately archives recoverable conversation
+// `DELETE /api/v1/messaging/channels/:id` deliberately archives recoverable conversation
 // history. This disposable test must then remove its one channel before it can
 // prove project deletion's empty-project guard, so teardown uses the scoped id
 // it just created. Every creation and assertion above remains on the live API.
@@ -97,7 +97,7 @@ const main = async () => {
     const channelDialog = page.page.getByRole('dialog', { name: 'Create a channel' })
     await channelDialog.getByRole('textbox', { name: 'Name' }).fill(channelName)
     const channelResponse = page.page.waitForResponse((response) =>
-      response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/channels',
+      response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/messaging/channels',
     )
     await channelDialog.getByRole('button', { name: 'Create channel' }).click()
     const creationResponse = await channelResponse
@@ -120,7 +120,7 @@ const main = async () => {
     await channelDialog.waitFor({ state: 'hidden' })
     await page.page.waitForURL(new RegExp('/channels/[0-9a-f-]{36}$', 'u'))
 
-    createdChannel = (await api('/api/channels', { token: seed.token }))
+    createdChannel = (await api('/api/v1/messaging/channels', { token: seed.token }))
       .find((channel) => channel.label === channelName)
     assert.ok(createdChannel, 'the live channels API returns the channel created from the sidebar')
     assert.equal(createdChannel.projectId, secondProject.id, 'the new channel belongs to the selected second project')

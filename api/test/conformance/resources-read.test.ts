@@ -1,12 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import type { FastifyInstance } from 'fastify'
+import type { RouteDeps } from '../../src/routes/types.js'
 import { registerProjectRoutes } from '../../src/sections/tasks/routes/projects.js'
 import { registerTaskRoutes } from '../../src/sections/tasks/routes/tasks.js'
 import { registerIterationRoutes } from '../../src/sections/tasks/routes/iterations.js'
-import { registerThreadRoutes } from '../../src/routes/threads.js'
+import { registerThreadRoutes } from '../../src/sections/messaging/routes/threads.js'
 import { registerCommsConnectionRoutes } from '../../src/sections/comms/routes/comms-connections.js'
 import { registerWorkflowRoutes } from '../../src/sections/workflows/routes/workflows.js'
+
+const mountThreadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  void app.register(async (scoped) => {
+    registerThreadRoutes(scoped, deps)
+  }, { prefix: '/api/v1/messaging' })
+}
 import { registerMcpRoutes } from '../../src/routes/mcp.js'
 import { IDS, foreignOwner, makeApp, seedTenants } from './harness.js'
 import type { RouteDeps } from '../../src/routes/types.js'
@@ -81,9 +89,9 @@ test('threads: a foreign org cannot read another org channel\'s messages', async
     { id: IDS.channelA, organizationId: IDS.orgA, visibility: 'public', type: 'standard', systemChannelType: null },
   ])
   store.seed('thread', [{ id: IDS.threadA, channelId: IDS.channelA, title: 'General' }])
-  const app = makeApp(registerThreadRoutes, store, foreignOwner())
+  const app = makeApp(mountThreadRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: `/api/threads/${IDS.threadA}/messages` })
+  const res = await app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${IDS.threadA}/messages` })
   assert.equal(res.statusCode, 404)
   await app.close()
 })
@@ -100,30 +108,30 @@ test('threads: a foreign org cannot read or follow another org\'s reply threads'
   store.seed('message', [
     { id: IDS.messageA, threadId: IDS.threadA, role: 'user', content: 'orgA root' },
   ])
-  const app = makeApp(registerThreadRoutes, store, foreignOwner())
+  const app = makeApp(mountThreadRoutes, store, foreignOwner())
 
   const listReplies = await app.inject({
     method: 'GET',
-    url: `/api/threads/${IDS.threadA}/messages?rootMessageId=${IDS.messageA}`,
+    url: `/api/v1/messaging/threads/${IDS.threadA}/messages?rootMessageId=${IDS.messageA}`,
   })
   assert.equal(listReplies.statusCode, 404)
 
   const single = await app.inject({
     method: 'GET',
-    url: `/api/threads/${IDS.threadA}/messages/${IDS.messageA}`,
+    url: `/api/v1/messaging/threads/${IDS.threadA}/messages/${IDS.messageA}`,
   })
   assert.equal(single.statusCode, 404)
 
   const follow = await app.inject({
     method: 'PUT',
-    url: `/api/threads/${IDS.threadA}/messages/${IDS.messageA}/follow`,
+    url: `/api/v1/messaging/threads/${IDS.threadA}/messages/${IDS.messageA}/follow`,
     payload: { following: true },
   })
   assert.equal(follow.statusCode, 404)
 
   const reply = await app.inject({
     method: 'POST',
-    url: `/api/threads/${IDS.threadA}/messages`,
+    url: `/api/v1/messaging/threads/${IDS.threadA}/messages`,
     payload: { content: 'cross-tenant reply attempt', rootMessageId: IDS.messageA },
   })
   assert.equal(reply.statusCode, 404)

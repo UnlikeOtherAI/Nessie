@@ -81,7 +81,7 @@ export const useActiveCall = (channelId: string | undefined) => {
     queryFn: async () => {
       try {
         return await apiClient.get<CallRecord | null>(
-          `/api/channels/${channelId}/call`,
+          `/api/v1/messaging/channels/${channelId}/call`,
         )
       } catch {
         return null
@@ -99,7 +99,7 @@ export const useStartCall = () => {
 
   return useMutation({
     mutationFn: (channelId: string) =>
-      apiClient.post<CallRecord>(`/api/channels/${channelId}/call`),
+      apiClient.post<CallRecord>(`/api/v1/messaging/channels/${channelId}/call`),
     onSuccess: (data, channelId) => {
       queryClient.setQueryData(callKeys.forChannel(channelId), data)
       void queryClient.invalidateQueries({ queryKey: callKeys.forChannel(channelId) })
@@ -113,7 +113,7 @@ export const useEndCall = () => {
 
   return useMutation({
     mutationFn: (channelId: string) =>
-      apiClient.delete<CallRecord>(`/api/channels/${channelId}/call`),
+      apiClient.delete<CallRecord>(`/api/v1/messaging/channels/${channelId}/call`),
     onSuccess: (_data, channelId) => {
       void queryClient.invalidateQueries({ queryKey: callKeys.forChannel(channelId) })
     },
@@ -126,7 +126,7 @@ export const useCancelCall = () => {
 
   return useMutation({
     mutationFn: (callId: string) =>
-      apiClient.post<CallRecord>(`/api/calls/${callId}/cancel`, {}),
+      apiClient.post<CallRecord>(`/api/v1/messaging/calls/${callId}/cancel`, {}),
     onSuccess: (data) => {
       queryClient.setQueryData(callKeys.forChannel(data.channelId), data)
       void queryClient.invalidateQueries({ queryKey: callKeys.forChannel(data.channelId) })

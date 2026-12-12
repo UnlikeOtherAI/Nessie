@@ -9,10 +9,10 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { listUserAlerts } from '../src/services/alerts.js'
-import { resolveChannelMentionAudience } from '../src/services/channel-mention-audience.js'
-import { addMemberToChannel } from '../src/services/channel-members.js'
-import { createThreadMessage } from '../src/services/message-create.js'
+import { listUserAlerts } from '../src/sections/messaging/services/alerts.js'
+import { resolveChannelMentionAudience } from '../src/sections/messaging/services/channel-mention-audience.js'
+import { addMemberToChannel } from '../src/sections/messaging/services/channel-members.js'
+import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
 
 /**
  * Who an @mention can address (`docs/standards/user-alerts.md` → "Who a

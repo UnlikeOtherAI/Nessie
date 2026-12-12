@@ -1,13 +1,11 @@
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
 import type { FastifyInstance } from 'fastify'
 
-import { registerActivityRoutes } from './routes/activity.js'
 import { registerAgentConversationRoutes } from './routes/agent-conversations.js'
 import { registerAgentRoutes } from './routes/agents.js'
 import { registerOutcomeJobRoutes } from './routes/outcome-jobs.js'
 import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
 import { registerAgentTodoRoutes } from './routes/agent-todos.js'
-import { registerAlertRoutes } from './routes/alerts.js'
 import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
 import { registerAppsConnectRoutes } from './routes/apps-connect.js'
@@ -16,32 +14,25 @@ import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
 import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
 import { registerBrowserPersonalAccessRoutes } from './routes/browser-personal-access.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
-import { registerCallRoutes } from './routes/calls.js'
 import { registerCapabilityRoutes } from './routes/capabilities.js'
-import { registerChannelRoutes } from './routes/channels.js'
 import { registerDashboardRoutes } from './routes/dashboards.js'
 import { registerDesignerRoutes } from './routes/designer.js'
 import { registerWebSearchRoutes } from './routes/web-search.js'
-import { registerDeviceRoutes } from './routes/devices.js'
 import { registerExecutionEnvironmentRoutes } from './routes/execution-environments.js'
 import { registerExecutorRoutes } from './routes/executors.js'
 import { registerExternalAgentRoutes } from './routes/external-agent.js'
-import { registerFavoriteRoutes } from './routes/favorites.js'
+import { registerGlobalAgentRoutes } from './routes/global-agents.js'
 import { registerIntegrationRoutes } from './routes/integrations.js'
 import { createSpreadsheetRouteContext } from './sections/knowledge/public.js'
-import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
+import { registerPersonalAssistantRoutes } from './routes/personal-assistant.js'
 import { registerPlanRoutes } from './routes/plans.js'
 import { registerRunRoutes } from './routes/runs.js'
-import { registerSearchRoutes } from './routes/search.js'
 import { registerThoughtRoutes } from './routes/thoughts.js'
-import { registerThreadRoutes } from './routes/threads.js'
 import { registerToolRoutes } from './routes/tools.js'
 import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
 import { registerMcpEndpointRoutes } from './routes/mcp-endpoint.js'
 import { registerWellKnownMcpResourceRoutes } from './routes/well-known-mcp-resource.js'
 import type { RouteDeps } from './routes/types.js'
-import { registerWebPushRoutes } from './routes/web-push.js'
-import { registerVoiceRoutes } from './routes/voice.js'
 import { registerWellKnownOAuthClientRoutes } from './routes/well-known-oauth-client.js'
 import {
   buildDashboardEgressPolicy,
@@ -57,8 +48,8 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     deps.encryptionKeyRing,
   )
 
-  registerChannelRoutes(app, deps)
-  registerCallRoutes(app, deps)
+  registerPersonalAssistantRoutes(app, deps)
+  registerGlobalAgentRoutes(app, deps)
   registerAgentRoutes(app, deps)
   registerAgentsPinnedRoutes(app, deps)
   registerAgentConversationRoutes(app, deps)
@@ -75,13 +66,9 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerExecutorRoutes(app, deps)
   registerBrowserCookieImportRoutes(app, deps)
   registerBrowserPersonalAccessRoutes(app, deps)
-  registerMeetingLinkRoutes(app, deps)
   registerRunRoutes(app, deps)
   registerToolRoutes(app, deps)
-  registerDeviceRoutes(app, deps)
-  registerWebPushRoutes(app, deps)
   registerCapabilityRoutes(app, deps)
-  registerFavoriteRoutes(app, deps)
   registerDashboardRoutes(app, {
     ...deps,
     // Nessie's own origins are denied as dashboard sources: the SSRF guard
@@ -92,7 +79,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     }),
     credentials: dashboardCredentials,
   })
-  registerAlertRoutes(app, deps)
   registerAppRoutes(app, deps)
   registerAppConnectionRequestRoutes(app, deps)
   registerAppsRegistryRoutes(app, deps)
@@ -100,14 +86,10 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerWellKnownOAuthClientRoutes(app, deps)
   registerIntegrationRoutes(app, deps)
   registerExternalAgentRoutes(app, deps)
-  registerThreadRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)
-  registerSearchRoutes(app, deps)
-  registerActivityRoutes(app, deps)
   registerThoughtRoutes(app, deps)
   registerDesignerRoutes(app, deps)
   registerWebSearchRoutes(app, deps)
   registerAgentCardRoutes(app, { ...deps, dashboardCredentials })
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
-  registerVoiceRoutes(app, deps)
 }

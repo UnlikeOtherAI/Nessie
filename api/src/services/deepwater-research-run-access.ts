@@ -9,7 +9,7 @@ import {
 } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
-import { findThreadForUser } from './message-read-state.js'
+import { findThreadForUser } from '../sections/messaging/public.js'
 
 /**
  * The one door a person's read of a DeepWater research takes in the API

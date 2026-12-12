@@ -164,7 +164,7 @@ test('rejects a malformed successful response envelope', async () => {
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
       await assert.rejects(
-        client.get('/api/channels', ChannelRecordSchema.array()),
+        client.get('/api/v1/messaging/channels', ChannelRecordSchema.array()),
         (error: unknown) => error instanceof ApiClientError
           && error.code === 'INVALID_RESPONSE'
           && error.status === 200,
@@ -211,7 +211,7 @@ test('rejects a record that omits an authoritative required field', async () => 
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
       await assert.rejects(
-        client.get('/api/channels', ChannelRecordSchema.array()),
+        client.get('/api/v1/messaging/channels', ChannelRecordSchema.array()),
         (error: unknown) => error instanceof ApiClientError
           && error.code === 'INVALID_RESPONSE',
       )
@@ -227,7 +227,7 @@ test('accepts additive fields when a canonical record schema parses a response',
     }),
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
-      const page = await client.getPage('/api/channels', ChannelRecordSchema.array())
+      const page = await client.getPage('/api/v1/messaging/channels', ChannelRecordSchema.array())
 
       assert.equal(page.data[0]?.id, channelRecord.id)
       assert.equal('futureServerField' in (page.data[0] ?? {}), false)
@@ -323,7 +323,7 @@ test('a caller can abort an in-flight post without bypassing session auth', asyn
     },
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
-      await client.post('/api/voice/transcriptions', { audioBase64: 'AAAA' }, undefined, undefined, {
+      await client.post('/api/v1/messaging/voice/transcriptions', { audioBase64: 'AAAA' }, undefined, undefined, {
         signal: controller.signal,
       })
     },

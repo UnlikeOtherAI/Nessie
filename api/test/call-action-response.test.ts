@@ -9,7 +9,7 @@ import {
   startCallForUser,
 } from '@nessie/team-admin'
 
-import { registerCallRoutes } from '../src/routes/calls.js'
+import { registerCallRoutes } from '../src/sections/messaging/routes/calls.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -39,14 +39,16 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
   })
   const call = await startCallForUser(prisma, { actingUserId: caller.id, channelId: channel.id }, jitsi)
   const app = Fastify({ logger: false })
-  registerCallRoutes(app, {
-    authSecret: AUTH_SECRET,
-    getChannelIfMember: async () => null,
-    getVisibleChannel: async () => null,
-    prisma,
-    realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => null,
-  } as unknown as RouteDeps)
+  await app.register(async (scoped) => {
+    registerCallRoutes(scoped, {
+      authSecret: AUTH_SECRET,
+      getChannelIfMember: async () => null,
+      getVisibleChannel: async () => null,
+      prisma,
+      realtimeHub: { publishWs: async () => undefined },
+      requireActorContext: () => null,
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/messaging' })
   t.after(async () => {
     await app.close()
     await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'callId' = ${call.id}`
@@ -61,7 +63,7 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
   }, AUTH_SECRET)
   const wrongUser = await app.inject({
     method: 'POST',
-    url: `/api/calls/${call.id}/respond`,
+    url: `/api/v1/messaging/calls/${call.id}/respond`,
     payload: { token: wrongUserToken },
   })
   assert.equal(wrongUser.statusCode, 401)
@@ -75,7 +77,7 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
   }, AUTH_SECRET)
   const declined = await app.inject({
     method: 'POST',
-    url: `/api/calls/${call.id}/respond`,
+    url: `/api/v1/messaging/calls/${call.id}/respond`,
     payload: { token: declineToken },
   })
   assert.equal(declined.statusCode, 204)
@@ -85,7 +87,7 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
 
   const accepted = await app.inject({
     method: 'POST',
-    url: `/api/calls/${call.id}/respond`,
+    url: `/api/v1/messaging/calls/${call.id}/respond`,
     payload: { token: acceptToken },
   })
   assert.equal(accepted.statusCode, 204)
@@ -93,7 +95,7 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
 
   const replay = await app.inject({
     method: 'POST',
-    url: `/api/calls/${call.id}/respond`,
+    url: `/api/v1/messaging/calls/${call.id}/respond`,
     payload: { token: acceptToken },
   })
   assert.equal(replay.statusCode, 401)
@@ -133,18 +135,20 @@ runDatabaseTest('the call-start route refuses a channel outside the session orga
     },
   })
   const app = Fastify({ logger: false })
-  registerCallRoutes(app, {
-    authSecret: AUTH_SECRET,
-    getChannelIfMember: async () => null,
-    getVisibleChannel: async () => null,
-    prisma,
-    realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => ({
-      actionContext: { requestId: randomUUID() },
-      actor: { actorId: caller.id, actorType: 'user' },
-      tenant: { organizationId: sessionOrg.id },
-    }),
-  } as unknown as RouteDeps)
+  await app.register(async (scoped) => {
+    registerCallRoutes(scoped, {
+      authSecret: AUTH_SECRET,
+      getChannelIfMember: async () => null,
+      getVisibleChannel: async () => null,
+      prisma,
+      realtimeHub: { publishWs: async () => undefined },
+      requireActorContext: () => ({
+        actionContext: { requestId: randomUUID() },
+        actor: { actorId: caller.id, actorType: 'user' },
+        tenant: { organizationId: sessionOrg.id },
+      }),
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/messaging' })
   t.after(async () => {
     await app.close()
     await prisma.organization.deleteMany({ where: { id: { in: [sessionOrg.id, targetOrg.id] } } })
@@ -152,7 +156,7 @@ runDatabaseTest('the call-start route refuses a channel outside the session orga
     await prisma.$disconnect()
   })
 
-  const response = await app.inject({ method: 'POST', url: `/api/channels/${channel.id}/call` })
+  const response = await app.inject({ method: 'POST', url: `/api/v1/messaging/channels/${channel.id}/call` })
 
   assert.equal(response.statusCode, 404)
   assert.equal((response.json() as { error: { code: string } }).error.code, 'CHANNEL_NOT_FOUND')

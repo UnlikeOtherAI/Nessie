@@ -21,7 +21,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * controls, because management is not participation and placing an agent must
  * not silently make them a member. The third case below is that person, as the
  * server answers for them: the agent controls live, and adding a person too —
- * `POST /api/channels/:id/members` is `canModifyChannel`, which admits an
+ * `POST /api/v1/messaging/channels/:id/members` is `canModifyChannel`, which admits an
  * organisation admin. What they lack is the composer, which is participation
  * and the visibility-affordances suite's.
  */

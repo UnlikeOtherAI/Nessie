@@ -31,7 +31,7 @@ export const AlertsPage = () => {
   const cacheKey = [...alertKeys.all, 'page']
   const rows = usePagedList<UserAlertRecord>({
     params: { unread: unreadOnly ? 'true' : undefined },
-    path: '/api/alerts',
+    path: '/api/v1/messaging/alerts',
     queryKey: cacheKey,
   })
   const markRead = useMarkAlertsRead()

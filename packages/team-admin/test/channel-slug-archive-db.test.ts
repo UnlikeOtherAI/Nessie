@@ -15,7 +15,7 @@ import {
 /**
  * What an archived channel does and does not hold on to.
  *
- * `DELETE /api/channels/:id` archives, and every list a person can see hides
+ * `DELETE /api/v1/messaging/channels/:id` archives, and every list a person can see hides
  * archived channels — so a name held by one is held by something invisible.
  * These run against the real partial unique index precisely because that index
  * is half of the rule: a check that let the name through while the constraint
@@ -85,7 +85,7 @@ runDatabaseTest('an archived shared channel releases its name', async (t) => {
       && error.message === 'A standalone channel with slug "design" already exists',
   )
 
-  // Archiving is what `DELETE /api/channels/:id` does. The name comes back.
+  // Archiving is what `DELETE /api/v1/messaging/channels/:id` does. The name comes back.
   const archived = await setChannelArchived(prisma, {
     archived: true,
     channelId: first.id,

@@ -270,7 +270,7 @@ const get = async (path: string) => {
   if (route === '/api/personal-assistant' && scenario === 'pa') {
     return { agent: personalAssistant, channel: paConversation, thread: null }
   }
-  if (route === '/api/channels') return channels
+  if (route === '/api/v1/messaging/channels') return channels
   if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return [board]
   if (route === `/api/v1/tasks/projects/${PROJECT}/fields`) return []
   if (route === `/api/v1/tasks/${EPIC.id}/work`) return epicWork

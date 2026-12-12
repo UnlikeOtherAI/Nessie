@@ -14,7 +14,7 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { ThreadRecordSchema } from './messaging.js'
+import { ThreadRecordSchema } from '../sections/messaging/public.js'
 import { NonEmptyStringSchema } from './shared.js'
 import { ChannelRecordSchema } from '../sections/identity/public.js'
 

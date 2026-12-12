@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerThreadRoutes } from '../src/routes/threads.js'
+import { registerThreadRoutes } from '../src/sections/messaging/routes/threads.js'
 
 const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000001'
 const INSIDER_ID = '00000000-0000-4000-8000-000000000002'
@@ -113,43 +113,45 @@ const makeApp = (viewerUserId: string) => {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerThreadRoutes(app, {
-    allowedCorsOrigins: [],
-    buildChannelRealtimeScopes: () => [],
-    config: { mode: 'selfHosted' },
-    knowledgeProvider: {
-      getPage: async () => null,
-      getSpace: async () => {
-        targetSpaceReads += 1
-        return {
-          channelId: null,
-          createdBy: INSIDER_ID,
-          id: SPACE_ID,
-          memberAgentIds: [],
-          memberUserIds: [],
-          name: 'Private strategy',
-          organizationId: ORGANIZATION_ID,
-          ownerAgentId: null,
-          privateToAgentId: null,
-          projectId: '00000000-0000-4000-8000-000000000011',
-          sensitivityTier: 'normal',
-          teamId: null,
-          userId: null,
-          visibility: 'organization',
-          writeRestricted: false,
-        }
+  void app.register(async (scoped) => {
+    registerThreadRoutes(scoped, {
+      allowedCorsOrigins: [],
+      buildChannelRealtimeScopes: () => [],
+      config: { mode: 'selfHosted' },
+      knowledgeProvider: {
+        getPage: async () => null,
+        getSpace: async () => {
+          targetSpaceReads += 1
+          return {
+            channelId: null,
+            createdBy: INSIDER_ID,
+            id: SPACE_ID,
+            memberAgentIds: [],
+            memberUserIds: [],
+            name: 'Private strategy',
+            organizationId: ORGANIZATION_ID,
+            ownerAgentId: null,
+            privateToAgentId: null,
+            projectId: '00000000-0000-4000-8000-000000000011',
+            sensitivityTier: 'normal',
+            teamId: null,
+            userId: null,
+            visibility: 'organization',
+            writeRestricted: false,
+          }
+        },
+        movePage: async () => null,
       },
-      movePage: async () => null,
-    },
-    prisma,
-    realtimeHub: {
-      publishSse: async () => {
-        publishedTargets += 1
+      prisma,
+      realtimeHub: {
+        publishSse: async () => {
+          publishedTargets += 1
+        },
+        publishWs: async () => undefined,
       },
-      publishWs: async () => undefined,
-    },
-    requireActorContext: () => actorContextFor(viewerUserId),
-  } as unknown as Parameters<typeof registerThreadRoutes>[1])
+      requireActorContext: () => actorContextFor(viewerUserId),
+    } as unknown as Parameters<typeof registerThreadRoutes>[1])
+  }, { prefix: '/api/v1/messaging' })
 
   return {
     app,
@@ -163,7 +165,7 @@ test('document-stream list and detail hide a run from a viewer who fails its bas
   try {
     const list = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams?active=1`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams?active=1`,
     })
     assert.equal(list.statusCode, 200)
     assert.deepEqual(list.json().data, { sessions: [] })
@@ -172,11 +174,11 @@ test('document-stream list and detail hide a run from a viewer who fails its bas
 
     const detail = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
     })
     const missing = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}`,
     })
     assert.equal(detail.statusCode, 404)
     assert.deepEqual(detail.json(), missing.json(), 'restricted and absent must be indistinguishable')
@@ -197,7 +199,7 @@ test('document-stream list and detail serve a viewer who satisfies the run basis
   try {
     const list = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams?active=1`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams?active=1`,
     })
     assert.equal(list.statusCode, 200)
     const summary = list.json().data.sessions[0]
@@ -207,7 +209,7 @@ test('document-stream list and detail serve a viewer who satisfies the run basis
 
     const detail = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
     })
     assert.equal(detail.statusCode, 200)
     assert.equal(detail.json().data.markdown, MARKDOWN)
@@ -224,12 +226,12 @@ test('retarget hides a restricted session and performs no target read or mutatio
     const retarget = await app.inject({
       method: 'POST',
       payload: { spaceId: SPACE_ID },
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
     })
     const missing = await app.inject({
       method: 'POST',
       payload: { spaceId: SPACE_ID },
-      url: `/api/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}/target`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}/target`,
     })
 
     assert.equal(retarget.statusCode, 404)
@@ -255,7 +257,7 @@ test('retarget remains available to a viewer who satisfies the run basis', async
     const retarget = await app.inject({
       method: 'POST',
       payload: { spaceId: SPACE_ID },
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
     })
 
     assert.equal(retarget.statusCode, 200)

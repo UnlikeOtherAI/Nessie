@@ -13,7 +13,7 @@ export const useWebPushConfig = () => {
 
   return useQuery<WebPushConfig>({
     queryKey: webPushKeys.config,
-    queryFn: () => apiClient.get('/api/push/web/config'),
+    queryFn: () => apiClient.get('/api/v1/messaging/push/web/config'),
     staleTime: Infinity,
   })
 }
@@ -24,7 +24,7 @@ export const useSubscribeWebPush = () => {
 
   return useMutation<{ endpoint: string }, Error, PushSubscriptionJSON>({
     mutationFn: (subscription) =>
-      apiClient.post<{ endpoint: string }>('/api/push/web/subscribe', subscription),
+      apiClient.post<{ endpoint: string }>('/api/v1/messaging/push/web/subscribe', subscription),
     onSuccess: (subscription) => {
       queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) => current && ({
         ...current,
@@ -39,7 +39,7 @@ export const useUnsubscribeWebPush = () => {
   const queryClient = useQueryClient()
 
   return useMutation<void, Error, { endpoint: string }>({
-    mutationFn: (body) => apiClient.post<void>('/api/push/web/unsubscribe', body),
+    mutationFn: (body) => apiClient.post<void>('/api/v1/messaging/push/web/unsubscribe', body),
     onSuccess: (_result, input) => {
       queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) => current && ({
         ...current,

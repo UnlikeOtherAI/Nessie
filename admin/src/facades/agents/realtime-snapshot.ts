@@ -25,13 +25,13 @@ export const resolveWebSocketUrl = (token: string): string => {
   if (baseUrl) {
     const url = new URL(baseUrl)
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
-    url.pathname = '/api/activity'
+    url.pathname = '/api/v1/messaging/activity'
     url.searchParams.set('token', token)
     return url.toString()
   }
 
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-  const url = new URL(`${protocol}//${window.location.host}/api/activity`)
+  const url = new URL(`${protocol}//${window.location.host}/api/v1/messaging/activity`)
   url.searchParams.set('token', token)
   return url.toString()
 }

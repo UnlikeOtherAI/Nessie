@@ -154,15 +154,15 @@ export const createMailFixtures = () => {
 
   const shellResponse = (pathname) => {
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
-    if (pathname === '/api/channels') return [channel]
-    if (pathname === '/api/v1/tasks/projects' || pathname === '/api/v1/identity/teams' || pathname === '/api/v1/identity/users' || pathname === '/api/favorites') return []
+    if (pathname === '/api/v1/messaging/channels') return [channel]
+    if (pathname === '/api/v1/tasks/projects' || pathname === '/api/v1/identity/teams' || pathname === '/api/v1/identity/users' || pathname === '/api/v1/messaging/favorites') return []
     if (pathname === '/api/integrations/products') return []
-    if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
-    if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
+    if (pathname === '/api/v1/messaging/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
+    if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/v1/workflows/runs') return []
-    if (pathname === '/api/direct-messages/unread') return { items: [] }
+    if (pathname === '/api/v1/messaging/direct-messages/unread') return { items: [] }
     if (pathname === '/api/personal-assistant') return null
-    if (pathname === '/api/alerts') return []
+    if (pathname === '/api/v1/messaging/alerts') return []
     if (pathname === '/api/v1/workflows/events/stream') return null
     // The shell reads the announcement banner and the News feed on every page,
     // as the mailbox-onboarding fixture answers them; News is an object.
@@ -219,7 +219,7 @@ export const createMailFixtures = () => {
       return json(gmailApprovalPreview)
     }
     if (pathname.startsWith('/api/v1/identity/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
-    if (pathname === '/api/voice/capability') return json({ available: false })
+    if (pathname === '/api/v1/messaging/voice/capability') return json({ available: false })
     if (pathname === '/api/v1/identity/auth/accounts') return json({ accounts: [] })
     if (pathname === '/api/v1/comms/connections') return json({ connections: [] })
     // /mail sits in Clients, so its menu reads the open counts, the accounts
@@ -227,7 +227,7 @@ export const createMailFixtures = () => {
     if (pathname === '/api/v1/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
     if (pathname === '/api/v1/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
     if (pathname === '/api/v1/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
-    if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)
+    if (pathname.startsWith('/api/v1/messaging/channels/') && pathname.endsWith('/call')) return json(null)
     if (pathname.startsWith('/api/v1/knowledge/messages/') && pathname.endsWith('/attachments')) return json([])
     if (pathname === '/api/v1/workflows/events/stream') return route.fulfill({
       body: '', contentType: 'text/event-stream', headers: { 'cache-control': 'no-cache' }, status: 200,
@@ -299,7 +299,7 @@ export const createMailFixtures = () => {
         status: gmail ? 'sending' : 'sent',
       })
     }
-    if (pathname === `/api/threads/${ids.thread}/messages`) {
+    if (pathname === `/api/v1/messaging/threads/${ids.thread}/messages`) {
       // An approval lives on its card in the conversation, so the mail-send
       // preview is reached the way a person reaches it: by opening the room.
       if (gmailApprovalCardVisible) {
@@ -321,12 +321,12 @@ export const createMailFixtures = () => {
           : { mailSurfaceDoorway: doorway } }]
         : [])
     }
-    if (pathname === `/api/threads/${ids.thread}/thinking`) return json({ runs: [] })
-    if (pathname === `/api/threads/${ids.thread}/document-streams`) return json([])
-    if (pathname === `/api/threads/${ids.thread}/stream`) return route.fulfill({
+    if (pathname === `/api/v1/messaging/threads/${ids.thread}/thinking`) return json({ runs: [] })
+    if (pathname === `/api/v1/messaging/threads/${ids.thread}/document-streams`) return json([])
+    if (pathname === `/api/v1/messaging/threads/${ids.thread}/stream`) return route.fulfill({
       body: '', contentType: 'text/event-stream', headers: { 'cache-control': 'no-cache' }, status: 200,
     })
-    if (pathname === `/api/threads/${ids.thread}/read` && method === 'POST') return json({})
+    if (pathname === `/api/v1/messaging/threads/${ids.thread}/read` && method === 'POST') return json({})
 
     const shell = shellResponse(pathname)
     if (shell !== undefined) return json(shell)

@@ -134,20 +134,8 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
   [
-    'api/src/sections/knowledge/routes/knowledge-page-attachments.ts -> api/src/contracts/messaging',
-    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
-  ],
-  [
     'api/src/sections/knowledge/routes/knowledge-finder.ts -> api/src/services/agent-core-documents',
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
-  ],
-  [
-    'api/src/sections/knowledge/routes/knowledge-provider-options.ts -> api/src/services/push-attention',
-    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
-  ],
-  [
-    'api/src/sections/knowledge/routes/uploads.ts -> api/src/contracts/messaging',
-    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
   ],
   [
     'api/src/sections/knowledge/services/attachments.ts -> api/src/services/agent-read-primitives',
@@ -186,10 +174,6 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
   [
-    'api/src/sections/workflows/services/approval-effects.ts -> api/src/services/push-attention',
-    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
-  ],
-  [
     'api/src/sections/workflows/services/approval-resume.ts -> api/src/services/run-resume-core',
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
@@ -199,6 +183,22 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
   ],
   [
     'api/src/sections/workflows/services/trigger-activity.ts -> api/src/services/run-access',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/messaging/routes/activity.ts -> api/src/services/agents',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/messaging/routes/channels.ts -> api/src/services/private-agent-conversations',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/messaging/routes/threads.ts -> api/src/services/run-disclosure',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/messaging/routes/threads.ts -> api/src/services/run-thinking',
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
 ])

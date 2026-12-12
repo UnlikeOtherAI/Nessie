@@ -5,7 +5,7 @@ import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 
-import { searchMessages } from '../src/services/message-search.js'
+import { searchMessages } from '../src/sections/messaging/services/message-search.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

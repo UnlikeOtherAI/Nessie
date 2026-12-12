@@ -5,7 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { UserAlertRecordSchema } from '@nessie/schemas'
 
-import { listUserAlerts } from '../src/services/alerts.js'
+import { listUserAlerts } from '../src/sections/messaging/services/alerts.js'
 import { withMetaFixture, type MetaFixture } from './comms-meta-fixture.js'
 
 /*

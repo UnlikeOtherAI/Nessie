@@ -49,7 +49,7 @@ export const useVoiceCapability = () => {
   const apiClient = useApiClient()
   return useQuery<VoiceCapability>({
     queryKey: voiceKeys.capability,
-    queryFn: () => apiClient.get<VoiceCapability>('/api/voice/capability'),
+    queryFn: () => apiClient.get<VoiceCapability>('/api/v1/messaging/voice/capability'),
     staleTime: Infinity,
     retry: false,
   })

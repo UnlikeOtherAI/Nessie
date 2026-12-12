@@ -9,14 +9,14 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { addMemberToChannel, removeMemberFromChannel } from '../src/services/channel-members.js'
+import { addMemberToChannel, removeMemberFromChannel } from '../src/sections/messaging/services/channel-members.js'
 import {
   createChannelForUser,
   deleteChannel,
   listChannelsForUser,
   setChannelArchived,
   updateChannel,
-} from '../src/services/channels.js'
+} from '../src/sections/messaging/services/channels.js'
 
 /**
  * Who may change a channel — rename it, archive it, and change who is in it.

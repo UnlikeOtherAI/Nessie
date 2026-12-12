@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseAgentId, parseRunId, type UoaSessionIdentity } from '@nessie/schemas'
 
-import type { RunThinkingEntry, RunThinkingLog, ThreadThinking } from '../contracts/messaging.js'
+import type { RunThinkingEntry, RunThinkingLog, ThreadThinking } from '../sections/messaging/public.js'
 import { canUserReadRunBasis } from './run-disclosure.js'
 import { loadToolCallAttachments, type ToolCallAttachmentViewer } from './tool-call-attachments.js'
 

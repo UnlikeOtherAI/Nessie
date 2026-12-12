@@ -15,7 +15,7 @@ import {
   type WsScope,
 } from '@nessie/schemas'
 import { PersonalAssistantStateResponseSchema } from '../contracts/agents.js'
-import { ThreadRecordSchema } from '../contracts/messaging.js'
+import { ThreadRecordSchema } from '../sections/messaging/public.js'
 import {
   canModifyProject,
   ensureDefaultThread,

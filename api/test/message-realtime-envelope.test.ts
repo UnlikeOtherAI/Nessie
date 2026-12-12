@@ -13,7 +13,7 @@ import {
 import {
   publishMessageNew,
   publishMessageReply,
-} from '../src/services/message-delivery.js'
+} from '../src/sections/messaging/services/message-delivery.js'
 
 /**
  * `message.new` used to be hand-assembled at six call sites. One of them typed

@@ -4,7 +4,7 @@ A room's Details owns the policy, in its **How agents respond** section
 (`/channels/:channelId/info?section=responses`), which the channel header's
 gear opens; saving it sends the policy alone. The Personal Assistant reads it through `channel_list` with `channelId` and edits
 the same policy through `channel_update`. Both writes call
-`@nessie/team-admin` `updateChannel`, as does `PATCH /api/channels/:channelId`.
+`@nessie/team-admin` `updateChannel`, as does `PATCH /api/v1/messaging/channels/:channelId`.
 
 `Channel.decisionPolicy` is nullable JSON validated by
 `ChannelDecisionPolicySchema`. Null means no configured policy. The starter

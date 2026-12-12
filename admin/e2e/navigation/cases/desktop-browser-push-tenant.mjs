@@ -58,10 +58,10 @@ export const desktopBrowserPushTenant = {
     let removals = 0
     let logoutRemovals = 0
     await installPushFixture(page)
-    await page.route('**/api/push/web/**', async (route) => {
+    await page.route('**/api/v1/messaging/push/web/**', async (route) => {
       const request = route.request()
       const url = new URL(request.url())
-      if (request.method() === 'GET' && url.pathname === '/api/push/web/config') {
+      if (request.method() === 'GET' && url.pathname === '/api/v1/messaging/push/web/config') {
         await route.fulfill({
           contentType: 'application/json',
           body: JSON.stringify({
@@ -70,7 +70,7 @@ export const desktopBrowserPushTenant = {
         })
         return
       }
-      if (request.method() === 'POST' && url.pathname === '/api/push/web/unsubscribe') {
+      if (request.method() === 'POST' && url.pathname === '/api/v1/messaging/push/web/unsubscribe') {
         const body = request.postDataJSON()
         if (body?.endpoint !== ENDPOINT) throw new Error('settings removed an unexpected browser endpoint')
         removals += 1
@@ -78,7 +78,7 @@ export const desktopBrowserPushTenant = {
         await route.fulfill({ status: 204 })
         return
       }
-      if (request.method() === 'POST' && url.pathname === '/api/push/web/logout') {
+      if (request.method() === 'POST' && url.pathname === '/api/v1/messaging/push/web/logout') {
         logoutRemovals += 1
         registrations = []
         await route.fulfill({ status: 204 })
@@ -144,7 +144,7 @@ export const desktopBrowserPushTenant = {
       const messages = window.__webPushFixture.messages()
       return messages.length > 0 ? messages.at(-1).userId : 'missing'
     }), null)
-    const sharedChannels = await call('/api/channels', { token: seed.token })
+    const sharedChannels = await call('/api/v1/messaging/channels', { token: seed.token })
     checks.ok(
       'logout leaves the shared suite session authorized for the next case',
       sharedChannels.some((channel) => channel.id === seed.channels[0].id),

@@ -14,7 +14,7 @@ export const useUnreadDirectMessages = () => {
     queryKey: threadKeys.unreadDirectMessages,
     queryFn: async () => {
       const response = await apiClient.get<UnreadDirectMessagesResponse>(
-        '/api/direct-messages/unread',
+        '/api/v1/messaging/direct-messages/unread',
       )
       return response.items
     },

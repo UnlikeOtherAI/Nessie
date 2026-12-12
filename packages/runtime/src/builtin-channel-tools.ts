@@ -5,7 +5,7 @@ import { channelDecisionPolicyParameters } from './channel-decision-tool-schema.
  * Channel lifecycle tools (sp-channels). Finding and listing are open to any
  * agent; creating, renaming, archiving, and joining act with the acting user's
  * own rights, so they are personal-assistant only. `channel_create` mirrors
- * `POST /api/channels`, which any authenticated member may call.
+ * `POST /api/v1/messaging/channels`, which any authenticated member may call.
  */
 export const CHANNEL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {

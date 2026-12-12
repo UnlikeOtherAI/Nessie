@@ -55,7 +55,7 @@ export const ChannelConversationComposePage = () => {
   const navigate = useNavigate()
   const phoneLayout = usePhoneLayout()
   const { me, token } = useAuthSession()
-  // Owner OR admin: the same standing `POST /api/channels/conversations`
+  // Owner OR admin: the same standing `POST /api/v1/messaging/channels/conversations`
   // requires when the body names agents. The two must agree, or the picker
   // offers a recipient the route refuses.
   const isAdmin = useIsOrganizationAdmin()

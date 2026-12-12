@@ -11,7 +11,7 @@ import {
 import {
   buildVoiceSystemInstruction,
   resolveVoiceName,
-} from '../src/services/voice/voice-context.js'
+} from '../src/sections/messaging/services/voice/voice-context.js'
 
 /**
  * The two per-agent settings the Agent Designer writes, at the point where the

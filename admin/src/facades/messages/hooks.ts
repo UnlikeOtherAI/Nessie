@@ -14,7 +14,7 @@ export interface PendingAgentInvite {
   name: string
 }
 
-/** Response of POST /api/threads/:threadId/messages. */
+/** Response of POST /api/v1/messaging/threads/:threadId/messages. */
 export interface SendMessageResponse {
   message: ThreadMessageRecord
   pendingAgentInvites: PendingAgentInvite[]
@@ -66,7 +66,7 @@ export const useSendMessage = (threadId?: string) => {
       // message the first attempt created instead of posting a second one.
       clientMessageId?: string
     } & SendMessageThreadExtras) =>
-      apiClient.post<SendMessageResponse>(`/api/threads/${threadId}/messages`, input),
+      apiClient.post<SendMessageResponse>(`/api/v1/messaging/threads/${threadId}/messages`, input),
     onSuccess: (response) => {
       void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
       void queryClient.invalidateQueries({ queryKey: threadKeys.replies(threadId) })
@@ -110,7 +110,7 @@ export const useSendMessageToThread = () => {
       content: string
       threadId: string
     }) =>
-      apiClient.post<SendMessageResponse>(`/api/threads/${input.threadId}/messages`, {
+      apiClient.post<SendMessageResponse>(`/api/v1/messaging/threads/${input.threadId}/messages`, {
         agentMentions: input.agentMentions,
         attachmentIds: input.attachmentIds,
         content: input.content,
@@ -132,7 +132,7 @@ export const useUpdateMessage = (threadId?: string) => {
   return useMutation({
     mutationFn: (input: { messageId: string; content: string }) =>
       apiClient.patch<ThreadMessageRecord>(
-        `/api/threads/${threadId}/messages/${input.messageId}`,
+        `/api/v1/messaging/threads/${threadId}/messages/${input.messageId}`,
         { content: input.content },
       ),
     onSuccess: () => {
@@ -148,7 +148,7 @@ export const useDeleteMessage = (threadId?: string) => {
   return useMutation({
     mutationFn: (messageId: string) =>
       apiClient.delete<ThreadMessageRecord>(
-        `/api/threads/${threadId}/messages/${messageId}`,
+        `/api/v1/messaging/threads/${threadId}/messages/${messageId}`,
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
@@ -163,7 +163,7 @@ export const useAddMessageReaction = (threadId?: string) => {
   return useMutation({
     mutationFn: (input: { emoji: string; messageId: string }) =>
       apiClient.post<{ ok: boolean }>(
-        `/api/threads/${threadId}/messages/${input.messageId}/reactions`,
+        `/api/v1/messaging/threads/${threadId}/messages/${input.messageId}/reactions`,
         { emoji: input.emoji },
       ),
     onSuccess: () => {
@@ -181,7 +181,7 @@ export const useMessageSearch = (channelId: string | undefined, query: string) =
     queryKey: channelKeys.messageSearch(channelId, trimmed),
     queryFn: () =>
       apiClient.get(
-        `/api/channels/${channelId}/messages/search?query=${encodeURIComponent(trimmed)}`,
+        `/api/v1/messaging/channels/${channelId}/messages/search?query=${encodeURIComponent(trimmed)}`,
       ),
     enabled: Boolean(channelId) && trimmed.length > 0,
   })

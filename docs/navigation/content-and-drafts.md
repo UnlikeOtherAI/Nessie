@@ -264,7 +264,7 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
 
 ### The API is safe to auto-save against
 
-- **`POST /api/threads/:threadId/messages` takes a client idempotency key.**
+- **`POST /api/v1/messaging/threads/:threadId/messages` takes a client idempotency key.**
   Body field `clientMessageId` (the `Idempotency-Key` request header is
   accepted as the transport spelling; the body field wins). It is stored on
   `Message.clientMessageId`, unique per thread

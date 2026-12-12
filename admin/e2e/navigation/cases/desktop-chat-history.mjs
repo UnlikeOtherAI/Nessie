@@ -17,7 +17,7 @@ export const desktopChatHistory = {
 
     // Hold the cursor response briefly so the loading state is real and can be
     // inspected in the saved frame; the request and response still hit the API.
-    await page.route('**/api/threads/**/messages?before=*', async (route) => {
+    await page.route('**/api/v1/messaging/threads/**/messages?before=*', async (route) => {
       await new Promise((done) => { setTimeout(done, 400) })
       await route.continue()
     })
@@ -31,7 +31,7 @@ export const desktopChatHistory = {
     const initialCount = await page.locator(ROW).count()
     const response = page.waitForResponse((candidate) => {
       const url = new URL(candidate.url())
-      return url.pathname === `/api/threads/${channel.defaultThreadId}/messages`
+      return url.pathname === `/api/v1/messaging/threads/${channel.defaultThreadId}/messages`
         && url.searchParams.has('before')
         && candidate.ok()
     })

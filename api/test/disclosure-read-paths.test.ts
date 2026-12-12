@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import {
   mapMessageRecordWithAttachments,
   messageInclude,
-} from '../src/services/message-read-model.js'
+} from '../src/sections/messaging/services/message-read-model.js'
 import {
   loadAgentActivity,
   loadAgentMessages,

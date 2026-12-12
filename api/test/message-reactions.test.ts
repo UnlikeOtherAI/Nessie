@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { toggleUserReaction } from '../src/services/message-reactions.js'
+import { toggleUserReaction } from '../src/sections/messaging/services/message-reactions.js'
 
 const input = {
   emoji: '\u{1F44D}',
