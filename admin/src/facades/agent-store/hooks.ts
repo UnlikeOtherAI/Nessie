@@ -13,7 +13,6 @@ import type {
   AgentStoreListResponse,
   AgentStoreOrigin,
 } from '@nessie/schemas'
-import type { ApiClient } from '../../lib/api-client'
 
 /**
  * What the add dialog posts. The agent starts on one of the organisation's
@@ -27,6 +26,9 @@ export type AgentInstallRequest = Omit<AgentInstallBody, 'model' | 'modelSubscri
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from '../agents/keys'
 import { agentStoreKeys } from './keys'
+import { fetchAgentListing } from './fetchers'
+
+export { fetchAgentListing }
 
 /**
  * Domain facade for the Agent Store's catalogue (`/api/agent-store`): what a
@@ -120,10 +122,6 @@ export const useAgentStoreShelfPages = (input: {
     },
   })
 }
-
-/** Shared with `navigation/prewarm.ts`. */
-export const fetchAgentListing = (apiClient: ApiClient, slug: string): Promise<AgentListingDetail> =>
-  apiClient.get(`/api/agent-store/listings/${encodeURIComponent(slug)}`)
 
 export const useAgentListing = (slug: string | undefined) => {
   const apiClient = useApiClient()

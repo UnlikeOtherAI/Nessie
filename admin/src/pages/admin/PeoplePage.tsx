@@ -1,7 +1,8 @@
+import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { MembersRosterPanel } from '../../components/features/settings/MembersRosterPanel'
 import { Notice } from '../../components/primitives/Notice'
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { OrganizationWideMarker } from '../../components/shared/OrganizationWideMarker'
 import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
@@ -10,8 +11,12 @@ import {
   useOrganizationAdministration,
 } from '../../facades/organization/hooks'
 import { useTeams } from '../../facades/projects/hooks'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { LocalPeopleRoster } from './LocalPeopleRoster'
+
+const MembersRosterPanel = lazyDoorway(() =>
+  import('../../components/features/settings/MembersRosterPanel').then((m) => m.MembersRosterPanel))
+const LocalPeopleRoster = lazyDoorway(() => import('./LocalPeopleRoster').then((m) => m.LocalPeopleRoster))
 
 /**
  * Admin › People: the people in the team the viewer is working in, on one
@@ -81,7 +86,11 @@ export const PeoplePage = () => {
 
   // One roster per team: switching team starts its strip and dialogs afresh.
   const key = team?.id ?? 'organisation'
-  return bound
-    ? <MembersRosterPanel host={host} key={key} organisation={organisation} {...(team ? { team } : {})} />
-    : <LocalPeopleRoster host={host} key={key} organisation={organisation} {...(team ? { team } : {})} />
+  return (
+    <Suspense fallback={<Skeleton className="p-6" variant="list" />}>
+      {bound
+        ? <MembersRosterPanel host={host} key={key} organisation={organisation} {...(team ? { team } : {})} />
+        : <LocalPeopleRoster host={host} key={key} organisation={organisation} {...(team ? { team } : {})} />}
+    </Suspense>
+  )
 }

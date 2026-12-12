@@ -1,3 +1,4 @@
+import '../desktop-window-layout.css'
 import { type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover } from '../../components/overlays/Popover'

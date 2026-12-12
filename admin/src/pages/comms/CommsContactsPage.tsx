@@ -5,18 +5,35 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
-import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
+import { lazyDoorway } from '../../lib/lazy-doorway'
 import { contactPath } from '../../components/features/comms/contacts/contact-presentation'
-import {
-  AddToListDialog, DeleteListDialog,
-} from '../../components/features/comms/contacts/ContactListDialogs'
 import {
   contactRowRecordId, ContactsTable, type ContactRowAction, type ContactsTableTeam,
 } from '../../components/features/comms/contacts/ContactsTable'
-import { CreatePersonDialog, type CreatePersonFor } from '../../components/features/comms/contacts/CreatePersonDialog'
+import type { CreatePersonFor } from '../../components/features/comms/contacts/CreatePersonDialog'
 import { PeopleEmpty, type PeopleEmptyReason } from '../../components/features/comms/contacts/PeopleEmpty'
-import { SuggestionsView } from '../../components/features/comms/contacts/SuggestionsView'
 import { LinkSuggestionNote, UnlinkedContactsSection } from '../../components/features/comms/contacts/UnlinkedContacts'
+
+const AddContactsDialog = lazyDoorway(
+  () => import('../../components/features/comms/add-contacts/AddContactsDialog')
+    .then((module) => ({ default: module.AddContactsDialog })),
+)
+const AddToListDialog = lazyDoorway(
+  () => import('../../components/features/comms/contacts/ContactListDialogs')
+    .then((module) => ({ default: module.AddToListDialog })),
+)
+const DeleteListDialog = lazyDoorway(
+  () => import('../../components/features/comms/contacts/ContactListDialogs')
+    .then((module) => ({ default: module.DeleteListDialog })),
+)
+const CreatePersonDialog = lazyDoorway(
+  () => import('../../components/features/comms/contacts/CreatePersonDialog')
+    .then((module) => ({ default: module.CreatePersonDialog })),
+)
+const SuggestionsView = lazyDoorway(
+  () => import('../../components/features/comms/contacts/SuggestionsView')
+    .then((module) => ({ default: module.SuggestionsView })),
+)
 import { LifecycleStageSelect } from '../../components/features/comms/crm-records/LifecycleStageSelect'
 import { FilterChipList, type FilterChip } from '../../components/features/comms/FilterChipList'
 import { outreachNewBatchForListPath } from '../../facades/comms/outreach-paths'
@@ -428,15 +445,17 @@ export const CommsContactsPage = () => {
           </PageFooter>
           </>
       )}
-      <AddContactsDialog
-        importId={params.get('importId')}
-        initialListId={openList?.id}
-        onBatchId={writeImportId}
-        onClose={closeAdding}
-        onOpenList={openListPage}
-        onReset={resetImport}
-        open={adding}
-      />
+      {adding ? (
+        <AddContactsDialog
+          importId={params.get('importId')}
+          initialListId={openList?.id}
+          onBatchId={writeImportId}
+          onClose={closeAdding}
+          onOpenList={openListPage}
+          onReset={resetImport}
+          open={adding}
+        />
+      ) : null}
 
       {deleting && openList ? (
         <DeleteListDialog list={openList} onClose={() => setDeleting(false)}

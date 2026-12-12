@@ -1,25 +1,31 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { ownsKnowledgeDocumentStage } from '../../../navigation/knowledge-document-path'
 import { useKnowledgePage } from '../../../facades/knowledge/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
 import { LOCAL_BACK_PRIORITY } from '../../../navigation/LocalBackContext'
 import { NestedStage, useNestedStageHosted } from '../../../navigation/NestedStage'
 import { useTabParam } from '../../../navigation/useTabParam'
-import { CreateSpaceDialog } from './CreateSpaceDialog'
+import { Skeleton } from '../../primitives/Skeleton'
 import { KnowledgeDocumentPane } from './KnowledgeDocumentPane'
-import { KnowledgeEditorPane } from './KnowledgeEditorPane'
-import { KnowledgeHistoryDialog } from './KnowledgeHistoryDialog'
 import { knowledgePageAncestors } from './page-ancestors'
-import { ProductDocumentsView } from './ProductDocumentsView'
 import { useKnowledge } from './KnowledgeProvider'
 import { DocumentsFinder } from './finder/DocumentsFinder'
 import { FINDER_VIEWS } from './finder/finder-view'
 import { useFinderDefaultView } from './finder/useFinderViewMemory'
 import type { FinderScope } from './finder/documents-finder-types'
-import { SpaceSettingsDialog } from './SpaceSettingsDialog'
-import { FolderSettingsDialog } from './FolderSettingsDialog'
+
+const CreateSpaceDialog = lazyDoorway(() => import('./CreateSpaceDialog').then((m) => m.CreateSpaceDialog))
+const KnowledgeEditorPane = lazyDoorway(() => import('./KnowledgeEditorPane').then((m) => m.KnowledgeEditorPane))
+const KnowledgeHistoryDialog = lazyDoorway(() =>
+  import('./KnowledgeHistoryDialog').then((m) => m.KnowledgeHistoryDialog))
+const ProductDocumentsView = lazyDoorway(() => import('./ProductDocumentsView').then((m) => m.ProductDocumentsView))
+const SpaceSettingsDialog = lazyDoorway(() => import('./SpaceSettingsDialog').then((m) => m.SpaceSettingsDialog))
+const FolderSettingsDialog = lazyDoorway(() => import('./FolderSettingsDialog').then((m) => m.FolderSettingsDialog))
+
+const editorFallback = <Skeleton className="p-6" variant="detail" />
 
 /**
  * The Knowledge work surface: the Finder, the open document beside it, and the
@@ -174,49 +180,65 @@ export const KnowledgeWorkspace = ({
         scope={scope}
         spaceDisplayName={spaceDisplayName}
       />
-      {selectedSpace && canManage ? (
-        <SpaceSettingsDialog
-          canManageAccess={canManageAccess}
-          onClose={closeSpaceSettings}
-          onSave={updateSpace}
-          open={spaceSettingsOpen}
-          projectRootName={projectRootName}
-          space={selectedSpace}
-        />
+      {selectedSpace && canManage && spaceSettingsOpen ? (
+        <Suspense fallback={null}>
+          <SpaceSettingsDialog
+            canManageAccess={canManageAccess}
+            onClose={closeSpaceSettings}
+            onSave={updateSpace}
+            open
+            projectRootName={projectRootName}
+            space={selectedSpace}
+          />
+        </Suspense>
       ) : null}
       {settingsFolder && selectedSpaceId ? (
-        <FolderSettingsDialog
-          folder={pageById(settingsFolder.id) ?? settingsFolder}
-          onClose={() => setSettingsFolder(null)}
-          open
-          spaceId={selectedSpaceId}
-        />
+        <Suspense fallback={null}>
+          <FolderSettingsDialog
+            folder={pageById(settingsFolder.id) ?? settingsFolder}
+            onClose={() => setSettingsFolder(null)}
+            open
+            spaceId={selectedSpaceId}
+          />
+        </Suspense>
       ) : null}
       {/* A new space needs a visibility choice, which an inline folder-name
           field cannot carry — so the Knowledge root uses this dialog. */}
-      <CreateSpaceDialog
-        onClose={() => setCreateSpaceOpen(false)}
-        onCreate={async (name, memberAgentIds, visibility) => {
-          await createSpace(name, memberAgentIds, visibility)
-        }}
-        open={createSpaceOpen}
-        pending={createSpacePending}
-      />
+      {createSpaceOpen ? (
+        <Suspense fallback={null}>
+          <CreateSpaceDialog
+            onClose={() => setCreateSpaceOpen(false)}
+            onCreate={async (name, memberAgentIds, visibility) => {
+              await createSpace(name, memberAgentIds, visibility)
+            }}
+            open
+            pending={createSpacePending}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 
-  const editorPane = <KnowledgeEditorPane
-    onBack={stacked ? undefined : closeEditor}
-    spaceName={spaceDisplayName}
-  />
-  const historyDialog = <KnowledgeHistoryDialog />
+  const editorPane = editorOpen ? (
+    <Suspense fallback={editorFallback}>
+      <KnowledgeEditorPane
+        onBack={stacked ? undefined : closeEditor}
+        spaceName={spaceDisplayName}
+      />
+    </Suspense>
+  ) : null
+  const historyDialog = historyPageId ? (
+    <Suspense fallback={null}><KnowledgeHistoryDialog /></Suspense>
+  ) : null
 
   return (
     <>
       {activeProductView ? (
         // A product Documents view (e.g. DeepWater Research) owns the whole
         // main area instead of a folder's pages.
-        <ProductDocumentsView view={activeProductView} />
+        <Suspense fallback={editorFallback}>
+          <ProductDocumentsView view={activeProductView} />
+        </Suspense>
       ) : browserVisible ? (
         <div className="relative h-full min-h-0 w-full">{browser}</div>
       ) : null}

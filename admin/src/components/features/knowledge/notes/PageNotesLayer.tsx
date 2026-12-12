@@ -1,3 +1,4 @@
+import '../kb-prose.css'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'

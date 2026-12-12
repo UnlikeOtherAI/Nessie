@@ -16,9 +16,11 @@ import type {
   DashboardWidgetProjection,
   WidgetDefinition,
 } from '@nessie/schemas'
-import type { ApiClient } from '../../lib/api-client'
 import { dashboardKeys } from './keys'
+import { fetchDashboard } from './fetchers'
 import { useApiClient } from '../../providers/ApiClientProvider'
+
+export { fetchDashboard }
 
 export type DashboardRecord = {
   id: string
@@ -105,13 +107,6 @@ export type DashboardDetailRecord = DashboardRecord & {
   viewerCanDelete?: boolean
   widgets: DashboardWidgetRecord[]
 }
-
-/** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
-export const fetchDashboard = (
-  client: ApiClient,
-  dashboardId: string,
-): Promise<DashboardDetailRecord> =>
-  client.get<DashboardDetailRecord>(`/api/dashboards/${dashboardId}`)
 
 export const useDashboard = (dashboardId: string | undefined) => {
   const client = useApiClient()

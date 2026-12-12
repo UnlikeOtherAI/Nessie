@@ -1,0 +1,226 @@
+/* Knowledge rich text — the TipTap editor and the read-only renderer share
+   .kb-prose so edited and published content look identical. */
+.kb-prose {
+  color: var(--tx);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.kb-prose:focus {
+  outline: none;
+}
+.kb-prose > :first-child {
+  margin-top: 0;
+}
+.kb-prose h1 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--tx);
+}
+.kb-prose h2 {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--tx);
+}
+.kb-prose h3 {
+  margin: 0.8rem 0 0.3rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--tx);
+}
+.kb-prose p {
+  margin: 0.5rem 0;
+}
+.kb-prose ul {
+  margin: 0.5rem 0;
+  padding-left: 1.4rem;
+  list-style: disc;
+}
+.kb-prose ol {
+  margin: 0.5rem 0;
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+.kb-prose li {
+  margin: 0.2rem 0;
+}
+.kb-prose li > p {
+  margin: 0;
+}
+.kb-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.kb-prose strong {
+  font-weight: 700;
+}
+.kb-prose blockquote {
+  margin: 0.6rem 0;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--sep);
+  color: var(--tx2);
+}
+.kb-prose code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  background: var(--overlay-weak);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+}
+.kb-prose pre {
+  margin: 0.6rem 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--overlay-weak);
+}
+.kb-prose pre code {
+  padding: 0;
+  background: transparent;
+}
+.kb-prose .tableWrapper {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.kb-prose table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.kb-prose td,
+.kb-prose th {
+  border: 1px solid var(--sep);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.kb-prose th {
+  background: var(--overlay-weak);
+  font-weight: 600;
+}
+.kb-prose hr {
+  margin: 1rem 0;
+  border: none;
+  border-top: 1px solid var(--sep);
+}
+
+/* TipTap editor surface + empty-state placeholder */
+.kb-editor > .kb-editor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+  background: var(--main);
+}
+
+.kb-editor .ProseMirror {
+  min-height: 24rem;
+}
+.kb-editor .ProseMirror:focus {
+  outline: none;
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--tx3);
+  pointer-events: none;
+}
+
+/* Knowledge reader — the published/draft page always renders on a white "sheet"
+   with dark text, independent of the active theme, so documents read like paper.
+   Tokens are redeclared (mirroring the light "daylight" palette) so every themed
+   child inside the reader stays legible on white; --accent is left inherited so
+   links and folder icons keep the brand colour. */
+.kb-reader {
+  color-scheme: light;
+  background: #ffffff;
+  color: var(--tx);
+  --tx: #111827;
+  --tx2: #334155;
+  --tx3: #64748b;
+  --sep: #d8dee8;
+  --overlay-weak: rgba(15, 23, 42, 0.05);
+  --overlay: rgba(15, 23, 42, 0.08);
+  --warning-text: #92400e;
+  --success-text: #166534;
+  /* Light surfaces for the reused channel-chat chrome (row hover, action menu,
+     reaction pills, note popover) so they read correctly on the white sheet. */
+  --main-hover: #f1f5f9;
+  --panel: #ffffff;
+  --panel-soft: rgba(15, 23, 42, 0.05);
+}
+
+.knowledge-floating-action-bar {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 12px;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.knowledge-floating-action-bar-inner {
+  display: flex;
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  box-sizing: border-box;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 999px;
+  pointer-events: auto;
+}
+
+.knowledge-floating-action-bar-inner > .relative {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 420px) {
+  .knowledge-floating-action-bar {
+    inset-inline: 8px;
+  }
+
+  .knowledge-floating-action-bar-inner {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+}
+
+/* Inline note highlights painted over anchored passages in the reader. */
+.kb-note-highlight {
+  background: var(--accent-soft);
+  border-bottom: 2px solid var(--accent);
+  cursor: pointer;
+}
+.kb-note-highlight-resolved {
+  background: var(--overlay-weak);
+  border-bottom: 2px solid var(--tx3);
+}
+
+/* Wikilinks ([[Page title]]) — resolved links use the accent colour with a
+   solid underline; unresolved ("broken") links are muted with a dashed
+   underline so the reader can tell at a glance which pages don't exist yet. */
+.kb-prose a.kb-wikilink {
+  padding: 0 0.15rem;
+  border-radius: 3px;
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent);
+  cursor: pointer;
+}
+.kb-prose a.kb-wikilink:hover {
+  background: var(--accent-soft);
+}
+.kb-prose a.kb-wikilink-unresolved {
+  color: var(--tx3);
+  border-bottom: 1px dashed var(--tx3);
+}
+.kb-prose a.kb-wikilink-unresolved:hover {
+  background: var(--overlay-weak);
+}

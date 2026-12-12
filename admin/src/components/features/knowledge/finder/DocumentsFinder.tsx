@@ -1,3 +1,4 @@
+import './finder.css'
 import { FinderBulkSelection } from './FinderBulkSelection'
 import { useFinderWireframes } from './useFinderWireframes'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'

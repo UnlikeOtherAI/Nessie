@@ -1,3 +1,4 @@
+import '../components/shared/site-agent-product.css'
 import { connectSiteAgentFrame, type SiteAgentFrameTransport } from '@nessie/site-agent-browser'
 import { useLayoutEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'

@@ -1,3 +1,4 @@
+import '../table-sheet.css'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableCellValue, TableDetailResponse, TableResultColumn } from '@nessie/schemas'

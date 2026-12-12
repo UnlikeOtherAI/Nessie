@@ -1,14 +1,11 @@
+import '../../components/features/finance/finance-controls.css'
+import '../../components/features/finance/finance-date-input.css'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { lazyDoorway } from '../../lib/lazy-doorway'
 import { ConnectedFinanceNativeProvider } from '../../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { useFinanceNativeIntegration } from '../../components/features/finance/native-summary/integration'
-import { FinanceNativeIssuerPage } from '../../components/features/finance/native-issuer'
 import { FinanceLiveHelp } from '../../components/features/finance/help/FinanceLiveHelp'
-import { PayrollAccess } from '../../components/features/finance/payroll-setup/PayrollAccess'
-import PayrollSetupPanel from '../../components/features/finance/payroll-setup/PayrollSetupPanel'
-import { BankConnections } from '../../components/features/finance/bank/BankConnections'
-import { CashReportingPreferences } from '../../components/features/finance/cash/CashReportingPreferences'
-import { CashLabelPreferences } from '../../components/features/finance/cash/CashLabelPreferences'
 import { LedgerAccountForm, LedgerDrafts, LedgerSetupForm } from '../../components/features/finance/general-ledger/LedgerForms'
 import { useGeneralLedger } from '../../facades/finance-general-ledger'
 import { useFinancePageAdmission } from '../../facades/finance-page-read'
@@ -20,7 +17,31 @@ import { PageBody } from '../../components/shared/PageBody'
 import { TabBar } from '../../components/primitives/TabBar'
 import { Icon } from '../../components/primitives/icons'
 
-import { FinanceTeamAccess } from '../../components/features/finance/FinanceTeamAccess'
+const FinanceNativeIssuerPage = lazyDoorway(
+  () => import('../../components/features/finance/native-issuer')
+    .then((module) => ({ default: module.FinanceNativeIssuerPage })),
+)
+const PayrollAccess = lazyDoorway(
+  () => import('../../components/features/finance/payroll-setup/PayrollAccess')
+    .then((module) => ({ default: module.PayrollAccess })),
+)
+const PayrollSetupPanel = lazyDoorway(() => import('../../components/features/finance/payroll-setup/PayrollSetupPanel'))
+const BankConnections = lazyDoorway(
+  () => import('../../components/features/finance/bank/BankConnections')
+    .then((module) => ({ default: module.BankConnections })),
+)
+const CashReportingPreferences = lazyDoorway(
+  () => import('../../components/features/finance/cash/CashReportingPreferences')
+    .then((module) => ({ default: module.CashReportingPreferences })),
+)
+const CashLabelPreferences = lazyDoorway(
+  () => import('../../components/features/finance/cash/CashLabelPreferences')
+    .then((module) => ({ default: module.CashLabelPreferences })),
+)
+const FinanceTeamAccess = lazyDoorway(
+  () => import('../../components/features/finance/FinanceTeamAccess')
+    .then((module) => ({ default: module.FinanceTeamAccess })),
+)
 
 function LedgerSettings() {
   const { t } = useTranslation('finance')

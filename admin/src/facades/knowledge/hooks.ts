@@ -9,10 +9,11 @@ import type {
   KnowledgePageSummary,
   KnowledgeSpaceResponse,
 } from '@nessie/schemas'
-import { KnowledgePageSummarySchema } from '@nessie/schemas'
-import type { ApiClient } from '../../lib/api-client'
 import { knowledgeKeys } from './keys'
+import { fetchKnowledgeSpace, fetchKnowledgeSpacePages } from './fetchers'
 import { refreshWrittenKnowledgePage, refreshWrittenKnowledgeSpace } from './written-directory'
+
+export { fetchKnowledgeSpace, fetchKnowledgeSpacePages }
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { usePagedList } from '../pagination/usePagedList'
 import { scopedContentStorageKey } from '../../lib/team-content-context'
@@ -153,21 +154,6 @@ export const useKnowledgeSpaces = (
     params: { includePersonal: includePersonal ? 'true' : undefined, projectId },
   })
 }
-
-/** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
-export const fetchKnowledgeSpace = (
-  apiClient: ApiClient,
-  spaceId: string,
-): Promise<KnowledgeSpaceRecord> =>
-  apiClient.get(`/api/knowledge-base/spaces/${spaceId}`)
-
-/** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
-export const fetchKnowledgeSpacePages = (
-  apiClient: ApiClient,
-  spaceId: string,
-): Promise<KnowledgePageSummary[]> =>
-  apiClient.get<unknown>(`/api/knowledge-base/spaces/${spaceId}/page-summaries`)
-    .then(data => KnowledgePageSummarySchema.array().parse(data))
 
 export const useKnowledgeSpace = (spaceId?: string) => {
   const apiClient = useApiClient()

@@ -1,3 +1,4 @@
+import '../channels/agent-cards.css'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExecutorSessionActionBody, ExecutorSessionRequest } from '@nessie/schemas'

@@ -1,3 +1,4 @@
+import '../components/features/comms/comms.css'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'

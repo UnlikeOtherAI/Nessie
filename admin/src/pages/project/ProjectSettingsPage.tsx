@@ -9,13 +9,25 @@ import { useProjects } from '../../facades/projects/hooks'
 import {
   PROJECT_SETTINGS_SECTIONS,
 } from '../../navigation/project-sections'
+import { lazyDoorway } from '../../lib/lazy-doorway'
 import { useTabParam } from '../../navigation/useTabParam'
-import { FieldsSettingsSection } from './settings/FieldsSettingsSection'
-import { ProjectBoardsSection } from './settings/ProjectBoardsSection'
-import { ProjectComputersSection } from './settings/ProjectComputersSection'
 import { ProjectGeneralSection } from './settings/ProjectGeneralSection'
-import { ProjectPeopleSection } from './settings/ProjectPeopleSection'
-import { LegacySourceSettings } from './settings/LegacySourceSettings'
+
+const FieldsSettingsSection = lazyDoorway(
+  () => import('./settings/FieldsSettingsSection').then((module) => ({ default: module.FieldsSettingsSection })),
+)
+const ProjectBoardsSection = lazyDoorway(
+  () => import('./settings/ProjectBoardsSection').then((module) => ({ default: module.ProjectBoardsSection })),
+)
+const ProjectComputersSection = lazyDoorway(
+  () => import('./settings/ProjectComputersSection').then((module) => ({ default: module.ProjectComputersSection })),
+)
+const ProjectPeopleSection = lazyDoorway(
+  () => import('./settings/ProjectPeopleSection').then((module) => ({ default: module.ProjectPeopleSection })),
+)
+const LegacySourceSettings = lazyDoorway(
+  () => import('./settings/LegacySourceSettings').then((module) => ({ default: module.LegacySourceSettings })),
+)
 
 type ProjectSettingsPageProps = {
   projectId: string

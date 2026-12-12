@@ -1,3 +1,4 @@
+import './html-studio.css'
 import { useQueryClient } from '@tanstack/react-query'
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react'
 import { useTranslation } from 'react-i18next'

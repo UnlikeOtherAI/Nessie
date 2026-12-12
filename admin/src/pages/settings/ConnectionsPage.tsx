@@ -1,4 +1,4 @@
-import { GmailTransferRequests } from '../../components/features/mailbox-connections/GmailTransferRequests'
+import { lazyDoorway } from '../../lib/lazy-doorway'
 import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
@@ -9,10 +9,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
-import { CalendarSharingPanel } from '../../components/features/calendar-sharing/CalendarSharingPanel'
-import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
-import { KelpiePanel } from '../../components/features/kelpie/KelpiePanel'
-import { MyBrowserLoginsPanel } from '../../components/features/browser-cloud/MyBrowserLoginsPanel'
 import { MailboxConnectionForm } from '../../components/features/mailbox-connections/MailboxConnectionForm'
 import { TabBar } from '../../components/primitives/TabBar'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -30,11 +26,44 @@ import {
   DEFAULT_CONNECTION_TAB,
   type ConnectionTab,
 } from '../../facades/connections/connection-tabs'
-import { LocalOllamaSection } from '../../components/features/local-inference/LocalOllamaSection'
-import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
-import { PersonalChatgptSection } from '../../components/features/local-inference/PersonalChatgptSection'
-import { ProjectToolConnections } from './connections/ProjectToolConnections'
 import { useConnectionLanding } from './connections/useConnectionLanding'
+
+const GmailTransferRequests = lazyDoorway(
+  () => import('../../components/features/mailbox-connections/GmailTransferRequests')
+    .then((module) => ({ default: module.GmailTransferRequests })),
+)
+const CalendarSharingPanel = lazyDoorway(
+  () => import('../../components/features/calendar-sharing/CalendarSharingPanel')
+    .then((module) => ({ default: module.CalendarSharingPanel })),
+)
+const CloudBrowserPanel = lazyDoorway(
+  () => import('../../components/features/browser-cloud/CloudBrowserPanel')
+    .then((module) => ({ default: module.CloudBrowserPanel })),
+)
+const KelpiePanel = lazyDoorway(
+  () => import('../../components/features/kelpie/KelpiePanel')
+    .then((module) => ({ default: module.KelpiePanel })),
+)
+const MyBrowserLoginsPanel = lazyDoorway(
+  () => import('../../components/features/browser-cloud/MyBrowserLoginsPanel')
+    .then((module) => ({ default: module.MyBrowserLoginsPanel })),
+)
+const LocalOllamaSection = lazyDoorway(
+  () => import('../../components/features/local-inference/LocalOllamaSection')
+    .then((module) => ({ default: module.LocalOllamaSection })),
+)
+const ModelSubscriptionSection = lazyDoorway(
+  () => import('./connections/ModelSubscriptionSection')
+    .then((module) => ({ default: module.ModelSubscriptionSection })),
+)
+const PersonalChatgptSection = lazyDoorway(
+  () => import('../../components/features/local-inference/PersonalChatgptSection')
+    .then((module) => ({ default: module.PersonalChatgptSection })),
+)
+const ProjectToolConnections = lazyDoorway(
+  () => import('./connections/ProjectToolConnections')
+    .then((module) => ({ default: module.ProjectToolConnections })),
+)
 
 const accountsListStore = createListPageStore()
 
