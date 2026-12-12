@@ -4,11 +4,6 @@
  * Every other API section (and remaining legacy modules) that needs executor
  * or cloud-browser helpers must import them exclusively through this module.
  */
-export {
-  AcquireResourceLockBodySchema,
-  ResourceLockRecordSchema,
-  type ResourceLockRecord,
-} from './contracts/execution.js'
 export { applyExecutorAgentAccessChange } from './routes/executor-agent-access-change.js'
 export { sendExecutorError } from './routes/executor-route-errors.js'
 export {

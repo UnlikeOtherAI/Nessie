@@ -1,6 +1,6 @@
 import type { FastifyReply } from 'fastify'
 
-import { sendApiError } from '../../../lib/api.js'
+import { sendApiError } from '../../../../../platform/http.js'
 
 /**
  * A refusal a contact service names (contact-identities/api.md §3). Services

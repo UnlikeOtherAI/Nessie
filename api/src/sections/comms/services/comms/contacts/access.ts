@@ -2,7 +2,7 @@ import type { CommsContact, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyReply } from 'fastify'
 
-import { sendApiError } from '../../../lib/api.js'
+import { sendApiError } from '../../../../../platform/http.js'
 import { visibleCommsTeamIds } from '../access.js'
 
 /**

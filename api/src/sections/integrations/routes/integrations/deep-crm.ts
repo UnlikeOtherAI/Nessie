@@ -17,7 +17,6 @@ import {
   type DeepCrmProbeFn,
 } from '../../services/deepcrm-sync.js'
 import { listIntegratedProducts } from '../../services/integrations.js'
-import { deepCrmConnectionFor } from '../../../comms/public.js'
 import type { IntegrationsSectionDeps } from '../../deps.js'
 import {
   DeepCrmAgentToolsQuerySchema,

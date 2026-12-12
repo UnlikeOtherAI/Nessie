@@ -11,6 +11,7 @@ import {
   viewerHoldsPageShare,
   type KnowledgePageRecord,
   type KnowledgePageVersionRecord,
+  type KnowledgeProvider,
   type KnowledgeSpaceRecord,
   type SpaceViewer,
   type SpaceViewerPrincipal,
@@ -32,11 +33,22 @@ import { checkPolicy } from '../../workflows/public.js'
 import type { KnowledgeSectionDeps } from '../deps.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 
+export type KnowledgeAccessDeps = Pick<
+  KnowledgeSectionDeps,
+  'fileService' | 'prisma' | 'sharedModelClient'
+> & {
+  knowledgeProvider?: KnowledgeProvider
+  // Tests may supply these exact runtime seams to verify request-local proof
+  // reuse without performing a live UOA request.
+  resolveDisclosureViewer?: typeof resolveDisclosureViewer
+  resolveLiveEntitlements?: typeof resolveLiveEntitlements
+}
+
 // Shared knowledge-base access/envelope helpers used by both the page routes
 // (knowledge-base.ts) and the annotation routes (knowledge-comments.ts), so the
 // two-layer access model (coarse policy gate + per-space canRead/canWrite) and
 // the response envelope stay identical across them.
-export type KnowledgeRouteDeps = KnowledgeSectionDeps
+export type KnowledgeRouteDeps = KnowledgeSectionDeps & KnowledgeAccessDeps
 
 export const policyTrace = (decision: PolicyDecision): string[] => [
   `decision:${decision.reasonCode}`,

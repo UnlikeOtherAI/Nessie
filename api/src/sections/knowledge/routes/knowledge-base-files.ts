@@ -24,7 +24,6 @@ import {
   readZipEntryText,
 } from '../../../platform/lib.js'
 import { emitAuditEvent } from '../../../platform/audit.js'
-import { toAttachmentRecord } from '../../messaging/public.js'
 import { KnowledgeFileRowError, storeFileWithRollback } from '../services/knowledge-file-store.js'
 import {
   actorAuthorType,

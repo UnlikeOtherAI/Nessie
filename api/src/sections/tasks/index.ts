@@ -107,7 +107,14 @@ export const buildTasksApp = async (options: {
     ledgerIdentity,
     listAccessibleProjectIds: serverContext.listAccessibleProjectIds,
     prisma: serverContext.prisma,
-    realtimeHub: { publishWs: async () => undefined },
+    realtimeHub: {
+      publishWs: async (_scopes, input) => ({
+        data: input.data,
+        event: input.event,
+        ts: input.ts ?? new Date().toISOString(),
+        type: 'event',
+      }),
+    },
     requireActorContext: serverContext.requireActorContext,
     requireProjectModifier: serverContext.requireProjectModifier,
     requireUserActor: serverContext.requireUserActor,
