@@ -19,7 +19,7 @@ type QueryStateSource = {
   refetch: () => unknown
 }
 
-type QueryStateProps = {
+export type QueryStateProps = {
   /**
    * The body, deferred. It runs only in the success branch, so it may
    * dereference `query.data` without the `?? []` guard every inline triad
