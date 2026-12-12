@@ -150,38 +150,41 @@ dbTest('paired HTTP tools apply the People routes’ authority, revisions and re
   assert.equal((await call('assignments_list', key)).identities[0].id, a.id)
 
   const linkKey = (id: string) => ({ provider: 'deepcrm', orgId: seed.organizationId, teamId: seed.teamA, recordId: id })
-  const link = { contactId: b.contactId, link: { key: linkKey(key.recordId) } }
-  assert.equal((await call('record_link', link, member)).code, 'CONTACT_FORBIDDEN')
-  assert.equal((await call('record_link', { ...link, contactId: foreign.contactId })).code, 'CONTACT_NOT_FOUND')
+  const link = { action: 'link', contactId: b.contactId, link: { key: linkKey(key.recordId) } }
+  assert.equal((await call('record_link_set', link, member)).code, 'CONTACT_FORBIDDEN')
+  assert.equal((await call('record_link_set', { ...link, contactId: foreign.contactId })).code, 'CONTACT_NOT_FOUND')
   // The person assignment owns Alice's active link. Use a separate native record for Bob.
   const bob = crmRecord('deepcrm', 'person-2', { displayName: 'Bob' })
   crm.records.set(bob.key.recordId, bob)
-  const linked = await call('record_link', { ...link, link: { key: linkKey(bob.key.recordId) } })
+  const linked = await call('record_link_set', { ...link, link: { key: linkKey(bob.key.recordId) } })
   assert.equal(linked.key.recordId, bob.key.recordId)
   assert.equal((await read(`contacts/${b.contactId}`)).contact.recordLink.key.recordId, bob.key.recordId)
-  assert.equal((await call('record_unlink', { contactId: b.contactId }, member)).code, 'CONTACT_FORBIDDEN')
-  assert.deepEqual(await call('record_unlink', { contactId: b.contactId }), { unlinked: true })
+  const unlink = { action: 'unlink', contactId: b.contactId }
+  assert.equal((await call('record_link_set', unlink, member)).code, 'CONTACT_FORBIDDEN')
+  assert.deepEqual(await call('record_link_set', unlink), { unlinked: true })
   assert.equal((await read(`contacts/${b.contactId}`)).contact.recordLink, null)
 
-  const mergeInput = async () => ({ contactId: b.contactId, merge: { mergedContactId: c.contactId,
+  const mergeInput = async () => ({ action: 'merge', contactId: b.contactId, merge: { mergedContactId: c.contactId,
     survivorRevision: (await read(`contacts/${b.contactId}`)).contact.revision,
     mergedRevision: (await read(`contacts/${c.contactId}`)).contact.revision,
   } })
   const merge = await mergeInput()
-  assert.equal((await call('merge', merge, member)).code, 'CONTACT_FORBIDDEN')
-  assert.equal((await call('merge', { ...merge,
+  assert.equal((await call('merge_act', merge, member)).code, 'CONTACT_FORBIDDEN')
+  assert.equal((await call('merge_act', { ...merge,
     merge: { ...merge.merge, survivorRevision: merge.merge.survivorRevision + 1 } })).code, 'CONTACT_CHANGED')
-  const merged = await call('merge', merge)
+  const merged = await call('merge_act', merge)
   assert.equal(merged.survivorId, b.contactId)
-  assert.equal((await call('merge_retry_crm', { mergeId: merged.mergeId }, noScopes)).scope, 'clients_write')
-  assert.equal((await call('merge_retry_crm', { mergeId: merged.mergeId })).crm.state, 'not_requested')
-  assert.equal((await call('merge_unmerge', { mergeId: merged.mergeId }, member)).code, 'CONTACT_FORBIDDEN')
-  assert.equal((await call('merge_unmerge', { mergeId: merged.mergeId })).restoredContactId, c.contactId)
+  const retryMerge = { action: 'retry_crm', mergeId: merged.mergeId }
+  const unmerge = { action: 'unmerge', mergeId: merged.mergeId }
+  assert.equal((await call('merge_act', retryMerge, noScopes)).scope, 'clients_write')
+  assert.equal((await call('merge_act', retryMerge)).crm.state, 'not_requested')
+  assert.equal((await call('merge_act', unmerge, member)).code, 'CONTACT_FORBIDDEN')
+  assert.equal((await call('merge_act', unmerge)).restoredContactId, c.contactId)
   assert.equal((await read(`contacts/${c.contactId}`)).contact.identities[0].id, c.id)
-  assert.equal((await call('merge', await mergeInput())).survivorId, b.contactId)
-  const split = { contactId: b.contactId, identityId: c.id }
-  assert.equal((await call('identity_split', split, member)).code, 'CONTACT_FORBIDDEN')
-  const separated = await call('identity_split', split)
+  assert.equal((await call('merge_act', await mergeInput())).survivorId, b.contactId)
+  const split = { action: 'split', contactId: b.contactId, identityId: c.id }
+  assert.equal((await call('merge_act', split, member)).code, 'CONTACT_FORBIDDEN')
+  const separated = await call('merge_act', split)
   assert.equal((await read(`contacts/${separated.contactId}`)).contact.identities[0].id, c.id)
 
   await upsertContactSuggestion(prisma, { kind: 'link', contactId: b.contactId, teamId: seed.teamA,
@@ -191,13 +194,15 @@ dbTest('paired HTTP tools apply the People routes’ authority, revisions and re
   })
   assert.equal((await call('suggestion_list', {}, noScopes)).scope, 'clients_read')
   const suggestionId = (await call('suggestion_list')).rows[0].id
-  assert.equal((await call('suggestion_dismiss', { suggestionId }, member)).code, 'CONTACT_FORBIDDEN')
-  assert.equal((await call('suggestion_dismiss', { suggestionId })).status, 'dismissed')
+  const dismiss = { action: 'dismiss', suggestionId }
+  const reopen = { action: 'reopen', suggestionId }
+  assert.equal((await call('suggestion_set', dismiss, member)).code, 'CONTACT_FORBIDDEN')
+  assert.equal((await call('suggestion_set', dismiss)).status, 'dismissed')
   assert.equal((await read('contact-suggestions?status=dismissed')).rows[0].id, suggestionId)
-  assert.equal((await call('suggestion_reopen', { suggestionId }, member)).code, 'CONTACT_FORBIDDEN')
-  assert.equal((await call('suggestion_reopen', { suggestionId })).status, 'open')
-  assert.equal((await call('counts', {}, noScopes)).scope, 'clients_read')
-  assert.deepEqual(await call('counts'), await read('contacts/counts'))
+  assert.equal((await call('suggestion_set', reopen, member)).code, 'CONTACT_FORBIDDEN')
+  assert.equal((await call('suggestion_set', reopen)).status, 'open')
+  assert.equal((await call('list', { countsOnly: true }, noScopes)).scope, 'clients_read')
+  assert.deepEqual(await call('list', { countsOnly: true }), await read('contacts/counts'))
   assert.equal((await call('list', { listId: randomUUID(), stage: 'lead' })).code, 'VALIDATION_ERROR')
   assert.equal((await call('list', { endpointId: seed.endpoints.sales.id })).code, 'NOT_FOUND')
   const channelPage = await call('list', { endpointId: seed.endpoints.mail.id })
@@ -214,17 +219,18 @@ dbTest('paired HTTP tools apply the People routes’ authority, revisions and re
   await seed.link(b.contactId, authority.id, bob.key.recordId)
   await seed.link(separated.contactId, authority.id, charlie.key.recordId)
   crm.merge = { state: 'approval_required', error: 'DeepCRM needs approval' }
-  const crmMerge = await call('merge', { contactId: b.contactId, merge: {
+  const crmMerge = await call('merge_act', { action: 'merge', contactId: b.contactId, merge: {
     mergedContactId: separated.contactId,
     survivorRevision: (await read(`contacts/${b.contactId}`)).contact.revision,
     mergedRevision: (await read(`contacts/${separated.contactId}`)).contact.revision,
     crm: { keepRecordOf: 'survivor', mergeRecords: true },
   } })
   assert.equal(crmMerge.crm.state, 'approval_required')
-  assert.equal((await call('merge_retry_crm', { mergeId: crmMerge.mergeId }, member)).code, 'CONTACT_FORBIDDEN')
-  assert.equal((await call('merge_retry_crm', { mergeId: crmMerge.mergeId })).crm.state, 'approval_required')
+  const retryCrmMerge = { action: 'retry_crm', mergeId: crmMerge.mergeId }
+  assert.equal((await call('merge_act', retryCrmMerge, member)).code, 'CONTACT_FORBIDDEN')
+  assert.equal((await call('merge_act', retryCrmMerge)).crm.state, 'approval_required')
   crm.merge = { state: 'done', ref: 'crm-change' }
-  assert.equal((await call('merge_retry_crm', { mergeId: crmMerge.mergeId })).crm.state, 'done')
+  assert.equal((await call('merge_act', retryCrmMerge)).crm.state, 'done')
   assert.equal((await read(`contacts/${b.contactId}`)).contact.merges[0].crm.state, 'done')
 
   const selected = { kind: 'businesses', recordId: businessId }
@@ -234,24 +240,24 @@ dbTest('paired HTTP tools apply the People routes’ authority, revisions and re
     authorityVersion: current.schema.authorityVersion, schemaVersion: current.schema.schemaVersion,
     version: current.record.version, confirmed: true,
   } })
-  const deletion = lifecycleInput(detail)
-  assert.equal((await call('crm_record_delete', deletion, member)).code, 'CRM_UNAUTHORIZED')
-  assert.equal((await call('crm_record_delete', { ...deletion,
+  const deletion = { ...lifecycleInput(detail), action: 'delete' }
+  assert.equal((await call('crm_record_lifecycle', deletion, member)).code, 'CRM_UNAUTHORIZED')
+  assert.equal((await call('crm_record_lifecycle', { ...deletion,
     record: { ...deletion.record, version: '2' } })).code, 'CRM_RECORD_CHANGED')
-  const pending = await call('crm_record_delete', deletion)
+  const pending = await call('crm_record_lifecycle', deletion)
   assert.equal(pending.state, 'confirmation')
   assert.equal((await read(recordPath)).record.deletedAt, null)
-  assert.equal((await call('crm_record_confirm', { kind: selected.kind,
+  assert.equal((await call('crm_confirm', { target: 'record', kind: selected.kind,
     confirmation: { continuation: pending.continuation, confirmed: true } }, member)).code, 'CRM_CONFIRMATION_INVALID')
   requiresNativeConfirmation = false
-  assert.equal((await call('crm_record_delete', deletion)).state, 'done')
+  assert.equal((await call('crm_record_lifecycle', deletion)).state, 'done')
   assert.equal((await call('crm_record_get', selected)).code, 'CRM_RECORD_NOT_FOUND')
   const deleted = await call('crm_record_get', { ...selected, includeDeleted: true })
   assert.ok(deleted.record.deletedAt)
   assert.equal((await read(`${recordPath}?includeDeleted=true`)).record.deletedAt, deleted.record.deletedAt)
   assert.equal((await call('crm_record_list', { kind: selected.kind, recordState: 'deleted' })).records[0].id, businessId)
-  const restoration = lifecycleInput(deleted)
-  assert.equal((await call('crm_record_restore', restoration, member)).code, 'CRM_UNAUTHORIZED')
-  assert.equal((await call('crm_record_restore', restoration)).state, 'done')
+  const restoration = { ...lifecycleInput(deleted), action: 'restore' }
+  assert.equal((await call('crm_record_lifecycle', restoration, member)).code, 'CRM_UNAUTHORIZED')
+  assert.equal((await call('crm_record_lifecycle', restoration)).state, 'done')
   assert.equal((await read(recordPath)).record.deletedAt, null)
 })
