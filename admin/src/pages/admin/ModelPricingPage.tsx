@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PricingDialog } from '../../components/features/usage/PricingDialog'
 import { Notice } from '../../components/primitives/Notice'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import { DataTable, type DataTableColumn } from '../../components/shared/DataTable'
 import { FormError } from '../../components/shared/FormActions'
 import { SuperAdminGate, useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
@@ -146,27 +146,20 @@ export const ModelPricingPage = () => {
           replacing={dialog.replacing}
           serial={dialog.serial}
         />
-        <ConfirmDialog
+        <ConfirmMutationDialog
           cancelLabel={t('pricing.cancel')}
-          body={pendingDelete
-            ? <>{t('pricing.deleteBody')}<FormError>{remove.isError
-              ? formErrorMessage(remove.error, t('pricing.deleteFailed')) : null}</FormError></>
-            : undefined}
+          body={t('pricing.deleteBody')}
           confirmLabel={t('pricing.delete')}
-          destructive
-          onCancel={() => setPendingDelete(null)}
-          onConfirm={() => {
-            if (!pendingDelete) return
-            remove.mutate(pendingDelete.profileId, {
-              // Saving the owner's exact price replaced the published one for
-              // that model; reading the published prices again now brings it
-              // back, rather than whenever unpriced usage next asks for it.
-              onSuccess: () => { setPendingDelete(null); sync.mutate() },
-            })
-          }}
+          errorFallback={t('pricing.deleteFailed')}
+          mutation={remove}
+          onClose={() => setPendingDelete(null)}
+          // Saving the owner's exact price replaced the published one for
+          // that model; reading the published prices again now brings it
+          // back, rather than whenever unpriced usage next asks for it.
+          onSuccess={() => sync.mutate()}
           open={pendingDelete !== null}
-          pending={remove.isPending}
           title={t('pricing.deleteTitle')}
+          variables={pendingDelete?.profileId ?? null}
         />
       </SuperAdminGate>
     </section>

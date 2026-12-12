@@ -1,3 +1,4 @@
+import './color-swatch-picker.css'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LABEL_PALETTE, LabelColorSchema } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
