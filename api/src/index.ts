@@ -12,7 +12,7 @@ import {
   getStorage,
   isLedgerEndpoint,
 } from '@nessie/runtime'
-import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
+import { createPgSecretStore } from '@nessie/mcp-manage'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
 
@@ -26,16 +26,13 @@ import { createLifecycleState, installApiShutdownHandlers } from './lifecycle.js
 import { parseEnabledApiSections } from './platform/section.js'
 import { createApiServerShell } from './platform/server-shell.js'
 import { createRealtimeHub } from './realtime/hub.js'
-import { registerApiRoutes } from './register-api-routes.js'
-import { registerMcpRoutes } from './routes/mcp.js'
-import { registerToolBundleRoutes } from './routes/tools-bundles.js'
 import type { RouteDeps } from './routes/types.js'
+import { createDashboardCredentialStore } from './sections/integrations/public.js'
 import { registerApiSections } from './sections/registry.js'
 import {
   createSpreadsheetRouteContext,
   runKnowledgeInferenceRequestContext,
 } from './sections/knowledge/public.js'
-import { startApiMaintenance } from './services/api-maintenance.js'
 import { recordModelUsage } from './services/model-usage-recorder.js'
 import { createThoughtService } from './sections/agents/public.js'
 
@@ -75,11 +72,8 @@ export const buildApp = async (
     prisma,
     databaseUrl,
     encryptionKeyRing,
-    requireActorContext,
-    requireOwner,
     canAccessChannelRealtimeEvent,
     canAccessDashboardRealtimeEvent,
-    rateLimiter,
     disconnectPrismaClient,
   } = serverContext
 
@@ -212,6 +206,7 @@ export const buildApp = async (
     )
   }
 
+  const dashboardCredentials = createDashboardCredentialStore(prisma, encryptionKeyRing)
   const deps: RouteDeps = {
     ...serverContext,
     lifecycle,
@@ -226,11 +221,14 @@ export const buildApp = async (
     mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
       refPrefix: 'secret_mcp_',
     }),
+    dashboardCredentials,
     subscriptionSecrets: createSubscriptionSecretStoreFromEnv(),
   }
   // One spreadsheet service per process: the model cache and presence budget
   // are closure state shared by the knowledge section routes and MCP endpoint.
-  deps.spreadsheetContext = createSpreadsheetRouteContext(deps)
+  if (enabledSections === null || enabledSections.has('knowledge') || enabledSections.has('integrations')) {
+    deps.spreadsheetContext = createSpreadsheetRouteContext(deps)
+  }
 
   // Register migrated modular API sections (filtered by NESSIE_API_SECTIONS
   // when running as a split single-section server).
@@ -242,36 +240,7 @@ export const buildApp = async (
     stopSectionMaintenance()
   })
 
-  // Unmigrated legacy routes & maintenance mount only in full-monolith mode.
-  if (enabledSections === null) {
-    registerApiRoutes(app, deps)
-
-    registerMcpRoutes(app, {
-      prisma,
-      realtimeHub,
-      config,
-      rateLimiter,
-      requireActorContext,
-      requireOwner,
-      oauthSecretStore: createPgSecretStore(prisma, encryptionKeyRing),
-      secretResolver: createMcpSecretResolver(prisma, encryptionKeyRing),
-      mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
-        refPrefix: 'secret_mcp_',
-      }),
-    })
-
-    registerToolBundleRoutes(app, {
-      prisma,
-      requireActorContext,
-      requireOwner,
-    })
-
-    const stopApiMaintenance = startApiMaintenance()
-    app.addHook('onClose', () => {
-      stopApiMaintenance()
-    })
-  }
-
+  // All 11 bounded-context API sections are now registered through `registerApiSections`.
   return { app, lifecycle, realtimeHub }
 }
 

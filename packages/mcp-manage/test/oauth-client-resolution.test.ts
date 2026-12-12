@@ -149,7 +149,7 @@ test('a pre-registered public client carries no secret', () => {
 test('the client metadata document declares itself as its own client_id', () => {
   const doc = buildClientIdMetadataDocument({
     apiPublicOrigin: 'https://api.nessie.works',
-    callbackUrl: 'https://api.nessie.works/api/mcp/oauth/callback',
+    callbackUrl: 'https://api.nessie.works/api/v1/integrations/mcp/oauth/callback',
     clientUri: 'https://app.nessie.works',
   })
   // The self-reference is the whole security property of CIMD.
@@ -162,7 +162,7 @@ test('the client metadata document declares itself as its own client_id', () => 
     `https://api.nessie.works${CLIENT_ID_METADATA_DOCUMENT_PATH}`,
   )
   assert.deepEqual(doc.redirect_uris, [
-    'https://api.nessie.works/api/mcp/oauth/callback',
+    'https://api.nessie.works/api/v1/integrations/mcp/oauth/callback',
   ])
   assert.equal(doc.client_name, 'Nessie')
   assert.equal(doc.client_uri, 'https://app.nessie.works/')

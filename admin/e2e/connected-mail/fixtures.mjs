@@ -156,7 +156,7 @@ export const createMailFixtures = () => {
     if (pathname === '/api/v1/agents' || pathname === '/api/v1/agents/all') return []
     if (pathname === '/api/v1/messaging/channels') return [channel]
     if (pathname === '/api/v1/tasks/projects' || pathname === '/api/v1/identity/teams' || pathname === '/api/v1/identity/users' || pathname === '/api/v1/messaging/favorites') return []
-    if (pathname === '/api/integrations/products') return []
+    if (pathname === '/api/v1/integrations/products') return []
     if (pathname === '/api/v1/messaging/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/v1/workflows/runs') return []

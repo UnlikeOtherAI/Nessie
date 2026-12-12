@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { DeepCrmSyncStateSchema, type IntegratedProductResponse } from '@nessie/schemas'
 
 import { registerCommsCustomerAuthorityRoutes } from '../src/sections/comms/routes/comms/customer-authorities.js'
-import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
+import { registerIntegrationProductRoutes } from '../src/sections/integrations/routes/integrations/products.js'
 import { deepCrmSyncNeedingReauthorization } from '../src/sections/billing-platform/services/admin-overview.js'
 import type { CustomerProvider } from '../src/sections/comms/services/comms/customer-provider.js'
-import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
+import { DeepCrmSyncFailure } from '../src/sections/integrations/services/deepcrm-sync.js'
 import {
   actorFor,
   DEEPCRM_TEST_URL,
@@ -55,7 +55,7 @@ const syncStateOf = async (s: DeepCrmSeed, teamId = s.teamId) => {
 }
 
 const deepCrmEntry = async (app: Awaited<ReturnType<typeof routeApp>>['app']): Promise<IntegratedProductResponse> => {
-  const response = await app.inject({ method: 'GET', url: '/api/integrations/products' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/integrations/products' })
   assert.equal(response.statusCode, 200)
   const entry = (response.json().data as IntegratedProductResponse[]).find((product) => product.slug === 'deep-crm')
   assert.ok(entry, 'the deep-crm product is listed')
@@ -71,7 +71,9 @@ withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; 
       resolveProvider: preparedProvider, readTools: probe,
     })
   }, { prefix: '/api/v1/comms' })
-  registerIntegrationProductRoutes(app, deps)
+  await app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, deps)
+  }, { prefix: '/api/v1/integrations' })
 
   const saved = await app.inject({
     method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
@@ -177,9 +179,11 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
     }
     return input.knownEtag === 'build-1' ? { unchanged: true, toolListEtag: 'build-1' } : freshList()
   })
-  registerIntegrationProductRoutes(app, deps, probe)
+  await app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, deps, probe)
+  }, { prefix: '/api/v1/integrations' })
   const sync = (payload: Record<string, unknown> = {}) =>
-    app.inject({ method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload })
+    app.inject({ method: 'POST', url: '/api/v1/integrations/products/deep-crm/sync', payload })
 
   assert.equal((await deepCrmEntry(app)).crm?.state, 'not_synced')
 
@@ -253,9 +257,11 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
   })
 
   const unavailable = routeApp(s, owner, { deepCrmMcpIdentity: null })
-  registerIntegrationProductRoutes(unavailable.app, unavailable.deps, probe)
+  await unavailable.app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, unavailable.deps, probe)
+  }, { prefix: '/api/v1/integrations' })
   const notConfigured = await unavailable.app.inject({
-    method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload: {},
+    method: 'POST', url: '/api/v1/integrations/products/deep-crm/sync', payload: {},
   })
   assert.equal(notConfigured.statusCode, 503)
   assert.equal(notConfigured.json().error.details.reason, 'not_configured')
@@ -272,7 +278,9 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
 withDeepCrmSeed('the products entry: crm only in a team, the live role, and no second switch', async (s) => {
   const member = actorFor(s, s.member, { orgRole: 'member', teamRole: 'member', signedIn: false })
   const { app, deps, as } = routeApp(s, member)
-  registerIntegrationProductRoutes(app, deps)
+  await app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, deps)
+  }, { prefix: '/api/v1/integrations' })
 
   const notSelected = await deepCrmEntry(app)
   assert.equal(notSelected.crm?.state, 'not_selected')
@@ -286,7 +294,7 @@ withDeepCrmSeed('the products entry: crm only in a team, the live role, and no s
   assert.deepEqual(owner.crm?.viewer, { canConfigure: true, role: 'owner', signedIn: true })
 
   const toggle = await app.inject({
-    method: 'PATCH', url: '/api/integrations/products/deep-crm/team-enablement', payload: { enabled: true },
+    method: 'PATCH', url: '/api/v1/integrations/products/deep-crm/team-enablement', payload: { enabled: true },
   })
   assert.equal(toggle.statusCode, 409)
   assert.equal(toggle.json().error.code, 'DEEP_CRM_ENABLED_THROUGH_CRM_SETTINGS')
@@ -301,7 +309,9 @@ withDeepCrmSeed('the products entry: crm only in a team, the live role, and no s
   const unconfigured = routeApp(s, actorFor(s, s.admin, { orgRole: 'owner', teamRole: 'admin' }), {
     deepCrmMcpIdentity: null,
   })
-  registerIntegrationProductRoutes(unconfigured.app, unconfigured.deps)
+  await unconfigured.app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, unconfigured.deps)
+  }, { prefix: '/api/v1/integrations' })
   const missingKey = await deepCrmEntry(unconfigured.app)
   assert.equal(missingKey.crm?.state, 'unavailable')
   assert.equal(missingKey.crm?.health.reason, 'not_configured')

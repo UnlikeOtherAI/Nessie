@@ -49,7 +49,7 @@ export const EmbeddedWidget = ({
   const client = useApiClient()
   const { data, isLoading } = useQuery({
     queryKey: dashboardKeys.embed(embedId),
-    queryFn: () => client.get<EmbedResponse>(`/api/dashboard-embeds/${embedId}`),
+    queryFn: () => client.get<EmbedResponse>(`/api/v1/integrations/dashboard-embeds/${embedId}`),
     // A live embed follows its source's cache; a static one never changes, but
     // one poll interval for both keeps this component free of mode branching.
     refetchInterval: 60_000,

@@ -349,7 +349,7 @@ export const seedDashboardWorkspace = async (input) => {
   // root, which nobody is a member of.
   const { projectId } = input
   if (!projectId) throw new Error('seedDashboardWorkspace needs the project to create in')
-  const source = await call('/api/dashboard-sources/import', {
+  const source = await call('/api/v1/integrations/dashboard-sources/import', {
     body: {
       content: 'quarter,revenue\nQ1,12\nQ2,28\nQ3,19\n',
       format: 'csv',
@@ -359,12 +359,12 @@ export const seedDashboardWorkspace = async (input) => {
     method: 'POST',
     token: input.token,
   })
-  const dashboard = await call('/api/dashboards', {
+  const dashboard = await call('/api/v1/integrations/dashboards', {
     body: { projectId, title },
     method: 'POST',
     token: input.token,
   })
-  await call(`/api/dashboards/${dashboard.id}/widgets`, {
+  await call(`/api/v1/integrations/dashboards/${dashboard.id}/widgets`, {
     body: {
       binding: { category: 'quarter', series: [{ key: 'revenue', label: 'Revenue' }] },
       kind: 'bar',
@@ -375,7 +375,7 @@ export const seedDashboardWorkspace = async (input) => {
     method: 'POST',
     token: input.token,
   })
-  const current = await call(`/api/dashboards/${dashboard.id}`, { token: input.token })
+  const current = await call(`/api/v1/integrations/dashboards/${dashboard.id}`, { token: input.token })
   const prisma = new PrismaClient()
   try {
     await prisma.message.create({

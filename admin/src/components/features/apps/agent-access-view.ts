@@ -23,7 +23,7 @@ import { appText } from '../../../i18n/apps'
  *
  * **The switch covers the rows the write route accepts, and says so.** The one
  * route that writes this verdict —
- * `PATCH /api/mcp/tools/:id/policy-targets/:agentId` — accepts a registry row
+ * `PATCH /api/v1/integrations/mcp/tools/:id/policy-targets/:agentId` — accepts a registry row
  * only while that row requires an explicit grant, answering
  * `TOOL_EXPLICIT_POLICY_NOT_SUPPORTED` for any other. A connection made through
  * the App Store projects rows that do require one, so its capabilities are
@@ -246,7 +246,7 @@ export type AgentAccessRow = {
   toolCount: number
 }
 
-/** The agent fields `GET /api/mcp/tools/policy-targets` returns. */
+/** The agent fields `GET /api/v1/integrations/mcp/tools/policy-targets` returns. */
 export type AppAccessPolicyTarget = {
   agentKind: 'personal_assistant' | 'shared'
   id: string

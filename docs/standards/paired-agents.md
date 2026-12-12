@@ -4,7 +4,7 @@ Authoritative standard, written in the shape [`AGENTS.md`](../../AGENTS.md)
 uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
 **this file is the rule**.
 
-Nessie is an MCP **server** as well as a client. `/api/mcp/*` manages
+Nessie is an MCP **server** as well as a client. `/api/v1/integrations/mcp/*` manages
 connectors Nessie calls *out* to; this is the other direction — an outside
 agent (a Claude Code or Codex CLI on somebody's machine) calling *in* on
 `POST /mcp`, holding a credential a person deliberately lent it.
@@ -74,11 +74,11 @@ agent (a Claude Code or Codex CLI on somebody's machine) calling *in* on
 RFC 8628 device authorization grant. A CLI agent controls no browser and can
 host no callback URL, so the authorization-code redirect is unavailable to it.
 
-1. `POST /mcp/auth/device` → `{ device_code, user_code, verification_uri,
+1. `POST /api/v1/integrations/mcp/auth/device` → `{ device_code, user_code, verification_uri,
    verification_uri_complete, interval, expires_in }`.
 2. The human opens the URI while signed in, sees **which agent, as whom, until
    when, and what it will be able to do**, and allows or refuses.
-3. `POST /mcp/auth/token`, polled, honouring `authorization_pending` /
+3. `POST /api/v1/integrations/mcp/auth/token`, polled, honouring `authorization_pending` /
    `slow_down` / `expired_token` / `access_denied` → the `nag1_` credential.
 
 Discovery is RFC 9728: `/.well-known/oauth-protected-resource` says plainly that

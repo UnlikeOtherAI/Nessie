@@ -12,7 +12,7 @@ import { AgentToolPolicyError } from '../../agents/public.js'
 import { emitAuditEvent } from '../../../platform/audit.js'
 import { applyExecutorAgentAccessChange, sendExecutorError } from '../../executors/public.js'
 import { mailboxActingMember, sendMailboxConnectionRefusal } from '../../comms/public.js'
-import { sendMcpError } from '../../../routes/mcp/shared.js'
+import { sendMcpError } from '../../integrations/public.js'
 import type { RouteDeps } from '../../../platform/server-context.js'
 import type { IdentitySectionDeps } from '../deps.js'
 

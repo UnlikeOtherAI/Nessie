@@ -7,7 +7,7 @@ import {
   UoaBillingError,
 } from '../../billing-platform/public.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
-import { syncUoaProductAccountLinks } from '../../../services/integrations.js'
+import { syncUoaProductAccountLinks } from '../../integrations/public.js'
 import { attemptSystemAgentsBootstrap } from '../../agents/public.js'
 import {
   UoaSessionRefreshError,

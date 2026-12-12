@@ -112,7 +112,7 @@ const readMarker = (slug: string, now: number) => {
 }
 
 /**
- * `POST /api/apps/:slug/connect`.
+ * `POST /api/v1/integrations/apps/:slug/connect`.
  *
  * Exposed on its own because the response is the whole contract — the three
  * outcomes a caller may have to render — and because a caller that only wants
@@ -128,7 +128,7 @@ export const useConnectApp = (slug: string) => {
       const body = scope.scopeId
         ? { scopeId: scope.scopeId, scopeType: scope.scopeType }
         : { scopeType: scope.scopeType }
-      return apiClient.post<unknown>(`/api/apps/${encodeURIComponent(slug)}/connect`, body)
+      return apiClient.post<unknown>(`/api/v1/integrations/apps/${encodeURIComponent(slug)}/connect`, body)
     },
   })
 }
@@ -144,7 +144,7 @@ export const useAddCustomApp = () => {
 
   return useMutation({
     mutationFn: (input: CustomAppInput) =>
-      apiClient.post<CustomAppResult>('/api/apps/custom', input),
+      apiClient.post<CustomAppResult>('/api/v1/integrations/apps/custom', input),
     onSuccess: (result) => {
       queryClient.setQueryData(appKeys.detail(result.app.slug ?? result.app.id), result.app)
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
@@ -163,7 +163,7 @@ export const useSetAppConnectionSecret = () => {
 
   return useMutation({
     mutationFn: (input: { connectionId: string; secret: string; shared: boolean }) =>
-      apiClient.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
+      apiClient.post<{ placement: string }>(`/api/v1/integrations/mcp/instances/${input.connectionId}/secret`, {
         secret: input.secret,
         shared: input.shared,
       }),
@@ -238,7 +238,7 @@ export const useAppConnectFlow = (input: {
     async (connectionId: string): Promise<boolean> => {
       try {
         const detail = await apiClient.get<AppDetailRecord>(
-          `/api/apps/${encodeURIComponent(slug)}`,
+          `/api/v1/integrations/apps/${encodeURIComponent(slug)}`,
         )
         queryClient.setQueryData(appKeys.detail(slug), detail)
         const connected = detail.connections.some(

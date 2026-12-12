@@ -15,13 +15,13 @@ import { deepWaterBundleMarkerKey } from '@nessie/runtime'
 import {
   LedgerDeepWaterActiveRunsError,
   ensureDeepWaterTeamInstance,
-} from '../src/services/deepwater-activation.js'
+} from '../src/sections/integrations/services/deepwater-activation.js'
 import {
   DEEP_WATER_AGENT_ACCESS_ERROR_CODES,
   DeepWaterAgentAccessError,
   loadDeepWaterPolicyKeys,
   setDeepWaterAgentAccess,
-} from '../src/services/deepwater-agent-access.js'
+} from '../src/sections/integrations/services/deepwater-agent-access.js'
 import {
   briefDescriptors,
   launcherTeam,

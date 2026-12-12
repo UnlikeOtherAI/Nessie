@@ -132,12 +132,12 @@ file is the rule**.
   builtin ([personal-assistant-tools.md](personal-assistant-tools.md)); the
   projected MCP tools still need its grant, and the updater only records runs
   those tools claimed. Owners use
-  the targeted `/api/mcp/tools/.../policy-targets/...` mutation (one locked
+  the targeted `/api/v1/integrations/mcp/tools/.../policy-targets/...` mutation (one locked
   policy-key merge, never a full-policy replacement); canonical DeepWater rows
   take the team-transition lock, re-read their projection generation, then take
   the agent lock. Its minimal target list
   includes the Personal Assistant without exposing PA bindings/activity through
-  `/api/agents`. `/api/integrations/products/deep-water/agent-access`
+  `/api/agents`. `/api/v1/integrations/products/deep-water/agent-access`
   manages/reads the manifest's MCP projections plus `deep_water_run_update` as
   one exact bundle whose size is derived from the manifest, never hard-coded;
   the updater counts only while its registry row is enabled and active, matching
@@ -145,7 +145,7 @@ file is the rule**.
   grant's final enablement/instance/policy reads are linearized under the team
   lock then agent-policy lock. Whether a person can start research is the
   `research` readiness on the `deep-water` entry of
-  `GET /api/integrations/products` (`ready`, `team_off`, `contract_outdated`,
+  `GET /api/v1/integrations/products` (`ready`, `team_off`, `contract_outdated`,
   `account_not_linked`, `unavailable`): the team switch, an active connector on
   the brief contract, Nessie's Ledger configuration, and the viewer's linked UOA
   identity for this team. The Personal Assistant's grants are **not** an input
@@ -401,7 +401,7 @@ worker and card are built on them.
   one predicate for lists, detail, the card and artifacts: the origin thread's
   live chain for anyone in it, the full source basis for the requester's
   portable reach, and a person's brief stays private until it is launched.
-- **One research list.** `GET /api/integrations/products/deep-water/research-runs?cursor&limit`
+- **One research list.** `GET /api/v1/integrations/products/deep-water/research-runs?cursor&limit`
   answers `{items: ResearchRunView[], meta}`, newest first, every row — brief
   or launcher — through `isDeepWaterRunVisible` and the one view mapper.
   `listVisibleDeepWaterRuns` reads at most 500 rows per request (five batches
@@ -424,7 +424,7 @@ Both ways into a brief end in the same Ledger calls over the run's own team
 connector, and the same projection applies every answer.
 
 - **The brief API** (`api/src/routes/integrations/research-run*.ts`, under
-  `/api/integrations/products/deep-water/research-runs`): the list, one
+  `/api/v1/integrations/products/deep-water/research-runs`): the list, one
   research, its brief, and the person's actions — open (`POST`), reply
   (`/messages`), Start (`/start`), `/cancel` and `/deliver`. The API holds no
   DeepWater identity path (contract D10): each action is checked under the
@@ -767,7 +767,7 @@ and relays none of it. The contract is DeepWater's
 examples and HMAC test vector are Nessie's fixture
 (`api/test/fixtures/deepwater-research-event.v1.examples.json`).
 
-- **The receiver**, `POST /api/integrations/deep-water/events`
+- **The receiver**, `POST /api/v1/integrations/deep-water/events`
   (`deep-water-events.ts`), is public and never changes a run. In order
   (`authenticateDeepWaterEvent`): 503 `DEEP_WATER_EVENTS_UNCONFIGURED` without
   `DEEPWATER_EVENTS_SECRET` (at least 32 characters; DeepWater holds it as

@@ -1,3 +1,4 @@
+import type { CredentialStore } from '@nessie/dashboard'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { PrismaClient } from '@prisma/client'
 import type {
@@ -64,9 +65,8 @@ export type RouteDeps = ServerContext & {
    * connector UI does.
    */
   mcpSecretStore: SecretStore
-  /**
-   * Process-wide spreadsheet context shared between the `knowledge` section
-   * and the MCP endpoint so both read the same model cache and presence budget.
-   */
+  /** Shared write-only credential store for dashboard sources and secret cards. */
+  dashboardCredentials?: CredentialStore
+  /** Process-wide spreadsheet service shared between knowledge routes and `/mcp`. */
   spreadsheetContext?: SpreadsheetRouteContext
 }

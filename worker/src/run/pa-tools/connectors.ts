@@ -30,7 +30,7 @@ export {
  *
  * The PA acts as its owner, so every operation here re-derives the acting
  * user's rights from the database via the same `@nessie/mcp-manage` helpers
- * the `/api/mcp/*` routes use: members self-serve at their own user scope,
+ * the `/api/v1/integrations/mcp/*` routes use: members self-serve at their own user scope,
  * owners/admins can additionally install at the shared scopes ("make this
  * available to the whole team/org"). Credentials enter through the masked
  * card or Settings form, never a model tool argument.

@@ -10,8 +10,8 @@ import {
   normalizeUserCode,
   redeemDeviceAuthorization,
   startDeviceAuthorization,
-} from '../src/services/mcp-agent/device-authorization.js'
-import { verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
+} from '../src/sections/integrations/services/mcp-agent/device-authorization.js'
+import { verifyAgentAccessCredential } from '../src/sections/integrations/services/mcp-agent/agent-credential.js'
 
 // Pairing is the only way an agent gets access, so the properties worth pinning
 // are the ones that stop it granting more than a human chose: single use, no

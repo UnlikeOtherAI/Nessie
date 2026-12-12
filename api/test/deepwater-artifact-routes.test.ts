@@ -11,7 +11,7 @@ import Fastify, { type FastifyReply } from 'fastify'
 import {
   registerDeepWaterArtifactRoutes,
   type DeepWaterArtifactRouteDeps,
-} from '../src/routes/integrations/deep-water-artifacts.js'
+} from '../src/sections/integrations/routes/integrations/deep-water-artifacts.js'
 
 /**
  * A finished research's artifacts (Water plan nessie.md §7.9, amendments N6)
@@ -204,24 +204,26 @@ const buildApp = async (s: Seed, actor: () => AuthorizedActionContext) => {
       return attachment && body ? { stream: Readable.from([body]), attachment } : null
     },
   }
-  registerDeepWaterArtifactRoutes(app, {
-    prisma: s.prisma,
-    fileService,
-    requireActorContext: () => actor(),
-    requireUserActor: (context: AuthorizedActionContext, reply: FastifyReply) => {
-      if (context.actor.actorType === 'user') return true
-      void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
-      return false
-    },
-    // A local organisation: membership is the live entitlement.
-    resolveLiveEntitlements: (prisma, input) => resolveLiveEntitlements(prisma, input, { uoaConfigured: false }),
-  } as unknown as DeepWaterArtifactRouteDeps)
+  await app.register(async (scoped) => {
+    registerDeepWaterArtifactRoutes(scoped, {
+      prisma: s.prisma,
+      fileService,
+      requireActorContext: () => actor(),
+      requireUserActor: (context: AuthorizedActionContext, reply: FastifyReply) => {
+        if (context.actor.actorType === 'user') return true
+        void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
+        return false
+      },
+      // A local organisation: membership is the live entitlement.
+      resolveLiveEntitlements: (prisma, input) => resolveLiveEntitlements(prisma, input, { uoaConfigured: false }),
+    } as unknown as DeepWaterArtifactRouteDeps)
+  }, { prefix: '/api/v1/integrations' })
   await app.ready()
   return app
 }
 
 const path = (runId: string, artifact: string) =>
-  `/api/integrations/products/deep-water/research-runs/${runId}/artifacts/${artifact}`
+  `/api/v1/integrations/products/deep-water/research-runs/${runId}/artifacts/${artifact}`
 
 dbTest('the requester downloads the exact report and sources, and copies the markdown', async (t) => {
   const s = await seed()

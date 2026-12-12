@@ -10,7 +10,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { DEEPCRM_CATALOG_ID } from '../src/db/seed-connectors.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import type { DeepCrmFreshList, DeepCrmProbeFn, DeepCrmProbeInput } from '../src/services/deepcrm-sync.js'
+import type { DeepCrmFreshList, DeepCrmProbeFn, DeepCrmProbeInput } from '../src/sections/integrations/services/deepcrm-sync.js'
 
 /**
  * A real organisation bound to UOA with two teams, three people and two

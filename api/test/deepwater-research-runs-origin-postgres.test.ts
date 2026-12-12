@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { resolveDeepWaterResearchReadiness } from '../src/services/deepwater-research-readiness.js'
+import { resolveDeepWaterResearchReadiness } from '../src/sections/integrations/services/deepwater-research-readiness.js'
 import { RUNS, drafted, open, withBriefApi, type BriefApiFixture } from './deepwater-research-runs-fixture.js'
 
 /**

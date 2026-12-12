@@ -166,7 +166,7 @@ export type DeepSignalSignalKind = z.infer<typeof DeepSignalSignalKindSchema>
  * `deepsignal.insight.fanout` queue job — one verified `insight.surfaced`
  * webhook delivery, already authenticated and routed to its organisation.
  *
- * The receiver (`POST /api/integrations/deepsignal/events`) verifies the HMAC,
+ * The receiver (`POST /api/v1/integrations/deepsignal/events`) verifies the HMAC,
  * resolves the signing organisation and the payload's enabled team, and then
  * enqueues; the recipient fan-out — a channel, a thread, a binding and a digest
  * transaction *per linked team member* — runs here. It used to run inline, so

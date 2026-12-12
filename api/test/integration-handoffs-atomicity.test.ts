@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
-import { createPersonalAssistantIntegrationHandoff } from '../src/services/integration-handoffs.js'
+import { createPersonalAssistantIntegrationHandoff } from '../src/sections/integrations/services/integration-handoffs.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'

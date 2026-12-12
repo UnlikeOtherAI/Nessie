@@ -68,9 +68,9 @@ Root app layout:
   there is no secondary DeepSignal OAuth tab. The webhook HMAC secret is a
   separate per-org credential and cannot reuse an app key.
 - The live routes are
-  `POST /api/integrations/products/deepsignal/activate`,
-  `POST .../deactivate`, `POST /api/channels/:channelId/external-sync`, and
-  `POST /api/integrations/deepsignal/events`.
+  `POST /api/v1/integrations/products/deepsignal/activate`,
+  `POST .../deactivate`, `POST /api/v1/integrations/channels/:channelId/external-sync`, and
+  `POST /api/v1/integrations/deepsignal/events`.
 
 ### 2.0a Live first-party DeepWater grant boundary
 
@@ -85,33 +85,33 @@ Root app layout:
   again, which upgrades the connector in place and re-grants every agent
   holding the team's bundle marker.
 - Owners manage individual explicit entries on `/admin/advanced/tools` through
-  `GET /api/mcp/tools/policy-targets` and targeted per-entry `PATCH` requests.
+  `GET /api/v1/integrations/mcp/tools/policy-targets` and targeted per-entry `PATCH` requests.
   This minimal target list includes the Personal Assistant without widening the
   normal `/api/agents` response or exposing private assistant bindings/activity.
   Each write merges one key under a database lock, preserving all unrelated
   allow and deny entries. DeepWater projections lock team transition first and
   re-read the current projection before taking the agent lock.
-- `GET/PATCH /api/integrations/products/deep-water/agent-access` reports and
+- `GET/PATCH /api/v1/integrations/products/deep-water/agent-access` reports and
   changes that bundle for the Personal Assistant or shared agents. Grant and
   revoke take the team transition lock, re-read the current projection, then
   take the agent-policy lock. The updater counts only while its registry entry
   is enabled and active, matching worker exposure, so a stale policy allow
   cannot authorize metered work.
 - Whether a person can start research is the `research` readiness on the
-  `deep-water` entry of `GET /api/integrations/products` (`ready`, `team_off`,
+  `deep-water` entry of `GET /api/v1/integrations/products` (`ready`, `team_off`,
   `contract_outdated`, `account_not_linked`, `unavailable`): the team switch,
   an active connector on the brief contract, Nessie's Ledger configuration,
   and the viewer's linked UOA identity for the team. The Personal Assistant's
   grants are not an input, because a person's brief never goes through an
   agent. Every research starts as a brief: a person opens one through the brief
-  API (`/api/integrations/products/deep-water/research-runs`), an agent through
+  API (`/api/v1/integrations/products/deep-water/research-runs`), an agent through
   `research_scope_start`. A brief is created only under the team transition
   lock, which re-reads the team switch and its brief-contract connector; an
   agent's claim also takes that agent's policy lock and re-reads its grant
   there, before the call leaves.
 - DeepWater pushes each research's progress, settled planner turns and
   outcome to the public, HMAC-signed
-  `POST /api/integrations/deep-water/events` (`DEEPWATER_EVENTS_SECRET`; 503
+  `POST /api/v1/integrations/deep-water/events` (`DEEPWATER_EVENTS_SECRET`; 503
   without it). Progress streams to the research card; a turn or an outcome
   only triggers the read the worker's Ledger watch makes, which stays the
   backstop ([DeepWater](standards/deepwater.md), "Research events from
@@ -121,7 +121,7 @@ Root app layout:
   subtask children strip them. PA bootstrap config cannot inject them, generic
   agent responses redact provenance markers, and the agent page's Access tab
   saves a protected switch only through the owner's targeted
-  `PATCH /api/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId`, never
+  `PATCH /api/v1/integrations/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId`, never
   the generic agent update; research is granted on the research service's
   page. Generic shared-agent creation, listing, parent
   selection, hierarchy/status/activity/realtime reads, and channel binding are
@@ -644,7 +644,7 @@ message carries only `metadata.agentCard = { cardId, schemaVersion }`.
   message's disclosure basis; an unreadable card 404s exactly like an absent one.
 - `POST /api/agent-cards/:cardId/respond` — `{ actionKey, values?, secrets? }`.
   One transaction: claim `open → resolved`, place any secret through the same
-  seam and authorization as `POST /api/mcp/instances/:id/secret`, and write the
+  seam and authorization as `POST /api/v1/integrations/mcp/instances/:id/secret`, and write the
   response as a `user` message stamped `metadata.agentCardResponse`. A run
   parked on the card is resumed by the press; otherwise the card's agent is
   woken. Errors: `404 CARD_NOT_FOUND`, `403 CARD_NOT_RESPONDENT`,
@@ -675,7 +675,7 @@ Full behaviour: [plans/2026-09-01-agent-chat-cards.md](plans/2026-09-01-agent-ch
 
 ## 7) MCP server and adapter (`src/mcp/server.ts`, `src/mcp/adapter.ts`)
 
-> **REMOVED — legacy `src/` only.** The JSON-RPC MCP server documented in this section (`GET /mcp`, `POST /mcp`, `tools/list`, `send_message`, `invoke_tool`, and the 37 tools below) existed only in the legacy `src/` tree, which is being deleted. The live `api/` server has no JSON-RPC `/mcp` endpoint. The live API exposes a **REST connector-management surface** under `/api/mcp/*` — see `api/src/routes/mcp.ts` for the authoritative current surface. The sections below are retained as a historical record of what was removed.
+> **REMOVED — legacy `src/` only.** The JSON-RPC MCP server documented in this section (`GET /mcp`, `POST /mcp`, `tools/list`, `send_message`, `invoke_tool`, and the 37 tools below) existed only in the legacy `src/` tree, which is being deleted. The live `api/` server has no JSON-RPC `/mcp` endpoint. The live API exposes a **REST connector-management surface** under `/api/v1/integrations/mcp/*` — see `api/src/routes/mcp.ts` for the authoritative current surface. The sections below are retained as a historical record of what was removed.
 
 ### 7.1 MCP JSON-RPC methods
 
@@ -1010,7 +1010,7 @@ revision the caller edited, as a bare number, a quoted one, or a weak ETag:
 
 | Route | Version token | Conflict code |
 | --- | --- | --- |
-| `PUT /api/dashboards/{id}/layout` | `Dashboard.revision` | `DASHBOARD_REVISION_CONFLICT` |
+| `PUT /api/v1/integrations/dashboards/{id}/layout` | `Dashboard.revision` | `DASHBOARD_REVISION_CONFLICT` |
 | `PUT /api/v1/workflows/{workflowTemplateId}` | `WorkflowTemplate.version` | `WORKFLOW_TEMPLATE_VERSION_CONFLICT` |
 | `PATCH /api/v1/knowledge/pages/{pageId}` | `KnowledgePage.revision` | `KNOWLEDGE_PAGE_REVISION_CONFLICT` |
 

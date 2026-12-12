@@ -246,7 +246,7 @@ type ToolSearchDocument = {
 // from shared-type-contracts-spec.md. Additional response headers: ETag for cache invalidation.
 // Note: tool search uses limit defaults of 25/100 (not 50/200) because search results
 // carry heavier payloads (overview, instructions, searchableText). CRUD list endpoints
-// on /api/tools use the standard 50/200 pagination defaults.
+// on /api/v1/integrations/tools use the standard 50/200 pagination defaults.
 type ToolSearchResult = ApiResponse<ToolSearchDocument[]>;
 ```
 
@@ -506,12 +506,12 @@ All endpoints use `/api/` prefix per [hosted-app-architecture.md](./hosted-app-a
 
 ### 9.1 Tool registry endpoints
 
-- `GET /api/tools` — list all tool registry entries + schema metadata. Supports discovery query params (section 5.2).
-- `GET /api/tools/{toolId}` — get single tool entry.
-- `POST /api/tools` — register custom tool metadata and schema descriptor.
-- `PATCH /api/tools/{toolId}` — update tool metadata.
-- `DELETE /api/tools/{toolId}` — unregister (if permitted by policy).
-- `POST /api/tools/search` — full-text search with filters and pagination.
+- `GET /api/v1/integrations/tools` — list all tool registry entries + schema metadata. Supports discovery query params (section 5.2).
+- `GET /api/v1/integrations/tools/{toolId}` — get single tool entry.
+- `POST /api/v1/integrations/tools` — register custom tool metadata and schema descriptor.
+- `PATCH /api/v1/integrations/tools/{toolId}` — update tool metadata.
+- `DELETE /api/v1/integrations/tools/{toolId}` — unregister (if permitted by policy).
+- `POST /api/v1/integrations/tools/search` — full-text search with filters and pagination.
 
 ### 9.2 Tool grant endpoints
 
@@ -526,11 +526,11 @@ All endpoints use `/api/` prefix per [hosted-app-architecture.md](./hosted-app-a
 
 ### 9.3 Bundle import endpoints
 
-- `POST /api/tools/bundles/import` — import a NessieToolBundle manifest. Validates schema, signature, policy. Creates tools in `pending_review` state.
-- `GET /api/tools/bundles` — list imported bundles.
-- `GET /api/tools/bundles/{bundleId}` — get bundle details.
-- `POST /api/tools/bundles/{bundleId}/approve` — approve bundle (tools become enabled).
-- `POST /api/tools/bundles/{bundleId}/reject` — reject bundle.
+- `POST /api/v1/integrations/tools/bundles/import` — import a NessieToolBundle manifest. Validates schema, signature, policy. Creates tools in `pending_review` state.
+- `GET /api/v1/integrations/tools/bundles` — list imported bundles.
+- `GET /api/v1/integrations/tools/bundles/{bundleId}` — get bundle details.
+- `POST /api/v1/integrations/tools/bundles/{bundleId}/approve` — approve bundle (tools become enabled).
+- `POST /api/v1/integrations/tools/bundles/{bundleId}/reject` — reject bundle.
 
 ### 9.4 Prompt layer endpoints
 

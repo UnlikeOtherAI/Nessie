@@ -105,6 +105,158 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'api/src/sections/agents/services/run-thinking.ts -> api/src/services/tool-call-attachments',
     'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
   ],
+  [
+    'api/src/sections/integrations/deps.ts -> api/src/routes/knowledge-spreadsheets-context',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/integrations/routes/apps.ts -> api/src/routes/uploads',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/integrations/routes/integrations/deep-water-artifacts.ts -> api/src/routes/uploads',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/integrations/routes/integrations/handoffs.ts -> api/src/contracts/team',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/routes/integrations/handoffs.ts -> api/src/contracts/messaging',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/integrations/routes/integrations/products.ts -> api/src/services/personal-assistant',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/integrations/routes/integrations/research-run-origin.ts -> api/src/services/message-read-state',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/integrations/routes/integrations/research-run-origin.ts -> api/src/services/personal-assistant',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/integrations/routes/mcp-endpoint.ts -> api/src/routes/knowledge-base-access',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/integrations/routes/mcp-endpoint.ts -> api/src/routes/knowledge-spreadsheets-context',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/integrations/routes/mcp-endpoint.ts -> api/src/mcp/server',
+    'Inbound MCP tool server stays in api/src/mcp/ while it bridges unmigrated tasks/knowledge/comms sections.',
+  ],
+  [
+    'api/src/sections/integrations/routes/mcp-endpoint.ts -> api/src/mcp/tool-context',
+    'Inbound MCP tool context stays in api/src/mcp/ while it bridges unmigrated tasks/knowledge/comms sections.',
+  ],
+  [
+    'api/src/sections/integrations/routes/mcp-endpoint.ts -> api/src/services/policy',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/integrations/routes/mcp-endpoint.ts -> api/src/services/tasks',
+    'Moves to sections/tasks/public.ts when the tasks section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/integrations/routes/mcp/shared.ts -> api/src/services/agent-tool-policy',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/integrations/routes/mcp/tools.ts -> api/src/services/agent-tool-policy',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/integrations/routes/mcp/tools.ts -> api/src/services/agent-tool-policy-registry',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/integrations/services/capabilities.ts -> api/src/services/run-access',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/integrations/services/deepcrm-activation.ts -> api/src/services/approval-resume',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/integrations/services/deepcrm-activation.ts -> api/src/services/comms/customer-provider-resolution',
+    'Moves to sections/comms/public.ts when the comms section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/integrations/services/deepcrm-agent-tools.ts -> api/src/services/comms/access',
+    'Moves to sections/comms/public.ts when the comms section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/integrations/services/deepcrm-readiness.ts -> api/src/services/uoa-roles',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/services/deepcrm-sync.ts -> api/src/services/comms/customer-provider-resolution',
+    'Moves to sections/comms/public.ts when the comms section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/integrations/services/deepwater-research-run-access.ts -> api/src/services/message-read-state',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/integrations/services/integration-handoffs.ts -> api/src/contracts/team',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/services/integration-handoffs.ts -> api/src/contracts/messaging',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/integrations/services/integration-handoffs.ts -> api/src/services/message-delivery',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/integrations/services/integration-handoffs.ts -> api/src/services/message-read-model',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/integrations/services/integration-handoffs.ts -> api/src/services/personal-assistant',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/integrations/services/integrations.ts -> api/src/services/external-organization',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/services/integrations.ts -> api/src/services/team-target',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/services/integrations.ts -> api/src/services/identity-display',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/services/integrations.ts -> api/src/services/uoa-directory-cache',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/services/integrations.ts -> api/src/services/uoa-session',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/services/integrations.ts -> api/src/services/team-invite-alerts',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/services/integrations.ts -> api/src/services/user-session-lock',
+    'Moves to sections/identity/public.ts when the identity section migrates (Phase 2).',
+  ],
+  [
+    'api/src/sections/integrations/services/tool-call-attachments.ts -> api/src/services/attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/integrations/services/tool-grants.ts -> api/src/services/agent-tool-policy',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
 ])
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?\s+from\s+['"](\.\.?\/[^'"]+)['"]|import\s*\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g

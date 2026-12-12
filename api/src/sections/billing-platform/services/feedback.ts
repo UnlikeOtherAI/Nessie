@@ -3,7 +3,7 @@ import type { NessieConfig } from '@nessie/config'
 import type { FeedbackRecord } from '@nessie/schemas'
 
 import { canAccessAttachment, isRelinkableAttachment } from '../../knowledge/public.js'
-import { createGithubIssue } from '../../../services/github.js'
+import { createGithubIssue } from '../../integrations/public.js'
 
 export type FeedbackOwner = {
   organizationId: string

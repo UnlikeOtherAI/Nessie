@@ -17,7 +17,7 @@ import { z } from 'zod'
  * URL, which is the one thing a source list must not do.
  *
  * Paging is live. The card renders the page the agent fetched; `Next` runs the
- * next page through `POST /api/web-search`, signed as the person who clicked,
+ * next page through `POST /api/v1/integrations/web-search`, signed as the person who clicked,
  * so a card is a place to search from rather than a snapshot of one search.
  */
 
@@ -105,7 +105,7 @@ export const readWebSearchCard = (metadata: unknown): WebSearchCard | null => {
 }
 
 /**
- * `POST /api/web-search` — the card's pager, and the only human-initiated
+ * `POST /api/v1/integrations/web-search` — the card's pager, and the only human-initiated
  * search door. It runs the same Ledger-routed search the builtin tool runs,
  * signed as the person who clicked, so the spend is attributed to them.
  */

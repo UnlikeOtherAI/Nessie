@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { registerMcpRoutes } from '../src/routes/mcp.js'
+import { registerMcpRoutes } from '../src/sections/integrations/routes/mcp.js'
 import type { SecretStore } from '@nessie/mcp-manage'
 
 /**

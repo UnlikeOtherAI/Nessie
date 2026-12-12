@@ -154,7 +154,7 @@ const callableRowsByInstance = (
  * The channels this caller may see an agent working in, from the one predicate
  * that decides it for `GET /api/agents` and the Agents page.
  *
- * Imported rather than restated on purpose: `/api/apps/:slug` is
+ * Imported rather than restated on purpose: `/api/v1/integrations/apps/:slug` is
  * member-readable and must not name an agent the agents list would withhold,
  * so if that rule ever changes this surface has to change with it. A copy here
  * would drift silently and leak exactly the agents the original started hiding.

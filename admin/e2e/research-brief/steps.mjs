@@ -140,7 +140,7 @@ export const walkNewBrief = async (page, snap) => {
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
   await page.getByTestId('research-brief-replying').waitFor()
   const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
+    call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs'))
   assert.deepEqual(created.body.origin, {
     channelId: '40000000-0000-4000-8000-000000000001',
     kind: 'thread',
@@ -159,7 +159,7 @@ export const walkReplyThreadBrief = async (page) => {
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
   await page.getByTestId('research-brief-replying').waitFor()
   const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
+    call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs'))
   assert.deepEqual(created.body.origin, {
     channelId: '40000000-0000-4000-8000-000000000001',
     kind: 'thread',
@@ -176,7 +176,7 @@ export const walkStartAgain = async (page) => {
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
   await page.getByTestId('research-brief-replying').waitFor()
   const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
+    call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs'))
   assert.deepEqual(created.body.origin, {
     channelId: '40000000-0000-4000-8000-000000000001',
     kind: 'thread',
@@ -193,7 +193,7 @@ export const walkBriefElsewhere = async (page) => {
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
   await page.getByTestId('research-brief-replying').waitFor()
   const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
+    call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs'))
   assert.deepEqual(created.body.origin, {
     channelId: '40000000-0000-4000-8000-000000000003',
     kind: 'thread',
@@ -243,7 +243,7 @@ export const walkOlderCard = async (page) => {
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
   await page.getByTestId('research-brief-replying').waitFor()
   const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
+    call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs'))
   assert.deepEqual(created.body.origin, {
     channelId: '40000000-0000-4000-8000-000000000003',
     kind: 'thread',

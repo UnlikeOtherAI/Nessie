@@ -113,7 +113,7 @@ export const accessOwner = async (browser, viewport) => {
   await page.getByRole('button', { name: 'Save changes' }).click()
   const sent = (await waitForWrites(page, before + 2)).slice(before)
   assert.deepEqual(sent.map((call) => `${call.method} ${call.path}`), [
-    `PATCH /api/mcp/tools/policy-targets/${AGENT}`,
+    `PATCH /api/v1/integrations/mcp/tools/policy-targets/${AGENT}`,
     `PUT /api/v1/agents/${AGENT}`,
   ], 'the batch grant, then the generic PUT')
   assert.deepEqual(sent[0].body, {

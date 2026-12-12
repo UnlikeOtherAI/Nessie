@@ -9,9 +9,9 @@ import {
   buildOAuthCallbackPage,
   registerMcpOAuthRoutes,
   resolveAdminOrigin,
-} from '../src/routes/mcp/oauth.js'
+} from '../src/sections/integrations/routes/mcp/oauth.js'
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
-import { registerWellKnownOAuthClientRoutes } from '../src/routes/well-known-oauth-client.js'
+import { registerWellKnownOAuthClientRoutes } from '../src/sections/integrations/routes/well-known-oauth-client.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 import type { SecretStore } from '@nessie/mcp-manage'
 
@@ -64,14 +64,16 @@ const makeApp = (
     ...configOverrides,
   }
   beforeRoutes?.(app)
-  registerMcpOAuthRoutes(app, {
-    prisma: {} as unknown as PrismaClient,
-    config,
-    rateLimiter,
-    requireActorContext: () => null,
-    requireOwner: () => false,
-    oauthSecretStore,
-  })
+  void app.register(async (scoped) => {
+    registerMcpOAuthRoutes(scoped, {
+      prisma: {} as unknown as PrismaClient,
+      config,
+      rateLimiter,
+      requireActorContext: () => null,
+      requireOwner: () => false,
+      oauthSecretStore,
+    })
+  }, { prefix: '/api/v1/integrations' })
   return app
 }
 
@@ -91,17 +93,17 @@ test('global authentication hook leaves only the OAuth callback public', async (
 
   const callback = await app.inject({
     method: 'GET',
-    url: '/api/mcp/oauth/callback?error=access_denied',
+    url: '/api/v1/integrations/mcp/oauth/callback?error=access_denied',
   })
   assert.equal(callback.statusCode, 400)
   assert.equal(authenticatedRequests.length, 0)
 
   const start = await app.inject({
     method: 'POST',
-    url: '/api/mcp/instances/instance-1/oauth/start',
+    url: '/api/v1/integrations/mcp/instances/instance-1/oauth/start',
   })
   assert.equal(start.statusCode, 401)
-  assert.deepEqual(authenticatedRequests, ['/api/mcp/instances/:instanceId/oauth/start'])
+  assert.deepEqual(authenticatedRequests, ['/api/v1/integrations/mcp/instances/:instanceId/oauth/start'])
   await app.close()
 })
 
@@ -111,7 +113,7 @@ test('OAuth callback collapses HTML/script payload in `error` to invalid_request
   const malicious = '<htmltag>"><script>alert(1)</script>'
   const response = await app.inject({
     method: 'GET',
-    url: `/api/mcp/oauth/callback?error=${encodeURIComponent(malicious)}`
+    url: `/api/v1/integrations/mcp/oauth/callback?error=${encodeURIComponent(malicious)}`
       + `&error_description=${encodeURIComponent('<img src=x onerror=alert(2)>')}`,
   })
   assert.equal(response.statusCode, 400)
@@ -148,7 +150,7 @@ test('OAuth callback echoes a whitelisted RFC 6749 error code verbatim', async (
   const app = makeApp()
   const response = await app.inject({
     method: 'GET',
-    url: '/api/mcp/oauth/callback?error=access_denied',
+    url: '/api/v1/integrations/mcp/oauth/callback?error=access_denied',
   })
   assert.equal(response.statusCode, 400)
   const body = JSON.parse(response.body) as {
@@ -170,7 +172,7 @@ test('OAuth callback never reflects upstream error_description to the client', a
   const secret = 'totally-private-server-state-leaked-via-description'
   const response = await app.inject({
     method: 'GET',
-    url: `/api/mcp/oauth/callback?error=server_error`
+    url: `/api/v1/integrations/mcp/oauth/callback?error=server_error`
       + `&error_description=${encodeURIComponent(secret)}`,
   })
   assert.equal(response.statusCode, 400)
@@ -305,7 +307,7 @@ test('callback HTML takes its origin from config, never from request input', asy
     const hostile = 'https://evil.example'
     const response = await app.inject({
       method: 'GET',
-      url: '/api/mcp/oauth/callback?error=access_denied'
+      url: '/api/v1/integrations/mcp/oauth/callback?error=access_denied'
         + `&origin=${encodeURIComponent(hostile)}`
         + `&redirect_uri=${encodeURIComponent(hostile)}`
         + `&return_to=${encodeURIComponent(hostile)}`,
@@ -338,7 +340,7 @@ test('callback HTML still collapses a hostile ?error payload', async () => {
     const malicious = '</script><script>alert(1)</script>'
     const response = await app.inject({
       method: 'GET',
-      url: `/api/mcp/oauth/callback?error=${encodeURIComponent(malicious)}`
+      url: `/api/v1/integrations/mcp/oauth/callback?error=${encodeURIComponent(malicious)}`
         + `&error_description=${encodeURIComponent('<img src=x onerror=alert(2)>')}`,
       headers: { accept: 'text/html' },
     })
@@ -371,7 +373,7 @@ test('callback keeps the JSON error contract for non-browser callers', async () 
     const app = makeApp()
     const response = await app.inject({
       method: 'GET',
-      url: '/api/mcp/oauth/callback?error=access_denied',
+      url: '/api/v1/integrations/mcp/oauth/callback?error=access_denied',
     })
     assert.equal(response.statusCode, 400)
     const body = JSON.parse(response.body) as { error?: { code?: string } }
@@ -411,7 +413,7 @@ test('CIMD document is self-addressed and declares the real callback URI', async
     assert.equal(doc['client_id'], 'https://api.example.test/.well-known/oauth-client')
     assert.equal(doc['client_name'], 'Nessie')
     assert.deepEqual(doc['redirect_uris'], [
-      'https://api.example.test/api/mcp/oauth/callback',
+      'https://api.example.test/api/v1/integrations/mcp/oauth/callback',
     ])
     assert.deepEqual(doc['grant_types'], ['authorization_code', 'refresh_token'])
     assert.deepEqual(doc['response_types'], ['code'])

@@ -8,7 +8,7 @@ import {
   MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY,
 } from '@nessie/mcp-manage'
 
-import { getAppConnectionRequestPresenter } from '../src/services/app-connection-request-presenter.js'
+import { getAppConnectionRequestPresenter } from '../src/sections/integrations/services/app-connection-request-presenter.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'

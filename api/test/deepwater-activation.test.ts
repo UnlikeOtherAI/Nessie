@@ -9,8 +9,8 @@ import {
   LedgerDeepWaterActiveRunsError,
   NESSIE_LEDGER_APP_API_KEY_ENV,
   removeDeepWaterTeamInstance,
-} from '../src/services/deepwater-activation.js'
-import { getIntegrationPluginManifest } from '../src/services/integration-plugin-manifests.js'
+} from '../src/sections/integrations/services/deepwater-activation.js'
+import { getIntegrationPluginManifest } from '../src/sections/integrations/services/integration-plugin-manifests.js'
 import {
   asDeepWaterActivationPrisma as asPrisma,
   DEEP_WATER_CATALOG_ID,

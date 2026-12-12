@@ -394,7 +394,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Connected tools</td>
-          <td><code>/api/mcp</code></td>
+          <td><code>/api/v1/integrations/mcp</code></td>
           <td>MCP servers this instance calls out to. See <a href="/docs/mcp">MCP and connected tools</a>.</td>
         </tr>
         <tr>

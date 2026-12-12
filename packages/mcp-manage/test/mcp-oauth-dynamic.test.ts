@@ -177,7 +177,7 @@ test('startOAuth dynamic mode discovers, registers a client, and builds a PKCE a
     secretStore: secretStore(refs),
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+    callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     discovery: { fetchImpl: discoveryFetch() },
   })
 
@@ -190,7 +190,7 @@ test('startOAuth dynamic mode discovers, registers a client, and builds a PKCE a
   assert.equal(url.searchParams.get('resource'), SERVER)
   assert.equal(
     url.searchParams.get('redirect_uri'),
-    'https://api.example/api/mcp/oauth/callback',
+    'https://api.example/api/v1/integrations/mcp/oauth/callback',
   )
   // Client persisted per (org, issuer).
   assert.equal(capture.clientUpserts.length, 1)
@@ -211,7 +211,7 @@ test('startOAuth dynamic mode reuses an existing registered client for the same 
     existingClient: {
       clientId: 'existing-client',
       clientSecretRef: null,
-      redirectUris: ['https://api.example/api/mcp/oauth/callback'],
+      redirectUris: ['https://api.example/api/v1/integrations/mcp/oauth/callback'],
     },
   })
   const result = await startOAuth({
@@ -219,7 +219,7 @@ test('startOAuth dynamic mode reuses an existing registered client for the same 
     store: createInMemoryStateStore(),
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+    callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     discovery: { fetchImpl: discoveryFetch() },
   })
   const url = new URL(result.authorizationUrl)
@@ -236,7 +236,7 @@ test('startOAuth reports when a provider declines dynamic client registration', 
       store: createInMemoryStateStore(),
       instanceId: 'instance-1',
       actorContext,
-      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
       discovery: { fetchImpl: discoveryFetch(403) },
     }),
     (error: unknown) =>
@@ -257,7 +257,7 @@ test('startOAuth refuses a managed first-party product before discovery', async 
       store: createInMemoryStateStore(),
       instanceId: 'instance-1',
       actorContext,
-      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
       discovery: {
         fetchImpl: (async () => {
           discovered = true
@@ -284,7 +284,7 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
     actorId: USER,
     expiresAt: Date.now() + 60_000,
     mode: 'dynamic',
-    redirectUri: 'https://api.example/api/mcp/oauth/callback',
+    redirectUri: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     codeVerifier: 'verifier-abc',
     clientId: 'dyn-client-1',
     tokenEndpoint: `${AS}/token`,
@@ -305,7 +305,7 @@ test('completeOAuth dynamic mode exchanges with PKCE + resource and credentials 
     tokenExchange,
     state: 'state-1',
     code: 'code-1',
-    callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+    callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
   })
 
   assert.equal(result.instanceId, 'instance-1')
@@ -327,7 +327,7 @@ test('callback refuses an OAuth flow started for a previous MCP endpoint before 
   await store.put('old-endpoint-state', {
     instanceId: 'instance-1', organizationId: ORG, actorId: USER,
     expiresAt: Date.now() + 60_000, mode: 'dynamic',
-    redirectUri: 'https://api.example/api/mcp/oauth/callback',
+    redirectUri: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     codeVerifier: 'verifier', clientId: 'old-client',
     tokenEndpoint: 'https://old-crm.example/token',
     resource: 'https://old-crm.example/mcp',
@@ -339,7 +339,7 @@ test('callback refuses an OAuth flow started for a previous MCP endpoint before 
       prisma, store, secretStore: secretStore([]),
       tokenExchange: async () => { exchanged = true; return { accessToken: 'old-token' } },
       state: 'old-endpoint-state', code: 'code',
-      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     }),
     (error: unknown) => error instanceof McpOAuthError
       && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID,
@@ -355,7 +355,7 @@ test('callback refuses a connector switch during token exchange before credentia
   await store.put('switch-during-exchange', {
     instanceId: 'instance-1', organizationId: ORG, actorId: USER,
     expiresAt: Date.now() + 60_000, mode: 'dynamic',
-    redirectUri: 'https://api.example/api/mcp/oauth/callback',
+    redirectUri: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     codeVerifier: 'verifier', clientId: 'old-client',
     tokenEndpoint: `${AS}/token`, resource: SERVER, transportUrl: SERVER,
   })
@@ -367,7 +367,7 @@ test('callback refuses a connector switch during token exchange before credentia
         return { accessToken: 'old-token' }
       },
       state: 'switch-during-exchange', code: 'code',
-      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     }),
     (error: unknown) => error instanceof McpOAuthError
       && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID,
@@ -385,7 +385,7 @@ test('callback refuses a changed instance transport during token exchange', asyn
   await store.put('switch-instance-transport', {
     instanceId: 'instance-1', organizationId: ORG, actorId: USER,
     expiresAt: Date.now() + 60_000, mode: 'dynamic',
-    redirectUri: 'https://api.example/api/mcp/oauth/callback',
+    redirectUri: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     codeVerifier: 'verifier', clientId: 'old-client',
     tokenEndpoint: `${AS}/token`, resource: SERVER, transportUrl: SERVER,
   })
@@ -397,7 +397,7 @@ test('callback refuses a changed instance transport during token exchange', asyn
         return { accessToken: 'old-token' }
       },
       state: 'switch-instance-transport', code: 'code',
-      callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+      callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     }),
     (error: unknown) => error instanceof McpOAuthError
       && error.code === MCP_OAUTH_ERROR_CODES.STATE_INVALID,
