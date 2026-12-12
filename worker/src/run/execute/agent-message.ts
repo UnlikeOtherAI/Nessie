@@ -1,3 +1,4 @@
+import { requiresDirectKnowledgeAccess } from '@nessie/runtime'
 import type { MessageRole, Prisma, PrismaClient } from '@prisma/client'
 import { projectCreatedMessageTicketLinks, replaceMessageTicketLinks } from '@nessie/db'
 import { POSTED_BY_RUN_METADATA_KEY } from '@nessie/schemas'
@@ -184,6 +185,10 @@ export type RoomShare = {
 export const roomShareOf = (context: ReplyDestinationContext): RoomShare => {
   const basis = runReplyBasis(context)
   if (basis.length === 0) return { requestedBy: null, restriction: [], sharedBy: null }
+  // Exact space membership remains a reader check, including in the source room.
+  if (basis.some(requiresDirectKnowledgeAccess)) {
+    return { requestedBy: null, restriction: basis, sharedBy: null }
+  }
   const requestedBy = requestedShareOf(context, basis)
   if (requestedBy) return { requestedBy, restriction: [], sharedBy: null }
   const sharers = new Map(context.consumedSources.roomSharedScopes()
@@ -206,7 +211,7 @@ export const runReplyRestriction = (context: ReplyDestinationContext): BasisScop
   roomShareOf(context).restriction
 
 export const runReplyIsRestricted = (context: RunContext): boolean =>
-  Boolean(context.run.delegationInvocationId || context.run.delegationAwaitingResults)
+  Boolean(context.authorizePresencePost || context.run.delegationInvocationId || context.run.delegationAwaitingResults)
   || runReplyRestriction(context).length > 0
 
 /**

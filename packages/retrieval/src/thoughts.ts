@@ -17,6 +17,7 @@ type SearchQuerySpec = {
 export type ThoughtSearchRow = {
   /** Actual cosine relevance, separate from the fused ranking score named similarity. */
   relevance_similarity?: number | null
+  lexical_match?: boolean
   id: string
   content: string
   content_hash: string
@@ -62,6 +63,7 @@ export type SearchThoughtCandidatesInScopesInput = {
   currentAudienceType: string
   currentAudienceId: string
   runningAgentId: string
+  teamId: string | null
   threshold?: number
   limit?: number
 }
@@ -141,9 +143,10 @@ export const searchThoughtCandidatesInScopes = async (
   const threshold = input.threshold ?? 0.3
   const limit = input.limit ?? 10
   const results = await db.query(
-    `SELECT matched.*, t.memory_type, 1 - (t.embedding <=> $1::vector) AS relevance_similarity
+    `SELECT matched.*, t.memory_type, 1 - (t.embedding <=> $1::vector) AS relevance_similarity,
+       t.search_vector @@ websearch_to_tsquery('english', $2) AS lexical_match
      FROM match_thoughts_in_scopes($1::vector, $2, $3::uuid, $4::text[], $5::uuid[],
-       $6::"ThoughtAudienceType", $7::uuid, $8::uuid, $9, $10) matched
+       $6::"ThoughtAudienceType", $7::uuid, $8::uuid, $9, $10, $11::uuid) matched
      JOIN thoughts t ON t.id = matched.id
      -- The join does not keep the function's order, and recall keeps the first rows it is given.
      ORDER BY matched.similarity DESC, matched.created_at DESC`,
@@ -158,6 +161,7 @@ export const searchThoughtCandidatesInScopes = async (
       input.runningAgentId,
       threshold,
       limit,
+      input.teamId,
     ],
   )
 

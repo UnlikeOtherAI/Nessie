@@ -1100,15 +1100,22 @@
     "private": "Privato",
     "team": "Per tutto il team",
     "privateHelp": "Solo tu vedi questo trigger. Viene eseguito a tuo nome, quindi l’agente può usare i file e gli account collegati a cui hai accesso tu.",
-    "teamHelp": "I proprietari e gli amministratori dell’organizzazione con accesso all’agente vedono questo trigger. Le esecuzioni automatiche usano i permessi dell’agente in questo team. Se premi Esegui ora, si applicano i tuoi permessi.",
+    "teamHelp": "I proprietari e gli amministratori dell’organizzazione con accesso all’agente vedono questo trigger. Sia le esecuzioni automatiche sia Esegui ora usano i permessi dell’agente in questo team.",
     "privateTitle": "Solo tu vedi questo trigger, che viene eseguito con il tuo accesso",
     "privateFact": "Privato. Lo vedi solo tu e viene eseguito con il tuo accesso ai file e agli account collegati.",
     "teamFact": "Per tutto il team. Le esecuzioni automatiche usano i permessi dell’agente in questo team.",
+    "teamRunNowFact": "Per tutto il team. Sia le esecuzioni automatiche sia «Esegui ora» usano i permessi dell’agente in questo team.",
     "sentryFact": "Per tutto il team. Prima di creare ticket da Sentry, Nessie verifica che chi ha autorizzato il webhook abbia accesso al progetto di destinazione.",
     "webhookReconnect": "Questo webhook è ora privato. Crea un segreto nella sua pagina. La chiave precedente non funziona più.",
     "webhookSignedReconnect": "Questo webhook è ora privato. Aggiorna l’integrazione con il nuovo segreto di firma. Il segreto precedente non funziona più.",
     "webhookSigningSecret": "Nuovo segreto di firma",
     "webhookSigningSecretHelp": "Inserisci un segreto di firma diverso di almeno 16 caratteri. Dopo aver salvato, impostalo nell’integrazione che invia gli eventi.",
     "webhookSigningSecretReused": "Il nuovo segreto di firma deve essere diverso dal precedente."
+  },
+  "weeklyProjection": {
+    "label": "Pubblica il conteggio settimanale degli eventi",
+    "description": "{{cron}} ({{zone}}). Pubblica nel canale protetto {{channel}} solo il numero di eventi del mio calendario personale iniziati nelle 168 ore precedenti. Questo sostituisce l’esecuzione pianificata. Disattivando l’opzione si interrompono le pubblicazioni future. Quelle precedenti restano nel canale.",
+    "stale": "L’autorizzazione non corrisponde più all’attività. Disattivala prima di concederla di nuovo.",
+    "error": "Impossibile modificare l’autorizzazione. Controlla l’attività e riprova."
   }
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto'
+import { assertRunAdmission, recordManualStartDelivery } from '@nessie/db'
 import type { ExecutorCodingSessionSummary, ExecutorSessionViewExchange } from '@nessie/schemas'
 import { privateAssignmentFixture } from './private-assignment-fixture.js'
 import { CODING_SESSIONS_FACTS, LOCAL_APPS, localAppsDescriptor } from './lease-fixture.js'
@@ -64,11 +65,19 @@ export const originalCodingFixture = async (options: { maxSessions?: number } = 
   }
   await connect()
   const ownerKey = executorCodingSessionOwnerKey(f.executorId, { actorUserId: f.ownerId, agentId: agent.id })
-  const bind = async (actor = f.owner) => {
+  const bind = async (actor = f.owner, admit = true) => {
     const message = await f.raw.message.create({ data: { threadId: thread.id, role: 'user',
       userId: actor.actor.actorId, content: 'Run synthetic coding fixture' } })
-    const run = await f.raw.run.create({ data: { threadId: thread.id, agentId: agent.id,
-      triggerMessageId: message.id, status: 'running' } })
+    const run = await f.prisma.$transaction(async tx => {
+      const origin = admit ? await recordManualStartDelivery(tx, actor, { agentId: agent.id },
+        { kind: 'computer_launch', subjectId: thread.id, actionKey: message.id }) : null
+      const started = await tx.run.create({ data: { threadId: thread.id, agentId: agent.id,
+        triggerMessageId: message.id, triggerDeliveryId: origin?.triggerDeliveryId ?? null, status: 'running' } })
+      if (origin) await assertRunAdmission(tx, {
+        runId: started.id, agentId: agent.id, threadId: thread.id, messageId: message.id, actorContext: actor,
+      })
+      return started
+    })
     const availability = await resolveExecutorAvailabilityCandidates(f.prisma, actor,
       { executorId: f.executorId, agentId: agent.id, operationKeys: LOCAL_APPS })
     assert.equal(availability.candidates.length, 1, JSON.stringify(availability.explanations))

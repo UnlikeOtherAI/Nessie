@@ -78,6 +78,7 @@
     "items": [
       "Într-un canal, deschideți <strong>Detalii</strong> → <strong>Persoane</strong> pentru a vedea cine participă la conversație. Dacă puteți gestiona canalul, alegeți <strong>Adăugați persoane</strong> și selectați un coleg. Pentru a elimina pe cineva, folosiți <strong>Eliminați din canal</strong> lângă numele persoanei.",
       "Pentru a schimba agenții care pot răspunde, un proprietar sau administrator al organizației deschide <strong>Detalii</strong> → <strong>Agenți</strong>. Persoanele dintr-un mesaj direct rămân aceleași. Începeți un canal dacă trebuie să aduceți mai multe persoane în discuție.",
+      "Dacă ești membru al canalului, deschide <strong>Detalii</strong> → <strong>Agenți</strong> → <strong>Adaugă asistentul meu</strong> pentru a-ți adăuga asistentul personal. Ceilalți membri îi pot pune întrebări despre conversația comună. Documentele tale private rămân private. Selectează <strong>Eliminați din canal</strong> lângă asistent pentru a-l scoate din canal. Dacă are nevoie de o nouă autorizare, scoate-l și adaugă-l din nou.",
       "Pentru a reduce zgomotul unei conversații aglomerate, deschideți <strong>Detalii</strong> → <strong>Notificări</strong> și activați <strong>Dezactivați notificările pentru această conversație</strong>. Mențiunile dvs. apar în continuare în alerte.",
       "Pentru a da conversației un nume pe care să îl găsiți mai târziu, alegeți <strong>Redenumiți</strong> din antet. Opțiunea este disponibilă persoanei care a început conversația și celor care îi pot gestiona canalul. Pentru a redenumi canalul în sine, deschideți <strong>Detalii</strong> → <strong>General</strong>."
     ]
@@ -181,7 +182,7 @@
       "În funcție de alegere, poate apărea un câmp suplimentar, de exemplu pentru sală în cazul unei întâlniri față în față. Dacă schimbați opțiunea și câmpul dispare, răspunsul introdus acolo este ignorat.",
       "Deschideți detaliile pentru a consulta datele de pe card fără să cereți un alt mesaj de la agent.",
       "Puteți căuta în continuare în textul mesajelor mai vechi, chiar dacă butoanele de pe cardurile lor au dispărut.",
-      "Puteți întreba despre o decizie anterioară în aceeași conversație. Agentul poate redeschide detaliile cardului pe care are permisiunea să le citească.",
+      "Puteți întreba despre o decizie anterioară în aceeași conversație. Agentul poate redeschide un card din istoricul conversației numai dacă mesajul care îl conține nu are restricții suplimentare de acces.",
       "Deasupra casetei de mesaj, <strong>Se așteaptă răspunsul dvs.</strong> afișează un card la care puteți răspunde. Răspundeți acolo sau deschideți mesajul inițial.",
       "În timp ce agentul pregătește cardul, puteți vedea titlul și un fragment. Folosiți butoanele disponibile după publicare. Dacă starea trimite la execuția care a publicat cardul, selectați-o pentru a vedea raționamentul agentului în conversație.",
       "Când un site web sau un serviciu cere o parolă sau un cod, agentul publică un card de introducere securizată. Ce tastați ajunge direct acolo unde este nevoie; agentul nu îl vede niciodată, iar acesta nu apare în conversație.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Apeluri vocale cu un agent",
-    "intro": "Începeți o conversație vocală live cu un agent direct din antetul conversației. Sunetul circulă direct între dispozitivul dvs. și OpenAI sau Google, iar transcrierea text intră în conversație.",
+    "intro": "Începeți o conversație vocală live cu un agent direct din antetul conversației. Sunetul circulă direct între dispozitivul dvs. și Fish Audio, OpenAI sau Google, iar transcrierea text intră în conversație.",
     "steps": [
       "Deschideți o conversație cu agentul dorit și apăsați butonul de apel din antet.",
-      "Alegeți o voce OpenAI (gpt-live-1.1) sau Google (gemini-4-live) în setările agentului pentru a schimba furnizorul.",
+      "Despre → Model → Mai multe opțiuni → Voce — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Folosiți Înapoi la chat în timpul apelului pentru a vedea aprobările, cardurile sau răspunsurile fără a întrerupe sunetul."
     ],
     "notes": [
-      "Sunetul brut de la microfon și difuzor ajunge direct la OpenAI sau Google și nu este stocat sau retransmis ca audio de către Nessie.",
+      "Sunetul brut de la microfon și difuzor ajunge direct la Fish Audio, OpenAI sau Google și nu este stocat sau retransmis ca audio de către Nessie.",
       "Fragmentele de transcriere sunt trimise în loturi numerotate conform permisiunilor și politicii de păstrare a conversației.",
       "Dacă legătura cade înainte de confirmarea ultimului lot, Nessie păstrează textul primit și marchează înregistrarea și fișierul ca parțiale.",
       "Un apel durează cât timp există credite pentru a-l plăti. Dacă se termină în timpul apelului, veți auzi trei bipuri scurte cu aproximativ un minut înainte de final, agentul își va lua la revedere, iar înregistrarea apelului va arăta că s-au terminat creditele."

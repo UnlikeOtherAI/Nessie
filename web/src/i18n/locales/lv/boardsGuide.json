@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Komentāri, faili, dokumenti un etiķetes",
     "text": [
-      "Noklikšķiniet uz kartītes, lai to atvērtu. Katrs lauks saglabājas, tiklīdz to maināt."
+      "Noklikšķiniet uz kartītes, lai to atvērtu. Katrs lauks saglabājas, tiklīdz to maināt.",
+      "Atverot uzdevumu, redzams viss tā apraksts; garš apraksts liek uzdevumam ritināties. Lai to mainītu, izvēlieties <strong>Rediģēt aprakstu</strong> vai noklikšķiniet uz teksta."
     ],
     "items": [
       "<strong>Komentāri</strong>: rakstiet lodziņā apakšā un izvēlieties <strong>Publicēt</strong>. <strong>Pievienot</strong> pievieno failu, vai nu kā dokumentu, vai kā pielikumu. Savus komentārus var rediģēt vai dzēst no to izvēlnes.",
       "<strong>Pielikumi</strong>: <strong>Augšupielādēt failu</strong>, vai ievelciet failus sarakstā. Faila noņemšana to atzīmē kā noņemtu ar jūsu vārdu un neobligātu iemeslu; to joprojām var lejupielādēt.",
-      "<strong>Dokumenti</strong>: saistiet dokumentu vai mapi no projekta Dokumentiem, augšupielādējiet failu vai sāciet <strong>Jaunu piezīmi</strong> vai <strong>Jaunu spreadsheet</strong>, kas pieder uzdevumam. Pēc tam katrs saistītais dokuments sadaļā <strong>Saistītie uzdevumi</strong> uzskaita šo uzdevumu.",
+      "<strong>Dokumenti</strong>: saistiet dokumentu vai mapi no projekta Dokumentiem, augšupielādējiet failu vai sāciet <strong>Jaunu piezīmi</strong> vai <strong>Jaunu spreadsheet</strong>, kas pieder uzdevumam. Izvēloties saistītu dokumentu, tas tiek atvērts Dokumentos, kur failu var lejupielādēt. Pēc tam katrs saistītais dokuments sadaļā <strong>Saistītie uzdevumi</strong> uzskaita šo uzdevumu.",
       "<strong>Etiķetes</strong>: izvēlieties esošas vai ierakstiet jaunu nosaukumu un izveidojiet to. <strong>Pārvaldīt etiķetes…</strong> atver dēļa etiķešu iestatījumus.",
       "<strong>Darbība</strong>: pieteikuma trešā cilne uzskaita, kas mainījies un kas to mainīja, no jaunākā, kamēr pieteikums pastāv. Ja izmaiņa min kaut ko, ko vairs nevarat atvērt, saraksts tur apstājas un to pasaka."
     ]
@@ -131,6 +132,22 @@
       "Dodiet kontrolsarakstam nosaukumu un izvēlieties <strong>Izveidot kontrolsarakstu</strong>.",
       "Ierakstiet katru soli un izvēlieties <strong>Pievienot soli</strong>. <strong>Rediģēt soli</strong> pievieno norādījumus; bultiņas maina kārtību; <strong>Noņemt</strong> dzēš soli.",
       "Atzīmējiet soli, kad tas ir pabeigts, un zem tā uzrakstiet rezultātu."
+    ]
+  },
+  "evals": {
+    "title": "Pārbaudes",
+    "text": [
+      "Pārbaudes parāda, kā uzzināsiet, ka uzdevums ir pabeigts. Katra pārbaude ir atzīmes lodziņš ar īsu nosaukumu; tai var būt apraksts par to, ko pārbaudīt, un saites uz dokumentiem vai lapām, kas palīdz. Personas un aģenti atzīmē pārbaudes, kad darbs tās izpilda.",
+      "Atzīmēto pārbaužu daļa rādīta kā neliels procents zem uzdevuma prioritātes joslām: dēļa kartītēs, saraksta skatā un epika uzdevumu sarakstā."
+    ],
+    "steps": [
+      "Atveriet uzdevumu. <strong>Pārbaudes</strong> atrodas zem apraksta.",
+      "Ierakstiet, kā uzzināsiet, ka darbs pabeigts, laukā <strong>Jauna pārbaude</strong> un izvēlieties <strong>Pievienot pārbaudi</strong>. Pievienojiet vienu pārbaudi katram pārbaudāmam elementam.",
+      "Noklikšķiniet uz pārbaudes nosaukuma, lai redzētu tās aprakstu un saites. <strong>Rediģēt</strong> maina nosaukumu un aprakstu un pievieno saites: <strong>Saistīt dokumentu</strong> izvēlas jebkuru dokumentu, ko varat atvērt Dokumentos, bet <strong>Pievienot saiti</strong> pieņem tīmekļa adresi. Bultiņas maina pārbaužu secību; <strong>Noņemt</strong> dzēš vienu.",
+      "Atzīmējiet pārbaudi, kad darbs to izpilda. Viss saglabājas, tiklīdz to maināt."
+    ],
+    "after": [
+      "Pārbaudes nekad nepārvieto uzdevumu: varat pārvietot to uz Pabeigts, kamēr pārbaudes vēl nav atzīmētas. Izvēloties dokumenta saiti, dokuments atveras Dokumentos, kur failu var lejupielādēt; saite nevienam nepiešķir piekļuvi dokumentam, ko iepriekš nevarēja atvērt."
     ]
   },
   "finish": {

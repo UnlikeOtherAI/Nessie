@@ -22,7 +22,7 @@ export type ProviderProtocolCaptureEvent =
     done: boolean
     finishReason?: NormalizedFinishReason
     usage: InvocationUsage
-    outcome: 'complete' | 'protocol_error' | 'transport_error' | 'incomplete_transport'
+    outcome: 'complete' | 'provider_error' | 'protocol_error' | 'transport_error' | 'incomplete_transport'
     errorCode?: string
     captureComplete: boolean
     omittedEvents: number

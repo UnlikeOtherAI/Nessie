@@ -11,6 +11,7 @@ const fake = (holdResult?: Promise<void>) => {
   const session = { id: 'session-1', maxToolCalls: 12, toolCallCount: 0, status: 'active' }
   let transactionQueue: Promise<unknown> = Promise.resolve()
   const prisma = {
+    voiceInstallation: { findFirst: async () => ({ id: 'installed' }) },
     voiceToolCall: {
       findUnique: async ({ where }: { where: { voiceSessionId_providerCallId: { providerCallId: string } } }) =>
         rows.find((row) => row.providerCallId === where.voiceSessionId_providerCallId.providerCallId) ?? null,
@@ -32,7 +33,8 @@ const fake = (holdResult?: Promise<void>) => {
       findUniqueOrThrow: async () => session,
       update: async () => { session.toolCallCount += 1; return session },
     },
-    $queryRaw: async () => [...rows].filter((row) => row.toolName === 'tool_catalog')
+    $queryRaw: async (query: TemplateStringsArray) => query.join('').includes('launch_delivery_is_current')
+      ? [{ admitted: true }] : [...rows].filter((row) => row.toolName === 'tool_catalog')
       .sort((left, right) => Number((right.result as { catalogSequence?: number }).catalogSequence ?? 0)
         - Number((left.result as { catalogSequence?: number }).catalogSequence ?? 0))
       .slice(0, 1).map((row) => ({ result: row.result })),
@@ -47,7 +49,9 @@ const fake = (holdResult?: Promise<void>) => {
     runVoiceToolCall(prisma as never, { session: session as never, name, args, providerCallId,
       context: { prisma: prisma as never, session: session as never,
         actorContext: { actor: { actorType: 'user', actorId: 'catalog-local-user' },
-          tenant: { organizationId: 'catalog-local-organisation' }, actionContext: { requestId: providerCallId } },
+          tenant: { organizationId: 'catalog-local-organisation', teamId: 'team' },
+          actionContext: { requestId: providerCallId, uoaIdentity: { organizationId: 'org', teamId: 'team',
+            subject: 'catalog-subject', tokenVersion: 1 } } },
         ledgerIdentity: null } })
   return { call, prisma, rows, session }
 }

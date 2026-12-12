@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Untuk memulai sesi pemrograman dari aplikasi terhubung, buka Pengaturan Anda → Keamanan → Nessie MCP. Pilih aplikasi, lingkungan T3, dan agen Nessie, lalu konfirmasi izin. Anda dapat mencabut izin di halaman yang sama.",
   "address": {
     "heading": "Alamatnya",
-    "intro": "Setiap aplikasi AI terhubung ke Nessie di satu alamat:",
+    "intro": "Gunakan alamat MCP umum untuk Claude dan klien kustom lainnya.",
     "summary": "Untuk aplikasi AI yang mendukung MCP jarak jauh dengan OAuth, salin alamat ini. Nessie membuka layar login dan persetujuan yang menunjukkan aplikasi dan tujuan Anda akan kembali.",
     "apiAddress": "Anda juga dapat menggunakan <code>{{apiEndpoint}}</code>. Untuk deployment enterprise, salin alamat server di <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Masuk dengan akun Nessie yang biasa Anda gunakan, pilih tim, lalu periksa izin yang Anda berikan kepada ChatGPT. Di tim itu, Anda dapat memintanya mencari proyek, memperbarui tiket, menampilkan daftar dokumen dan membacanya, membuat atau mengedit draf dokumen, mengedit lembar kerja, mencari data pelanggan, membaca kotak masuk pelanggan, atau menyiapkan draf buletin. Anda juga dapat menyiapkan pesan tindak lanjut di kotak keluar atau mencari kanal maupun nomor telepon yang sudah digunakan tim.",
+    "dev": "Jika Anda memberi ChatGPT akses baca ke Dev, Anda dapat memeriksa status sesi pemrograman atau bertanya, “Mesin mana yang sedang mengerjakan tiket mana?” Untuk memulai atau mengubah sesi, buka Nessie.",
+    "limits": "Aplikasi ChatGPT tidak dapat mengirim pesan penjangkauan, membeli nomor telepon, melakukan pembayaran, atau menjalankan sesi pemrograman maupun agen. Untuk menghubungkannya sendiri, tambahkan server kustom baru di ChatGPT.",
     "steps": [
       "Buka <plugins>Plugin ChatGPT</plugins>, pilih tombol plus, lalu <strong>Tambahkan server MCP kustom</strong>.",
       "Beri nama <strong>Nessie</strong>, dan di bawah <strong>Koneksi</strong> masukkan <code>{{endpoint}}</code>.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "Apa yang Anda putuskan saat menghubungkan",
-    "intro": "Di <strong>Hubungkan program</strong>, periksa akun, tim, dan alamat kembali. Lanjutkan hanya jika Anda baru saja memulai koneksi di aplikasi tersebut.",
+    "intro": "Di browser, pilih tim Anda berdasarkan nama organisasi serta gambar atau inisial tim. Di <strong>Hubungkan program</strong>, periksa akun, tim, dan alamat kembali. Lanjutkan hanya jika Anda baru saja memulai koneksi di aplikasi tersebut.",
     "items": [
       "<strong>Apa yang boleh dilakukannya.</strong> Semua izin yang diminta sudah dipilih. Hapus centang untuk memilih satu per satu, atau pilih semua lalu hapus izin yang tidak ingin Anda berikan. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap dokumen.",
       "<strong>Tim mana.</strong> Untuk koneksi yang menawarkan pilihan, mulai dengan tim saat ini atau pilih <strong>Semua tim saya</strong>. Ini mencakup tim yang Anda ikuti nanti. Aplikasi bekerja dalam satu tim pada satu waktu dan aturan setiap tim berlaku."

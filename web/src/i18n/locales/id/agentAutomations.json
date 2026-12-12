@@ -55,7 +55,7 @@
       "Untuk pengecekan yang biasanya tidak menemukan apa-apa, aktifkan <strong>Gabungkan eksekusi sepi ke dalam satu pesan status</strong>: eksekusi tanpa hal baru akan mengedit pesan terakhirnya alih-alih menambah pesan baru.",
       "Tekan <strong>Buat pemicu</strong>."
     ],
-    "instructions": "Setiap kali dibangunkan, agen bekerja berdasarkan instruksinya sendiri. Tuliskan di sana apa yang harus dilakukan saat dijalankan terjadwal, atau minta agen dalam percakapan, yang akan menyimpan tugas bersama jadwalnya.",
+    "instructions": "Setiap kali dibangunkan, agen bekerja berdasarkan instruksinya sendiri. Tuliskan di sana apa yang harus dilakukan saat dijalankan terjadwal, atau minta agen dalam percakapan, yang akan menyimpan tugas bersama jadwalnya. Buka jadwal mingguan pribadi dan aktifkan penghitungan kalender untuk memposting jumlah acara di kalender pribadi yang dimulai dalam 168 jam sebelumnya. Menonaktifkannya menghentikan postingan berikutnya. Jumlah yang sudah diposting tetap ada di kanal yang dipilih. Pilih kanal yang dilindungi. Jika Nessie sama sekali melewatkan penghitungan mingguan dan waktu terjadwal berikutnya tiba, penghitungan yang terlewat akan dilewati. Nessie hanya memposting hasil penghitungan tiap minggu satu kali. Jika agen berjalan berulang kali pada waktu tetap, Nessie melewati proses yang sama sekali terlewat begitu waktu berikutnya tiba. Pekerjaan yang sudah masuk antrean masih dapat dijalankan jika aksesnya masih diizinkan. Jika Anda menonaktifkan penghitungan mingguan saat Nessie sedang menyiapkannya, Nessie akan melewatinya jika perubahan berlaku sebelum hasilnya diposting. Untuk mengaktifkan atau menonaktifkan publikasi jumlah acara kalender mingguan, buka: Halaman agen → Pemicu.",
     "figureAlt": "Membuat pemicu: jadwal Cron yang berulang setiap hari kerja pukul 9:00 dalam zona waktu Europe/London",
     "figureCaption": "Sebuah jadwal: kapan ia berulang, dalam zona waktu apa, dan apakah eksekusi sepi tetap sepi."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Pilih visibilitas saat kolom <strong>Untuk siapa</strong> muncul. Visibilitas peristiwa katalog dan webhook Sentry sudah ditentukan. Jadwal baru dimulai sebagai <strong>pribadi</strong>; webhook, peristiwa, atau pemicu manual dimulai <strong>untuk seluruh tim</strong>. Anda dapat mengubah pilihan itu nanti di editor pemicu.",
       "<strong>Pribadi</strong> — hanya Anda yang melihat pemicu ini dan hanya Anda yang dapat mengubahnya. Pemicu berjalan atas nama Anda, sehingga agen dapat menggunakan file dan akun terhubung yang dapat Anda akses.",
-      "<strong>Seluruh tim</strong> — pemicu berjalan dengan akses agen sendiri di dalam tim, tidak pernah dengan file pribadi Anda. Ini berlaku untuk proses yang berjalan otomatis. Saat Anda menekan <strong>Jalankan</strong>, proses tersebut menggunakan akses Anda.",
+      "<strong>Seluruh tim</strong> — pemicu berjalan dengan akses agen sendiri di dalam tim, tidak pernah dengan file pribadi Anda. Ini juga berlaku saat Anda menekan <strong>Jalankan</strong>.",
       "Pemilik dan admin organisasi melihat pemicu tim yang dapat mereka akses serta pemicu pribadi milik mereka dalam daftar. Tidak ada orang lain yang melihat pemicu pribadi, bahkan pemilik atau admin organisasi.",
       "Pemicu Asisten Pribadi selalu bersifat pribadi. Pemicu <strong>Perubahan tiket</strong> dan <strong>Perubahan dokumen</strong> selalu untuk seluruh tim.",
       "Saat webhook umum dijadikan pribadi, kunci API-nya diganti. Untuk permintaan tanpa tanda tangan, pasang kunci baru di integrasi pengirim yang dimaksud. Untuk permintaan bertanda tangan, masukkan rahasia penandatanganan yang berbeda saat menyimpan dan pasang rahasia itu pada pengirim."
@@ -130,6 +130,7 @@
       "Agen bawaan tidak memiliki pemicu sendiri; mintalah Asisten Pribadi Anda atau salah satu agen Anda.",
       "Alur kerja dan tugas batch berada di samping pemicu di <strong>Admin</strong> → <strong>Otomatisasi</strong>. Jalankan alur kerja di editor untuk memperbarui contoh keluaran tiap langkah bagi tim yang dipilih. Buka tugas batch di tim tempat Anda membuatnya. Katalog alur kerja menghitung instalasi yang dapat Anda lihat di tim yang dipilih.",
       "Alur kerja akan menunggu saat mencapai langkah yang diblokir. Administrator dapat membuka detail proses untuk membuka blokir atau melewati langkah tersebut. Jika proses dibatalkan, langkah yang masih menunggu tidak akan dimulai.",
+      "Jika sebuah peristiwa memulai alur kerja dengan langkah agen yang harus dimulai oleh seseorang, proses tersebut gagal. Buka proses untuk melihat alasannya. Mulai proses baru secara manual dengan izin Anda sendiri.",
       "Untuk percakapan, persetujuan, dan menghentikan eksekusi, lihat <conversations>bekerja dengan agen</conversations>."
     ]
   },

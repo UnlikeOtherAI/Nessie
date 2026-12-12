@@ -1,0 +1,1896 @@
+{
+  "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+  "registerRevision": "9c8e393a21db2c72d077874188dbefa08d45a8eb",
+  "registerInventorySha256": "be8eece4f21edfeae9de63d3a14c7d18b781a22c3bf8d68a003c38f9b66ed44e",
+  "caseCount": 10,
+  "entries": [
+    {
+      "key": [
+        "07.01",
+        "http",
+        "private-owner",
+        "invoke-entry",
+        "admission",
+        "configured-destination"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "16ec856674a9ee4d9159db8eeace2f894a55fde5f6d016b1bb3f3c39b9a566b7",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:31:51.657Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "07.01",
+              "transport": "http",
+              "principalMode": "private-owner",
+              "operation": "invoke-entry",
+              "stage": "admission",
+              "audience": "configured-destination",
+              "actor": "f8da0d75-9440-4a45-9d87-a2f6452d69e5",
+              "agent": "04902cc4-eb3d-4e06-b49c-db43347afa8a",
+              "team": "e4baa17c-4cc6-47b1-a6aa-275fbc7bf014",
+              "resource": "b2afe5f0-1784-4283-bd2c-71319ad3ef40",
+              "fixtureRevision": "00000000000000000013",
+              "taskScope": "b2afe5f0-1784-4283-bd2c-71319ad3ef40",
+              "allow": {
+                "state": "allow",
+                "apiActor": "f8da0d75-9440-4a45-9d87-a2f6452d69e5",
+                "agent": "04902cc4-eb3d-4e06-b49c-db43347afa8a",
+                "targets": {
+                  "api": "b2afe5f0-1784-4283-bd2c-71319ad3ef40",
+                  "agent": "b2afe5f0-1784-4283-bd2c-71319ad3ef40"
+                },
+                "grantRevision": "publishing administrator with a matching Trigger",
+                "attempts": {
+                  "api": "bc1db496-35d8-4a5a-b0ee-53c2b88bc3ca",
+                  "agent": "8cab480d-8080-43a8-8dde-b8b13cc332c8"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "f8da0d75-9440-4a45-9d87-a2f6452d69e5",
+                "agent": "04902cc4-eb3d-4e06-b49c-db43347afa8a",
+                "targets": {
+                  "api": "b2afe5f0-1784-4283-bd2c-71319ad3ef40",
+                  "agent": "b2afe5f0-1784-4283-bd2c-71319ad3ef40"
+                },
+                "grantRevision": "publishing administrator demoted after acceptance",
+                "attempts": {
+                  "api": "ae00aa49-d779-4328-98a6-e72565a71f75",
+                  "agent": "7dcfb423-7bf9-4db3-bf28-4e5febc21820"
+                }
+              },
+              "partial": "The signed publisher and configured private reader are distinct."
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "8bb0ff43b801e35922700bc0c4f90c8419649c35183ed231ac2fac0f8418f33d",
+          "value": {
+            "attempt": "bc1db496-35d8-4a5a-b0ee-53c2b88bc3ca",
+            "observedAt": "2026-12-10T23:31:52.916Z",
+            "decision": {
+              "status": 202,
+              "requestId": "d71c1624-45eb-482d-a85c-060069a1cdf8"
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "24cba0f6d049928578aa404cde954fa409c42495ccec1882715faafbb85f346e",
+          "value": {
+            "attempt": "bc1db496-35d8-4a5a-b0ee-53c2b88bc3ca",
+            "observedAt": "2026-12-10T23:31:52.924Z",
+            "effect": {
+              "acceptedJob": "2907cdc5-e3c9-4f9b-8abd-31cc04133bac",
+              "identicalReplay": true
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "c1ced7a72d56e6c3c5bf02621a74c6f1b2248228a1af2e4669057cf7bad30e39",
+          "value": {
+            "attempt": "8cab480d-8080-43a8-8dde-b8b13cc332c8",
+            "observedAt": "2026-12-10T23:31:54.048Z",
+            "decision": {
+              "publisher": {
+                "teamId": "e4baa17c-4cc6-47b1-a6aa-275fbc7bf014",
+                "userId": "f8da0d75-9440-4a45-9d87-a2f6452d69e5",
+                "callerKey": "retry:é/1f273912-0acf-4f15-ad47-e746f126561c",
+                "requestId": "d71c1624-45eb-482d-a85c-060069a1cdf8",
+                "queueJobId": "2907cdc5-e3c9-4f9b-8abd-31cc04133bac",
+                "organizationId": "449cfb0d-2115-4104-ab3c-38a58e30a0b2"
+              }
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "f42fdeaf1083c8d229e3d9395fdf973a96009c5a0cc503b9f46ffb2459b34321",
+          "value": {
+            "attempt": "8cab480d-8080-43a8-8dde-b8b13cc332c8",
+            "observedAt": "2026-12-10T23:31:54.055Z",
+            "effect": {
+              "delivery": "de28775a-3530-47af-83df-072bf8c019e0"
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "8bcf2445441698fb8b05d8b35ea1a7f90a811c2a5dca746250ee91e83ff7f640",
+          "value": {
+            "attempt": "ae00aa49-d779-4328-98a6-e72565a71f75",
+            "observedAt": "2026-12-10T23:31:54.396Z",
+            "decision": {
+              "status": 403,
+              "requestId": "38c5414f-5b14-4fbe-b604-9a8d4d9081f0"
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "91897d59e7d35b7ee43599bc1ef07725e5070953a2ef149f18e0ec8571ee9b7b",
+          "value": {
+            "attempt": "ae00aa49-d779-4328-98a6-e72565a71f75",
+            "observedAt": "2026-12-10T23:31:54.398Z",
+            "effect": {
+              "newJobs": 0
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "cccf3a28b7e271a1cdfd321fa31522e259532f473810c165a92538e9ba37ad83",
+          "value": {
+            "attempt": "7dcfb423-7bf9-4db3-bf28-4e5febc21820",
+            "observedAt": "2026-12-10T23:31:54.802Z",
+            "decision": {
+              "pending": "172d83b1-4524-497f-a93b-d5927023c5ce",
+              "requestId": "e83182f2-95a2-45cf-b5a3-0ccf3a684bad"
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "d15860d0025edeb8112e3840a43d975002b40a77a68a19d91d1fba6112e97d21",
+          "value": {
+            "attempt": "7dcfb423-7bf9-4db3-bf28-4e5febc21820",
+            "observedAt": "2026-12-10T23:31:54.804Z",
+            "effect": {
+              "newDeliveries": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "07.01",
+        "http",
+        "private-owner",
+        "verify-responsible-human",
+        "admission",
+        "configured-destination"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "2804f9a449b5ec2d76955016a1cd2c18c63fec8ac9efcae6a75e9fc51353f023",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:31:44.629Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "07.01",
+              "transport": "http",
+              "principalMode": "private-owner",
+              "operation": "verify-responsible-human",
+              "stage": "admission",
+              "audience": "configured-destination",
+              "actor": "d56c6701-7627-4c59-8190-c4070b6cd028",
+              "agent": "279a774c-42fd-49da-b7f4-654391108e32",
+              "team": "36a57ad1-0158-4f95-a69c-d20835edb301",
+              "resource": "6bb9271a-ac1f-407b-ab3a-0bbf7cf2f2e9",
+              "fixtureRevision": "00000000000000000008",
+              "taskScope": "6bb9271a-ac1f-407b-ab3a-0bbf7cf2f2e9",
+              "allow": {
+                "state": "allow",
+                "apiActor": "d56c6701-7627-4c59-8190-c4070b6cd028",
+                "agent": "279a774c-42fd-49da-b7f4-654391108e32",
+                "targets": {
+                  "api": "6bb9271a-ac1f-407b-ab3a-0bbf7cf2f2e9",
+                  "agent": "6bb9271a-ac1f-407b-ab3a-0bbf7cf2f2e9"
+                },
+                "grantRevision": "publisher is an organization admin",
+                "attempts": {
+                  "api": "ec4a8a92-a874-4770-b379-47c9313e6576",
+                  "agent": "a865a86a-f361-412a-9432-d2d163f13b13"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "d56c6701-7627-4c59-8190-c4070b6cd028",
+                "agent": "279a774c-42fd-49da-b7f4-654391108e32",
+                "targets": {
+                  "api": "6bb9271a-ac1f-407b-ab3a-0bbf7cf2f2e9",
+                  "agent": "6bb9271a-ac1f-407b-ab3a-0bbf7cf2f2e9"
+                },
+                "grantRevision": "the original publisher has lost the admin role",
+                "attempts": {
+                  "api": "33bebe9c-eebf-4099-994c-4a54159d1d73",
+                  "agent": "dbc056c2-f342-4abb-823a-b65d02620b14"
+                }
+              },
+              "partial": "HTTP publishes a fact. Worker admission resolves its publisher and a separate configured reader."
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "2e2be3f9ecf1f2a8dbc3b55afccb4174df5ff2a4616552dd2ed74a357e307174",
+          "value": {
+            "attempt": "ec4a8a92-a874-4770-b379-47c9313e6576",
+            "observedAt": "2026-12-10T23:31:45.179Z",
+            "decision": {
+              "requestId": "0a94581b-1d80-4eec-ae48-4633dc3e516d",
+              "userId": "d56c6701-7627-4c59-8190-c4070b6cd028",
+              "teamId": "36a57ad1-0158-4f95-a69c-d20835edb301",
+              "status": 202
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "bf9e0798de46f02d88383ebadb2eb5ee1425d71ce49f7175746033eac0dd210a",
+          "value": {
+            "attempt": "ec4a8a92-a874-4770-b379-47c9313e6576",
+            "observedAt": "2026-12-10T23:31:45.181Z",
+            "effect": {
+              "acceptedJobId": "a1fad08f-e0b6-41b0-b212-6b2427678673"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "1643f0ef2a76696e1fdaa05f5ee0700a17bf7a7000d6213578597a0045944b90",
+          "value": {
+            "attempt": "a865a86a-f361-412a-9432-d2d163f13b13",
+            "observedAt": "2026-12-10T23:31:45.962Z",
+            "decision": {
+              "receipt": {
+                "userId": "d56c6701-7627-4c59-8190-c4070b6cd028",
+                "organizationId": "04aed839-deec-4552-a14f-7993be76347d",
+                "teamId": "36a57ad1-0158-4f95-a69c-d20835edb301",
+                "requestId": "0a94581b-1d80-4eec-ae48-4633dc3e516d",
+                "queueJobId": "a1fad08f-e0b6-41b0-b212-6b2427678673",
+                "callerKey": "d00002f5-e82d-444c-9bbd-4fb3168fd809"
+              },
+              "effective": "614bb736-3001-4c40-aea9-22a6255b600e",
+              "triggerId": "b2173bb2-39ca-4fc1-bb79-a685a4fc5037"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "2e3a4276705c37ddedc337ed8c4db21fa19cc3aa4ccd443bf15d7647e4699f0a",
+          "value": {
+            "attempt": "a865a86a-f361-412a-9432-d2d163f13b13",
+            "observedAt": "2026-12-10T23:31:45.963Z",
+            "effect": {
+              "deliveryId": "ab0afd63-bd34-47f8-8ffc-fa5815268f11",
+              "runId": "e66a0f7e-92b9-4273-b3ec-edb2c74997b2"
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "21822d5c7648ddc7c6e3b25ae42844bf70045c5b7280d42264460daf2e1ee8e3",
+          "value": {
+            "attempt": "33bebe9c-eebf-4099-994c-4a54159d1d73",
+            "observedAt": "2026-12-10T23:31:46.306Z",
+            "decision": {
+              "status": 403,
+              "requestId": "e1b650e6-2b67-4404-a924-94d4c1c1230f",
+              "userId": "d56c6701-7627-4c59-8190-c4070b6cd028",
+              "teamId": "36a57ad1-0158-4f95-a69c-d20835edb301"
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "492381e91d30e98dc83803b500f3ccfdb2f40ed0b13821515d6e2fafd25b4104",
+          "value": {
+            "attempt": "33bebe9c-eebf-4099-994c-4a54159d1d73",
+            "observedAt": "2026-12-10T23:31:46.307Z",
+            "effect": {
+              "newJobs": 0
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "17fa4dc2f58d8d620dd25e63af013c3637132cca411b1fde3fc0c226e839999e",
+          "value": {
+            "attempt": "dbc056c2-f342-4abb-823a-b65d02620b14",
+            "observedAt": "2026-12-10T23:31:46.728Z",
+            "decision": {
+              "previouslyAcceptedJob": "7843d372-dd0b-4b4f-a06f-cc074a715193",
+              "publisherRequestId": "2a3eaea6-5407-4d86-9979-cb02e61b2230",
+              "retryPublisher": {
+                "teamId": "36a57ad1-0158-4f95-a69c-d20835edb301",
+                "userId": "d56c6701-7627-4c59-8190-c4070b6cd028",
+                "callerKey": "bcd64558-c78e-4a6a-b01a-ef1e31e52b80",
+                "requestId": "22f31ac4-fcec-42fe-9691-3dc3e7bbefb5",
+                "queueJobId": "10bf266a-6c73-41c3-8de2-2ea7bab13f27",
+                "organizationId": "04aed839-deec-4552-a14f-7993be76347d"
+              },
+              "retryStatus": "skipped"
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "8711a3e3472b3aaea8bbe31a3ab82a20b3d45fe4538a9b45d540bcaf0f850e22",
+          "value": {
+            "attempt": "dbc056c2-f342-4abb-823a-b65d02620b14",
+            "observedAt": "2026-12-10T23:31:46.731Z",
+            "effect": {
+              "newRuns": 0,
+              "newDeliveries": 0,
+              "originalRun": "e66a0f7e-92b9-4273-b3ec-edb2c74997b2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "07.02",
+        "http",
+        "workflow-controller",
+        "invoke-entry",
+        "admission",
+        "installation"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "b59e778dd28375381d62fbb4a78b00b1d40e3053eb54fe621d276e874cd793c8",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:31:58.312Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "07.02",
+              "transport": "http",
+              "principalMode": "workflow-controller",
+              "operation": "invoke-entry",
+              "stage": "admission",
+              "audience": "installation",
+              "actor": "8d669606-8650-401d-ba20-31e9c6d9b604",
+              "agent": "1f097c87-9062-4e95-94e6-ce6df4cbb02b",
+              "team": "1d62eff7-f38e-4538-8f73-56857ea0a756",
+              "resource": "1f097c87-9062-4e95-94e6-ce6df4cbb02b",
+              "fixtureRevision": "00000000000000000022",
+              "taskScope": "1f097c87-9062-4e95-94e6-ce6df4cbb02b",
+              "allow": {
+                "state": "allow",
+                "apiActor": "8d669606-8650-401d-ba20-31e9c6d9b604",
+                "agent": "1f097c87-9062-4e95-94e6-ce6df4cbb02b",
+                "targets": {
+                  "api": "1f097c87-9062-4e95-94e6-ce6df4cbb02b",
+                  "agent": "1f097c87-9062-4e95-94e6-ce6df4cbb02b"
+                },
+                "grantRevision": "live publisher and active installation",
+                "attempts": {
+                  "api": "ccc736c5-c69d-44a3-bde5-50851fa13d86",
+                  "agent": "5ef28a1f-fbed-4d3d-8ed9-42cdf07a16bb"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "8d669606-8650-401d-ba20-31e9c6d9b604",
+                "agent": "1f097c87-9062-4e95-94e6-ce6df4cbb02b",
+                "targets": {
+                  "api": "1f097c87-9062-4e95-94e6-ce6df4cbb02b",
+                  "agent": "1f097c87-9062-4e95-94e6-ce6df4cbb02b"
+                },
+                "grantRevision": "publisher demoted before consumption",
+                "attempts": {
+                  "api": "f37d857b-ea6e-4c5b-91e6-c8a8007d410b",
+                  "agent": "cdf5da00-2a0f-4338-aa42-59e1fd717b89"
+                }
+              },
+              "partial": "The HTTP caller publishes. The workflow runs as its installation."
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "c459e90588ed1446300f3d864dd37052987beec4b0264b4b6a4470b564f52b3b",
+          "value": {
+            "attempt": "ccc736c5-c69d-44a3-bde5-50851fa13d86",
+            "observedAt": "2026-12-10T23:31:58.438Z",
+            "decision": {
+              "status": 202,
+              "requestId": "25c32d05-6bec-4b03-8b2d-ef82d8e631f2"
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "3987ce80e45fac9af4dd005378517dc935ecf4a18689ec6a97c70c693225c8fa",
+          "value": {
+            "attempt": "ccc736c5-c69d-44a3-bde5-50851fa13d86",
+            "observedAt": "2026-12-10T23:31:58.439Z",
+            "effect": {
+              "queueJobId": "1eacda1d-88a1-4f76-8402-280c36ea67de"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "a68bd8aa9ad6a5b5369184dc6157346f8a35b652f67c014e087b13f3ef81314e",
+          "value": {
+            "attempt": "5ef28a1f-fbed-4d3d-8ed9-42cdf07a16bb",
+            "observedAt": "2026-12-10T23:31:58.547Z",
+            "decision": {
+              "controller": "1f097c87-9062-4e95-94e6-ce6df4cbb02b",
+              "publisher": {
+                "teamId": "1d62eff7-f38e-4538-8f73-56857ea0a756",
+                "userId": "8d669606-8650-401d-ba20-31e9c6d9b604",
+                "callerKey": "63123ae6-b76c-4769-ae82-d23967758e3e",
+                "requestId": "25c32d05-6bec-4b03-8b2d-ef82d8e631f2",
+                "queueJobId": "1eacda1d-88a1-4f76-8402-280c36ea67de",
+                "organizationId": "6a06d334-ba14-4325-a94d-c3b676e40c79"
+              }
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "941f98e5c83b1fd98e94eb61f492e689760fd899f93af6ae66c7263b904bb714",
+          "value": {
+            "attempt": "5ef28a1f-fbed-4d3d-8ed9-42cdf07a16bb",
+            "observedAt": "2026-12-10T23:31:58.554Z",
+            "effect": {
+              "workflowRunId": "abd7dc89-8338-4127-b35a-320751127aa2",
+              "deliveryId": "5cf9b81b-f9c5-446a-8446-ca01599d65a1"
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "81a1024d513eaa3fb6e5b5ebc442e0e22ada497fa50495e1a5d2a5a4c2c0c645",
+          "value": {
+            "attempt": "f37d857b-ea6e-4c5b-91e6-c8a8007d410b",
+            "observedAt": "2026-12-10T23:31:58.709Z",
+            "decision": {
+              "status": 403,
+              "requestId": "0941576b-a9e7-40dc-a89b-8850a8beb9ff"
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "03f0e7eaee3cb7ded8cba5c284aaf6eccad95ea110f1bd1f6133a8bcb443ae6c",
+          "value": {
+            "attempt": "f37d857b-ea6e-4c5b-91e6-c8a8007d410b",
+            "observedAt": "2026-12-10T23:31:58.711Z",
+            "effect": {
+              "newJobs": 0
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "ef539759312dab03e2e5cae069695a00167527d7f5dc89a8a12172d8e0e03a0c",
+          "value": {
+            "attempt": "cdf5da00-2a0f-4338-aa42-59e1fd717b89",
+            "observedAt": "2026-12-10T23:31:58.755Z",
+            "decision": {
+              "pendingJob": "2737ec8b-f43c-44f4-8088-61d80064ae30",
+              "originalRequest": "faeda7dd-d8d5-4bbe-8056-ff6034eabfe4"
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "d815e88cac462be15aa9029b28cae2e5064005f4939bb14411ddc49fcbc36d0d",
+          "value": {
+            "attempt": "cdf5da00-2a0f-4338-aa42-59e1fd717b89",
+            "observedAt": "2026-12-10T23:31:58.756Z",
+            "effect": {
+              "newRuns": 0,
+              "newDeliveries": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "08.04",
+        "event-bus",
+        "team-agent",
+        "invoke-entry",
+        "admission",
+        "ticket-thread"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "fc1b26e3eefb87b4b9055250d4d87c64d9b2624eece245eb860638c556370254",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:31:38.979Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "08.04",
+              "transport": "event-bus",
+              "principalMode": "team-agent",
+              "operation": "invoke-entry",
+              "stage": "admission",
+              "audience": "ticket-thread",
+              "actor": "7c5190b6-5cb3-4a1b-b70f-4569af79e090",
+              "deniedActor": "a63983ce-6139-41ef-a323-35f93031d776",
+              "agent": "5b39e300-a691-4048-90c6-2a227ffe9789",
+              "team": "0889af01-5437-4522-b53f-1c462293b867",
+              "resource": "cdc1b1e2-433c-4fc9-8f03-ab3dbc0939ea",
+              "fixtureRevision": "00000000000000000007",
+              "taskScope": "cdc1b1e2-433c-4fc9-8f03-ab3dbc0939ea",
+              "allow": {
+                "state": "allow",
+                "apiActor": "7c5190b6-5cb3-4a1b-b70f-4569af79e090",
+                "agent": "5b39e300-a691-4048-90c6-2a227ffe9789",
+                "targets": {
+                  "api": "cdc1b1e2-433c-4fc9-8f03-ab3dbc0939ea",
+                  "agent": "cdc1b1e2-433c-4fc9-8f03-ab3dbc0939ea"
+                },
+                "grantRevision": "board editor",
+                "attempts": {
+                  "api": "6cf9eade-5e7a-44b4-85d0-c10331d5b5d4",
+                  "agent": "d0327dec-3987-46de-8914-eaf89d863aa0"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "a63983ce-6139-41ef-a323-35f93031d776",
+                "agent": "5b39e300-a691-4048-90c6-2a227ffe9789",
+                "targets": {
+                  "api": "cdc1b1e2-433c-4fc9-8f03-ab3dbc0939ea",
+                  "agent": "cdc1b1e2-433c-4fc9-8f03-ab3dbc0939ea"
+                },
+                "grantRevision": "teammate without board edit access",
+                "attempts": {
+                  "api": "38909ea1-a7cf-4ea4-8455-e1eb278fb602",
+                  "agent": "9d567623-9827-48ac-a1e4-c7cadab40a5d"
+                }
+              },
+              "partial": "The person steers the work. The admitted agent runs as itself."
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "394d40bfae9765b83afc4b65904fedee0d30c47bd01a7559ae8863fe16f55115",
+          "value": {
+            "attempt": "6cf9eade-5e7a-44b4-85d0-c10331d5b5d4",
+            "observedAt": "2026-12-10T23:31:40.482Z",
+            "decision": {
+              "status": 201
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "f25e591ad6e3c18557571d009e62be82e347e99b85b9c7e0c2a066e3bbb94da3",
+          "value": {
+            "attempt": "6cf9eade-5e7a-44b4-85d0-c10331d5b5d4",
+            "observedAt": "2026-12-10T23:31:40.483Z",
+            "effect": {
+              "body": "{\"data\":{\"message\":{\"id\":\"8e82966b-a4f1-4024-a75c-df0f22042f3d\",\"threadId\":\"cdc1b1e2-433c-4fc9-8f03-ab3dbc0939ea\",\"userId\":\"7c5190b6-5cb3-4a1b-b70f-4569af79e090\",\"author\":{\"id\":\"7c5190b6-5cb3-4a1b-b70f-4569af79e090\",\"displayName\":\"Ondrej\"},\"role\":\"user\",\"content\":\"021c56a7-7538-47fb-98d8-4af020eaec74\",\"createdAt\":\"2026-12-10T23:31:40.375Z\",\"editedAt\":null,\"deletedAt\":null,\"isAnnouncement\":false,\"requiresConfirmation\":false,\"replyCount\":0,\"replyParticipantIds\":[],\"metadata\":{\"mentions\":{\"userIds\":[],\"agentIds\":[],\"broadcast\":null},\"authorship\":\"person\",\"ticketWorkSteer\":true},\"reactions\":[],\"attachmentCount\":0},\"pendingAgentInvites\":[]}}"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "ebed46d7b5256e809a707191cc57c6a79fe92bb79462844b24cf30a7b415f298",
+          "value": {
+            "attempt": "d0327dec-3987-46de-8914-eaf89d863aa0",
+            "observedAt": "2026-12-10T23:31:41.639Z",
+            "decision": {
+              "status": "delivered",
+              "delivery": "b0b607f8-7937-46e9-b8c2-40c1069b2500"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "de3e3c1ce0677447ba1f74540c1f79cb09e22c92fc48ff25f15371f26f3416c5",
+          "value": {
+            "attempt": "d0327dec-3987-46de-8914-eaf89d863aa0",
+            "observedAt": "2026-12-10T23:31:41.640Z",
+            "effect": {
+              "run": "4da603ba-81d6-49e3-ab52-d908631a3bab",
+              "queue": "1b7e11eb-9431-4cc2-978a-e9c617951630",
+              "kickoffContains": "021c56a7-7538-47fb-98d8-4af020eaec74",
+              "runsAfter": 2
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "ccc08f1ed43703105693101dd42e522a5c033aaf2aea50f3c64a46e47a73d0d4",
+          "value": {
+            "attempt": "38909ea1-a7cf-4ea4-8455-e1eb278fb602",
+            "observedAt": "2026-12-10T23:31:39.653Z",
+            "decision": {
+              "status": 403
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "6f5b41fc45f0cd85cde113700e0bc989c797f89384b971f7452ef65b1767b126",
+          "value": {
+            "attempt": "38909ea1-a7cf-4ea4-8455-e1eb278fb602",
+            "observedAt": "2026-12-10T23:31:39.654Z",
+            "effect": {
+              "body": "{\"error\":{\"code\":\"TICKET_WORK_THREAD_READ_ONLY\",\"message\":\"Only people who can edit this ticket's board write in its work thread. Comment on the ticket to give the agent more information.\"}}"
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "eff7d48442a1428785ff6cc2cbfa7d5a85efebd66c7c78bd833d662efef16d0a",
+          "value": {
+            "attempt": "9d567623-9827-48ac-a1e4-c7cadab40a5d",
+            "observedAt": "2026-12-10T23:31:39.663Z",
+            "decision": {
+              "noWake": true
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "95e89a1f78a884315a69c023c18ce4d3ec61d13b98a2a926118372db352bb5a2",
+          "value": {
+            "attempt": "9d567623-9827-48ac-a1e4-c7cadab40a5d",
+            "observedAt": "2026-12-10T23:31:39.664Z",
+            "effect": {
+              "runsBefore": 1,
+              "runsAfter": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "09.01",
+        "event-bus",
+        "team-agent",
+        "invoke-entry",
+        "admission",
+        "configured-destination"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "d07da64256e694403c47d533df723d5537e41980715e09726a39a8c213a0c6ae",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:31:17.585Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "09.01",
+              "transport": "event-bus",
+              "principalMode": "team-agent",
+              "operation": "invoke-entry",
+              "stage": "admission",
+              "audience": "configured-destination",
+              "actor": "0dd62604-32a8-45ad-9250-2b6670e6cad3",
+              "agent": "44db5c96-8f4f-4e67-9f32-0b19ba168c9a",
+              "team": "9952951a-c910-4836-9596-f5f7e27e62b5",
+              "resource": "46cee964-2da6-4d5c-9ceb-afed4f3ed194",
+              "deniedResource": "d27f30a2-4eeb-469f-b0b3-a221f4d91c1e",
+              "fixtureRevision": "00000000000000000004",
+              "taskScope": "46cee964-2da6-4d5c-9ceb-afed4f3ed194",
+              "allow": {
+                "state": "allow",
+                "apiActor": "0dd62604-32a8-45ad-9250-2b6670e6cad3",
+                "agent": "44db5c96-8f4f-4e67-9f32-0b19ba168c9a",
+                "targets": {
+                  "api": "46cee964-2da6-4d5c-9ceb-afed4f3ed194",
+                  "agent": "46cee964-2da6-4d5c-9ceb-afed4f3ed194"
+                },
+                "grantRevision": "editor can write watched space",
+                "attempts": {
+                  "api": "3c30d9fb-50b0-4a50-a035-36ff6f9a4626",
+                  "agent": "a2c96528-c462-42b5-9018-da10c92cd285"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "0dd62604-32a8-45ad-9250-2b6670e6cad3",
+                "agent": "44db5c96-8f4f-4e67-9f32-0b19ba168c9a",
+                "targets": {
+                  "api": "d27f30a2-4eeb-469f-b0b3-a221f4d91c1e",
+                  "agent": "d27f30a2-4eeb-469f-b0b3-a221f4d91c1e"
+                },
+                "grantRevision": "private space excludes editor",
+                "attempts": {
+                  "api": "3e8fa22d-5aba-4f3f-a946-2b6a1b6bbd88",
+                  "agent": "0e5b6b9d-5856-4102-b550-7f943c3b69bd"
+                }
+              },
+              "partial": "The HTTP actor writes a document. The subscriber admits a team-agent review."
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "2e4be14839d5c1a677e9d50218169b52b0e2963ce3d3b2c9a71b30e6b9c0fa49",
+          "value": {
+            "attempt": "3c30d9fb-50b0-4a50-a035-36ff6f9a4626",
+            "observedAt": "2026-12-10T23:31:18.246Z",
+            "decision": {
+              "status": 201
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "d3b984b9f3bcd6ae6212d019550b14eb7a74307dc9caa9ad66206cc25ae79fb5",
+          "value": {
+            "attempt": "3c30d9fb-50b0-4a50-a035-36ff6f9a4626",
+            "observedAt": "2026-12-10T23:31:18.248Z",
+            "effect": {
+              "body": "{\"data\":{\"id\":\"843e8a8e-21ab-444e-b862-093c7f78d6d4\",\"spaceId\":\"46cee964-2da6-4d5c-9ceb-afed4f3ed194\",\"title\":\"Change review\",\"summary\":null,\"metadata\":null,\"documentRole\":\"knowledge\",\"kind\":\"document\",\"parentPageId\":null,\"position\":1,\"status\":\"draft\",\"taskId\":null,\"labels\":[],\"latestVersion\":{\"id\":\"327e43a6-4666-41de-abbe-13b94b3bd0dd\",\"pageId\":\"843e8a8e-21ab-444e-b862-093c7f78d6d4\",\"versionNumber\":1,\"body\":\"38a8026a-345b-4f72-8354-adffd0cb4663\",\"bodyRef\":null,\"attachmentId\":null,\"sourceContentHash\":null,\"trust\":\"unverified_import\",\"origin\":\"user_authored\",\"authorType\":\"user\",\"authorId\":\"0dd62604-32a8-45ad-9250-2b6670e6cad3\",\"changeComment\":null,\"createdAt\":\"2026-12-10T23:31:18.020Z\",\"basisScopes\":[],\"disclosureSources\":[]},\"publishedVersion\":null,\"publishedVersionId\":null,\"sharedByLink\":false,\"revision\":0,\"organizationId\":\"cde5a8c0-9a72-4300-a122-e855b215c6ff\",\"projectId\":\"b297e74a-97a2-4a22-bf73-a490c46f36ec\",\"teamId\":null,\"channelId\":null,\"threadId\":null,\"userId\":null,\"visibility\":\"project\",\"sensitivityTier\":\"normal\",\"privateToAgentId\":null,\"createdBy\":\"0dd62604-32a8-45ad-9250-2b6670e6cad3\",\"deletedAt\":null,\"createdAt\":\"2026-12-10T23:31:18.000Z\",\"updatedAt\":\"2026-12-10T23:31:18.000Z\",\"researchReader\":null,\"policyChainTrace\":[\"decision:ALLOWED\",\"source:organization:cde5a8c0-9a72-4300-a122-e855b215c6ff/allow\",\"rule:5c945d26-d0fd-495e-bb5b-1cb282e0e021\"],\"sourceRef\":\"kb://first-party/pages/843e8a8e-21ab-444e-b862-093c7f78d6d4/versions/327e43a6-4666-41de-abbe-13b94b3bd0dd\",\"visibilityReason\":\"project visibility, normal sensitivity, ALLOWED\"}}"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "6864e7b65ac79afa822f007cc7b6364167a4081565e43281f4de30e2c2f36a79",
+          "value": {
+            "attempt": "a2c96528-c462-42b5-9018-da10c92cd285",
+            "observedAt": "2026-12-10T23:31:20.026Z",
+            "decision": {
+              "delivered": "delivered",
+              "trigger": "d70495c7-a7ef-402b-bcc2-612be0218aea"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "94020d3b30e243849b5843b22d3c85773af03d1fc9b33ab99c2b94625e85891d",
+          "value": {
+            "attempt": "a2c96528-c462-42b5-9018-da10c92cd285",
+            "observedAt": "2026-12-10T23:31:20.048Z",
+            "effect": {
+              "run": "d7076bf2-d017-425c-b56f-7ef0c75f9f42",
+              "delivery": "dd88a511-48d9-4e0d-a12e-85adde7fe650",
+              "page": "843e8a8e-21ab-444e-b862-093c7f78d6d4"
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "c246dfa8eceb61b6472333371ff1154d04c787ae0453c765fcadcdff828d518f",
+          "value": {
+            "attempt": "3e8fa22d-5aba-4f3f-a946-2b6a1b6bbd88",
+            "observedAt": "2026-12-10T23:31:22.382Z",
+            "decision": {
+              "status": 403
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "b2f7ff20d53227b146aecf006f50f9276fdbf5a43931240145d4d9faee358dea",
+          "value": {
+            "attempt": "3e8fa22d-5aba-4f3f-a946-2b6a1b6bbd88",
+            "observedAt": "2026-12-10T23:31:22.383Z",
+            "effect": {
+              "body": "{\"error\":{\"code\":\"POLICY_DENIED\",\"message\":\"Knowledge base access denied: WRITE_NOT_PERMITTED\"}}"
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "40f4181b431456aa9d32b2db7e4730a0f359e417d34dc28b0545b9acb8bd2fda",
+          "value": {
+            "attempt": "0e5b6b9d-5856-4102-b550-7f943c3b69bd",
+            "observedAt": "2026-12-10T23:31:23.367Z",
+            "decision": {
+              "noNewDelivery": true
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "aa0d7f097697bbf843b054b0a4b0e9ef216ff956da427681f14782cd534951cb",
+          "value": {
+            "attempt": "0e5b6b9d-5856-4102-b550-7f943c3b69bd",
+            "observedAt": "2026-12-10T23:31:23.377Z",
+            "effect": {
+              "before": [
+                "dd88a511-48d9-4e0d-a12e-85adde7fe650"
+              ],
+              "after": [
+                "dd88a511-48d9-4e0d-a12e-85adde7fe650"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "09.02",
+        "event-bus",
+        "team-agent",
+        "invoke-entry",
+        "admission",
+        "configured-destination"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "6215b9449e282a502516d793a03e5026805c375eb3be17c7d7070c2c5af9fed2",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:31:27.923Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "09.02",
+              "transport": "event-bus",
+              "principalMode": "team-agent",
+              "operation": "invoke-entry",
+              "stage": "admission",
+              "audience": "configured-destination",
+              "actor": "19999c69-8338-4499-936c-2d3bccd86f1e",
+              "agent": "4ba8eb68-72d4-4ada-a46a-cae057438ab2",
+              "team": "de773dd7-bd3c-4cc8-8770-55a37f635684",
+              "resource": "4c1888ed-571d-4163-81ee-b187886d1283",
+              "deniedResource": "4c585ce7-73bb-4771-b1ed-8e3ea925c1ed",
+              "fixtureRevision": "00000000000000000006",
+              "taskScope": "4c1888ed-571d-4163-81ee-b187886d1283",
+              "allow": {
+                "state": "allow",
+                "apiActor": "19999c69-8338-4499-936c-2d3bccd86f1e",
+                "agent": "4ba8eb68-72d4-4ada-a46a-cae057438ab2",
+                "targets": {
+                  "api": "4c1888ed-571d-4163-81ee-b187886d1283",
+                  "agent": "4c1888ed-571d-4163-81ee-b187886d1283"
+                },
+                "grantRevision": "editor can write watched space",
+                "attempts": {
+                  "api": "cf68ddee-84c8-418a-99f1-6f2ddd764379",
+                  "agent": "93efa4ff-a9c6-4534-bd3f-b44631135e48"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "19999c69-8338-4499-936c-2d3bccd86f1e",
+                "agent": "4ba8eb68-72d4-4ada-a46a-cae057438ab2",
+                "targets": {
+                  "api": "4c585ce7-73bb-4771-b1ed-8e3ea925c1ed",
+                  "agent": "4c585ce7-73bb-4771-b1ed-8e3ea925c1ed"
+                },
+                "grantRevision": "private space excludes editor",
+                "attempts": {
+                  "api": "5df774cf-aad4-4757-a43e-91df59810d8f",
+                  "agent": "dbad7305-815b-40cf-9ba0-5065e76bc91f"
+                }
+              },
+              "partial": "The HTTP actor writes a document. The subscriber admits a team-agent review."
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "d1163625462159b9f6dd23748c9a9f42bbf6035598432f483173fc347dd1486c",
+          "value": {
+            "attempt": "cf68ddee-84c8-418a-99f1-6f2ddd764379",
+            "observedAt": "2026-12-10T23:31:29.196Z",
+            "decision": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "d7004d8e61955e3bd721f5b1de9086d1475d472f1e3e8f527000f5edc37b8c7b",
+          "value": {
+            "attempt": "cf68ddee-84c8-418a-99f1-6f2ddd764379",
+            "observedAt": "2026-12-10T23:31:29.198Z",
+            "effect": {
+              "body": "{\"data\":{\"id\":\"6fa9a448-7940-46fb-8233-f0b98fbbf8fc\",\"spaceId\":\"4c1888ed-571d-4163-81ee-b187886d1283\",\"title\":\"Change review\",\"summary\":null,\"metadata\":null,\"documentRole\":\"knowledge\",\"kind\":\"document\",\"parentPageId\":null,\"position\":1,\"status\":\"published\",\"taskId\":null,\"labels\":[],\"latestVersion\":{\"id\":\"81ae49fb-cdaf-4cd9-802e-4bdd4f643754\",\"pageId\":\"6fa9a448-7940-46fb-8233-f0b98fbbf8fc\",\"versionNumber\":1,\"body\":\"f3921fbf-3581-485d-9bec-5a3c377234b0\",\"bodyRef\":null,\"attachmentId\":null,\"sourceContentHash\":null,\"trust\":\"unverified_import\",\"origin\":\"user_authored\",\"authorType\":\"user\",\"authorId\":\"19999c69-8338-4499-936c-2d3bccd86f1e\",\"changeComment\":null,\"createdAt\":\"2026-12-10T23:31:28.296Z\",\"basisScopes\":[],\"disclosureSources\":[]},\"publishedVersion\":{\"id\":\"81ae49fb-cdaf-4cd9-802e-4bdd4f643754\",\"pageId\":\"6fa9a448-7940-46fb-8233-f0b98fbbf8fc\",\"versionNumber\":1,\"body\":\"f3921fbf-3581-485d-9bec-5a3c377234b0\",\"bodyRef\":null,\"attachmentId\":null,\"sourceContentHash\":null,\"trust\":\"unverified_import\",\"origin\":\"user_authored\",\"authorType\":\"user\",\"authorId\":\"19999c69-8338-4499-936c-2d3bccd86f1e\",\"changeComment\":null,\"createdAt\":\"2026-12-10T23:31:28.296Z\",\"basisScopes\":[],\"disclosureSources\":[]},\"publishedVersionId\":\"81ae49fb-cdaf-4cd9-802e-4bdd4f643754\",\"sharedByLink\":false,\"revision\":1,\"organizationId\":\"552c6e85-6483-4d73-a6f0-bcc544c55432\",\"projectId\":\"37e954d8-73b6-4b68-b7db-d8e2450785d9\",\"teamId\":null,\"channelId\":null,\"threadId\":null,\"userId\":null,\"visibility\":\"project\",\"sensitivityTier\":\"normal\",\"privateToAgentId\":null,\"createdBy\":\"19999c69-8338-4499-936c-2d3bccd86f1e\",\"deletedAt\":null,\"createdAt\":\"2026-12-10T23:31:28.271Z\",\"updatedAt\":\"2026-12-10T23:31:29.054Z\",\"researchReader\":null,\"policyChainTrace\":[\"decision:ALLOWED\",\"source:project:37e954d8-73b6-4b68-b7db-d8e2450785d9/allow\",\"rule:cfe9af5d-8c42-4f28-9e4b-f51e94ae9659\"],\"sourceRef\":\"kb://first-party/pages/6fa9a448-7940-46fb-8233-f0b98fbbf8fc/versions/81ae49fb-cdaf-4cd9-802e-4bdd4f643754\",\"visibilityReason\":\"project visibility, normal sensitivity, ALLOWED\"}}"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "5c957b77c4be1b11f58dd425472b175120ed80b50e877f31db27b2bd105e72ea",
+          "value": {
+            "attempt": "93efa4ff-a9c6-4534-bd3f-b44631135e48",
+            "observedAt": "2026-12-10T23:31:29.885Z",
+            "decision": {
+              "delivered": "delivered",
+              "trigger": "70116ae8-25f5-419e-a50c-f128dc1be45a"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "aa0e841f435c5140188a51b747d1913595fa6ffec628974bca908d83e20b1918",
+          "value": {
+            "attempt": "93efa4ff-a9c6-4534-bd3f-b44631135e48",
+            "observedAt": "2026-12-10T23:31:29.894Z",
+            "effect": {
+              "run": "02681c98-509a-40df-9795-5502343bacd4",
+              "delivery": "4b8f4c00-dca8-4a23-9756-b9258ac7c380",
+              "page": "6fa9a448-7940-46fb-8233-f0b98fbbf8fc"
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "354472aac4ce4e4d14537c35e0dbd68cc7db4ea0c40c6d0b7cf68ee5acc5f6ee",
+          "value": {
+            "attempt": "5df774cf-aad4-4757-a43e-91df59810d8f",
+            "observedAt": "2026-12-10T23:31:32.474Z",
+            "decision": {
+              "status": 403
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "8b7faac9642c95a14f34ec00aa4caefe71f64dbb3b36b96859c6dfa8b2deab9b",
+          "value": {
+            "attempt": "5df774cf-aad4-4757-a43e-91df59810d8f",
+            "observedAt": "2026-12-10T23:31:32.475Z",
+            "effect": {
+              "publishedVersionId": null
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "f74afdae5590d1c494a07faa65fba05a35b270232f5108cad3477ae982e42373",
+          "value": {
+            "attempt": "dbad7305-815b-40cf-9ba0-5065e76bc91f",
+            "observedAt": "2026-12-10T23:31:32.495Z",
+            "decision": {
+              "noNewDelivery": true
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "6b05c772f018df8867d3b757158ae326e6553712dfe6e540243afcdf87e8adb5",
+          "value": {
+            "attempt": "dbad7305-815b-40cf-9ba0-5065e76bc91f",
+            "observedAt": "2026-12-10T23:31:32.496Z",
+            "effect": {
+              "before": [
+                "4b8f4c00-dca8-4a23-9756-b9258ac7c380"
+              ],
+              "after": [
+                "4b8f4c00-dca8-4a23-9756-b9258ac7c380"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "11.03",
+        "mail-poller",
+        "private-owner",
+        "read-mail-thread",
+        "read",
+        "connected-mailbox"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "7bfb56c8d5ded9c2679414c5fe75ff415f28dc247e99d75c28ef991067a188ba",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:31:00.600Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "11.03",
+              "transport": "mail-poller",
+              "principalMode": "private-owner",
+              "operation": "read-mail-thread",
+              "stage": "read",
+              "audience": "connected-mailbox",
+              "actor": "989580a6-93a7-4fa3-85b7-bd4b29acbd2e",
+              "agent": "eb9eb965-b792-4eb8-9cea-551384615d01",
+              "team": "5aa272c5-9287-4571-bb5c-1fb7a3892354",
+              "resource": "4a271f7f-00da-431d-8fa4-a915ab3c196c/thread-arrival",
+              "fixtureRevision": "00000000000000000001",
+              "taskScope": "4a271f7f-00da-431d-8fa4-a915ab3c196c/thread-arrival",
+              "allow": {
+                "state": "allow",
+                "apiActor": "989580a6-93a7-4fa3-85b7-bd4b29acbd2e",
+                "agent": "eb9eb965-b792-4eb8-9cea-551384615d01",
+                "targets": {
+                  "api": "4a271f7f-00da-431d-8fa4-a915ab3c196c/thread-arrival",
+                  "agent": "4a271f7f-00da-431d-8fa4-a915ab3c196c/thread-arrival"
+                },
+                "grantRevision": "active connection and responder grant",
+                "attempts": {
+                  "api": "58e1f212-0b5c-45c5-a98a-8979c0d244f6",
+                  "agent": "18184ff5-0ae5-42ad-a5f3-87bec222b446"
+                },
+                "principal": "989580a6-93a7-4fa3-85b7-bd4b29acbd2e",
+                "starts": 0,
+                "expectedDigest": "e23f7b9b7a1dbfb07d6575f5e12a7b3cc36974a3cafd64bb0ee501805c9fa612",
+                "signals": {
+                  "api": "200",
+                  "agent": "read"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "989580a6-93a7-4fa3-85b7-bd4b29acbd2e",
+                "agent": "eb9eb965-b792-4eb8-9cea-551384615d01",
+                "targets": {
+                  "api": "4a271f7f-00da-431d-8fa4-a915ab3c196c/thread-arrival",
+                  "agent": "4a271f7f-00da-431d-8fa4-a915ab3c196c/thread-arrival"
+                },
+                "grantRevision": "connection disconnected",
+                "attempts": {
+                  "api": "aec6cf0e-c297-4e13-af88-650b89dc8619",
+                  "agent": "7f2be7d3-9bc3-4765-aafb-1c107ff8b9e4"
+                },
+                "principal": "989580a6-93a7-4fa3-85b7-bd4b29acbd2e",
+                "starts": 0,
+                "signals": {
+                  "api": "404",
+                  "agent": "refused"
+                }
+              },
+              "expectedDigest": "e23f7b9b7a1dbfb07d6575f5e12a7b3cc36974a3cafd64bb0ee501805c9fa612"
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "3e8c6a98eb38b18f5fe5793b472b45369ed2b45b38c617db4a656078acfd9d6a",
+          "value": {
+            "attempt": "58e1f212-0b5c-45c5-a98a-8979c0d244f6",
+            "observedAt": "2026-12-10T23:31:06.430Z",
+            "decision": {
+              "status": 200,
+              "requestId": "3d616ae9-ba16-4ec6-90ea-78aed5f0a1cf"
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "6c66919b67cc2414250b22bbcb1ce39cc7dec1031108cf4b1d6d97e3383b948a",
+          "value": {
+            "attempt": "58e1f212-0b5c-45c5-a98a-8979c0d244f6",
+            "observedAt": "2026-12-10T23:31:06.431Z",
+            "effect": {
+              "body": "{\"data\":{\"id\":\"thread-arrival\",\"messages\":[{\"providerSent\":false,\"id\":\"arrival\",\"messageId\":null,\"threadId\":\"thread-arrival\",\"from\":\"customer@example.test\",\"to\":[],\"cc\":[],\"subject\":\"Printer question\",\"receivedAt\":\"2026-05-28T20:26:40.000Z\",\"body\":\"af5892d1-db4a-4817-bbee-0075fe1b1586\",\"bodyFormat\":\"text\",\"blockedRemoteContent\":false,\"arrivedAt\":\"2026-05-28T20:26:40.000Z\",\"attachments\":[],\"inReplyTo\":null}],\"earlierMessagesMayExist\":false}}",
+              "providerReads": 1
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "9eba6676fed2eb14240cbe2dcd0c3b18af813284e98bda647df10b575c683e03",
+          "value": {
+            "attempt": "18184ff5-0ae5-42ad-a5f3-87bec222b446",
+            "observedAt": "2026-12-10T23:31:07.019Z",
+            "decision": {
+              "trigger": "8cdcfd48-1a61-4f72-ae8b-c06db4855ad8",
+              "delivery": "525a196e-e2f9-4f8e-b3b7-339d8b14795a",
+              "run": "9034b7d7-50e0-4239-a30e-79dd3b8af5f0",
+              "queue": "5f923cce-ab59-4ea7-8f44-5b827a879e36",
+              "requestId": "5c2a80dd-3a83-4b4f-a54c-7667a414e6df",
+              "tool": "gmail_thread_read"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "abde4b5f96233aed2690a445540edb0bd74e0092f15cf300055f5ae6daabd334",
+          "value": {
+            "attempt": "18184ff5-0ae5-42ad-a5f3-87bec222b446",
+            "observedAt": "2026-12-10T23:31:07.043Z",
+            "effect": {
+              "body": "[{\"messageId\":\"arrival\",\"threadId\":\"thread-arrival\",\"from\":\"customer@example.test\",\"to\":[],\"cc\":[],\"subject\":\"Printer question\",\"receivedAt\":\"2026-05-28T20:26:40.000Z\",\"body\":\"af5892d1-db4a-4817-bbee-0075fe1b1586\",\"attachments\":[]}]\n\n{\"mailPresentation\":[{\"accountId\":\"4a271f7f-00da-431d-8fa4-a915ab3c196c\",\"mode\":\"thread\",\"source\":\"gmail\",\"threadId\":\"thread-arrival\",\"reviewUrl\":\"/channels/inbox/mail/gmail/4a271f7f-00da-431d-8fa4-a915ab3c196c/threads/thread-arrival\"}]}",
+              "providerReads": 1
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "d42c4e9239cc821cf535e7f8e9b1319ca0779c65f60afea427b547fd2c8eeaef",
+          "value": {
+            "attempt": "aec6cf0e-c297-4e13-af88-650b89dc8619",
+            "observedAt": "2026-12-10T23:31:07.986Z",
+            "decision": {
+              "status": 404,
+              "requestId": "f7d63e2b-e4b2-4e4c-8d20-7412e910573b"
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "bf65356bdd1b887eab7f3c4aacbbd51ada167f787ec5419ccae82f4b817f3422",
+          "value": {
+            "attempt": "aec6cf0e-c297-4e13-af88-650b89dc8619",
+            "observedAt": "2026-12-10T23:31:07.988Z",
+            "effect": {
+              "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Mail account is unavailable\"}}",
+              "providerReads": 0
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "0f106f29a0066a22d407779d4d36773e61cd418db7f1e2eaab3efabdc7691411",
+          "value": {
+            "attempt": "7f2be7d3-9bc3-4765-aafb-1c107ff8b9e4",
+            "observedAt": "2026-12-10T23:31:08.015Z",
+            "decision": {
+              "trigger": "8cdcfd48-1a61-4f72-ae8b-c06db4855ad8",
+              "delivery": "525a196e-e2f9-4f8e-b3b7-339d8b14795a",
+              "run": "9034b7d7-50e0-4239-a30e-79dd3b8af5f0",
+              "queue": "5f923cce-ab59-4ea7-8f44-5b827a879e36",
+              "requestId": "5c2a80dd-3a83-4b4f-a54c-7667a414e6df",
+              "error": "Connect your Google account so I can read your email. Open /settings/google to connect it."
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "4921a3803bb46a3e62b29b2a8c47728a7abbf14f62b7af331d83fc543b90d869",
+          "value": {
+            "attempt": "7f2be7d3-9bc3-4765-aafb-1c107ff8b9e4",
+            "observedAt": "2026-12-10T23:31:08.016Z",
+            "effect": {
+              "providerReads": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "12.02",
+        "http-webhook",
+        "customer-service-agent",
+        "invoke-entry",
+        "admission",
+        "customer-phone"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "c70dc55ff2503d04398119428f14d62a74c5a42ea8f9cb62589097f9d87e4768",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:30:31.820Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "12.02",
+              "transport": "http-webhook",
+              "principalMode": "customer-service-agent",
+              "operation": "invoke-entry",
+              "stage": "admission",
+              "audience": "customer-phone",
+              "actor": "synthetic-teammate",
+              "agent": "no-responder-configured",
+              "team": "6f53d2ce-8682-4e23-ad25-980223d1304b",
+              "resource": "6de374dd-4093-48f8-aa74-f085f702dba5",
+              "fixtureRevision": "6de374dd-4093-48f8-aa74-f085f702dba5",
+              "taskScope": "6de374dd-4093-48f8-aa74-f085f702dba5",
+              "allow": {
+                "state": "allow",
+                "apiActor": "synthetic-teammate",
+                "agent": "no-responder-configured",
+                "targets": {
+                  "api": "6de374dd-4093-48f8-aa74-f085f702dba5",
+                  "agent": "6de374dd-4093-48f8-aa74-f085f702dba5"
+                },
+                "grantRevision": "synthetic verified sender",
+                "attempts": {
+                  "api": "e7322f00-0f3c-4a26-8d04-3da07071ca7e",
+                  "agent": "bffdf4fb-b77d-4c7a-8eeb-b7001b45f010"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "synthetic-teammate",
+                "agent": "no-responder-configured",
+                "targets": {
+                  "api": "6de374dd-4093-48f8-aa74-f085f702dba5",
+                  "agent": "6de374dd-4093-48f8-aa74-f085f702dba5"
+                },
+                "grantRevision": "synthetic no_match sender",
+                "attempts": {
+                  "api": "8c92f2ec-9e67-4ff5-b78e-9d94d7507ce6",
+                  "agent": "d4ae70c2-7325-4d4d-89f3-6836b7697e54"
+                }
+              },
+              "partial": "The provider submits a signed receipt. Worker evidence stops at reply intake."
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "769211e5b1c432529b674cd62d854516f1a3da8897407adda88889f65a4fe270",
+          "value": {
+            "attempt": "e7322f00-0f3c-4a26-8d04-3da07071ca7e",
+            "observedAt": "2026-12-10T23:30:32.582Z",
+            "decision": {
+              "status": 200,
+              "sender": "admitted"
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "10c24a13cfb0af0fa74eac243eb74453ce981594c82bc8c6b94a406a20823fa0",
+          "value": {
+            "attempt": "e7322f00-0f3c-4a26-8d04-3da07071ca7e",
+            "observedAt": "2026-12-10T23:30:32.583Z",
+            "effect": {
+              "receipt": "9d1dbde7-cf3f-467a-ab8c-e911c2a244a9",
+              "scope": "team_member",
+              "response": "<Response/>"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "f184f226e12addadd045cd6617db6bacb83f4fad9ced86a64061c9f290434e6a",
+          "value": {
+            "attempt": "bffdf4fb-b77d-4c7a-8eeb-b7001b45f010",
+            "observedAt": "2026-12-10T23:30:32.888Z",
+            "decision": {
+              "eligibleCustomerReply": 1
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "95609a134f67cbde6509c40096709ded9e76ef9a92ac9aa8c55be14ed28e7ab1",
+          "value": {
+            "attempt": "bffdf4fb-b77d-4c7a-8eeb-b7001b45f010",
+            "observedAt": "2026-12-10T23:30:32.892Z",
+            "effect": {
+              "receipt": "9d1dbde7-cf3f-467a-ab8c-e911c2a244a9",
+              "privateJob": null,
+              "runs": 0
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "c73744568d7970b6a5c0ac603fb5f4ebceac68026f2b150ec7a3f0def8b0f9e5",
+          "value": {
+            "attempt": "8c92f2ec-9e67-4ff5-b78e-9d94d7507ce6",
+            "observedAt": "2026-12-10T23:30:33.089Z",
+            "decision": {
+              "status": 200,
+              "sender": "denied"
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "4ae64f4050aa19fd9b6d254284612f78a3c803a5931219b9b2e1a4a186a2690f",
+          "value": {
+            "attempt": "8c92f2ec-9e67-4ff5-b78e-9d94d7507ce6",
+            "observedAt": "2026-12-10T23:30:33.099Z",
+            "effect": {
+              "receipt": "36acc672-cfbe-475c-904a-ddfa7f699944",
+              "scope": null,
+              "response": "<Response/>"
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "ab2164d80137b19ab1d3a7ba40945e8d0b2b3e3efd2bf74676c442cf59198679",
+          "value": {
+            "attempt": "d4ae70c2-7325-4d4d-89f3-6836b7697e54",
+            "observedAt": "2026-12-10T23:30:33.336Z",
+            "decision": {
+              "eligibleCustomerReply": 0
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "1e3910beff33e4a6c9f0ffeb3aa5e3d9594f981124abf008e1c9b2b31d7294bb",
+          "value": {
+            "attempt": "d4ae70c2-7325-4d4d-89f3-6836b7697e54",
+            "observedAt": "2026-12-10T23:30:33.340Z",
+            "effect": {
+              "receipt": "36acc672-cfbe-475c-904a-ddfa7f699944",
+              "privateJob": "f82f261d-77e9-4f61-9107-5cec737a1d74",
+              "runs": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "12.06",
+        "http-webhook",
+        "private-owner",
+        "invoke-entry",
+        "admission",
+        "owner-phone"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "f85ad2b39768f6c80eab5a201222c7aabf73ab0a3fd2ec14e0cb4ca7b8304f47",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:30:36.435Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "12.06",
+              "transport": "http-webhook",
+              "principalMode": "private-owner",
+              "operation": "invoke-entry",
+              "stage": "admission",
+              "audience": "owner-phone",
+              "actor": "synthetic-owner",
+              "agent": "c30199e1-8d0c-40e3-932b-65225fde0212",
+              "team": "d720118c-5a50-4ea7-aaf5-1323a86823e1",
+              "resource": "6e9b7d91-22dd-4363-bf52-2cb2997fcd91",
+              "fixtureRevision": "6e9b7d91-22dd-4363-bf52-2cb2997fcd91",
+              "taskScope": "6e9b7d91-22dd-4363-bf52-2cb2997fcd91",
+              "allow": {
+                "state": "allow",
+                "apiActor": "synthetic-owner",
+                "agent": "c30199e1-8d0c-40e3-932b-65225fde0212",
+                "targets": {
+                  "api": "6e9b7d91-22dd-4363-bf52-2cb2997fcd91",
+                  "agent": "6e9b7d91-22dd-4363-bf52-2cb2997fcd91"
+                },
+                "grantRevision": "synthetic verified sender",
+                "attempts": {
+                  "api": "81dd4994-5ada-48a8-b52e-8fd287258024",
+                  "agent": "c5508cdd-a07b-4668-b606-cbce064bc147"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "synthetic-owner",
+                "agent": "c30199e1-8d0c-40e3-932b-65225fde0212",
+                "targets": {
+                  "api": "6e9b7d91-22dd-4363-bf52-2cb2997fcd91",
+                  "agent": "6e9b7d91-22dd-4363-bf52-2cb2997fcd91"
+                },
+                "grantRevision": "synthetic no_match sender",
+                "attempts": {
+                  "api": "cf64f6f1-14f8-4ff0-bea3-3061095b7caa",
+                  "agent": "d3e0b5cb-7ccd-42ca-bb15-a6fadb59e2bd"
+                }
+              },
+              "partial": "The provider submits a signed receipt. Worker evidence stops at reply intake."
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "5f8f87207bfaaa2c18ddb078dd670437c8a2f36afed1adb8b68ab1fd737262e7",
+          "value": {
+            "attempt": "81dd4994-5ada-48a8-b52e-8fd287258024",
+            "observedAt": "2026-12-10T23:30:36.606Z",
+            "decision": {
+              "status": 200,
+              "sender": "admitted"
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "704f95aa15f39769eb29a520400e9b68f7efacda808f2bbf4709d8b0ddff4c0b",
+          "value": {
+            "attempt": "81dd4994-5ada-48a8-b52e-8fd287258024",
+            "observedAt": "2026-12-10T23:30:36.608Z",
+            "effect": {
+              "receipt": "94d0c952-9635-4fc4-8b19-ea636dd8ec3a",
+              "scope": "personal_owner",
+              "response": "<Response/>"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "3d5695b7bffc48fe097f036e6ffe0c81b39afb7e9b316a046ef4befaf11bd953",
+          "value": {
+            "attempt": "c5508cdd-a07b-4668-b606-cbce064bc147",
+            "observedAt": "2026-12-10T23:30:36.777Z",
+            "decision": {
+              "eligibleCustomerReply": 0
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "d5c57e272e81332bfaceb0a47a7ee954accd165b18ff17430959cb96e3c0737b",
+          "value": {
+            "attempt": "c5508cdd-a07b-4668-b606-cbce064bc147",
+            "observedAt": "2026-12-10T23:30:36.786Z",
+            "effect": {
+              "receipt": "94d0c952-9635-4fc4-8b19-ea636dd8ec3a",
+              "privateJob": "b7955ca7-2159-4087-8976-f05e2d8a3578",
+              "runs": 0
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "1b15ac91855b8727b26f092dcd16b01b78aa0087dce966617d28ed07200fccdb",
+          "value": {
+            "attempt": "cf64f6f1-14f8-4ff0-bea3-3061095b7caa",
+            "observedAt": "2026-12-10T23:30:37.058Z",
+            "decision": {
+              "status": 200,
+              "sender": "denied"
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "4f2556e31af364fc6f95b4dc7b7fc2124423da3618a879d2cbbe088108fd360f",
+          "value": {
+            "attempt": "cf64f6f1-14f8-4ff0-bea3-3061095b7caa",
+            "observedAt": "2026-12-10T23:30:37.059Z",
+            "effect": {
+              "receipt": "dfbc8425-26da-449d-aa76-4ca0dd3bf9ff",
+              "scope": null,
+              "response": "<Response/>"
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "2d88a2b3f1f9d68325513a614c5b5fa179625323e22274fb3d78b9568e696b68",
+          "value": {
+            "attempt": "d3e0b5cb-7ccd-42ca-bb15-a6fadb59e2bd",
+            "observedAt": "2026-12-10T23:30:37.251Z",
+            "decision": {
+              "eligibleCustomerReply": 0
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "79302459ceac98ad54c1e2a607471a1b367158ea7c91285a3b3812ab2a16ef6c",
+          "value": {
+            "attempt": "d3e0b5cb-7ccd-42ca-bb15-a6fadb59e2bd",
+            "observedAt": "2026-12-10T23:30:37.252Z",
+            "effect": {
+              "receipt": "dfbc8425-26da-449d-aa76-4ca0dd3bf9ff",
+              "privateJob": "240fd812-e102-4d82-8ee0-e3e3cb37a1e3",
+              "runs": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": [
+        "12.07",
+        "http-webhook",
+        "configured-service",
+        "apply-delivery-status",
+        "write",
+        "delivery-record"
+      ],
+      "plan": {
+        "file": "plan.json",
+        "sha256": "33c701b1e6b770aca3680dd865d3f6aaf1e0517f8b6fa9e34a9748e5edc192d5",
+        "value": {
+          "build": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "sourceRevision": "7176f594596dc9ee4ec767ce0172c29dbdb24018",
+          "preparedAt": "2026-12-10T23:30:40.803Z",
+          "observers": {},
+          "cases": [
+            {
+              "entry": "12.07",
+              "transport": "http-webhook",
+              "principalMode": "configured-service",
+              "operation": "apply-delivery-status",
+              "stage": "write",
+              "audience": "delivery-record",
+              "actor": "ACa3bb5d6886b54581bd03936f4e242a07",
+              "agent": "sms-receipt-worker",
+              "resource": "31a246de-6f22-4ec5-8006-da344ba10f10",
+              "team": "1fbe3a28-f13f-4549-b93c-5b4e3bee10dc",
+              "fixtureRevision": "4c2dfc53-33cd-4298-a667-1cabb92659aa",
+              "taskScope": "31a246de-6f22-4ec5-8006-da344ba10f10",
+              "allow": {
+                "state": "allow",
+                "apiActor": "ACa3bb5d6886b54581bd03936f4e242a07",
+                "agent": "sms-receipt-worker",
+                "targets": {
+                  "api": "31a246de-6f22-4ec5-8006-da344ba10f10",
+                  "agent": "31a246de-6f22-4ec5-8006-da344ba10f10"
+                },
+                "grantRevision": "valid provider signature",
+                "attempts": {
+                  "api": "cc731828-ccee-406c-b797-593a21f3e8b6",
+                  "agent": "64f682fb-cc78-4000-9f47-223fa5f6e75c"
+                }
+              },
+              "deny": {
+                "state": "deny",
+                "apiActor": "ACa3bb5d6886b54581bd03936f4e242a07",
+                "agent": "sms-receipt-worker",
+                "targets": {
+                  "api": "31a246de-6f22-4ec5-8006-da344ba10f10",
+                  "agent": "31a246de-6f22-4ec5-8006-da344ba10f10"
+                },
+                "grantRevision": "invalid signature",
+                "attempts": {
+                  "api": "dc66eb3d-e636-4fb7-9e23-f6e0ac7fdd78",
+                  "agent": "9d935db0-b798-467d-af3f-e9fd34e2f3bf"
+                }
+              },
+              "partial": "The webhook captures a receipt. The worker applies it."
+            }
+          ]
+        }
+      },
+      "captures": [
+        {
+          "file": "allow-api-decision.json",
+          "sha256": "852460ffbd04be3ca3b7c86532fe03a3f7bbe900886ab84e7bfaa552650a0986",
+          "value": {
+            "attempt": "cc731828-ccee-406c-b797-593a21f3e8b6",
+            "observedAt": "2026-12-10T23:30:41.167Z",
+            "decision": {
+              "status": 200
+            }
+          }
+        },
+        {
+          "file": "allow-api-effect.json",
+          "sha256": "dab2e8b7bcd96a9caa927c5cc96110228fe4f59081b7e53befb8343572b8790f",
+          "value": {
+            "attempt": "cc731828-ccee-406c-b797-593a21f3e8b6",
+            "observedAt": "2026-12-10T23:30:41.172Z",
+            "effect": {
+              "body": "<Response/>",
+              "receipt": "b0c8a4d1-d41b-4e9d-9e92-f66bf9d063ee"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-decision.json",
+          "sha256": "645466a644c453fa9c10e9035db65bfe169558e76429f60075f7f0cdbd7f96e4",
+          "value": {
+            "attempt": "64f682fb-cc78-4000-9f47-223fa5f6e75c",
+            "observedAt": "2026-12-10T23:30:41.391Z",
+            "decision": {
+              "receipt": "b0c8a4d1-d41b-4e9d-9e92-f66bf9d063ee"
+            }
+          }
+        },
+        {
+          "file": "allow-agent-effect.json",
+          "sha256": "706a38c098eacefaf080a5eccd78118acba5cb5d291c1ddc8ae55e36e1e20575",
+          "value": {
+            "attempt": "64f682fb-cc78-4000-9f47-223fa5f6e75c",
+            "observedAt": "2026-12-10T23:30:41.392Z",
+            "effect": {
+              "message": {
+                "id": "31a246de-6f22-4ec5-8006-da344ba10f10",
+                "deliveredAt": "2026-12-10T23:30:41.090Z",
+                "conversation": {
+                  "organizationId": "f94b60d8-3cb1-4849-a46c-526b62cdfb63"
+                }
+              },
+              "runs": 0
+            }
+          }
+        },
+        {
+          "file": "deny-api-decision.json",
+          "sha256": "187f5bb2b7bf3512a780e0965a16c000e56df0ac024a5bbf886f227d1af3706a",
+          "value": {
+            "attempt": "dc66eb3d-e636-4fb7-9e23-f6e0ac7fdd78",
+            "observedAt": "2026-12-10T23:30:40.941Z",
+            "decision": {
+              "status": 403
+            }
+          }
+        },
+        {
+          "file": "deny-api-effect.json",
+          "sha256": "fe09a5fdd90f157a86cf20ddd10ce9db566dfc0842600e90ce32a83b44246e4c",
+          "value": {
+            "attempt": "dc66eb3d-e636-4fb7-9e23-f6e0ac7fdd78",
+            "observedAt": "2026-12-10T23:30:40.951Z",
+            "effect": {
+              "body": "{\"error\":{\"code\":\"SIGNATURE_INVALID\",\"message\":\"Invalid callback signature\"}}",
+              "receiptCount": 0
+            }
+          }
+        },
+        {
+          "file": "deny-agent-decision.json",
+          "sha256": "6c2296bc9cb4844e51691ca0f39863b650f8f01f796de6302288aa31e2c8e7c2",
+          "value": {
+            "attempt": "9d935db0-b798-467d-af3f-e9fd34e2f3bf",
+            "observedAt": "2026-12-10T23:30:40.985Z",
+            "decision": {
+              "noReceipt": true
+            }
+          }
+        },
+        {
+          "file": "deny-agent-effect.json",
+          "sha256": "236d14de43a4c5a67131218e90641fc77460b4f9e8f64804f411bb10d3e3f7dc",
+          "value": {
+            "attempt": "9d935db0-b798-467d-af3f-e9fd34e2f3bf",
+            "observedAt": "2026-12-10T23:30:40.986Z",
+            "effect": {
+              "message": {
+                "id": "31a246de-6f22-4ec5-8006-da344ba10f10",
+                "deliveredAt": null,
+                "conversation": {
+                  "organizationId": "f94b60d8-3cb1-4849-a46c-526b62cdfb63"
+                }
+              },
+              "runs": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "suite": {
+    "environment": "Minis, Node 24.23.0, isolated PostgreSQL 16 with pgvector, synthetic accounts and transports",
+    "tapSha256": "af33f2d4d0b4ebab0bd7d0d9ca8d12f5adbd362c62459e7efed3b4b00d57fc42",
+    "results": [
+      "ok 1 - 12.02 a signed inbound SMS retains its sender decision on replay",
+      "ok 2 - 12.06 a signed inbound SMS retains its sender decision on replay",
+      "ok 3 - 12.07 signed SMS status ingress settles the original message without starting work",
+      "ok 4 - 11.03 personal mailbox arrival reads a page as its owner until access is withdrawn",
+      "ok 5 - 09.01 document save reaches the change worker only from a writable space",
+      "ok 6 - 09.02 document publish reaches the change worker only from a writable space",
+      "ok 7 - 08.04 only an authorised work-thread steer reaches its ticket work run",
+      "ok 8 - 07.01 the signed event publisher remains distinct from the private reader across replay and revocation",
+      "ok 9 - hosted publisher rechecks its original subject, remote administrator role and custody at commit",
+      "ok 10 - 07.01 public event keys keep independent publishers, selected teams and event types",
+      "ok 11 - the upgrade and both writer generations reserve the same in-flight public event",
+      "ok 12 - 07.02 a channel-scoped workflow keeps its publisher and controller"
+    ],
+    "diagnostics": [
+      {
+        "entry": "12.02",
+        "receipt": "9d1dbde7-cf3f-467a-ab8c-e911c2a244a9",
+        "allow": true,
+        "eligible": 1,
+        "runs": 0
+      },
+      {
+        "entry": "12.02",
+        "receipt": "36acc672-cfbe-475c-904a-ddfa7f699944",
+        "allow": false,
+        "eligible": 0,
+        "privateJob": "f82f261d-77e9-4f61-9107-5cec737a1d74",
+        "runs": 0
+      },
+      {
+        "entry": "12.06",
+        "receipt": "94d0c952-9635-4fc4-8b19-ea636dd8ec3a",
+        "allow": true,
+        "eligible": 0,
+        "privateJob": "b7955ca7-2159-4087-8976-f05e2d8a3578",
+        "runs": 0
+      },
+      {
+        "entry": "12.06",
+        "receipt": "dfbc8425-26da-449d-aa76-4ca0dd3bf9ff",
+        "allow": false,
+        "eligible": 0,
+        "privateJob": "240fd812-e102-4d82-8ee0-e3e3cb37a1e3",
+        "runs": 0
+      },
+      {
+        "entry": "12.07",
+        "receipt": "b0c8a4d1-d41b-4e9d-9e92-f66bf9d063ee",
+        "send": "4c2dfc53-33cd-4298-a667-1cabb92659aa",
+        "status": "delivered",
+        "allow": 200,
+        "deny": 403
+      },
+      {
+        "entry": "12.07",
+        "receipt": "85abe16e-dc08-4557-895f-fdea0989973c",
+        "send": "4c2dfc53-33cd-4298-a667-1cabb92659aa",
+        "status": "sent",
+        "allow": 200,
+        "deny": 403
+      },
+      {
+        "entry": "12.07",
+        "receipt": "b908f608-9f51-43af-814a-e8989a2c39e8",
+        "send": "4c2dfc53-33cd-4298-a667-1cabb92659aa",
+        "status": "read",
+        "allow": 200,
+        "deny": 403
+      },
+      {
+        "entry": "12.07",
+        "receipt": "afea553e-ecc4-4dbf-8433-5e434a4dacc8",
+        "send": "4c2dfc53-33cd-4298-a667-1cabb92659aa",
+        "status": "delivered",
+        "allow": 200,
+        "deny": 403
+      },
+      {
+        "entry": "12.07",
+        "receipt": "11e7d597-b2d3-4970-a822-82349bfabca1",
+        "send": "4c2dfc53-33cd-4298-a667-1cabb92659aa",
+        "status": "undelivered",
+        "allow": 200,
+        "deny": 403
+      },
+      {
+        "entry": "11.03",
+        "trigger": "8cdcfd48-1a61-4f72-ae8b-c06db4855ad8",
+        "delivery": "525a196e-e2f9-4f8e-b3b7-339d8b14795a",
+        "run": "9034b7d7-50e0-4239-a30e-79dd3b8af5f0",
+        "queue": "5f923cce-ab59-4ea7-8f44-5b827a879e36",
+        "page": "e06ed094-dc76-44ce-8567-9dee6ff1f108",
+        "reader": "989580a6-93a7-4fa3-85b7-bd4b29acbd2e",
+        "allowed": {
+          "status": 200,
+          "requestId": "c7a20beb-05ef-465c-a595-6a8c21284ef5"
+        },
+        "denied": {
+          "status": 403,
+          "requestId": "77bc2626-d274-463d-9681-8a46ab1554ad"
+        },
+        "disconnected": "cancelled",
+        "mailThread": "thread-arrival",
+        "mailAllow": 200,
+        "mailDeny": 404,
+        "allowedReads": 2
+      },
+      {
+        "entry": "09.01",
+        "trigger": "d70495c7-a7ef-402b-bcc2-612be0218aea",
+        "delivery": "dd88a511-48d9-4e0d-a12e-85adde7fe650",
+        "run": "d7076bf2-d017-425c-b56f-7ef0c75f9f42",
+        "page": "843e8a8e-21ab-444e-b862-093c7f78d6d4",
+        "queue": "ae735423-00d7-42e5-936e-b188b612967f",
+        "writer": "0dd62604-32a8-45ad-9250-2b6670e6cad3",
+        "machineReader": "44db5c96-8f4f-4e67-9f32-0b19ba168c9a",
+        "create": 201,
+        "refused": 403,
+        "editorRead": {
+          "status": 200,
+          "requestId": "bfaa45fb-c5e8-4a0c-bdfd-1131548047d6"
+        },
+        "restrictedRead": {
+          "status": 403,
+          "requestId": "a6298993-27d9-413d-af03-6eaf3867f195"
+        }
+      },
+      {
+        "entry": "09.02",
+        "trigger": "70116ae8-25f5-419e-a50c-f128dc1be45a",
+        "delivery": "4b8f4c00-dca8-4a23-9756-b9258ac7c380",
+        "run": "02681c98-509a-40df-9795-5502343bacd4",
+        "page": "6fa9a448-7940-46fb-8233-f0b98fbbf8fc",
+        "queue": "cd22b855-fae4-49ce-b181-04b5bd7bcb1b",
+        "writer": "19999c69-8338-4499-936c-2d3bccd86f1e",
+        "machineReader": "4ba8eb68-72d4-4ada-a46a-cae057438ab2",
+        "create": 201,
+        "refused": 403,
+        "editorRead": {
+          "status": 200,
+          "requestId": "c4332326-19f4-4c81-ad9f-761576ab7d66"
+        },
+        "restrictedRead": {
+          "status": 403,
+          "requestId": "c0b57373-5e5b-43ff-a8ef-31854f006509"
+        }
+      },
+      {
+        "entry": "08.04",
+        "task": "7c867797-3190-4a74-b836-790b0f750def",
+        "messageId": "8e82966b-a4f1-4024-a75c-df0f22042f3d",
+        "delivery": "b0b607f8-7937-46e9-b8c2-40c1069b2500",
+        "run": "4da603ba-81d6-49e3-ab52-d908631a3bab",
+        "allowed": 201,
+        "denied": 403,
+        "runCounts": [
+          1,
+          2
+        ]
+      },
+      {
+        "controls": [
+          {
+            "queue": "2907cdc5-e3c9-4f9b-8abd-31cc04133bac",
+            "eventType": "fixture.58d71bd0-926a-4de2-a88e-083b83c43d73",
+            "team": "e4baa17c-4cc6-47b1-a6aa-275fbc7bf014",
+            "actor": "f8da0d75-9440-4a45-9d87-a2f6452d69e5",
+            "request": "d71c1624-45eb-482d-a85c-060069a1cdf8"
+          },
+          {
+            "queue": "668e4323-dab8-46c9-9d5c-296c48b6af7d",
+            "eventType": "fixture.58d71bd0-926a-4de2-a88e-083b83c43d73",
+            "team": "e4baa17c-4cc6-47b1-a6aa-275fbc7bf014",
+            "actor": "4d1fcf1d-ede6-41cd-b738-a0c8a954708c",
+            "request": "9bfa2a47-09c0-4b11-a514-b99c23d12bad"
+          },
+          {
+            "queue": "8a11adb0-3746-4148-a1e3-a443d12ee2bd",
+            "eventType": "fixture.58d71bd0-926a-4de2-a88e-083b83c43d73.updated",
+            "team": "e4baa17c-4cc6-47b1-a6aa-275fbc7bf014",
+            "actor": "f8da0d75-9440-4a45-9d87-a2f6452d69e5",
+            "request": "db44e757-e64d-4192-9d35-4b2adb665f21"
+          },
+          {
+            "queue": "133779fa-c8e6-4897-9a33-2af64c0379ac",
+            "eventType": "fixture.58d71bd0-926a-4de2-a88e-083b83c43d73",
+            "team": "f1fa7005-b21c-4a99-86b8-d9f4f388015e",
+            "actor": "f8da0d75-9440-4a45-9d87-a2f6452d69e5",
+            "request": "4fa42d2f-197f-4fc6-8f95-f7640fbbf943"
+          }
+        ]
+      }
+    ]
+  }
+}

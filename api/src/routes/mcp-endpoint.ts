@@ -20,9 +20,11 @@ import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-tel
 import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { SKILL_EVAL_ARM_HEADER, skillEvalArmOf, skillEvalEnabled } from '../mcp/skill-eval.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
+import type { McpConnection } from '../mcp/connection-teams.js'
+import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
 import { hasAnyMailAccessScope } from '../mcp/scopes.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
-import { resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
+import { credentialMatchesMcpRoute, resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
 import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
 import { createMcpFinanceRuntime, type McpFinanceRuntime } from '../mcp/finance-runtime.js'
 import { commsAdminBaseUrl } from './comms/oauth-config.js'
@@ -140,7 +142,7 @@ export const registerMcpEndpointRoutes = (
   // end, so the Streamable HTTP spec's answer to both is 405. Declared, and
   // behind the same credential gate, so a client gets that answer rather than
   // a 404 it would read as "no MCP server here".
-  const endpoints = ['/mcp', '/mcp/teams/:teamId']
+  const endpoints = ['/mcp', '/mcp/teams/:teamId', CHATGPT_MCP_PATH]
   for (const url of endpoints) for (const method of ['GET', 'DELETE'] as const) {
     app.route({
       config: { agentCredential: true },
@@ -170,7 +172,8 @@ export const registerMcpEndpointRoutes = (
           reply,
           401,
           'AGENT_CREDENTIAL_REQUIRED',
-          'The MCP endpoint accepts an agent access credential. Pair one with `POST /mcp/auth/device`.',
+          url === CHATGPT_MCP_PATH ? 'Authorize this MCP resource through OAuth.'
+            : 'The MCP endpoint accepts an agent access credential. Pair one with `POST /mcp/auth/device`.',
         )
         return reply
       }
@@ -196,9 +199,7 @@ export const registerMcpEndpointRoutes = (
           if (!current.ok || current.credential.id !== credential.id || !hasAnyMailAccessScope(current.scopes)) {
             return null
           }
-          const { resourceOrigin, resourceTeamId } = current.credential
-          if ((resourceOrigin && resourceOrigin !== resolveMcpResourceOrigin(request, deps.config))
-            || (resourceTeamId && resourceTeamId !== request.params.teamId)) return null
+          if (!credentialMatchesMcpRoute(request, deps.config, current.credential)) return null
           const inheritanceEnabled = canInheritMcpResources(current.credential, current.inheritanceEnabled)
             && hasAnyMailAccessScope(current.scopes)
           if (current.credential.allTeams) {
@@ -259,6 +260,7 @@ export const registerMcpEndpointRoutes = (
           ) as never
         },
         isProjectAccessibleToActor,
+        taskVisibilityFor: deps.taskVisibilityFor,
         knowledge,
         prisma,
         publicOrigin: codingSessionServices.publicOrigin,
@@ -317,7 +319,7 @@ export const registerMcpEndpointRoutes = (
       if (skillEvalArm === 'invalid') {
         return sendApiError(reply, 400, 'MCP_SKILL_EVAL_ARM_INVALID', `Name a1, a2 or a3 in ${SKILL_EVAL_ARM_HEADER}.`)
       }
-      const server = buildNessieMcpServer({
+      const connection: McpConnection = {
         resourceOrigin: resolveMcpResourceOrigin(request, deps.config),
         requireTeamId: !target && credential.allTeams,
         ...(target ? { pathTeamId: targetId } : {}),
@@ -372,7 +374,10 @@ export const registerMcpEndpointRoutes = (
         tablesEnabled: deps.teamData?.settings.enabled === true,
         scopes: credential.scopes,
         ...(skillEvalArm && skillEvalArm !== 'a2' ? { skillEvalArm } : {}),
-      }, codingSessions, codingSessionServices)
+      }
+      const server = url === CHATGPT_MCP_PATH
+        ? buildNessieMcpServer(connection, codingSessions, codingSessionServices, 'chatgpt')
+        : buildNessieMcpServer(connection, codingSessions, codingSessionServices)
 
       const transport = new StreamableHTTPServerTransport({
         // Stateless: no session id to allocate, and no server-side stream to

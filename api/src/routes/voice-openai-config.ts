@@ -74,7 +74,7 @@ const loadAgentAndChannelSeed = async (
       select: { type: true, visibility: true },
     }),
     loadVoiceSeedTurns(prisma, {
-      sourceActor: billingContext,
+      viewer: { actor: billingContext, personDisplays: deps.personDisplays },
       organizationId: session.organizationId,
       threadId: session.threadId,
       viewerUserId: session.userId,

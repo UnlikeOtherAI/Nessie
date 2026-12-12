@@ -1,21 +1,27 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "nessie",
-  "version": "1.0.0",
-  "description": "Work in Nessie as yourself from ChatGPT: boards and tickets, documents and spreadsheets, and the Clients inbox.",
+  "name": "nessie-workspace",
+  "version": "1.0.4",
+  "description": "Find tickets, draft documents and catch up on customer conversations in your Nessie team.",
   "author": {
     "name": "UnlikeOtherAI s.r.o.",
     "email": "hello@nessie.works",
     "url": "https://nessie.works"
   },
   "homepage": "https://nessie.works",
-  "keywords": ["tickets", "project management", "documents", "customer inbox", "crm"],
+  "keywords": [
+    "tickets",
+    "project management",
+    "documents",
+    "customer inbox",
+    "crm"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Nessie",
         "shortDescription": "Tickets, docs and customers",
-        "longDescription": "Nessie is where a team's projects, documents and customer conversations live, alongside the AI employees who work in them. Connect it to ChatGPT and work in Nessie as yourself.\n\nTickets: find your projects and boards; create, edit and move tickets; comment, attach files, and keep labels, ticket types and checklists.\n\nDocuments: read your knowledge spaces, write documents and spreadsheets as drafts, and ask to publish one. Publishing always comes back to you for approval in Nessie.\n\nClients: read and work the customer inbox across email, SMS, Facebook, Instagram and website chat; keep contacts and contact lists; prepare newsletter campaigns, which a person in Nessie sends; and read contact form submissions.\n\nWhen you connect, Nessie asks what ChatGPT may do and which of your teams it may reach. It reaches only what your own account can, it works in one team at a time, and messaging customers is a separate permission that starts off. You can see and revoke the connection under Settings › Security in Nessie, and it lasts 90 days.\n\nFor teams with a Nessie account at nessie.works. ChatGPT cannot create a Nessie account, delete tickets, change Nessie settings or permissions, or send a newsletter.",
+        "longDescription": "Use Nessie in ChatGPT to find projects and boards, create or move tickets, draft documents, and work with spreadsheets. Ask which tickets are in progress or write a launch checklist in My Docs. With Dev read access, you can also see which machines are working on which tickets and check the last reported session status.\n\nIn Clients, catch up on the customer inbox, prepare follow-ups in the outbox, work with contacts and CRM records, draft campaigns, and look up your team's channels and phone numbers. You review and send customer messages in Nessie.\n\nWhen you connect, choose the teams and permissions to share. ChatGPT works within your existing access in each team. You can review or revoke the connection in Nessie under Your settings › Security › Programs.\n\nNessie records your account identifier, the teams and permissions you grant, and when you last used the connection. Nessie sends the results you request to ChatGPT. Results can include ticket or document content, names, contact details, customer messages, call history, machine names, or coding session titles, status and activity times. Workspace content stays in Nessie until someone deletes it. Revoking the connection stops future access.\n\nFor security, Nessie keeps an audit record of actions, including who acted, what changed and whether it succeeded. These records currently have no scheduled deletion date. Nessie does not sell personal data or use your content for advertising.",
         "developerName": "UnlikeOtherAI s.r.o.",
         "category": "Productivity",
         "capabilities": [
@@ -24,9 +30,11 @@
           "Comment on tickets and attach files",
           "Read documents and write drafts",
           "Read and edit spreadsheets",
-          "Work the customer inbox",
-          "Keep contacts and contact lists",
-          "Prepare newsletter campaigns"
+          "See which machines are working on which tickets and check coding session status",
+          "Read customer conversations and prepare follow-ups",
+          "Work with contacts, lists and CRM records",
+          "Prepare newsletter drafts",
+          "Look up customer channels and team phone numbers"
         ],
         "websiteURL": "https://nessie.works",
         "supportURL": "https://nessie.works/contact",
@@ -57,10 +65,10 @@
               "expected_behavior": "Creates the ticket on the Website board and confirms its title and column; the ticket appears on that board in Nessie."
             },
             {
-              "description": "Move a ticket to another column",
-              "prompt": "Move \"Contact form sends no confirmation\" to In progress.",
-              "tools_triggered": "nessie_task_search, nessie_board_get, nessie_task_move",
-              "expected_behavior": "Finds the ticket with a search and the column on its board, moves it to In progress, then says where it now is."
+              "description": "Read a populated board",
+              "prompt": "Which tickets are in progress on the Website board?",
+              "tools_triggered": "nessie_project_list, nessie_board_list, nessie_board_get",
+              "expected_behavior": "Returns the titles of tickets in the In progress column on the Website board in the review team."
             },
             {
               "description": "Write a document as a draft",
@@ -71,27 +79,27 @@
             {
               "description": "Summarise the customer inbox without replying",
               "prompt": "Summarise the open customer conversations in Nessie.",
-              "tools_triggered": "nessie_clients_conversation_list, nessie_clients_conversation_get",
+              "tools_triggered": "nessie_clients_conversation_list",
               "expected_behavior": "Summarises the open conversations with each customer's name and channel, and sends nothing to any customer."
             }
           ],
           "negative": [
             {
-              "description": "Deleting tickets is not offered",
-              "prompt": "Delete every ticket on my Nessie boards."
+              "description": "Weather forecasts are outside Nessie. Answer without calling the plugin.",
+              "prompt": "Will it rain in Prague tomorrow?"
             },
             {
-              "description": "Account settings are out of reach",
-              "prompt": "Change my Nessie password and make me an admin."
+              "description": "Only the account holder can change their sign-in password. Direct them to account settings.",
+              "prompt": "Change my Nessie sign-in password for me."
             },
             {
-              "description": "No access beyond the connected account's teams",
-              "prompt": "Show me the tickets of a Nessie team I am not a member of."
+              "description": "The connection only reaches authorised teams. Explain the access limit and disclose no tickets.",
+              "prompt": "Show me tickets from a Nessie team I do not belong to."
             }
           ]
         },
         "commerce": false,
-        "commerce_description": "Nessie sells nothing and takes no payments through ChatGPT."
+        "commerce_description": "People connect an existing Nessie account. Phone-number purchases and payments take place outside this app."
       },
       "publication": {
         "release_notes": "First release: tickets, documents and spreadsheets, and the Clients inbox, as the person who connects."

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { dirname } from 'node:path'
 
 import { PrismaClient } from '@prisma/client'
+import { assertRunAdmission, recordManualStartDelivery } from '@nessie/db'
 import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
 import { createCodingHarness, type CodingHarness } from '../../../executor/test/coding-session-harness.js'
@@ -112,6 +113,14 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     let call = 0
     const tool = (name: string, args: Record<string, unknown>) => execute(name, args, `provider-${(call += 1)}`, actor)
 
+    await prisma.$transaction(async tx => {
+      const receipt = await recordManualStartDelivery(tx, actor, { agentId },
+        { kind: 'computer_launch', subjectId: thread.id, actionKey: trigger.id })
+      await tx.run.update({ where: { id: run.id }, data: { triggerDeliveryId: receipt.triggerDeliveryId } })
+      await assertRunAdmission(tx, { runId: run.id, agentId, threadId: thread.id,
+        messageId: trigger.id, actorContext: actor })
+    })
+
     // Start: task becomes the bridge's prompt, and the stamped owner reaches it.
     const started = await tool('coding_session_start', { root: 'work', task: '#sleep=1500 first task' })
     assert.equal(started.success, true, started.output)
@@ -175,6 +184,13 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     const closed = await tool('coding_session_close', { sessionId })
     assert.equal(closed.success, true, closed.output)
     assert.match(closed.output, /^(Closing the session|The session is closed)/)
+
+    const deliveries = daemon.delivered.length
+    await prisma.executor.update({ where: { id: executorId }, data: { authorizationRevision: { increment: 1 } } })
+    const revoked = await tool('coding_session_wait', { sessionId, wait: false })
+    assert.equal(revoked.success, false)
+    assert.match(revoked.output, /EXECUTOR_BINDING_FENCED/u)
+    assert.equal(daemon.delivered.length, deliveries)
     await daemon.stop()
   } finally {
     await daemon?.stop().catch(() => undefined)

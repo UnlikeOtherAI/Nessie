@@ -17,6 +17,7 @@ export type Team = {
   projectId: string
   teamId: string
   avatarTeamId?: string
+  role?: UoaTeamDirectoryEntry['role']
   avatarImageUrl?: string
   label: string
   orgName?: string
@@ -70,6 +71,7 @@ export const teamsFromMe = (me: TeamDirectorySource | null, scope?: TeamInterfac
       teamId: team.teamId,
       ...(team.avatarTeamId ? { avatarTeamId: team.avatarTeamId } : {}),
       ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
+      ...(team.role ? { role: team.role } : {}),
       label: team.label,
       orgName: team.orgName ?? localOrganizationNames.get(team.organizationId),
       active: team.active,

@@ -20,7 +20,7 @@ The browser draws both with one component, `ActivityGroup`
 
 - **Ticket:** created, moved between columns, status, priority, type, epic,
   assigned or unassigned, labels, description edited, comment added, edited or
-  deleted (never its text), file added or removed, checklist updated, due date
+  deleted (never its text), file added or removed, checklist or evals updated, due date
   changed. Not agent work, a run's lifecycle or a coding session: those keep
   their own readers.
 - **Document:** created, a version saved (with its number and the author's

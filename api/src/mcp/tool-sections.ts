@@ -91,6 +91,7 @@ import { tableTools } from './tools/tables.js'
 import { taskActivityTools } from './tools/task-activity.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { taskChecklistTools } from './tools/task-checklists.js'
+import { taskEvalTools } from './tools/task-evals.js'
 import { taskDocumentLinkTools } from './tools/task-document-links.js'
 import { taskSearchTools } from './tools/task-search.js'
 import { taskTypeTools } from './tools/task-types.js'
@@ -109,6 +110,7 @@ export type ToolSection = {
 
 export type McpFeatures = {
   tables: boolean
+  includeBoardTasks?: boolean
   /** An evaluation arm of the `projects.ticket-context` pilot; absent in every deployment (`./skill-eval.ts`). */
   skillEvalArm?: SkillEvalArm
 }
@@ -133,13 +135,14 @@ export const nessieMcpToolSections = (
     skill: projectsSkill, workflows: pilotWorkflows(features.skillEvalArm),
     tools: [
       ...projectTools(),
-      ...boardTools(),
+      ...boardTools(features.includeBoardTasks),
       ...taskSearchTools(),
       deleteTicketTool,
       ...taskAssignmentTools(),
       ...taskActivityTools(),
       ...taskDocumentLinkTools(),
       ...taskChecklistTools(),
+      ...taskEvalTools(),
       ...labelTools(),
       ...taskTypeTools(),
     ],

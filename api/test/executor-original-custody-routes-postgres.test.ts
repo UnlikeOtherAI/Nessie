@@ -40,6 +40,49 @@ test('owning HTTP viewer route issues a finite signed lease and refuses replaced
   } finally { await f.cleanup() }
 })
 
+test('owner HTTP input continues the addressed session while a reader and a standalone resume are refused', async () => {
+  const f = await executorCustodyHttpFixture()
+  try {
+    const started = await f.start()
+    const base = `/api/executors/${f.executorId}/coding-sessions/${started.sessionId}`
+    const view = () => f.app.inject({ method: 'GET', url: base + '/view?conversation=1' })
+    const submit = (kind: string, id: string) => f.app.inject({ method: 'POST', url: base + '/actions',
+      payload: { id, kind, message: 'Synthetic continuation' } })
+    assert.equal((await view()).statusCode, 200)
+    const capturedAt = new Date().toISOString()
+    await f.report([started.summary], [{ sessionId: started.sessionId, ownerKey: f.ownerKey,
+      screen: null, conversation: { messages: [], truncated: false, capturedAt, sendMode: 'managed', canInterrupt: true } }])
+    const priorRuns = await f.raw.run.count({ where: { threadId: f.threadId } })
+
+    const id = randomUUID()
+    const accepted = await submit('managed', id)
+    assert.equal(accepted.statusCode, 200, accepted.body)
+    assert.deepEqual(accepted.json().data, { id, state: 'pending', code: null })
+    assert.equal((await submit('managed', id)).statusCode, 200)
+    assert.equal((await submit('resume', randomUUID())).statusCode, 400)
+    const stored = await f.raw.executorSessionAction.findUniqueOrThrow({ where: { id } })
+    assert.equal(stored.userId, f.ownerId)
+    assert.equal(stored.sessionId, started.sessionId)
+    assert.equal(stored.kind, 'managed')
+
+    const grant = await f.app.inject({ method: 'POST', url: base + '/shares',
+      payload: { email: `${f.memberId}@uoa.test` } })
+    assert.equal(grant.statusCode, 200, grant.body)
+    f.as(await f.actorFor(f.memberId))
+    const shared = await view()
+    assert.equal(shared.statusCode, 200, shared.body)
+    assert.equal(shared.json().data.canInteract, false)
+    assert.equal((await submit('managed', randomUUID())).statusCode, 404)
+    assert.equal(await f.raw.executorSessionAction.count({ where: { executorId: f.executorId } }), 1)
+    assert.equal(await f.raw.run.count({ where: { threadId: f.threadId } }), priorRuns)
+    f.as(f.owner)
+    const revoke = await f.app.inject({ method: 'DELETE', url: base + `/shares/${f.memberId}` })
+    assert.equal(revoke.statusCode, 200, revoke.body)
+    f.as(await f.actorFor(f.memberId))
+    assert.equal((await view()).statusCode, 404)
+  } finally { await f.cleanup() }
+})
+
 test('real sessions HTTP/realtime admit the same owner on A0 and an unrelated phone A1, which also controls and confirms without replacing a live proof', async () => {
   const f = await executorCustodyHttpFixture()
   try {
@@ -186,7 +229,8 @@ test('with grants available, Confirm swaps the new sign-in proof for the compute
     f.as(phone)
     const path = `/api/executors/${f.executorId}/owner-confirmation`
     assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
-    const first = custodyOf((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity)!
+    const machine = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    const first = custodyOf(machine.pairingUoaIdentity)!
     const grant = await f.raw.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: first } })
     assert.equal(grant.kind, 'agent_grant', 'the computer now holds its own grant, not the sign-in')
     assert.equal(grant.subject, phone.actionContext.uoaIdentity!.subject)
@@ -198,7 +242,8 @@ test('with grants available, Confirm swaps the new sign-in proof for the compute
     // UOA later refuses the grant (the worker's renewal revokes it); the owner confirms once more.
     await f.raw.uoaAssuranceCredential.update({ where: { id: first }, data: { revokedAt: new Date() } })
     assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
-    const second = custodyOf((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity)
+    const updated = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    const second = custodyOf(updated.pairingUoaIdentity)
     assert.notEqual(second, first)
     assert.equal((await f.raw.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: second! } })).kind, 'agent_grant')
     assert.ok(f.grantCalls.some(call => call.path.endsWith('/revoke')), 'the replaced grant is revoked in UOA')
@@ -256,6 +301,9 @@ test('owner confirmation enrolls future sessions on an older computer without ad
     assert.equal((await f.app.inject({ method: 'GET',
       url: `/api/executors/${legacy.id}/coding-sessions/${sessionId}/view?conversation=1` })).statusCode, 404)
     assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
-    assert.deepEqual(await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: legacy.id } }), owner)
+    const retainedOwner = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({
+      where: { executorId: legacy.id },
+    })
+    assert.deepEqual(retainedOwner, owner)
   } finally { await f.cleanup() }
 })

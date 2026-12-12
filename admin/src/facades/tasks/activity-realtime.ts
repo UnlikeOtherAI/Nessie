@@ -26,10 +26,15 @@ export const invalidateTaskActivity = (queryClient: QueryClient, event: TaskActi
     refresh(taskKeys.documents(taskId))
     refresh(taskKeys.documentLinks(taskId))
   }
-  if (parts.has('grouping')) refresh(taskKeys.epicTickets(taskId))
+  if (parts.has('evals')) {
+    refresh(taskKeys.evals(taskId))
+    refresh(taskKeys.epicTicketsAll)
+    refresh(taskKeys.listedAll)
+    refresh(taskKeys.forProject())
+  } else if (parts.has('grouping')) refresh(taskKeys.epicTickets(taskId))
 
   // A card, a ticket shown in a conversation and a board's counts read these.
-  if (parts.has('comments') || parts.has('files') || parts.has('grouping')) {
+  if (parts.has('comments') || parts.has('files') || parts.has('grouping') || parts.has('evals')) {
     refresh(taskKeys.presented(taskId))
     refresh(taskKeys.forProject(projectId))
   }

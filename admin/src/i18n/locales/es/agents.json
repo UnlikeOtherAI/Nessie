@@ -416,6 +416,7 @@
         "playful": "Juguetón",
         "patient": "Paciente y explicativo"
       },
+      "providerFish": "Fish Audio (Live 3)",
       "providerOpenAi": "Voz de OpenAI (gpt-live-1.1)",
       "providerGemini": "Voz de Google (gemini-4-live)"
     },

@@ -13,6 +13,8 @@ export const taskKeys = {
   assignees: ['task-assignees'] as const,
   documents: (taskId?: string) => ['task-pages', taskId ?? 'none'] as const,
   checklist: (taskId?: string) => ['tasks', 'checklist', taskId ?? 'none'] as const,
+  // An object (`{ evals, progress }`), never an array, so the board's optimistic sweep skips it.
+  evals: (taskId?: string) => ['tasks', 'evals', taskId ?? 'none'] as const,
   // Nested under the root so `taskKeys.all` — every task mutation and every
   // `task.updated` nudge — also refreshes an open ticket's activity. Both are
   // stored as objects (an infinite-query page set, a `{ attachments }`
@@ -58,6 +60,8 @@ export const taskKeys = {
   // TaskRecord, which the optimistic sweep may patch like any board's). Under
   // the root, so a save or a `task.updated` nudge refreshes an open epic.
   epicTickets: (epicId?: string) => ['tasks', 'epic-tickets', epicId ?? 'none'] as const,
+  // Every open epic's list: a ticket's eval progress shows on its epic's row too.
+  epicTicketsAll: ['tasks', 'epic-tickets'] as const,
   ticketSearch: (search: string) => ['tasks', 'ticket-search', search] as const,
   ticketSearchAll: ['tasks', 'ticket-search'] as const,
   boardWorkAll: ['tasks', 'board-work'] as const,

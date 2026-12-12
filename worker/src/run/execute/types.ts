@@ -122,6 +122,7 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  authorizePresencePost?: (tx: import('@prisma/client').Prisma.TransactionClient) => Promise<void>
   /** Re-admit one settled card in this run's conversation at the time of the read. */
   readSettledCard?: (input: {
     messageId: string; threadId: string; viewerUserId: string; consumedSources: ConsumedSourceSink

@@ -55,7 +55,7 @@
       "Pārbaudei, kas parasti neko neatrod, ieslēdziet <strong>Apkopot klusās izpildes vienā statusa ziņojumā</strong>: izpilde bez jauna satura rediģē tā pēdējo ziņu, nevis pievieno jaunu.",
       "Nospiediet <strong>Izveidot trigeri</strong>."
     ],
-    "instructions": "Ik reizi, kad tas pamostas, aģents strādā pēc saviem norādījumiem. Tajos pateikt, ko plānotai izpildei jādara, vai pajautājiet aģentam sarunā, un tas saglabās uzdevumu kopā ar grafiku.",
+    "instructions": "Ik reizi, kad tas pamostas, aģents strādā pēc saviem norādījumiem. Tajos pateikt, ko plānotai izpildei jādara, vai pajautājiet aģentam sarunā, un tas saglabās uzdevumu kopā ar grafiku. Atveriet savu privāto nedēļas grafiku un ieslēdziet kalendāra notikumu skaitīšanu, lai publicētu to personīgā kalendāra notikumu skaitu, kuri sākušies iepriekšējās 168 stundās. Izslēdzot šo iespēju, jaunas ziņas vairs netiek publicētas. Iepriekšējie skaitļi paliek izvēlētajā kanālā. Izvēlieties aizsargātu kanālu. Ja Nessie pilnībā izlaiž nedēļas uzskaiti un pienāk nākamais ieplānotais laiks, izlaistās nedēļas skaits vairs netiek publicēts. Nessie katras nedēļas skaitu publicē tikai vienu reizi. Ja aģents darbojas noteiktos laikos, Nessie pilnībā izlaistu izpildi vairs neveic, kad pienāk nākamais ieplānotais laiks. Rindā esošais darbs var tikt izpildīts, ja piekļuve joprojām ir atļauta. Ja nedēļas uzskaiti izslēdzat laikā, kad Nessie to gatavo, Nessie šo rezultātu nepublicē, ja izmaiņas stājas spēkā pirms publicēšanas. Lai ieslēgtu vai izslēgtu kalendāra notikumu nedēļas skaita publicēšanu, atveriet: Aģenta lapa → Trigeri.",
     "figureAlt": "Trigera izveide: Cron grafiks, kas atkārtojas darbdienās plkst. 9:00 Europe/London laika joslā",
     "figureCaption": "Grafiks: kad tas atkārtojas, kurā laika joslā un vai klusās izpildes paliek klusas."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Izvēlieties redzamību, ja ir redzams lauks <strong>Kam tas paredzēts</strong>. Kataloga notikumu un Sentry webhook redzamība ir fiksēta. Jauns grafiks sākas kā <strong>privāts</strong>; webhook, notikums vai manuāls trigeris sākas kā <strong>komandas</strong> trigeris. Izvēli vēlāk varat mainīt trigera redaktorā.",
       "<strong>Privāts</strong> — trigeri redzat tikai jūs, un tikai jūs varat to mainīt. Tas darbojas jūsu vārdā, tāpēc aģents var izmantot failus un saistītos kontus, kuriem piekļuve ir jums.",
-      "<strong>Visai komandai</strong> — tas darbojas ar paša aģenta piekļuvi komandā un nekad ar jūsu personīgajiem failiem. Tas attiecas uz automātiskām palaišanām. Nospiežot <strong>Palaist</strong>, tiek izmantotas jūsu piekļuves tiesības.",
+      "<strong>Visai komandai</strong> — tas darbojas ar paša aģenta piekļuvi komandā un nekad ar jūsu personīgajiem failiem. Tas attiecas arī uz pogu <strong>Palaist</strong>.",
       "Organizācijas īpašnieki un administratori sarakstos redz komandas trigerus, kuriem var piekļūt, un savus privātos trigerus. Privātu trigeri neredz neviens cits, pat organizācijas īpašnieks vai administrators.",
       "Personīgā asistenta trigeri vienmēr ir privāti. Trigeri <strong>Uzdevuma izmaiņa</strong> un <strong>Dokumenta izmaiņa</strong> vienmēr ir visai komandai.",
       "Padarot parastu webhook privātu, tā API atslēga tiek nomainīta. Neparakstītiem pieprasījumiem iestatiet jauno atslēgu integrācijā, kurai jāsūta pieprasījumi. Parakstītiem pieprasījumiem saglabājot ievadiet citu parakstīšanas noslēpumu un iestatiet to arī pie sūtītāja."
@@ -130,6 +130,7 @@
       "Iebūvētajiem aģentiem nav pašu trigeru; pajautājiet savam Personīgajam asistentam vai kādam no saviem aģentiem.",
       "Darbplūsmas un paketes darbi atrodas blakus trigeriem sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>. Palaidiet darbplūsmu redaktorā, lai atjauninātu atlasītās komandas soļu rezultātu piemērus. Atveriet pakešuzdevumu komandā, kurā to izveidojāt. Darbplūsmu katalogā tiek saskaitītas instalācijas, kuras varat redzēt atlasītajā komandā.",
       "Kad darbplūsma sasniedz bloķētu darbību, tā gaida. Administrators var atvērt izpildes informāciju un darbību atbloķēt vai izlaist. Atceļot izpildi, gaidošās darbības netiek sāktas.",
+      "Ja notikums palaiž darbplūsmu ar aģenta soli, kas jāsāk cilvēkam, izpilde neizdodas. Atveriet izpildes informāciju, lai redzētu iemeslu. Sāciet jaunu izpildi manuāli ar savām atļaujām.",
       "Sarunām, apstiprinājumiem un izpildes apturēšanai skatiet <conversations>darbs ar aģentu</conversations>."
     ]
   },

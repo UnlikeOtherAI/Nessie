@@ -55,7 +55,7 @@
       "Przy sprawdzaniu, które zwykle niczego nie znajduje, włącz <strong>Zwijaj ciche uruchomienia do jednej wiadomości statusu</strong>: uruchomienie bez nowości zmienia ostatnią wiadomość zamiast dodawać nową.",
       "Naciśnij <strong>Utwórz wyzwalacz</strong>."
     ],
-    "instructions": "Za każdym razem, gdy się obudzi, agent pracuje według własnych instrukcji. Zapisz w nich, co ma robić zaplanowane uruchomienie, albo poproś agenta w rozmowie — wtedy zadanie zapisze się razem z harmonogramem.",
+    "instructions": "Za każdym razem, gdy się obudzi, agent pracuje według własnych instrukcji. Zapisz w nich, co ma robić zaplanowane uruchomienie, albo poproś agenta w rozmowie — wtedy zadanie zapisze się razem z harmonogramem. Otwórz prywatny harmonogram tygodniowy i włącz zliczanie wydarzeń, aby publikować liczbę wydarzeń z kalendarza osobistego, które rozpoczęły się w ciągu poprzednich 168 godzin. Wyłączenie zatrzymuje kolejne publikacje. Wcześniejsze wyniki pozostają na wybranym kanale. Wybierz kanał chroniony. Jeśli Nessie całkowicie pominie tygodniowe zliczanie i nadejdzie kolejny zaplanowany termin, nie publikuje zaległego wyniku. Nessie publikuje wynik za każdy tydzień tylko raz. Gdy agent działa o stałych porach, Nessie pomija całkowicie przegapione uruchomienie, gdy nadejdzie termin kolejnego. Zadanie, które już jest w kolejce, może się wykonać, jeśli dostęp jest nadal dozwolony. Jeśli wyłączysz tygodniowe zliczanie, gdy Nessie je przygotowuje, wynik zostanie pominięty, jeśli zmiana zacznie obowiązywać przed publikacją. Publikowanie tygodniowej liczby wydarzeń w kalendarzu możesz włączyć lub wyłączyć tutaj: Strona agenta → Wyzwalacze.",
     "figureAlt": "Tworzenie wyzwalacza: harmonogram Cron powtarzany w dni robocze o 9:00 w strefie Europe/London",
     "figureCaption": "Harmonogram: kiedy się powtarza, w jakiej strefie czasowej i czy ciche uruchomienia pozostają ciche."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Wybierz widoczność, gdy pojawi się pole <strong>Dla kogo jest</strong>. Zdarzenia z katalogu i webhooki Sentry mają stałą widoczność. Nowy harmonogram zaczyna jako <strong>prywatny</strong>; webhook, zdarzenie lub ręczny wyzwalacz zaczyna jako <strong>zespołowy</strong>. Wybór możesz później zmienić w edytorze wyzwalacza.",
       "<strong>Prywatny</strong> — wyzwalacz widzisz tylko ty i tylko ty możesz go zmieniać. Działa w twoim imieniu, więc agent może korzystać z plików i połączonych kont, do których masz dostęp.",
-      "<strong>Dla całego zespołu</strong> — działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami. Dotyczy to uruchomień automatycznych. Gdy klikniesz <strong>Uruchom</strong>, zostaną użyte Twoje uprawnienia.",
+      "<strong>Dla całego zespołu</strong> — działa z własnym dostępem agenta w zespole, nigdy z twoimi osobistymi plikami. Dotyczy to również uruchomienia przyciskiem <strong>Uruchom</strong>.",
       "Właściciele i administratorzy organizacji widzą na listach dostępne dla nich wyzwalacze zespołowe oraz własne wyzwalacze prywatne. Prywatnego wyzwalacza nie widzi nikt inny, nawet właściciel organizacji ani administrator.",
       "Wyzwalacze Osobistego asystenta są zawsze prywatne. Wyzwalacze <strong>Zmiana zgłoszenia</strong> i <strong>Zmiana dokumentu</strong> są zawsze dla całego zespołu.",
       "Gdy ustawisz zwykły webhook jako prywatny, jego klucz API zostanie wymieniony. W przypadku niepodpisanych żądań ustaw nowy klucz w integracji wysyłającej żądania. W przypadku podpisanych żądań podaj przy zapisie inny sekret podpisu i ustaw go u nadawcy."
@@ -130,6 +130,7 @@
       "Wbudowani agenci nie mają własnych wyzwalaczy; poproś o nie swojego Osobistego asystenta albo jednego z twoich agentów.",
       "Przepływy pracy i zadania wsadowe znajdują się obok wyzwalaczy w <strong>Administracja</strong> → <strong>Automatyzacje</strong>. Uruchom przepływ pracy w edytorze, aby odświeżyć przykładowe wyniki kroków dla wybranego zespołu. Otwórz zadanie wsadowe w zespole, w którym zostało utworzone. Katalog przepływów pracy zlicza instalacje, które możesz zobaczyć w wybranym zespole.",
       "Gdy przepływ pracy dotrze do zablokowanego kroku, czeka. Administrator może otworzyć szczegóły uruchomienia i odblokować lub pominąć ten krok. Po anulowaniu uruchomienia oczekujące kroki już się nie rozpoczną.",
+      "Jeśli zdarzenie uruchomi przepływ pracy z krokiem agenta, który musi uruchomić człowiek, wykonanie zakończy się niepowodzeniem. Otwórz szczegóły wykonania, aby poznać przyczynę. Uruchom nowy przebieg ręcznie z własnymi uprawnieniami.",
       "Informacje o rozmowach, zatwierdzeniach i zatrzymywaniu uruchomienia znajdziesz w części <conversations>praca z agentem</conversations>."
     ]
   },

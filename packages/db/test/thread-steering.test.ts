@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { seedAdmittedChat } from './chat-launch-fixture.js'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -95,11 +96,14 @@ const pend = async (
     ...(input.createdAt ? { createdAt: input.createdAt } : {}),
     ...(input.rootMessageId ? { rootMessageId: input.rootMessageId } : {}),
   } })
+  const { delivery } = await prisma.$transaction(tx => seedAdmittedChat(tx, {
+    actorContext: contextOf(s, input.userId, input.purpose),
+    agentId: s.agent.id, channelId: s.channel.id, threadId: s.thread.id, messageId: message.id }))
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: s.agent.id,
     threadId: s.thread.id,
     pending: {
-      actorContext: contextOf(s, input.userId, input.purpose),
+      ...delivery, actorContext: contextOf(s, input.userId, input.purpose),
       channelId: s.channel.id,
       interactive: true,
       messageId: message.id,
@@ -253,11 +257,7 @@ runDatabaseTest('a claim takes the rows, records them, and a redelivered decide 
   const seqs = (await findSteeringCandidates(prisma, slotOf(s, working.id)))
     .flatMap((candidate) => candidate.kind === 'chat' ? [candidate.seq] : [])
   const claimed = await prisma.$transaction((tx) => claimSteeringMessages(tx, {
-    agentId: s.agent.id,
-    runId: working.id,
-    seqs,
-    taskId: task.id,
-    threadId: s.thread.id,
+    ...slotOf(s, working.id), seqs, taskId: task.id,
   }))
   assert.deepEqual(claimed.map((row) => row.messageId), [first, second])
   assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: s.thread.id } }), 0)
@@ -280,14 +280,65 @@ runDatabaseTest('a claim takes the rows, records them, and a redelivered decide 
   // A second claim of the same rows takes nothing, and the run's end drains
   // nothing it took.
   const again = await prisma.$transaction((tx) => claimSteeringMessages(tx, {
-    agentId: s.agent.id,
-    runId: working.id,
-    seqs,
-    taskId: task.id,
-    threadId: s.thread.id,
+    ...slotOf(s, working.id), seqs, taskId: task.id,
   }))
   assert.deepEqual(again, [])
   await prisma.run.update({ where: { id: working.id }, data: { finishedAt: new Date(), status: 'completed' } })
   assert.equal(await drainPendingThreadMessages(prisma, { agentId: s.agent.id, threadId: s.thread.id }), null)
   assert.equal(await prisma.run.count({ where: { threadId: s.thread.id } }), 1)
+})
+
+runDatabaseTest('chat steering rechecks the saved human at claim and records only the permitted input', async (t) => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const s = await seed(prisma, t)
+  const working = await prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id, status: 'running' } })
+  const task = await prisma.task.create({ data: {
+    agentId: s.agent.id, organizationId: s.organization.id, runId: working.id, status: 'in_progress',
+  } })
+  const allowed = await pend(prisma, s, { content: 'Allowed steer.', userId: s.person.id })
+  const denied = await pend(prisma, s, { content: 'Steer submitted before identity binding.', userId: s.person.id })
+  const slot = slotOf(s, working.id)
+  const offered = await findSteeringCandidates(prisma, slot)
+  assert.deepEqual(offered.map(idOf), [allowed, denied])
+
+  const subject = randomUUID()
+  const organizationId = randomUUID()
+  const teamId = randomUUID()
+  const permitted = await prisma.runThreadPendingMessage.findFirstOrThrow({
+    where: { threadId: s.thread.id, messageId: allowed }, include: { triggerDelivery: true },
+  })
+  assert.ok(permitted.triggerDelivery)
+  const original = contextOf(s, s.person.id)
+  await prisma.$transaction([
+    prisma.organization.update({ where: { id: s.organization.id }, data: { externalOrgId: organizationId } }),
+    prisma.team.update({ where: { id: s.channel.teamId }, data: {
+      externalOrgId: organizationId, externalTeamId: teamId,
+    } }),
+    prisma.user.update({ where: { id: s.person.id }, data: { uoaSub: subject } }),
+    prisma.runThreadPendingMessage.update({ where: { seq: permitted.seq }, data: {
+      actorContext: { ...original, actionContext: { ...original.actionContext, uoaIdentity: {
+        subject, organizationId, teamId, tokenVersion: 1, assuranceCredentialId: randomUUID(),
+      } } },
+    } }),
+    prisma.agentTriggerDelivery.update({ where: { id: permitted.triggerDelivery.id },
+      data: { payload: { ...(permitted.triggerDelivery.payload as Prisma.JsonObject), uoaSubject: subject } } }),
+  ])
+
+  const mode = process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE
+  try {
+    process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE = 'compare'
+    assert.deepEqual((await findSteeringCandidates(prisma, slot)).map(idOf), [allowed])
+    const seqs = offered.flatMap((candidate) => candidate.kind === 'chat' ? [candidate.seq] : [])
+    const claimed = await prisma.$transaction(tx => claimSteeringMessages(tx, { ...slot, seqs, taskId: task.id }))
+    assert.deepEqual(claimed.map((row) => row.messageId), [allowed])
+  } finally {
+    if (mode === undefined) delete process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE
+    else process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE = mode
+  }
+  assert.deepEqual(await steeredMessageIdsOfRun(prisma, working.id), [allowed])
+  const remaining = await prisma.runThreadPendingMessage.findMany({ where: { threadId: s.thread.id } })
+  assert.deepEqual(remaining.map((row) => row.messageId), [denied])
+  const run = await prisma.run.findUniqueOrThrow({ where: { id: working.id } })
+  assert.deepEqual(run.drainedTriggerDeliveryIds, [permitted.triggerDelivery.id])
 })

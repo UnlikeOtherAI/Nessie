@@ -217,32 +217,25 @@ export const ensureDefaultThread = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   channelId: string,
 ): Promise<string> => {
-  const existingThread = await prisma.thread.findFirst({
+  const first = {
     where: { channelId, OR: [{ agentId: null }, { channel: { dashboardId: { not: null } } }] },
     orderBy: { createdAt: 'asc' },
     select: { id: true },
-  })
+  } satisfies Prisma.ThreadFindFirstArgs
+  const existing = await prisma.thread.findFirst(first)
+  if (existing) return existing.id
 
-  if (existingThread) {
-    return existingThread.id
-  }
-
-  try {
-    const thread = await prisma.thread.create({
-      data: { channelId, title: 'General' },
+  // Two first visits can reach the same empty channel before either creates its feed.
+  const initialize = async (tx: Prisma.TransactionClient) => {
+    await tx.$queryRaw`SELECT 1::int FROM pg_advisory_xact_lock(
+      hashtextextended(${`default-thread:${channelId}`}, 0)
+    )`
+    const thread = await tx.thread.findFirst(first) ?? await tx.thread.create({
+      data: { channelId, title: 'General' }, select: { id: true },
     })
     return thread.id
-  } catch {
-    const fallback = await prisma.thread.findFirst({
-      where: { channelId, OR: [{ agentId: null }, { channel: { dashboardId: { not: null } } }] },
-      orderBy: { createdAt: 'asc' },
-      select: { id: true },
-    })
-    if (!fallback) {
-      throw new Error(`Failed to create or find default thread for channel ${channelId}`)
-    }
-    return fallback.id
   }
+  return '$transaction' in prisma ? prisma.$transaction(initialize) : initialize(prisma)
 }
 
 export const mapChannelRecord = async (

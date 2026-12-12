@@ -246,12 +246,7 @@ export const claimSteers = async (
   if (steers.length === 0) return []
   const seqs = steers.flatMap(({ candidate }) => candidate.kind === 'chat' ? [candidate.seq] : [])
   const claimedMessages = seqs.length === 0 ? [] : await claimSteeringMessages(tx, {
-    agentId: slot.agentId,
-    ...(slot.principalUserId ? { principalUserId: slot.principalUserId } : {}),
-    runId: slot.runId,
-    seqs,
-    taskId: context.task.id,
-    threadId: slot.threadId,
+    ...slot, seqs, taskId: context.task.id,
   })
   const claimedMessageIds = new Set(claimedMessages.map((row) => row.messageId))
   const claimedInputIds = new Set(await claimSteeringInputs(tx, {

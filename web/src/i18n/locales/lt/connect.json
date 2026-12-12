@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Norėdami pradėti programavimo seansus iš prijungtos programėlės, atidarykite Jūsų nustatymai → Sauga → Nessie MCP. Pasirinkite programėlę, T3 aplinką ir Nessie agentą ir patvirtinkite leidimą. Tame pačiame puslapyje galite jį atšaukti.",
   "address": {
     "heading": "Adresas",
-    "intro": "Kiekviena DI programa jungiasi prie Nessie vienu adresu:",
+    "intro": "„Claude“ ir kitiems pasirinktiniams klientams naudokite bendrąjį MCP adresą.",
     "summary": "AI programoje, kuri palaiko nuotolinį MCP su OAuth, nukopijuokite šį adresą. Nessie atidaro prisijungimo ir patvirtinimo ekraną, kuriame rodoma programa ir vieta, į kurią grįšite.",
     "apiAddress": "Taip pat galite naudoti <code>{{apiEndpoint}}</code>. Įmonės diegime nukopijuokite serverio adresą skiltyje <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Prisijunkite prie įprastos „Nessie“ paskyros, pasirinkite komandą ir peržiūrėkite „ChatGPT“ suteikiamus leidimus. Pasirinktoje komandoje galite paprašyti rasti projektą, atnaujinti užduoties kortelę, parodyti dokumentų sąrašą ir juos perskaityti, sukurti arba redaguoti dokumento juodraštį, redaguoti skaičiuoklę, rasti kliento įrašą, perskaityti klientų gautuosius laiškus ar parengti naujienlaiškio juodraštį. Taip pat galite parengti tolesnę žinutę siunčiamųjų laiškų aplanke arba rasti kanalą ar komandos jau naudojamą telefono numerį.",
+    "dev": "Jei suteiksite „ChatGPT“ teisę skaityti „Dev“ duomenis, galėsite patikrinti programavimo seanso būseną arba paklausti: „Kuris kompiuteris dirba su kuria užduoties kortele?“ Norėdami pradėti ar pakeisti seansą, atidarykite „Nessie“.",
+    "limits": "„ChatGPT“ programėlė negali siųsti žinučių potencialiems klientams, pirkti telefono numerių, atlikti mokėjimų ar paleisti programavimo seansų arba agentų. Norėdami ją prijungti patys, į „ChatGPT“ įtraukite naują pasirinktinį serverį.",
     "steps": [
       "Atidarykite <plugins>ChatGPT įskiepius</plugins>, pasirinkite pliuso mygtuką, tada <strong>Pridėti tinkintą MCP serverį</strong>.",
       "Pavadinkite jį <strong>Nessie</strong>, o skiltyje <strong>Ryšys</strong> įveskite <code>{{endpoint}}</code>.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "Ką nusprendžiate prisijungdami",
-    "intro": "Skiltyje <strong>Connect a program</strong> patikrinkite paskyrą, komandą ir grįžimo adresą. Tęskite tik tuo atveju, jei ką tik pradėjote jungimąsi toje programoje.",
+    "intro": "Naršyklėje pasirinkite komandą pagal organizacijos pavadinimą ir komandos paveikslėlį arba inicialus. Skiltyje <strong>Connect a program</strong> patikrinkite paskyrą, komandą ir grįžimo adresą. Tęskite tik tuo atveju, jei ką tik pradėjote jungimąsi toje programoje.",
     "items": [
       "<strong>Ką ji gali daryti.</strong> Iš pradžių pažymėti visi prašomi leidimai. Atžymėkite šią parinktį, jei norite juos rinktis po vieną, arba pažymėkite visus ir atžymėkite tuos, kurių nenorite suteikti. Dokumento paskelbimas niekada nėra leidimas: programa gali tik paprašyti, o kiekvieną patvirtinate jūs.",
       "<strong>Kurios komandos.</strong> Jei ryšiui siūloma rinktis, pradėkite nuo dabartinės komandos arba pasirinkite <strong>Visos mano komandos</strong>. Tai apima ir vėliau prisijungtas komandas. Programa vienu metu veikia vienoje komandoje, o taikomos kiekvienos komandos taisyklės."

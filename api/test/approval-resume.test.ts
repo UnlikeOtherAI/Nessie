@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { assertRunAdmission } from '@nessie/db'
+import { seedAdmittedChat } from '../../packages/db/test/chat-launch-fixture.js'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -57,6 +58,7 @@ const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.organizationMember.create({ data: {
     organizationId: organization.id, userId: user.id, role: 'owner',
   } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'owner' } })
   return {
     agentId: agent.id,
     channelId: channel.id,
@@ -98,15 +100,10 @@ const seedSuspendedApproval = async (prisma: PrismaClient, seed: Seed) => {
   })
   // The real run has already been admitted before it parks on a checkpoint.
   // Use the normal chat ingress proof, then simulate queue retention.
-  const ingress = await prisma.queueJob.create({ data: {
-    topic: 'orchestrate.decide',
-    status: 'done',
-    idempotencyKey: `orchestrate:${message.id}`,
-    payload: {
-      actorContext: actorFor(seed), messageId: message.id, threadId: seed.threadId,
-      channelId: seed.channelId, channelAgents: [{ id: seed.agentId }],
-    },
-  } })
+  const ingress = await prisma.$transaction(tx => seedAdmittedChat(tx, {
+    actorContext: actorFor(seed), messageId: message.id, threadId: seed.threadId,
+    channelId: seed.channelId, agentId: seed.agentId, runId: run.id,
+  }))
   await assertRunAdmission(prisma, {
     runId: run.id, agentId: seed.agentId, threadId: seed.threadId, actorContext: actorFor(seed),
   })
@@ -187,6 +184,13 @@ runDatabaseTest('approving a tool gate claims its checkpoint and queues one appr
     where: { continuationOfRunId: suspended.run.id },
   })
   assert.ok(continuation)
+  const [proof] = await prisma.$queryRaw<Array<{ original: string; occurrence: string; subject: string }>>`
+    SELECT parent.trigger_delivery_id::text AS original, receipt.nested_lineage->>'deliveryId' AS occurrence,
+      receipt.nested_lineage->>'responsibleSubject' AS subject FROM independent_run_admission_receipts receipt
+    JOIN runs parent ON parent.id = ${suspended.run.id}::uuid WHERE receipt.run_id = ${continuation.id}::uuid`
+  assert.ok(proof?.original)
+  assert.equal(proof.occurrence, proof.original)
+  assert.equal(proof.subject, seed.userId)
   assert.equal((await prisma.run.findUnique({ where: { id: suspended.run.id } }))?.status, 'completed')
   assert.equal((await prisma.runCheckpoint.findUnique({ where: { id: suspended.checkpoint.id } }))?.consumedByRunId,
     continuation?.id)
@@ -371,4 +375,33 @@ for (const [toolName, provider, quiet] of [
       assert.equal(await prisma.message.count({ where: { threadId: seed.threadId, role: 'assistant' } }), quiet ? 1 : 2,
         quiet ? 'Email Cancel only updates its original card' : 'Other actions retain their terminal notice')
     })
+}
+
+if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
+  runDatabaseTest('an approved page read still needs current source access on its continuation', async t => {
+    const { prepareNestedPages, compareNestedPage } = await import('../../worker/test-harness/nested-resource-comparison.js')
+    const { hashJsonValue } = await import('../../worker/src/run/tool-util.js')
+    const prisma = new PrismaClient()
+    const seed = await seedTeam(prisma)
+    t.after(async () => { await prisma.$disconnect() })
+    const pages = await prepareNestedPages(t, prisma, seed, true)
+    const args = { pageId: pages.restricted.pageId }
+    for (const arm of ['allow', 'deny'] as const) {
+      const parked = await seedSuspendedApproval(prisma, seed)
+      await prisma.approvalRequest.update({ where: { id: parked.approval.id }, data: {
+        toolName: 'kb_page_read', argsHash: hashJsonValue(args),
+        context: { inputSummary: JSON.stringify(args), toolName: 'kb_page_read' },
+        reason: 'Review the assigned page read', requiredApproverUserId: seed.userId,
+        resumeState: { actorContext: actorFor(seed), args, messageId: parked.run.triggerMessageId!, interactive: true },
+      } })
+      const response = await pages.api.approve(parked.approval.id)
+      assert.equal(response.status, 200, response.body)
+      const child = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: parked.run.id } })
+      await compareNestedPage(prisma, pages, child.id, '16.03', { arm, id: parked.approval.id },
+        { requestId: response.requestId, status: response.status, historicalActor: seed.userId })
+      await prisma.run.update({ where: { id: child.id }, data: { status: 'completed' } })
+    }
+    await prisma.organization.delete({ where: { id: seed.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: [seed.userId, pages.author] } } })
+  })
 }

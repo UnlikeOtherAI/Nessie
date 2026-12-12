@@ -847,6 +847,20 @@
     }
   },
   "pairedAgents": {
+    "t3Launch": {
+      "title": "Iniciar sesiones de programación",
+      "description": "Elige el entorno de T3 que puede usar este programa y el agente de Nessie cuyos permisos podrá usar para iniciar sesiones en este equipo.",
+      "empty": "No hay ningún entorno de T3 o agente de Nessie que cumpla los requisitos.",
+      "failed": "No se pudo cargar o cambiar el permiso de inicio de T3.",
+      "unavailable": "No disponible",
+      "revoke": "Revocar",
+      "environment": "Entorno de T3",
+      "chooseEnvironment": "Elige un entorno",
+      "sponsor": "Agente de Nessie",
+      "chooseSponsor": "Elige un agente",
+      "approve": "Permitir inicios",
+      "doorway": "Para que una aplicación conectada pueda iniciar sesiones de programación aquí, abre sus ajustes y elige este entorno y un agente de Nessie."
+    },
     "allRequested": "Todos los permisos solicitados",
     "chooseIndividually": "Desmarca esta casilla para elegir los permisos uno a uno.",
     "tickAll": "Marcar todos",

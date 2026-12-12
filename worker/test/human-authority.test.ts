@@ -94,12 +94,17 @@ test('quiet inference rechecks its original authority and aborts without overlap
 
 test('run routing scope is checked before loading agent or conversation content', async () => {
   const actor = original()
+  delete actor.actionContext.uoaIdentity
   const run = { agentId: id, authorizationOrigin: null, authorityCapturePending: false,
+    triggerMessage: { role: 'user', userId: id, agentId: null },
     thread: { id, channel: { id, organizationId: id, organization: { externalOrgId: null } } } }
   const db = { run: { findUnique: async () => run }, channel: { findFirst: async () =>
     ({ projectId: null, systemChannelType: 'client_channel', teamId: id }) } } as unknown as PrismaClient
   await assertHumanRunScope(db, id, actor)
   const other = '00000000-0000-4000-8000-000000000002'
+  await assert.rejects(assertHumanRunScope(db, id, {
+    ...actor, actor: { ...actor.actor, actorId: other },
+  }), HumanAuthorityDeferredError)
   for (const changed of [
     { ...actor, tenant: { ...actor.tenant, organizationId: other } },
     { ...actor, tenant: { ...actor.tenant, teamId: other } },
@@ -108,7 +113,7 @@ test('run routing scope is checked before loading agent or conversation content'
   ]) await assert.rejects(assertHumanRunScope(db, id, changed), HumanAuthorityDeferredError)
 })
 
-test('reminder machine admission requires immutable explicit machine provenance, never a legacy run lookup', async () => {
+test('reminder machine admission refuses service-only provenance even when historical metadata marks the reminder as fired', async () => {
   const actor = () => AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: id },
     tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'reminder-original',
       purpose: 'agent.reminder', threadId: id, machinePurpose: 'agent.reminder', machineSourceId: id } })
@@ -121,7 +126,7 @@ test('reminder machine admission requires immutable explicit machine provenance,
     await assert.rejects(createWorkerHumanAuthority({ prisma }, actor())(), HumanAuthorityDeferredError)
   }
   source = { kind: 'machine', purpose: 'agent.reminder' }
-  assert.deepEqual(await createWorkerHumanAuthority({ prisma }, actor())(), { status: 'machine' })
+  await assert.rejects(createWorkerHumanAuthority({ prisma }, actor())(), HumanAuthorityDeferredError)
   const legacy = actor()
   delete legacy.actionContext.machinePurpose
   delete legacy.actionContext.machineSourceId

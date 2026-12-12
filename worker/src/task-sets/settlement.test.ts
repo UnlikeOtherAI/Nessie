@@ -26,6 +26,7 @@ const claimExecution = async (prisma: PrismaClient, id: string) => {
 /** Saved settlement must touch neither a model, search, files nor transports. */
 const settlementOnlyDeps = (prisma: PrismaClient) => new Proxy({ prisma }, {
   get(target, key) {
+    if (key === 'humanAuthorityAdmission' || key === 'uoaAssuranceResolver') return undefined
     assert.equal(key, 'prisma', `Settlement accessed unexpected dependency ${String(key)}`)
     return target.prisma
   },

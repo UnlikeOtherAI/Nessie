@@ -18,6 +18,11 @@ API, which names it back as the resource, so a client given it signs in
 normally ([paired agents](standards/paired-agents.md) → "Discovery"). A
 self-hosted deployment's address is its own API origin's `/mcp`.
 
+On the shared browser address, select **Continue in browser** and choose the team to connect.
+Teams are grouped by organisation and show their UnlikeOtherAI picture or initials.
+If you need to sign in again, complete sign-in to open the pending permission request for the team you picked.
+Review the program, team and return address before choosing **Allow**.
+
 Every client below signs in the same way. It opens Nessie in your browser, you
 see **Connect a program** on your Security page (Settings › Security ›
 Nessie MCP), you choose what it may do, and you press **Allow**. The program is
@@ -63,6 +68,20 @@ Confirm the warning about custom servers and select **Create as a plugin**.
 ChatGPT then sends you to Nessie to allow it, and scans the tools. Reading
 tools are marked read-only; ChatGPT asks before running anything that changes
 a ticket or a document.
+
+### The Nessie app in ChatGPT
+
+The ChatGPT app connects to `https://api.nessie.works/mcp/chatgpt`. Its 401
+names `/.well-known/oauth-protected-resource/mcp/chatgpt`. Use the shared
+[registration, authorization and token endpoints](standards/paired-agents.md#oauth-21-authorization-code-with-pkce--chatgpt-claude-claude-code). Send the full ChatGPT
+resource URI at authorization. Code exchange and refresh keep that audience
+when the client omits `resource`. The API checks the audience on every call.
+Connecting to the general or team MCP endpoints requires a separate grant.
+
+The ChatGPT resource supports read and write scopes for boards, documents and
+Clients, and a separate read permission for Dev session summaries. Omitting
+`scope` requests board, document and Clients reads. A client requests writes
+and `coding_sessions_read` by name, and the person chooses which to allow.
 
 ## Claude (claude.ai and the Claude apps)
 
@@ -154,7 +173,7 @@ Scripts can also call a tool by its own name. See
   `nessie_board_get` for a board's columns, ticket types and epics. It lists
   no tickets; `nessie_task_search` finds them, by board or by words. Then
   `nessie_task_create`, `nessie_task_update`,
-  `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types and checklists. Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
+  `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types, checklists and evals (`nessie_task_evals_read`, `nessie_task_evals_write`: how a ticket is judged done, as tick boxes with a description and links). Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
 - **Documents on a ticket:** `nessie_task_document_link_add` links a document
   or folder you can read to a ticket you can change. It needs both the
   `boards_write` and `documents_read` permissions. If people in the ticket's

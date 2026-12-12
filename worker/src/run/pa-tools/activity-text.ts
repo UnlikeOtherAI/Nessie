@@ -141,6 +141,8 @@ export const ticketActivityText = (entry: TicketActivityEntry, names: ActivityNa
         return entry.removed.length ? `removed ${list(entry.removed)}` : 'removed a file'
       case 'checklist_updated':
         return 'updated the checklist'
+      case 'evals_updated':
+        return 'updated the evals'
       case 'schedule_changed':
         return fromTo('changed the due date', entry.from, entry.to, names)
     }

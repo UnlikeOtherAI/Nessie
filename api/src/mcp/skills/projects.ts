@@ -6,7 +6,7 @@ export const projectsSkill: SectionSkill = {
   id: 'projects',
   section: 'projects',
   title: 'Projects and tickets',
-  when: 'Find projects, boards and tickets; read and change tickets, comments, files, checklists, labels and types.',
+  when: 'Find projects, boards and tickets; read and change tickets, comments, files, checklists, evals, labels and types.',
   scopes: { read: ['boards_read'], change: ['boards_write', 'documents_read'] },
   things: [
     { kind: 'project', text: '`projectId` ← nessie_project_list' },
@@ -17,6 +17,7 @@ export const projectsSkill: SectionSkill = {
     'ticket type `typeId` ← nessie_task_type_list · label `labelIds` ← nessie_label_list',
     'comment `commentId` ← nessie_task_comment_list · file `attachmentId` ← nessie_task_attachment_list',
     'assignee `assignee` ← nessie_task_assignee_list',
+    'eval `evalId` ← nessie_task_evals_read; add, edit, tick, reorder or remove with nessie_task_evals_write',
     { kind: 'document', text: '`pageId` ← nessie_task_get, nessie_doc_search' },
   ],
   links: [

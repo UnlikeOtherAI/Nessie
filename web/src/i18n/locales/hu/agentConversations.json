@@ -78,6 +78,7 @@
     "items": [
       "A csatornán nyisd meg a <strong>Részletek</strong> → <strong>Személyek</strong> menüt, hogy lásd, ki vesz részt a beszélgetésben. Ha kezelheted a csatornát, válaszd a <strong>Személyek hozzáadása</strong> lehetőséget, majd válassz egy csapattársat. Valaki eltávolításához a neve mellett használd az <strong>Eltávolítás a csatornáról</strong> lehetőséget.",
       "Annak módosításához, hogy mely ügynökök válaszolhatnak, a szervezet tulajdonosa vagy adminisztrátora nyissa meg a <strong>Részletek</strong> → <strong>Ügynökök</strong> menüt. A közvetlen üzenet résztvevői változatlanok maradnak. Ha több embert szeretnél bevonni, indíts csatornát a beszélgetéshez.",
+      "Ha tagja vagy a csatornának, a <strong>Részletek</strong> → <strong>Ügynökök</strong> → <strong>Saját asszisztens hozzáadása</strong> útvonalon adhatod hozzá a személyes asszisztensedet. A többi tag kérdezhet tőle a közös beszélgetésről. A privát dokumentumaid továbbra is privátak maradnak. Az asszisztens mellett válaszd a(z) <strong>Eltávolítás a csatornáról</strong> lehetőséget, ha el szeretnéd távolítani a csatornából. Ha új engedélyre van szüksége, távolítsd el, majd add hozzá újra.",
       "Egy zsúfolt beszélgetés elcsendesítéséhez nyisd meg a <strong>Részletek</strong> → <strong>Értesítések</strong> menüt, és kapcsold be <strong>A beszélgetés némítása</strong> lehetőséget. A téged említő üzenetek továbbra is megjelennek az értesítéseid között.",
       "Ha később is megtalálható nevet szeretnél adni a beszélgetésnek, válaszd a fejlécben az <strong>Átnevezés</strong> lehetőséget. Ezt a beszélgetést indító személy és a csatornát kezelő személyek használhatják. Magának a csatornának az átnevezéséhez nyisd meg a <strong>Részletek</strong> → <strong>Általános</strong> menüt."
     ]
@@ -181,7 +182,7 @@
       "A választástól függően újabb mező jelenhet meg, például a helyiség neve személyes találkozó esetén. Ha módosítja a választását, és a mező eltűnik, a rendszer figyelmen kívül hagyja a mezőbe írt választ.",
       "Nyissa meg a részleteket a kártya adatainak megtekintéséhez. Ehhez nem kell új üzenetet kérnie az ügynöktől.",
       "A régebbi üzenetek szövege továbbra is kereshető, akkor is, ha a kártyák gombjai már nem érhetők el.",
-      "Ugyanabban a beszélgetésben rákérdezhet egy korábbi döntésre. Az ügynök újra megnyithatja azokat a kártyaadatokat, amelyek olvasására jogosult.",
+      "Ugyanabban a beszélgetésben rákérdezhet egy korábbi döntésre. Az ügynök csak akkor nyithatja meg újra a kártyát a beszélgetési előzményekből, ha a kártyát tartalmazó üzenetre nem vonatkozik további hozzáférési korlátozás.",
       "Az üzenetmező fölött a <strong>Válaszra vár</strong> jelzésnél megjelenik egy megválaszolható kártya. Válaszoljon ott, vagy nyissa meg az eredeti üzenetet.",
       "A kártya készítése közben láthatóvá válhat a címe és egy részlete. A gombokat a közzététel után használhatja. Ha az állapot a kártyát közzétevő futtatásra hivatkozik, kattintson rá az ügynök gondolatmenetének megtekintéséhez.",
       "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Hanghívások egy ügynökkel",
-    "intro": "Indíts élő hangbeszélgetést egy ügynökkel közvetlenül a beszélgetés fejlécéből. A hang közvetlenül az eszközöd és az OpenAI vagy a Google között halad, míg a szöveges átirat bekerül a beszélgetésbe.",
+    "intro": "Indíts élő hangbeszélgetést egy ügynökkel közvetlenül a beszélgetés fejlécéből. A hang közvetlenül az eszközöd és a Fish Audio, az OpenAI vagy a Google között halad, míg a szöveges átirat bekerül a beszélgetésbe.",
     "steps": [
       "Nyiss meg egy beszélgetést a hívni kívánt ügynökkel, és nyomd meg a fejlécben a hívás gombot.",
-      "Válassz OpenAI (gpt-live-1.1) vagy Google (gemini-4-live) hangot az ügynök beállításaiban, ha szolgáltatót szeretnél váltani.",
+      "Névjegy → Modell → További lehetőségek → Hang — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Hívás közben a Vissza a chathez gombbal megtekintheted a jóváhagyásokat, kártyákat vagy válaszokat a hívás bontása nélkül."
     ],
     "notes": [
-      "A mikrofon és a hangszóró nyers hangja közvetlenül az OpenAI-hoz vagy a Google-höz jut el, és a Nessie soha nem tárolja hangként.",
+      "A mikrofon és a hangszóró nyers hangja közvetlenül a Fish Audio, az OpenAI-hoz vagy a Google-höz jut el, és a Nessie soha nem tárolja hangként.",
       "Az átirat sorszámozott csomagokban érkezik a beszélgetésbe, annak letöltési és megőrzési szabályai szerint.",
       "Ha a kapcsolat megszakad az utolsó csomag visszaigazolása előtt, a Nessie megőrzi az addigi szöveget, és részlegesnek jelöli a hívásrekordot és a letölthető fájlt.",
       "Egy hívás addig tart, amíg van kredit a kifizetésére. Ha a hívás közben elfogy, körülbelül egy perccel a vége előtt három rövid sípszót hall, az ügynök elköszön, és a hívásrekord jelzi, hogy elfogyott a kredit."

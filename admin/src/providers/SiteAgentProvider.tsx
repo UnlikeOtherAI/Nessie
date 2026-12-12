@@ -213,6 +213,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     awaitingInput.current = false
     let conversationEpoch = epoch.current
     setMessages((current) => latest.current.api.session ? [...current, goal] : [...current, goal].slice(-20))
+    let continuation: SiteAgentChatInput['continuation']
     let result: SiteAgentChatInput['result']
     let progress: NonNullable<SiteAgentChatInput['progress']> = []
     let pageActionRan = false
@@ -291,7 +292,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         let answer
         try {
           answer = await latest.current.api.chat(
-            { page, locale: latest.current.transport?.getLanguage?.() || latest.current.locale,
+            { page, ...(continuation ? { continuation } : {}),
+              locale: latest.current.transport?.getLanguage?.() || latest.current.locale,
               messages: context.messages, ...(progress.length ? { progress } : {}),
               ...(context.result ? { result: context.result } : {}) },
             controller.signal,
@@ -306,6 +308,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
           throw cause
         }
         if (controller.signal.aborted || !mounted.current) return
+        continuation = answer.continuation
         if (answer.pageEpoch !== epoch.current || !('pageInstanceId' in answer)
           || answer.pageInstanceId !== instance.current) { result = undefined; continue }
         setObservation(answer.canTeach ? { id: answer.observationId, epoch: pageEpoch, page, context } : null)

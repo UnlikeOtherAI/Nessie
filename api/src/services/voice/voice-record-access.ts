@@ -5,10 +5,13 @@ import { canPostInTicketWorkThread, findTicketWorkThread } from '@nessie/team-ad
 import { assertCommsActivityPost, ChannelPostForbiddenError } from '../channel-posting-policy.js'
 import { findThreadForUser } from '../message-read-state.js'
 import { ticketWorkViewerEntitlements } from '../ticket-work-viewer.js'
-import { VoiceSessionError } from './voice-session.js'
+import { VoiceSessionError } from './voice-session-caps.js'
+
+type VoiceThreadAddress = Pick<VoiceSession, 'organizationId' | 'channelId' | 'threadId' | 'userId'
+  | 'uoaSubject' | 'uoaOrganizationId' | 'uoaTeamId'>
 
 export const requireVoiceThreadReadAccess = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, session: VoiceSession,
+  prisma: PrismaClient, actor: AuthorizedActionContext, session: VoiceThreadAddress,
 ) => {
   const missing = () => new VoiceSessionError('VOICE_SESSION_NOT_FOUND', 'Call not found.', 404)
   const identity = actor.actionContext.uoaIdentity

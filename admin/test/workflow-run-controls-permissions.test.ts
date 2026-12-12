@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { WORKFLOW_SERVICE_AGENT_STEP_REASON } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as React from 'react'
 import { createElement } from 'react'
@@ -29,7 +30,7 @@ const apiClient = {
   put: unavailable,
 } as ApiClient
 
-const detail = (status: 'completed' | 'running'): WorkflowRunDetailRecord => ({
+const detail = (status: 'completed' | 'running' | 'failed'): WorkflowRunDetailRecord => ({
   run: {
     createdAt: timestamp,
     id: runId,
@@ -38,28 +39,29 @@ const detail = (status: 'completed' | 'running'): WorkflowRunDetailRecord => ({
     organizationId: '00000000-0000-4000-8000-000000000012',
     output: {},
     startedByActorId: '00000000-0000-4000-8000-000000000013',
-    startedByActorType: 'user',
+    startedByActorType: status === 'failed' ? 'service' : 'user',
     status,
     updatedAt: timestamp,
   },
-  steps: status === 'running'
+  steps: status !== 'completed'
     ? [{
       createdAt: timestamp,
       id: '00000000-0000-4000-8000-000000000014',
       input: {},
       output: {},
       sequence: 0,
-      status: 'pending',
-      stepKey: 'notify',
-      stepType: 'tool',
-      title: 'Notify',
+      status: status === 'failed' ? 'failed' : 'pending',
+      errorMessage: status === 'failed' ? WORKFLOW_SERVICE_AGENT_STEP_REASON : null,
+      stepKey: 'work',
+      stepType: 'agent',
+      title: 'Work',
       updatedAt: timestamp,
       workflowRunId: runId,
     }]
     : [],
 })
 
-const renderRun = (isWorkflowAdmin: boolean, status: 'completed' | 'running', language?: i18n) => {
+const renderRun = (isWorkflowAdmin: boolean, status: 'completed' | 'running' | 'failed', language?: i18n) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(workflowKeys.run(runId), detail(status))
   const view =
@@ -108,4 +110,7 @@ test('workflow run controls follow the selected locale', async () => {
   const localized = renderRun(true, 'running', language)
   assert.match(localized, />Zrušit</)
   assert.match(localized, />Běh /)
+  const failed = renderRun(true, 'failed', language)
+  assert.ok(failed.includes(catalogs.cs.workflows.serviceAgentStepReason!))
+  assert.ok(!failed.includes(WORKFLOW_SERVICE_AGENT_STEP_REASON))
 })

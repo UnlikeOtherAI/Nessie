@@ -1,5 +1,21 @@
 # Internal events — a fact in one part of Nessie wakes an agent in a thread of its own
 
+The signed `POST /api/events` route records the publishing administrator in the
+accepted dispatch job. Each matched agent or workflow delivery retains the job
+ID, authenticated request ID, publisher's organization and team, and hosted
+identity reference when present. Dispatch and failed-delivery retry check the
+publisher's current authority. The Trigger configuration determines the run's
+effective reader. Historical deliveries without a publisher receipt cannot
+authorize a retry.
+
+A caller can supply a `dedupeKey` to retry a public event. Nessie accepts one
+keyed occurrence per organization, selected team, authenticated publisher and
+event type. Signing in again as that publisher preserves the reservation.
+Other publishers, teams and event types can reuse the same key independently.
+An omitted key creates a separate occurrence. During upgrade, an accepted job
+keeps its ID and reservation. After queue retention, a matched delivery with a
+known occurrence still suppresses a duplicate at that Trigger.
+
 Authoritative standard. `AGENTS.md` → "Architecture" carries the one-line
 summary and points here; **this file is the rule.** The design is
 [docs/plans/2026-09-28-comms/event-triggers.md](../plans/2026-09-28-comms/event-triggers.md)

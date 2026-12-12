@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { assertRunAdmission } from '@nessie/db'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { seedConsumedChatIngress } from './chat-launch-fixture.js'
+import { seedAdmittedChat } from './chat-launch-fixture.js'
 
 /** Establish the original chat admission before testing an existing run's lifecycle. */
 export const admitFixtureChatRun = async (prisma: PrismaClient, runId: string) => {
@@ -19,8 +19,8 @@ export const admitFixtureChatRun = async (prisma: PrismaClient, runId: string) =
       tenant: { organizationId: channel.organizationId, teamId: channel.teamId ?? undefined },
       actionContext: { requestId: randomUUID() },
     })
-    const ingress = await seedConsumedChatIngress(tx, {
-      actorContext, agentId: run.agentId, channelId: channel.id, messageId: message.id,
+    const ingress = await seedAdmittedChat(tx, {
+      runId, actorContext, agentId: run.agentId, channelId: channel.id, messageId: message.id,
       threadId: run.threadId, principalUserId: run.principalUserId ?? undefined,
     })
     await assertRunAdmission(tx, { runId, agentId: run.agentId, threadId: run.threadId, actorContext })

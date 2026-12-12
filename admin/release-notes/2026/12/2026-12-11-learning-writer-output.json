@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Let the memory writer finish extracting lessons",
+  "changes": ["The memory writer uses the model's output capacity when it extracts lessons from a completed run. Longer reasoning can finish before the writer submits a procedure."]
+}

@@ -207,6 +207,7 @@ export const OrchestrateDecideJobPayloadSchema = z.object({
       // A non-null principal turns the organization-singleton PA row into one
       // distinct engagement candidate for this channel member.
       principalUserId: z.string().uuid().optional(),
+      presenceBindingId: z.string().uuid().optional(),
       role: z.string().min(1),
       systemPrompt: z.string().nullable(),
     }),
@@ -214,6 +215,8 @@ export const OrchestrateDecideJobPayloadSchema = z.object({
   // Explicit agent targets from the message metadata. Ordinary agents are
   // keyed by agent id; a PA presence also carries its owner id.
   agentMentions: AgentMentionSchema.array().optional(),
+  /** Current room members selected by the composer and validated by the message producer. */
+  selectedMentionUserIds: z.array(z.string().uuid()).optional(),
   channelId: ChannelIdSchema,
   // Empty for an attachment-only post, a pasted screenshot sent on its own:
   // its files are the message, and the decision reads their inventory line in

@@ -27,6 +27,7 @@ export function normalizeAdminTestPath(relPath) {
 }
 
 const EXACT_TEST_OWNER = {
+  'program-approval-callback': 'shell-nav',
   // shell-nav
   'admin-menu-model': 'shell-nav',
   'admin-overhaul-removals': 'shell-nav',
@@ -287,11 +288,13 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/open-team-session.ts',
       'admin/src/lib/opening-team.ts',
       'admin/src/lib/platform.ts',
+      'admin/src/lib/program-approval-team.ts',
       'admin/src/lib/program-handoff-location.ts',
       'admin/src/lib/reload-shortcut.ts',
       'admin/src/lib/session-snapshot-storage.ts',
       'admin/src/lib/shell-actions.ts',
       'admin/src/lib/sign-in-brand.ts',
+      'admin/src/lib/sign-in-continuation.ts',
       'admin/src/lib/storage.ts',
       'admin/src/lib/team-archive.ts',
       'admin/src/lib/team-path.ts',
@@ -513,6 +516,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/facades/knowledge/',
       'admin/src/facades/outcome-jobs/',
       'admin/src/facades/projects/',
+      'admin/src/facades/related/',
       'admin/src/facades/search/',
       'admin/src/facades/statuses/',
       'admin/src/facades/tables/',
@@ -525,6 +529,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/facades/tasks/',
       'admin/src/facades/ticket-work/',
       'admin/src/facades/web-search/',
+      'admin/src/lib/activity-feed.ts',
       'admin/src/lib/collaboration-presence/',
       'admin/src/lib/document-*.ts',
       'admin/src/lib/highlight-passage.ts',

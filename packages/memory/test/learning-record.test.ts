@@ -4,6 +4,7 @@ import { renderProcedureMarkdown, validateProcedureMarkdown } from '@remember-ni
 
 import { canonicalLearningMarkdown } from '../src/learning-markdown.js'
 import { extractConsolidationCandidates } from '../src/consolidation-candidates.js'
+import type { ConsolidationProgress } from '../src/consolidation-progress.js'
 import { validateLearningCandidate, learningManifest, type LearningCaptureEvidence } from '../src/learning-record.js'
 
 const MESSAGE = '00000000-0000-4000-8000-000000000001'
@@ -34,6 +35,22 @@ test('fabricated tools, missing sections, oversize bodies and unobserved superse
   assert.equal(validateLearningCandidate({ ...candidate, content: body.replace('<a id="recovery"></a>', '') }, evidence), null)
   assert.equal(validateLearningCandidate({ ...candidate, content: body + 'x'.repeat(1600) }, evidence), null)
   assert.equal(validateLearningCandidate({ ...candidate, supersedes: [MESSAGE] }, evidence), null)
+})
+
+test('consolidation reports document admission and citation refusals without exposing their evidence', async () => {
+  const progress: ConsolidationProgress[] = []
+  const base = { evidence, messages: [{ id: MESSAGE, role: 'user', content: 'Export this document.' }],
+    observe: (step: ConsolidationProgress) => progress.push(step) }
+  const refused = await extractConsolidationCandidates({ ...base,
+    extract: async () => ({ candidates: [{ ...candidate, procedure: { toolNames: ['unobserved_tool'] } }] }) })
+  assert.deepEqual(refused, [])
+  assert.deepEqual(progress, [{ stage: 'extraction', code: 'started' },
+    { stage: 'extraction', code: 'complete', candidateCount: 1, learnedCandidateCount: 1, procedureCount: 1, knowledgeCount: 0 },
+    { stage: 'admission', code: 'checking' }, { stage: 'admission', code: 'candidate_refused' }])
+  await assert.rejects(extractConsolidationCandidates({ ...base,
+    extract: async () => ({ candidates: [{ ...candidate, sourceMessageIds: ['00000000-0000-4000-8000-000000000099'] }] }) }),
+  /cited unavailable source message/)
+  assert.deepEqual(progress.at(-1), { stage: 'source', code: 'citation_outside_input' })
 })
 
 test('one extraction cannot file two procedures or widen the 320-character factual limit', async () => {

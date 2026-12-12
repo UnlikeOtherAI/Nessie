@@ -1,18 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-
-import { PrismaClient } from '@prisma/client'
-import Fastify from 'fastify'
-import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { isAgentTriggerAccessibleToActor, resolveAgentTriggerHolder } from '@nessie/team-admin'
-import { queueTriggerRun } from '@nessie/worker'
-
-import { registerTriggerRoutes } from '../src/routes/triggers.js'
-import { readAccountUsedIn } from '../src/services/accounts/account-used-in.js'
-import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
-import { triggerOperationScope } from '../src/services/trigger-operation-scope.js'
-import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
+import type { PrismaClient } from '@prisma/client'
+import { startManualTriggerWorkerFixture } from './fixtures/manual-trigger-worker-start.js'
 
 /**
  * Private or team-wide, through the real routes and the real fire
@@ -20,13 +10,27 @@ import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authori
  * reads and changes the trigger, whose identity its run carries, and what a
  * change of visibility moves.
  */
-const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const databaseTest = process.env.DATABASE_URL || process.env.NESSIE_MANUAL_TRIGGER_WORKER_FIXTURE === '1' ? test : test.skip
 
 type Json = Record<string, unknown>
 
 databaseTest('a private trigger is its owner\'s and runs as them; a team-wide one is the team\'s and runs as the agent',
-  async () => {
-    const prisma = new PrismaClient()
+  async t => {
+    // The run graph captures the deployment model during module initialization.
+    const worker = await startManualTriggerWorkerFixture(t)
+    const { exerciseWeeklyProjection } = await import('./fixtures/weekly-projection.js')
+    const { PrismaClient: Database } = await import('@prisma/client')
+    const { default: Fastify } = await import('fastify')
+    const { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
+    const { isAgentTriggerAccessibleToActor, resolveAgentTriggerHolder } = await import('@nessie/team-admin')
+    const { queueTriggerRun } = await import('@nessie/worker')
+    const { registerTriggerRoutes } = await import('../src/routes/triggers.js')
+    const { readAccountUsedIn } = await import('../src/services/accounts/account-used-in.js')
+    const { dispatchAgentTrigger } = await import('../src/services/trigger-dispatch.js')
+    const { triggerOperationScope } = await import('../src/services/trigger-operation-scope.js')
+    const { verifyManualTeamTrigger } = await import('./fixtures/manual-team-trigger.js')
+    const { createLocalHumanAuthorityFixture } = await import('./fixtures/local-human-authority.js')
+    const prisma = new Database()
     const app = Fastify({ logger: false })
     const suffix = randomUUID()
     const [owner, colleague] = await Promise.all(['Owner', 'Colleague'].map((displayName) =>
@@ -63,6 +67,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         actionContext: { requestId: randomUUID() },
       })
       const authority = createLocalHumanAuthorityFixture(prisma)
+      app.addHook('onRequest', async request => { request.authenticatedWith = 'session' })
       registerTriggerRoutes(app, {
         prisma, ...authority,
         requireActorContext: authority.install(app,
@@ -199,6 +204,30 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       await prisma.policyRule.create({ data: { organizationId: organization.id, scope: 'organization',
         scopeId: organization.id, resourceType: 'agent', action: 'invoke', effect: 'allow', createdBy: owner!.id,
         bindings: { create: { actorType: 'user', actorId: colleague!.id } } } })
+      await verifyManualTeamTrigger(prisma, app, {
+        organizationId: organization.id, projectId: project.id, teamId: team.id, agentId: agent.id,
+        channelId: channel.id, threadId: threads[1]!.id, triggerId: teams.id, payer: owner!.id, invoker: colleague!.id,
+      }, worker)
+      signedIn = owner!
+      await prisma.policyRule.create({ data: { organizationId: organization.id, scope: 'organization',
+        scopeId: organization.id, resourceType: 'agent', action: 'invoke', effect: 'allow', createdBy: owner!.id,
+        bindings: { create: { actorType: 'user', actorId: owner!.id } } } })
+      const ownClick = await app.inject({ method: 'POST', url: `/api/triggers/${mine.id}/fire`,
+        payload: { dedupeKey: 'private-owner' } })
+      assert.equal(ownClick.statusCode, 202, ownClick.body)
+      const ownReceipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+        where: { id: ownClick.json().data.delivery.id },
+      })
+      assert.deepEqual(ownReceipt.manualAuthority, {
+        agentId: agent.id, configuredByUserId: owner!.id, invokerOrigin: originOf(owner!),
+      })
+      const ownPending = await prisma.runThreadPendingMessage.findFirstOrThrow({
+        where: { triggerDeliveryId: ownReceipt.id },
+      })
+      const ownExecutor = AuthorizedActionContextSchema.parse(ownPending.actorContext)
+      assert.equal(ownExecutor.actor.actorType, 'user')
+      assert.equal(ownExecutor.actor.actorId, owner!.id)
+      signedIn = colleague!
       for (const [method, action, status] of [
         ['GET', '', 'active'], ['POST', '/pause', 'active'], ['POST', '/resume', 'paused'],
         ['POST', '/reauthorize', 'needs_reauthorization'], ['POST', '/fire', 'active'],
@@ -225,14 +254,14 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       }
 
       const manual = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'manual',
-        config: { prompt: 'Original' }, targetChannelId: channel.id, targetThreadId: threads[1]!.id } })
+        config: { prompt: 'Original', authorizerOrigin: originOf(owner!) }, targetChannelId: channel.id, targetThreadId: threads[1]!.id } })
       const actor = sourceFor(colleague!, 'admin')
       const scope = triggerOperationScope(actor, manual.id)
       const dispatch = (client: PrismaClient, revision: typeof manual, dedupeKey: string) =>
         dispatchAgentTrigger(client, { actorContext: actor, operation: { scope, revision }, dedupeKey,
           source: 'manual', triggerId: manual.id })
       const changeAtDispatch = prisma.$extends({ query: { agentBinding: { async findFirst({ args, query }) {
-        await prisma.agentTrigger.update({ where: { id: manual.id }, data: { config: { prompt: 'Edited' } } })
+        await prisma.agentTrigger.update({ where: { id: manual.id }, data: { config: { prompt: 'Edited', authorizerOrigin: originOf(owner!) } } })
         return query(args)
       } } } }) as unknown as PrismaClient
       assert.deepEqual(await dispatch(changeAtDispatch, manual, 'stale-at-commit'),
@@ -382,6 +411,10 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       assert.equal(signedResponse.json().data.hasWebhookSigningSecret, true)
       const saved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: signed.id } })
       assert.equal(saved.signingSecret, replacement)
+      await exerciseWeeklyProjection(app, prisma, { userId: owner!.id, recipientId: colleague!.id,
+        organizationId: organization.id,
+        teamId: team.id, projectId: project.id, channelId: channel.id, agentId: agent.id,
+        humanAuthority: authority.humanAuthority })
     } finally {
       await app.close()
       await prisma.queueJob.deleteMany({ where: {

@@ -19,9 +19,11 @@ const done = 'data: [DONE]\n\n'
 const tool = (name = 'fixture_read', args = '{}', id = 'fixture-call') => ({ index: 0, id, type: 'function',
   function: { name, arguments: args } })
 const toolFrame = (call: unknown) => frame({ choices: [{ delta: { content: 'Partial.', tool_calls: [call] } }] })
+const privateError = 'SCRIPTED_PRIVATE_PROVIDER_ERROR'
+const structuredFailure = { type: 'structured_output_failed', code: 'structured_output_failed', message: privateError }
 
 type CompletionCase = { id: string; wire: string; finishReason?: string; code?: OpenAiProtocolErrorCode;
-  outcome: 'complete' | 'incomplete_transport' | 'protocol_error' | 'transport_error';
+  outcome: Extract<ProviderProtocolCaptureEvent, { type: 'terminal' }>['outcome']; providerCode?: string;
   done: boolean; hasUsage: boolean; outputText?: string; calls?: ProviderToolCall[]; readError?: true }
 const cases: CompletionCase[] = [
   { id: 'text-eof-before-finish', wire: text + usageFrame, code: 'incomplete_stream',
@@ -44,6 +46,15 @@ const cases: CompletionCase[] = [
     code: 'incomplete_tool_call', outcome: 'protocol_error', done: true, hasUsage: true },
   { id: 'text-length-eof', wire: text + finish('length') + usageFrame, code: 'incomplete_stream',
     finishReason: 'length', outcome: 'incomplete_transport', done: false, hasUsage: true },
+  { id: 'structured-stream-refusal', wire: ': keep-alive\n\n' + frame({ error: structuredFailure }) + done,
+    outcome: 'provider_error', providerCode: 'structured_output_failed', done: false, hasUsage: false },
+  { id: 'unrecognized-provider-error-after-tool-delta', wire: toolFrame(tool()) + usageFrame
+    + frame({ error: { message: privateError, type: 'server_error', code: privateError } }) + done,
+    outcome: 'provider_error', providerCode: 'openai_stream_provider_error', done: false, hasUsage: true },
+  { id: 'malformed-error-envelope', wire: frame({ error: { ...structuredFailure, message: [] } }) + done,
+    outcome: 'protocol_error', code: 'invalid_chunk', done: false, hasUsage: false },
+  { id: 'error-envelope-cannot-also-complete-the-turn', wire: frame({ error: structuredFailure, choices: [] }) + done,
+    outcome: 'protocol_error', code: 'invalid_chunk', done: false, hasUsage: false },
   { id: 'split-function-name-is-not-concatenated', wire: toolFrame(tool('fixture_', ''))
     + toolFrame(tool('read')) + finish('tool_calls') + usageFrame + done,
     code: 'invalid_tool_call', outcome: 'protocol_error', done: false, hasUsage: false },
@@ -113,8 +124,8 @@ for (const route of scriptedRoutes) for (const lane of scriptedLanes) for (const
       } else {
         await assert.rejects(consume(), (error: unknown) => {
           assert.ok(error instanceof ProviderInvocationError)
-          assert.equal(error.providerCode, fixture.readError ? 'openai_transport_interrupted'
-            : `openai_protocol_${fixture.code}`)
+          assert.equal(error.providerCode, fixture.providerCode ?? (fixture.readError ? 'openai_transport_interrupted'
+            : `openai_protocol_${fixture.code}`))
           assert.equal(error.invocation.requestId, requestId)
           assert.equal(error.invocation.correlationId, 'SCRIPTED-completion-correlation')
           assert.equal(error.invocation.model, route.modelName)
@@ -122,6 +133,7 @@ for (const route of scriptedRoutes) for (const lane of scriptedLanes) for (const
           assert.equal(error.invocation.finishReason, fixture.finishReason ?? 'error')
           assert.deepEqual(error.invocation.usage, fixture.hasUsage ? expectedUsage : {})
           assert.equal(error.message.includes('SCRIPTED_PRIVATE_READ_ERROR'), false)
+          assert.equal(error.message.includes(privateError), false)
           return true
         })
         assert.deepEqual(handled, [])
@@ -133,7 +145,9 @@ for (const route of scriptedRoutes) for (const lane of scriptedLanes) for (const
       assert.equal(terminal.done, fixture.done)
       assert.equal(terminal.finishReason, fixture.finishReason)
       assert.deepEqual(terminal.usage, fixture.hasUsage ? expectedUsage : {})
+      if (fixture.providerCode) assert.equal(terminal.errorCode, fixture.providerCode)
       assert.equal(JSON.stringify(capture).includes('SCRIPTED_PRIVATE_READ_ERROR'), false)
+      assert.equal(JSON.stringify(capture).includes(privateError), false)
       if (fixture.wire.startsWith(text) || fixture.wire.startsWith(toolFrame(tool()))) {
         assert.ok(events.some(event => event.type === 'output_text.delta' && event.text === 'Partial.'))
       }

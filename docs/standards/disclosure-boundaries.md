@@ -662,7 +662,9 @@ Facts not restated there:
   return only what `message_search` may return and stamp the run the same way
   (`worker/src/run/pa-tools/message-history.ts`, `worker/src/run/history-lookup.ts`).
   A page and an exact `threadId` admit the same threads, filtered before the limit
-  ([agent communications](agent-communications.md#what-agents-can-do)).
+  ([agent communications](agent-communications.md#what-agents-can-do)). Native History
+  returns messages (pages and settled-card references) only without disclosure-basis
+  scopes; a live requester reads restricted replies in their signed Nessie thread.
   Historical repair requires reviewing the exact output, its attachments,
   metadata and source authors; back up the affected rows outside the checkout
   and use an explicit message allowlist with exact-content and source guards.

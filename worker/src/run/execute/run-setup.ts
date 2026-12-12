@@ -239,10 +239,11 @@ export const prepareRunExecution = async (
   // was discovered join the same context (`retrieveRunRecall`).
   const recallAndMark = async () => {
     context.memoryRecallLatencyMs = 0
-    if (!recall) return { learnedContext: null, memories: [] }
+    if (!recall) return { learnedContext: null, memories: [], selected: undefined }
     const recallStarted = performance.now()
     const recalled = await retrieveRunRecall(deps, context, payload, input.prompt, liveEntitlements, {
       holdsProjectWriteTools: projectWriteRecall,
+      optionalRecallViewer: viewer,
       privateTodoScope,
       toolNames: new Set([...resolvedToolIds, ...mcpToolset.entries.map(entry => entry.exposedName),
         ...executorToolset.handledNames]),
@@ -256,7 +257,7 @@ export const prepareRunExecution = async (
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
   const [
-    { learnedContext, memories }, loadedCheckpoint, approvalInstruction, formOfAddress, finance,
+    { learnedContext, memories, selected }, loadedCheckpoint, approvalInstruction, formOfAddress, finance,
   ] = await joinInOrder(
     recallAndMark(),
     // Admission or the canonical resumer already claimed this exact checkpoint
@@ -291,7 +292,7 @@ export const prepareRunExecution = async (
     }),
   )
   // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
-  const memorySection = buildMemoryContext({ learned: learnedContext, memories })
+  const memorySection = buildMemoryContext({ learned: learnedContext, memories, selected })
   context.hasProcedureIndex = memorySection.hasProcedureIndex
   // An agent that edits its own working view gets one block per memory, so its
   // keep-list names memories one by one (`context-memory-blocks.ts`).

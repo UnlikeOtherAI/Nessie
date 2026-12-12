@@ -567,6 +567,7 @@
         "removedNone": "removed a file"
       },
       "checklist_updated": "updated the checklist",
+      "evals_updated": "updated the evals",
       "schedule": {
         "fromTo": "changed the due date from {{from}} to {{to}}",
         "to": "set the due date to {{to}}",

@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Aby uruchamiać sesje programowania z połączonej aplikacji, otwórz Twoje ustawienia → Bezpieczeństwo → Nessie MCP. Wybierz aplikację, środowisko T3 i agenta Nessie, a następnie potwierdź uprawnienie. Możesz je wycofać na tej samej stronie.",
   "address": {
     "heading": "Adres",
-    "intro": "Każda aplikacja AI łączy się z Nessie pod jednym adresem:",
+    "intro": "W przypadku Claude i innych niestandardowych klientów użyj ogólnego adresu MCP.",
     "summary": "Dla aplikacji AI obsługującej remote MCP z OAuth, skopiuj ten adres. Nessie otwiera ekran sign-in i zatwierdzenia, który pokazuje aplikację i miejsce, do którego wrócisz.",
     "apiAddress": "Możesz też użyć <code>{{apiEndpoint}}</code>. Dla wdrożenia enterprise, skopiuj adres serwera w <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Zaloguj się na swoje dotychczasowe konto Nessie, wybierz zespół i sprawdź uprawnienia przyznawane aplikacji ChatGPT. W tym zespole możesz ją poprosić o znalezienie projektu, aktualizację zgłoszenia, wyświetlenie listy dokumentów i odczytanie ich treści, utworzenie lub edycję szkicu dokumentu, edycję arkusza kalkulacyjnego, wyszukanie karty klienta, odczytanie wiadomości od klientów lub przygotowanie szkicu newslettera. Możesz też przygotować wiadomość ponawiającą kontakt w skrzynce nadawczej lub wyszukać kanał albo numer telefonu, z którego zespół już korzysta.",
+    "dev": "Jeśli przyznasz aplikacji ChatGPT uprawnienie do odczytu w sekcji Dev, możesz sprawdzić stan sesji programistycznej lub zapytać „Który komputer pracuje nad którym zgłoszeniem?”. Aby rozpocząć lub zmienić sesję, otwórz Nessie.",
+    "limits": "Aplikacja ChatGPT nie może wysyłać wiadomości do potencjalnych klientów, kupować numerów telefonów, dokonywać płatności ani uruchamiać sesji programistycznych czy agentów. Aby podłączyć ją samodzielnie, dodaj nowy niestandardowy serwer w ChatGPT.",
     "steps": [
       "Otwórz <plugins>Wtyczki ChatGPT</plugins>, wybierz przycisk plus, a potem <strong>Dodaj niestandardowy serwer MCP</strong>.",
       "Nazwij go <strong>Nessie</strong>, a w polu <strong>Połączenie</strong> wpisz <code>{{endpoint}}</code>.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "O czym decydujesz, łącząc",
-    "intro": "Na <strong>Connect a program</strong>, sprawdź konto, team i adres powrotu. Kontynuuj tylko jeśli właśnie rozpoczęłaś połączenie w tej aplikacji.",
+    "intro": "W przeglądarce wybierz zespół na podstawie nazwy organizacji oraz obrazu lub inicjałów zespołu. Na <strong>Connect a program</strong>, sprawdź konto, team i adres powrotu. Kontynuuj tylko jeśli właśnie rozpoczęłaś połączenie w tej aplikacji.",
     "items": [
       "<strong>Co może robić.</strong> Początkowo zaznaczone są wszystkie żądane uprawnienia. Odznacz tę opcję, aby wybrać je pojedynczo, lub zaznacz wszystkie i usuń te, których nie chcesz przyznać. Publikacja dokumentu nigdy nie jest uprawnieniem: aplikacja może tylko zapytać, a ty zatwierdzasz każdą z nich.",
       "<strong>Which teams.</strong> Dla połączeń oferujących wybór, zacznij od swojego aktualnego team lub wybierz <strong>All my teams</strong>. To obejmuje teams, do których dołączysz później. Aplikacja działa w jednym teamie na raz i każda reguła teama ma zastosowanie."

@@ -78,6 +78,7 @@
     "items": [
       "Në një kanal, hapni <strong>Detajet</strong> → <strong>Personat</strong> për të parë kush është në bisedë. Nëse mund ta menaxhoni kanalin, zgjidhni <strong>Shto persona</strong> dhe zgjidhni një anëtar ekipi. Për të hequr dikë, përdorni <strong>Hiq nga kanali</strong> pranë emrit të tij.",
       "Për të ndryshuar cilët agjentë mund të përgjigjen, një pronar ose administrator i organizatës hap <strong>Detajet</strong> → <strong>Agjentët</strong>. Personat në një mesazh të drejtpërdrejtë mbeten të njëjtë. Nisni një kanal nëse duhet të përfshini më shumë persona në diskutim.",
+      "Nëse je anëtar i kanalit, hap <strong>Detajet</strong> → <strong>Agjentët</strong> → <strong>Shto asistentin tim</strong> për të shtuar asistentin tënd personal. Anëtarët e tjerë mund ta pyesin për bisedën e përbashkët. Dokumentet e tua private mbeten private. Zgjidh <strong>Hiq nga kanali</strong> pranë asistentit për ta hequr nga kanali. Nëse i duhet një autorizim i ri, hiqe dhe shtoje përsëri.",
       "Për të qetësuar një bisedë të ngarkuar, hapni <strong>Detajet</strong> → <strong>Njoftimet</strong> dhe aktivizoni <strong>Hesht këtë bisedë</strong>. Përmendjet e juaja shfaqen ende në sinjalizime.",
       "Për t’i dhënë një bisedë një emër që mund ta gjeni më vonë, zgjidhni <strong>Riemërto</strong> në krye të saj. Kjo është e disponueshme për personin që e nisi dhe për personat që mund të menaxhojnë kanalin e saj. Për të riemërtuar vetë kanalin, hapni <strong>Detajet</strong> → <strong>Të përgjithshme</strong>."
     ]
@@ -181,7 +182,7 @@
       "Në varësi të zgjedhjes suaj mund të shfaqet një fushë tjetër, për shembull për sallën e një takimi me prani fizike. Nëse ndryshoni zgjedhjen dhe fusha zhduket, përgjigjja që keni shkruar atje shpërfillet.",
       "Hapni hollësitë për të parë të dhënat në kartelë pa i kërkuar agjentit një mesazh tjetër.",
       "Mund të vazhdoni të kërkoni në tekstin e mesazheve të vjetra edhe kur butonat në kartelat e tyre nuk shfaqen më.",
-      "Mund të pyesni për një vendim të mëparshëm në të njëjtën bisedë. Agjenti mund të rihapë hollësitë e kartelës që ka leje të lexojë.",
+      "Mund të pyesni për një vendim të mëparshëm në të njëjtën bisedë. Agjenti mund ta rihapë kartelën nga historiku i bisedës vetëm nëse mesazhi që e përmban nuk ka kufizime shtesë të qasjes.",
       "Sipër kutisë së mesazhit, <strong>Në pritje të përgjigjes suaj</strong> shfaq një kartelë së cilës mund t’i përgjigjeni. Përgjigjuni aty ose hapni mesazhin fillestar.",
       "Ndërsa agjenti përgatit kartelën, mund të shihni titullin dhe një fragment. Përdorni butonat pasi të publikohet. Nëse statusi lidhet me detyrën që publikoi kartelën, zgjidheni për të parë arsyetimin e agjentit në bisedë.",
       "Kur një faqe interneti ose shërbim kërkon një fjalëkalim ose kod, agjenti publikon një kartelë hyrjeje të sigurt. Ajo që shkruani shkon drejt e aty ku nevojitet; agjenti nuk e sheh kurrë dhe nuk shfaqet në bisedë.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Thirrjet zanore me një agjent",
-    "intro": "Nisni një bisedë zanore drejtpërdrejt me një agjent nga kreu i bisedës. Audioja kalon direkt mes pajisjes suaj dhe OpenAI ose Google, ndërsa transkripti me tekst ruhet në bisedë.",
+    "intro": "Nisni një bisedë zanore drejtpërdrejt me një agjent nga kreu i bisedës. Audioja kalon direkt mes pajisjes suaj dhe Fish Audio, OpenAI ose Google, ndërsa transkripti me tekst ruhet në bisedë.",
     "steps": [
       "Hapni një bisedë me agjentin që dëshironi të telefononi dhe shtypni butonin e thirrjes në krye.",
-      "Zgjidhni një zë nga OpenAI (gpt-live-1.1) ose Google (gemini-4-live) te cilësimet e agjentit për të ndërruar ofruesin.",
+      "Rreth agjentit → Modeli → Më shumë opsione → Zëri — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Përdorni Kthehu te biseda gjatë thirrjes për të parë miratimet, kartat ose përgjigjet pa e ndërprerë audion."
     ],
     "notes": [
-      "Audioja e papërpunuar e mikrofonit dhe altoparlantit shkon drejtpërdrejt te OpenAI ose Google dhe nuk ruhet e as ritransmetohet kurrë si audio nga Nessie.",
+      "Audioja e papërpunuar e mikrofonit dhe altoparlantit shkon drejtpërdrejt te Fish Audio, OpenAI ose Google dhe nuk ruhet e as ritransmetohet kurrë si audio nga Nessie.",
       "Pjesët e transkriptit dërgohen në grupe të numëruara duke ndjekur lejet e shkarkimit dhe politikën e mbajtjes së bisedës.",
       "Nëse lidhja ndërpritet para konfirmimit të grupit të fundit, Nessie ruan tekstin e marrë dhe i shënon regjistrin e skedarin si të pjesshëm.",
       "Një telefonatë zgjat për sa kohë ka kredite për ta paguar. Nëse mbarojnë gjatë telefonatës, rreth një minutë para fundit do të dëgjoni tri bip-e të shkurtra, agjenti do t’ju përshëndesë dhe regjistrimi i telefonatës do të tregojë se kreditet mbaruan."

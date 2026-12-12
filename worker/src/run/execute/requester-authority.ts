@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  requiresDirectKnowledgeAccess,
   resolveDisclosureViewer, resolveLiveEntitlementDecision, viewerSatisfiesBasis,
   type HumanAuthorityAdmission, type UoaAssuranceResolver,
 } from '@nessie/runtime'
@@ -43,7 +44,7 @@ export const liveRequesterOf = (
 }
 
 export type WriteRefusal = 'no_live_requester' | 'requester_unavailable' | 'requester_outside_audience'
-  | 'requester_cannot_read'
+  | 'requester_cannot_read' | 'exact_space_restricted'
 
 export type WriteRelease =
   | { kind: 'team_common' }
@@ -99,6 +100,9 @@ export const resolveWriteRelease = async (input: WriteReleaseInput): Promise<Wri
   const scopes = [...beyond.blocking, ...(input.releasesPrivateConversations ? beyond.privateConversation : [])]
   if (scopes.length === 0) return { kind: 'team_common' }
   const requester = liveRequesterOf(input.sources, input.actorContext)
+  if (scopes.some(requiresDirectKnowledgeAccess)) {
+    return { kind: 'refused', reason: 'exact_space_restricted', scopes, requesterUserId: requester?.userId ?? null }
+  }
   if (!requester) return { kind: 'refused', reason: 'no_live_requester', scopes, requesterUserId: null }
   const refused = (reason: WriteRefusal, unread = scopes): WriteRelease =>
     ({ kind: 'refused', reason, scopes: unread, requesterUserId: requester.userId })

@@ -21,6 +21,10 @@ const keys = () => ({
   comments: taskKeys.comments(taskId),
   attachments: taskKeys.attachments(taskId),
   checklist: taskKeys.checklist(taskId),
+  evals: taskKeys.evals(taskId),
+  parentEpic: taskKeys.epicTickets(otherTask),
+  listed: taskKeys.listed(taskId),
+  aggregate: taskKeys.forProject(),
   documents: taskKeys.documents(taskId),
   documentLinks: taskKeys.documentLinks(taskId),
   epicTickets: taskKeys.epicTickets(taskId),
@@ -65,8 +69,14 @@ test('epic grouping refreshes the epic\'s tickets and the lists that show the tr
 
 test('a frame that names no part, from a writer on the previous build, refreshes every read of the ticket', () => {
   assert.deepEqual(invalidatedBy(frame()), [
-    'attachments', 'checklist', 'comments', 'documentLinks', 'documents', 'epicTickets',
-    'presented', 'projectBoard', 'projectList',
+    'aggregate', 'attachments', 'checklist', 'comments', 'documentLinks', 'documents', 'epicTickets',
+    'evals', 'listed', 'parentEpic', 'presented', 'projectBoard', 'projectList',
+  ])
+})
+
+test('an eval refreshes the ticket and its progress in lists, boards and parent epics', () => {
+  assert.deepEqual(invalidatedBy(frame(['evals'])), [
+    'aggregate', 'epicTickets', 'evals', 'listed', 'parentEpic', 'presented', 'projectBoard', 'projectList',
   ])
 })
 

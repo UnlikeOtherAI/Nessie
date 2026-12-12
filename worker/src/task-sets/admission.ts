@@ -1,9 +1,12 @@
-import { lockRunTriggerContributors, readTaskSetAttemptOrigin, recordRunAdmission } from '@nessie/db'
+import {
+  captureRunAuthorityOrigin, lockRunTriggerContributors, readTaskSetAttemptOrigin, recordRunAdmission,
+  runHasCurrentStartOccurrence,
+} from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient, TaskSet, TaskSetItem, TaskSetAttempt } from '@prisma/client'
 import { lockTaskSet, taskSetJson } from '@nessie/team-admin'
 import { reserveLocalInferenceResource } from '@nessie/runtime'
-import { TaskSetProcessorSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, TaskSetProcessorSchema } from '@nessie/schemas'
 import { lockTaskSetCapacity, TaskSetBlocked, TaskSetWait } from './state.js'
 
 type Claim = { set: TaskSet; item: TaskSetItem; attempt: TaskSetAttempt } | { blocked: 'blocked_dependency' } | null
@@ -86,7 +89,11 @@ export function claimTaskSetItem(
       taskSetControllerDeliveryId: origin.controllerDeliveryId,
       inferenceResourceAdmissionId: admissionId,
     } })
-    await recordRunAdmission(tx, runId, origin.verified, 'task_set_attempt')
+    await captureRunAuthorityOrigin(tx, runId, AuthorizedActionContextSchema.parse(set.launchOrigin), {
+      agentId: set.executionAgentId, threadId: set.executionThreadId,
+    })
+    await recordRunAdmission(tx, runId, origin.verified, 'task_set_attempt', item.id)
+    if (!await runHasCurrentStartOccurrence(tx, runId)) throw new TaskSetBlocked('independent_run_admission_required')
     const task = await tx.task.create({ data: {
       agentId: set.executionAgentId, organizationId: set.organizationId,
       runId, purpose: `Task set item ${item.sequence}`, status: 'inbox',

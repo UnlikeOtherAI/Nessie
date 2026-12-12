@@ -1,4 +1,5 @@
 {
+  "serviceAgentStepReason": "Tento pracovní postup běží jako služba. Aby se tento krok agenta mohl provést, musí pracovní postup spustit člověk.",
   "newWorkflow": "Nový workflow",
   "workflowCount": "Workflow ({{count}})",
   "failedToggle": "Co se nezdařilo?",

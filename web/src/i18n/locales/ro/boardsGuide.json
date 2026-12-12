@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Comentarii, fișiere, documente și etichete",
     "text": [
-      "Faceți clic pe un card ca să-l deschideți. Fiecare câmp se salvează pe măsură ce îl modificați."
+      "Faceți clic pe un card ca să-l deschideți. Fiecare câmp se salvează pe măsură ce îl modificați.",
+      "Un tichet afișează întreaga descriere când îl deschideți; una lungă face tichetul să se deruleze. Alegeți <strong>Editați descrierea</strong>, sau faceți clic pe text, pentru a o schimba."
     ],
     "items": [
       "<strong>Comentarii</strong>: scrieți în caseta de jos și alegeți <strong>Publică</strong>. <strong>Atașează</strong> adaugă un fișier, fie ca document, fie ca atașament. Comentariile proprii pot fi editate sau șterse din meniul lor.",
       "<strong>Atașamente</strong>: <strong>Încărcați fișierul</strong>, sau trageți fișierele pe listă. Eliminarea unui fișier îl marchează ca eliminat, cu numele dvs. și un motiv opțional; el poate fi descărcat în continuare.",
-      "<strong>Documente</strong>: legați un document sau un dosar din Documente-ul proiectului, încărcați un fișier sau începeți o <strong>Notă nouă</strong> ori un <strong>Spreadsheet nou</strong> care aparține tichetului. Fiecare document legat listează apoi tichetul la <strong>Tichete asociate</strong>.",
+      "<strong>Documente</strong>: legați un document sau un dosar din Documente-ul proiectului, încărcați un fișier sau începeți o <strong>Notă nouă</strong> ori un <strong>Spreadsheet nou</strong> care aparține tichetului. Alegeți un document legat pentru a-l deschide în Documente, unde poate fi descărcat un fișier. Fiecare document legat listează apoi tichetul la <strong>Tichete asociate</strong>.",
       "<strong>Etichete</strong>: alegeți etichete existente sau scrieți un nume nou și creați-l. <strong>Gestionați etichetele…</strong> deschide setările de etichete ale panoului.",
       "<strong>Activitate</strong>: a treia filă a tichetului listează ce s-a schimbat și cine a schimbat, de la cel mai recent, cât există tichetul. Dacă o schimbare numește ceva ce nu mai puteți deschide, lista se oprește acolo și spune asta."
     ]
@@ -131,6 +132,22 @@
       "Dați listei un titlu și alegeți <strong>Creați lista de verificare</strong>.",
       "Scrieți fiecare pas și alegeți <strong>Adăugați pas</strong>. <strong>Editați pasul</strong> adaugă instrucțiuni; săgețile reordonează; <strong>Elimină</strong> șterge un pas.",
       "Bifați un pas când este gata și scrieți rezultatul sub el."
+    ]
+  },
+  "evals": {
+    "title": "Verificări",
+    "text": [
+      "Verificările arată cum veți ști că un tichet este gata. Fiecare este o casetă de bifat cu un titlu scurt și poate avea o descriere a ceea ce trebuie verificat, precum și linkuri către documentele sau paginile care ajută. Persoanele și agenții le bifează pe măsură ce lucrarea trece de fiecare verificare.",
+      "Procentul bifat apare ca un procent mic sub barele de prioritate ale tichetului: pe cardurile panoului, în vederea Listă și în lista de tichete a unui epic."
+    ],
+    "steps": [
+      "Deschideți tichetul. <strong>Verificări</strong> se află sub descriere.",
+      "Scrieți cum veți ști că lucrarea este gata în <strong>Verificare nouă</strong> și alegeți <strong>Adăugați verificarea</strong>. Adăugați câte o verificare pentru fiecare lucru de verificat.",
+      "Faceți clic pe titlul unei verificări ca să vedeți descrierea și linkurile. <strong>Editează</strong> schimbă titlul și descrierea și adaugă linkuri: <strong>Legați un document</strong> alege orice document pe care îl puteți deschide în Documente, iar <strong>Adăugați link</strong> primește o adresă web. Săgețile reordonează verificările; <strong>Elimină</strong> șterge una.",
+      "Bifați o verificare când lucrarea o trece. Totul se salvează pe măsură ce modificați."
+    ],
+    "after": [
+      "Verificările nu mută niciodată un tichet: îl puteți muta în Gata cu verificări nebifate. Alegerea unui link către un document deschide documentul în Documente, unde un fișier poate fi descărcat; un link nu oferă nimănui acces la un document pe care nu-l putea deschide până atunci."
     ]
   },
   "finish": {

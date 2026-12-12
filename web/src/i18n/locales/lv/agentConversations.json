@@ -78,6 +78,7 @@
     "items": [
       "Kanālā atveriet <strong>Details</strong> → <strong>People</strong>, lai redzētu, kas piedalās sarunā. Ja varat pārvaldīt kanālu, izvēlieties <strong>Add people</strong> un atlasiet komandas biedru. Lai kādu noņemtu, pie viņa vārda izmantojiet <strong>Remove from channel</strong>.",
       "Lai mainītu, kuri aģenti var atbildēt, organizācijas īpašnieks vai administrators atver <strong>Details</strong> → <strong>Agents</strong>. Tiešās ziņas dalībnieki nemainās. Ja diskusijā jāiesaista vairāk cilvēku, sāciet kanālu.",
+      "Ja esat kanāla dalībnieks, atveriet <strong>Details</strong> → <strong>Agents</strong> → <strong>Pievienot manu asistentu</strong>, lai pievienotu savu personīgo asistentu. Citi dalībnieki var tam uzdot jautājumus par kopīgo sarunu. Jūsu privātie dokumenti paliek privāti. Lai izņemtu asistentu no kanāla, blakus tam izvēlieties <strong>Remove from channel</strong>. Ja vajadzīga jauna atļauja, izņemiet asistentu un pievienojiet to vēlreiz.",
       "Lai apklusinātu aktīvu sarunu, atveriet <strong>Details</strong> → <strong>Notifications</strong> un ieslēdziet <strong>Mute this conversation</strong>. Jūsu pieminējumi joprojām parādīsies brīdinājumos.",
       "Lai sarunai piešķirtu nosaukumu, ko vēlāk varat atrast, tās galvenē izvēlieties <strong>Rename</strong>. Tas pieejams sarunas sāktājam un cilvēkiem, kuri var pārvaldīt tās kanālu. Lai pārdēvētu pašu kanālu, atveriet <strong>Details</strong> → <strong>General</strong>."
     ]
@@ -181,7 +182,7 @@
       "Atkarībā no izvēles var parādīties papildu lauks, piemēram, telpai, ja tikšanās plānota klātienē. Ja maināt izvēli un lauks pazūd, tajā ievadītā atbilde netiek ņemta vērā.",
       "Izvērsiet detalizēto informāciju, lai apskatītu kartītes datus, neprasot aģentam jaunu ziņu.",
       "Vecākas ziņas joprojām var atrast pēc teksta, arī tad, ja to kartītēs vairs nav pogu.",
-      "Par agrāku lēmumu varat jautāt tajā pašā sarunā. Aģents var atkārtoti atvērt kartītes datus, kurus tam atļauts lasīt.",
+      "Par agrāku lēmumu varat jautāt tajā pašā sarunā. Aģents var atkārtoti atvērt kartīti no sarunas vēstures tikai tad, ja ziņojumam ar šo kartīti nav papildu piekļuves ierobežojumu.",
       "Virs ziņas lauka sadaļā <strong>Gaida jūsu atbildi</strong> redzama kartīte, uz kuru varat atbildēt. Atbildiet turpat vai atveriet sākotnējo ziņu.",
       "Kamēr aģents gatavo kartīti, var būt redzams tās nosaukums un fragments. Pēc publicēšanas izmantojiet pieejamās pogas. Ja statuss ved uz uzdevumu, kurā kartīte publicēta, izvēlieties to, lai sarunā apskatītu aģenta domu gaitu.",
       "Kad tīmekļa vietnei vai pakalpojumam nepieciešama parole vai kods, aģents ievieto drošas ievades kartīti. Ierakstītais nonāk tieši tur, kur tas vajadzīgs; aģents to nekad neredz, un tas nekad nepārādās sarunā.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Balss zvani ar aģentu",
-    "intro": "Sāciet tiešraides balss sarunu ar aģentu no sarunas galvenes. Skaņa tiek pārraidīta tieši starp jūsu ierīci un OpenAI vai Google, bet teksta transkripcija tiek saglabāta sarunā.",
+    "intro": "Sāciet tiešraides balss sarunu ar aģentu no sarunas galvenes. Skaņa tiek pārraidīta tieši starp jūsu ierīci un Fish Audio, OpenAI vai Google, bet teksta transkripcija tiek saglabāta sarunā.",
     "steps": [
       "Atveriet sarunu ar vēlamo aģentu un galvenē nospiediet zvana pogu.",
-      "Aģenta iestatījumos izvēlieties OpenAI (gpt-live-1.1) vai Google (gemini-4-live) balsi, lai mainītu pakalpojumu sniedzēju.",
+      "Par aģentu → Modelis → Papildu opcijas → Balss — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Zvana laikā izmantojiet Atpakaļ uz čatu, lai pārskatītu apstiprinājumus, kartītes un atbildes, nepārtraucot skaņu."
     ],
     "notes": [
-      "Neapstrādāts mikrofona un skaļruņa audio tiek sūtīts tieši OpenAI vai Google, un Nessie to nekad neglabā un nepārsūta kā audio.",
+      "Neapstrādāts mikrofona un skaļruņa audio tiek sūtīts tieši Fish Audio, OpenAI vai Google, un Nessie to nekad neglabā un nepārsūta kā audio.",
       "Transkripcijas fragmenti tiek saglabāti numurētās partijās saskaņā ar sarunas piekļuves un glabāšanas noteikumiem.",
       "Ja savienojums pārtrūkst pirms pēdējās partijas apstiprināšanas, Nessie saglabā saņemto tekstu un atzīmē ierakstu un failu kā daļēju.",
       "Zvans ilgst tik ilgi, kamēr ir kredīti tā apmaksai. Ja tie zvana laikā beidzas, apmēram minūti pirms beigām jūs dzirdēsiet trīs īsus pīkstienus, aģents atvadīsies, un zvana ierakstā būs norādīts, ka kredīti ir beigušies."

@@ -560,7 +560,8 @@ jobs:
     name: Prepare API tests
     needs: scope
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # A cold build-1 slot can spend 45 minutes compiling before it can prepare the database.
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 45 || 75 }}
     outputs:
       has_shards: ${{ steps.matrix.outputs.has_shards || 'false' }}
       matrix: ${{ steps.matrix.outputs.matrix || '{"include":[]}' }}

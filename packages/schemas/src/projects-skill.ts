@@ -17,6 +17,8 @@ export type CategorySkillGuide = {
 
 /** Rules shared verbatim across both the built-in Projects guide and the MCP Projects skill. */
 export const PROJECTS_SHARED_RULES = [
+  'Evals describe how to verify the work. Read them before editing, tick only what you verified, '
+    + 'and link supporting documents. Unchecked evals do not block moving a ticket to Done.',
   'Labels and ticket types belong to one board: always use the ticket’s own board’s ids. '
     + 'Updating labelIds replaces the whole label set.',
   'Mirrored tickets (Linear, Jira, GitHub, Trello): updates and moves push to the external system '
@@ -25,12 +27,13 @@ export const PROJECTS_SHARED_RULES = [
 
 /** Single-source Projects guide rendered for built-in agents in `TOOL_CATEGORIES`. */
 export const PROJECTS_CATEGORY_SKILL_GUIDE: CategorySkillGuide = {
-  when: 'Find projects, boards and tickets; inspect and update tickets, comments, files, checklists, labels and types.',
+  when: 'Find projects, boards and tickets; inspect and update tickets, comments, files, checklists, evals, labels and types.',
   things: [
     { kind: 'project', text: '`projectId` ← project_list (never infer from ambient session)' },
     { kind: 'board', text: '`boardId` and `columnId` ← ticket_board_read' },
     { kind: 'ticket', text: '`ticketId` ← ticket_search, ticket_list, ticket_create' },
     'checklist ← ticket_checklist_read, ticket_checklist_apply, ticket_checklist_step_update',
+    'evalId ← ticket_evals_read; add, edit, tick, reorder or remove with ticket_evals_update',
   ],
   links: [
     { link: TICKET_DOCUMENT_LINK, via: 'kb_list(taskId), ticket_read' },

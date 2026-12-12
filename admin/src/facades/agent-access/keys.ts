@@ -18,6 +18,8 @@ export const agentAccessKeys = {
   // credentials root, so a revoke refreshes it with the list.
   credentialMailboxes: (credentialId: string, teamId: string) =>
     ['agent-access', 'credentials', credentialId, 'mailboxes', teamId] as const,
+  credentialT3LaunchGrants: (credentialId: string, teamId: string | undefined) =>
+    ['agent-access', 'credentials', credentialId, 't3-launch-grants', teamId] as const,
   // The mailboxes a person may choose for one decision in one team.
   mailboxChoicesAll: ['agent-access', 'mailboxes'] as const,
   mailboxChoices: (teamId: string, requestKey: string) =>

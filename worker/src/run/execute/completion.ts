@@ -10,13 +10,16 @@ import {
   type RunCompletionFollowupJobPayload,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
-import type { InvocationRecord } from '@nessie/runtime'
+import { requiresDirectKnowledgeAccess, type InvocationRecord } from '@nessie/runtime'
 import { agentTodoInventoryWhere, ConnectedMailPresentationError } from '@nessie/team-admin'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { createAgentMessage } from './agent-message.js'
 import { armTicketWorkCheckBack, recordTicketWorkRunSpend } from './ticket-work-setup.js'
 import { commitSuccessfulRun } from './completion-commit.js'
+import { authorizeContextSources, currentContextSourceReceipt } from './context-source-authority.js'
+import { authorizeExactSpacePublication } from './exact-space-publication.js'
+import { resolveEffectiveUserId } from '../pa-tools/access.js'
 import { applyRunReplyBookkeeping } from './lifecycle.js'
 import { noteSubscriptionSuccess } from './subscription-health.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
@@ -69,6 +72,14 @@ export const completeRunExecution = async (
     throw error
   })
   await revalidateInvestigation(deps, payload, context)
+  if (context.authorizePresencePost) await context.assertHumanAuthority?.()
+  // A stream can finish after the member's space grant or the admitted version changed.
+  const exactSource = context.consumedSources.list().some(requiresDirectKnowledgeAccess)
+    ? currentContextSourceReceipt(context) : null
+  let publicationRole: string | null = null
+  if (exactSource) {
+    await authorizeContextSources(deps, payload, context, [exactSource], role => { publicationRole = role })
+  }
   const responseText = citeInvestigatedEvidence(input.responseText, context.investigationCitations)
   const completedAt = new Date()
   await commitSuccessfulRun(
@@ -80,6 +91,13 @@ export const completeRunExecution = async (
       taskId: context.task.id,
     },
     async (tx) => {
+      await context.authorizePresencePost?.(tx)
+      if (exactSource) await authorizeExactSpacePublication(tx, exactSource, {
+        organizationId: context.channel.organizationId,
+        teamId: context.channel.owningTeamId ?? context.channel.teamId,
+        userId: resolveEffectiveUserId({ actorContext: payload.actorContext }),
+        organizationRole: publicationRole,
+      })
       // A supervised member's run: its judgement is recorded with its answer.
       if (context.supervision) await context.supervision.record(tx)
       if (input.mailOutcome) await tx.taskEvent.create({ data: {

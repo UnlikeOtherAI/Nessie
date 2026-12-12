@@ -84,6 +84,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
     const page = await listThreadMessages(prisma, thread.id, {
+      signedThreadRead: request.authenticatedWith === 'session',
       sourceActor: actorContext,
       after: query.after,
       before: query.before,

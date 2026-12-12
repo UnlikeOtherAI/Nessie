@@ -28,3 +28,25 @@ email runs cannot use memory tools. Finance and other live source audiences keep
 their existing access gates. The focused `test:source-provenance` Turbo gate checks
 these database interleavings, original finance denial and private prompt boundaries
 with an exclusive migrated `DATABASE_URL` exported.
+
+Automatic native thought recall at run setup checks each candidate's recorded
+private source channels against the run's current disclosure viewer before
+ranking retains it or the source sink records it. A withdrawn source therefore
+does not suppress other readable candidates in the same prompt. Published copies
+without private source channels still follow the ordinary audience rules.
+Explicit reads keep their own source checks and the provider boundary still
+revalidates the full retained basis and exact versions.
+
+The orphan proof applies to a chosen read and reply sharing. Automatic recall
+runs before the requester is opened, so it cannot use that proof for an
+unreadable channel. Deliberate discovery can still return the owner's known
+orphan at the tool boundary. The proof does not add a room entitlement for the
+provider's current-basis check. An independently readable thought in the same
+recall stays eligible.
+
+Ranked memory search uses the current disclosure viewer before retaining
+local candidates or linked descriptors. A withdrawn private source therefore
+contributes neither a body nor a recall or applied receipt. Destinations
+that hold a separately authorized copy can still return it. Deliberate
+owner-orphan discovery uses the existing chosen-read proof. Exact-ID reads,
+history and final provider revalidation keep their own checks.

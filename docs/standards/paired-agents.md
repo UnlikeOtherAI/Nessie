@@ -246,6 +246,8 @@ other is a bypass.
 
 ### OAuth 2.1 authorization code with PKCE — ChatGPT, Claude, Claude Code
 
+[The ChatGPT app uses its own MCP resource and scopes](../connecting-mcp-clients.md#the-nessie-app-in-chatgpt).
+
 These clients can open a browser and speak only the MCP authorization profile;
 none of them can be handed a pasted bearer token. So Nessie runs the
 authorization server the profile describes, at the API origin:
@@ -323,7 +325,7 @@ following [the plan](../plans/2026-11-22-lasting-mcp-connections.md):
   did not ask for refresh. The consent panel says which (`lastsWhileUsed`).
 
 A signed-out person who follows a consent link signs in and lands back on it
-(`admin/src/navigation/sign-in-continuation.ts`). Only these program links
+(`admin/src/lib/sign-in-continuation.ts`). Only these program links
 survive sign-in; every other signed-out arrival starts over, because it may be
 the next person on the device signing in.
 

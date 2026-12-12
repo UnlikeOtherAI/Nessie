@@ -8,7 +8,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useSessionQueryClient } from '../../providers/session-query-client'
 
-export const useCurrentOrganization = () => {
+export const useCurrentOrganization = (enabled = true) => {
   const apiClient = useApiClient()
   const { sessionState, startupSettled } = useAuthSession()
   // The same organisation whichever team is showing: one entry, in the
@@ -18,7 +18,7 @@ export const useCurrentOrganization = () => {
   return useQuery<OrganizationSummary>({
     // ThemeProvider observes this to paint the organisation's palette, so it
     // must not fire on the sign-in screen, which has no session to answer with.
-    enabled: sessionState === 'authenticated' && startupSettled !== false,
+    enabled: enabled && sessionState === 'authenticated' && startupSettled !== false,
     queryKey: organizationKeys.current,
     queryFn: () => apiClient.get('/api/organizations/current'),
   }, queryClient)

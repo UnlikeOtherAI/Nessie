@@ -34,6 +34,10 @@ export type DisclosureViewer =
   /** A human identity whose current entitlement check failed. */
   | { kind: 'denied' }
 
+/** These source reads cannot be released by a requester or a room disclosure grant. */
+export const requiresDirectKnowledgeAccess = (scope: { scopeType: string }): boolean =>
+  scope.scopeType === 'space' || scope.scopeType === 'knowledge_page_share'
+
 const scopeKey = (scope: BasisScopeRow): string => `${scope.scopeType}:${scope.scopeId}`
 
 /**
@@ -63,7 +67,7 @@ export const viewerSatisfiesBasis = (
   const reachable = new Set(viewer.scopes.map(scopeKey))
   return basis.every((scope) => {
     const key = scopeKey(scope)
-    return reachable.has(key) || grantedScopeKeys.has(key)
+    return reachable.has(key) || (!requiresDirectKnowledgeAccess(scope) && grantedScopeKeys.has(key))
   })
 }
 

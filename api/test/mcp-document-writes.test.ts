@@ -2,11 +2,14 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
-import { nessieMcpTools } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 
 // Document writes, against a real database and the real provider.
@@ -88,6 +91,7 @@ const contextFor = (
   },
   prisma,
   scopes: ['documents_read', 'documents_write'],
+  spreadsheet: null,
   ...overrides,
 })
 
@@ -95,6 +99,38 @@ const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
   await prisma.organization.delete({ where: { id: s.organizationId } })
   await prisma.user.delete({ where: { id: s.userId } }).catch(() => undefined)
 }
+
+runDatabaseTest('ChatGPT can create, find, read and revise a document draft with its public tools', async t => {
+  const prisma = new PrismaClient()
+  const sample = await seed(prisma)
+  t.after(async () => { await cleanup(prisma, sample); await prisma.$disconnect() })
+  const context = contextFor(prisma, sample)
+  const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) }, undefined, undefined, 'chatgpt')
+  const client = new Client({ name: 'reviewer', version: '1' })
+  const [caller, service] = InMemoryTransport.createLinkedPair()
+  t.after(async () => { await client.close(); await server.close() })
+  await server.connect(service)
+  await client.connect(caller)
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const response = CallToolResultSchema.parse(await client.callTool({ name, arguments: args }))
+    assert.equal(response.isError, false, JSON.stringify(response.content))
+    const [result] = response.content
+    assert.ok(result?.type === 'text')
+    return JSON.parse(result.text)
+  }
+  const { page } = await call('nessie_doc_create', { spaceId: sample.spaceId, title: 'Launch checklist', body: 'Check links' })
+  assert.equal(page.status, 'draft')
+  const { pages } = await call('nessie_doc_list', { spaceId: sample.spaceId })
+  assert.ok(pages.some((item: { id: string }) => item.id === page.id))
+  const read = await call('nessie_doc_get', { pageId: page.id })
+  assert.equal(read.page.latestVersion.body, 'Check links')
+  const update = { pageId: page.id, body: 'Check links and forms', expectedRevision: read.page.revision }
+  const edited = await call('nessie_doc_update', update)
+  assert.equal(edited.page.status, 'draft')
+  assert.ok(edited.page.revision > read.page.revision)
+  assert.equal((await client.callTool({ name: 'nessie_doc_update', arguments: update })).isError, true)
+  assert.equal((await call('nessie_doc_get', { pageId: page.id })).page.latestVersion.body, update.body)
+})
 
 runDatabaseTest('an agent can create a document and read it back', async () => {
   const prisma = new PrismaClient()
@@ -211,7 +247,7 @@ runDatabaseTest('a document in a space the viewer cannot write is refused', asyn
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   try {
-    // A private, write-restricted space with no members — the shape where the
+    // A private, write-restricted space with no members â€” the shape where the
     // predicate genuinely refuses. An organization-visible space would not:
     // that is writable by the organisation on purpose, and `writeRestricted`
     // is the switch that narrows it.
@@ -274,13 +310,15 @@ runDatabaseTest('a default draft uses existing My Docs without a session project
       data: { visibility: 'private', userId: s.userId, metadata: { personal: true } },
     })
     const base = contextFor(prisma, s)
-    const context = {
+    const context: McpToolContext = {
       ...base,
-      actorContext: { ...base.actorContext, tenant: { ...base.actorContext.tenant, projectId: null, teamId: team.id } },
+      actorContext: AuthorizedActionContextSchema.parse({
+        ...base.actorContext, tenant: { organizationId: s.organizationId, teamId: team.id },
+      }),
       checkPolicy: async (_prisma: unknown, _actor: unknown, resource: string) => ({
         allowed: resource === 'knowledge_page', reasonCode: 'TEST',
       }),
-    } as McpToolContext
+    }
     const result = await tool('nessie_doc_create').run(context, { title: 'My draft' }) as {
       page?: { title: string; spaceId: string }
     }

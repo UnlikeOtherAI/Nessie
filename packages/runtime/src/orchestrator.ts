@@ -128,8 +128,8 @@ export const resolveMentionedAgentDecisions = (
  *   (`triggerIsHuman`). An agent's own reply — or an agent @mentioning another
  *   agent — never triggers a reply. This is the hard anti-loop guard: it stops
  *   agent↔agent ping-pong and self-retriggering after an agent has replied.
- * - If the message @mentions only users (no agents): no action
- * - If the message @mentions one or more agents by name: reply for each
+ * - A composer selection of people alone addresses those people.
+ * - Each selected agent receives its own reply decision.
  * - Thread-following: an agent in `followingAgentIds` (one that has already
  *   posted in this thread) is a strong engagement candidate for a new human
  *   message even without a fresh @mention, so it does not go deaf in a thread it
@@ -155,6 +155,7 @@ export const decideAgentEngagement = async (
     // Composer selections are stored as id-keyed mention entities. A PA
     // presence adds its owner id; display text is never an identity key.
     agentMentions?: AgentMention[]
+    selectedMentionUserIds?: readonly string[]
     // Attribution for the engagement-decision LLM call so its tokens are billed
     // to the originating org/channel/thread/actor.
     usage?: LedgerAttribution
@@ -176,36 +177,7 @@ export const decideAgentEngagement = async (
     return resolveMentionedAgentDecisions(input.agents, input.agentMentions)
   }
 
-  // Fast path: collect every agent explicitly @mentioned.
-  const mentionedReplies: OrchestratorDecision[] = []
-  const mentionedIds = new Set<string>()
-  for (const agent of input.agents) {
-    const escaped = agent.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    // PA presences are structured-only. Their display/mention projection lands
-    // in the next slice; accepting the singleton's bare name here would make
-    // two members' PAs indistinguishable and could address both by accident.
-    if (
-      agent.principalUserId === undefined
-      && new RegExp(`@${escaped}(?:\\s|$|[^\\w])`, 'i').test(input.content)
-    ) {
-      const engagementId = engagementIdFor(agent)
-      if (!mentionedIds.has(engagementId)) {
-        mentionedIds.add(engagementId)
-        // Being addressed by an explicit @mention is a structural fact, not an
-        // interpretation: the answer belongs to the asker's exchange, so it is
-        // always threaded.
-        mentionedReplies.push({ action: 'reply', agentId: agent.id, replyPlacement: 'thread' })
-      }
-    }
-  }
-  if (mentionedReplies.length > 0) {
-    return mentionedReplies
-  }
-
-  // If there are @mentions but no agent matched, assume user-to-user — stay silent
-  if (/@\w/.test(input.content)) {
-    return []
-  }
+  if (input.selectedMentionUserIds?.length) return []
 
   if (input.decisionClient) {
     const judged = await judgeChannelEngagement(input.decisionClient, {

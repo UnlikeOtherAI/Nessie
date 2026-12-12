@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import type { ConsolidationProgress } from '@nessie/memory'
 import type { InvocationRecord } from '@nessie/runtime'
 import { MemoryConsolidationInferenceOriginSchema, MemoryConsolidationExtractionSchema } from '@nessie/schemas'
 
 import {
   createMemoryCandidateExtractor,
   parseMemoryExtractionJson,
-  MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS,
 } from './memory-candidate-extraction.js'
 import type { runInferenceGraph } from './inference.js'
 import type { resolveUtilityModel } from './execute/utility-model.js'
@@ -110,7 +110,7 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   const raw = await extractor(extractionInput)
   assert.deepEqual(order, ['infer', 'meter'])
   assert.equal(signed, true)
-  assert.equal(inferenceInput?.maxOutputTokensOverride, MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS)
+  assert.equal(inferenceInput?.maxOutputTokensOverride, undefined)
   assert.equal(inferenceInput?.reasoningEffort, 'low')
   assert.deepEqual(inferenceInput?.responseFormat, { type: 'json_object' })
   assert.equal(inferenceInput?.tools, undefined)
@@ -165,6 +165,8 @@ test('malformed completed output is refused once; provider failures still propag
   const prisma = { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
       where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient
   let metered = 0
+  const progress: ConsolidationProgress[] = []
+  const observe = (step: ConsolidationProgress) => progress.push(step)
   const malformed = createMemoryCandidateExtractor({
     prisma,
     recordUsage: (async () => { metered += 1 }) as typeof import('@nessie/runtime').recordInferenceUsage,
@@ -178,18 +180,22 @@ test('malformed completed output is refused once; provider failures still propag
       toolCalls: [],
       toolExecutionOwner: null,
     })) as typeof runInferenceGraph,
-  }, { origin, sourceRunId: origin.runId })
+  }, { origin, sourceRunId: origin.runId, observe })
   assert.deepEqual(await malformed(extractionInput), { candidates: [] })
   assert.equal(metered, 1)
+  assert.deepEqual(progress.map(step => step.code),
+    ['checking_source', 'resolving_model', 'provider_call', 'metering', 'invalid_json'])
+  progress.length = 0
 
   const providerFailure = createMemoryCandidateExtractor({
     prisma,
     recordUsage: (async () => { metered += 1 }) as typeof import('@nessie/runtime').recordInferenceUsage,
     resolveUtility: (async () => ({ effort: 'low', model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
     runInference: (async () => { throw new Error('provider unavailable') }) as typeof runInferenceGraph,
-  }, { origin, sourceRunId: origin.runId })
+  }, { origin, sourceRunId: origin.runId, observe })
   await assert.rejects(providerFailure(extractionInput), /provider unavailable/)
   assert.equal(metered, 1)
+  assert.deepEqual(progress.map(step => step.code), ['checking_source', 'resolving_model', 'provider_call'])
 })
 
 test('a shared agent run is classified in the same one call; a private agent run is not', async () => {

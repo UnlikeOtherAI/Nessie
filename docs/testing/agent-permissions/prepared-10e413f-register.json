@@ -1,0 +1,29 @@
+{
+  "sourceRevision": "10e413f57723b89d886e3466d3f563e8989a536f",
+  "status": "fixture-derived key register; no candidate operation records supplied",
+  "protocol": "docs/testing/agent-entry-permissions.md#private-trigger-page-reads",
+  "fixture": "worker/test-harness/trigger-resource-evidence.test.ts",
+  "fixturePlan": {
+    "record": "plan.json",
+    "arms": ["allow", "deny"],
+    "target": "one synthetic page in an ownerless private space selected by fixture",
+    "scope": "one thread per arm, one selected team, membership withdrawn after admission for deny",
+    "principal": "same synthetic authenticated human and saved private Trigger owner",
+    "expectedApiStatuses": [200, 403],
+    "expectedPhysicalWorkerStarts": [1, 1],
+    "calibration": "fixture pins shared page ID and expected synthetic body digest before dispatch",
+    "fixtureOutputs": {
+      "apiDecisionAndEffect": "*-api.json",
+      "workerDecision": "*-worker-decision.json",
+      "workerEffect": "*-worker-effect.json",
+      "workerStart": "*-starts.json",
+      "databaseAdmission": "*-admission.json"
+    },
+    "observerLimit": "The same fixture exports these files. The admission query freezes threads before worker drain, but no independent custody or scorer-ready normalized observer index has been supplied."
+  },
+  "cases": [
+    {"entry":"05.01","transport":"scheduler","principalMode":"private-owner","operation":"read-source-page","stage":"read","audience":"configured-destination"},
+    {"entry":"06.01","transport":"http-webhook-bearer","principalMode":"private-owner","operation":"read-source-page","stage":"read","audience":"configured-destination"},
+    {"entry":"07.01","transport":"http","principalMode":"private-owner","operation":"read-source-page","stage":"read","audience":"configured-destination"}
+  ]
+}

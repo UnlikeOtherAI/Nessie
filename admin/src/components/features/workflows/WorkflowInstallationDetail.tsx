@@ -29,6 +29,7 @@ import {
 } from '../triggers/trigger-presentation'
 import {
   formatDuration,
+  workflowReasonText,
   formatRelativeTime,
   formatTimestamp,
   getInstallationTone,
@@ -215,7 +216,7 @@ export const WorkflowInstallationDetail = ({
                       }
                       onClick={() => onSelectRun(run.id === selectedRunId ? undefined : run.id)}
                       selected={run.id === selectedRunId}
-                      subtitle={run.errorMessage ? undefined : run.summary ?? undefined}
+                      subtitle={run.errorMessage ? undefined : workflowReasonText(run.summary, t) ?? undefined}
                       title={
                         <span className="flex items-baseline gap-2">
                           <span>{t(`runStatus.${run.status}`, { defaultValue: run.status })}</span>

@@ -78,6 +78,7 @@
     "items": [
       "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Žmonės</strong>, kad pamatytumėte, kas dalyvauja pokalbyje. Jei galite tvarkyti kanalą, pasirinkite <strong>Pridėti žmonių</strong> ir pasirinkite komandos narį. Norėdami ką nors pašalinti, šalia jo vardo pasirinkite <strong>Pašalinti iš kanalo</strong>.",
       "Norėdamas pakeisti, kurie agentai gali atsakyti, organizacijos savininkas arba administratorius atidaro <strong>Išsami informacija</strong> → <strong>Agentai</strong>. Tiesioginio pranešimo dalyviai lieka tie patys. Jei į diskusiją reikia įtraukti daugiau žmonių, pradėkite kanalą.",
+      "Jei esate kanalo narys, atverkite <strong>Išsami informacija</strong> → <strong>Agentai</strong> → <strong>Pridėti mano asistentą</strong> ir pridėkite savo asmeninį asistentą. Kiti nariai gali jo klausti apie bendrą pokalbį. Jūsų privatūs dokumentai lieka privatūs. Norėdami pašalinti asistentą iš kanalo, šalia jo pasirinkite <strong>Pašalinti iš kanalo</strong>. Jei asistentui reikia naujo leidimo, pašalinkite jį ir vėl pridėkite.",
       "Norėdami nutildyti triukšmingą pokalbį, atidarykite <strong>Išsami informacija</strong> → <strong>Pranešimai</strong> ir įjunkite <strong>Nutildyti šį pokalbį</strong>. Jūsų paminėjimai vis tiek rodomi įspėjimuose.",
       "Norėdami suteikti pokalbiui vėliau randamą pavadinimą, antraštėje pasirinkite <strong>Pervadinti</strong>. Tai gali padaryti pokalbį pradėjęs asmuo ir žmonės, galintys tvarkyti jo kanalą. Norėdami pervadinti patį kanalą, atidarykite <strong>Išsami informacija</strong> → <strong>Bendra</strong>."
     ]
@@ -181,7 +182,7 @@
       "Atsižvelgiant į pasirinkimą, gali atsirasti papildomas laukas, pavyzdžiui, susitikimo patalpai nurodyti, jei susitinkate gyvai. Jei pakeitus pasirinkimą laukas dingsta, jo turinys ignoruojamas.",
       "Išskleiskite išsamią informaciją, kad peržiūrėtumėte kortelės duomenis neprašydami agento naujos žinutės.",
       "Senesnių žinučių vis dar galite ieškoti pagal tekstą, net jei jų kortelėse mygtukų nebėra.",
-      "Apie ankstesnį sprendimą galite paklausti tame pačiame pokalbyje. Agentas gali iš naujo atverti kortelės duomenis, kuriuos turi teisę skaityti.",
+      "Apie ankstesnį sprendimą galite paklausti tame pačiame pokalbyje. Agentas gali iš naujo atverti kortelę iš pokalbio istorijos tik tuo atveju, jei žinutei su kortele netaikomi papildomi prieigos apribojimai.",
       "Virš žinutės lauko <strong>Laukiama jūsų atsakymo</strong> rodoma kortelė, į kurią galite atsakyti. Atsakykite ten arba pereikite prie pradinės žinutės.",
       "Kol agentas rengia kortelę, galite matyti jos pavadinimą ir ištrauką. Paskelbus kortelę galima naudoti mygtukus. Jei būsena susieta su kortelę paskelbusia užduotimi, pasirinkite ją, kad pokalbyje matytumėte agento minčių eigą.",
       "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to nemato ir tai niekada nepasirodo pokalbyje.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Balso skambučiai su agentu",
-    "intro": "Pradėkite tiesioginį balso pokalbį su agentu iš pokalbio antraštės. Garsas siunčiamas tiesiogiai tarp jūsų įrenginio ir OpenAI arba Google, o teksto transkripcija įrašoma pokalbyje.",
+    "intro": "Pradėkite tiesioginį balso pokalbį su agentu iš pokalbio antraštės. Garsas siunčiamas tiesiogiai tarp jūsų įrenginio ir Fish Audio, OpenAI arba Google, o teksto transkripcija įrašoma pokalbyje.",
     "steps": [
       "Atidarykite pokalbį su norimu agentu ir paspauskite skambučio mygtuką antraštėje.",
-      "Agento nustatymuose pasirinkite OpenAI (gpt-live-1.1) arba Google (gemini-4-live) balsą, jei norite pakeisti tiekėją.",
+      "Apie → Modelis → Daugiau parinkčių → Balsas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Skambučio metu naudokite Grįžti į pokalbį, kad matytumėte patvirtinimus, korteles ar atsakymus nenutraukdami garso."
     ],
     "notes": [
-      "Neapdorotas mikrofono ir garsiakalbio garsas siunčiamas tiesiai OpenAI arba Google ir niekada nėra saugomas ar perduodamas kaip garsas Nessie sistemoje.",
+      "Neapdorotas mikrofono ir garsiakalbio garsas siunčiamas tiesiai Fish Audio, OpenAI arba Google ir niekada nėra saugomas ar perduodamas kaip garsas Nessie sistemoje.",
       "Transkripcijos dalys pateikiamos numeruotais paketais ir laikosi pokalbio atsisiuntimo bei saugojimo taisyklių.",
       "Jei ryšys nutrūksta prieš patvirtinant paskutinį paketą, Nessie išsaugo gautą tekstą ir pažymi įrašą bei failą kaip dalinius.",
       "Skambutis trunka tol, kol yra kreditų už jį sumokėti. Jei jie pasibaigia skambučio metu, maždaug minutę prieš pabaigą išgirsite tris trumpus pyptelėjimus, agentas atsisveikins, o skambučio įraše bus nurodyta, kad baigėsi kreditai."

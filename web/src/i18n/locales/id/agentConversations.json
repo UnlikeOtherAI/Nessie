@@ -78,6 +78,7 @@
     "items": [
       "Di sebuah kanal, buka <strong>Detail</strong> → <strong>Orang</strong> untuk melihat siapa yang ada dalam percakapan. Jika Anda dapat mengelola kanal, pilih <strong>Tambah orang</strong> lalu pilih rekan tim. Untuk menghapus seseorang, gunakan <strong>Hapus dari kanal</strong> di samping namanya.",
       "Untuk mengubah agen mana yang dapat membalas, pemilik atau admin organisasi membuka <strong>Detail</strong> → <strong>Agen</strong>. Orang-orang dalam pesan langsung tetap sama. Mulai kanal jika Anda perlu menambahkan lebih banyak orang ke diskusi.",
+      "Jika Anda anggota kanal, buka <strong>Detail</strong> → <strong>Agen</strong> → <strong>Tambahkan asisten saya</strong> untuk menambahkan asisten pribadi Anda. Anggota lain dapat bertanya kepadanya tentang percakapan bersama. Dokumen pribadi Anda tetap privat. Pilih <strong>Hapus dari kanal</strong> di samping asisten untuk mengeluarkannya dari kanal. Jika asisten memerlukan izin baru, keluarkan lalu tambahkan kembali.",
       "Untuk menenangkan percakapan yang ramai, buka <strong>Detail</strong> → <strong>Pemberitahuan</strong> lalu aktifkan <strong>Bisukan percakapan ini</strong>. Penyebutan tentang Anda tetap muncul dalam peringatan.",
       "Untuk memberi nama percakapan agar mudah ditemukan nanti, pilih <strong>Ganti nama</strong> di tajuknya. Ini tersedia bagi orang yang memulainya dan orang yang dapat mengelola kanalnya. Untuk mengganti nama kanal itu sendiri, buka <strong>Detail</strong> → <strong>Umum</strong>."
     ]
@@ -181,7 +182,7 @@
       "Pilihan Anda dapat memunculkan kolom lain, misalnya nama ruangan untuk pertemuan tatap muka. Jika Anda mengubah pilihan dan kolom itu menghilang, isinya akan diabaikan.",
       "Buka detail untuk memeriksa data pada kartu tanpa meminta pesan baru dari agen.",
       "Anda masih dapat mencari teks pesan lama, meskipun tombol pada kartunya sudah tidak tersedia.",
-      "Anda dapat menanyakan keputusan sebelumnya dalam percakapan yang sama. Agen dapat membuka kembali detail kartu yang boleh dibacanya.",
+      "Anda dapat menanyakan keputusan sebelumnya dalam percakapan yang sama. Agen hanya dapat membuka kembali kartu dari riwayat percakapan jika pesan yang memuatnya tidak memiliki pembatasan akses tambahan.",
       "Di atas kotak pesan, <strong>Menunggu jawaban Anda</strong> menampilkan kartu yang dapat Anda jawab. Jawab di sana atau buka pesan aslinya.",
       "Saat agen menyiapkan kartu, judul dan cuplikannya mungkin sudah terlihat. Gunakan tombol yang tersedia setelah kartu diposting. Jika statusnya tertaut ke proses yang memposting kartu, pilih status itu untuk melihat alur pemikiran agen dalam percakapan.",
       "Ketika sebuah situs web atau layanan memerlukan kata sandi atau kode, agen memposting kartu entri aman. Apa yang Anda ketik langsung dikirim ke tempat yang membutuhkannya; agen tidak pernah melihatnya dan tidak pernah muncul dalam percakapan.",
@@ -246,14 +247,14 @@
   },
   "voiceCalls": {
     "title": "Panggilan suara dengan agen",
-    "intro": "Mulai percakapan suara langsung dengan agen dari header percakapan. Audio mengalir langsung antara perangkat Anda dan OpenAI atau Google, sementara transkrip teks masuk ke percakapan.",
+    "intro": "Mulai percakapan suara langsung dengan agen dari header percakapan. Audio mengalir langsung antara perangkat Anda dan Fish Audio, OpenAI atau Google, sementara transkrip teks masuk ke percakapan.",
     "steps": [
       "Buka percakapan dengan agen yang ingin dihubungi lalu tekan tombol panggilan di header.",
-      "Pilih suara OpenAI (gpt-live-1.1) atau Google (gemini-4-live) di pengaturan agen jika ingin mengganti penyedia.",
+      "Tentang → Model → Opsi lainnya → Suara — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Gunakan Kembali ke chat selama panggilan untuk melihat persetujuan, kartu, atau balasan tanpa memutus audio."
     ],
     "notes": [
-      "Audio mentah mikrofon dan speaker dikirim langsung ke OpenAI atau Google dan tidak pernah disimpan atau diteruskan sebagai audio oleh Nessie.",
+      "Audio mentah mikrofon dan speaker dikirim langsung ke Fish Audio, OpenAI atau Google dan tidak pernah disimpan atau diteruskan sebagai audio oleh Nessie.",
       "Potongan transkrip dikirim dalam batch bernomor dan mengikuti izin unduhan serta kebijakan retensi percakapan.",
       "Jika koneksi terputus sebelum batch terakhir dikonfirmasi, Nessie menyimpan teks yang sudah diterima dan menandai catatan serta berkasnya sebagai parsial.",
       "Panggilan berlangsung selama masih ada kredit untuk membayarnya. Jika kredit habis selama panggilan, Anda akan mendengar tiga bunyi bip singkat sekitar satu menit sebelum berakhir, agen akan berpamitan, dan catatan panggilan akan menyebutkan bahwa kredit telah habis."

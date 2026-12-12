@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Për të nisur seanca programimi nga një aplikacion i lidhur, hapni Cilësimet tuaja → Siguria → Nessie MCP. Zgjidhni aplikacionin, një mjedis T3 dhe një agjent të Nessie, pastaj konfirmoni lejen. Mund ta hiqni lejen në të njëjtën faqe.",
   "address": {
     "heading": "Adresa",
-    "intro": "Çdo aplikacion AI lidhet me Nessie në një adresë të vetme:",
+    "intro": "Për Claude dhe klientë të tjerë të personalizuar, përdorni adresën e përgjithshme MCP.",
     "summary": "Për një aplikacion AI që mbështet MCP në distancë me OAuth, kopjoni këtë adresë. Nessie hap një ekran hyrjeje dhe miratimi që tregon aplikacionin dhe vendin ku do të ktheheni.",
     "apiAddress": "Mund të përdorni edhe <code>{{apiEndpoint}}</code>. Për një vendosje ndërmarrjeje, kopjoni adresën e serverit te <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Hyni me llogarinë tuaj të zakonshme në Nessie, zgjidhni një ekip dhe kontrolloni lejet që i jepni ChatGPT. Brenda atij ekipi mund t’i kërkoni të gjejë një projekt, të përditësojë një kërkesë, të shfaqë listën e dokumenteve dhe t’i lexojë, të krijojë ose të redaktojë një draft dokumenti, të redaktojë një fletëllogaritëse, të gjejë të dhënat e një klienti, të lexojë mesazhet hyrëse nga klientët ose të përgatisë një variant paraprak të buletinit. Mund të përgatisni gjithashtu një mesazh vijues në kutinë dalëse ose të kërkoni një kanal apo një numër telefoni që ekipi e përdor tashmë.",
+    "dev": "Nëse i jepni ChatGPT leje leximi në seksionin Dev, mund të kontrolloni gjendjen e një seance programimi ose të pyesni “Cili kompjuter po punon për cilën kërkesë?” Për të nisur ose ndryshuar një seancë, hapni Nessie.",
+    "limits": "Aplikacioni për ChatGPT nuk mund t’u dërgojë mesazhe klientëve të mundshëm, të blejë numra telefoni, të kryejë pagesa ose të nisë seanca programimi apo agjentë. Për ta lidhur vetë, shtoni një server të ri të personalizuar në ChatGPT.",
     "steps": [
       "Hapni <plugins>ChatGPT Plugins</plugins>, zgjidhni butonin me shenjën plus, pastaj <strong>Add custom MCP server</strong>.",
       "Emërtojeni <strong>Nessie</strong>, dhe te <strong>Connection</strong> shkruani <code>{{endpoint}}</code>.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "Çfarë vendosni kur lidheni",
-    "intro": "Te <strong>Lidh një program</strong>, kontrolloni llogarinë, ekipin dhe adresën e kthimit. Vazhdoni vetëm nëse sapo e nisët lidhjen në atë aplikacion.",
+    "intro": "Në shfletues, zgjidhni ekipin tuaj sipas emrit të organizatës dhe fotos ose inicialeve të ekipit. Te <strong>Lidh një program</strong>, kontrolloni llogarinë, ekipin dhe adresën e kthimit. Vazhdoni vetëm nëse sapo e nisët lidhjen në atë aplikacion.",
     "items": [
       "<strong>Çfarë mund të bëjë.</strong> Në fillim janë zgjedhur të gjitha lejet e kërkuara. Hiqni shenjën për t’i zgjedhur një nga një, ose zgjidhini të gjitha dhe hiqni ato që nuk doni të jepni. Publikimi i një dokumenti nuk është kurrë leje: aplikacioni mund vetëm të kërkojë, dhe ju miratoni secilin.",
       "<strong>Cilët ekipe.</strong> Për lidhjet që ofrojnë zgjedhje, nisni me ekipin aktual ose zgjidhni <strong>Të gjithë ekipet e mi</strong>. Kjo përfshin ekipet ku bashkoheni më vonë. Aplikacioni punon me një ekip në një kohë dhe rregullat e secilit ekip zbatohen."

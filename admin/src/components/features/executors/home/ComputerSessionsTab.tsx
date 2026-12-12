@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Section } from '../../../shared/PageBody'
+import { usePersonalSettingsPath } from '../../../../navigation/usePersonalSettingsPath'
+import { SetupDoorway } from '../../../shared/SetupDoorway'
+import { PROGRAMS_PATH } from '../../paired-agents/MailAiAppsDoorway'
+import { Icon } from '../../../primitives/icons'
 import { Row, RowList } from '../../../shared/RowList'
 import { ExecutorSessionCatalog } from '../ExecutorSessionCatalog'
 import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
@@ -16,6 +20,9 @@ type ComputerSessionsTabProps = {
 export const ComputerSessionsTab = ({ actions, computer, pending }: ComputerSessionsTabProps) => {
   const { t } = useTranslation('computerPage')
   const { t: commonT } = useTranslation('common')
+  const { t: settings } = useTranslation('settings')
+  const { t: shell } = useTranslation('shell')
+  const settingsPath = usePersonalSettingsPath()
   const sessions = new Map(computer.sessions.map(session => [session.id, session]))
   return <div className="grid gap-8">
     <ExecutorSessionCatalog executorId={computer.id} rowActions={row => {
@@ -40,6 +47,15 @@ export const ComputerSessionsTab = ({ actions, computer, pending }: ComputerSess
         </span> : null}
       </>
     }} />
+    {computer.inUse ? <SetupDoorway guide={{ href: 'https://nessie.works/docs/connect' }}
+      home={{
+        place: [shell('overhaul.yourSettings'), shell('overhaul.settingsNav.security'), settings('security.nessieMcp')],
+        to: settingsPath(PROGRAMS_PATH),
+      }}
+      mark={<Icon name="bot" size="lg" />} testId="computer-ai-app-launch-doorway"
+      title={settings('pairedAgents.t3Launch.title')}>
+      {settings('pairedAgents.t3Launch.doorway')}
+    </SetupDoorway> : null}
     {computer.inUse ? <Section description={t('inUse.description')} title={t('inUse.title')}>
       {computer.inUse.length ? <RowList label={t('inUse.title')}>
         {computer.inUse.map(use => <Row key={use.id}

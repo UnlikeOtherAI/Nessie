@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Tuairimí, comhaid, doiciméid agus lipéid",
     "text": [
-      "Cliceáil cárta chun é a oscailt. Sábhálann gach réimse de réir mar a athraíonn tú é."
+      "Cliceáil cárta chun é a oscailt. Sábhálann gach réimse de réir mar a athraíonn tú é.",
+      "Taispeánann ticéad a chur síos iomlán nuair a oscailtear é; cuireann cur síos fada scrollaíocht ar an ticéad. Roghnaigh <strong>Cuir an cur síos in eagar</strong>, nó cliceáil ar an téacs, chun é a athrú."
     ],
     "items": [
       "<strong>Tuairimí</strong>: scríobh sa bhosca ag an mbun agus roghnaigh <strong>Postáil</strong>. Cuireann <strong>Ceangail</strong> comhad leis, mar dhoiciméad nó mar cheangaltán. Is féidir do thuairimí féin a chur in eagar nó a scriosadh ón roghchlár.",
       "<strong>Ceangaltáin</strong>: <strong>Uaslódáil comhad</strong>, nó scaoil comhaid ar an liosta. Marcálann comhad a bhaintear go bhfuil sé baite, le d’ainm agus cúis roghnach; is féidir é a íoslódáil fós.",
-      "<strong>Doiciméid</strong>: nasc doiciméad nó fillteán ó Dhoiciméid an tionscadail, uaslódáil comhad, nó tosaigh <strong>Nóta nua</strong> nó <strong>Spreadsheet nua</strong> a bhaineann leis an ticéad. Ansin liostálann gach doiciméad nasctha an ticéad faoi <strong>Ticéid nasctha</strong>.",
+      "<strong>Doiciméid</strong>: nasc doiciméad nó fillteán ó Dhoiciméid an tionscadail, uaslódáil comhad, nó tosaigh <strong>Nóta nua</strong> nó <strong>Spreadsheet nua</strong> a bhaineann leis an ticéad. Roghnaigh doiciméad nasctha chun é a oscailt sna Doiciméid, áit a bhfuil comhad iníoslódáilte. Ansin liostálann gach doiciméad nasctha an ticéad faoi <strong>Ticéid nasctha</strong>.",
       "<strong>Lipéid</strong>: roghnaigh iad atá ann cheana, nó clóscríobh ainm nua agus cruthaigh é. Osclaíonn <strong>Bainistigh lipéid…</strong> socruithe lipéad an chláir.",
       "<strong>Gníomhaíocht</strong>: liostaíonn an tríú cluaisín den ticéad cad a d'athraigh air agus cé a d'athraigh é, an ceann is nuaí ar dtús, fad is atá an ticéad ann. Má ainmníonn athrú rud nach féidir leat a oscailt a thuilleadh, stopann an liosta ansin agus deir sé sin."
     ]
@@ -131,6 +132,22 @@
       "Tabhair teideal don liosta seiceála agus roghnaigh <strong>Cruthaigh liosta seiceála</strong>.",
       "Clóscríobh gach céim agus roghnaigh <strong>Cuir céim leis</strong>. Cuireann <strong>Cuir céim in eagar</strong> treoracha leis; athordaíonn na saigheada; scriosann <strong>Bain</strong> céim.",
       "Cuir tic le céim nuair a bhíonn sí déanta, agus scríobh an toradh faoina."
+    ]
+  },
+  "evals": {
+    "title": "Seiceálacha",
+    "text": [
+      "Léiríonn seiceálacha conas a bhfaighidh tú amach go bhfuil ticéad críochnaithe. Is bosca tic é gach ceann le teideal gearr, agus is féidir cur síos ar an rud atá le seiceáil a bheith leis agus naisc chuig na doiciméid nó na leathanaigh a chabhraíonn. Tugann daoine agus gníomhairí tic dóibh de réir mar a théann an obair tríd gach seiceáil.",
+      "Taispeántar an chuid ticeáilte mar chéatadán beag faoi bharraí tosaíochta an ticéid: ar chártaí an chláir, sa radharc Liosta agus i liosta ticéad an eipice."
+    ],
+    "steps": [
+      "Oscail an ticéad. Tá na <strong>Seiceálacha</strong> faoin gcur síos.",
+      "Scríobh i <strong>Seiceáil nua</strong> conas a bhfaighidh tú amach go bhfuil an obair críochnaithe, agus roghnaigh <strong>Cuir seiceáil leis</strong>. Cuir seiceáil leis do gach rud atá le seiceáil.",
+      "Cliceáil teideal seiceála chun a cur síos agus a naisc a fheiceáil. Athraíonn <strong>Cuir in eagar</strong> an teideal agus an cur síos agus cuireann sé naisc leis: roghnaíonn <strong>Nasc doiciméad</strong> aon doiciméad is féidir leat a oscailt sna Doiciméid, agus glacann <strong>Cuir nasc leis</strong> seoladh gréasáin. Athordaíonn na saigheada na seiceálacha; scriosann <strong>Bain</strong> ceann.",
+      "Cuir tic le seiceáil nuair a rithfidh an obair í. Sábhálann gach rud de réir mar a athraíonn tú é."
+    ],
+    "after": [
+      "Ní bhogann seiceálacha ticéad riamh: is féidir leat an ticéad a bhogadh go Déanta fiú nuair a bhíonn seiceálacha fós gan tic. Nuair a roghnaíonn tú nasc doiciméid, osclaítear an doiciméad sna Doiciméid, áit a bhfuil comhad iníoslódáilte; ní thugann nasc rochtain do dhuine ar bith ar dhoiciméad nach bhféadfadh sé a oscailt cheana."
     ]
   },
   "finish": {

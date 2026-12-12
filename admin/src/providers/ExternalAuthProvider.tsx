@@ -61,6 +61,10 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   const recoveryRef = useRef(recoveryExchange)
   recoveryRef.current = recoveryExchange
   const depart = useEntryDeparture()
+  // Applying the exchanged session updates the departure scope while the code
+  // is still in flight. Keep one callback queue until it records completion.
+  const departRef = useRef(depart)
+  departRef.current = depart
   // The shared browser entry: the product's own origin on a deployment whose
   // teams live at their own addresses (layouts/tenant/HostedBrowserEntry.tsx).
   const { data: host } = useTenantHost()
@@ -128,7 +132,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         // Back cannot land on it; the waiting card stays up until the
         // document leaves.
         forgetTenantReturn()
-        depart(result.tenantHandoffUrl, { replace: true })
+        departRef.current(result.tenantHandoffUrl, { replace: true })
       } else if (result.outcome === 'completed') {
         navigateWhenReady(result.returnPath)
       } else {
@@ -143,7 +147,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       if (readPendingExternalAuth() || readTenantReturn()) return
       publishTerminalResult('expired', '/login', true)
     })
-  }, [depart, navigateWhenReady])
+  }, [navigateWhenReady])
 
   const registerNavigate = useCallback((navigate: (path: string, state?: unknown) => void): (() => void) => {
     navigateRef.current = navigate

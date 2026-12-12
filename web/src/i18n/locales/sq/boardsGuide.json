@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Komentet, skedarët, dokumentet dhe etiketat",
     "text": [
-      "Klikoni një kartelë për ta hapur. Çdo fushë ruhet sapo e ndryshoni."
+      "Klikoni një kartelë për ta hapur. Çdo fushë ruhet sapo e ndryshoni.",
+      "Një biletë shfaq gjithë përshkrimin kur e hapni; një përshkrim i gjatë e bën biletën të lëvizë. Zgjidhni <strong>Redakto përshkrimin</strong>, ose klikoni tekstin, për ta ndryshuar."
     ],
     "items": [
       "<strong>Komentet</strong>: shkruani në kutinë në fund dhe zgjidhni <strong>Posto</strong>. <strong>Bashkëngjit</strong> shton një skedar, ose si dokument ose si bashkëngjitje. Komentet tuaja mund të redaktohen ose fshihen nga menuja e tyre.",
       "<strong>Bashkëngjitjet</strong>: <strong>Ngarko skedarin</strong>, ose lëshoni skedarë mbi listë. Heqja e një skedari e shënon si të hequr, me emrin tuaj dhe një arsye opsionale; ai mund të shkarkohet akoma.",
-      "<strong>Dokumentet</strong>: lidhni një dokument ose dosje nga Dokumentet e projektit, ngarkoni një skedar, ose nisni një <strong>Shënim të ri</strong> ose një <strong>Spreadsheet të ri</strong> që i përket biletës. Çdo dokument i lidhur e radhit më pas biletën te <strong>Bileta të lidhura</strong>.",
+      "<strong>Dokumentet</strong>: lidhni një dokument ose dosje nga Dokumentet e projektit, ngarkoni një skedar, ose nisni një <strong>Shënim të ri</strong> ose një <strong>Spreadsheet të ri</strong> që i përket biletës. Zgjidhni një dokument të lidhur për ta hapur te Dokumentet, ku një skedar mund të shkarkohet. Çdo dokument i lidhur e radhit më pas biletën te <strong>Bileta të lidhura</strong>.",
       "<strong>Etiketat</strong>: zgjidhni ato ekzistuese, ose shkruani një emër të ri dhe krijojeni. <strong>Menaxho etiketat…</strong> hap cilësimet e etiketave të tabelës.",
       "<strong>Aktiviteti</strong>: skeda e tretë e kërkesës rendit çfarë ka ndryshuar dhe kush e ndryshoi, nga më e reja, për sa kohë ekziston kërkesa. Nëse një ndryshim emërton diçka që nuk mund ta hapni më, lista ndalon aty dhe e thotë këtë."
     ]
@@ -131,6 +132,22 @@
       "Jepini listës një titull dhe zgjidhni <strong>Krijo listën e kontrollit</strong>.",
       "Shkruani çdo hap dhe zgjidhni <strong>Shto hap</strong>. <strong>Redakto hapin</strong> shton udhëzime; shigjetat e rirenditin; <strong>Hiq</strong> fshin një hap.",
       "Shënoni një hap kur të jetë kryer, dhe shkruani rezultatin nën të."
+    ]
+  },
+  "evals": {
+    "title": "Verifikimet",
+    "text": [
+      "Verifikimet tregojnë si do ta dini që një biletë është e kryer. Secili është një kuadrat me titull të shkurtër, dhe mund të ketë një përshkrim të asaj që duhet kontrolluar dhe lidhje me dokumentet ose faqet që ndihmojnë. Personat dhe agjentët i shënojnë ndërsa puna kalon çdo verifikim.",
+      "Përqindja e shënuar shfaqet si një përqindje e vogël poshtë shiritave të prioritetit të biletës: te kartelat e tabelës, në pamjen Listë dhe në listën e biletave të një epike."
+    ],
+    "steps": [
+      "Hapni biletën. <strong>Verifikimet</strong> janë nën përshkrim.",
+      "Shkruani si do ta dini që puna është e kryer te <strong>Verifikim i ri</strong> dhe zgjidhni <strong>Shto verifikim</strong>. Shtoni një verifikim për çdo gjë që duhet kontrolluar.",
+      "Klikoni titullin e një verifikimi për të parë përshkrimin dhe lidhjet e tij. <strong>Redakto</strong> ndryshon titullin dhe përshkrimin e tij dhe shton lidhje: <strong>Lidh një dokument</strong> zgjedh çdo dokument që mund ta hapni te Dokumentet, dhe <strong>Shto lidhje</strong> pranon një adresë interneti. Shigjetat rirendisin verifikimet; <strong>Hiq</strong> fshin një verifikim.",
+      "Shënoni një verifikim kur puna e kalon atë. Çdo gjë ruhet ndërsa e ndryshoni."
+    ],
+    "after": [
+      "Verifikimet nuk e zhvendosin kurrë një biletë: mund ta zhvendosni te E kryer me verifikimet ende të pashënuara. Zgjedhja e një lidhjeje dokumenti e hap dokumentin te Dokumentet, ku një skedar mund të shkarkohet; një lidhje nuk i jep askujt qasje në një dokument që nuk mund ta hapte më parë."
     ]
   },
   "finish": {

@@ -1,7 +1,8 @@
+import { lockTriggerLaunchRevision } from '@nessie/db'
 import { claimPersonalSmsInference } from './personal-sms-inference.js'
 import { createHash } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
-import { attributionFromActorContext, resolveLiveEntitlementDecision, type ModelClient } from '@nessie/runtime'
+import type { Message, PrismaClient } from '@prisma/client'
+import { attributionFromActorContext, isJsonRecord, resolveLiveEntitlementDecision, type ModelClient } from '@nessie/runtime'
 import { loadConfig } from '@nessie/config'
 import { reasoningEffortForAgentEffort, withActionContext } from '@nessie/schemas'
 import { isOrganisationModelLane, resolveOrganisationModel, personalSmsOwnerHome, personalSmsScope,
@@ -41,8 +42,11 @@ export const executePersonalSmsReply = async (deps: {
   if (!home || !sender) return
   const delegate = await prisma.commsEndpointAgentAccess.findFirst({ where: {
     endpointId: endpoint.id, mode: 'auto',
-  }, include: { agent: true } })
+  }, include: { agent: true, personalSmsTrigger: { select: { id: true, agentId: true,
+    launchRevision: true, enabled: true, status: true } } } })
   if (!delegate || delegate.agent.deletedAt || delegate.agent.executionMode !== 'inference') return
+  const trigger = delegate.personalSmsTrigger
+  if (!trigger?.enabled || trigger.status !== 'active' || trigger.agentId !== delegate.agentId) return
   const agent = delegate.agent
   if (agent.id !== home.agentId && (agent.organizationId !== endpoint.organizationId
     || agent.teamId !== endpoint.teamId || agent.agentKind !== 'shared' || agent.visibility !== 'team')) return
@@ -72,10 +76,13 @@ export const executePersonalSmsReply = async (deps: {
   if (!runtime) throw new SmsDomainError('SMS_PROVIDER_UNAVAILABLE', 503)
   const authorize = async () => {
     const current = await prisma.smsAllocation.findUnique({ where: { id: allocation.id }, include: { endpoint: true } })
-    const currentDelegate = await prisma.commsEndpointAgentAccess.findUnique({ where: { id: delegate.id } })
+    const currentDelegate = await prisma.commsEndpointAgentAccess.findUnique({ where: { id: delegate.id },
+      include: { personalSmsTrigger: { select: { id: true, launchRevision: true, enabled: true, status: true } } } })
     if (!current || !personalSmsScope(receipt, current)
       || currentDelegate?.updatedAt.getTime() !== delegate.updatedAt.getTime()
-      || currentDelegate.mode !== 'auto') return false
+      || currentDelegate.mode !== 'auto' || currentDelegate.personalSmsTrigger?.id !== trigger.id
+      || currentDelegate.personalSmsTrigger.launchRevision !== trigger.launchRevision
+      || !currentDelegate.personalSmsTrigger.enabled || currentDelegate.personalSmsTrigger.status !== 'active') return false
     if (!await personalSmsAdmissionCurrent({ organizationId: endpoint.organizationId,
       teamId: endpoint.teamId, ownerSubject: receipt.personalOwnerSub, subject: receipt.senderSubject!,
       tokenVersion: receipt.senderTokenVersion!, fields: receipt.fields })) return false
@@ -120,16 +127,20 @@ export const executePersonalSmsReply = async (deps: {
   })
   const answerKey = { threadId_clientMessageId: { threadId: thread.id,
     clientMessageId: `personal-sms:${receipt.id}:reply` } }
-  let answer = await prisma.message.findUnique({ where: answerKey })
-  if (!answer && receipt.senderAccessScope === 'personal_owner') {
+  let answer: Message | null
+  if (receipt.senderAccessScope === 'personal_owner') {
     const inbound = await prisma.message.findUniqueOrThrow({ where: { threadId_clientMessageId: {
       threadId: thread.id, clientMessageId: `personal-sms:${receipt.id}:inbound` } } })
     answer = await personalSmsOwnerRunReply(prisma, { receiptId: receipt.id, receivedAt: receipt.receivedAt,
       organizationId: endpoint.organizationId, teamId: endpoint.teamId, numberId: allocation.numberId,
       allocationId: allocation.id, agentId: agent.id, channelId: home.id, threadId: thread.id,
       messageId: inbound.id, ownerUserId: home.ownerUserId, grantorUserId: delegate.grantedByUserId,
+      ownerSubject: receipt.personalOwnerSub!, ownerTokenVersion: receipt.senderTokenVersion!,
       projectId: home.projectId, delegateId: delegate.id, endpointId: endpoint.id,
-      delegateRevision: delegate.updatedAt.toISOString() })
+      delegateRevision: delegate.updatedAt.toISOString(),
+      triggerId: trigger.id, launchRevision: trigger.launchRevision })
+  } else {
+    answer = await prisma.message.findUnique({ where: answerKey })
   }
   if (!answer) {
     const now = Date.now()
@@ -150,9 +161,14 @@ export const executePersonalSmsReply = async (deps: {
       > 32_000) throw new SmsDomainError('PERSONAL_SMS_CONTEXT_TOO_LARGE')
     const inferenceKey = await claimPersonalSmsInference(prisma, { receiptId: receipt.id,
       organizationId: endpoint.organizationId, numberId: allocation.numberId, actorUserId: delegate.grantedByUserId,
-      allocationId: allocation.id, agentId: agent.id, threadId: thread.id })
+      allocationId: allocation.id, agentId: agent.id, threadId: thread.id, triggerId: trigger.id,
+      launchRevision: trigger.launchRevision, delegateRevision: delegate.updatedAt.toISOString() })
     try {
-      const result = await personalSmsGuestTurn({ modelClient: deps.modelClient, agentName: agent.name,
+      const chatResult: ModelClient['chatResult'] = async (messages, options) => {
+        if (!await authorize()) throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
+        return deps.modelClient.chatResult(messages, options)
+      }
+      const result = await personalSmsGuestTurn({ modelClient: { chatResult }, agentName: agent.name,
         messages: history.reverse().map(message => ({ role: message.role as 'user' | 'assistant',
           content: message.content })),
         options: { maxTokens: 600, ...guestModel,
@@ -169,10 +185,14 @@ export const executePersonalSmsReply = async (deps: {
       if (!result.text.trim() || [...result.text].length > 1600 || result.finishReason === 'length') {
         throw new SmsDomainError('PERSONAL_SMS_RESPONSE_UNAVAILABLE')
       }
+      if (!await authorize()) throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
       answer = await prisma.$transaction(async tx => {
+        await lockTriggerLaunchRevision(tx, trigger.id, trigger.launchRevision)
         const saved = await tx.message.upsert({ where: answerKey, update: {},
           create: { threadId: thread.id, role: 'assistant', agentId: agent.id, content: result.text,
-            clientMessageId: `personal-sms:${receipt.id}:reply`, metadata: { personalSmsReceiptId: receipt.id } } })
+            clientMessageId: `personal-sms:${receipt.id}:reply`, metadata: { personalSmsReceiptId: receipt.id,
+              triggerId: trigger.id, launchRevision: trigger.launchRevision,
+              delegateRevision: delegate.updatedAt.toISOString() } } })
         await tx.smsOperation.update({ where: { organizationId_key: {
           organizationId: endpoint.organizationId, key: inferenceKey,
         } }, data: { state: 'succeeded' } })
@@ -182,6 +202,14 @@ export const executePersonalSmsReply = async (deps: {
       await prisma.smsOperation.updateMany({ where: { organizationId: endpoint.organizationId,
         key: inferenceKey, state: 'claimed' }, data: { state: 'uncertain' } })
       throw error
+    }
+  }
+  if (receipt.senderAccessScope !== 'personal_owner') {
+    const metadata = answer.metadata
+    if (!isJsonRecord(metadata) || metadata.triggerId !== trigger.id
+      || metadata.launchRevision !== trigger.launchRevision
+      || metadata.delegateRevision !== delegate.updatedAt.toISOString()) {
+      return
     }
   }
   if (!await authorize()) return

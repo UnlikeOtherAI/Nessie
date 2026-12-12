@@ -11,11 +11,13 @@ import {
 import {
   DEEP_WATER_DELIVERY_PURPOSE,
   DeepWaterDeliveryMessageMetadataSchema,
+  triggerVisibilityRevision,
   type DeepWaterDeliveryKind,
 } from '@nessie/schemas'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { deepWaterSourceIdentity } from './deepwater-source-authority.js'
+import { deepWaterWakeDeliveryPayload, deepWaterWakePlacement, deepWaterWakeTriggerKey } from './deepwater-wake-admission.js'
 import { deepWaterReplyRoot } from './deepwater-messages.js'
 
 /**
@@ -60,46 +62,38 @@ export const wakeDeepWaterAgent = async (
   input: { agentId: string; kind: DeepWaterDeliveryKind; turnId: string | null; content: string },
   authority?: PreparedSavedActorAuthority,
 ): Promise<DeepWaterWakeOutcome> => {
-  if (!run.threadId || !run.channelId) return unreachable('no origin thread')
-  if (!run.requestedByUserId || !run.uoaIdentity) return unreachable('no requester identity')
-  if (!authority || (await authority.consume(tx, run.authorityActorContext)).status !== 'allowed') {
-    return unreachable('original requester authority unavailable')
+  if (!run.threadId || !run.channelId || !run.requestedByUserId || !authority) {
+    return unreachable('missing research wake source')
   }
-  const [thread, agent, binding, channelMember] = await Promise.all([
-    tx.thread.findFirst({
-      where: {
-        id: run.threadId,
-        channelId: run.channelId,
-        channel: { organizationId: run.organizationId, deletedAt: null },
-      },
-      select: { channel: { select: { projectId: true, visibility: true } } },
-    }),
-    tx.agent.findFirst({
-      where: { id: input.agentId, organizationId: run.organizationId },
-      select: { agentKind: true },
-    }),
-    tx.agentBinding.findFirst({
-      where: { agentId: input.agentId, channelId: run.channelId },
-      select: { id: true },
-    }),
-    tx.channelMember.findFirst({
-      where: { channelId: run.channelId, userId: run.requestedByUserId },
-      select: { id: true },
-    }),
-  ])
-  if (!thread) return unreachable('origin thread gone')
-  if (!agent) return unreachable('agent gone')
-  // The same two gates a trigger fire applies (`trigger-run.ts`): a shared
-  // agent answers only where it is still bound — the Personal Assistant is its
-  // owner's delegate, placed by presence, which the run itself re-checks — and
-  // a wake acts as the requester, so it reaches a private room only while they
-  // still belong to it.
-  if (agent.agentKind !== 'personal_assistant' && !binding) return unreachable('agent unbound')
-  if (thread.channel.visibility !== 'public' && !channelMember) {
-    return unreachable('requester lost channel access')
-  }
+  const placement = await deepWaterWakePlacement(tx, run, input.agentId, authority)
+  if (!placement) return unreachable('research source or recipient no longer reachable')
 
   const kickoffId = deepWaterWakeKickoffId(run.id, input.kind, input.turnId)
+  const managedSourceKey = deepWaterWakeTriggerKey(run.id, input.agentId)
+  const trigger = await tx.agentTrigger.upsert({
+    where: { managedSourceKey },
+    create: { managedSourceKey, agentId: input.agentId, targetChannelId: run.channelId,
+      targetThreadId: run.threadId, type: 'event' },
+    update: {},
+    select: { id: true, agentId: true, targetChannelId: true, targetThreadId: true, type: true,
+      enabled: true, status: true, config: true, launchRevision: true, retiredAt: true },
+  })
+  if (trigger.type !== 'event' || trigger.agentId !== input.agentId
+    || trigger.targetChannelId !== run.channelId || trigger.targetThreadId !== run.threadId
+    || !trigger.enabled || trigger.status !== 'active' || trigger.retiredAt) {
+    return unreachable('research wake trigger no longer active')
+  }
+  const deliveryWhere = { triggerId_dedupeKey: { triggerId: trigger.id, dedupeKey: kickoffId } }
+  const delivered = await tx.agentTriggerDelivery.createMany({
+    data: { triggerId: trigger.id, dedupeKey: kickoffId, source: DEEP_WATER_DELIVERY_PURPOSE, status: 'delivered',
+      deliveredAt: new Date(), launchRevision: trigger.launchRevision,
+      visibilityRevision: triggerVisibilityRevision(trigger.config),
+      payload: deepWaterWakeDeliveryPayload(run, kickoffId, input.kind, input.turnId) },
+    skipDuplicates: true,
+  })
+  if (!delivered.count) return { kind: 'duplicate', kickoffId }
+  const delivery = await tx.agentTriggerDelivery.findUniqueOrThrow({ where: deliveryWhere, select: { id: true } })
+  const lineage = { triggerId: trigger.id, triggerDeliveryId: delivery.id }
   const root = await deepWaterReplyRoot(tx, run)
   const metadata = DeepWaterDeliveryMessageMetadataSchema.parse({
     deepWaterDelivery: { schemaVersion: 1, runId: run.id, kind: input.kind, turnId: input.turnId },
@@ -132,7 +126,7 @@ export const wakeDeepWaterAgent = async (
     channelId: run.channelId,
     effectiveUserId: run.requestedByUserId,
     organizationId: run.organizationId,
-    projectId: thread.channel.projectId,
+    projectId: placement.projectId,
     source: DEEP_WATER_DELIVERY_PURPOSE,
     teamId: run.teamId,
     threadId: run.threadId,
@@ -144,11 +138,12 @@ export const wakeDeepWaterAgent = async (
     agentId: input.agentId,
     ...(principalUserId ? { principalUserId } : {}),
     threadId: run.threadId,
-    pending: { actorContext, channelId: run.channelId, interactive: false, messageId: kickoffId,
+    pending: { ...lineage, actorContext, channelId: run.channelId, interactive: false, messageId: kickoffId,
       ...(run.originRunId ? { launchParentRunId: run.originRunId } : {}) },
   })
   if (claim === 'claimed') {
     await startAgentRun(tx, {
+      ...lineage,
       actorContext,
       agentId: input.agentId,
       channelId: run.channelId,

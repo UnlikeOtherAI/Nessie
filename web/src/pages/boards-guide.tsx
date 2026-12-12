@@ -2,7 +2,7 @@ import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { GuideFigure, GuideSection } from './guide-section'
 
-// /docs/boards: a project's boards, columns, views and tickets, ticket types
+// /docs/boards: a project's boards, columns, views and tickets (with their checklists and evals), ticket types
 // and epics, labels, custom fields, and agents working tickets through a
 // workflow the Project Manager sets up. Connected GitHub, Jira, Linear and
 // Trello work has its own guide (/docs/board-sources).
@@ -47,6 +47,7 @@ export const BoardsGuidePage = () => {
       <GuideSection copy={copy.checklist} id="checklists" level={3} tags={tags}>
         <GuideFigure copy={figures.checklist} picture={{ height: 1126, src: `${media}/checklist.webp`, width: 1600 }} />
       </GuideSection>
+      <GuideSection copy={copy.evals} id="evals" level={3} tags={tags} />
       <GuideSection copy={copy.finish} id="finish-archive-or-cancel" level={3} tags={tags} />
       <GuideSection copy={copy.types} id="ticket-types-and-epics" tags={tags} />
       <GuideSection copy={copy.epics} id="epics" level={3} tags={tags} />

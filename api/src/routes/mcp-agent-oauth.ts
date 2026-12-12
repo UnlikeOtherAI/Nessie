@@ -1,4 +1,4 @@
-import { isThisResource, mcpResourceTeam } from '../services/mcp-agent/resource.js'
+import { isThisResource, mcpAudience, mcpResourceTeam } from '../services/mcp-agent/resource.js'
 import type { FastifyCorsOptions } from '@fastify/cors'
 import { agentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -136,7 +136,7 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
           }
           const refreshed = await refreshAgentAccessCredential(prisma, {
             client,
-            resourceOrigin: typeof body.resource === 'string' ? new URL(body.resource).origin : undefined,
+            resourceOrigin: typeof body.resource === 'string' ? mcpAudience(body.resource) : undefined,
             resourceTeamId: typeof body.resource === 'string' ? mcpResourceTeam(body.resource) : undefined,
             refreshToken: body.refresh_token,
             scope: body.scope,

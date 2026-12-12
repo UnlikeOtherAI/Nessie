@@ -127,8 +127,7 @@ function buildConcurrency(env) {
 }
 
 async function prepareTestInputs(packages, env, run) {
-  if (packages.includes('@nessie/t3-session-source')) {
-    // The full source tests read the pinned archive and provider dependencies outside cached dist.
+  if (packages.includes('@nessie/t3-session-source') || packages.includes('@nessie/executor')) {
     await run(['prepare:engine', '--filter=@nessie/t3-session-source'], env)
   }
 }

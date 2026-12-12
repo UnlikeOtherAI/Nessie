@@ -46,6 +46,10 @@ export const PrivateConversationSourceSchema = z.object({
 export type AdmittedSourceVersion = {
   /** Exact reviewed document-body grant; current publication/authority must still hold at external send. */
   disclosureGrantId?: string
+  /** The page's actual containing space when this version entered context. */
+  knowledgeSpaceId?: string
+  /** Direct human view grant used for this version, scoped to its selected team. */
+  knowledgePageShare?: { id: string; teamId: string }
   sharedIntoChannelId?: string
   sharedByUserId?: string
   kind: 'knowledge_version' | 'message' | 'platform_skill_version' | 'platform_skill_release' | 'email_message'
@@ -217,7 +221,12 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   const view = (chosen: boolean): ConsumedSourceSink => {
     const add = (scope: BasisScope): void => record(scope, null, chosen)
     const sink: ConsumedSourceSink = {
-      recordAdmittedVersion: source => versions.set(`${source.kind}:${source.id}:${source.version}`, structuredClone(source)),
+      recordAdmittedVersion: source => {
+        const placement = source.knowledgeSpaceId ? `:${source.knowledgeSpaceId}` : ''
+        const grant = source.knowledgePageShare
+        const admission = grant ? `:${grant.teamId}:${grant.id}` : ''
+        versions.set(`${source.kind}:${source.id}:${source.version}${placement}${admission}`, structuredClone(source))
+      },
       admittedVersions: () => structuredClone([...versions.values()]),
       add,
       addAll: (scopes) => {

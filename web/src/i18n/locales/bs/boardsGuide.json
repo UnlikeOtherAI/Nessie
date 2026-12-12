@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Komentari, datoteke, dokumenti i oznake",
     "text": [
-      "Kliknite karticu da je otvorite. Svako polje se čuva čim ga promijenite."
+      "Kliknite karticu da je otvorite. Svako polje se čuva čim ga promijenite.",
+      "Tiket prikazuje cijeli opis kad ga otvorite; dugačak opis čini da se tiket pomiče. Izaberite <strong>Uredi opis</strong> ili kliknite tekst da ga promijenite."
     ],
     "items": [
       "<strong>Komentari</strong>: pišite u polje pri dnu i izaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao prilog. Vaše vlastite komentare možete urediti ili obrisati iz njihovog menija.",
       "<strong>Prilozi</strong>: <strong>Otpremi datoteku</strong>, ili prevucite datoteke na spisak. Uklanjanje datoteke označava je kao uklonjenu, s vašim imenom i opcionalnim razlogom; i dalje se može preuzeti.",
-      "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite datoteku, ili pokrenite <strong>Nova bilješka</strong> ili <strong>Novi spreadsheet</strong> koji pripada tiketu. Svaki povezani dokument zatim navodi tiket pod <strong>Povezani tiketi</strong>.",
+      "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite datoteku, ili pokrenite <strong>Nova bilješka</strong> ili <strong>Novi spreadsheet</strong> koji pripada tiketu. Izaberite povezani dokument da ga otvorite u Dokumentima, gdje se datoteka može preuzeti. Svaki povezani dokument zatim navodi tiket pod <strong>Povezani tiketi</strong>.",
       "<strong>Oznake</strong>: izaberite postojeće, ili ukucajte novi naziv i kreirajte ga. <strong>Upravljaj oznakama…</strong> otvara postavke oznaka table.",
       "<strong>Aktivnost</strong>: treća kartica zahtjeva prikazuje šta se promijenilo i ko je to promijenio, od najnovijeg, dok zahtjev postoji. Ako promjena imenuje nešto što više ne možete otvoriti, popis tu staje i to kaže."
     ]
@@ -131,6 +132,22 @@
       "Dajte spisku naslov i izaberite <strong>Kreiraj spisak zadataka</strong>.",
       "Ukucajte svaki korak i izaberite <strong>Dodaj korak</strong>. <strong>Uredi korak</strong> dodaje uputstva; strelice mijenjaju redoslijed; <strong>Ukloni</strong> briše korak.",
       "Označite korak kad je završen, i ispod njega zapišite ishod."
+    ]
+  },
+  "evals": {
+    "title": "Provjere",
+    "text": [
+      "Provjere pokazuju kako ćete znati da je tiket završen. Svaka je polje za označavanje s kratkim naslovom, može imati opis onoga što treba provjeriti i linkove na dokumente ili stranice koje pomažu. Osobe i agenti označavaju provjere dok rad prolazi kroz svaku provjeru.",
+      "Označeni udio prikazuje se kao mali procenat ispod traka prioriteta tiketa: na karticama table, u prikazu Spisak i na spisku tiketa epa."
+    ],
+    "steps": [
+      "Otvorite tiket. <strong>Provjere</strong> su ispod opisa.",
+      "Napišite kako ćete znati da je rad završen u <strong>Nova provjera</strong> i izaberite <strong>Dodaj provjeru</strong>. Dodajte jednu provjeru za svaku stvar koju treba provjeriti.",
+      "Kliknite naslov provjere da vidite njen opis i linkove. <strong>Uredi</strong> mijenja naslov i opis i dodaje linkove: <strong>Poveži dokument</strong> bira bilo koji dokument koji možete otvoriti u Dokumentima, a <strong>Dodaj link</strong> prihvata web adresu. Strelice mijenjaju redoslijed provjera; <strong>Ukloni</strong> briše jednu.",
+      "Označite provjeru kad je rad zadovolji. Sve se čuva čim je promijenite."
+    ],
+    "after": [
+      "Provjere nikad ne pomjeraju tiket: možete ga pomjeriti u Završeno s neoznačenim provjerama. Izbor linka na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; link nikome ne daje pristup dokumentu koji nije mogao otvoriti ranije."
     ]
   },
   "finish": {

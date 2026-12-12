@@ -13,6 +13,8 @@ import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
 import { supervisedRunRefusal } from './supervised-run-confinement.js'
 import { clientsServiceRunRefusal } from './clients-service-confinement.js'
+import { isClientsServiceRun } from './clients-service-setup.js'
+import { revalidateUnattendedTriggerRunAdmission } from './scheduled-trigger-admission.js'
 import type { McpToolEntry } from '../mcp-toolset.js'
 import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
 import { isPersonalGuestBookingPurpose, personalGuestBookingKind, personalGuestBookingToolAllowed }
@@ -78,6 +80,12 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   const service = await clientsServiceRunRefusal(prisma, { context, actorContext, toolName, args,
     mcpTool: input.mcpEntries?.find((entry) => entry.exposedName === toolName) ?? null,
     effectiveUserId: actorContext.actionContext.effectiveUserId ?? null })
-  return service ? { message: service, source: 'clients_service_gate', reason: 'clients_service_confined' as const }
-    : null
+  if (service) return { message: service, source: 'clients_service_gate', reason: 'clients_service_confined' as const }
+  if (isClientsServiceRun(actorContext) && await revalidateUnattendedTriggerRunAdmission(
+    prisma, context, actorContext, context.humanAuthorityAdmission,
+  ) === 'cancelled') {
+    return { message: 'Authority for this service request is no longer available.',
+      source: 'clients_service_gate', reason: 'clients_service_confined' as const }
+  }
+  return null
 }

@@ -1,11 +1,15 @@
 {
+  "codingLaunch": "Öffne Deine Einstellungen → Sicherheit → Nessie MCP, um Programmiersitzungen aus einer verbundenen App zu starten. Wähle die App, eine T3-Umgebung und einen Nessie-Agenten aus und bestätige die Berechtigung. Auf derselben Seite kannst du sie widerrufen.",
   "address": {
     "heading": "Die Adresse",
-    "intro": "Jede KI-App verbindet sich unter genau einer Adresse mit Nessie:",
+    "intro": "Für Claude und andere benutzerdefinierte Clients verwenden Sie die allgemeine MCP-Adresse.",
     "summary": "Wenn eine KI-App Remote MCP mit OAuth unterstützt, kopieren Sie diese Adresse. Nessie öffnet eine Anmelde- und Genehmigungsseite, auf der die App und die Rücksprungadresse angezeigt werden.",
     "apiAddress": "Sie können auch <code>{{apiEndpoint}}</code> verwenden. Kopieren Sie bei einer Enterprise-Installation die Serveradresse unter <strong>Ihre Einstellungen › Sicherheit › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Melden Sie sich mit Ihrem gewohnten Nessie-Konto an, wählen Sie ein Team und prüfen Sie die Berechtigungen, die Sie ChatGPT erteilen. In diesem Team kann die App Projekte finden, Tickets aktualisieren, Dokumente auflisten und lesen, Dokumententwürfe erstellen oder bearbeiten, Tabellen bearbeiten, Kundendatensätze suchen, den Kundenposteingang lesen und Newsletter entwerfen. Sie können auch eine Nachricht zum Nachfassen im Postausgang vorbereiten oder einen Kanal oder eine vorhandene Telefonnummer des Teams suchen.",
+    "dev": "Wenn Sie ChatGPT Lesezugriff auf Dev gewähren, können Sie den Status einer Programmiersitzung abrufen oder fragen: „Welcher Rechner arbeitet an welchem Ticket?“ Um eine Sitzung zu starten oder zu ändern, öffnen Sie Nessie.",
+    "limits": "Die ChatGPT-App kann keine Akquisenachrichten versenden, Telefonnummern kaufen, Zahlungen auslösen oder Programmiersitzungen und Agenten starten. Um die App selbst zu verbinden, fügen Sie in ChatGPT einen neuen benutzerdefinierten Server hinzu.",
     "steps": [
       "Öffnen Sie <plugins>ChatGPT-Plugins</plugins>, wählen Sie die Plus-Schaltfläche und dann <strong>Benutzerdefinierten MCP-Server hinzufügen</strong>.",
       "Nennen Sie ihn <strong>Nessie</strong> und tragen Sie unter <strong>Verbindung</strong> <code>{{endpoint}}</code> ein.",
@@ -34,7 +38,7 @@
   },
   "decide": {
     "heading": "Was Sie beim Verbinden entscheiden",
-    "intro": "Prüfen Sie unter <strong>Programm verbinden</strong> das Konto, das Team und die Rücksprungadresse. Fahren Sie nur fort, wenn Sie die Verbindung gerade in dieser App gestartet haben.",
+    "intro": "Wählen Sie im Browser Ihr Team anhand des Organisationsnamens und des Teambilds oder der Initialen aus. Prüfen Sie unter <strong>Programm verbinden</strong> das Konto, das Team und die Rücksprungadresse. Fahren Sie nur fort, wenn Sie die Verbindung gerade in dieser App gestartet haben.",
     "items": [
       "<strong>Was sie tun darf.</strong> Alle angeforderten Berechtigungen sind vorausgewählt. Entfernen Sie das Häkchen, um einzelne Berechtigungen zu wählen. Sie können auch alle auswählen und einzelne abwählen. Ein Dokument zu veröffentlichen ist nie eine Berechtigung: Die App kann nur fragen, und Sie genehmigen jedes Mal.",
       "<strong>Welche Teams?</strong> Wenn die Verbindung eine Auswahl anbietet, beginnen Sie mit Ihrem aktuellen Team oder wählen Sie <strong>Alle meine Teams</strong>. Das umfasst auch Teams, denen Sie später beitreten. Die App arbeitet jeweils in einem Team; für jedes Team gelten dessen eigene Regeln."

@@ -189,7 +189,8 @@
         "Paspauskite <strong>Atlikta</strong>. Jie iš karto mato jį skiltyje <strong>Bendrinami su manimi</strong>; niekam nereikia to patvirtinti."
       ],
       "after": [
-        "Kas gali redaguoti jūsų dokumentą, vis tiek negali jo bendrinti, perkelti, skelbti ar ištrinti. Jų pakeitimai išsaugomi kaip versijos jų vardu, o jūs juos paskelbiate. Bendrinamas ir vėliau į aplanką įtrauktas turinys. Bendrinimą tvarkykite dokumento komandoje. Gavėjai mato tik tuos dokumentus ir aplankų pavadinimus, prie kurių turi prieigą. Bendrinami dokumentai nepasirodo kito asmens paieškoje."
+        "Kas gali redaguoti jūsų dokumentą, vis tiek negali jo bendrinti, perkelti, skelbti ar ištrinti. Jų pakeitimai išsaugomi kaip versijos jų vardu, o jūs juos paskelbiate. Bendrinamas ir vėliau į aplanką įtrauktas turinys. Bendrinimą tvarkykite dokumento komandoje. Gavėjai mato tik tuos dokumentus ir aplankų pavadinimus, prie kurių turi prieigą. Bendrinami dokumentai nepasirodo kito asmens paieškoje.",
+        "Jei bendrinate dokumentą tiesiogiai su kitu asmeniu, jo vardu vykdomas tikslas gali skaityti dokumento tekstą, kol galioja bendrinimas. Gavėjas gali perskaityti išsaugotą atsakymą tikslo pokalbyje, kol dokumentas bendrinamas ir gavėjas turi prieigą prie kitų šaltinių."
       ]
     },
     "links": {

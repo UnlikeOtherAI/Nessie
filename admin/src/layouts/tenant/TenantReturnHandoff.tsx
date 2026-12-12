@@ -21,6 +21,7 @@ import {
   TEAM_REAUTHORIZATION_INTENT,
   TEAM_CHOOSER_INTENT,
 } from '../../lib/tenant-return'
+import { hasProgramTeamBinding, programApprovalTeam } from '../../lib/program-approval-team'
 import { isNativeShell, tenantReturnDestination } from '../../lib/tenant-navigation'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
@@ -76,6 +77,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const choosingTeam = parameters.get('intent') === TEAM_CHOOSER_INTENT || explicitTeam
   const candidate = parameters.get('intent') === 'add-account' || explicitTeam ? null
     : parseTenantReturn(parameters.get(TENANT_RETURN_PARAM), window.location.origin)?.href ?? null
+  const selectedApproval = candidate && programApprovalTeam(new URL(candidate))
   const checkingReturn = Boolean(candidate && checkedReturn !== candidate)
   const navigationKey = JSON.stringify([location.pathname, location.search, validatedReturn, sessionState, me?.user.id])
   const currentNavigation = useRef<string | null>(navigationKey)
@@ -106,7 +108,11 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
       .then((answer) => {
         // A hostname this deployment does not serve is simply dropped. It is
         // not an error worth showing anybody — they still get signed in.
-        if (abandoned || !answer?.kind) return
+        if (abandoned) return
+        if (!answer?.kind) {
+          if (programApprovalTeam(address)) setFailed(true)
+          return
+        }
         rememberTenantReturn(address.href)
         setValidatedReturn(address.href)
       })
@@ -125,8 +131,8 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     if (choosingTeam) return
     if (hasWebExternalAuthCallback(location.search)) return
     if (leaving.current === navigationKey) return
-    const stored = readTenantReturn()
-    if (!stored) return
+    const stored = candidate && validatedReturn === candidate ? validatedReturn : readTenantReturn()
+    if (!stored || (candidate && candidate !== stored)) return
     // Re-check the shape at the moment of use. Nothing cross-origin can write
     // this key, so the stored value is only as suspect as this origin itself —
     // but the check costs nothing and removes the assumption that whatever put
@@ -154,6 +160,11 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         tenantTeamQuery(address.hostname, teamPathSegment(address.pathname)),
       )
       if (!isCurrent()) return null
+      const selected = programApprovalTeam(address)
+      if (hasProgramTeamBinding(address.searchParams) && (!selected || !team
+        || team.externalOrgId !== selected.organizationId || team.externalTeamId !== selected.teamId)) {
+        throw new Error('The selected team does not match the approval address.')
+      }
       if (!team) {
         // An organisation root with several held teams opens its picker. An
         // explicit team path/reauthorization must never fall back to a portal.
@@ -178,7 +189,12 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
             sourceUserId: me.user.id,
             isCurrent,
             teamHint: team.externalTeamId,
-            returnPath: '/channels',
+            // A targeted callback without a prepared proof must resume the verified
+            // return on this origin and mint it, never open the default workspace.
+            ...(selected ? {
+              returnPath: '/settings/security?' + new URLSearchParams({ authorize: selected.requestId, browser: '1' }),
+              successPath: '/login?' + new URLSearchParams({ return: target }),
+            } : { returnPath: '/channels' }),
           })
         }
         // Only an explicit source handoff can skip the decision already made
@@ -227,9 +243,12 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   // existing owner; cancellation removes the stored return before resuming it.
   // A signed-out visitor is never held: the sign-in form shows while the
   // return is still being checked.
-  const holdsEntry = sessionState === 'authenticated' || (sessionState === 'loading' && arrivingWithSession)
+  const holdsEntry = sessionState === 'authenticated'
+    || (sessionState === 'loading' && (arrivingWithSession || selectedApproval))
   const returning = Boolean(readTenantReturn()) && !isNativeShell()
     && !hasWebExternalAuthCallback(location.search) && holdsEntry
-  if (!choosingTeam && ((checkingReturn && holdsEntry) || returning)) return <EntryHold identity={openingTeam} />
+  if (!choosingTeam && (((checkingReturn || selectedApproval) && holdsEntry) || returning)) {
+    return <EntryHold identity={openingTeam} />
+  }
   return <>{children}</>
 }

@@ -200,8 +200,17 @@ test('mintVoiceCredential forwards locked gemini-4-live setup constraints when s
   assert.equal(capturedBody!['sessionDurationSeconds'], 900)
 })
 
-test('resolveCallProvider and voice resolvers prioritize gpt-live-1.1 first and gemini-4-live second', () => {
-  assert.equal(resolveCallProvider({}), 'openai')
+test('a saved voice selects its provider when the client supports it', () => {
+  assert.equal(resolveCallProvider({ env: {} }), 'openai')
+  assert.equal(resolveCallProvider({ env: {}, supportsFish: true }), 'fish')
+  const env = { NESSIE_VOICE_PROVIDER: 'fish' }
+  assert.equal(resolveCallProvider({ env, supportsFish: true }), 'fish')
+  assert.equal(resolveCallProvider({ env }), 'openai')
+  const openAiEnv = { NESSIE_VOICE_PROVIDER: 'openai' }
+  assert.equal(resolveCallProvider({ env: openAiEnv, supportsFish: true, agentVoiceName: 'Clara' }), 'fish')
+  assert.equal(resolveCallProvider({ env: openAiEnv, agentVoiceName: 'Clara' }), 'openai')
+  assert.equal(resolveCallProvider({ requestedProvider: 'gemini', supportsFish: true, agentVoiceName: 'Clara' }), 'gemini')
+  assert.equal(resolveCallProvider({ env, supportsFish: true, agentVoiceName: 'Charon' }), 'gemini')
   assert.equal(resolveCallProvider({ agentVoiceName: 'marin' }), 'openai')
   assert.equal(resolveCallProvider({ agentVoiceName: 'Charon' }), 'gemini')
   assert.equal(resolveCallProvider({ requestedProvider: 'gemini', agentVoiceName: 'marin' }), 'gemini')
@@ -239,8 +248,14 @@ test('workspace concurrency caps reject excess simultaneous calls with 429', asy
 
 test('no number of past calls or reconnects stops a new call or a reconnect', async () => {
   // A day with far more calls and rotations than any former allowance. Both
-  // paths still reach Ledger, which here is deliberately unconfigured.
+  // paths reach their authorization check independently of the historical count.
   const prisma = {
+    voiceInstallation: { findFirst: async () => ({ id: 'installation' }) },
+    $transaction: async (fn: (tx: unknown) => unknown) => fn({
+      agentTrigger: { createMany: async () => ({ count: 1 }), findUniqueOrThrow: async () => ({ enabled: true, status: 'active', id: 'trigger' }) },
+      agentTriggerDelivery: { createMany: async () => ({ count: 1 }) },
+      $queryRaw: async () => [{ admitted: true }],
+    }),
     voiceSession: {
       count: async () => 0,
       aggregate: async () => ({ _count: { _all: 10_000 }, _sum: { rotationCount: 10_000 } }),
@@ -257,7 +272,7 @@ test('no number of past calls or reconnects stops a new call or a reconnect', as
     actorContext, authSecret: 'secret', ledgerIdentity: identity, env: {} as NodeJS.ProcessEnv,
     session: { id: 'call', installationId: 'installation', model: GEMINI_DEFAULT_MODEL,
       rotationCount: 10_000 } as never,
-  }), reachedLedger)
+  }), (error: unknown) => error instanceof VoiceSessionError && error.code === 'VOICE_SESSION_NOT_FOUND')
 })
 
 test('redactRequestLogUrl strips access_token, token, and key parameters', () => {
@@ -265,12 +280,13 @@ test('redactRequestLogUrl strips access_token, token, and key parameters', () =>
   assert.equal(cleaned, '/api/voice/sessions/1/stream?token=[REDACTED]&access_token=[REDACTED]&key=[REDACTED]&safe=1')
 })
 
-test('assertTranscriptPlausible allows server-metered OpenAI calls and rejects uncalibrated Gemini calls', () => {
+test('direct Fish and OpenAI calls can recover transcripts without client usage reports', () => {
   assert.equal(isOpenAiVoiceModel('gpt-live-1.1'), true)
   assert.equal(isOpenAiVoiceModel('gpt-realtime-2.1'), true)
   assert.equal(isOpenAiVoiceModel('gemini-4-live'), false)
 
   const lines = [{ speaker: 'user' as const, text: 'Hello', atMs: 100 }]
+  assert.doesNotThrow(() => assertTranscriptPlausible({ model: 'live-3', lastUsageSequence: 0 }, lines))
   assert.doesNotThrow(() =>
     assertTranscriptPlausible({ model: 'gpt-live-1.1', lastUsageSequence: 0 } as never, lines),
   )

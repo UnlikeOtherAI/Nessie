@@ -93,7 +93,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_read', category: 'projects', label: 'Read Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Read one ticket after resolving its ID.', safe: true,
-    description: `Read a ticket returned by ticket_list: its full detail, type, current assignment, labels, where it originates, and how many files and comments it has (read those with ticket_attachment_list and ticket_comment_list). ${MARKDOWN}`,
+    description: `Read a ticket returned by ticket_list: its full detail, type, current assignment, labels, where it originates, how many files and comments it has (read those with ticket_attachment_list and ticket_comment_list) and how many of its evals are ticked (read them with ticket_evals_read). ${MARKDOWN}`,
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },
   {
@@ -131,6 +131,18 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Checklist: rename, add, edit, reorder, check or remove task checklist steps.', safe: false,
     description: 'Edit Checklist with change.action: rename (title), add (title, optional instructions), update (stepKey, optional title/instructions/completed/result), reorder (every stepKey once in stepKeys), remove (stepKey), or delete (whole checklist). result:null clears a result. Omitted fields preserve saved work. Ticket write grants include this operation.',
     parameters: { type: 'object', properties: { ticketId: UUID, change: { type: 'object', properties: { action: { type: 'string', enum: ['rename', 'add', 'update', 'reorder', 'remove', 'delete'] }, title: { type: 'string', maxLength: 500 }, instructions: { type: 'string', maxLength: 10000 }, stepKey: { type: 'string' }, stepKeys: { type: 'array', items: { type: 'string' } }, completed: { type: 'boolean' }, result: { type: ['string', 'null'], maxLength: 10000 } }, required: ['action'] } }, required: ['ticketId', 'change'] },
+  },
+  {
+    id: 'ticket_evals_read', category: 'projects', label: 'Evals', personalAssistantOnly: true, projectDelegatedOnly: true,
+    summary: 'Evals: read how a ticket is judged done, with each eval and its links.', safe: true,
+    description: 'Evals belong to the ticket and follow ticket access: ordered tick boxes that say how to tell the work is done, each with a title, an optional Markdown description and links. Returns each evalId, whether it is ticked and the progress. Read them before checking your work and before editing. Ticket read grants include this operation.',
+    parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
+  },
+  {
+    id: 'ticket_evals_update', category: 'projects', label: 'Evals — Edit', personalAssistantOnly: true, projectDelegatedOnly: true,
+    summary: 'Evals: add, edit, tick, untick, reorder or remove a ticket’s evals.', safe: false,
+    description: 'Change one eval per call with change.action: add (title, optional description, links, checked), update (evalId and any of title, description, links, checked — checked true ticks it, false unticks it), reorder (every evalId once in evalIds), or remove (evalId). links replaces that eval’s whole link list; each link is { label, url } where url is a path inside Nessie such as /knowledge-base/spaces/<spaceId>?pageId=<pageId> for a document or /projects/<projectId>/board?task=<ticketId> for a ticket, or an http(s) address. Tick an eval only once you have checked the work against it. Ticking evals never moves the ticket. Ticket write grants include this operation.',
+    parameters: { type: 'object', properties: { ticketId: UUID, change: { type: 'object', properties: { action: { type: 'string', enum: ['add', 'update', 'reorder', 'remove'] }, evalId: UUID, evalIds: { type: 'array', items: { type: 'string' } }, title: { type: 'string', maxLength: 500 }, description: { type: 'string', maxLength: 10000 }, links: { type: 'array', maxItems: 10, items: { type: 'object', properties: { label: { type: 'string', maxLength: 200 }, url: { type: 'string', maxLength: 2000 } }, required: ['url'] } }, checked: { type: 'boolean' } }, required: ['action'] } }, required: ['ticketId', 'change'] },
   },
   {
     id: 'ticket_board_read', category: 'projects', label: 'Read Ticket Board', personalAssistantOnly: true, projectDelegatedOnly: true,

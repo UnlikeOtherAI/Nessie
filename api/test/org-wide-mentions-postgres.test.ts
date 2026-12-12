@@ -481,7 +481,6 @@ dbTest('structured mentions resolve global agents in the selected organization f
     }
     const resolve = (agentId: string) => resolveAgentMentionsForSend(prisma, {
       channel,
-      content: '@Project Manager, help',
       teamId,
       userId: authorId,
       agentMentions: [{ agentId, type: 'agent' }],
@@ -491,13 +490,7 @@ dbTest('structured mentions resolve global agents in the selected organization f
     assert.equal(resolved.kind, 'valid')
     if (resolved.kind !== 'valid') return
     assert.deepEqual(resolved.channelAgents, [])
-    assert.deepEqual(await findPendingAgentInvites(prisma, {
-      channel,
-      content: '@Project Manager, help',
-      teamId,
-      userId: authorId,
-      resolved,
-    }), [{ id: globalManagerId, name: 'Project Manager' }])
+    assert.deepEqual(findPendingAgentInvites(resolved), [{ id: globalManagerId, name: 'Project Manager' }])
 
     for (const agentId of [otherOrgAgentId, otherTeamAgentId, privateAgentId,
       deletedAgentId, paAgentId, externalAgentId]) {
