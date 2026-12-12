@@ -179,7 +179,9 @@ evaluated. A candidate builds all three images, and an image whose inputs did
 not change comes out of the layer cache.
 
 Type Check, Build and API test preparation run two compilers at once on
-build-1 (`COMPILERS` in `ci.yml`). A hosted runner has room for one.
+build-1 (`COMPILERS` in `ci.yml`). A hosted runner has room for one. Build-1
+allows 75 minutes for API test preparation so a cold compile can finish
+before it snapshots the database.
 
 ### What build-1 keeps
 
