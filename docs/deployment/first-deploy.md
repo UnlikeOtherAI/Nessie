@@ -102,7 +102,7 @@ Requires SSH access to the host and the Cloudflare full-token env var.
 
 ### Granting the first super-admin
 
-The `/api/platform/push/*` credential-management endpoints, and the
+The `/api/v1/billing-platform/push/*` credential-management endpoints, and the
 push-credentials admin page that uses them, are gated by the platform-level
 `users.super_admin` flag. After the owner account exists, grant that tier from
 the deployed tree:

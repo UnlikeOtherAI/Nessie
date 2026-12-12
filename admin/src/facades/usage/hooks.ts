@@ -25,7 +25,7 @@ export const useLocalUsage = (by: LocalUsageBy, period: LocalUsagePeriod, enable
     // until the next arrives, rather than a skeleton between two tables.
     placeholderData: keepPreviousData,
     queryKey: usageKeys.local(by, period),
-    queryFn: () => apiClient.get(`/api/ledger/usage?by=${by}&period=${period}`),
+    queryFn: () => apiClient.get(`/api/v1/billing-platform/ledger/usage?by=${by}&period=${period}`),
   })
 }
 
@@ -34,7 +34,7 @@ export const useBudgets = (enabled: boolean) => {
   return useQuery<BudgetStatus[]>({
     enabled,
     queryKey: usageKeys.budgets,
-    queryFn: () => apiClient.get('/api/ledger/budgets'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/ledger/budgets'),
   })
 }
 
@@ -49,7 +49,8 @@ export const useSaveBudget = () => {
   const apiClient = useApiClient()
   const invalidate = useInvalidateUsage()
   return useMutation({
-    mutationFn: (input: BudgetInput) => apiClient.put<BudgetStatus>('/api/ledger/budget', input),
+    mutationFn: (input: BudgetInput) =>
+      apiClient.put<BudgetStatus>('/api/v1/billing-platform/ledger/budget', input),
     onSuccess: () => invalidate(),
   })
 }
@@ -59,7 +60,9 @@ export const useDeleteBudget = () => {
   const invalidate = useInvalidateUsage()
   return useMutation({
     mutationFn: (target: { scopeType: BudgetScopeType; scopeId: string }) =>
-      apiClient.delete(`/api/ledger/budget?scopeType=${target.scopeType}&scopeId=${target.scopeId}`),
+      apiClient.delete(
+        `/api/v1/billing-platform/ledger/budget?scopeType=${target.scopeType}&scopeId=${target.scopeId}`,
+      ),
     onSuccess: () => invalidate(),
   })
 }
@@ -70,7 +73,7 @@ export const usePricingProfiles = (enabled: boolean) => {
   return useQuery<PricingProfile[]>({
     enabled,
     queryKey: usageKeys.pricing,
-    queryFn: () => apiClient.get('/api/ledger/tokens/pricing'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/ledger/tokens/pricing'),
   })
 }
 
@@ -79,7 +82,7 @@ export const useSavePricingProfile = () => {
   const invalidate = useInvalidateUsage()
   return useMutation({
     mutationFn: (input: PricingInput) =>
-      apiClient.post<PricingProfile>('/api/ledger/tokens/pricing', {
+      apiClient.post<PricingProfile>('/api/v1/billing-platform/ledger/tokens/pricing', {
         ...input,
         currency: 'USD',
         source: 'manual',
@@ -92,7 +95,8 @@ export const useDeletePricingProfile = () => {
   const apiClient = useApiClient()
   const invalidate = useInvalidateUsage()
   return useMutation({
-    mutationFn: (profileId: string) => apiClient.delete(`/api/ledger/tokens/pricing/${profileId}`),
+    mutationFn: (profileId: string) =>
+      apiClient.delete(`/api/v1/billing-platform/ledger/tokens/pricing/${profileId}`),
     onSuccess: () => invalidate(),
   })
 }
@@ -102,7 +106,8 @@ export const useSyncModelServicePricing = () => {
   const apiClient = useApiClient()
   const invalidate = useInvalidateUsage()
   return useMutation({
-    mutationFn: () => apiClient.post<PricingSyncResult>('/api/ledger/tokens/pricing/sync', {}),
+    mutationFn: () =>
+      apiClient.post<PricingSyncResult>('/api/v1/billing-platform/ledger/tokens/pricing/sync', {}),
     onSuccess: () => invalidate(),
   })
 }
@@ -112,7 +117,8 @@ export const useRepricePastUsage = () => {
   const apiClient = useApiClient()
   const invalidate = useInvalidateUsage()
   return useMutation({
-    mutationFn: () => apiClient.post<RepriceResult>('/api/ledger/tokens/recompute-costs', {}),
+    mutationFn: () =>
+      apiClient.post<RepriceResult>('/api/v1/billing-platform/ledger/tokens/recompute-costs', {}),
     onSuccess: () => invalidate(),
   })
 }

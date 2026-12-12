@@ -166,11 +166,11 @@ export const createMailFixtures = () => {
     if (pathname === '/api/events/stream') return null
     // The shell reads the announcement banner and the News feed on every page,
     // as the mailbox-onboarding fixture answers them; News is an object.
-    if (pathname === '/api/announcements/banner') return null
-    if (pathname === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    if (pathname === '/api/v1/billing-platform/announcements/banner') return null
+    if (pathname === '/api/v1/billing-platform/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     // The Admin sidebar reads billing capability as it mounts, so any walk
     // through /admin races it; answer with no billing authority at all.
-    if (pathname === '/api/billing/capability') return {
+    if (pathname === '/api/v1/billing-platform/billing/capability') return {
       canManageBilling: false, canReadStatement: false,
       scope: { organisationId: ids.organization, teamId: ids.team, tokenVersion: 0, userId: ids.user },
     }

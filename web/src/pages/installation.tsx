@@ -134,7 +134,7 @@ pnpm --filter @nessie/worker build
 pnpm dev`}</code></pre>
     <p>
       <code>pnpm dev</code> runs the API and the admin in parallel with hot reload, on 5454 and 5455.
-      Check the API answered with <code>GET /api/health</code>.
+      Check the API answered with <code>GET /api/v1/health</code>.
     </p>
 
     <h2>Postgres, and the pgvector requirement</h2>
@@ -367,15 +367,15 @@ $COMPOSE up -d`}</code></pre>
       </thead>
       <tbody>
         <tr>
-          <td><code>GET /api/health</code></td>
+          <td><code>GET /api/v1/health</code></td>
           <td>Is this process alive? Fails only once it has begun draining.</td>
         </tr>
         <tr>
-          <td><code>GET /api/health/ready</code></td>
+          <td><code>GET /api/v1/health/ready</code></td>
           <td>May this replica take new requests? This is the one to point a load balancer at.</td>
         </tr>
         <tr>
-          <td><code>GET /api/ops/health</code></td>
+          <td><code>GET /api/v1/billing-platform/ops/health</code></td>
           <td>
             How is the deployment doing? A report for a person — worker heartbeats, queue depth, dead jobs —
             not a probe.

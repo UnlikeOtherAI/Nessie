@@ -1,27 +1,29 @@
 import type { FastifyInstance } from 'fastify'
 import { isAdminActor } from '@nessie/schemas'
 
-import { createApiResponse, sendApiError } from '../lib/api.js'
+import { createApiResponse, sendApiError } from '../../../platform/http.js'
+import {
+  resolveOrganizationAdministrationAccess,
+  type UoaRosterDeps,
+} from '../../identity/public.js'
+import type { BillingPlatformSectionDeps } from '../deps.js'
 import { readAdminOverview, readPendingInvitations } from '../services/admin-overview.js'
-import { resolveOrganizationAdministrationAccess } from '../sections/identity/public.js'
-import type { UoaRosterDeps } from '../sections/identity/public.js'
-import type { RouteDeps } from './types.js'
 
 /**
- * `GET /api/admin/overview` — what an organisation administrator has to
- * decide, counted (`services/admin-overview.ts` has what and for whom). The
- * route answers the organisation's owners and admins, and on a bound
+ * `GET /api/v1/billing-platform/overview` — what an organisation administrator
+ * has to decide, counted (`services/admin-overview.ts` has what and for whom).
+ * The route answers the organisation's owners and admins, and on a bound
  * organisation anybody the sign-in provider says administers it; each item
  * inside keeps the gate of the page it opens.
  */
 export const registerAdminOverviewRoutes = (
   app: FastifyInstance,
-  deps: Pick<RouteDeps, 'config' | 'prisma' | 'requireActorContext'>,
+  deps: Pick<BillingPlatformSectionDeps, 'config' | 'prisma' | 'requireActorContext'>,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/admin/overview', async (request, reply) => {
+  app.get('/overview', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

@@ -400,7 +400,7 @@ verify_public_endpoint() {
 
 echo "==> Verifying public endpoints through the edge proxy"
 for url in \
-  https://api.nessie.works/api/health \
+  https://api.nessie.works/api/v1/health \
   https://app.nessie.works/ \
   https://nessie.works/; do
   verify_public_endpoint "$url"

@@ -1,9 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { readStreamCapped } from '../lib/markdown.js'
-import type { RouteDeps } from './types.js'
+import {
+  createApiResponse,
+  parseInput,
+  sendApiError,
+  sendCreated,
+  sendNoContent,
+} from '../../../platform/http.js'
+import { readStreamCapped } from '../../../platform/lib.js'
+import type { BillingPlatformSectionDeps } from '../deps.js'
 
 const IMAGE_LIMIT_BYTES = 5 * 1024 * 1024
 
@@ -37,7 +43,7 @@ const optionalLink = z.string().trim().max(2048).nullable()
   .refine((value) => value === null || safeLink(value), 'Enter an internal path or an HTTP(S) URL')
 const optionalImage = z.string().trim().max(2048).nullable()
   .refine((value) => value === null || /^https?:\/\//i.test(value) && safeLink(value)
-    || /^\/api\/news\/[0-9a-f-]{36}\/image$/.test(value),
+    || /^\/api\/v1\/billing-platform\/news\/[0-9a-f-]{36}\/image$/.test(value),
   'Enter an HTTP(S) image URL or upload an image')
 
 const youtubeId = (value: string): string | null => {
@@ -95,7 +101,13 @@ const articleForWire = (article: {
 }) => ({ ...article, youtubeId: article.youtubeUrl ? youtubeId(article.youtubeUrl) : null })
 
 /** Instance-wide publications; UOA identity and org membership remain outside this store. */
-export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerPlatformAnnouncementRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    BillingPlatformSectionDeps,
+    'prisma' | 'requireActorContext' | 'requireSuperAdmin' | 'requireUserActor'
+  >,
+): void => {
   const { prisma, requireActorContext, requireSuperAdmin, requireUserActor } = deps
 
   const reader = (request: FastifyRequest, reply: FastifyReply): string | null => {
@@ -118,13 +130,13 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return version
   }
 
-  app.get('/api/announcements/banner', async (request, reply) => {
+  app.get('/announcements/banner', async (request, reply) => {
     if (!reader(request, reply)) return reply
     const banner = await prisma.platformBanner.findUnique({ where: { id: 'current' } })
     return createApiResponse(banner?.active ? banner : null)
   })
 
-  app.get('/api/news', async (request, reply) => {
+  app.get('/news', async (request, reply) => {
     const userId = reader(request, reply)
     if (!userId) return reply
     const [articles, state] = await Promise.all([
@@ -143,7 +155,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     })
   })
 
-  app.get('/api/news/:id/image', async (request, reply) => {
+  app.get('/news/:id/image', async (request, reply) => {
     if (!reader(request, reply)) return reply
     const params = parseInput(ArticleParams, request.params, reply, 'params')
     if (!params) return reply
@@ -161,7 +173,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return reply.send(Buffer.from(article.image.bytes))
   })
 
-  app.post('/api/news/read', async (request, reply) => {
+  app.post('/news/read', async (request, reply) => {
     const userId = reader(request, reply)
     if (!userId) return reply
     const body = parseInput(ReadInput, request.body, reply)
@@ -184,7 +196,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse({ readThrough })
   })
 
-  app.patch('/api/news/preferences', async (request, reply) => {
+  app.patch('/news/preferences', async (request, reply) => {
     const userId = reader(request, reply)
     if (!userId) return reply
     const body = parseInput(PreferencesInput, request.body, reply)
@@ -197,7 +209,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse({ notificationsMuted: state.notificationsMuted })
   })
 
-  app.get('/api/platform/announcements', async (request, reply) => {
+  app.get('/announcements', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const [banner, articles] = await Promise.all([
       prisma.platformBanner.findUnique({ where: { id: 'current' } }),
@@ -208,7 +220,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse({ banner, articles: articles.map(articleForWire) })
   })
 
-  app.put('/api/platform/announcements/banner', async (request, reply) => {
+  app.put('/announcements/banner', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const body = parseInput(BannerInput, request.body, reply)
     if (!body) return reply
@@ -220,7 +232,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(banner)
   })
 
-  app.post('/api/platform/announcements/news', async (request, reply) => {
+  app.post('/news', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const body = parseInput(ArticleInput, request.body, reply)
     if (!body) return reply
@@ -234,10 +246,10 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
         publicationVersion: body.published ? await nextPublicationVersion() : null,
       },
     })
-    return reply.code(201).send(createApiResponse(articleForWire(article)))
+    return sendCreated(reply, articleForWire(article))
   })
 
-  app.post('/api/platform/announcements/news/:id/image', async (request, reply) => {
+  app.post('/news/:id/image', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const params = parseInput(ArticleParams, request.params, reply, 'params')
     if (!params) return reply
@@ -253,7 +265,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     if (!mime) {
       return sendApiError(reply, 415, 'INVALID_IMAGE', 'Use a PNG, JPEG, WebP or GIF image')
     }
-    const imageUrl = `/api/news/${article.id}/image`
+    const imageUrl = `/api/v1/billing-platform/news/${article.id}/image`
     const imageBytes = Uint8Array.from(bytes)
     await prisma.$transaction([
       prisma.platformNewsImage.upsert({
@@ -266,7 +278,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse({ imageUrl })
   })
 
-  app.put('/api/platform/announcements/news/:id', async (request, reply) => {
+  app.put('/news/:id', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const params = parseInput(ArticleParams, request.params, reply, 'params')
     const body = parseInput(ArticleInput, request.body, reply)
@@ -288,12 +300,12 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(articleForWire(article))
   })
 
-  app.delete('/api/platform/announcements/news/:id', async (request, reply) => {
+  app.delete('/news/:id', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const params = parseInput(ArticleParams, request.params, reply, 'params')
     if (!params) return reply
     const deleted = await prisma.platformNewsArticle.deleteMany({ where: { id: params.id } })
     if (deleted.count === 0) return sendApiError(reply, 404, 'NOT_FOUND', 'Article not found')
-    return createApiResponse({ deleted: true })
+    return sendNoContent(reply)
   })
 }

@@ -1,5 +1,4 @@
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
-import { registerPlatformAnnouncementRoutes } from './routes/platform-announcements.js'
 import type { FastifyInstance } from 'fastify'
 
 import { registerActivityRoutes } from './routes/activity.js'
@@ -20,7 +19,6 @@ import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
 import { registerApprovalRoutes } from './routes/approvals.js'
 import { registerAuditLogRoutes } from './routes/audit-log.js'
-import { registerBillingRoutes } from './routes/billing.js'
 import { registerBoardRoutes } from './routes/boards.js'
 import { registerBoardWatcherRoutes } from './routes/board-watchers.js'
 import { registerTaskFieldRoutes } from './routes/task-fields.js'
@@ -67,8 +65,6 @@ import { registerExecutionEnvironmentRoutes } from './routes/execution-environme
 import { registerExecutorRoutes } from './routes/executors.js'
 import { registerExternalAgentRoutes } from './routes/external-agent.js'
 import { registerFavoriteRoutes } from './routes/favorites.js'
-import { registerFeedbackRoutes } from './routes/feedback.js'
-import { registerHealthRoutes } from './routes/health.js'
 import { registerIntegrationRoutes } from './routes/integrations.js'
 import { registerIterationRoutes } from './routes/iterations.js'
 import { registerKnowledgeBaseRoutes } from './routes/knowledge-base.js'
@@ -86,10 +82,8 @@ import { createSpreadsheetRouteContext } from './routes/knowledge-spreadsheets-c
 import { registerKnowledgeSummaryRoutes } from './routes/knowledge-summary.js'
 import { registerKnowledgeTaskRoutes } from './routes/knowledge-tasks.js'
 import { registerKnowledgeTransferRoutes } from './routes/knowledge-transfers.js'
-import { registerLedgerRoutes } from './routes/ledger.js'
 import { registerMailboxRoutes } from './routes/mailbox.js'
 import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
-import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
 import { registerPlanRoutes } from './routes/plans.js'
 import { registerPolicyRoutes } from './routes/policy.js'
 import { registerProjectRoutes } from './routes/projects.js'
@@ -130,7 +124,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     deps.encryptionKeyRing,
   )
 
-  registerHealthRoutes(app, deps)
   registerChannelRoutes(app, deps)
   registerCallRoutes(app, deps)
   registerAgentRoutes(app, deps)
@@ -206,9 +199,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     credentials: dashboardCredentials,
   })
   registerAlertRoutes(app, deps)
-  registerAdminOverviewRoutes(app, deps)
-  registerFeedbackRoutes(app, deps)
-  registerPlatformAnnouncementRoutes(app, deps)
   registerAppRoutes(app, deps)
   registerAppConnectionRequestRoutes(app, deps)
   registerAppsRegistryRoutes(app, deps)
@@ -260,7 +250,5 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerTaskRoutes(app, deps)
   registerTaskChecklistRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
-  registerBillingRoutes(app, deps)
-  registerLedgerRoutes(app, deps)
   registerVoiceRoutes(app, deps)
 }

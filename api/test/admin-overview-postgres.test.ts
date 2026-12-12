@@ -11,7 +11,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { registerAdminOverviewRoutes } from '../src/routes/admin-overview.js'
+import { registerAdminOverviewRoutes } from '../src/sections/billing-platform/routes/admin-overview.js'
 import { listAccounts } from '../src/sections/identity/services/accounts/account-reads.js'
 
 /**
@@ -183,13 +183,15 @@ const withApp = async (
   try {
     await cleanup(prisma)
     await seed(prisma)
-    registerAdminOverviewRoutes(app, {
-      config: { automaticMembership: { enabled: false } },
-      prisma,
-      requireActorContext: () => actor,
-    } as unknown as Parameters<typeof registerAdminOverviewRoutes>[1])
+    await app.register(async (scoped) => {
+      registerAdminOverviewRoutes(scoped, {
+        config: { automaticMembership: { enabled: false } },
+        prisma,
+        requireActorContext: () => actor,
+      } as unknown as Parameters<typeof registerAdminOverviewRoutes>[1])
+    }, { prefix: '/api/v1/billing-platform' })
     await run(async () => {
-      const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
+      const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/overview' })
       return { body: res.json() as { data: AdminOverviewResponse }, status: res.statusCode }
     }, prisma)
   } finally {

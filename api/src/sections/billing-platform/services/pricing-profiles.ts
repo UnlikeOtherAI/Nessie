@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, PricingSource } from '@nessie/schemas'
 
-import { emitAuditEvent } from './audit.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 
 /**
  * An owner's price and the model service's published price are two writers of

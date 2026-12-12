@@ -1,7 +1,7 @@
 import { PricingSourceSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { TimestampSchema } from './shared.js'
+import { TimestampSchema } from '../../../platform/contracts.js'
 
 // ─── Ops health (observability) ───────────────────────────────────────────
 

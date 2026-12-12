@@ -323,7 +323,7 @@ labels afterward.
     (completion **and** failure) as a `run.timing` `TaskEvent` — `{ outcome,
     runId, queueWaitMs, totalMs, inferenceMs, inferenceCount, toolMs,
     toolCount }`, no cost data (`run-timing.ts`), written after the status flip
-    so it can never fail a finished run. Owners: `GET /api/ledger/runs/timing`.
+    so it can never fail a finished run. Owners: `GET /api/v1/billing-platform/ledger/runs/timing`.
 
 - **Budget and storage-quota admission are atomic, and say what they promise.**
   A run enters through `admitRunToBudget` (`packages/runtime/src/budget.ts`),
@@ -366,7 +366,7 @@ labels afterward.
   copy described a third. A scope set to Inherit (`off`) falls through to the
   one above; Unlimited stops the walk. Admin › Usage and limits (`/admin/usage`)
   shows local usage by team, agent or person for a week, month or year
-  (`GET /api/ledger/usage`, which folds another person's private agents into
+  (`GET /api/v1/billing-platform/ledger/usage`, which folds another person's private agents into
   one nameless row) and the budgets, in tokens and estimated US dollars. The
   breakdowns behind them are Advanced › Telemetry and the prices every estimate
   uses are Advanced › Model pricing: the model service's published prices unless
@@ -398,7 +398,7 @@ labels afterward.
   the generic failure/crash path too, via a caller-owned invocation accumulator
   threaded through `runAgenticLoop`, so a failed run's tokens stay attributable
   (idempotent on `inferenceInvocationId`). Owners read spend by run outcome at
-  `GET /api/ledger/tokens/by-outcome`.
+  `GET /api/v1/billing-platform/ledger/tokens/by-outcome`.
 - **Three kinds of checkpoint, one row per run.** All three live on
   `run_checkpoints`, which is unique on `run_id`; they never collide because
   they occupy different columns.

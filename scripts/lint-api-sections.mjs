@@ -90,10 +90,6 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
   [
-    'api/src/sections/identity/routes/auth-login.ts -> api/src/services/uoa-billing-client',
-    'Moves to sections/billing-platform/public.ts when the billing-platform section migrates (Phase 2).',
-  ],
-  [
     'api/src/sections/identity/routes/auth-security.ts -> api/src/services/system-agents-bootstrap',
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
@@ -138,12 +134,28 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
   [
-    'api/src/sections/identity/services/uoa-team-switch.ts -> api/src/services/uoa-billing-client',
-    'Moves to sections/billing-platform/public.ts when the billing-platform section migrates (Phase 2).',
-  ],
-  [
     'api/src/sections/identity/services/users.ts -> api/src/services/private-agent-lifecycle',
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/billing-platform/routes/ledger.ts -> api/src/services/run-timing-summary',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/admin-overview-counts.ts -> api/src/services/agent-model-pins',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/admin-overview.ts -> api/src/services/trigger-crud',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/feedback.ts -> api/src/services/attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/billing-platform/services/feedback.ts -> api/src/services/github',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
 ])
 

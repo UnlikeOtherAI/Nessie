@@ -13,7 +13,7 @@ const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
   const { t, i18n } = useTranslation('announcements')
   const { token } = useAuthSession()
   const [playing, setPlaying] = useState(false)
-  const imagePath = article.imageUrl?.startsWith('/api/news/')
+  const imagePath = article.imageUrl?.startsWith('/api/v1/billing-platform/news/')
     ? `${article.imageUrl}?v=${encodeURIComponent(article.updatedAt)}` : null
   const uploadedImage = useAuthedObjectUrlFromPath(imagePath, token)
   const poster = uploadedImage ?? (imagePath ? null : article.imageUrl)

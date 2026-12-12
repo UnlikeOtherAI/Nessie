@@ -4,7 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 import { ConnectorUsageMetadataSchema } from '@nessie/runtime'
 
 import { listIntegratedProducts } from '../src/services/integrations.js'
-import { getConnectorUsageSummary } from '../src/services/token-ledger.js'
+import { getConnectorUsageSummary } from '../src/sections/billing-platform/services/token-ledger.js'
 
 test('connector operational summaries exclude every DeepWater cost marker', async () => {
   const statements: string[] = []

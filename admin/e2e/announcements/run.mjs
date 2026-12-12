@@ -66,7 +66,7 @@ try {
   const member = await call('/api/v1/identity/auth/session', {
     body: { email: memberEmail, password: memberPassword }, method: 'POST',
   })
-  const denied = await fetch(`${API_URL}/api/platform/announcements`, {
+  const denied = await fetch(`${API_URL}/api/v1/billing-platform/announcements`, {
     headers: { authorization: `Bearer ${member.token}` },
   })
   assert.equal(denied.status, 403, 'a member cannot open the operator editor')
@@ -114,7 +114,7 @@ try {
     await page.waitForFunction(() => location.pathname === '/admin/advanced/announcements')
     assert.equal(await page.getByLabel('Header').inputValue(), 'Release notes',
       'closing News restores the article being edited')
-    const firstPublication = await call('/api/news', { token: seed.token })
+    const firstPublication = await call('/api/v1/billing-platform/news', { token: seed.token })
     await page.getByLabel('Text').fill('The release notes now have an updated preview.')
     await page.getByLabel('Image file (optional)').setInputFiles({
       name: 'updated-release.png', mimeType: 'image/png', buffer: png,
@@ -122,7 +122,7 @@ try {
     await page.getByRole('button', { name: 'Save article' }).click()
     let editedPublication
     for (let attempt = 0; attempt < 20; attempt += 1) {
-      editedPublication = await call('/api/news', { token: seed.token })
+      editedPublication = await call('/api/v1/billing-platform/news', { token: seed.token })
       if (editedPublication.articles[0]?.body === 'The release notes now have an updated preview.') break
       await new Promise((done) => { setTimeout(done, 100) })
     }
@@ -159,7 +159,7 @@ try {
     assert.equal(await readerPage.getByRole('region', { name: 'Announcement' }).count(), 0)
     assert.equal(await page.getByRole('region', { name: 'Announcement' }).count(), 1)
 
-    await call('/api/platform/announcements/news', {
+    await call('/api/v1/billing-platform/news', {
       body: articleInput('Second publication'), method: 'POST', token: seed.token,
     })
     await readerPage.reload()
@@ -222,15 +222,15 @@ try {
       await ipadContext.close()
     }
 
-    const visibleFeed = await call('/api/news', { token: member.token })
-    await call('/api/platform/announcements/news', {
+    const visibleFeed = await call('/api/v1/billing-platform/news', { token: member.token })
+    await call('/api/v1/billing-platform/news', {
       body: articleInput('Published during reading'), method: 'POST', token: seed.token,
     })
-    await call('/api/news/read', {
+    await call('/api/v1/billing-platform/news/read', {
       body: { throughVersion: visibleFeed.articles[0].publicationVersion },
       method: 'POST', token: member.token,
     })
-    const afterRead = await call('/api/news', { token: member.token })
+    const afterRead = await call('/api/v1/billing-platform/news', { token: member.token })
     assert.equal(afterRead.unreadCount, 1,
       'a publication arriving after the visible feed remains unread')
 
@@ -243,10 +243,10 @@ try {
     await page.getByLabel('Published for everyone').check()
     await page.getByRole('button', { name: 'Save article' }).click()
     await page.getByText('Article published.').waitFor()
-    const mediaOnly = await call('/api/news', { token: member.token })
+    const mediaOnly = await call('/api/v1/billing-platform/news', { token: member.token })
     assert.equal(mediaOnly.articles[0].title, 'Image-only update')
     assert.equal(mediaOnly.articles[0].body, '')
-    assert.match(mediaOnly.articles[0].imageUrl, /^\/api\/news\/.+\/image$/)
+    assert.match(mediaOnly.articles[0].imageUrl, /^\/api\/v1\/billing-platform\/news\/.+\/image$/)
 
     assert.deepEqual(operator.errors, [], 'operator page has no uncaught errors')
     assert.deepEqual(reader.errors, [], 'reader page has no uncaught errors')

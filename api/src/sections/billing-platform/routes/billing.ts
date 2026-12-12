@@ -1,7 +1,13 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import {
+  createApiResponse,
+  parseInput,
+  sendApiError,
+  sendNoContent,
+} from '../../../platform/http.js'
+import type { BillingPlatformSectionDeps } from '../deps.js'
 import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import {
@@ -23,7 +29,6 @@ import {
   executeUoaBillingHostedAction,
   getUoaBillingStatement,
 } from '../services/uoa-billing-statement.js'
-import type { RouteDeps } from './types.js'
 
 const EmptyBodySchema = z.object({}).strict()
 const StatementQuerySchema = z
@@ -56,11 +61,11 @@ const sendBillingError = (
 
 export const registerBillingRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: Pick<BillingPlatformSectionDeps, 'prisma' | 'requireActorContext'>,
 ): void => {
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/billing/capability', async (request, reply) => {
+  app.get('/billing/capability', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     try {
@@ -75,7 +80,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.get('/api/billing/credits', async (request, reply) => {
+  app.get('/billing/credits', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     try {
@@ -90,7 +95,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.get('/api/billing/recurring-addons', async (request, reply) => {
+  app.get('/billing/recurring-addons', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     try {
@@ -105,7 +110,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.post('/api/billing/credits/top-ups/:offerId', async (request, reply) => {
+  app.post('/billing/credits/top-ups/:offerId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(OfferParamsSchema, request.params, reply, 'params')
@@ -128,7 +133,7 @@ export const registerBillingRoutes = (
   })
 
   app.post(
-    '/api/billing/credits/auto-top-up/options/:optionId/setup',
+    '/billing/credits/auto-top-up/options/:optionId/setup',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -153,7 +158,7 @@ export const registerBillingRoutes = (
   )
 
   app.post(
-    '/api/billing/credits/auto-top-up/options/:optionId/select',
+    '/billing/credits/auto-top-up/options/:optionId/select',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -166,10 +171,8 @@ export const registerBillingRoutes = (
           actorContext,
           params.optionId,
         )
-        return reply
-          .header('Cache-Control', 'private, no-store')
-          .status(204)
-          .send()
+        reply.header('Cache-Control', 'private, no-store')
+        return sendNoContent(reply)
       } catch (error) {
         const response = sendBillingError(reply, error)
         if (response) return response
@@ -178,16 +181,14 @@ export const registerBillingRoutes = (
     },
   )
 
-  app.post('/api/billing/credits/auto-top-up/disable', async (request, reply) => {
+  app.post('/billing/credits/auto-top-up/disable', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
     try {
       await disableUoaBillingAutoTopUp(prisma, actorContext)
-      return reply
-        .header('Cache-Control', 'private, no-store')
-        .status(204)
-        .send()
+      reply.header('Cache-Control', 'private, no-store')
+      return sendNoContent(reply)
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
@@ -195,7 +196,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.post('/api/billing/credits/auto-top-up/recover', async (request, reply) => {
+  app.post('/billing/credits/auto-top-up/recover', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
@@ -212,7 +213,7 @@ export const registerBillingRoutes = (
   })
 
   app.post(
-    '/api/billing/recurring-addons/offers/:offerId/subscribe',
+    '/billing/recurring-addons/offers/:offerId/subscribe',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -237,7 +238,7 @@ export const registerBillingRoutes = (
   )
 
   app.post(
-    '/api/billing/recurring-addons/subscriptions/:subscriptionId/cancellation/preview',
+    '/billing/recurring-addons/subscriptions/:subscriptionId/cancellation/preview',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -267,7 +268,7 @@ export const registerBillingRoutes = (
   )
 
   app.post(
-    '/api/billing/recurring-addons/cancellation/confirm',
+    '/billing/recurring-addons/cancellation/confirm',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -294,7 +295,7 @@ export const registerBillingRoutes = (
     },
   )
 
-  app.get('/api/billing/statement', async (request, reply) => {
+  app.get('/billing/statement', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(StatementQuerySchema, request.query, reply, 'query')
@@ -316,7 +317,7 @@ export const registerBillingRoutes = (
   })
 
   const registerHostedAction = (id: 'portal' | 'upgrade'): void => {
-    app.post(`/api/billing/actions/${id}`, async (request, reply) => {
+    app.post(`/billing/actions/${id}`, async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
@@ -340,7 +341,7 @@ export const registerBillingRoutes = (
   registerHostedAction('upgrade')
   registerHostedAction('portal')
 
-  app.post('/api/billing/cancellation/preview', async (request, reply) => {
+  app.post('/billing/cancellation/preview', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
@@ -359,7 +360,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.post('/api/billing/cancellation/confirm', async (request, reply) => {
+  app.post('/billing/cancellation/confirm', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseBillingCancellationConfirmRequest(request.body)

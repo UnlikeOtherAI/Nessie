@@ -6,7 +6,7 @@ import test from 'node:test'
  * Route-level coverage for the auth brute-force limiter (issue #211):
  * 429 + Retry-After when a limit trips, per-account vs per-IP independence,
  * NESSIE_API_TRUSTED_PROXY_HOPS honoured vs ignored, fail-open on store
- * error, and /api/health unlimited. Store and DB access are faked; the limiter
+ * error, and /ops/health reading limiter snapshots without consulting guard(). Store and DB access are faked; the limiter
  * under test is the real `RateLimiter` wired into the real route registrar.
  */
 
@@ -118,7 +118,7 @@ class FakeRateLimitStore {
 const { default: Fastify } = await import('fastify')
 const { RateLimiter } = await import('../src/services/rate-limit.js')
 const { registerAuthLoginRoute } = await import('../src/sections/identity/routes/auth-login.js')
-const { registerHealthRoutes } = await import('../src/routes/health.js')
+const { registerHealthRoutes } = await import('../src/sections/billing-platform/routes/health.js')
 const { createLifecycleState } = await import('../src/lifecycle.js')
 const { createFastifyTrustProxyConfig } = await import('../src/lib/server-context.js')
 
@@ -286,24 +286,38 @@ test('the guard fails open when the store errors', async () => {
   await app.close()
 })
 
-test('/api/health carries no rate limit', async () => {
+test('/api/v1/billing-platform/ops/health carries no rate limit guard calls', async () => {
   const store = new FakeRateLimitStore()
   const app = Fastify({ logger: false })
   const rateLimiter = new RateLimiter(store.prisma as never, noopLogger)
-  registerHealthRoutes(app, {
-    lifecycle: createLifecycleState(),
-    prisma: {} as never,
-    rateLimiter,
-    requireActorContext: (() => null) as never,
-    requireOwner: (() => false) as never,
-  } as never)
+  const prisma = {
+    agentMailboxMessage: { count: async () => 0, findMany: async () => [] },
+    executionRunner: { findMany: async () => [] },
+    queueJob: { findMany: async () => [], groupBy: async () => [] },
+  }
+  await app.register(async (scoped) => {
+    registerHealthRoutes(scoped, {
+      config: { api: { rateLimit: {} } } as never,
+      prisma: prisma as never,
+      rateLimiter,
+      requireActorContext: (() => ({
+        actionContext: { requestId: 'req-ops' },
+        actor: { actorId: 'u-1', actorType: 'user', roles: ['owner'] },
+        tenant: { organizationId: 'org-1' },
+      })) as never,
+      requireSuperAdmin: async () => true,
+    })
+  }, { prefix: '/api/v1/billing-platform' })
   await app.ready()
 
   for (let i = 0; i < 10; i += 1) {
-    const response = await app.inject({ method: 'GET', url: '/api/health' })
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/v1/billing-platform/ops/health',
+    })
     assert.equal(response.statusCode, 200)
   }
-  // The limiter was never consulted.
+  // The limiter guard was never consulted.
   assert.equal(rateLimiter.snapshot().checks, 0)
   await app.close()
 })
