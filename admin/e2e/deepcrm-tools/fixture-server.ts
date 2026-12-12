@@ -435,7 +435,7 @@ const read = (rawPath: string): unknown => {
 
 const write = async (method: string, path: string, body: unknown): Promise<unknown> => {
   calls.push({ body, method, path })
-  const batch = path.match(/^\/api\/mcp\/tools\/policy-targets\/([^/]+)$/)
+  const batch = path.match(/^\/api\/v1\/integrations\/mcp\/tools\/policy-targets\/([^/]+)$/)
   if (method === 'PATCH' && batch) {
     if (store.failNextBatch) {
       store.failNextBatch = false
@@ -454,7 +454,7 @@ const write = async (method: string, path: string, body: unknown): Promise<unkno
     }
     return policyTarget(batch[1]!)
   }
-  const single = path.match(/^\/api\/mcp\/tools\/([^/]+)\/policy-targets\/([^/]+)$/)
+  const single = path.match(/^\/api\/v1\/integrations\/mcp\/tools\/([^/]+)\/policy-targets\/([^/]+)$/)
   if (method === 'PATCH' && single) {
     grant(single[2]!, { enabled: (body as { enabled: boolean }).enabled, toolRegistryEntryId: single[1]! })
     return policyTarget(single[2]!)

@@ -143,7 +143,7 @@ const catalogue = (installed: boolean) => ({
 const client = {
   delete: async () => ({}),
   get: async (path: string) => {
-    if (/^\/api\/apps\/[^?]/.test(path)) {
+    if (/^\/api\/v1\/integrations\/apps\/[^?]/.test(path)) {
       return { ...ALL[0], capabilities: { tools: [] }, connections: [], agentsWithAccess: [] }
     }
     if (path === '/api/v1/tasks/projects') return []

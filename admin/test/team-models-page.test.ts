@@ -28,7 +28,7 @@ test('AI models is one Admin page, and a team narrows it at its own scope there'
 })
 
 test('team availability calls team-scoped catalogue endpoints', () => {
-  assert.match(hooksSource, /\/api\/teams\/\$\{encodeURIComponent\(teamId\)\}\/inference\/model-catalog/)
+  assert.match(hooksSource, /\/api\/v1\/inference\/teams\/\$\{encodeURIComponent\(teamId\)\}\/model-catalog/)
   assert.match(hooksSource, /inferenceModelKeys\.teamCatalog\(teamId\)/)
   // The page's own `?scope=` names the team; a pagination scope written into
   // the same unprefixed param would overwrite it on the first Next.

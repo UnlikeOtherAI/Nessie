@@ -150,7 +150,7 @@ test('two concurrent subscribers share one socket, and it carries both scopes', 
 
     assert.equal(sockets.length, 1, 'the second subscriber must not open a socket of its own')
     const socket = sockets[0]!
-    assert.match(socket.url, /\/api\/activity\?token=token-1$/)
+    assert.match(socket.url, /\/api\/v1\/messaging\/activity\?token=token-1$/)
 
     socket.accept()
     assert.equal(socket.sent.length, 1)

@@ -21,7 +21,7 @@ export const desktopDashboardLiveWorkspace = {
     // uses the bounded projection contract.
     const compactProjection = page.waitForResponse((response) =>
       response.request().method() === 'GET'
-      && /\/api\/dashboard-widgets\/[^/]+\/data\?compact=true$/u.test(response.url()),
+      && /\/api\/v1\/integrations\/dashboard-widgets\/[^/]+\/data\?compact=true$/u.test(response.url()),
     )
     await gotoChannel(page, channel.id)
     await compactProjection

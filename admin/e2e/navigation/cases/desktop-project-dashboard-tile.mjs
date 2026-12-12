@@ -30,7 +30,7 @@ export const desktopProjectDashboardTile = {
     // The tile renders the live dashboard, so a widget's data is fetched for it.
     const widgetData = page.waitForResponse((response) =>
       response.request().method() === 'GET'
-      && /\/api\/dashboard-widgets\/[^/]+\/data/u.test(response.url()),
+      && /\/api\/v1\/integrations\/dashboard-widgets\/[^/]+\/data/u.test(response.url()),
     )
     await gotoPath(page, `/projects/${seed.project.id}`)
     const tile = page.locator('.project-nav-tile[data-dashboard="true"]')
