@@ -14,7 +14,7 @@ import Fastify from 'fastify'
 
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
-import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
+import { registerExecutorDaemonRoutes } from '../src/sections/executors/routes/executor-daemon-routes.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
 import { createFeedback, FeedbackServiceError } from '../src/services/feedback.js'
@@ -68,7 +68,9 @@ const withApp = async (
       tenant: { organizationId: world.organizationId },
     }),
   }
-  registerExecutorDaemonRoutes(app, deps as never)
+  await app.register(async (scoped) => {
+    registerExecutorDaemonRoutes(scoped, deps as never)
+  }, { prefix: '/api/v1/executors' })
   registerUploadRoutes(app, deps as never)
   registerCreateThreadMessageRoute(app, deps as never)
   await app.ready()
@@ -82,7 +84,7 @@ const withApp = async (
 
 const postUpload = (app: Harness['app'], payload: unknown) => app.inject({
   method: 'POST',
-  url: '/api/executor-daemon/commands/attachment',
+  url: '/api/v1/executors/daemon/commands/attachment',
   payload: payload as Record<string, unknown>,
 })
 
@@ -124,7 +126,7 @@ dbTest('the upload route takes a screenshot past the global body limit, once', a
 
     const oversized = await app.inject({
       method: 'POST',
-      url: '/api/executor-daemon/commands/attachment',
+      url: '/api/v1/executors/daemon/commands/attachment',
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ dataBase64: 'A'.repeat(EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH + 32 * 1024) }),
     })
@@ -177,7 +179,7 @@ dbTest('an unsigned upload is answered without a byte reaching storage', async (
     // Past the raised limit, the body is not even read.
     const oversized = await app.inject({
       method: 'POST',
-      url: '/api/executor-daemon/commands/attachment',
+      url: '/api/v1/executors/daemon/commands/attachment',
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ ...forged, dataBase64: 'A'.repeat(EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH + 32 * 1024) }),
     })
@@ -189,7 +191,7 @@ dbTest('an unsigned upload is answered without a byte reaching storage', async (
 
 test('the upload route has its own per-IP bucket, sized to real traffic, before its body is read', () => {
   const bucket = resolveGlobalRateLimitBucket({
-    isPublic: true, method: 'POST', routePath: '/api/executor-daemon/commands/attachment',
+    isPublic: true, method: 'POST', routePath: '/api/v1/executors/daemon/commands/attachment',
   })
   assert.equal(bucket, 'executorAttachmentIp')
   const { bucket: storeKey, rule } = rateLimitFor(loadConfig({ argv: [], env: {} }), 'executorAttachmentIp')
@@ -197,7 +199,7 @@ test('the upload route has its own per-IP bucket, sized to real traffic, before 
   assert.deepEqual(rule, { max: 2 * EXECUTOR_ATTACHMENT_RATE_MAXIMUM, windowMs: 60_000 })
   // The other daemon routes keep the session floor.
   assert.equal(resolveGlobalRateLimitBucket({
-    isPublic: true, method: 'POST', routePath: '/api/executor-daemon/commands/receipt',
+    isPublic: true, method: 'POST', routePath: '/api/v1/executors/daemon/commands/receipt',
   }), 'executorDaemonSessionIp')
 })
 

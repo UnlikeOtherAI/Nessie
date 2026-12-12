@@ -17,7 +17,7 @@ import {
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
 
 import { CreateThreadMessageBodySchema } from '../src/contracts/messaging.js'
-import { launchExecutorRun } from '../src/services/executor-run-launch.js'
+import { launchExecutorRun } from '../src/sections/executors/public.js'
 import { createThreadMessage } from '../src/services/message-create.js'
 
 /**

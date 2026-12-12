@@ -117,7 +117,7 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
     try {
       const body = await readBody(request)
       const path = request.url
-      if (path === '/api/executor-enrollments/submit') {
+      if (path === '/api/v1/executors/enrollments/submit') {
         const enrollment = ExecutorEnrollmentRequestSchema.parse(body)
         publicKey = machineKey(enrollment.machinePublicKey)
         const descriptorDigest = sha256(canonicalExecutorJson(enrollment.descriptor.descriptor))
@@ -131,14 +131,14 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
         return
       }
       assert(publicKey)
-      if (path === '/api/executor-daemon/challenge') {
+      if (path === '/api/v1/executors/daemon/challenge') {
         assert.equal(body.executorId, EXECUTOR_ID)
         daemonChallengeCounter += 1
         daemonChallenge = `${'d'.repeat(80)}.${String(daemonChallengeCounter).padStart(64, '0')}`
         send(response, { challenge: daemonChallenge, expiresAt: '2099-09-04T00:00:00.000Z' })
         return
       }
-      if (path === '/api/executor-daemon/claim') {
+      if (path === '/api/v1/executors/daemon/claim') {
         assert.equal(body.challenge, daemonChallenge)
         assertSignature(publicKey, 'nessie.executor.daemon.claim.v1', {
           challenge: body.challenge,
@@ -149,7 +149,7 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
         send(response, { connectionEpoch, status: 'online' })
         return
       }
-      if (path === '/api/executor-daemon/descriptor') {
+      if (path === '/api/v1/executors/daemon/descriptor') {
         const signed = body.descriptor as Record<string, unknown>
         assertSignature(
           publicKey,
@@ -162,13 +162,13 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
         send(response, { reviewStatus: 'approved', revision })
         return
       }
-      if (path === '/api/executor-daemon/session-views') {
+      if (path === '/api/v1/executors/daemon/session-views') {
         const { signature, ...payload } = body
         assertSignature(publicKey, 'nessie.executor.daemon.session_view.v1', payload, signature)
         send(response, { requests: [] })
         return
       }
-      if (path === '/api/executor-daemon/heartbeat') {
+      if (path === '/api/v1/executors/daemon/heartbeat') {
         assert.equal(body.connectionEpoch, connectionEpoch)
         assertSignature(publicKey, 'nessie.executor.daemon.heartbeat.v1', {
           connectionEpoch,
@@ -179,7 +179,7 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
         send(response, { connectionEpoch, status: 'online' })
         return
       }
-      if (path === '/api/executor-daemon/commands/poll') {
+      if (path === '/api/v1/executors/daemon/commands/poll') {
         assert.equal(body.connectionEpoch, connectionEpoch)
         assertSignature(publicKey, 'nessie.executor.daemon.poll.v1', {
           connectionEpoch,
@@ -189,7 +189,7 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
         send(response, { command: commands[commandIndex] ?? null })
         return
       }
-      if (path === '/api/executor-daemon/commands/receipt') {
+      if (path === '/api/v1/executors/daemon/commands/receipt') {
         const receipt = body.receipt as Record<string, unknown>
         assert.equal(body.connectionEpoch, connectionEpoch)
         assertSignature(publicKey, 'nessie.executor.daemon.receipt.v1', {

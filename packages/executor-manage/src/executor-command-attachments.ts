@@ -260,7 +260,7 @@ const admitIntoCommand = async (
 }
 
 /**
- * `POST /api/executor-daemon/commands/attachment`. Answers the attachment it
+ * `POST /api/v1/executors/daemon/commands/attachment`. Answers the attachment it
  * stored, or null when the image was already kept for the command; either way
  * the daemon hears `{recorded: true}`.
  */

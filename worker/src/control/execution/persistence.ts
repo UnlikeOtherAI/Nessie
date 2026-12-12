@@ -258,7 +258,7 @@ export const persistProvisionSuccess = async (
 
 // The error code an operator queries for. A terminate that could not prove the
 // container is gone leaves the instance `failed` carrying this — a state on the
-// row, reachable through `GET /api/execution-environment-instances` like any
+// row, reachable through `GET /api/v1/executors/environments/instances` like any
 // other failure — rather than a `terminated` row and a sentence in a log nobody
 // reads. `provider_instance_ref` stays on the row, because the container id and
 // the `nessie.instance-id` label built from it are how the machine is found on

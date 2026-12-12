@@ -163,11 +163,11 @@ transition that ends it.
 
 | what happens | `ended_reason` | where |
 |---|---|---|
-| The holder, or someone who manages the executor, presses End | `person` | `endExecutorConversationLease`, `POST /api/executor-leases/:leaseId/end` |
+| The holder, or someone who manages the executor, presses End | `person` | `endExecutorConversationLease`, `POST /api/v1/executors/leases/:leaseId/end` |
 | The executor is paused | `executor_paused` | `executor-lifecycle.ts` — resuming ends nothing and brings no lease back |
 | The executor is drained | `executor_drained` | `executor-lifecycle.ts` |
 | The executor is revoked | `executor_revoked` | `executor-lifecycle.ts` |
-| The machine pairs again, a pairing is cancelled or rejected on the machine, or a pairing code expires — each revokes the executor row | `executor_revoked`, by the system actor `executor-pairing` | `revokePairingExecutor` (`executor-code-proof.ts`); only pairing again can reach a row that ever connected, and `POST /api/executor-pairing/start` tells those holders after commit |
+| The machine pairs again, a pairing is cancelled or rejected on the machine, or a pairing code expires — each revokes the executor row | `executor_revoked`, by the system actor `executor-pairing` | `revokePairingExecutor` (`executor-code-proof.ts`); only pairing again can reach a row that ever connected, and `POST /api/v1/executors/pairing/start` tells those holders after commit |
 | A whole-suite deny, a deny of `mcp.tools` or `mcp.call`, or removal from a private executor's roster | `access_revoked` | `executor-access-mutations.ts` |
 | A descriptor review leaves the machine without both `mcp.*` keys | `descriptor_narrowed` | `reviewExecutorDescriptorInTransaction` |
 | The same person launches local apps again for the same agent and conversation | `replaced` | `createExecutorConversationLeaseInTransaction` |

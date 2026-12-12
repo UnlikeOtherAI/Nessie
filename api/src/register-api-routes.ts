@@ -13,9 +13,6 @@ import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
 import { registerAppsConnectRoutes } from './routes/apps-connect.js'
 import { registerAppsRegistryRoutes } from './routes/apps-registry.js'
-import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
-import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
-import { registerBrowserPersonalAccessRoutes } from './routes/browser-personal-access.js'
 import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
 import { registerApprovalRoutes } from './routes/approvals.js'
@@ -66,8 +63,6 @@ import { registerWebSearchRoutes } from './routes/web-search.js'
 import { registerDeviceRoutes } from './routes/devices.js'
 import { registerDisclosureGrantRoutes } from './routes/disclosure-grants.js'
 import { registerEventRoutes } from './routes/events.js'
-import { registerExecutionEnvironmentRoutes } from './routes/execution-environments.js'
-import { registerExecutorRoutes } from './routes/executors.js'
 import { registerExternalAgentRoutes } from './routes/external-agent.js'
 import { registerFavoriteRoutes } from './routes/favorites.js'
 import { registerFeedbackRoutes } from './routes/feedback.js'
@@ -170,11 +165,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerPlanRoutes(app, deps)
   registerWorkflowRoutes(app, deps)
   registerTaskSetRoutes(app, deps)
-  registerExecutionEnvironmentRoutes(app, deps)
   registerDisclosureGrantRoutes(app, deps)
-  registerExecutorRoutes(app, deps)
-  registerBrowserCookieImportRoutes(app, deps)
-  registerBrowserPersonalAccessRoutes(app, deps)
   registerMailboxRoutes(app, deps)
   registerMeetingLinkRoutes(app, deps)
   registerResourceLockRoutes(app, deps)
@@ -273,7 +264,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerPolicyRoutes(app, deps)
   registerApprovalRoutes(app, deps)
   registerAgentCardRoutes(app, { ...deps, dashboardCredentials })
-  registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
   registerKnowledgeBaseFileRoutes(app, deps)

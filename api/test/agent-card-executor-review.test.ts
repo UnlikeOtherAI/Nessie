@@ -10,8 +10,8 @@ import {
 } from '@nessie/executor-manage'
 import Fastify from 'fastify'
 
-import { registerExecutorRoutes } from '../src/routes/executors.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import { registerExecutorRoutes } from '../src/sections/executors/routes/executors.js'
+import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
 
 /**
  * F6: the Designer's executor grant could not be confirmed from chat.
@@ -220,7 +220,12 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
   await withSeed(t, async (prisma, s) => {
     const published: Published[] = []
     const app = Fastify()
-    registerExecutorRoutes(app, routeDeps(prisma, s, s.userId, published) as unknown as RouteDeps)
+    await app.register(
+      async (scoped) => {
+        registerExecutorRoutes(scoped, routeDeps(prisma, s, s.userId, published) as unknown as ExecutorsSectionDeps)
+      },
+      { prefix: '/api/v1/executors' },
+    )
     t.after(() => app.close())
 
     const confirmed = await prepareWithCard(prisma, s, { action: 'pause', kind: 'lifecycle' })
@@ -228,7 +233,7 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
     const confirming = await app.inject({
       method: 'POST',
       payload: { confirmationToken: confirmReview.confirmationToken },
-      url: `/api/executor-access-changes/${confirmed.prepared.accessChangeId}/confirm`,
+      url: `/api/v1/executors/access-changes/${confirmed.prepared.accessChangeId}/confirm`,
     })
     assert.equal(confirming.statusCode, 200, confirming.body)
 
@@ -237,7 +242,7 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
     const rejecting = await app.inject({
       method: 'POST',
       payload: { confirmationToken: rejectReview.confirmationToken },
-      url: `/api/executor-access-changes/${rejected.prepared.accessChangeId}/reject`,
+      url: `/api/v1/executors/access-changes/${rejected.prepared.accessChangeId}/reject`,
     })
     assert.equal(rejecting.statusCode, 200, rejecting.body)
 
@@ -246,7 +251,7 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
     const rejectingPromotion = await app.inject({
       method: 'POST',
       payload: { confirmationToken: promotionReview.confirmationToken },
-      url: `/api/executor-workspace-promotions/${promotion.promotionId}/reject`,
+      url: `/api/v1/executors/workspace-promotions/${promotion.promotionId}/reject`,
     })
     assert.equal(rejectingPromotion.statusCode, 200, rejectingPromotion.body)
 

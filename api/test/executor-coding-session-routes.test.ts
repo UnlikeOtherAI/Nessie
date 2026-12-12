@@ -11,8 +11,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { registerExecutorRoutes } from '../src/routes/executors.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import { registerExecutorRoutes } from '../src/sections/executors/routes/executors.js'
+import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
 
 /**
  * The executor page's coding sessions over real rows
@@ -131,11 +131,13 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   })
   let current = ownerId
   const app = Fastify()
-  registerExecutorRoutes(app, {
-    prisma,
-    requireActorContext: () => contextFor(current),
-    requireUserActor: () => true,
-  } as unknown as RouteDeps)
+  await app.register(async (scoped) => {
+    registerExecutorRoutes(scoped, {
+      prisma,
+      requireActorContext: () => contextFor(current),
+      requireUserActor: () => true,
+    } as unknown as ExecutorsSectionDeps)
+  }, { prefix: '/api/v1/executors' })
   await app.ready()
   const cleanup = async () => {
     await app.close()
@@ -167,7 +169,7 @@ const withWorld = async (run: (world: World) => Promise<void>): Promise<void> =>
 
 const list = async (world: World, userId: string) => {
   world.as(userId)
-  return world.app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/coding-sessions` })
+  return world.app.inject({ method: 'GET', url: `/api/v1/executors/${world.executorId}/coding-sessions` })
 }
 
 const listed = async (world: World, userId: string) => {
@@ -178,7 +180,7 @@ const listed = async (world: World, userId: string) => {
 
 const close = (world: World, userId: string, payload: Record<string, unknown>) => {
   world.as(userId)
-  return world.app.inject({ method: 'POST', payload, url: `/api/executors/${world.executorId}/coding-sessions/close` })
+  return world.app.inject({ method: 'POST', payload, url: `/api/v1/executors/${world.executorId}/coding-sessions/close` })
 }
 
 dbTest('the list is the last report’s open sessions, naming only agents the reader could see', async () => {

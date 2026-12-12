@@ -70,7 +70,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
     const respond = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/executors') return respond([{
+    if (path === '/api/v1/executors') return respond([{
       ...executor, sharedWithTeam: permissions.everyone || permissions.projects.length > 0,
     }])
     if (path.endsWith('/sharing')) {
@@ -88,7 +88,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
       return respond(permissions)
     }
     if (path.endsWith('/access')) return respond(access)
-    if (path === `/api/executors/${executorId}/agents`) return route.fulfill({ json: { data: [], meta: { total: 0, hasMore: false, prevCursor: null, nextCursor: null } } })
+    if (path === `/api/v1/executors/${executorId}/agents`) return route.fulfill({ json: { data: [], meta: { total: 0, hasMore: false, prevCursor: null, nextCursor: null } } })
     // The Agents tab is the one grant (AllowAgents over `computer:<id>`).
     const grantPath = decodeURIComponent(path)
     const scout = () => ({ agentId: scoutId, allowed: state.scoutAllowed, name: 'Scout', role: null, tools: null, visibility: 'team' })
@@ -102,7 +102,7 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
       state.scoutAllowed = allowed
       return respond({ agent: scout(), subjectId: `computer:${executorId}` })
     }
-    if (path === `/api/executors/${executorId}/leases`) return respond([])
+    if (path === `/api/v1/executors/${executorId}/leases`) return respond([])
     if (path === `/api/executors/${executorId}/standing-policies` && method === 'GET') {
       return respond({ policies: state.policies })
     }
@@ -113,18 +113,18 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
       return respond({ ended: true })
     }
     // Activity lists this person's own changes to review from the machine; none here.
-    if (path === '/api/executor-workspace-reviews/mine') return respond([])
+    if (path === '/api/v1/executors/workspace-reviews/mine') return respond([])
     if (path === '/api/users') return respond([{ id: userId, displayName: 'Alex' }])
     if (path === '/api/agents') return respond([])
     if (path === '/api/v1/inference/local/hosts') return route.fulfill({ json: { data: [{
       id: userId, executorId, availability: 'offline', status: 'active', paused: false,
       transport: 'executor', models: [], lastSeenAt: timestamp,
     }], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } } })
-    if (path === '/api/executor-access-changes') {
+    if (path === '/api/v1/executors/access-changes') {
       state.prepared = route.request().postDataJSON().change
       return respond({ accessChangeId: changeId, executorId, confirmationToken: 'a'.repeat(43), expiresAt: new Date(Date.now() + 600000).toISOString(), requiresFreshVerification: true })
     }
-    if (path === `/api/executor-access-changes/${changeId}`) return respond({
+    if (path === `/api/v1/executors/access-changes/${changeId}`) return respond({
       accessChangeId: changeId, executorId, change: state.prepared, status: 'pending',
       expiresAt: new Date(Date.now() + 600000).toISOString(), requiresFreshVerification: true, verificationMethod: 'unavailable',
     })

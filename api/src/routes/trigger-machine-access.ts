@@ -8,7 +8,7 @@ import {
 import { prepareStandingPolicy, StandingPolicyRefusal } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { sendExecutorError } from './executor-route-errors.js'
+import { sendExecutorError } from '../sections/executors/public.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -23,7 +23,7 @@ import type { RouteDeps } from './types.js'
  * confirmation token to the author's own browser, as preparing any executor
  * access change does, and the card that says in plain words what they would
  * agree to; they confirm it through `POST
- * /api/executor-access-changes/:id/confirm` with their password, which
+ * /api/v1/executors/access-changes/:id/confirm` with their password, which
  * applies every machine's assignment, grant and tool enablement and the
  * policy in one transaction.
  */

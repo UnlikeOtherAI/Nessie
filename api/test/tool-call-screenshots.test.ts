@@ -8,7 +8,7 @@ import Fastify from 'fastify'
 
 import { RunThinkingLogSchema } from '../src/contracts/messaging.js'
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
+import { registerExecutorDaemonRoutes } from '../src/sections/executors/routes/executor-daemon-routes.js'
 import { registerThreadRoutes } from '../src/routes/threads.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
 import { loadAgentActivity, loadRunToolCalls } from '../src/services/agent-read-model.js'
@@ -59,7 +59,9 @@ const withApp = async (run: (harness: Harness) => Promise<void>): Promise<void> 
       tenant: { organizationId: world.organizationId },
     }),
   }
-  registerExecutorDaemonRoutes(app, deps as never)
+  await app.register(async (scoped) => {
+    registerExecutorDaemonRoutes(scoped, deps as never)
+  }, { prefix: '/api/v1/executors' })
   registerUploadRoutes(app, deps as never)
   registerThreadRoutes(app, deps as never)
   await app.ready()
@@ -86,7 +88,7 @@ const screenshotCall = async ({ app, world }: Harness, options: { delivered?: bo
   const screenshot = kelpieScreenshot()
   const uploaded = await app.inject({
     method: 'POST',
-    url: '/api/executor-daemon/commands/attachment',
+    url: '/api/v1/executors/daemon/commands/attachment',
     payload: world.upload(commandId, screenshot) as unknown as Record<string, unknown>,
   })
   assert.equal(uploaded.statusCode, 200, uploaded.body)

@@ -139,7 +139,7 @@ const openContext = async (browser, {
     const path = url.pathname
     const method = route.request().method()
     const respond = (data, status = 200) => route.fulfill({ status, json: { data } })
-    const sessionBase = `/api/executors/${executorId}/coding-sessions/${viewSession.sessionId}`
+    const sessionBase = `/api/v1/executors/${executorId}/coding-sessions/${viewSession.sessionId}`
     if (path === sessionBase + '/view') {
       if (state.revoked) return respond(null, 404)
       const session = { ...viewSession }
@@ -161,16 +161,16 @@ const openContext = async (browser, {
       state.viewers = []
       return respond({ success: true })
     }
-    if (path === '/api/executor-sessions') {
+    if (path === '/api/v1/executors/sessions') {
       return respond(sessions.map((entry) => {
         const session = { ...entry }
         delete session.ownerKey
         return { ...session, executorId, executorLabel: 'Workstation', shared: !canClose }
       }))
     }
-    if (path === '/api/executors') return respond([executor])
-    if (path === `/api/executors/${executorId}/access`) return respond(accessView)
-    if (path === `/api/executors/${executorId}/coding-sessions` && method === 'GET') {
+    if (path === '/api/v1/executors') return respond([executor])
+    if (path === `/api/v1/executors/${executorId}/access`) return respond(accessView)
+    if (path === `/api/v1/executors/${executorId}/coding-sessions` && method === 'GET') {
       state.reads += 1
       return respond(ExecutorCodingSessionListResponseSchema.parse({
         canClose,
@@ -180,7 +180,7 @@ const openContext = async (browser, {
         })),
       }))
     }
-    if (path === `/api/executors/${executorId}/coding-sessions/close` && method === 'POST') {
+    if (path === `/api/v1/executors/${executorId}/coding-sessions/close` && method === 'POST') {
       const body = ExecutorCodingSessionCloseBodySchema.parse(route.request().postDataJSON())
       state.posted.push(body)
       if (refuse.includes(body.sessionId)) {
@@ -274,7 +274,7 @@ try {
   // while a Close waits, and the row goes without anyone reloading.
   const readsBefore = owner.state.reads
   const refreshed = owner.page.waitForResponse((response) =>
-    response.url().endsWith(`/api/executors/${executorId}/coding-sessions`)
+    response.url().endsWith(`/api/v1/executors/${executorId}/coding-sessions`)
       && response.request().method() === 'GET', { timeout: 30_000 })
   owner.dropClosing()
   await refreshed

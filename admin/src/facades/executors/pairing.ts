@@ -15,7 +15,7 @@ export const useExecutorPairingOptions = (enabled: boolean) => {
   return useQuery({
     enabled,
     queryKey: executorKeys.pairingOptions,
-    queryFn: () => client.get('/api/executor-pairing/options', ExecutorPairingOptionsSchema),
+    queryFn: () => client.get('/api/v1/executors/pairing/options', ExecutorPairingOptionsSchema),
     staleTime: 0,
   })
 }
@@ -26,7 +26,7 @@ export const usePreviewExecutorPairing = () => {
   return useMutation({
     gcTime: 0,
     mutationFn: (code: string) => client.post(
-      '/api/executor-pairing/preview', { code }, undefined, ExecutorPairingPreviewSchema,
+      '/api/v1/executors/pairing/preview', { code }, undefined, ExecutorPairingPreviewSchema,
     ),
   })
 }
@@ -37,7 +37,7 @@ export const useClaimExecutorPairing = () => {
   return useMutation({
     gcTime: 0,
     mutationFn: (input: ExecutorPairingClaimRequest) => client.post(
-      '/api/executor-pairing/claim', ExecutorPairingClaimRequestSchema.parse(input),
+      '/api/v1/executors/pairing/claim', ExecutorPairingClaimRequestSchema.parse(input),
       undefined, ExecutorPairingClaimResponseSchema,
     ),
     onSuccess: () => {
@@ -53,7 +53,7 @@ export const useExecutorPairingStatus = (executorId: string | null) => {
     queryKey: executorKeys.pairingStatus(executorId),
     // A previous machine's consent must never mark a fresh attempt as paired.
     placeholderData: undefined,
-    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorRecordResponseSchema),
+    queryFn: () => client.get(`/api/v1/executors/${executorId}`, ExecutorRecordResponseSchema),
     refetchInterval: (query) => query.state.data?.status === 'pending_pairing' ? 3_000 : false,
     retry: false,
   })

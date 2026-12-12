@@ -21,7 +21,7 @@ import { uploadExecutorCommandAttachment } from '../../executor/src/daemon.js'
 import { signExecutorDaemonPayload } from '../../executor/src/daemon-signature.js'
 import { executorMcpImageReferences, extractExecutorMcpImages } from '../../executor/src/mcp-images.js'
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
+import { registerExecutorDaemonRoutes } from '../src/sections/executors/routes/executor-daemon-routes.js'
 import {
   ATTACHMENT_SECRET,
   attachmentTestPrisma,
@@ -57,12 +57,14 @@ const withDaemonAndApi = async (
   const world = await seedAttachmentWorld(prisma)
   const app = Fastify({ logger: false })
   registerRawBodyJsonParser(app)
-  registerExecutorDaemonRoutes(app, {
-    authSecret: 'executor-command-attachment-daemon-test-secret',
-    encryptionKeyRing: ATTACHMENT_SECRET,
-    fileService: world.fileService,
-    prisma,
-  } as never)
+  await app.register(async (scoped) => {
+    registerExecutorDaemonRoutes(scoped, {
+      authSecret: 'executor-command-attachment-daemon-test-secret',
+      encryptionKeyRing: ATTACHMENT_SECRET,
+      fileService: world.fileService,
+      prisma,
+    } as never)
+  }, { prefix: '/api/v1/executors' })
   const apiBaseUrl = await app.listen({ host: '127.0.0.1', port: 0 })
   try {
     await run({ apiBaseUrl, world })

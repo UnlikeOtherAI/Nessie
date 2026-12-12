@@ -569,7 +569,7 @@ and how close requests work is in
 A person sees what is running on their machine, and ends it, under the coding
 bridge's status in the executor page's **Local apps** section (Sessions tab;
 `ExecutorLocalMcpPanel` → `ExecutorCodingSessions`). It reads
-`GET /api/executors/:executorId/coding-sessions`, answered only to the people
+`GET /api/v1/executors/:executorId/coding-sessions`, answered only to the people
 who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
 
 - each open session the machine's last report lists, a `closed` one left out:
@@ -598,7 +598,7 @@ computer was turned off"), never the categorical value
 (`sessionStatusSentence` and `sessionReasonWords` in
 `admin/src/lib/status-sentences.ts`).
 
-Close posts `POST /api/executors/:executorId/coding-sessions/close {ownerKey,
+Close posts `POST /api/v1/executors/:executorId/coding-sessions/close {ownerKey,
 sessionId}`, the pair exactly as the list gave it. Anyone else who manages the
 machine — on a shared machine, everyone — is refused with
 `EXECUTOR_CODING_SESSIONS_OWNER_ONLY` (403), anyone

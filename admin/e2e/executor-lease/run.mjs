@@ -107,21 +107,21 @@ const openContext = async (browser, { leases, width }) => {
     // The session provider asks who is signed in; the fixture is nobody,
     // which also keeps the shared event stream closed.
     if (path.startsWith('/api/auth/')) return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'fixture' } } })
-    if (path === '/api/executor-leases' && method === 'GET') {
+    if (path === '/api/v1/executors/leases' && method === 'GET') {
       state.leaseReads.push(url.searchParams.get('threadId'))
       return respond(state.leases)
     }
-    const ending = path.match(/^\/api\/executor-leases\/([^/]+)\/end$/)
+    const ending = path.match(/^\/api\/v1\/executors\/leases\/([^/]+)\/end$/)
     if (ending && method === 'POST') {
       state.ended.push(ending[1])
       state.leases = state.leases.filter((lease) => lease.id !== ending[1])
       state.machine = state.machine.filter((lease) => lease.id !== ending[1])
       return respond({ ended: true, leaseId: ending[1] })
     }
-    if (path === '/api/executor-availability') return respond({ candidates: [], explanations: [] })
-    if (path === '/api/executors') return respond([executor])
-    if (path === `/api/executors/${executorId}/access`) return respond(access)
-    if (path === `/api/executors/${executorId}/leases`) return respond(state.machine)
+    if (path === '/api/v1/executors/availability') return respond({ candidates: [], explanations: [] })
+    if (path === '/api/v1/executors') return respond([executor])
+    if (path === `/api/v1/executors/${executorId}/access`) return respond(access)
+    if (path === `/api/v1/executors/${executorId}/leases`) return respond(state.machine)
     if (path === '/api/users') return respond(users)
     if (path === '/api/agents') return respond([])
     if (path === '/api/v1/inference/local/hosts') {
@@ -130,7 +130,7 @@ const openContext = async (browser, { leases, width }) => {
       })
     }
     // Activity lists this person's own changes to review from the machine; none here.
-    if (path === '/api/executor-workspace-reviews/mine') return respond([])
+    if (path === '/api/v1/executors/workspace-reviews/mine') return respond([])
     unexpected.push(`${method} ${path}`)
     return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED', message: path } } })
   })

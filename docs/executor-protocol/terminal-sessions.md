@@ -159,7 +159,7 @@ administrator receives no output access just by managing the machine.
 Every list/read checks active membership and the explicit grant; revoked or
 removed executors cannot be viewed. Poll failures hide the previous screen.
 
-The daemon signs and epoch-fences outbound `/api/executor-daemon/session-views`
+The daemon signs and epoch-fences outbound `/api/v1/executors/daemon/session-views`
 exchanges. Its private inventory populates `ExecutorHostSession` metadata;
 the existing heartbeat still reports open sessions for teardown. Viewer demand
 and encrypted snapshots live in Postgres so API instances need no shared
