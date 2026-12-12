@@ -3,12 +3,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { formatAccountId, type PreparedExecutorAccessChangeResponse } from '@nessie/schemas'
-import { ExecutorDesktopCompanionPanel } from '../components/features/executors/ExecutorDesktopCompanionPanel'
+import { lazyDoorway } from '../hooks/lazy-doorway'
 import type { PreparedExecutorPromotion } from '../components/features/executors/ExecutorDraftsDialog'
 import { ExecutorLocalMcpPanel } from '../components/features/executors/ExecutorLocalMcpPanel'
-import {
-  ExecutorAccessChangeDialog, ExecutorPromotionDialog,
-} from '../components/features/executors/ExecutorReviewDialogs'
 import { ExecutorStandingAccessPanel } from '../components/features/executors/ExecutorStandingAccessPanel'
 import { ComputerOwnerConfirmation } from '../components/features/executors/home/ComputerOwnerConfirmation'
 import { ComputerPage } from '../components/features/executors/home/ComputerPage'
@@ -17,8 +14,27 @@ import type { ComputerPageActions } from '../components/features/executors/home/
 import { accessErrorKey } from '../components/features/executors/home/computer-page-data'
 import { useComputerPageData } from '../components/features/executors/home/useComputerPageData'
 import { useComputerSyncActions } from '../components/features/executors/home/useComputerSyncActions'
-import { LocalInferenceHostStatus } from '../components/features/local-inference/LocalInferenceHostStatus'
-import { PersonalChatgptSection } from '../components/features/local-inference/PersonalChatgptSection'
+
+const ExecutorDesktopCompanionPanel = lazyDoorway(
+  () => import('../components/features/executors/ExecutorDesktopCompanionPanel')
+    .then((module) => module.ExecutorDesktopCompanionPanel),
+)
+const ExecutorAccessChangeDialog = lazyDoorway(
+  () => import('../components/features/executors/ExecutorReviewDialogs')
+    .then((module) => module.ExecutorAccessChangeDialog),
+)
+const ExecutorPromotionDialog = lazyDoorway(
+  () => import('../components/features/executors/ExecutorReviewDialogs')
+    .then((module) => module.ExecutorPromotionDialog),
+)
+const LocalInferenceHostStatus = lazyDoorway(
+  () => import('../components/features/local-inference/LocalInferenceHostStatus')
+    .then((module) => module.LocalInferenceHostStatus),
+)
+const PersonalChatgptSection = lazyDoorway(
+  () => import('../components/features/local-inference/PersonalChatgptSection')
+    .then((module) => module.PersonalChatgptSection),
+)
 import { Dialog } from '../components/shared/Dialog'
 import { QueryState } from '../components/shared/QueryState'
 import { SaveStatus } from '../components/shared/SaveStatus'

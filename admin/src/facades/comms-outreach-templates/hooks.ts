@@ -1,4 +1,3 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   MessageTemplateResponseSchema,
   MessageTemplatesResponseSchema,
@@ -10,128 +9,80 @@ import {
   type OutreachChannel,
   type OutreachWhatsAppSubmit,
 } from '@nessie/schemas'
-
+import { withQueryParams } from '../../lib/url'
 import { customerCommsKeys } from '../comms/keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
-/**
- * Clients › Outreach › Templates (docs/standards/outreach.md → "Templates").
- * The server answers the team the reader is in; nothing here names one. The
- * template page, the composer's Insert template and a WhatsApp channel's
- * summary all read through these hooks.
- */
 export const OUTREACH_TEMPLATES_ROOT = '/api/comms/outreach/templates'
 const templatePath = (id: string) => `${OUTREACH_TEMPLATES_ROOT}/${encodeURIComponent(id)}`
 const variantPath = (id: string, variantId: string) => `${templatePath(id)}/variants/${encodeURIComponent(variantId)}`
-
-/** A WhatsApp variant waiting on the provider changes by itself; a minute is soon enough to see it. */
 const WAITING_POLL_MS = 60_000
-
-// Each screen names a refusal beside the control that caused it, so the app-wide toast is kept off these.
 const quiet = () => undefined
 
 const waitingOnProvider = (template: MessageTemplate | undefined) =>
   template?.variants.some((variant) => variant.approvalState === 'submitted') ?? false
 
-/** The team's templates; with a channel, only those with wording for it. */
-export const useOutreachTemplates = (options: { channel?: OutreachChannel; enabled?: boolean } = {}) => {
-  const api = useApiClient()
-  const query = options.channel ? `?${new URLSearchParams({ channel: options.channel }).toString()}` : ''
-  return useQuery<MessageTemplate[]>({
+export const useOutreachTemplates = (options: { channel?: OutreachChannel; enabled?: boolean } = {}) =>
+  useApiQuery<MessageTemplate[]>({
     enabled: options.enabled ?? true,
-    placeholderData: keepPreviousData,
-    queryFn: async () => MessageTemplatesResponseSchema.parse(await api.get(`${OUTREACH_TEMPLATES_ROOT}${query}`)).templates,
+    keepPrevious: true,
+    queryFn: async (api) => MessageTemplatesResponseSchema.parse(
+      await api.get(withQueryParams(OUTREACH_TEMPLATES_ROOT, { channel: options.channel })),
+    ).templates,
     queryKey: customerCommsKeys.outreachTemplates(options.channel ?? 'all'),
   })
-}
 
-export const useOutreachTemplate = (id: string) => {
-  const api = useApiClient()
-  return useQuery<MessageTemplate>({
+export const useOutreachTemplate = (id: string) =>
+  useApiQuery<MessageTemplate>({
     enabled: Boolean(id),
-    queryFn: async () => MessageTemplateResponseSchema.parse(await api.get(templatePath(id))).template,
+    queryFn: async (api) => MessageTemplateResponseSchema.parse(await api.get(templatePath(id))).template,
     queryKey: customerCommsKeys.outreachTemplate(id),
     refetchInterval: (query) => (waitingOnProvider(query.state.data) ? WAITING_POLL_MS : false),
   })
-}
 
-/** A write that answers the template puts it on screen at once; the lists catch up after. */
-const useSettle = () => {
-  const client = useQueryClient()
-  return {
-    keep: (template: MessageTemplate) => client.setQueryData(customerCommsKeys.outreachTemplate(template.id), template),
-    refresh: () => client.invalidateQueries({ queryKey: customerCommsKeys.outreach }),
-  }
-}
-
-export const useCreateOutreachTemplate = () => {
-  const api = useApiClient()
-  const settle = useSettle()
-  return useMutation({
-    mutationFn: async (input: MessageTemplateCreate) =>
-      MessageTemplateResponseSchema.parse(await api.post(OUTREACH_TEMPLATES_ROOT, input)).template,
+const useOutreachTemplateMutation = <TVariables>(
+  mutationFn: Parameters<typeof useApiMutation<MessageTemplate, TVariables>>[0]['mutationFn'],
+  scope?: { id: string },
+) =>
+  useApiMutation<MessageTemplate, TVariables>({
+    mutationFn,
     onError: quiet,
-    onSettled: settle.refresh,
-    onSuccess: settle.keep,
+    onSettled: (_data, _error, _vars, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: customerCommsKeys.outreach }),
+    onSuccess: (template, _vars, { queryClient }) => {
+      queryClient.setQueryData(customerCommsKeys.outreachTemplate(template.id), template)
+    },
+    scope,
   })
-}
 
-export const useUpdateOutreachTemplate = () => {
-  const api = useApiClient()
-  const settle = useSettle()
-  return useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: MessageTemplateUpdate }) =>
+export const useCreateOutreachTemplate = () =>
+  useOutreachTemplateMutation<MessageTemplateCreate>(async (api, input) =>
+    MessageTemplateResponseSchema.parse(await api.post(OUTREACH_TEMPLATES_ROOT, input)).template)
+
+export const useUpdateOutreachTemplate = () =>
+  useOutreachTemplateMutation<{ id: string; patch: MessageTemplateUpdate }>(
+    async (api, { id, patch }) =>
       MessageTemplateResponseSchema.parse(await api.patch(templatePath(id), patch)).template,
-    onError: quiet,
-    onSettled: settle.refresh,
-    onSuccess: settle.keep,
-    scope: { id: 'outreach-template-update' },
-  })
-}
+    { id: 'outreach-template-update' },
+  )
 
-/**
- * One channel × language's wording, written. After a WhatsApp submission the
- * server keeps the submitted revision and makes the new words a draft
- * revision beside it.
- */
-export const useWriteOutreachVariant = () => {
-  const api = useApiClient()
-  const settle = useSettle()
-  return useMutation({
-    mutationFn: async ({ id, variant }: { id: string; variant: MessageTemplateVariantWrite }) =>
-      MessageTemplateResponseSchema.parse(await api.put(`${templatePath(id)}/variants`, variant)).template,
-    onError: quiet,
-    onSettled: settle.refresh,
-    onSuccess: settle.keep,
-  })
-}
+export const useWriteOutreachVariant = () =>
+  useOutreachTemplateMutation<{ id: string; variant: MessageTemplateVariantWrite }>(async (api, { id, variant }) =>
+    MessageTemplateResponseSchema.parse(await api.put(`${templatePath(id)}/variants`, variant)).template)
 
-/**
- * A channel's wording in a new language, translated by the team's translation
- * from the template's own language; merge fields are kept as they are.
- */
-export const useTranslateOutreachVariant = () => {
-  const api = useApiClient()
-  const settle = useSettle()
-  return useMutation({
-    mutationFn: async ({ channel, id, language }: { channel: OutreachChannel; id: string; language: string }) =>
-      MessageTemplateResponseSchema.parse(await api.post(`${templatePath(id)}/variants/translate`,
-        { channel, language })).template,
-    onError: quiet,
-    onSettled: settle.refresh,
-    onSuccess: settle.keep,
-  })
-}
+export const useTranslateOutreachVariant = () =>
+  useOutreachTemplateMutation<{ channel: OutreachChannel; id: string; language: string }>(
+    async (api, { channel, id, language }) =>
+      MessageTemplateResponseSchema.parse(await api.post(`${templatePath(id)}/variants/translate`, { channel, language })).template,
+  )
 
-/** Submit for approval: the WhatsApp wording goes to Meta and comes back waiting. */
-export const useSubmitWhatsAppVariant = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, input, variantId }: { id: string; input: OutreachWhatsAppSubmit; variantId: string }) =>
+export const useSubmitWhatsAppVariant = () =>
+  useApiMutation({
+    mutationFn: async (
+      api, { id, input, variantId }: { id: string; input: OutreachWhatsAppSubmit; variantId: string }
+    ) =>
       MessageTemplateVariantResponseSchema.parse(await api.post(`${variantPath(id, variantId)}/submit`, input)).variant,
     onError: quiet,
-    onSettled: () => client.invalidateQueries({ queryKey: customerCommsKeys.outreach }),
+    onSettled: (_data, _error, _vars, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: customerCommsKeys.outreach }),
   })
-}

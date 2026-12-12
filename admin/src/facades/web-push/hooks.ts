@@ -1,46 +1,32 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { webPushKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { updateRegisteredEndpoints, type WebPushConfig } from './cache'
 
 export type { WebPushConfig } from './cache'
 
-export const useWebPushConfig = () => {
-  const apiClient = useApiClient()
-
-  return useQuery<WebPushConfig>({
+export const useWebPushConfig = () =>
+  useApiQuery<WebPushConfig>({
+    path: '/api/push/web/config',
     queryKey: webPushKeys.config,
-    queryFn: () => apiClient.get('/api/push/web/config'),
     staleTime: Infinity,
   })
-}
 
-export const useSubscribeWebPush = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation<{ endpoint: string }, Error, PushSubscriptionJSON>({
-    mutationFn: (subscription) =>
-      apiClient.post<{ endpoint: string }>('/api/push/web/subscribe', subscription),
-    onSuccess: (subscription) => {
+export const useSubscribeWebPush = () =>
+  useApiMutation<{ endpoint: string }, PushSubscriptionJSON>({
+    mutationFn: (apiClient, subscription) => apiClient.post<{ endpoint: string }>('/api/push/web/subscribe', subscription),
+    onSuccess: (subscription, _vars, { queryClient }) => {
       queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) =>
         updateRegisteredEndpoints(current, subscription.endpoint, true),
       )
     },
   })
-}
 
-export const useUnsubscribeWebPush = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation<void, Error, { endpoint: string }>({
-    mutationFn: (body) => apiClient.post<void>('/api/push/web/unsubscribe', body),
-    onSuccess: (_result, input) => {
+export const useUnsubscribeWebPush = () =>
+  useApiMutation<void, { endpoint: string }>({
+    mutationFn: (apiClient, body) => apiClient.post<void>('/api/push/web/unsubscribe', body),
+    onSuccess: (_result, input, { queryClient }) => {
       queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) =>
         updateRegisteredEndpoints(current, input.endpoint, false),
       )
     },
   })
-}

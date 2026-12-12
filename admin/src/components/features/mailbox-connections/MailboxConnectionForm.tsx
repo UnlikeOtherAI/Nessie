@@ -130,21 +130,15 @@ const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
         <MailboxServerStep
           address={form.address.trim()}
           error={error}
-          label={form.label}
           onAdvanced={showManual}
           onBack={returnToAddress}
+          onChange={(key, value) => set(key, value)}
           onConnect={connectMailbox}
-          onLabelChange={(value) => set('label', value)}
-          onPasswordChange={(value) => set('password', value)}
-          onServerChange={(value) => set('server', value)}
-          onUsernameChange={(value) => set('username', value)}
-          password={form.password}
           pending={connect.isPending}
           scope={scope}
-          server={form.server}
           teamId={form.teamId}
           technicalDetails={technicalDetails}
-          username={form.username}
+          values={form}
         />
       ) : null}
 
@@ -169,30 +163,14 @@ const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
         <MailboxManualSettings
           address={form.address}
           error={error}
-          imapHost={form.imapHost}
-          imapPort={form.imapPort}
-          imapSecurity={form.imapSecurity}
-          label={form.label}
           onAddressChange={(value) => set('address', value)}
           onBack={returnToAddress}
+          onChange={(key, value) => set(key, value)}
           onConnect={connectMailbox}
-          onImapHostChange={(value) => set('imapHost', value)}
-          onImapPortChange={(value) => set('imapPort', value)}
-          onImapSecurityChange={(value) => set('imapSecurity', value)}
-          onLabelChange={(value) => set('label', value)}
-          onPasswordChange={(value) => set('password', value)}
-          onSmtpHostChange={(value) => set('smtpHost', value)}
-          onSmtpPortChange={(value) => set('smtpPort', value)}
-          onSmtpSecurityChange={(value) => set('smtpSecurity', value)}
-          onUsernameChange={(value) => set('username', value)}
-          password={form.password}
           pending={connect.isPending}
           scope={scope}
-          smtpHost={form.smtpHost}
-          smtpPort={form.smtpPort}
-          smtpSecurity={form.smtpSecurity}
           teamId={form.teamId}
-          username={form.username}
+          values={form}
         />
       ) : null}
     </Dialog>

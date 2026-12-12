@@ -6,6 +6,7 @@ import { PageEditorForm } from '../../components/features/knowledge/PageEditorFo
 import { DocumentPresenceMarks } from '../../components/features/knowledge/presence/DocumentPresenceMarks'
 import { usePageAutosave } from '../../components/features/knowledge/usePageAutosave'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { PresenceStrip } from '../../components/shared/presence/PresenceStrip'
 import { SaveStatus } from '../../components/shared/SaveStatus'
@@ -147,27 +148,18 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
         stackActionsOnPhone
         title={t(`move.title.${other}`)}
       />
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={<p>{t(`remove.body.${shelf}`)}</p>}
         cancelLabel={t('remove.cancel')}
         confirmLabel={t('remove.confirm')}
-        destructive
-        onCancel={() => setDialog(null)}
-        onConfirm={() => archive.mutate({ pageId: page.id }, {
-          onError: (failure) => {
-            claimError(failure)
-            setDialog(null)
-            setError(t('remove.failed'))
-          },
-          onSuccess: () => {
-            setDialog(null)
-            onGone()
-          },
-        })}
+        errorFallback={t('remove.failed')}
+        mutation={archive}
+        onClose={() => setDialog(null)}
+        onSuccess={onGone}
         open={dialog === 'remove'}
-        pending={archive.isPending}
         stackActionsOnPhone
         title={t('remove.title', { note: editor.values.title || page.title })}
+        variables={{ pageId: page.id }}
       />
     </div>
   )

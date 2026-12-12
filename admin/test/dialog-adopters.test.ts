@@ -29,7 +29,8 @@ const declaresOwnZIndex = (fileSource: string): boolean =>
 type Adopter = { mode: 'dialog' | 'overlay'; path: string }
 
 const ADOPTERS: Adopter[] = [
-  { mode: 'overlay', path: 'components/shared/SessionDebugDialog.tsx' },
+  // Was an `overlay` carve-out; now composes the shared `Dialog` shell directly.
+  { mode: 'dialog', path: 'components/shared/SessionDebugDialog.tsx' },
   { mode: 'dialog', path: 'components/shared/CircleImageCropper.tsx' },
   { mode: 'overlay', path: 'components/shared/AttachmentViewer.tsx' },
   // Was an `overlay` carve-out for an avatar-centred card with no title row;

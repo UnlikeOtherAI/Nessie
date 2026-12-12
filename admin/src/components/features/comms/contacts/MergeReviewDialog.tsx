@@ -9,10 +9,11 @@ import {
   useMergeContacts,
   type CommsContactMergeResult,
 } from '../../../../facades/comms-contacts/hooks'
+import { Button } from '../../../primitives/Button'
 import { Dialog } from '../../../shared/Dialog'
 import { QueryState } from '../../../shared/QueryState'
-import { standingEndpoint } from './contact-presentation'
-import { EvidenceSummary } from './EvidenceSummary'
+import { evidenceChips, standingEndpoint } from './contact-presentation'
+import { EvidenceChips } from './EvidenceChips'
 import {
   defaultMergeRecords,
   defaultSurvivorId,
@@ -130,7 +131,23 @@ export const MergeReviewDialog = ({ onClose, onMerged, open, pair, suggestion }:
             <p className="py-4 text-sm text-[color:var(--tx2)]">{t('merge.alreadyMerged')}</p>
           ) : (
             <div className="@container grid gap-4 pt-3">
-              {suggestion ? <EvidenceSummary evidence={suggestion.evidence} /> : null}
+              {suggestion ? (() => {
+                const chips = evidenceChips(suggestion.evidence)
+                const judged = chips.find((chip) => chip.kind === 'model_judgement')
+                return (
+                  <div className="grid gap-1.5">
+                    <div className="flex flex-wrap gap-1"><EvidenceChips chips={chips} /></div>
+                    {judged?.reason ? (
+                      <p className="text-sm text-[color:var(--tx2)]">
+                        {t('suggestions.why', { reason: judged.reason })}
+                        {judged.model ? (
+                          <span className="ml-2 text-xs text-[color:var(--tx3)]">{t('suggestions.judgedBy', { model: judged.model })}</span>
+                        ) : null}
+                      </p>
+                    ) : null}
+                  </div>
+                )
+              })() : null}
               <div className="grid gap-4 @min-[520px]:grid-cols-2">
                 {[a, b].map((contact) => (
                   <ReviewColumn
@@ -178,23 +195,11 @@ export const MergeReviewDialog = ({ onClose, onMerged, open, pair, suggestion }:
         </QueryState>
       )}
       <div className="flex justify-end gap-2 pt-5">
-        <button
-          className="admin-button admin-button-secondary"
-          disabled={merge.isPending}
-          onClick={close}
-          type="button"
-        >
-          {t('merge.cancel')}
-        </button>
-        <button
-          className={`admin-button ${irreversible ? 'admin-button-danger' : 'admin-button-primary'}`}
-          disabled={!survivor || !merged || gone || !canAct || merge.isPending}
-          onClick={() => void submit()}
-          title={standing}
-          type="button"
-        >
+        <Button disabled={merge.isPending} onClick={close}>{t('merge.cancel')}</Button>
+        <Button disabled={!survivor || !merged || gone || !canAct || merge.isPending}
+          onClick={() => void submit()} title={standing} variant={irreversible ? 'danger' : 'primary'}>
           {merge.isPending ? t('merge.submitting') : t('merge.submit')}
-        </button>
+        </Button>
       </div>
     </Dialog>
   )

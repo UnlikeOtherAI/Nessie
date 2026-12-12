@@ -1,3 +1,4 @@
+import './dashboard-widgets.css'
 import { ChannelPresentation, useChannelPresentation } from '../../primitives/ChannelPanelHost'
 /**
  * The read/edit dashboard surface without page chrome.
@@ -7,10 +8,6 @@ import { ChannelPresentation, useChannelPresentation } from '../../primitives/Ch
  * and widget cards, not a dashboard-shaped second implementation.
  */
 
-import {
-  faCircleCheck, faCircleExclamation, faCircleInfo, faLightbulb, faTriangleExclamation, type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import type { DashboardLayout, DashboardTone, DashboardWidgetKind } from '@nessie/schemas'
 
@@ -21,6 +18,7 @@ import {
   type DashboardWidgetRecord,
 } from '../../../facades/dashboards/hooks'
 import { OVERLAY_LAYER } from '../../../navigation/overlay'
+import { Icon, type IconName } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { DashboardGrid } from './DashboardGrid'
@@ -75,13 +73,13 @@ const DashboardWidgetSlot = ({
  * An insight is a callout in its tone: the same soft fill, border and ink a
  * notice wears anywhere else, with a mark so the tone is never colour alone.
  */
-const INSIGHT_TONE: Record<DashboardTone, { icon: IconDefinition; box: string; mark: string }> = {
-  neutral: { icon: faLightbulb, box: 'border-[color:var(--sep)] bg-[color:var(--panel)]', mark: 'text-[color:var(--tx3)]' },
-  accent: { icon: faLightbulb, box: 'border-[color:var(--sep)] bg-[color:var(--panel-soft)]', mark: 'text-[color:var(--thinking)]' },
-  info: { icon: faCircleInfo, box: 'border-[color:var(--info-border)] bg-[color:var(--info-soft)]', mark: 'text-[color:var(--info-text)]' },
-  success: { icon: faCircleCheck, box: 'border-[color:var(--success-border)] bg-[color:var(--success-soft)]', mark: 'text-[color:var(--success-text)]' },
-  warning: { icon: faTriangleExclamation, box: 'border-[color:var(--warning-border)] bg-[color:var(--warning-soft)]', mark: 'text-[color:var(--warning-text)]' },
-  danger: { icon: faCircleExclamation, box: 'border-[color:var(--danger-border)] bg-[color:var(--danger-soft)]', mark: 'text-[color:var(--danger-text)]' },
+const INSIGHT_TONE: Record<DashboardTone, { icon: IconName; box: string; mark: string }> = {
+  neutral: { icon: 'lightbulb', box: 'border-[color:var(--sep)] bg-[color:var(--panel)]', mark: 'text-[color:var(--tx3)]' },
+  accent: { icon: 'lightbulb', box: 'border-[color:var(--sep)] bg-[color:var(--panel-soft)]', mark: 'text-[color:var(--thinking)]' },
+  info: { icon: 'circleInfo', box: 'border-[color:var(--info-border)] bg-[color:var(--info-soft)]', mark: 'text-[color:var(--info-text)]' },
+  success: { icon: 'circleCheck', box: 'border-[color:var(--success-border)] bg-[color:var(--success-soft)]', mark: 'text-[color:var(--success-text)]' },
+  warning: { icon: 'triangleAlert', box: 'border-[color:var(--warning-border)] bg-[color:var(--warning-soft)]', mark: 'text-[color:var(--warning-text)]' },
+  danger: { icon: 'circleAlert', box: 'border-[color:var(--danger-border)] bg-[color:var(--danger-soft)]', mark: 'text-[color:var(--danger-text)]' },
 }
 
 /**
@@ -168,10 +166,10 @@ export const DashboardCanvas = ({
                 data-tone={insight.tone}
                 key={insight.id}
               >
-                <FontAwesomeIcon
-                  aria-hidden
+                <Icon
                   className={['h-3.5 w-3.5 shrink-0', executive ? 'mt-[5px]' : 'mt-[3px]', tone.mark].join(' ')}
-                  icon={tone.icon}
+                  name={tone.icon}
+                  size="sm"
                 />
                 <span className="min-w-0">{insight.text}</span>
               </p>

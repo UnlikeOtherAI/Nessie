@@ -1,15 +1,16 @@
-import { ApiClientError } from '@nessie/client-core'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { useRenamePage } from '../../../facades/knowledge/finder-hooks'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import { useAutosave } from '../../../hooks/useAutosave'
+import { Button } from '../../primitives/Button'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { SaveStatus } from '../../shared/SaveStatus'
+import { isKnowledgeConflict } from './useVersionedAutosave'
 
 type FolderSettingsDialogProps = {
   /** The folder as the Finder holds it now, so a rename elsewhere reaches the field. */
@@ -18,9 +19,6 @@ type FolderSettingsDialogProps = {
   open: boolean
   spaceId: string
 }
-
-const isRevisionConflict = (error: unknown) =>
-  error instanceof ApiClientError && error.code === 'KNOWLEDGE_PAGE_REVISION_CONFLICT'
 
 /**
  * Settings for the folder the Finder is standing in, not its containing space:
@@ -58,7 +56,7 @@ export const FolderSettingsDialog = ({
     const saved = await rename({ pageId: folder.id, revision: revision.current, spaceId, title })
     revision.current = saved.revision
   }, (_patch, failure) => {
-    conflicted.current = isRevisionConflict(failure)
+    conflicted.current = isKnowledgeConflict(failure, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')
     setError(conflicted.current ? common('autosave.conflict')
       : toFormErrors(failure).formError ?? t('renameFolderError'))
   })
@@ -96,9 +94,7 @@ export const FolderSettingsDialog = ({
             onRetry={conflicted.current ? undefined : autosave.retry}
             state={autosave.state}
           />
-          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            {t('close')}
-          </button>
+          <Button onClick={onClose} variant="secondary">{t('close')}</Button>
         </FormActions>
       </div>
     </Dialog>

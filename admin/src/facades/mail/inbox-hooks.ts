@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
   ConnectedMailAccountSummaryResponseSchema,
@@ -25,12 +25,15 @@ import {
   type ConnectedMailThreadSummary,
 } from '@nessie/schemas'
 import i18n from '../../i18n/i18n'
+import { parseSseEventData } from '../../lib/sse'
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useEventStream } from '../realtime/event-stream'
-import { mailReadRetryDelay, retryMailRead } from './mail-retry'
-import { connectedMailKeys } from './keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import type { ConnectedMailDraftResult, ConnectedMailPage, MailAddress } from './hooks'
+import { connectedMailKeys } from './keys'
+import { mailReadRetryDelay, retryMailRead } from './mail-retry'
 
 export type ConnectedMailDegradedAccount = {
   accountId: string
@@ -73,15 +76,7 @@ export type MailSendActionRecord = {
   sentAt?: string | null
   sentMessageId?: string | null
   source?: ConnectedMailSource
-  state:
-    | 'ready'
-    | 'held'
-    | 'sending'
-    | 'dispatching'
-    | 'sent'
-    | 'delivery_unknown'
-    | 'cancelled'
-    | 'failed'
+  state: 'ready' | 'held' | 'sending' | 'dispatching' | 'sent' | 'delivery_unknown' | 'cancelled' | 'failed'
 }
 
 export type UnifiedMailThreadsQueryInput = {
@@ -99,71 +94,59 @@ export type UnifiedMailThreadsQueryInput = {
 const mailAccountUrl = ({ accountId, source }: MailAddress, suffix: string): string =>
   `/api/mail/accounts/${source}/${encodeURIComponent(accountId)}${suffix}`
 
-export const mailAttachmentsZipPath = (
-  address: MailAddress,
-  threadId: string,
-  messageId: string,
-): string =>
-  `${mailAccountUrl(
-    address,
-    `/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(messageId)}/attachments.zip`,
-  )}${address.folder ? `?folder=${encodeURIComponent(address.folder)}` : ''}`
+const parseFrame = <T>(
+  frame: { data?: string },
+  schema: { safeParse: (input: unknown) => { success: true; data: T } | { success: false } },
+): T | null => {
+  const raw = parseSseEventData(frame as unknown as Event)
+  if (raw === null) return null
+  const parsed = schema.safeParse(raw)
+  return parsed.success ? parsed.data : null
+}
+
+export const mailAttachmentsZipPath = (address: MailAddress, threadId: string, messageId: string): string =>
+  withQueryParams(
+    mailAccountUrl(
+      address,
+      `/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(messageId)}/attachments.zip`,
+    ),
+    { folder: address.folder },
+  )
 
 export const useConnectedMailSummary = (enabled = true) => {
-  const apiClient = useApiClient()
   const cache = useQueryClient()
-
   useEventStream({
     enabled,
     onFrame: (frame) => {
-      if (typeof frame.data !== 'string') return
       if (frame.event === 'mail.changed') {
-        try {
-          const parsed = MailChangedEventSchema.safeParse(JSON.parse(frame.data))
-          if (!parsed.success) return
-        } catch {
-          return
+        if (parseFrame(frame, MailChangedEventSchema)) {
+          void cache.invalidateQueries({ queryKey: connectedMailKeys.summary() })
         }
-        void cache.invalidateQueries({ queryKey: connectedMailKeys.summary() })
         return
       }
       if (frame.event === 'mail.account.updated') {
-        try {
-          const parsed = MailAccountUpdatedEventSchema.safeParse(JSON.parse(frame.data))
-          if (!parsed.success) return
-          void cache.invalidateQueries({
-            queryKey: connectedMailKeys.folders(parsed.data.source, parsed.data.accountId),
-          })
-        } catch {
-          return
-        }
+        const data = parseFrame(frame, MailAccountUpdatedEventSchema)
+        if (!data) return
+        void cache.invalidateQueries({ queryKey: connectedMailKeys.folders(data.source, data.accountId) })
         void cache.invalidateQueries({ queryKey: connectedMailKeys.summary() })
         void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
         return
       }
       if (frame.event === 'mail.send.settled') {
-        try {
-          const parsed = MailSendSettledEventSchema.safeParse(JSON.parse(frame.data))
-          if (!parsed.success) return
-          void cache.invalidateQueries({
-            queryKey: connectedMailKeys.sendActionById(parsed.data.actionId),
-          })
-        } catch {
-          return
-        }
+        const data = parseFrame(frame, MailSendSettledEventSchema)
+        if (!data) return
+        void cache.invalidateQueries({ queryKey: connectedMailKeys.sendActionById(data.actionId) })
         void cache.invalidateQueries({ queryKey: connectedMailKeys.summary() })
         void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
       }
     },
   })
 
-  return useQuery<ConnectedMailAccountSummaryResponse>({
+  return useApiQuery<ConnectedMailAccountSummaryResponse>({
     enabled,
+    queryFn: async (api) =>
+      ConnectedMailAccountSummaryResponseSchema.parse(await api.get('/api/mail/accounts/summary')),
     queryKey: connectedMailKeys.summary(),
-    queryFn: async () =>
-      ConnectedMailAccountSummaryResponseSchema.parse(
-        await apiClient.get('/api/mail/accounts/summary'),
-      ),
     refetchOnWindowFocus: true,
     staleTime: 15_000,
   })
@@ -172,44 +155,29 @@ export const useConnectedMailSummary = (enabled = true) => {
 export const useConnectedMailFolders = (
   address: Pick<MailAddress, 'accountId' | 'source'> | null,
   enabled = true,
-) => {
-  const apiClient = useApiClient()
-  return useQuery<ConnectedMailFolder[]>({
+) =>
+  useApiQuery<ConnectedMailFolder[]>({
     enabled: Boolean(address && enabled),
-    queryKey: connectedMailKeys.folders(address?.source ?? 'gmail', address?.accountId ?? ''),
-    queryFn: async () => {
+    queryFn: async (api) => {
       if (!address) throw new Error(i18n.t('mailErrors.chooseMailbox', { ns: 'mailConnections' }))
-      const parsed = ConnectedMailFoldersResponseSchema.parse(
-        await apiClient.get(
-          `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/folders`,
-        ),
-      )
-      return parsed.folders
+      return ConnectedMailFoldersResponseSchema.parse(
+        await api.get(`/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/folders`),
+      ).folders
     },
+    queryKey: connectedMailKeys.folders(address?.source ?? 'gmail', address?.accountId ?? ''),
     retry: retryMailRead,
     retryDelay: mailReadRetryDelay,
     staleTime: 60_000,
   })
-}
 
-export const useConnectedMailUnifiedThreads = (
-  input: UnifiedMailThreadsQueryInput,
-  enabled = true,
-) => {
-  const apiClient = useApiClient()
+export const useConnectedMailUnifiedThreads = (input: UnifiedMailThreadsQueryInput, enabled = true) => {
   const cache = useQueryClient()
-
   useEventStream({
     enabled,
     onFrame: (frame) => {
-      if (
-        frame.event !== 'mail.changed'
-        && frame.event !== 'mail.account.updated'
-        && frame.event !== 'mail.send.settled'
-      ) {
-        return
+      if (frame.event === 'mail.changed' || frame.event === 'mail.account.updated' || frame.event === 'mail.send.settled') {
+        void cache.invalidateQueries({ queryKey: connectedMailKeys.unifiedThreadLists() })
       }
-      void cache.invalidateQueries({ queryKey: connectedMailKeys.unifiedThreadLists() })
     },
   })
 
@@ -225,23 +193,25 @@ export const useConnectedMailUnifiedThreads = (
     to: input.to,
   }
 
-  return useQuery<ConnectedMailUnifiedPage>({
+  return useApiQuery<ConnectedMailUnifiedPage>({
     enabled,
+    queryFn: async (api) =>
+      ConnectedMailUnifiedPageSchema.parse(
+        await api.get(
+          withQueryParams('/api/mail/inbox/threads', {
+            pageSize: normalized.pageSize,
+            cursor: normalized.cursor,
+            query: normalized.query,
+            filter: normalized.filter !== 'all' ? normalized.filter : undefined,
+            from: normalized.from,
+            to: normalized.to,
+            subject: normalized.subject,
+            since: normalized.since,
+            before: normalized.before,
+          }),
+        ),
+      ),
     queryKey: connectedMailKeys.unifiedThreads(normalized),
-    queryFn: async () => {
-      const params = new URLSearchParams({ pageSize: String(normalized.pageSize) })
-      if (normalized.cursor) params.set('cursor', normalized.cursor)
-      if (normalized.query) params.set('query', normalized.query)
-      if (normalized.filter && normalized.filter !== 'all') params.set('filter', normalized.filter)
-      if (normalized.from) params.set('from', normalized.from)
-      if (normalized.to) params.set('to', normalized.to)
-      if (normalized.subject) params.set('subject', normalized.subject)
-      if (normalized.since) params.set('since', normalized.since)
-      if (normalized.before) params.set('before', normalized.before)
-      return ConnectedMailUnifiedPageSchema.parse(
-        await apiClient.get(`/api/mail/inbox/threads?${params.toString()}`),
-      )
-    },
     retry: retryMailRead,
     retryDelay: mailReadRetryDelay,
   })
@@ -254,23 +224,11 @@ const patchThreadRowForOrganise = (
   flaggedFilterActive: boolean,
 ): ConnectedMailThreadSummary | null => {
   if (!input.threadIds.includes(row.id)) return row
-  if (input.action === 'archive' || input.action === 'trash' || input.action === 'move') {
-    return null
-  }
-  if (input.action === 'mark_read') {
-    if (unreadFilterActive) return null
-    return { ...row, unread: false }
-  }
-  if (input.action === 'mark_unread') {
-    return { ...row, unread: true }
-  }
-  if (input.action === 'flag') {
-    return { ...row, flagged: true }
-  }
-  if (input.action === 'unflag') {
-    if (flaggedFilterActive) return null
-    return { ...row, flagged: false }
-  }
+  if (input.action === 'archive' || input.action === 'trash' || input.action === 'move') return null
+  if (input.action === 'mark_read') return unreadFilterActive ? null : { ...row, unread: false }
+  if (input.action === 'mark_unread') return { ...row, unread: true }
+  if (input.action === 'flag') return { ...row, flagged: true }
+  if (input.action === 'unflag') return flaggedFilterActive ? null : { ...row, flagged: false }
   return row
 }
 
@@ -288,15 +246,13 @@ export const useOrganiseConnectedMailThreads = () => {
       previousUnifiedPages: Array<[readonly unknown[], ConnectedMailUnifiedPage | undefined]>
     }
   >({
-    mutationFn: async ({ address, input }) => {
-      const payload = ConnectedMailOrganiseInputSchema.parse({
-        folder: address.folder,
-        ...input,
-      })
-      return ConnectedMailOrganiseResponseSchema.parse(
-        await apiClient.post(mailAccountUrl(address, '/threads/organise'), payload),
-      )
-    },
+    mutationFn: async ({ address, input }) =>
+      ConnectedMailOrganiseResponseSchema.parse(
+        await apiClient.post(
+          mailAccountUrl(address, '/threads/organise'),
+          ConnectedMailOrganiseInputSchema.parse({ folder: address.folder, ...input }),
+        ),
+      ),
     onMutate: async ({ address, input }) => {
       const accountPrefix = connectedMailKeys.threadLists(address)
       const unifiedPrefix = connectedMailKeys.unifiedThreadLists()
@@ -307,12 +263,8 @@ export const useOrganiseConnectedMailThreads = () => {
       const previousAccountPages = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({
         queryKey: accountPrefix,
       })
-      const previousUnifiedPages = cache.getQueriesData<ConnectedMailUnifiedPage>({
-        queryKey: unifiedPrefix,
-      })
-      const previousAccounts = cache.getQueryData<ConnectedMailAccountRecord[]>(
-        connectedMailKeys.accounts(),
-      )
+      const previousUnifiedPages = cache.getQueriesData<ConnectedMailUnifiedPage>({ queryKey: unifiedPrefix })
+      const previousAccounts = cache.getQueryData<ConnectedMailAccountRecord[]>(connectedMailKeys.accounts())
 
       for (const [key, page] of previousAccountPages) {
         if (!page) continue
@@ -352,24 +304,16 @@ export const useOrganiseConnectedMailThreads = () => {
     },
     onError: (_error, _variables, context) => {
       if (!context) return
-      for (const [key, page] of context.previousAccountPages) {
-        cache.setQueryData(key, page)
-      }
-      for (const [key, page] of context.previousUnifiedPages) {
-        cache.setQueryData(key, page)
-      }
-      if (context.previousAccounts) {
-        cache.setQueryData(connectedMailKeys.accounts(), context.previousAccounts)
-      }
+      for (const [key, page] of context.previousAccountPages) cache.setQueryData(key, page)
+      for (const [key, page] of context.previousUnifiedPages) cache.setQueryData(key, page)
+      if (context.previousAccounts) cache.setQueryData(connectedMailKeys.accounts(), context.previousAccounts)
     },
     onSettled: (_result, _error, { address }) => {
       void cache.invalidateQueries({ queryKey: connectedMailKeys.threadLists(address) })
       void cache.invalidateQueries({ queryKey: connectedMailKeys.unifiedThreadLists() })
       void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
       void cache.invalidateQueries({ queryKey: connectedMailKeys.summary() })
-      void cache.invalidateQueries({
-        queryKey: connectedMailKeys.folders(address.source, address.accountId),
-      })
+      void cache.invalidateQueries({ queryKey: connectedMailKeys.folders(address.source, address.accountId) })
     },
   })
 }
@@ -378,99 +322,60 @@ export const useConnectedMailDraftDetail = (
   address: MailAddress | null,
   draftId: string | undefined,
   enabled = true,
-) => {
-  const apiClient = useApiClient()
-  const supportsServerDraft = Boolean(
-    address && (address.source === 'gmail' || address.source === 'microsoft') && draftId && enabled,
-  )
-  return useQuery<ConnectedMailDraftDetail>({
-    enabled: supportsServerDraft,
-    queryKey: connectedMailKeys.draft(
-      address?.source ?? 'gmail',
-      address?.accountId ?? '',
-      draftId ?? '',
-    ),
-    queryFn: () => {
+) =>
+  useApiQuery<ConnectedMailDraftDetail>({
+    enabled: Boolean(address && (address.source === 'gmail' || address.source === 'microsoft') && draftId && enabled),
+    queryFn: (api) => {
       if (!address || !draftId) {
         throw new Error(i18n.t('mailErrors.draftUnavailable', { ns: 'mailConnections' }))
       }
-      return apiClient.get<ConnectedMailDraftDetail>(
-        mailAccountUrl(address, `/drafts/${encodeURIComponent(draftId)}`),
-      )
+      return api.get<ConnectedMailDraftDetail>(mailAccountUrl(address, `/drafts/${encodeURIComponent(draftId)}`))
     },
+    queryKey: connectedMailKeys.draft(address?.source ?? 'gmail', address?.accountId ?? '', draftId ?? ''),
     staleTime: 0,
   })
-}
 
-export const useDeleteConnectedMailDraft = (address: MailAddress | null) => {
-  const apiClient = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (draftId: string) => {
+export const useDeleteConnectedMailDraft = (address: MailAddress | null) =>
+  useApiMutation({
+    mutationFn: (api, draftId: string) => {
       if (!address || (address.source !== 'gmail' && address.source !== 'microsoft')) {
         throw new Error(i18n.t('mailErrors.draftUnavailable', { ns: 'mailConnections' }))
       }
-      return apiClient.delete<void>(mailAccountUrl(address, `/drafts/${encodeURIComponent(draftId)}`))
+      return api.delete<void>(mailAccountUrl(address, `/drafts/${encodeURIComponent(draftId)}`))
     },
-    onSuccess: () => {
-      void cache.invalidateQueries({ queryKey: connectedMailKeys.summary() })
-      if (address) {
-        void cache.invalidateQueries({ queryKey: connectedMailKeys.threadLists(address) })
-      }
-    },
+    invalidate: () =>
+      address ? [connectedMailKeys.summary(), connectedMailKeys.threadLists(address)] : [connectedMailKeys.summary()],
   })
-}
 
 const LIVE_SEND_STATES = new Set(['ready', 'held', 'sending', 'dispatching'])
 
-export const useMailSendAction = (actionId: string | undefined) => {
-  const apiClient = useApiClient()
-  return useQuery<MailSendActionRecord>({
+export const useMailSendAction = (actionId: string | undefined) =>
+  useApiQuery<MailSendActionRecord>({
     enabled: Boolean(actionId),
-    queryKey: connectedMailKeys.sendActionById(actionId),
-    queryFn: () => {
-      if (!actionId) {
-        throw new Error(i18n.t('mailErrors.chooseSendAction', { ns: 'mailConnections' }))
-      }
-      return apiClient.get<MailSendActionRecord>(
-        `/api/mail/send-actions/${encodeURIComponent(actionId)}`,
-      )
+    queryFn: (api) => {
+      if (!actionId) throw new Error(i18n.t('mailErrors.chooseSendAction', { ns: 'mailConnections' }))
+      return api.get<MailSendActionRecord>(`/api/mail/send-actions/${encodeURIComponent(actionId)}`)
     },
-    refetchInterval: (query) =>
-      query.state.data && LIVE_SEND_STATES.has(query.state.data.state) ? 1_500 : false,
+    queryKey: connectedMailKeys.sendActionById(actionId),
+    refetchInterval: (query) => (query.state.data && LIVE_SEND_STATES.has(query.state.data.state) ? 1_500 : false),
     staleTime: 0,
   })
-}
 
-export const useUndoMailSendAction = () => {
-  const apiClient = useApiClient()
-  const cache = useQueryClient()
-  return useMutation<
-    { actionId?: string; state: string },
-    Error,
-    { actionId: string; address?: MailAddress | null }
-  >({
-    mutationFn: ({ actionId }) =>
-      apiClient.post<{ actionId?: string; state: string }>(
-        `/api/mail/send-actions/${encodeURIComponent(actionId)}/undo`,
-        {},
-      ),
-    onSuccess: (_result, { actionId, address }) => {
-      void cache.invalidateQueries({ queryKey: connectedMailKeys.sendActionById(actionId) })
-      void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
-      void cache.invalidateQueries({ queryKey: connectedMailKeys.summary() })
-      if (address) {
-        void cache.invalidateQueries({ queryKey: connectedMailKeys.threadLists(address) })
-      }
-    },
+export const useUndoMailSendAction = () =>
+  useApiMutation<{ actionId?: string; state: string }, { actionId: string; address?: MailAddress | null }>({
+    invalidate: (_r, { actionId, address }) => [
+      connectedMailKeys.sendActionById(actionId),
+      connectedMailKeys.accounts(),
+      connectedMailKeys.summary(),
+      ...(address ? [connectedMailKeys.threadLists(address)] : []),
+    ],
+    mutationFn: (api, { actionId }) =>
+      api.post<{ actionId?: string; state: string }>(`/api/mail/send-actions/${encodeURIComponent(actionId)}/undo`, {}),
   })
-}
 
-export const useSaveMailAttachmentToDocs = () => {
-  const apiClient = useApiClient()
-  return useMutation<
+export const useSaveMailAttachmentToDocs = () =>
+  useApiMutation<
     ConnectedMailSaveToDocsResponse,
-    Error,
     {
       address: MailAddress
       attachmentIndex: number
@@ -479,22 +384,16 @@ export const useSaveMailAttachmentToDocs = () => {
       threadId: string
     }
   >({
-    mutationFn: async ({ address, attachmentIndex, input, messageId, threadId }) => {
-      const payload = ConnectedMailSaveToDocsInputSchema.parse({
-        folder: address.folder,
-        ...input,
-      })
-      return ConnectedMailSaveToDocsResponseSchema.parse(
-        await apiClient.post(
+    mutationFn: async (api, { address, attachmentIndex, input, messageId, threadId }) =>
+      ConnectedMailSaveToDocsResponseSchema.parse(
+        await api.post(
           mailAccountUrl(
             address,
             `/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(messageId)}/attachments/${attachmentIndex}/save-to-docs`,
           ),
-          payload,
+          ConnectedMailSaveToDocsInputSchema.parse({ folder: address.folder, ...input }),
         ),
-      )
-    },
+      ),
   })
-}
 
 export type { ConnectedMailDraftResult }

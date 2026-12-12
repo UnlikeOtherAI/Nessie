@@ -1,30 +1,22 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   ChannelsInboxMarkReadInputSchema,
   ChannelsInboxUnreadResponseSchema,
   type ChannelsInboxMarkReadInput,
   type ChannelsInboxUnreadResponse,
 } from '@nessie/schemas'
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useEventStream } from '../realtime/event-stream'
+import { useApiQuery } from '../shared/api-hooks'
 import { threadKeys } from '../threads/keys'
 import { channelKeys } from './keys'
 
 const INBOX_SSE_EVENTS = new Set([
-  'message.created',
-  'message.updated',
-  'message.deleted',
-  'message.reply.created',
-  'thread.created',
-  'thread.updated',
-  'thread.read',
-  'channel.read',
-  'channel.created',
-  'channel.updated',
-  'channel.member.added',
-  'channel.member.removed',
-  'unread.updated',
+  'message.created', 'message.updated', 'message.deleted', 'message.reply.created',
+  'thread.created', 'thread.updated', 'thread.read', 'channel.read', 'channel.created',
+  'channel.updated', 'channel.member.added', 'channel.member.removed', 'unread.updated',
 ])
 
 export type ChannelsInboxThreadItem = {
@@ -50,9 +42,7 @@ export type ChannelsInboxThreadsPage = {
 }
 
 export const useChannelsInboxUnread = ({ enabled = true }: { enabled?: boolean } = {}) => {
-  const apiClient = useApiClient()
   const queryClient = useQueryClient()
-
   useEventStream({
     enabled,
     onFrame: (frame) => {
@@ -60,13 +50,13 @@ export const useChannelsInboxUnread = ({ enabled = true }: { enabled?: boolean }
       void queryClient.invalidateQueries({ queryKey: channelKeys.inboxUnread })
     },
   })
-
-  return useQuery<ChannelsInboxUnreadResponse>({
+  return useApiQuery<ChannelsInboxUnreadResponse>({
     enabled,
+    path: '/api/channels/inbox/unread',
     queryKey: channelKeys.inboxUnread,
-    queryFn: () => apiClient.get('/api/channels/inbox/unread', ChannelsInboxUnreadResponseSchema),
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
+    schema: ChannelsInboxUnreadResponseSchema,
     staleTime: 10_000,
   })
 }
@@ -79,55 +69,33 @@ export const useChannelsInboxThreads = ({
   cursor?: string
   enabled?: boolean
   unread?: boolean
-} = {}) => {
-  const apiClient = useApiClient()
-  return useQuery<ChannelsInboxThreadsPage>({
+} = {}) =>
+  useApiQuery<ChannelsInboxThreadsPage>({
     enabled,
+    path: withQueryParams('/api/channels/inbox/threads', { cursor, unread: unread ? 'true' : undefined }),
     queryKey: channelKeys.inboxThreads({ cursor, unread }),
-    queryFn: () => {
-      const params = new URLSearchParams()
-      if (unread) params.set('unread', 'true')
-      if (cursor) params.set('cursor', cursor)
-      const query = params.toString()
-      return apiClient.get<ChannelsInboxThreadsPage>(
-        `/api/channels/inbox/threads${query ? `?${query}` : ''}`,
-      )
-    },
     staleTime: 10_000,
   })
-}
+
+const sumUnread = (rows: readonly { unreadCount: number }[]) => rows.reduce((sum, entry) => sum + entry.unreadCount, 0)
 
 const applyOptimisticMarkRead = (
   current: ChannelsInboxUnreadResponse,
   input: ChannelsInboxMarkReadInput,
 ): ChannelsInboxUnreadResponse => {
-  if (input.scope === 'threads') {
-    return { ...current, threadsUnreadTotal: 0 }
-  }
-  if (input.scope === 'direct') {
-    return { ...current, direct: [], directUnreadTotal: 0 }
-  }
-  if (input.scope === 'shared') {
-    return { ...current, shared: [], sharedUnreadTotal: 0 }
-  }
+  if (input.scope === 'threads') return { ...current, threadsUnreadTotal: 0 }
+  if (input.scope === 'direct') return { ...current, direct: [], directUnreadTotal: 0 }
+  if (input.scope === 'shared') return { ...current, shared: [], sharedUnreadTotal: 0 }
   if (input.scope === 'project') {
     const projects = current.projects.filter((project) => project.projectId !== input.projectId)
-    return {
-      ...current,
-      projects,
-      projectsUnreadTotal: projects.reduce((sum, project) => sum + project.unreadCount, 0),
-    }
+    return { ...current, projects, projectsUnreadTotal: sumUnread(projects) }
   }
   const filterOut = <T extends { channelId: string; unreadCount: number }>(rows: readonly T[]): T[] =>
     rows.filter((row) => row.channelId !== input.channelId)
   const projects = current.projects
     .map((project) => {
       const channels = filterOut(project.channels)
-      return {
-        ...project,
-        channels,
-        unreadCount: channels.reduce((sum, entry) => sum + entry.unreadCount, 0),
-      }
+      return { ...project, channels, unreadCount: sumUnread(channels) }
     })
     .filter((project) => project.unreadCount > 0 && project.channels.length > 0)
   const direct = filterOut(current.direct)
@@ -135,18 +103,17 @@ const applyOptimisticMarkRead = (
   return {
     ...current,
     direct,
-    directUnreadTotal: direct.reduce((sum, entry) => sum + entry.unreadCount, 0),
+    directUnreadTotal: sumUnread(direct),
     projects,
-    projectsUnreadTotal: projects.reduce((sum, project) => sum + project.unreadCount, 0),
+    projectsUnreadTotal: sumUnread(projects),
     shared,
-    sharedUnreadTotal: shared.reduce((sum, entry) => sum + entry.unreadCount, 0),
+    sharedUnreadTotal: sumUnread(shared),
   }
 }
 
 export const useMarkChannelsInboxRead = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
-
   return useMutation<
     { ok?: boolean },
     Error,
@@ -154,31 +121,23 @@ export const useMarkChannelsInboxRead = () => {
     { previous?: ChannelsInboxUnreadResponse }
   >({
     mutationFn: (input) =>
-      apiClient.post<{ ok?: boolean }>(
-        '/api/channels/inbox/mark-read',
-        ChannelsInboxMarkReadInputSchema.parse(input),
-      ),
+      apiClient.post<{ ok?: boolean }>('/api/channels/inbox/mark-read', ChannelsInboxMarkReadInputSchema.parse(input)),
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: channelKeys.inboxUnread })
       const previous = queryClient.getQueryData<ChannelsInboxUnreadResponse>(channelKeys.inboxUnread)
-      if (previous) {
-        queryClient.setQueryData<ChannelsInboxUnreadResponse>(
-          channelKeys.inboxUnread,
-          applyOptimisticMarkRead(previous, input),
-        )
-      }
+      if (previous) queryClient.setQueryData(channelKeys.inboxUnread, applyOptimisticMarkRead(previous, input))
       return { previous }
     },
     onError: (_error, _input, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(channelKeys.inboxUnread, context.previous)
-      }
+      if (context?.previous) queryClient.setQueryData(channelKeys.inboxUnread, context.previous)
     },
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.inboxUnread })
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-      void queryClient.invalidateQueries({ queryKey: threadKeys.unreadMessages })
-      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+      for (const queryKey of [
+        channelKeys.inboxUnread, channelKeys.all,
+        threadKeys.unreadMessages, threadKeys.activityRoot
+      ]) {
+        void queryClient.invalidateQueries({ queryKey })
+      }
     },
   })
 }

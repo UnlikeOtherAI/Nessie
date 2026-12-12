@@ -1,7 +1,5 @@
-import { LoadMoreButton } from '../../../../shared/LoadMoreButton'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
 import {
   NEWSLETTER_SIGNUP_FILTERS,
   type NewsletterRecordRef,
@@ -11,18 +9,18 @@ import {
 } from '@nessie/schemas'
 
 import { useResendSignupConfirmation, useSignups } from '../../../../../facades/comms-newsletter/signup-hooks'
+import { useDebouncedSearchParam } from '../../../../../hooks/useUrlParams'
 import { useTabParam } from '../../../../../navigation/useTabParam'
 import { Notice } from '../../../../primitives/Notice'
 import { TabBar } from '../../../../primitives/TabBar'
 import { EmptyState } from '../../../../shared/EmptyState'
 import { ListToolbar } from '../../../../shared/ListToolbar'
+import { LoadMoreButton } from '../../../../shared/LoadMoreButton'
 import { QueryState } from '../../../../shared/QueryState'
 import { useNewsletterRefusal } from '../newsletter-errors'
 import { RemoveSignupDialog } from './SignupFormDialogs'
 import { SignupsTable } from './SignupsTable'
 import { signupFilterCounts } from './signup-model'
-
-const SEARCH_DELAY_MS = 300
 
 /**
  * Who came in through the form, person by person. The server holds them: the
@@ -37,24 +35,7 @@ export const SignupsTab = ({ form, onOpenRecord }: {
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
   const [show, setShow] = useTabParam<NewsletterSignupFilter>('show', NEWSLETTER_SIGNUP_FILTERS, 'all')
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
-  const [draft, setDraft] = useState(query)
-  const [synced, setSynced] = useState(query)
-  if (synced !== query) {
-    setSynced(query)
-    setDraft(query)
-  }
-  useEffect(() => {
-    if (draft.trim() === query) return undefined
-    const timer = window.setTimeout(() => setParams((previous) => {
-      const next = new URLSearchParams(previous)
-      if (draft.trim()) next.set('q', draft.trim())
-      else next.delete('q')
-      return next
-    }, { replace: true }), SEARCH_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [draft, query, setParams])
+  const { committed: query, draft, setDraft } = useDebouncedSearchParam('q')
 
   const signups = useSignups(form.id, show, query)
   const resend = useResendSignupConfirmation()

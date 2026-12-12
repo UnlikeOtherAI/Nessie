@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { faCamera } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import type { BoardTaskRecord, TaskAttachmentRecord } from '@nessie/schemas'
+
+import { Icon } from '../../components/primitives/icons'
 
 import { Dialog } from '../../components/shared/Dialog'
 import { FormField } from '../../components/shared/FormField'
@@ -163,7 +163,7 @@ export const ItemSheet = ({ item, onClose, people }: {
         <div className="flist-sheet-photos">
           {photos.map((photo) => <Photo attachment={photo} key={photo.id} token={token} />)}
           <FamilyButton disabled={uploading} onClick={() => photoInput.current?.click()} tone="quiet">
-            <FontAwesomeIcon icon={faCamera} />
+            <Icon name="camera" />
             {uploading ? t('sheet.photoAdding') : photos.length > 0 ? t('sheet.photoAnother') : t('sheet.photoAdd')}
           </FamilyButton>
           <input

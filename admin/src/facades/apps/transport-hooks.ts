@@ -1,8 +1,5 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import { z } from 'zod'
-
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { APPS_QUERY_KEY } from './hooks'
 import { appKeys } from './keys'
 
@@ -15,34 +12,22 @@ const CatalogTransportSchema = z.object({
 })
 
 /** Owner-only editor reads just the saved destination and transport. */
-export const useCustomAppTransport = (appId: string, enabled: boolean) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useCustomAppTransport = (appId: string, enabled: boolean) =>
+  useApiQuery({
     enabled,
-    // The editor saves against the app it is on but shows the address and
-    // method this read returned, so another app's must never stand in.
     placeholderData: undefined,
+    queryFn: async (api) => {
+      const entry = CatalogTransportSchema.parse(
+        await api.get<unknown>(`/api/mcp/catalog/${encodeURIComponent(appId)}`),
+      )
+      return { transport: entry.defaultTransportConfig.transport, url: entry.defaultTransportConfig.url }
+    },
     queryKey: appKeys.transport(appId),
-    queryFn: async () => {
-      const entry = CatalogTransportSchema.parse(await apiClient.get<unknown>(
-        `/api/mcp/catalog/${encodeURIComponent(appId)}`,
-      ))
-      return {
-        transport: entry.defaultTransportConfig.transport,
-        url: entry.defaultTransportConfig.url,
-      }
-    },
   })
-}
 
-export const useCorrectCustomAppTransport = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ appId, transport }: { appId: string; transport: 'http' | 'sse' }) =>
-      apiClient.patch<unknown>(`/api/mcp/catalog/${encodeURIComponent(appId)}/transport`, { transport }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
-    },
+export const useCorrectCustomAppTransport = () =>
+  useApiMutation({
+    invalidate: [APPS_QUERY_KEY],
+    mutationFn: (api, { appId, transport }: { appId: string; transport: 'http' | 'sse' }) =>
+      api.patch<unknown>(`/api/mcp/catalog/${encodeURIComponent(appId)}/transport`, { transport }),
   })
-}

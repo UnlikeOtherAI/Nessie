@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useCloudBrowserConnections, useDisconnectCloudBrowser } from '../../facades/browser-cloud/hooks'
 import { CloudBrowserConnectionForm } from '../../components/features/browser-cloud/CloudBrowserConnectionForm'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import { FormError } from '../../components/shared/FormActions'
 
 /** Reachable from Super users; every credential API independently requires a human superuser. */
@@ -69,19 +69,16 @@ export const CloudBrowserSettingsPage = () => {
             ) : null}
           </>
         )}
-        <FormError>{disconnect.isError ? t('cloud.disconnectFailed') : null}</FormError>
       </section>
-      <ConfirmDialog
+      <ConfirmMutationDialog
         open={confirming}
         title={t('cloud.disconnectTitle')}
         body={t('platform.disconnectWarning')}
         confirmLabel={t('cloud.disconnect')}
-        destructive
-        pending={disconnect.isPending}
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => {
-          if (connection) disconnect.mutate(connection.id, { onSuccess: () => setConfirming(false) })
-        }}
+        errorFallback={t('cloud.disconnectFailed')}
+        mutation={disconnect}
+        variables={connection?.id ?? null}
+        onClose={() => setConfirming(false)}
       />
     </SettingsPanel>
   )

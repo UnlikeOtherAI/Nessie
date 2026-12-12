@@ -1,7 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../../components/primitives/icons'
 import type {
   UserStatusRecord,
   UserStatusScheduleKind,
@@ -308,7 +307,7 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
       ) : (
         <div>
           <button className="admin-button admin-button-secondary" onClick={() => setEditorOpen(true)} type="button">
-            <FontAwesomeIcon aria-hidden icon={faPlus} />{t('statuses.addSchedule')}
+            <Icon name="plus" size="sm" />{t('statuses.addSchedule')}
           </button>
         </div>
       )}

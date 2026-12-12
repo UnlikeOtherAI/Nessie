@@ -1,20 +1,32 @@
 import type { ComponentType } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { TableRowSlot } from '../components/features/tables/grid/TableRowSlot'
-import { TableImportSlot } from '../components/features/tables/import/TableImportSlot'
-import { TablesBinScreen } from '../components/features/tables/list/TablesBinScreen'
-import { TablesHome } from '../components/features/tables/list/TablesHome'
+import { lazyDoorway } from '../hooks/lazy-doorway'
 import { TablesMark } from '../components/features/tables/TablesIcon'
 import { useTablesPaths } from '../components/features/tables/paths'
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { TableScreen } from '../components/features/tables/page/TableScreen'
 import { isTableNotAvailable, useTable } from '../components/features/tables/api'
 import { TableOpenFailed } from '../components/features/tables/page/TableOpenFailed'
 import { Skeleton } from '../components/primitives/Skeleton'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useTablesEnabled } from '../components/features/tables/useTablesEnabled'
 import { NotFoundPage } from './NotFoundPage'
+
+const TableRowSlot = lazyDoorway(
+  () => import('../components/features/tables/grid/TableRowSlot').then((module) => module.TableRowSlot),
+)
+const TableImportSlot = lazyDoorway(
+  () => import('../components/features/tables/import/TableImportSlot').then((module) => module.TableImportSlot),
+)
+const TablesBinScreen = lazyDoorway(
+  () => import('../components/features/tables/list/TablesBinScreen').then((module) => module.TablesBinScreen),
+)
+const TablesHome = lazyDoorway(
+  () => import('../components/features/tables/list/TablesHome').then((module) => module.TablesHome),
+)
+const TableScreen = lazyDoorway(
+  () => import('../components/features/tables/page/TableScreen').then((module) => module.TableScreen),
+)
 
 // Tables' routes, in Docs and in a project's Docs (navigation/tables-surfaces.ts).
 // docs/plans/2026-11-17-team-databases/interface.md

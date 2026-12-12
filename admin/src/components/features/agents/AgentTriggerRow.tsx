@@ -1,18 +1,17 @@
 import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
 import type { AgentTriggerActivityRecord, AgentTriggerRecord } from '../../../lib/api-client'
 import { triggerStateSentence } from '../../../lib/status-sentences'
+import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { EmailTriggerSourceSummary } from '../triggers/EmailTriggerPresentation'
 import { TriggerRunState } from '../triggers/TriggerRunState'
 import { TriggerVisibilityPill } from '../triggers/TriggerVisibilityField'
 import { isEmailReceivedTrigger } from '../triggers/email-trigger-form'
 import {
-  TRIGGER_TYPE_ICONS,
+  TRIGGER_TYPE_ICON_NAMES,
   canRunTriggerNow,
   formatTimestamp,
   getScheduleSummary,
@@ -86,9 +85,10 @@ export const AgentTriggerRow = ({
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 py-4" data-testid="agent-trigger-row">
       <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
-        <FontAwesomeIcon
-          className={`mt-1 h-3.5 w-3.5 shrink-0 ${stoppedTicketTrigger ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--tx3)]'}`}
-          icon={stoppedTicketTrigger ? faXmark : TRIGGER_TYPE_ICONS[trigger.type]}
+        <Icon
+          className={`mt-1 ${stoppedTicketTrigger ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--tx3)]'}`}
+          name={stoppedTicketTrigger ? 'x' : TRIGGER_TYPE_ICON_NAMES[trigger.type]}
+          size="sm"
         />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

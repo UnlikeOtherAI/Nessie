@@ -1,38 +1,64 @@
-import { OwnPayslipPage } from '../components/features/finance/employee/OwnPayslipPage'
-import { EmployeeFinancePage } from '../components/features/finance/employee/EmployeeFinancePage'
-import { FinanceSettingsRedirect } from '../navigation/FinanceSettingsRedirect'
-import { z } from 'zod'
-import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
-import { BankWorkspace } from '../components/features/finance/bank/BankWorkspace'
-import { UnpaidBills } from '../components/features/finance/payables/UnpaidBills'
-import { unpaidBillsPath } from '../facades/finance-payables/model'
-import { MonthlyAccountantPackage } from '../components/features/finance/cash/MonthlyAccountantPackage'
-import { CashListEditor } from '../components/features/finance/cash/CashListEditor'
-import { CashWorkspace } from '../components/features/finance/cash/CashWorkspace'
-import { CashTemplates } from '../components/features/finance/cash/CashTemplates'
-import { CashSchedules } from '../components/features/finance/cash/CashSchedules'
-import { CashOperationLookup } from '../components/features/finance/cash/CashOperationLookup'
-import { ConnectedFinanceNativeProvider } from '../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
-import { FinanceDraftInventory } from '../components/features/finance/drafts/FinanceDraftInventory'
-import { FinanceDraftEditor } from '../components/features/finance/drafts/FinanceDraftEditor'
+import '../components/features/finance/finance-controls.css'
+import '../components/features/finance/finance-date-input.css'
+import { lazy, Suspense } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { FinanceLiveHelp } from '../components/features/finance/help/FinanceLiveHelp'
-import { FinanceLiveClients } from '../components/features/finance/live/FinanceLiveClients'
-import { ClientFinanceContext } from '../components/features/finance/live/ClientFinanceContext'
+import { z } from 'zod'
+import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
+import { Icon } from '../components/primitives/icons'
+import { Skeleton } from '../components/primitives/Skeleton'
+import { PageBody } from '../components/shared/PageBody'
+import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { FinanceClientState } from '../components/features/finance/live/FinanceClientState'
+import { ConnectedFinanceNativeProvider } from '../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
+import { FinanceLiveHelp } from '../components/features/finance/help/FinanceLiveHelp'
 import { useFinanceClientAdmission } from '../facades/finance-clients/hooks'
 import { financeRouteReference } from '../facades/finance-clients/model'
-import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { PageBody } from '../components/shared/PageBody'
-import { FinanceNativeHome } from '../components/features/finance/native-summary/FinanceNativeHome'
-import { FinanceInvoiceInventory } from '../components/features/finance/native-summary/FinanceInvoiceInventory'
-import { FinanceNativeRoute } from '../components/features/finance/native-summary/FinanceNativeRoute'
-import { FinanceNativeIssueDoorway } from '../components/features/finance/native-summary/FinanceNativeIssueDoorway'
-import { GeneralLedgerWorkspace } from '../components/features/finance/general-ledger/GeneralLedgerWorkspace'
 import { generalLedgerPath } from '../facades/finance-general-ledger'
-import { Icon } from '../components/primitives/icons'
+import { unpaidBillsPath } from '../facades/finance-payables/model'
+import { FinanceSettingsRedirect } from '../navigation/FinanceSettingsRedirect'
 import { useOpenRoute } from '../navigation/useOpenRoute'
+
+const OwnPayslipPage = lazy(() =>
+  import('../components/features/finance/employee/OwnPayslipPage').then((m) => ({ default: m.OwnPayslipPage })))
+const EmployeeFinancePage = lazy(() =>
+  import('../components/features/finance/employee/EmployeeFinancePage').then((m) => ({ default: m.EmployeeFinancePage })))
+const BankWorkspace = lazy(() =>
+  import('../components/features/finance/bank/BankWorkspace').then((m) => ({ default: m.BankWorkspace })))
+const UnpaidBills = lazy(() =>
+  import('../components/features/finance/payables/UnpaidBills').then((m) => ({ default: m.UnpaidBills })))
+const MonthlyAccountantPackage = lazy(() =>
+  import('../components/features/finance/cash/MonthlyAccountantPackage').then((m) => ({ default: m.MonthlyAccountantPackage })))
+const CashListEditor = lazy(() =>
+  import('../components/features/finance/cash/CashListEditor').then((m) => ({ default: m.CashListEditor })))
+const CashWorkspace = lazy(() =>
+  import('../components/features/finance/cash/CashWorkspace').then((m) => ({ default: m.CashWorkspace })))
+const CashTemplates = lazy(() =>
+  import('../components/features/finance/cash/CashTemplates').then((m) => ({ default: m.CashTemplates })))
+const CashSchedules = lazy(() =>
+  import('../components/features/finance/cash/CashSchedules').then((m) => ({ default: m.CashSchedules })))
+const CashOperationLookup = lazy(() =>
+  import('../components/features/finance/cash/CashOperationLookup').then((m) => ({ default: m.CashOperationLookup })))
+const FinanceDraftInventory = lazy(() =>
+  import('../components/features/finance/drafts/FinanceDraftInventory').then((m) => ({ default: m.FinanceDraftInventory })))
+const FinanceDraftEditor = lazy(() =>
+  import('../components/features/finance/drafts/FinanceDraftEditor').then((m) => ({ default: m.FinanceDraftEditor })))
+const FinanceLiveClients = lazy(() =>
+  import('../components/features/finance/live/FinanceLiveClients').then((m) => ({ default: m.FinanceLiveClients })))
+const ClientFinanceContext = lazy(() =>
+  import('../components/features/finance/live/ClientFinanceContext').then((m) => ({ default: m.ClientFinanceContext })))
+const FinanceNativeHome = lazy(() =>
+  import('../components/features/finance/native-summary/FinanceNativeHome').then((m) => ({ default: m.FinanceNativeHome })))
+const FinanceInvoiceInventory = lazy(() =>
+  import('../components/features/finance/native-summary/FinanceInvoiceInventory').then((m) => ({ default: m.FinanceInvoiceInventory })))
+const FinanceNativeRoute = lazy(() =>
+  import('../components/features/finance/native-summary/FinanceNativeRoute').then((m) => ({ default: m.FinanceNativeRoute })))
+const FinanceNativeIssueDoorway = lazy(() =>
+  import('../components/features/finance/native-summary/FinanceNativeIssueDoorway').then((m) => ({ default: m.FinanceNativeIssueDoorway })))
+const GeneralLedgerWorkspace = lazy(() =>
+  import('../components/features/finance/general-ledger/GeneralLedgerWorkspace').then((m) => ({ default: m.GeneralLedgerWorkspace })))
+
+const routeFallback = <Skeleton className="p-6" variant="detail" />
 
 const FinancePageContent = () => {
   const params = useParams()
@@ -70,7 +96,9 @@ const FinancePageContent = () => {
   if (draftInventory) return <FinanceDraftInventory key={admission.identity} />
   if (draftDetail) return z.string().uuid().safeParse(params.draftId).success ? <FinanceDraftEditor
     key={admission.identity + params.draftId} id={params.draftId!}
-    renderIssueAction={record => <FinanceNativeIssueDoorway draftId={record.id} />} />
+    renderIssueAction={record => (
+      <Suspense fallback={null}><FinanceNativeIssueDoorway draftId={record.id} /></Suspense>
+    )} />
     : <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader title={t('drafts.editorTitle')} onBack={() => { void open('/finance/live/drafts') }} />
       <PageBody><FinanceClientState state="invalid_route" /></PageBody>
@@ -101,12 +129,20 @@ const FinancePageContent = () => {
 export const FinancePage = () => {
   const { pathname, search } = useLocation()
   const employeeScope = useFinanceClientAdmission()
-  if (pathname.startsWith('/finance/live/me/payslips/')) return <OwnPayslipPage key={employeeScope.identity + pathname} />
-  if (pathname === '/finance/live/me' || pathname.startsWith('/finance/live/me/receipts/'))
-    return <EmployeeFinancePage key={employeeScope.identity + pathname} />
-  if (pathname === '/finance/live/cash/receipts' && new URLSearchParams(search).get('tab') === 'review')
-    return <EmployeeFinancePage key={employeeScope.identity + search} staff />
+  if (pathname.startsWith('/finance/live/me/payslips/')) {
+    return <Suspense fallback={routeFallback}><OwnPayslipPage key={employeeScope.identity + pathname} /></Suspense>
+  }
+  if (pathname === '/finance/live/me' || pathname.startsWith('/finance/live/me/receipts/')) {
+    return <Suspense fallback={routeFallback}><EmployeeFinancePage key={employeeScope.identity + pathname} /></Suspense>
+  }
+  if (pathname === '/finance/live/cash/receipts' && new URLSearchParams(search).get('tab') === 'review') {
+    return <Suspense fallback={routeFallback}>
+      <EmployeeFinancePage key={employeeScope.identity + search} staff />
+    </Suspense>
+  }
   return <ConnectedFinanceNativeProvider>
-    <FinanceLiveHelp><FinancePageContent /></FinanceLiveHelp>
+    <FinanceLiveHelp>
+      <Suspense fallback={routeFallback}><FinancePageContent /></Suspense>
+    </FinanceLiveHelp>
   </ConnectedFinanceNativeProvider>
 }

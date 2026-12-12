@@ -5,7 +5,6 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { Suspense, useEffect, useRef, useState } from 'react'
 
 import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAvatar'
-import { SessionDebugCode } from '../../components/shared/SessionDebugCode'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import { useNews } from '../../facades/announcements/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
@@ -26,6 +25,8 @@ import { useTranslation } from 'react-i18next'
 // (docs/standards/admin/first-load.md).
 const NewsDialog = lazyDoorway(() =>
   import('../../components/features/announcements/NewsDialog').then((module) => module.NewsDialog))
+const SessionDebugCode = lazyDoorway(() =>
+  import('../../components/shared/SessionDebugCode').then((module) => module.SessionDebugCode))
 
 type UserMenuTriggerProps = {
   className?: string
@@ -196,7 +197,11 @@ export const UserMenuTrigger = ({
         token={token}
         user={me.user}
       />}
-      {me.user.superAdmin ? <SessionDebugCode open={debugOpen} onClose={() => setDebugOpen(false)} /> : null}
+      {me.user.superAdmin && debugOpen ? (
+        <Suspense fallback={null}>
+          <SessionDebugCode open={debugOpen} onClose={() => setDebugOpen(false)} />
+        </Suspense>
+      ) : null}
       {newsOpen ? (
         <Suspense fallback={<Skeleton className="sr-only" variant="feed" />}>
           <NewsDialog onClose={() => setNewsOpen(false)} />

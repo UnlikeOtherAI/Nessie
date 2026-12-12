@@ -1,4 +1,3 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   AddGuidanceLineBody,
   GuidanceLine,
@@ -10,21 +9,11 @@ import type {
   UpdateMemberAgentHoursBody,
   UpdateMemberAllowedAgentsBody,
 } from '@nessie/schemas'
-
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { memberRulesKeys } from './keys'
 
-/**
- * A member's agent rules in the team the session is working in
- * (docs/standards/member-agent-rules.md): guidance, the list for every
- * supervised member, agent hours and the agents a supervised member may use.
- * The routes decide who may read and change them; these hooks only call them.
- */
-
 const memberPath = (userId: string): string => `/api/people/${encodeURIComponent(userId)}`
-
 const useSessionTeamId = (): string => useAuthSession().me?.context.teamId ?? ''
 
 /** Which guidance list a change is for. */
@@ -34,92 +23,83 @@ const listPath = (list: GuidanceList): string =>
   list.kind === 'member' ? `${memberPath(list.userId)}/guidance` : '/api/supervision/guidance'
 
 export const useMemberGuidance = (userId: string | null, enabled = true) => {
-  const api = useApiClient()
   const teamId = useSessionTeamId()
-  return useQuery<MemberGuidance>({
+  return useApiQuery<MemberGuidance>({
     enabled: Boolean(userId && teamId) && enabled,
+    path: `${memberPath(userId ?? '')}/guidance`,
     queryKey: memberRulesKeys.guidance(teamId, userId ?? ''),
-    queryFn: () => api.get(`${memberPath(userId ?? '')}/guidance`),
   })
 }
 
 export const useSupervisedMembersGuidance = (enabled = true) => {
-  const api = useApiClient()
   const teamId = useSessionTeamId()
-  return useQuery<SupervisedMembersGuidance>({
+  return useApiQuery<SupervisedMembersGuidance>({
     enabled: Boolean(teamId) && enabled,
+    path: '/api/supervision/guidance',
     queryKey: memberRulesKeys.supervisedGuidance(teamId),
-    queryFn: () => api.get('/api/supervision/guidance'),
   })
 }
 
 /** Add, change and remove a line of one list; each refreshes that list. */
 export const useGuidanceLineChanges = (list: GuidanceList) => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
   const teamId = useSessionTeamId()
-  const key = list.kind === 'member' ? memberRulesKeys.guidance(teamId, list.userId)
+  const key = list.kind === 'member'
+    ? memberRulesKeys.guidance(teamId, list.userId)
     : memberRulesKeys.supervisedGuidance(teamId)
-  const refresh = () => { void queryClient.invalidateQueries({ queryKey: key }) }
-  const add = useMutation({
-    mutationFn: (body: AddGuidanceLineBody) => api.post<GuidanceLine>(listPath(list), body),
-    onSuccess: refresh,
+  const add = useApiMutation<GuidanceLine, AddGuidanceLineBody>({
+    invalidate: [key],
+    mutationFn: (api, body) => api.post<GuidanceLine>(listPath(list), body),
   })
-  const update = useMutation({
-    mutationFn: ({ lineId, body }: { lineId: string; body: UpdateGuidanceLineBody }) =>
-      api.patch<GuidanceLine>(`${listPath(list)}/${encodeURIComponent(lineId)}`, body),
-    onSuccess: refresh,
+  const update = useApiMutation<GuidanceLine, { lineId: string; body: UpdateGuidanceLineBody }>({
+    invalidate: [key],
+    mutationFn: (api, { lineId, body }) => api.patch<GuidanceLine>(`${listPath(list)}/${encodeURIComponent(lineId)}`, body),
   })
-  const remove = useMutation({
-    mutationFn: (lineId: string) => api.delete<{ id: string }>(`${listPath(list)}/${encodeURIComponent(lineId)}`),
-    onSuccess: refresh,
+  const remove = useApiMutation<{ id: string }, string>({
+    invalidate: [key],
+    mutationFn: (api, lineId) => api.delete<{ id: string }>(`${listPath(list)}/${encodeURIComponent(lineId)}`),
   })
   return { add, update, remove }
 }
 
 export const useMemberAgentHours = (userId: string | null, enabled = true) => {
-  const api = useApiClient()
   const teamId = useSessionTeamId()
-  return useQuery<MemberAgentHours>({
+  return useApiQuery<MemberAgentHours>({
     enabled: Boolean(userId && teamId) && enabled,
+    path: `${memberPath(userId ?? '')}/agent-hours`,
     queryKey: memberRulesKeys.hours(teamId, userId ?? ''),
-    queryFn: () => api.get(`${memberPath(userId ?? '')}/agent-hours`),
   })
 }
 
 export const useUpdateMemberAgentHours = (userId: string) => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
   const teamId = useSessionTeamId()
-  return useMutation({
-    mutationFn: (body: UpdateMemberAgentHoursBody) => api.put<MemberAgentHours>(`${memberPath(userId)}/agent-hours`, body),
-    onSuccess: (saved: MemberAgentHours) => {
-      queryClient.setQueryData<MemberAgentHours>(memberRulesKeys.hours(teamId, userId),
-        (current) => ({ ...current, ...saved }))
+  return useApiMutation<MemberAgentHours, UpdateMemberAgentHoursBody>({
+    mutationFn: (api, body) => api.put<MemberAgentHours>(`${memberPath(userId)}/agent-hours`, body),
+    onSuccess: (saved, _body, { queryClient }) => {
+      queryClient.setQueryData<MemberAgentHours>(
+        memberRulesKeys.hours(teamId, userId), (current) => ({ ...current, ...saved }),
+      )
     },
   })
 }
 
 export const useMemberAllowedAgents = (userId: string | null, enabled = true) => {
-  const api = useApiClient()
   const teamId = useSessionTeamId()
-  return useQuery<MemberAllowedAgents>({
+  return useApiQuery<MemberAllowedAgents>({
     enabled: Boolean(userId && teamId) && enabled,
+    path: `${memberPath(userId ?? '')}/allowed-agents`,
     queryKey: memberRulesKeys.allowedAgents(teamId, userId ?? ''),
-    queryFn: () => api.get(`${memberPath(userId ?? '')}/allowed-agents`),
   })
 }
 
 export const useUpdateMemberAllowedAgents = (userId: string) => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
   const teamId = useSessionTeamId()
-  return useMutation({
-    mutationFn: (body: UpdateMemberAllowedAgentsBody) =>
-      api.put<MemberAllowedAgents>(`${memberPath(userId)}/allowed-agents`, body),
-    onSuccess: (saved: MemberAllowedAgents) => {
-      queryClient.setQueryData<MemberAllowedAgents>(memberRulesKeys.allowedAgents(teamId, userId),
-        (current) => ({ ...current, ...saved }))
+  return useApiMutation<MemberAllowedAgents, UpdateMemberAllowedAgentsBody>({
+    mutationFn: (api, body) => api.put<MemberAllowedAgents>(`${memberPath(userId)}/allowed-agents`, body),
+    onSuccess: (saved, _body, { queryClient }) => {
+      queryClient.setQueryData<MemberAllowedAgents>(
+        memberRulesKeys.allowedAgents(teamId, userId),
+        (current) => ({ ...current, ...saved }),
+      )
     },
   })
 }

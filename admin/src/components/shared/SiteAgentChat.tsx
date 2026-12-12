@@ -1,3 +1,4 @@
+import './site-agent-product.css'
 import type { SiteAgentFrameTransport } from '@nessie/site-agent-browser'
 import { MessageMarkdown } from './MessageMarkdown'
 import { SiteAgentHostResourceCard } from './SiteAgentHostResourceCard'

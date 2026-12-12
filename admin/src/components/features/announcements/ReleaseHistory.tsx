@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { announcementKeys } from '../../../facades/announcements/keys'
 import { readAdminReleaseHistory, type PublishedAdminRelease } from '../../../lib/admin-release-notes'
 import { Skeleton } from '../../primitives/Skeleton'
 import { AdminReleaseNotes } from '../../shared/AdminReleaseNotes'
@@ -29,7 +30,7 @@ export const ReleaseHistory = () => {
   const { t } = useTranslation('nativeShell')
   const [shown, setShown] = useState(PAGE_SIZE)
   const history = useQuery({
-    queryKey: ['admin-release-history'],
+    queryKey: announcementKeys.releaseHistory,
     queryFn: ({ signal }) => readAdminReleaseHistory(signal),
     retry: false,
   })

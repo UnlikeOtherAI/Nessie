@@ -1,5 +1,5 @@
 import type { NavigationStyle } from '../../../../lib/navigation-style'
-import { AGENT_CONVERSATION_BROWSER_PAGE_SIZE } from './AgentConversationBrowser'
+import { AGENT_CONVERSATION_BROWSER_PAGE_SIZE } from './column-width'
 import { SIDEBAR_TREE_PAGE_SIZE } from '../../../../facades/agents/conversations/sidebar-tree-window'
 
 /**

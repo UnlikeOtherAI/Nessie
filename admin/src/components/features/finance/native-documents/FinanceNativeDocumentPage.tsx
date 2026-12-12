@@ -14,12 +14,9 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { Icon } from '../../../primitives/icons'
-import { DocumentCoverage } from './DocumentCoverage'
-import { DocumentState } from './DocumentState'
-import { DocumentCommercial } from './DocumentCommercial'
-import { DocumentAmounts } from './DocumentAmounts'
-import { DocumentRecovery } from './DocumentRecovery'
-import { DocumentArtifacts } from './DocumentArtifacts'
+import {
+  DocumentAmounts, DocumentArtifacts, DocumentCommercial, DocumentCoverage, DocumentRecovery, DocumentState,
+} from './DocumentSections'
 import { DocumentDebtProposals } from './DocumentDebtProposals'
 
 export type FinanceNativeDocumentActionContext = { document: FinanceNativeDocument;

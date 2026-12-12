@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TaskLabelRecord } from '@nessie/schemas'
+import { Icon } from '../../../components/primitives/icons'
 import { LabelPill } from '../../../components/primitives/LabelPill'
-import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../../components/shared/ConfirmMutationDialog'
 import { Input } from '../../../components/shared/FormControls'
 import { ColorSwatchPicker } from '../../../components/shared/ColorSwatchPicker'
 import { Section } from '../../../components/shared/PageBody'
@@ -123,7 +122,7 @@ const LabelRow = ({ boardId, canAdminister, label, onSaveError, onSaved, project
             onClick={() => setRenaming(true)}
             type="button"
           >
-            <FontAwesomeIcon icon={faPen} />
+            <Icon name="pencil" size="sm" />
           </button>
         ) : null}
         {provider ? <span className="text-xs text-[color:var(--tx3)]">{provider}</span> : null}
@@ -152,7 +151,7 @@ const LabelRow = ({ boardId, canAdminister, label, onSaveError, onSaved, project
               onClick={() => setDeleteOpen(true)}
               type="button"
             >
-              <FontAwesomeIcon icon={faTrash} />
+              <Icon name="trash" size="sm" />
             </button>
           ) : null}
         </span>
@@ -162,22 +161,18 @@ const LabelRow = ({ boardId, canAdminister, label, onSaveError, onSaved, project
       ) : null}
       {nameError ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{nameError}</p> : null}
 
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={ticketCount(label.taskCount, t)
           ? t('labelSettings.deleteBody', { count: label.taskCount })
           : t('labelSettings.noTicketCarries')}
         confirmLabel={t('labelSettings.deleteLabel')}
-        destructive
-        onCancel={() => setDeleteOpen(false)}
-        onConfirm={() => {
-          setDeleteOpen(false)
-          remove.mutate(label.id, {
-            onError: (cause) => onSaveError(formErrorMessage(cause, t('labelSettings.deleteError'))),
-            onSuccess: onSaved,
-          })
-        }}
+        errorFallback={t('labelSettings.deleteError')}
+        mutation={remove}
+        onClose={() => setDeleteOpen(false)}
+        onSuccess={onSaved}
         open={deleteOpen}
         title={t('labelSettings.deleteTitle', { name: label.name })}
+        variables={label.id}
       />
     </li>
   )

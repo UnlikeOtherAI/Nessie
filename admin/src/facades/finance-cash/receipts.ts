@@ -2,39 +2,36 @@ import { ApiClientError } from '@nessie/client-core'
 import { FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION,
   FinanceCashDuplicateReceiptSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptMatchPageSchema,
   type FinanceCashReceiptMatchPage, type FinanceCashCommand, type FinanceCashReceiptDetail, type FinanceCashReceiptSnapshot } from '@nessie/schemas/finance-cash'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 import type { FinanceFact, FinanceFactGroup, FinanceTableModel } from '../../lib/interface/catalogue.generated'
 import { formatNativeSummaryAmount } from '../finance-native-summary/presentation'
+import { useScopedFinanceRead } from '../finance-shared/read'
 import { cashPagePath, type CashText } from './presentation'
 
 export const cashReceiptPath = (id: string) => cashPagePath('receipts') + '/' + id
 export const cashReceiptOriginalPath = (id: string) => '/api/finance/cash/receipts/' + id + '/original'
 
-export function useCashReceipt(id: string, page: number, enabled: boolean) {
-  const api = useApiClient()
-  const admission = useFinancePageAdmission()
-  return useFinancePageRead(['cashReceipt', id, page], async () => {
-    const result = await api.get('/api/finance/cash/receipts/' + id + '?page=' + page, FinanceCashReceiptDetailSchema,
-      { [FINANCE_CASH_RECEIPT_DETAIL_HEADER]: FINANCE_CASH_RECEIPT_DETAIL_VERSION })
-    if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
-      || result.id !== id || result.historyPage !== page) throw new Error('Cash receipt scope mismatch')
-    return result
-  }, enabled)
-}
+export const useCashReceipt = (id: string, page: number, enabled: boolean) => useScopedFinanceRead(
+  ['cashReceipt', id, page],
+  `/api/finance/cash/receipts/${id}?page=${page}`,
+  FinanceCashReceiptDetailSchema,
+  {
+    enabled,
+    headers: { [FINANCE_CASH_RECEIPT_DETAIL_HEADER]: FINANCE_CASH_RECEIPT_DETAIL_VERSION },
+    scopeError: 'Cash receipt scope mismatch',
+    verify: result => result.id === id && result.historyPage === page,
+  },
+)
 
-export function useCashReceiptMatches(source: FinanceCashReceiptMatchPage['source'], id: string, page: number) {
-  const api = useApiClient()
-  const admission = useFinancePageAdmission()
-  return useFinancePageRead(['cashReceiptMatches', source, id, page], async () => {
-    const result = FinanceCashReceiptMatchPageSchema.parse(
-      await api.get('/api/finance/cash/receipt-matches/' + source + '/' + id + '?page=' + page),
-    )
-    if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
-      || result.source !== source || result.sourceId !== id || result.page !== page) throw new Error('Cash match scope mismatch')
-    return result
-  }, true)
-}
+export const useCashReceiptMatches = (source: FinanceCashReceiptMatchPage['source'], id: string, page: number) =>
+  useScopedFinanceRead(
+    ['cashReceiptMatches', source, id, page],
+    `/api/finance/cash/receipt-matches/${source}/${id}?page=${page}`,
+    FinanceCashReceiptMatchPageSchema,
+    {
+      scopeError: 'Cash match scope mismatch',
+      verify: result => result.source === source && result.sourceId === id && result.page === page,
+    },
+  )
 
 export function cashReceiptMatchCommand(source: FinanceCashReceiptMatchPage['source'], sourceId: string,
   candidate: FinanceCashReceiptMatchPage['candidates'][number]): FinanceCashCommand {

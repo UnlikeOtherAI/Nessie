@@ -1,4 +1,3 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   AgentStoreDraftBody,
   AgentStoreDraftResult,
@@ -12,62 +11,42 @@ import type {
   AgentStoreVersionItemDetail,
   AgentStoreVersionPatch,
 } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { agentStoreKeys } from './keys'
-
-/**
- * Publishing an agent to the store: what could travel, the prepared version a
- * publisher reads and corrects, and the press that lists it or sends it for
- * review (docs/plans/2026-10-05-agent-store/04-ui.md §4).
- */
 
 const agentPath = (agentId: string | undefined): string => `/api/agents/${encodeURIComponent(agentId ?? '')}`
 const versionPath = (versionId: string | undefined): string =>
   `/api/agent-store/versions/${encodeURIComponent(versionId ?? '')}`
 
-/** One agent's place in the store: whether it can be published, by this person, and what is open. */
-export const useAgentStorePublication = (agentId: string | undefined, enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentStorePublication>({
+export const useAgentStorePublication = (agentId: string | undefined, enabled = true) =>
+  useApiQuery<AgentStorePublication>({
     enabled: enabled && Boolean(agentId),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    path: `${agentPath(agentId)}/store`,
     queryKey: agentStoreKeys.publication(agentId),
-    queryFn: () => apiClient.get(`${agentPath(agentId)}/store`),
   })
-}
 
-export const useAgentStoreInventory = (agentId: string | undefined, enabled: boolean) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentStoreInventory>({
+export const useAgentStoreInventory = (agentId: string | undefined, enabled: boolean) =>
+  useApiQuery<AgentStoreInventory>({
     enabled: enabled && Boolean(agentId),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    path: `${agentPath(agentId)}/store/inventory`,
     queryKey: agentStoreKeys.inventory(agentId),
-    queryFn: () => apiClient.get(`${agentPath(agentId)}/store/inventory`),
   })
-}
 
-/** The agents this person may edit, for the picker behind "Publish an agent". Read when it opens. */
-export const usePublishableAgents = (enabled: boolean) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentStorePublishableAgentsResponse>({
+export const usePublishableAgents = (enabled: boolean) =>
+  useApiQuery<AgentStorePublishableAgentsResponse>({
     enabled,
+    path: '/api/agent-store/publishable-agents',
     queryKey: agentStoreKeys.publishableAgents,
-    queryFn: () => apiClient.get('/api/agent-store/publishable-agents'),
   })
-}
 
-export const useMyAgentListings = (enabled: boolean) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentStoreMineResponse>({
+export const useMyAgentListings = (enabled: boolean) =>
+  useApiQuery<AgentStoreMineResponse>({
     enabled,
+    path: '/api/agent-store/mine',
     queryKey: agentStoreKeys.mine,
-    queryFn: () => apiClient.get('/api/agent-store/mine'),
   })
-}
 
 /** How often step 2 re-reads a version while anything in it is being prepared or checked. */
 export const AGENT_STORE_PREPARING_POLL_MS = 2_000
@@ -77,126 +56,100 @@ export const isAgentStoreVersionBusy = (version: AgentStoreVersionDetail | undef
   && (version.status === 'preparing'
     || version.items.some((item) => item.state === 'pending' || item.state === 'checking'))
 
-/**
- * A version as its managers see it. It polls while the worker is preparing or
- * re-checking, and not otherwise — there is no realtime kind for the store.
- */
-export const useAgentStoreVersion = (versionId: string | undefined) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentStoreVersionDetail>({
+export const useAgentStoreVersion = (versionId: string | undefined) =>
+  useApiQuery<AgentStoreVersionDetail>({
     enabled: Boolean(versionId),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    path: versionPath(versionId),
     queryKey: agentStoreKeys.version(versionId),
-    queryFn: () => apiClient.get(versionPath(versionId)),
     refetchInterval: (query) =>
       isAgentStoreVersionBusy(query.state.data) ? AGENT_STORE_PREPARING_POLL_MS : false,
   })
-}
 
-/**
- * One item with its text, its original and its findings' reasons. `revision`
- * is the item's digest state as the version read reports it, so an item that
- * was re-checked is re-read.
- */
 export const useAgentStoreVersionItem = (
   versionId: string | undefined,
   itemId: string | undefined,
   revision: string,
-) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentStoreVersionItemDetail>({
+) =>
+  useApiQuery<AgentStoreVersionItemDetail>({
     enabled: Boolean(versionId) && Boolean(itemId),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    path: `${versionPath(versionId)}/items/${encodeURIComponent(itemId ?? '')}`,
     queryKey: agentStoreKeys.versionItem(versionId, itemId, revision),
-    queryFn: () => apiClient.get(`${versionPath(versionId)}/items/${encodeURIComponent(itemId ?? '')}`),
   })
-}
 
-export const useCreateAgentStoreDraft = (agentId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (body: AgentStoreDraftBody) =>
-      apiClient.post<AgentStoreDraftResult>(`${agentPath(agentId)}/store/versions`, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: agentStoreKeys.all }),
+export const useCreateAgentStoreDraft = (agentId: string) =>
+  useApiMutation({
+    waitForInvalidation: true,
+    invalidate: [agentStoreKeys.all],
+    mutationFn: (api, body: AgentStoreDraftBody) =>
+      api.post<AgentStoreDraftResult>(`${agentPath(agentId)}/store/versions`, body),
   })
-}
 
 /** Every write to an open version: one hook, so each refreshes the same reads. */
 export const useAgentStoreVersionActions = (versionId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  const refreshVersion = async (): Promise<void> => {
-    await queryClient.invalidateQueries({ queryKey: agentStoreKeys.version(versionId) })
-  }
-  const refreshItem = async (itemId: string): Promise<void> => {
-    await Promise.all([
-      refreshVersion(),
-      // The prefix reaches every revision of the item's read.
-      queryClient.invalidateQueries({ queryKey: agentStoreKeys.versionItem(versionId, itemId).slice(0, 4) }),
-    ])
-  }
-  const refreshStore = async (): Promise<void> => {
-    await queryClient.invalidateQueries({ queryKey: agentStoreKeys.all })
-  }
+  const versionKey = [agentStoreKeys.version(versionId)] as const
+  const storeKey = [agentStoreKeys.all] as const
+  const itemKeys = (_r: unknown, input: { itemId: string }) => [
+    agentStoreKeys.version(versionId),
+    agentStoreKeys.versionItem(versionId, input.itemId).slice(0, 4),
+  ]
 
-  const patchVersion = useMutation({
-    mutationFn: (body: AgentStoreVersionPatch) => apiClient.patch(versionPath(versionId), body),
-    onSuccess: refreshVersion,
+  const patchVersion = useApiMutation({
+    waitForInvalidation: true,
+    invalidate: versionKey,
+    mutationFn: (api, body: AgentStoreVersionPatch) => api.patch(versionPath(versionId), body),
   })
-  const patchItem = useMutation({
-    mutationFn: (input: { itemId: string; patch: AgentStoreItemPatch }) =>
-      apiClient.patch(`${versionPath(versionId)}/items/${encodeURIComponent(input.itemId)}`, input.patch),
-    onSuccess: (_result, input) => refreshItem(input.itemId),
+  const patchItem = useApiMutation<unknown, { itemId: string; patch: AgentStoreItemPatch }>({
+    waitForInvalidation: true,
+    mutationFn: (api, input) =>
+      api.patch(`${versionPath(versionId)}/items/${encodeURIComponent(input.itemId)}`, input.patch),
+    invalidate: itemKeys,
   })
-  const decideFinding = useMutation({
-    mutationFn: (input: { findingId: string; itemId: string; keep: boolean }) =>
-      apiClient.put(
+  const decideFinding = useApiMutation<unknown, { findingId: string; itemId: string; keep: boolean }>({
+    waitForInvalidation: true,
+    mutationFn: (api, input) =>
+      api.put(
         `${versionPath(versionId)}/findings/${encodeURIComponent(input.findingId)}/decision`,
         { keep: input.keep },
       ),
-    onSuccess: (_result, input) => refreshItem(input.itemId),
+    invalidate: itemKeys,
   })
-  const prepareAgain = useMutation({
-    mutationFn: () => apiClient.post(`${versionPath(versionId)}/prepare`, {}),
-    onSuccess: refreshVersion,
+  const prepareAgain = useApiMutation({
+    waitForInvalidation: true,
+    invalidate: versionKey,
+    mutationFn: (api) => api.post(`${versionPath(versionId)}/prepare`, {}),
   })
-  const publish = useMutation({
-    mutationFn: () => apiClient.post<AgentStorePublishResult>(`${versionPath(versionId)}/publish`, {}),
-    onSuccess: refreshStore,
+  const publish = useApiMutation({
+    waitForInvalidation: true,
+    invalidate: storeKey,
+    mutationFn: (api) => api.post<AgentStorePublishResult>(`${versionPath(versionId)}/publish`, {}),
   })
-  const takeBack = useMutation({
-    mutationFn: () => apiClient.post(`${versionPath(versionId)}/take-back`, {}),
-    onSuccess: refreshStore,
+  const takeBack = useApiMutation({
+    waitForInvalidation: true,
+    invalidate: storeKey,
+    mutationFn: (api) => api.post(`${versionPath(versionId)}/take-back`, {}),
   })
-  const discard = useMutation({
-    mutationFn: () => apiClient.delete(versionPath(versionId)),
-    onSuccess: refreshStore,
+  const discard = useApiMutation({
+    waitForInvalidation: true,
+    invalidate: storeKey,
+    mutationFn: (api) => api.delete(versionPath(versionId)),
   })
 
   return { decideFinding, discard, patchItem, patchVersion, prepareAgain, publish, takeBack }
 }
 
-export const useWithdrawAgentListing = (slug: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: () => apiClient.post(`/api/agent-store/listings/${encodeURIComponent(slug)}/withdraw`, {}),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: agentStoreKeys.all }),
+export const useWithdrawAgentListing = (slug: string) =>
+  useApiMutation({
+    waitForInvalidation: true,
+    invalidate: [agentStoreKeys.all],
+    mutationFn: (api) => api.post(`/api/agent-store/listings/${encodeURIComponent(slug)}/withdraw`, {}),
   })
-}
 
-export const useRemoveAgentListing = (slug: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (reason: string) =>
-      apiClient.post(`/api/agent-store/listings/${encodeURIComponent(slug)}/remove`, { reason }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: agentStoreKeys.all }),
+export const useRemoveAgentListing = (slug: string) =>
+  useApiMutation({
+    waitForInvalidation: true,
+    invalidate: [agentStoreKeys.all],
+    mutationFn: (api, reason: string) =>
+      api.post(`/api/agent-store/listings/${encodeURIComponent(slug)}/remove`, { reason }),
   })
-}

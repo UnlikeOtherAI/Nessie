@@ -11,12 +11,11 @@ import {
   type SecretRow,
   type SecretsTab,
 } from '../../components/features/settings/SecretMetadataTable'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { InlineSwitch } from '../../components/shared/InlineSwitch'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useProjects } from '../../facades/projects/hooks'
 import {
   useCreateSecret,
@@ -134,17 +133,6 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
   )
   const pageRows = tabRows.slice(start, end)
 
-  const revoke = async (reference: string) => {
-    setFeedback(null)
-    try {
-      await revokeSecret.mutateAsync(reference)
-      setFeedback({ kind: 'success', message: t('secrets.revoked') })
-      setPendingRevoke(null)
-    } catch (caught) {
-      setFeedback({ kind: 'error', message: formErrorMessage(caught, t('secrets.revokeFailed')) })
-    }
-  }
-
   // Revoked keys are rarely looked at: one switch at the end of the tab row, not a tab of their own.
   const tabsRow = (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -243,17 +231,16 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
           secret={editing}
         />
       ) : null}
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={t('secrets.revokeConfirmation', { name: pendingRevoke ?? '' })}
         confirmLabel={t('secrets.revokeSecret')}
-        destructive
-        onCancel={() => setPendingRevoke(null)}
-        onConfirm={() => {
-          if (pendingRevoke) void revoke(pendingRevoke)
-        }}
+        errorFallback={t('secrets.revokeFailed')}
+        mutation={revokeSecret}
+        onClose={() => setPendingRevoke(null)}
+        onSuccess={() => setFeedback({ kind: 'success', message: t('secrets.revoked') })}
         open={pendingRevoke != null}
-        pending={revokeSecret.isPending}
         title={t('secrets.revokeKeyTitle')}
+        variables={pendingRevoke}
       />
     </SettingsPanel>
   )

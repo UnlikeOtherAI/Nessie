@@ -1,35 +1,36 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'
-import { useMutation } from '../../providers/useContentMutation'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { withQueryParams } from '../../lib/url'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { kelpieKeys } from './keys'
 
 export const useKelpieDevices = (enabled = true) => {
-  const api = useApiClient()
   const { me } = useAuthSession()
-  return useQuery({
+  return useApiQuery<KelpieAccountDevice[]>({
+    enabled: enabled && Boolean(me),
+    path: '/api/kelpie/devices',
+    placeholderData: undefined,
     queryKey: kelpieKeys.devices(me?.context.organizationId, me?.user.id, me?.context.teamId),
-    queryFn: () => api.get<KelpieAccountDevice[]>('/api/kelpie/devices'),
-    enabled: enabled && Boolean(me), refetchInterval: 5_000, placeholderData: undefined,
+    refetchInterval: 5_000,
   })
 }
+
 export const useKelpieJobs = (threadId?: string, enabled = true) => {
-  const api = useApiClient()
   const { me } = useAuthSession()
-  return useQuery({
+  return useApiQuery<KelpieJobSummary[]>({
+    enabled: enabled && Boolean(me),
+    path: withQueryParams('/api/kelpie/jobs', { threadId }),
+    placeholderData: undefined,
     queryKey: kelpieKeys.jobs(me?.context.organizationId, me?.user.id, me?.context.teamId, threadId),
-    queryFn: () => api.get<KelpieJobSummary[]>(`/api/kelpie/jobs${threadId ? `?threadId=${threadId}` : ''}`),
-    enabled: enabled && Boolean(me), refetchInterval: 5_000, placeholderData: undefined,
+    refetchInterval: 5_000,
   })
 }
-export const useKelpieControl = () => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (action: { kind: 'revoke' | 'allow' | 'stop'; id: string }) => action.kind !== 'stop'
-      ? api.post(`/api/kelpie/devices/${action.id}/${action.kind}`, {})
-      : api.delete(`/api/kelpie/jobs/${action.id}`),
-    onSuccess: () => { void cache.invalidateQueries({ queryKey: kelpieKeys.all }) },
+
+export const useKelpieControl = () =>
+  useApiMutation<unknown, { kind: 'revoke' | 'allow' | 'stop'; id: string }>({
+    invalidate: [kelpieKeys.all],
+    mutationFn: (api, action) =>
+      action.kind !== 'stop'
+        ? api.post(`/api/kelpie/devices/${action.id}/${action.kind}`, {})
+        : api.delete(`/api/kelpie/jobs/${action.id}`),
   })
-}

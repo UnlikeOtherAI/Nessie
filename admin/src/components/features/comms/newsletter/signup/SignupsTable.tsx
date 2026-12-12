@@ -1,10 +1,9 @@
-import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NewsletterRecordRef, NewsletterSignup } from '@nessie/schemas'
 
-import { ContextMenu, type ContextMenuItem } from '../../../../overlays/ContextMenu'
-import { Icon } from '../../../../primitives/icons'
+import type { ContextMenuItem } from '../../../../overlays/ContextMenu'
 import { Pill } from '../../../../primitives/Pill'
+import { ActionMenuButton } from '../../../../shared/ActionMenuButton'
 import { DataTable } from '../../../../shared/DataTable'
 import { formatMoment } from '../newsletter-format'
 import { SIGNUP_STATE_TONE, signupName } from './signup-model'
@@ -16,8 +15,6 @@ const RowMenu = ({ onOpenRecord, onRemove, onResend, signup }: {
   signup: NewsletterSignup
 }) => {
   const { t } = useTranslation('commsNewsletter')
-  const button = useRef<HTMLButtonElement | null>(null)
-  const [open, setOpen] = useState(false)
   const items: ContextMenuItem[] = [
     ...(signup.state === 'pending' ? [{
       iconName: 'mail' as const, id: 'resend', kind: 'item' as const, label: t('forms.signups.resend'),
@@ -31,20 +28,13 @@ const RowMenu = ({ onOpenRecord, onRemove, onResend, signup }: {
     { destructive: true, iconName: 'trash', id: 'remove', kind: 'item', label: t('forms.remove.confirm'), onSelect: () => onRemove(signup) },
   ]
   return (
-    <>
-      <button
-        aria-haspopup="menu"
-        aria-label={t('table.actionsFor', { name: signupName(signup) })}
+    <div onClick={(event) => event.stopPropagation()}>
+      <ActionMenuButton
         className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
-        onClick={(event) => { event.stopPropagation(); setOpen(true) }}
-        ref={button}
-        type="button"
-      >
-        <Icon name="ellipsis" size="sm" />
-      </button>
-      <ContextMenu anchor={open ? { kind: 'element', ref: button } : null} items={items}
-        label={t('table.actionsFor', { name: signupName(signup) })} onClose={() => setOpen(false)} returnFocusRef={button} />
-    </>
+        items={items}
+        label={t('table.actionsFor', { name: signupName(signup) })}
+      />
+    </div>
   )
 }
 

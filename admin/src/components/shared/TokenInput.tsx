@@ -1,3 +1,4 @@
+import './token-input.css'
 import {
   useEffect,
   useId,
@@ -7,9 +8,8 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react'
-import { faCheck, faPlus } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../primitives/icons'
 import { Popover } from '../overlays/Popover'
 import {
   buildTokenRows,
@@ -324,7 +324,7 @@ export const TokenInput = ({
                   role="option"
                 >
                   <span aria-hidden="true" className="admin-token-input-check">
-                    <FontAwesomeIcon icon={faPlus} />
+                    <Icon name="plus" size="xs" />
                   </span>
                   <span className="min-w-0 truncate">
                     {pending ? t('tokenInput.creatingNamed', { name: row.text }) : formatCreateLabel(row.text)}
@@ -348,7 +348,7 @@ export const TokenInput = ({
                 title={option.title}
               >
                 <span aria-hidden="true" className="admin-token-input-check">
-                  {selected ? <FontAwesomeIcon icon={faCheck} /> : null}
+                  {selected ? <Icon name="check" size="xs" /> : null}
                 </span>
                 <span className="flex min-w-0 flex-1 items-center">
                   {renderOption ? renderOption(option, active, selected) : option.label}

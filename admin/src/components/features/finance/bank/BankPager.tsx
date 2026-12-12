@@ -1,10 +1,6 @@
 import { FINANCE_CASH_PAGE_SIZE } from '@nessie/schemas/finance-cash'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
-
-export function bankPageNumber(value: string | null) {
-  const page = Number(value ?? '1')
-  return Number.isSafeInteger(page) && page > 0 && page <= 1_000_000 ? page : 1
-}
+export { parseFinancePage as bankPageNumber } from '../FinanceInventoryScreen'
 
 export function BankPager({ page, total, onChange }: {
   page: number; total: number; onChange: (next: number) => void

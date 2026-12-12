@@ -1,22 +1,29 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
-import {
-  DirectorySchema, EligibilitySchema, InventorySchema, SmsActionResultSchema, SmsRegisterLookupSchema, SmsStatusSchema,
-} from './contracts'
-import { smsKeys } from './keys'
-import { useIsOrganizationAdmin } from '../auth/hooks'
 import { CommsEndpointAgentCandidatesSchema, SmsInventorySchema, type PhoneNumberType } from '@nessie/schemas'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { withQueryParams } from '../../lib/url'
+import { useIsOrganizationAdmin } from '../auth/hooks'
 import { customerCommsKeys } from '../comms/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import {
+  DirectorySchema,
+  EligibilitySchema,
+  InventorySchema,
+  SmsActionResultSchema,
+  SmsRegisterLookupSchema,
+  SmsStatusSchema,
+} from './contracts'
+import { smsKeys } from './keys'
 
-export const useSmsStatus = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery({ enabled, queryKey: smsKeys.status,
-    queryFn: async () => SmsStatusSchema.parse(await api.get('/api/sms/status')),
+const CountryOffersSchema = z.object({ numbers: SmsInventorySchema.shape.numbers, incomplete: z.boolean() })
+
+export const useSmsStatus = (enabled = true) =>
+  useApiQuery({
+    enabled,
+    path: '/api/sms/status',
+    queryKey: smsKeys.status,
+    schema: SmsStatusSchema,
   })
-}
 
 /**
  * Whether this server has the SMS provider. Every other SMS read waits for it, so a server
@@ -25,113 +32,103 @@ export const useSmsStatus = (enabled = true) => {
 export const useSmsConfigured = (): boolean => useSmsStatus().data?.configured === true
 
 export const useSmsDirectory = (teamId?: string) => {
-  const api = useApiClient()
   const canManage = useIsOrganizationAdmin()
   const configured = useSmsConfigured()
-  return useQuery({
+  return useApiQuery<z.output<typeof DirectorySchema>>({
     enabled: configured && (Boolean(teamId) || canManage),
+    path: teamId ? `/api/sms/teams/${encodeURIComponent(teamId)}` : '/api/sms/directory',
     queryKey: smsKeys.directory(teamId),
-    queryFn: async () => DirectorySchema.parse(await api.get(
-      teamId ? '/api/sms/teams/' + encodeURIComponent(teamId) : '/api/sms/directory',
-    )),
     refetchInterval: 10_000,
+    schema: DirectorySchema,
   })
 }
 
 export const useSmsCountries = () => {
-  const api = useApiClient()
   const canManage = useIsOrganizationAdmin()
   const configured = useSmsConfigured()
-  return useQuery({
+  return useApiQuery({
     enabled: configured && canManage,
+    path: '/api/sms/countries',
     queryKey: smsKeys.countries,
-    queryFn: async () => z.array(EligibilitySchema).parse(await api.get('/api/sms/countries')),
+    schema: z.array(EligibilitySchema),
   })
 }
 
 export const useCountryNumberOffers = (country: string) => {
-  const api = useApiClient()
   const manage = useIsOrganizationAdmin()
   const configured = useSmsConfigured()
-  return useQuery({ enabled: manage && configured && Boolean(country), queryKey: smsKeys.offers(country),
-    queryFn: async () => z.object({ numbers: SmsInventorySchema.shape.numbers, incomplete: z.boolean() })
-      .parse(await api.get('/api/sms/countries/' + encodeURIComponent(country) + '/numbers')),
+  return useApiQuery<z.output<typeof CountryOffersSchema>>({
+    enabled: manage && configured && Boolean(country),
+    path: `/api/sms/countries/${encodeURIComponent(country)}/numbers`,
+    queryKey: smsKeys.offers(country),
+    schema: CountryOffersSchema,
     staleTime: 60_000,
   })
 }
 
 export const useSmsCountry = (country: string, numberType: PhoneNumberType = 'mobile') => {
-  const api = useApiClient()
   const canManage = useIsOrganizationAdmin()
   const configured = useSmsConfigured()
-  return useQuery({ enabled: configured && canManage && Boolean(country),
+  return useApiQuery({
+    enabled: configured && canManage && Boolean(country),
+    path: withQueryParams(`/api/sms/countries/${encodeURIComponent(country)}`, { numberType }),
     queryKey: smsKeys.country(country, numberType),
-    queryFn: async () => EligibilitySchema.parse(await api.get('/api/sms/countries/' + encodeURIComponent(country)
-      + '?' + new URLSearchParams({ numberType }))),
+    schema: EligibilitySchema,
   })
 }
 
 /** What the provider offers now: a random sample, or numbers containing `digits` when the person asked for them. */
 export const useSmsInventory = (applicationId: string, enabled: boolean, digits = '', allowCalls = false) => {
-  const api = useApiClient()
   const configured = useSmsConfigured()
-  return useQuery({
+  return useApiQuery<z.output<typeof InventorySchema>>({
     enabled: configured && enabled,
+    keepPrevious: true,
+    path: withQueryParams(`/api/sms/applications/${encodeURIComponent(applicationId)}/inventory`, {
+      allowCalls: String(allowCalls),
+      digits: digits || undefined,
+    }),
     queryKey: smsKeys.inventory(applicationId, digits, allowCalls),
-    queryFn: async () => InventorySchema.parse(await api.get(
-      '/api/sms/applications/' + encodeURIComponent(applicationId) + '/inventory'
-        + '?' + new URLSearchParams({ ...(digits ? { digits } : {}), allowCalls: String(allowCalls) }),
-    )),
-    // A re-read replaces the offered numbers, so it happens only when the person asks or a purchase needs it;
-    // while a search reads, the last list holds its place.
-    placeholderData: (previous) => previous, staleTime: Infinity,
-    refetchOnWindowFocus: false, refetchOnReconnect: false,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+    schema: InventorySchema,
+    staleTime: Infinity,
   })
 }
 
-/**
- * What the official register of `country` says about a registration number, asked once typing pauses. Quiet by
- * design: no match, a country without a register, a register Nessie has no key for and a failure all read as
- * no match, and the person carries on with what they typed.
- */
 export const useSmsRegisterLookup = (country: string, registrationNumber: string) => {
-  const api = useApiClient()
   const configured = useSmsConfigured()
   const number = registrationNumber.trim()
-  const typed = country + ' ' + number
+  const typed = `${country} ${number}`
   const settled = useDebouncedValue(typed, 600) === typed
-  const query = useQuery({
+  const query = useApiQuery({
     enabled: configured && settled && /^[A-Z]{2}$/.test(country) && number.length >= 2 && number.length <= 32,
+    gcTime: 30 * 60_000,
+    queryFn: async (api) =>
+      SmsRegisterLookupSchema.parse(
+        await api.get(`/api/sms/registers/${encodeURIComponent(country)}/${encodeURIComponent(number)}`),
+      ).match,
     queryKey: smsKeys.register(country, number),
-    queryFn: async () => SmsRegisterLookupSchema.parse(await api.get('/api/sms/registers/'
-      + encodeURIComponent(country) + '/' + encodeURIComponent(number))).match,
-    retry: false, staleTime: Infinity, gcTime: 30 * 60_000,
+    retry: false,
+    staleTime: Infinity,
   })
   return { checking: settled && query.isFetching, match: settled ? query.data ?? null : null }
 }
 
-export const useSmsAction = () => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
+export const useSmsAction = () =>
+  useApiMutation<z.infer<typeof SmsActionResultSchema>, { path: string; body?: unknown }>({
+    waitForInvalidation: true,
+    invalidateOnSettled: [smsKeys.all, customerCommsKeys.all],
+    mutationFn: async (api, { path, body }) => SmsActionResultSchema.parse(await api.post(`/api/sms/${path}`, body ?? {})),
     // Every SMS action renders its own inline error beside the affected controls.
     onError: () => undefined,
-    mutationFn: async ({ path, body }: { path: string; body?: unknown }) =>
-      SmsActionResultSchema.parse(await api.post('/api/sms/' + path, body ?? {})),
-    onSettled: async () => {
-      await Promise.all([cache.invalidateQueries({ queryKey: smsKeys.all }),
-        cache.invalidateQueries({ queryKey: customerCommsKeys.all })])
-    },
   })
-}
 
 export const useSmsAgentCandidates = (teamId: string, numberId: string, enabled = true) => {
-  const api = useApiClient()
   const configured = useSmsConfigured()
-  return useQuery({ enabled: configured && enabled && Boolean(teamId && numberId),
+  return useApiQuery({
+    enabled: configured && enabled && Boolean(teamId && numberId),
+    path: `/api/sms/teams/${encodeURIComponent(teamId)}/numbers/${encodeURIComponent(numberId)}/agent-candidates`,
     queryKey: smsKeys.candidates(teamId, numberId),
-    queryFn: async () => CommsEndpointAgentCandidatesSchema.parse(await api.get(
-      '/api/sms/teams/' + encodeURIComponent(teamId) + '/numbers/' + encodeURIComponent(numberId) + '/agent-candidates',
-    )),
+    schema: CommsEndpointAgentCandidatesSchema,
   })
 }

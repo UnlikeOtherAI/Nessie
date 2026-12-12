@@ -1,8 +1,7 @@
 import type { AgentTriggerRecord } from '../../../lib/api-client'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
+import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { deliveryStatusSentence, triggerStateSentence } from '../../../lib/status-sentences'
 import { TriggerVisibilityPill } from './TriggerVisibilityField'
@@ -29,7 +28,7 @@ export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, trigg
     { key: 'trigger', header: t('table.trigger'), render: (row) => <>
       <span className="break-words font-medium">
         {row.type === 'ticket_changed' && (!row.enabled || row.status !== 'active')
-          ? <FontAwesomeIcon aria-hidden icon={faXmark} className="mr-1.5 text-[color:var(--danger-text)]" />
+          ? <Icon className="mr-1.5 inline text-[color:var(--danger-text)]" name="x" size="xs" />
           : null}
         {titleOf(row)}
       </span>

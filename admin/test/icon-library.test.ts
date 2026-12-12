@@ -21,42 +21,24 @@ const LIBRARY = 'components/primitives/icons/'
 const ENFORCED_ROOTS = ['components/primitives/', 'components/shared/', 'layouts/admin-shell/']
 
 const DRAWS_ITS_OWN: Record<string, string> = {
-  'components/primitives/LabelPill.tsx': 'the link and remove marks',
   'components/primitives/PresenceBadge.tsx': 'not a mark: presence is drawn as a status shape',
   'components/shared/ProjectAvatar.tsx': 'not a mark: the picture a project without one gets',
-  'components/primitives/TabBar.tsx': 'the overflow chevron',
   'layouts/admin-shell/AlertsBell.tsx': 'the bell',
-  'layouts/admin-shell/CreateMenuTrigger.tsx': 'the create menu',
-  'layouts/admin-shell/TeamMenu.tsx': 'the team menu',
-  'layouts/admin-shell/TeamSwitcher.tsx': 'the team switcher',
   'layouts/admin-shell/TopBar.tsx': 'back and forward',
   'layouts/admin-shell/TopBarSearch.tsx': 'the search glyph',
   'layouts/admin-shell/UserMenuPopover.tsx': 'the account menu',
   'layouts/admin-shell/topbar-navigation.tsx': 'the history button',
   'layouts/admin-shell/user-menu/AccountsSection.tsx': 'the account menu',
   'layouts/admin-shell/user-menu/StatusSection.tsx': 'the account menu',
-  'components/shared/AgentVisibilityPill.tsx': 'existing shared marks at first enforcement',
-  'components/shared/AssigneePicker.tsx': 'existing shared marks at first enforcement',
   'components/shared/DataTable.tsx': 'existing shared marks at first enforcement',
   'components/shared/Dialog.tsx': 'existing shared marks at first enforcement',
-  'components/shared/DropZoneOverlay.tsx': 'existing shared marks at first enforcement',
-  'components/shared/EmojiReactionButton.tsx': 'existing shared marks at first enforcement',
   'components/shared/ExpandableTable.tsx': 'existing shared marks at first enforcement',
-  'components/shared/PersonPicker.tsx': 'existing shared marks at first enforcement',
-  'components/shared/RoomVisibilityGlyph.tsx': 'existing shared marks at first enforcement',
-  'components/shared/SessionDebugDialog.tsx': 'existing shared marks at first enforcement',
   'components/shared/SidePanel.tsx': 'existing shared marks at first enforcement',
-  'components/shared/TokenInput.tsx': 'existing shared marks at first enforcement',
-  'components/shared/channel-members/icons.tsx': 'existing shared marks at first enforcement',
-  'components/shared/column-browser/ColumnBrowserItem.tsx': 'existing shared marks at first enforcement',
-  'components/shared/file-icons.ts': 'existing shared marks at first enforcement',
-  'components/shared/markdown-editor/RichTextToolbar.tsx': 'existing shared marks at first enforcement',
   // Moved here unchanged from components/features, so the Clients menu draws
   // them without loading feature code (docs/standards/admin/first-load.md).
   // Brand and provider marks are identity and stay outside the library.
   'components/shared/CommsProviderMark.tsx': 'not a navigation mark: the networks a channel is on, and their email envelope',
   'components/shared/GoogleProductIcon.tsx': "not a navigation mark: Google's own product marks",
-  'components/shared/LifecycleStageMark.tsx': 'the marks and faces a team gives its lifecycle stages',
   'components/shared/MailProviderMark.tsx': "not a navigation mark: the mail services' own marks",
 }
 
@@ -136,4 +118,10 @@ test('every mark the menus draw today has a name in the library', () => {
   ]
   const missing = needed.filter((name) => !(name in ICONS))
   assert.deepEqual(missing, [])
+})
+
+test('no file in admin/src imports @fortawesome', () => {
+  const offenders = sourceFiles('')
+    .filter((path) => /from ['"]@fortawesome\//.test(readFileSync(`${sourceRoot}${path}`, 'utf8')))
+  assert.deepEqual(offenders, [], 'use <Icon> from components/primitives/icons or inline brand marks instead of @fortawesome')
 })

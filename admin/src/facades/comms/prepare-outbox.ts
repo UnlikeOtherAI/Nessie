@@ -1,17 +1,16 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import type { OutboxFollowupInput } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation } from '../shared/api-hooks'
 import { customerCommsKeys } from './keys'
 
-export const usePrepareOutbox = (conversationId: string) => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (input: OutboxFollowupInput) => z.object({ id: z.string().uuid() }).parse(
-      await api.post(`/api/comms/conversations/${encodeURIComponent(conversationId)}/outbox-drafts`, input)),
-    onSuccess: () => { void client.invalidateQueries({ queryKey: customerCommsKeys.outbox }) },
-    onError: () => { void client.invalidateQueries({ queryKey: customerCommsKeys.conversation(conversationId) }) },
+export const usePrepareOutbox = (conversationId: string) =>
+  useApiMutation({
+    invalidate: [customerCommsKeys.outbox],
+    mutationFn: async (api, input: OutboxFollowupInput) =>
+      z.object({ id: z.string().uuid() }).parse(
+        await api.post(`/api/comms/conversations/${encodeURIComponent(conversationId)}/outbox-drafts`, input),
+      ),
+    onError: (_e, _v, { queryClient }) => {
+      void queryClient.invalidateQueries({ queryKey: customerCommsKeys.conversation(conversationId) })
+    },
   })
-}

@@ -1,11 +1,12 @@
 import { Skeleton } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { useContact, useManagesEndpoint } from '../../../facades/comms-contacts/hooks'
 import { useCommsConversation } from '../../../facades/comms/hooks'
 import { useNow } from '../../../hooks/useNow'
+import { useSearchParamPatch } from '../../../hooks/useUrlParams'
 import { formatRelativeTime } from '../../../i18n/formatters'
 import { QueryState } from '../../shared/QueryState'
 import { ContactDialogs } from './contacts/ContactDialogs'
@@ -31,7 +32,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
   const { t, i18n } = useTranslation('commsCrm')
   const { t: tComms } = useTranslation('comms')
   const navigate = useOpenRoute()
-  const [, setParams] = useSearchParams()
+  const [, open] = useSearchParamPatch()
   const conversation = useCommsConversation(conversationId)
   // Re-read each minute, so "Last active 5 min ago" ages while the panel stays open.
   useNow(60_000)
@@ -39,11 +40,6 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
   const detail = useContact(summary?.id ?? null)
   const manages = useManagesEndpoint()
   const contact = detail.data?.status === 'ready' ? detail.data.contact : null
-  const open = (values: Record<string, string>) => setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    for (const [key, value] of Object.entries(values)) next.set(key, value)
-    return next
-  }, { replace: true })
   const provider = conversation.data?.conversation.provider
   const streamIdentities = conversation.data?.conversation.streams
     .map((stream) => ({ stream, identity: contact?.identities.find((row) => row.id === stream.identityId) }))

@@ -1,13 +1,11 @@
-import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { OutreachChannel } from '@nessie/schemas'
 
-import { ContextMenu } from '../../../overlays/ContextMenu'
-import { Icon } from '../../../primitives/icons'
+import { Pill } from '../../../primitives/Pill'
+import { ActionMenuButton } from '../../../shared/ActionMenuButton'
 import { DataTable } from '../../../shared/DataTable'
 import { languageName } from '../LanguagePicker'
-import { ApprovalChip } from './ApprovalChip'
-import { canSubmit, type VariantCell } from './template-model'
+import { APPROVAL_TONE, canSubmit, type VariantCell } from './template-model'
 
 export type VariantAction = { kind: 'edit' | 'submit' | 'translate'; cell: VariantCell }
 
@@ -32,33 +30,21 @@ const RowMenu = ({ cell, canWrite, onAction, sourceLanguage }: {
   onAction: (action: VariantAction) => void
 }) => {
   const { i18n, t } = useTranslation('outreachTemplates')
-  const button = useRef<HTMLButtonElement | null>(null)
-  const [open, setOpen] = useState(false)
   const label = t('grid.actionsFor', { language: languageName(cell.language, i18n.language) })
   if (!canWrite) return null
   return (
-    // The menu renders in a portal, and React carries its clicks up to the row: they stop here, or a
-    // choice would also open the row's wording.
     <span onClick={(event) => event.stopPropagation()}>
-      <button aria-haspopup="menu" aria-label={label}
+      <ActionMenuButton
         className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
-        onClick={(event) => { event.stopPropagation(); setOpen(true) }} ref={button} type="button">
-        <Icon name="ellipsis" size="sm" />
-      </button>
-      <ContextMenu
-        anchor={open ? { kind: 'element', ref: button } : null}
         items={[
           { id: 'edit', iconName: 'pencil', kind: 'item', label: t('grid.edit'),
             onSelect: () => onAction({ cell, kind: 'edit' }) },
-          // Translate starts from the template's own language, so it is offered on that row.
           ...(cell.language === sourceLanguage ? [{ id: 'translate', iconName: 'sparkles' as const,
             kind: 'item' as const, label: t('grid.translate'), onSelect: () => onAction({ cell, kind: 'translate' }) }] : []),
           ...(canSubmit(cell.current) ? [{ id: 'submit', iconName: 'shieldCheck' as const, kind: 'item' as const,
             label: t('grid.submit'), onSelect: () => onAction({ cell, kind: 'submit' }) }] : []),
         ]}
         label={label}
-        onClose={() => setOpen(false)}
-        returnFocusRef={button}
       />
     </span>
   )
@@ -84,7 +70,14 @@ export const VariantTable = ({ canWrite, cells, channel, onAction, sourceLanguag
         { header: t('grid.language'), key: 'language', render: (cell: VariantCell) => (
           <div className="grid gap-1">
             <span className="font-medium">{languageName(cell.language, i18n.language)}</span>
-            {channel === 'whatsapp' ? <span><ApprovalChip variant={cell.current} /></span> : null}
+            {channel === 'whatsapp' && cell.current.approvalState !== 'not_required' ? (
+              <span>
+                <Pill data-testid="approval-chip" height="control" radius="chip"
+                  tone={APPROVAL_TONE[cell.current.approvalState]} uppercase={false}>
+                  {t(`approval.${cell.current.approvalState}`)}
+                </Pill>
+              </span>
+            ) : null}
             <div className="@3xl:hidden"><Wording cell={cell} /></div>
           </div>
         ) },

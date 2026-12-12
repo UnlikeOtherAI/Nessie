@@ -1,40 +1,27 @@
-import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { newsletterSignupPageUrl, type CommsContactList, type NewsletterSignupForm } from '@nessie/schemas'
 
-import { ContextMenu } from '../../../../overlays/ContextMenu'
-import { Icon } from '../../../../primitives/icons'
-import { Pill } from '../../../../primitives/Pill'
+import { Button } from '../../../../primitives/Button'
+import { ActionMenuButton } from '../../../../shared/ActionMenuButton'
 import { DataTable } from '../../../../shared/DataTable'
+import { EmptyState } from '../../../../shared/EmptyState'
+import { QueryState } from '../../../../shared/QueryState'
+import { PublicFormStatusPill } from '../../public-forms/PublicFormScreenShell'
 import { formatMoment } from '../newsletter-format'
-import { signupOrigins } from './signup-model'
+import { signupOrigins, sortForms } from './signup-model'
 
 /** Whether the form takes signups, as one word; the sentence beside it says why not. */
 export const FormStatusPill = ({ form }: { form: Pick<NewsletterSignupForm, 'blocked'> }) => {
   const { t } = useTranslation('commsNewsletter')
-  return form.blocked
-    ? <Pill height="control" radius="chip" tone="warning">{t('forms.status.blocked')}</Pill>
-    : <Pill height="control" radius="chip" tone="success">{t('forms.status.open')}</Pill>
+  return <PublicFormStatusPill blocked={form.blocked} blockedLabel={t('forms.status.blocked')} openLabel={t('forms.status.open')} />
 }
 
 const RowMenu = ({ form, onDelete }: { form: NewsletterSignupForm; onDelete: (id: string) => void }) => {
   const { t } = useTranslation('commsNewsletter')
-  const button = useRef<HTMLButtonElement | null>(null)
-  const [open, setOpen] = useState(false)
   return (
-    <>
-      <button
-        aria-haspopup="menu"
-        aria-label={t('table.actionsFor', { name: form.name })}
+    <div onClick={(event) => event.stopPropagation()}>
+      <ActionMenuButton
         className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
-        onClick={(event) => { event.stopPropagation(); setOpen(true) }}
-        ref={button}
-        type="button"
-      >
-        <Icon name="ellipsis" size="sm" />
-      </button>
-      <ContextMenu
-        anchor={open ? { kind: 'element', ref: button } : null}
         items={[
           { id: 'open-page', iconName: 'link', kind: 'item', label: t('forms.openPage'),
             onSelect: () => window.open(newsletterSignupPageUrl(signupOrigins(), form.id), '_blank', 'noopener') },
@@ -43,10 +30,8 @@ const RowMenu = ({ form, onDelete }: { form: NewsletterSignupForm; onDelete: (id
             onSelect: () => onDelete(form.id) },
         ]}
         label={t('table.actionsFor', { name: form.name })}
-        onClose={() => setOpen(false)}
-        returnFocusRef={button}
       />
-    </>
+    </div>
   )
 }
 
@@ -136,5 +121,39 @@ export const SignupFormsTable = ({ forms, lists, loading = false, onDelete, onOp
       rowKey={(form) => form.id}
       rows={forms}
     />
+  )
+}
+
+/** Newsletter › Signup forms: the team's forms, or an empty state offering the first one. */
+export const SignupFormsTab = ({ forms, lists, onCreate, onDelete, onOpen }: {
+  forms: {
+    data: NewsletterSignupForm[] | undefined
+    isError: boolean
+    isLoading: boolean
+    refetch: () => Promise<unknown>
+  }
+  lists: readonly CommsContactList[]
+  onCreate: () => void
+  onDelete: (id: string) => void
+  onOpen: (id: string) => void
+}) => {
+  const { t } = useTranslation('commsNewsletter')
+  const rows = sortForms(forms.data ?? [])
+  if (forms.data === undefined && !forms.isError) {
+    return <SignupFormsTable forms={[]} lists={lists} loading onDelete={onDelete} onOpen={onOpen} />
+  }
+  return (
+    <QueryState errorLabel={t('forms.loadFailed')} loadingLabel={t('forms.loading')} query={forms}>
+      {() => rows.length === 0 ? (
+        <EmptyState
+          action={<Button compact onClick={onCreate} variant="primary">{t('forms.newForm')}</Button>}
+          title={t('forms.firstTime.title')}
+        >
+          {t('forms.firstTime.body')}
+        </EmptyState>
+      ) : (
+        <SignupFormsTable forms={rows} lists={lists} onDelete={onDelete} onOpen={onOpen} />
+      )}
+    </QueryState>
   )
 }

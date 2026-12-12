@@ -8,16 +8,14 @@ import {
   type UiLanguage,
 } from '@nessie/schemas'
 
-import { Icon } from '../../../primitives/icons'
 import { Switch } from '../../../primitives/Switch'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { FieldOrderActions } from '../public-forms/PublicFormGroups'
+import { moveListItem } from '../public-forms/public-form-model'
 import { ADDABLE_KINDS, contactDefaultWords, contactTagFor, isChoiceKind, optionsFromLines } from './contact-form-model'
 
 const ADD = '__add__'
 const KEPT = ''
-
-const iconButton = 'inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] '
-  + 'hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)] disabled:opacity-40'
 
 /**
  * The fields a contact form asks for, in the order it shows them. Each says
@@ -44,12 +42,8 @@ export const ContactFieldsEditor = ({ disabled = false, fields, language, onChan
   const replace = (index: number, patch: Partial<ContactFormField>) =>
     onChange(fields.map((field, at) => (at === index ? { ...field, ...patch } : field)))
   const move = (index: number, by: -1 | 1) => {
-    const target = index + by
-    if (target < 0 || target >= fields.length) return
-    const next = [...fields]
-    const [moved] = next.splice(index, 1)
-    if (moved) next.splice(target, 0, moved)
-    onChange(next)
+    const next = moveListItem(fields, index, by)
+    if (next) onChange(next)
   }
   const add = (kind: ContactFormFieldKind) => {
     if (fields.length >= CONTACT_FORM_LIMITS.fieldsPerForm) return
@@ -154,20 +148,20 @@ export const ContactFieldsEditor = ({ disabled = false, fields, language, onChan
                     </>
                   )}
                 </span>
-                <span className="flex items-center">
-                  <button aria-label={t('fields.moveUp', { label: field.label })} className={iconButton}
-                    disabled={disabled || index === 0} onClick={() => move(index, -1)} type="button">
-                    <Icon name="arrowUp" size="sm" />
-                  </button>
-                  <button aria-label={t('fields.moveDown', { label: field.label })} className={iconButton}
-                    disabled={disabled || index === fields.length - 1} onClick={() => move(index, 1)} type="button">
-                    <Icon name="arrowDown" size="sm" />
-                  </button>
-                  <button aria-label={t('fields.remove', { label: field.label })} className={iconButton}
-                    disabled={disabled || email} onClick={() => onChange(fields.filter((_field, at) => at !== index))} type="button">
-                    <Icon name="x" size="sm" />
-                  </button>
-                </span>
+                <FieldOrderActions
+                  canMoveDown={index < fields.length - 1}
+                  canMoveUp={index > 0}
+                  canRemove={!email}
+                  disabled={disabled}
+                  labels={{
+                    moveDown: t('fields.moveDown', { label: field.label }),
+                    moveUp: t('fields.moveUp', { label: field.label }),
+                    remove: t('fields.remove', { label: field.label }),
+                  }}
+                  onMoveDown={() => move(index, 1)}
+                  onMoveUp={() => move(index, -1)}
+                  onRemove={() => onChange(fields.filter((_field, at) => at !== index))}
+                />
               </div>
             </li>
           )

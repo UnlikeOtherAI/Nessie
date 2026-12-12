@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faPaperclip } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { TaskCommentInput } from './TaskCommentInput'
 import { ContextMenu } from '../../../overlays/ContextMenu'
@@ -131,7 +130,7 @@ export const TaskCommentComposer = ({ onPosted, taskId }: TaskCommentComposerPro
           ref={attachButtonRef}
           type="button"
         >
-          <FontAwesomeIcon icon={faPaperclip} />
+          <Icon name="paperclip" size="sm" />
           {t('comments.attach')}
         </button>
         <input

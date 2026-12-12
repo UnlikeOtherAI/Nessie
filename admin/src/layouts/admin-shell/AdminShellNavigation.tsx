@@ -1,16 +1,18 @@
 import { lazy, Suspense } from 'react'
 import { Skeleton } from '../../components/primitives/Skeleton'
-import { FinanceSidebarNav } from './FinanceSidebarNav'
-import { AdminSidebarNav } from './AdminSidebarNav'
-import { DevSidebarNav } from './DevSidebarNav'
 import { PhoneContextualRoot } from './PhoneContextualRoot'
-import { ProjectsSidebarNav } from './ProjectsSidebarNav'
 import type { SidebarSection } from './ResizableSidebar'
-import { SettingsSidebarNav } from './SettingsSidebarNav'
 import type { useAdminShell } from './useAdminShell'
 
 const SidebarNav = lazy(() => import('./SidebarNav').then(module => ({ default: module.SidebarNav })))
 const CommsSidebarNav = lazy(() => import('./CommsSidebarNav').then(module => ({ default: module.CommsSidebarNav })))
+const FinanceSidebarNav = lazy(() => import('./FinanceSidebarNav').then(module => ({ default: module.FinanceSidebarNav })))
+const DevSidebarNav = lazy(() => import('./DevSidebarNav').then(module => ({ default: module.DevSidebarNav })))
+const ProjectsSidebarNav = lazy(() =>
+  import('./ProjectsSidebarNav').then(module => ({ default: module.ProjectsSidebarNav })))
+const AdminSidebarNav = lazy(() => import('./AdminSidebarNav').then(module => ({ default: module.AdminSidebarNav })))
+const SettingsSidebarNav = lazy(() =>
+  import('./SettingsSidebarNav').then(module => ({ default: module.SettingsSidebarNav })))
 const sidebarPlaceholder = <Skeleton variant="list" count={9} />
 
 type ShellNavigationOptions = {
@@ -107,28 +109,32 @@ export const buildShellNavigation = ({
   ) : shell.isCommsRoute ? (
     <Suspense fallback={sidebarPlaceholder}><CommsSidebarNav /></Suspense>
   ) : shell.isFinanceRoute ? (
-    <FinanceSidebarNav />
+    <Suspense fallback={sidebarPlaceholder}><FinanceSidebarNav /></Suspense>
   ) : shell.isDevRoute ? (
-    <DevSidebarNav pathname={shell.pathname} />
+    <Suspense fallback={sidebarPlaceholder}><DevSidebarNav pathname={shell.pathname} /></Suspense>
   ) : shell.isProjectsRoute ? (
-    <ProjectsSidebarNav
-      onToggleStar={shell.toggleStar}
-      pathname={shell.pathname}
-      starredCollapsed={shell.starredCollapsed}
-      starredProjectIds={shell.starredProjectIds}
-      toggleStarredCollapsed={shell.toggleStarredCollapsed}
-    />
+    <Suspense fallback={sidebarPlaceholder}>
+      <ProjectsSidebarNav
+        onToggleStar={shell.toggleStar}
+        pathname={shell.pathname}
+        starredCollapsed={shell.starredCollapsed}
+        starredProjectIds={shell.starredProjectIds}
+        toggleStarredCollapsed={shell.toggleStarredCollapsed}
+      />
+    </Suspense>
   ) : shell.isAdminRoute ? (
-    <AdminSidebarNav
-      canManageOrganization={shell.canManageOrganization}
-      isAdmin={shell.isAdmin}
-      isOwner={shell.isOwner}
-      isSuperAdmin={shell.isSuperAdmin}
-      isUoaSession={shell.isUoaSession}
-      pathname={shell.pathname}
-    />
+    <Suspense fallback={sidebarPlaceholder}>
+      <AdminSidebarNav
+        canManageOrganization={shell.canManageOrganization}
+        isAdmin={shell.isAdmin}
+        isOwner={shell.isOwner}
+        isSuperAdmin={shell.isSuperAdmin}
+        isUoaSession={shell.isUoaSession}
+        pathname={shell.pathname}
+      />
+    </Suspense>
   ) : shell.isSettingsRoute ? (
-    <SettingsSidebarNav pathname={shell.pathname} />
+    <Suspense fallback={sidebarPlaceholder}><SettingsSidebarNav pathname={shell.pathname} /></Suspense>
   ) : shell.isFeedbackRoute ? null : (
     sidebarNavElement
   );

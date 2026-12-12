@@ -2,6 +2,7 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { Button } from '../../../components/primitives/Button'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Section } from '../../../components/shared/PageBody'
 import { Notice } from '../../../components/primitives/Notice'
@@ -70,14 +71,13 @@ export const ProjectDeleteSection = ({ canModify, project }: ProjectDeleteSectio
           </Notice>
         ) : null}
         <div>
-          <button
-            className="admin-button admin-button-secondary admin-button-danger"
+          <Button
             disabled={!canModify || deleteProject.isPending}
             onClick={() => setConfirming(true)}
-            type="button"
+            variant="danger"
           >
             {t('projectSettings.delete.action')}
-          </button>
+          </Button>
         </div>
       </Section>
       {/* The same question and consequence the sidebar's confirm asked, word

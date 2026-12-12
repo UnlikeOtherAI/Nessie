@@ -1,13 +1,10 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { faEllipsis, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TaskAttachmentRecord, TaskCommentRecord } from '@nessie/schemas'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { Pill } from '../../../primitives/Pill'
-import { ContextMenu } from '../../../overlays/ContextMenu'
-import { useContextMenu } from '../../../overlays/useContextMenu'
+import { ActionMenuButton } from '../../../shared/ActionMenuButton'
 import { useActorNames } from '../../../shared/ActorName'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -103,8 +100,6 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
   const { t, i18n } = useTranslation('projects')
   const { me, token } = useAuthSession()
   const resolveActor = useActorNames()
-  const menu = useContextMenu()
-  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const updateComment = useUpdateTaskComment(taskId)
   const deleteComment = useDeleteTaskComment(taskId)
   const [editing, setEditing] = useState(false)
@@ -145,7 +140,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
   const menuItems = [
     ...(comment.viewerCanEdit
       ? [{
-          icon: faPen, id: 'edit', kind: 'item' as const, label: t('comments.edit'),
+          iconName: 'pencil' as const, id: 'edit', kind: 'item' as const, label: t('comments.edit'),
           onSelect: () => {
             setEditing(true)
           },
@@ -153,7 +148,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
       : []),
     ...(comment.viewerCanDelete
       ? [{
-          destructive: true, icon: faTrash, id: 'delete', kind: 'item' as const, label: t('comments.delete'),
+          destructive: true, iconName: 'trash' as const, id: 'delete', kind: 'item' as const, label: t('comments.delete'),
           onSelect: () => setConfirmDelete(true),
         }]
       : []),
@@ -204,15 +199,12 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
             <Pill size="sm" tone="muted" uppercase={false}>{t('comments.nessieOnly')}</Pill>
           ) : null}
           {menuItems.length > 0 && !editing ? (
-            <button
-              aria-label={t('comments.actions')}
+            <ActionMenuButton
               className={`${iconButtonClass} ml-auto`}
-              onClick={(event) => menu.openFor(event.currentTarget)}
-              ref={menuButtonRef}
-              type="button"
-            >
-              <FontAwesomeIcon icon={faEllipsis} />
-            </button>
+              items={menuItems}
+              label={t('comments.actions')}
+              layer="modal"
+            />
           ) : null}
         </div>
 
@@ -255,14 +247,6 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
         {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
       </div>
 
-      <ContextMenu
-        anchor={menu.anchor}
-        items={menuItems}
-        label={t('comments.actions')}
-        layer="modal"
-        onClose={menu.close}
-        returnFocusRef={menuButtonRef}
-      />
       <ConfirmDialog
         blocking
         body={t('comments.deleteBody')}

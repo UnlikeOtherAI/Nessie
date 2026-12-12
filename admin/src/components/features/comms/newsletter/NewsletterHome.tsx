@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
 
 import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
 import { useNewsletterCampaigns } from '../../../../facades/comms-newsletter/hooks'
 import { useSignupForms } from '../../../../facades/comms-newsletter/signup-hooks'
+import { useSearchParamPatch } from '../../../../hooks/useUrlParams'
 import { useConsumedIntents } from '../../../../navigation/intent'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { TabBar } from '../../../primitives/TabBar'
@@ -15,16 +15,35 @@ import { PageBody } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { QueryState } from '../../../shared/QueryState'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { lazyDoorway } from '../../../../hooks/lazy-doorway'
 import { CampaignsTable } from './CampaignsTable'
-import { DeleteCampaignDialog, DuplicateCampaignDialog } from './CampaignDialogs'
-import { NewCampaignDialog } from './NewCampaignDialog'
 import { NewsletterHelpRail } from './NewsletterHelpRail'
-import { NewsletterSettingsTab } from './NewsletterSettingsTab'
-import { PerformanceTab } from './PerformanceTab'
-import { NewSignupFormDialog } from './signup/NewSignupFormDialog'
-import { DeleteSignupFormDialog } from './signup/SignupFormDialogs'
-import { SignupFormsTab } from './signup/SignupFormsTab'
 import { CAMPAIGN_FILTERS, matchesFilter, matchesSearch, sortCampaigns, type CampaignFilter } from './newsletter-model'
+
+const DeleteCampaignDialog = lazyDoorway(
+  () => import('./CampaignDialogs').then((module) => module.DeleteCampaignDialog),
+)
+const DuplicateCampaignDialog = lazyDoorway(
+  () => import('./CampaignDialogs').then((module) => module.DuplicateCampaignDialog),
+)
+const NewCampaignDialog = lazyDoorway(
+  () => import('./NewCampaignDialog').then((module) => module.NewCampaignDialog),
+)
+const NewsletterSettingsTab = lazyDoorway(
+  () => import('./NewsletterSettingsTab').then((module) => module.NewsletterSettingsTab),
+)
+const PerformanceTab = lazyDoorway(
+  () => import('./PerformanceTab').then((module) => module.PerformanceTab),
+)
+const NewSignupFormDialog = lazyDoorway(
+  () => import('./signup/SignupFormDialogs').then((module) => module.NewSignupFormDialog),
+)
+const DeleteSignupFormDialog = lazyDoorway(
+  () => import('./signup/SignupFormDialogs').then((module) => module.DeleteSignupFormDialog),
+)
+const SignupFormsTab = lazyDoorway(
+  () => import('./signup/SignupFormsTable').then((module) => module.SignupFormsTab),
+)
 
 const TABS = ['campaigns', 'performance', 'forms', 'settings'] as const
 type Tab = (typeof TABS)[number]
@@ -59,14 +78,9 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
   const [tab] = useTabParam<Tab>('tab', TABS, 'campaigns', { clears: ['status', 'q', 'range'] })
   const formsQuery = useSignupForms(tab === 'forms')
   const [filter, setFilter] = useTabParam<CampaignFilter>('status', CAMPAIGN_FILTERS, 'all')
-  const [params, setParams] = useSearchParams()
+  const [params, patchParams] = useSearchParamPatch()
   const query = params.get('q') ?? ''
-  const setQuery = (value: string) => setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    if (value.trim()) next.set('q', value)
-    else next.delete('q')
-    return next
-  }, { replace: true })
+  const setQuery = (value: string) => patchParams({ q: value.trim() ? value : null })
   const [creating, setCreating] = useState<{ listId: string | null } | null>(null)
   const [creatingForm, setCreatingForm] = useState<{ listId: string | null } | null>(null)
   const [deletingForm, setDeletingForm] = useState<string | null>(null)
@@ -169,12 +183,19 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
           pastCampaigns={campaigns.filter((campaign) => campaign.hasContent)}
         />
       ) : null}
-      <DuplicateCampaignDialog
-        campaign={toDuplicate}
-        onClose={() => setDuplicating(null)}
-        onDuplicated={(id) => { setDuplicating(null); onOpenCampaign(id) }}
-      />
-      <DeleteCampaignDialog campaign={toDelete} onClose={() => setDeleting(null)} onDeleted={() => setDeleting(null)} />
+      {toDuplicate ? (
+        <DuplicateCampaignDialog
+          campaign={toDuplicate}
+          onClose={() => setDuplicating(null)}
+          onDuplicated={(id) => { setDuplicating(null); onOpenCampaign(id) }}
+        />
+      ) : null}
+      {toDelete ? (
+        <DeleteCampaignDialog
+          campaign={toDelete}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => setDeleting(null)} />
+      ) : null}
       {creatingForm ? (
         <NewSignupFormDialog
           initialListId={creatingForm.listId}
@@ -183,8 +204,10 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
           onCreated={(id) => { setCreatingForm(null); onOpenForm(id) }}
         />
       ) : null}
-      <DeleteSignupFormDialog form={formToDelete} onClose={() => setDeletingForm(null)}
-        onDeleted={() => setDeletingForm(null)} />
+      {formToDelete ? (
+        <DeleteSignupFormDialog form={formToDelete} onClose={() => setDeletingForm(null)}
+          onDeleted={() => setDeletingForm(null)} />
+      ) : null}
     </HelpRailLayout>
   )
 }

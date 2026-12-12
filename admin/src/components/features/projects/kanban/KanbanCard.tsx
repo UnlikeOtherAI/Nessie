@@ -4,11 +4,10 @@ import { useMemo, useRef, type KeyboardEvent, type PointerEvent as ReactPointerE
 import { useTranslation } from 'react-i18next'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { faComment, faPaperclip } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
 import type { TaskCardDisplayRecord } from '@nessie/schemas'
 import { TicketWorkCardDot } from '../../ticket-work/TicketWorkCardDot'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
 import { ExternalKeyPill } from './ExternalKeyPill'
@@ -124,7 +123,7 @@ export const KanbanCardContent = ({
             className="flex shrink-0 items-center gap-1 text-[10px] text-[color:var(--tx3)]"
             title={t('board.comments', { count: task.commentCount })}
           >
-            <FontAwesomeIcon icon={faComment} />
+            <Icon name="message" size="xs" />
             {task.commentCount}
           </span>
         ) : null}
@@ -133,7 +132,7 @@ export const KanbanCardContent = ({
             className="flex shrink-0 items-center gap-1 text-[10px] text-[color:var(--tx3)]"
             title={t('board.files', { count: task.attachmentCount })}
           >
-            <FontAwesomeIcon icon={faPaperclip} />
+            <Icon name="paperclip" size="xs" />
             {task.attachmentCount}
           </span>
         ) : null}

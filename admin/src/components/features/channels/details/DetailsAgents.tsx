@@ -12,9 +12,8 @@ import type {
 } from '../../../../lib/api-client'
 import { AvailableAgentRow, CurrentAgentRow } from '../../../shared/channel-members/MemberAgentRow'
 import { sectionHeadingClass } from '../../../shared/channel-members/styles'
-import { FormError } from '../../../shared/FormActions'
-import { Input } from '../../../shared/FormControls'
 import { ChannelPersonalAssistantPresences } from '../panels/ChannelPersonalAssistantPresences'
+import { DetailsRosterFrame } from './DetailsRosterFrame'
 
 const matches = (agent: AgentRecord, query: string): boolean => {
   const needle = query.trim().toLocaleLowerCase()
@@ -60,21 +59,15 @@ export const DetailsAgents = ({
   const refusalKey = agentBindingRefusalKey(refusal)
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-3">
-      {!canPlace ? (
-        <p className="text-sm text-[color:var(--tx3)]">
-          {t('overhaul.agentManagePermission')}
-        </p>
-      ) : null}
-      <Input
-        aria-label={t('overhaul.searchAgents')}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder={t('overhaul.searchAgents')}
-        value={search}
-      />
-      <FormError>{refusalKey ? t(refusalKey)
-        : refusal ? formErrorMessage(refusal, t('overhaul.agentChangeFailed')) : undefined}</FormError>
-
+    <DetailsRosterFrame
+      className="grid min-w-0 grid-cols-1 gap-3"
+      error={refusalKey ? t(refusalKey) : refusal ? formErrorMessage(refusal, t('overhaul.agentChangeFailed')) : undefined}
+      intro={!canPlace ? <p className="text-sm text-[color:var(--tx3)]">{t('overhaul.agentManagePermission')}</p> : null}
+      onSearchChange={setSearch}
+      search={search}
+      searchLabel={t('overhaul.searchAgents')}
+      searchPlaceholder={t('overhaul.searchAgents')}
+    >
       <div className="grid min-w-0 grid-cols-1 gap-0.5">
         <div className={sectionHeadingClass}>{t('overhaul.inChannel')}</div>
         {placed.map((agent) => (
@@ -121,6 +114,6 @@ export const DetailsAgents = ({
         isPersonalAssistantConversation={false}
         presences={personalAssistantPresences}
       />
-    </div>
+    </DetailsRosterFrame>
   )
 }

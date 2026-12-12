@@ -1,6 +1,5 @@
-import { faLock } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../primitives/icons'
 
 /**
  * The one lock marker for a protected project or channel.
@@ -39,7 +38,7 @@ export const ChannelGlyph = ({ className, visibility }: ChannelGlyphProps) => {
   const { t } = useTranslation('common')
   return isProtectedRoom(visibility) ? (
     <span aria-label={t('visibility.protectedChannel')} className={className} role="img" title={t('visibility.protectedDescription')}>
-      <FontAwesomeIcon className="h-3 w-3" icon={faLock} />
+      <Icon className="h-3 w-3" name="lock" size="xs" />
     </span>
   ) : (
     <span className={className}>#</span>
@@ -58,12 +57,13 @@ export const ProjectLockMarker = ({
 }) => {
   const { t } = useTranslation('common')
   return isProtectedRoom(visibility) ? (
-    <FontAwesomeIcon
+    <span
       aria-label={t('visibility.protectedProject')}
-      className="h-3 w-3 flex-shrink-0 text-[color:var(--tx3)]"
-      icon={faLock}
+      className="inline-flex h-3 w-3 flex-shrink-0 items-center justify-center text-[color:var(--tx3)]"
       role="img"
       title={t('visibility.protectedDescription')}
-    />
+    >
+      <Icon className="h-3 w-3" name="lock" size="xs" />
+    </span>
   ) : null
 }

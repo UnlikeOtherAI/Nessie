@@ -1,30 +1,38 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useManagedRunSources } from '../../../../facades/triggers/managed-run-sources'
 import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
-import { useAgentDocuments } from '../../../../facades/agents/hooks'
+import { useAgentDocuments } from '../../../../facades/agents/queries'
+import { lazyDoorway } from '../../../../hooks/lazy-doorway'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { TabBar } from '../../../primitives/TabBar'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { PageBody } from '../../../shared/PageBody'
 import { useCanEditAgent } from '../agent-edit-authority'
-import { AgentDocumentsTab } from '../AgentDocumentsTab'
-import { ManagedRunSourceSection } from '../ManagedRunSourceLink'
-import { AgentScheduleTab } from '../AgentScheduleTab'
-import { AgentLearningPane } from '../AgentLearningPane'
 import { HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, useHelpRail } from '../../../shared/HelpRail'
 import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPanelContext'
-import { DesignerChat } from '../designer/DesignerChat'
 import { AgentAboutTab } from './AgentAboutTab'
-import { AgentAccessTab } from './AgentAccessTab'
-import { AgentAdvancedSurfaceBar, AgentAdvancedTab } from './AgentAdvancedTab'
-import { AgentSkillsTab } from './AgentSkillsTab'
-import { AgentActivityTab } from './AgentActivityTab'
 import { AgentPageHeader } from './AgentPageHeader'
 import { AgentPageBand, AgentPageIntro } from './AgentPageIntro'
-import { AgentSubAgentsTab } from './AgentSubAgentsTab'
-import { AgentTodosTab } from '../todos/AgentTodosTab'
+
+const AgentAdvancedSurfaceBar = lazyDoorway(() =>
+  import('./AgentAdvancedTab').then((m) => m.AgentAdvancedSurfaceBar))
+
+const AgentDocumentsTab = lazyDoorway(() => import('../AgentDocumentsTab').then((m) => m.AgentDocumentsTab))
+const ManagedRunSourceSection = lazyDoorway(() =>
+  import('../ManagedRunSourceLink').then((m) => m.ManagedRunSourceSection))
+const AgentScheduleTab = lazyDoorway(() => import('../AgentScheduleTab').then((m) => m.AgentScheduleTab))
+const AgentLearningPane = lazyDoorway(() => import('../AgentLearningPane').then((m) => m.AgentLearningPane))
+const DesignerChat = lazyDoorway(() => import('../designer/DesignerChat').then((m) => m.DesignerChat))
+const AgentAccessTab = lazyDoorway(() => import('./AgentAccessTab').then((m) => m.AgentAccessTab))
+const AgentAdvancedTab = lazyDoorway(() => import('./AgentAdvancedTab').then((m) => m.AgentAdvancedTab))
+const AgentSkillsTab = lazyDoorway(() => import('./AgentSkillsTab').then((m) => m.AgentSkillsTab))
+const AgentActivityTab = lazyDoorway(() => import('./AgentActivityTab').then((m) => m.AgentActivityTab))
+const AgentSubAgentsTab = lazyDoorway(() => import('./AgentSubAgentsTab').then((m) => m.AgentSubAgentsTab))
+const AgentTodosTab = lazyDoorway(() => import('../todos/AgentTodosTab').then((m) => m.AgentTodosTab))
+
+const tabFallback = <PageBody><Skeleton variant="detail" /></PageBody>
 import {
   agentAdvancedSurfaces,
   agentPageAssistantContext,
@@ -135,20 +143,22 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
       rail={<HelpRail id="agent-detail-help" onClose={() => help.setOpen(false)}
         assistant={manages && instructionsReadable && view !== 'skills' && view !== 'memories' ? {
           label: agentsT('designer.assistant'),
-          content: <DesignerChat
-            continuingInChat={assistant.continuingInChat}
-            error={assistant.chat.error}
-            input={assistant.chat.input}
-            messages={assistant.chat.messages}
-            onContinueInChat={assistant.onContinueInChat}
-            onInputChange={assistant.chat.setInput}
-            onSend={(message) => void assistant.chat.send(message)}
-            onStop={assistant.chat.stop}
-            pageContext={agentPageAssistantContext(view, t)}
-            status={assistant.chat.status}
-            streaming={assistant.chat.streaming}
-            thinking={assistant.chat.thinking}
-          />,
+          content: <Suspense fallback={<Skeleton className="p-4" variant="feed" />}>
+            <DesignerChat
+              continuingInChat={assistant.continuingInChat}
+              error={assistant.chat.error}
+              input={assistant.chat.input}
+              messages={assistant.chat.messages}
+              onContinueInChat={assistant.onContinueInChat}
+              onInputChange={assistant.chat.setInput}
+              onSend={(message) => void assistant.chat.send(message)}
+              onStop={assistant.chat.stop}
+              pageContext={agentPageAssistantContext(view, t)}
+              status={assistant.chat.status}
+              streaming={assistant.chat.streaming}
+              thinking={assistant.chat.thinking}
+            />
+          </Suspense>,
         } : undefined}>
         <HelpRailSection title={t('assistant.helpTitle')}>{t('assistant.helpBody')}</HelpRailSection>
         <HelpRailGuideLink href="https://nessie.works/docs/agents#agent-page" />
@@ -181,9 +191,13 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           }
         />
         {isAdvancedSurface(view) ? (
-          <AgentAdvancedSurfaceBar onBack={() => selectView('advanced')} surface={view} />
+          <Suspense fallback={null}>
+            <AgentAdvancedSurfaceBar onBack={() => selectView('advanced')} surface={view} />
+          </Suspense>
         ) : null}
-        <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${view}`}>{body}</div>
+        <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${view}`}>
+          <Suspense fallback={tabFallback}>{body}</Suspense>
+        </div>
         {/* The agent's own fields save as they change; nothing on this page holds unsaved work. */}
       </div>
     </HelpRailLayout>

@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { payrollSelfAssignmentHeader, PayrollRoleSchema, PayrollRolesWorkspaceSchema, type PayrollRole } from '@nessie/schemas/finance-payroll-setup'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
-import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
+import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
+import { useScopedFinanceRead } from '../../../../facades/finance-shared/read'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../../../lib/team-content-context'
+import { Button } from '../../../primitives/Button'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { Section } from '../../../shared/PageBody'
+import { FinanceReadState } from '../FinanceReadState'
 
 const path = '/api/finance/access/payroll'
 type Assignment = { roles: PayrollRole[]; departmentIds: string[] | null }
@@ -16,11 +19,10 @@ export function PayrollAccess() {
   const { t } = useTranslation('finance')
   const api = useApiClient()
   const { organizationId, teamId } = useFinancePageAdmission()
-  const query = useFinancePageRead(['payroll-roles'], async () => {
-    const data = await api.get(path, PayrollRolesWorkspaceSchema, { [payrollSelfAssignmentHeader]: '1' })
-    if (data.organizationId !== organizationId || data.teamId !== teamId) throw new Error('Payroll scope changed')
-    return data
-  }, true)
+  const query = useScopedFinanceRead(['payroll-roles'], path, PayrollRolesWorkspaceSchema, {
+    headers: { [payrollSelfAssignmentHeader]: '1' },
+    scopeError: 'Payroll scope changed',
+  })
   const [userId, select] = useState('')
   const [draft, edit] = useState<{ previous: Assignment; assignment: Assignment }>()
   const [saving, setSaving] = useState(false)
@@ -46,8 +48,8 @@ export function PayrollAccess() {
   if (query.isError && query.error instanceof ApiClientError && query.error.status === 403)
     return <Section title={t('payrollRoles.title')}><p>{t('payrollRoles.help')}</p></Section>
   return <Section title={t('payrollRoles.title')}>
-    {query.isError ? <button type="button" onClick={query.refetch}>{t('cash.retry')}</button>
-      : !data ? <p role="status">{t('cash.loading')}</p> : <fieldset disabled={saving} className="grid max-w-lg gap-3">
+    {query.isError ? <FinanceReadState error={query.error} retry={query.refetch} />
+      : !data ? <FinanceReadState /> : <fieldset disabled={saving} className="grid max-w-lg gap-3">
         <FormField label={t('access.person')}><Select value={userId} onChange={event => {
           select(event.target.value); edit(undefined); setNotice(undefined)
         }}><option value="">{t('access.choose')}</option>
@@ -75,8 +77,7 @@ export function PayrollAccess() {
                 update({ ...selected,
                   departmentIds: event.target.checked ? [...ids, d.id] : ids.filter(id => id !== d.id) })
               }}/> {d.name}</label>)}</fieldset>}
-          <button type="button" disabled={!draft} onClick={() => void save()} className="admin-button admin-button-primary">
-            {t('access.save')}</button></>}
+          <Button disabled={!draft} onClick={() => void save()} variant="primary">{t('access.save')}</Button></>}
         {notice && <p role="status">{t('access.' + notice)}</p>}
       </fieldset>}
   </Section>

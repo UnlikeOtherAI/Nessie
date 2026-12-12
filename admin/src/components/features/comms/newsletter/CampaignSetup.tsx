@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { NEWSLETTER_LIMITS, newsletterMissingSteps, type NewsletterCampaign } from '@nessie/schemas'
+import { NEWSLETTER_LIMITS, newsletterMissingSteps, newsletterPictureIds, type NewsletterCampaign, type NewsletterEmailDocument } from '@nessie/schemas'
 
 import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
 import {
@@ -14,15 +14,16 @@ import {
   useUpdateNewsletterCampaign,
 } from '../../../../facades/comms-newsletter/hooks'
 import { useTitleRename } from '../../../../hooks/useTitleRename'
+import { Button } from '../../../primitives/Button'
 import { Notice } from '../../../primitives/Notice'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { QueryState } from '../../../shared/QueryState'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { NewsletterPicturesProvider, useNewsletterPictures } from './builder/pictures'
 import { DeleteCampaignDialog, DuplicateCampaignDialog } from './CampaignDialogs'
 import { StatusPill } from './CampaignsTable'
-import { DraftPictures } from './DraftPictures'
 import { EmailPreviewDialog } from './email/EmailPreviewDialog'
 import { formatMoment, usualSendHour } from './newsletter-format'
 import { useNewsletterRefusal } from './newsletter-errors'
@@ -32,6 +33,21 @@ import { StartEmailDialog } from './StartEmailDialog'
 import { useSendLanguage } from './useSendLanguage'
 
 type Open = 'delete' | 'duplicate' | 'preview' | 'schedule' | 'send' | 'start' | null
+type PictureUrl = (pictureId: string) => string | null
+const WithPictureUrls = ({ children }: { children: (pictureUrl: PictureUrl) => ReactNode }) =>
+  <>{children(useNewsletterPictures().urlFor)}</>
+const DraftPictures = ({ children, content }: {
+  children: (pictureUrl: PictureUrl | undefined) => ReactNode; content: NewsletterEmailDocument
+}) => {
+  const settings = useNewsletterSettings()
+  const wanted = useMemo(() => newsletterPictureIds(content), [content])
+  if (wanted.length === 0) return <>{children(undefined)}</>
+  return (
+    <NewsletterPicturesProvider folder={settings.data?.picturesFolder ?? null} wanted={wanted}>
+      <WithPictureUrls>{children}</WithPictureUrls>
+    </NewsletterPicturesProvider>
+  )
+}
 
 /**
  * A campaign that has not gone yet: the five things it needs, each a row a
@@ -115,9 +131,8 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
       ], kind: 'menu', label: t('actions.more'), priority: 10,
     },
   ]
-  const unscheduleButton = (size: string) => (
-    <button className={`admin-button admin-button-secondary ${size}`} disabled={unschedule.isPending}
-      onClick={backToDraft} type="button">{t('setup.unschedule')}</button>
+  const unscheduleButton = (compact?: boolean) => (
+    <Button compact={compact} disabled={unschedule.isPending} onClick={backToDraft}>{t('setup.unschedule')}</Button>
   )
 
   return (
@@ -143,7 +158,7 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
                       when: formatMoment(campaign.scheduledFor ?? campaign.updatedAt, locale),
                     })}
                   </span>
-                  {unscheduleButton('admin-button-compact')}
+                  {unscheduleButton(true)}
                 </span>
               </Notice>
             ) : null}
@@ -190,14 +205,11 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
                         : t('setup.ready', { count: list?.count ?? 0, list: list?.name ?? '' })}
               </span>
               <div className="flex flex-wrap items-center gap-2">
-                <button className="admin-button admin-button-secondary" disabled={!testable || test.isPending}
-                  onClick={sendTest} type="button">{t('setup.sendTest')}</button>
-                {scheduled ? unscheduleButton('') : (
+                <Button disabled={!testable || test.isPending} onClick={sendTest}>{t('setup.sendTest')}</Button>
+                {scheduled ? unscheduleButton() : (
                   <>
-                    <button className="admin-button admin-button-secondary" disabled={!ready} onClick={() => setDialog('schedule')}
-                      type="button">{t('setup.schedule')}</button>
-                    <button className="admin-button admin-button-primary" disabled={!ready} onClick={() => setDialog('send')}
-                      type="button">{t('setup.send')}</button>
+                    <Button disabled={!ready} onClick={() => setDialog('schedule')}>{t('setup.schedule')}</Button>
+                    <Button disabled={!ready} onClick={() => setDialog('send')} variant="primary">{t('setup.send')}</Button>
                   </>
                 )}
               </div>

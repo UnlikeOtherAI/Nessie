@@ -31,7 +31,7 @@ test('the agent home has a message box in place of a New conversation button', (
   assert.match(surface, /\(sessionHome \? phoneLayout : roomControls\.canPost/)
 
   const box = readSource('../src/components/features/channels/workspace/ConversationSurfaceComposer.tsx')
-  assert.match(box, /<ChannelComposer /)
+  assert.match(box, /<ChannelComposer\s/)
   // In the middle of a page it stands open, so focus moves nothing under it.
   assert.match(box, /alwaysOpen=\{inline\}/)
   // What needs a conversation to exist first is not offered before one does.

@@ -2,17 +2,17 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import type { CommsOverviewTrend, CommsOverviewTrendDays } from '@nessie/schemas'
 import { Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
+import { lazyDoorway } from '../../../../hooks/lazy-doorway'
 import { HoverHint } from '../../../primitives/HoverHint'
 import { QueryState } from '../../../shared/QueryState'
-import { WidgetTooltip } from '../../dashboards/widget-chart-chrome'
 import { DashboardCard } from './DashboardCard'
 import { DASHBOARD_RANGES, formatDelta, formatTrendDay, trendDelta } from './dashboard-format'
 
-// The dashboards feature's conventions: SVG fills are tokens, so a theme
-// switch repaints the chart, and values reach the tooltip only as text.
-const axisStyle = { fill: 'var(--tx3)', fontSize: 11 } as const
+const ConversationsChart = lazyDoorway(
+  () => import('./ConversationsChart').then((module) => module.ConversationsChart),
+)
+
 const OPENED_FILL = 'var(--accent)'
 const CLOSED_FILL = 'var(--comms-trend-closed)'
 
@@ -115,16 +115,7 @@ export const ConversationsCard = ({ onRange, range, trend }: {
                 <LegendMark fill={CLOSED_FILL} label={closed} />
               </div>
               <div aria-label={t('dashboard.conversations.chartLabel')} className="h-[240px]" role="img">
-                <ResponsiveContainer height="100%" width="100%">
-                  <BarChart barGap={2} data={rows} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                    <CartesianGrid stroke="var(--sep)" strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="label" interval="preserveStartEnd" stroke="var(--sep)" tick={axisStyle} tickLine={false} />
-                    <YAxis allowDecimals={false} stroke="var(--sep)" tick={axisStyle} tickLine={false} width={32} />
-                    <Tooltip content={<WidgetTooltip />} cursor={{ fill: 'var(--overlay-weak)' }} />
-                    <Bar dataKey="opened" fill={OPENED_FILL} isAnimationActive={false} name={opened} radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="closed" fill={CLOSED_FILL} isAnimationActive={false} name={closed} radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <ConversationsChart closed={closed} opened={opened} rows={rows} />
               </div>
             </div>
           </>

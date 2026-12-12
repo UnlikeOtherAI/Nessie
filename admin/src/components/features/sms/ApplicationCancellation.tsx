@@ -1,8 +1,9 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
+import { ActionMenuButton } from '../../shared/ActionMenuButton'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Section } from '../../shared/PageBody'
 import { useSmsAction } from '../../../facades/sms/hooks'
@@ -10,9 +11,6 @@ import { smsErrorMessage } from '../../../facades/sms/error-message'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { SmsError } from './SmsPage'
 import { ApplicationSummary } from './ApplicationSummary'
-import { ContextMenu } from '../../overlays/ContextMenu'
-import { useContextMenu } from '../../overlays/useContextMenu'
-import { Icon } from '../../primitives/icons'
 
 const underReview = ['pending', 'reviewing', 'provisional']
 const running = ['pending', 'dispatching', 'uncertain']
@@ -47,18 +45,16 @@ export const CancelApplicationDialog = ({ application, open, onClose }: {
  */
 export const ApplicationRowMenu = ({ application }: { application: SmsApplication }) => {
   const { t } = useTranslation('sms')
-  const menu = useContextMenu()
-  const button = useRef<HTMLButtonElement>(null)
   const [confirming, setConfirming] = useState(false)
   if (!smsApplicationCancellable(application)) return null
   return <span onClick={(event) => event.stopPropagation()}>
-    <button ref={button} type="button" aria-label={t('applicationActions')} aria-haspopup="menu"
+    <ActionMenuButton
       className={'inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] '
         + 'hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]'}
-      onClick={(event) => menu.openFor(event.currentTarget)}><Icon name="ellipsis" size="sm" /></button>
-    <ContextMenu anchor={menu.anchor} label={t('applicationActions')} onClose={menu.close} returnFocusRef={button}
       items={[{ kind: 'item', id: 'cancel', label: t('cancelApplication'), destructive: true,
-        onSelect: () => setConfirming(true) }]} />
+        onSelect: () => setConfirming(true) }]}
+      label={t('applicationActions')}
+    />
     <CancelApplicationDialog application={application} open={confirming} onClose={() => setConfirming(false)} />
   </span>
 }

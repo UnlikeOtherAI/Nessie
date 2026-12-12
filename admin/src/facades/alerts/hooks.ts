@@ -1,17 +1,22 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import type { NavigateOptions, To } from 'react-router-dom'
-import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
-import { buildChannelMessagePath, buildEntityPath, supervisedConversationPath } from '@nessie/schemas'
-import type { SseFrame } from '../../lib/sse'
-import { alertKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useEventStream } from '../realtime/event-stream'
-import { triggerUrl } from './trigger-url'
-import { DEEP_CRM_APP_PATH } from '../integrations/deep-crm-hooks'
+import {
+  buildChannelMessagePath,
+  buildEntityPath,
+  supervisedConversationPath,
+  type UserAlertRecord as SharedUserAlertRecord,
+} from '@nessie/schemas'
 import { devTaskPath } from '../../lib/dev-session-path'
+import { parseSseEventData } from '../../lib/sse'
+import { withQueryParams } from '../../lib/url'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { DEEP_CRM_APP_PATH } from '../integrations/keys'
+import { useEventStream } from '../realtime/event-stream'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { alertKeys } from './keys'
+import { ATTENTION_REFRESH_MS, useAttentionSummary, type AttentionSummary } from './summary'
+import { triggerUrl } from './trigger-url'
 
 // The server-enforced shape (`UserAlertRecordSchema`, parsed on every
 // response in `api/src/routes/alerts.ts`) rather than a hand-copied type —
@@ -19,17 +24,8 @@ import { devTaskPath } from '../../lib/dev-session-path'
 // instead of silently drifting out of the hand-written copy.
 export type UserAlertRecord = SharedUserAlertRecord
 
-export type AttentionSummary = {
-  assignedWork: AttentionSummarySection
-  knowledge: AttentionSummarySection
-  unreadCount: number
-}
-
-type AttentionSummarySection = {
-  projects: Record<string, number>
-  total: number
-  versions?: Record<string, string>
-}
+export type { AttentionSummary }
+export { useAttentionSummary }
 
 /**
  * A page of alerts. The endpoint answers the shared paged-list contract, so
@@ -43,105 +39,52 @@ type MarkAlertsReadResponse = {
   unreadCount: number
 }
 
-const ATTENTION_REFRESH_MS = 15_000
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-// Event frames on /api/events/stream carry the full realtime envelope
-// ({ type: 'event', event, data, ts }); the alert payload sits in `data`.
-const parseAlertEventData = (frameData: string): Record<string, unknown> | null => {
-  try {
-    const parsed = JSON.parse(frameData) as unknown
-    if (!isRecord(parsed)) {
-      return null
-    }
-    if (parsed.type === 'event' && isRecord(parsed.data)) {
-      return parsed.data
-    }
-    return parsed
-  } catch {
-    return null
-  }
+const parseAlertEventData = (frame: { data?: string }): Record<string, unknown> | null => {
+  const parsed = parseSseEventData(frame as unknown as Event)
+  if (!isRecord(parsed)) return null
+  return parsed.type === 'event' && isRecord(parsed.data) ? parsed.data : parsed
 }
 
-// The shared apiClient unwraps the { data, meta } envelope and returns only
-// `data`, so pagination cursors are not reachable through it — callers pick a
-// limit up front instead. The full-page list uses `usePagedList`, which reads
-// the same route through `getPage` and keeps the cursors.
 export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) => {
-  const apiClient = useApiClient()
   const limit = options?.limit ?? 50
   const unreadOnly = options?.unreadOnly ?? false
-
-  return useQuery<AlertsListResponse>({
+  return useApiQuery<AlertsListResponse>({
+    path: withQueryParams('/api/alerts', { limit, unread: unreadOnly }),
     queryKey: alertKeys.list(limit, unreadOnly),
-    queryFn: () => {
-      const params = new URLSearchParams({ limit: String(limit) })
-      if (unreadOnly) {
-        params.set('unread', 'true')
-      }
-      return apiClient.get(`/api/alerts?${params.toString()}`)
-    },
     refetchInterval: ATTENTION_REFRESH_MS,
   })
 }
 
-export const useAttentionSummary = () => {
-  const apiClient = useApiClient()
-  return useQuery<AttentionSummary>({
-    queryKey: alertKeys.summary,
-    queryFn: () => apiClient.get('/api/alerts/summary'),
-    refetchInterval: ATTENTION_REFRESH_MS,
-  })
-}
-
-export const useMarkAlertsRead = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      ids?: string[]
-      all?: boolean
-      surface?: {
-        kind: 'task_assigned' | 'knowledge_published'
-        projectId: string
-      }
-    }) =>
-      apiClient.post<MarkAlertsReadResponse>(
+export const useMarkAlertsRead = () =>
+  useApiMutation({
+    invalidate: [alertKeys.all],
+    mutationFn: (
+      api,
+      input: {
+        ids?: string[]
+        all?: boolean
+        surface?: { kind: 'task_assigned' | 'knowledge_published'; projectId: string }
+      },
+    ) =>
+      api.post<MarkAlertsReadResponse>(
         '/api/alerts/read',
         input.all ? { all: true } : input.surface ? { surface: input.surface } : { ids: input.ids ?? [] },
       ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: alertKeys.all })
-    },
   })
-}
 
-// Live badge updates: alert.created / alert.read frames are per-recipient on
-// the shared events stream, so only frames for the signed-in user invalidate.
 export const useAlertEvents = (): void => {
   const queryClient = useQueryClient()
   const { me } = useAuthSession()
   const currentUserId = me?.user.id
 
-  const onFrame = useCallback((frame: SseFrame): void => {
-    try {
-      if (
-        !currentUserId
-        || !frame.data
-        || (frame.event !== 'alert.created' && frame.event !== 'alert.read')
-      ) {
-        return
-      }
-
-      const data = parseAlertEventData(frame.data)
-      if (data && data.userId === currentUserId) {
-        void queryClient.invalidateQueries({ queryKey: alertKeys.all })
-      }
-    } catch {
-      // A malformed event must not break the stream.
+  const onFrame = useCallback((frame: { data?: string; event?: string }): void => {
+    if (!currentUserId || !frame.data || (frame.event !== 'alert.created' && frame.event !== 'alert.read')) return
+    const data = parseAlertEventData(frame)
+    if (data && data.userId === currentUserId) {
+      void queryClient.invalidateQueries({ queryKey: alertKeys.all })
     }
   }, [currentUserId, queryClient])
 

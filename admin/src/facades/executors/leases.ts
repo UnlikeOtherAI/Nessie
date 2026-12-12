@@ -1,6 +1,5 @@
 import { useCallback } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   ExecutorConversationLeaseRecordSchema,
   ExecutorLeaseEndResponseSchema,
@@ -9,9 +8,10 @@ import {
   type ExecutorConversationLeaseRecord,
 } from '@nessie/schemas'
 
-import type { SseFrame } from '../../lib/sse'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { parseSseEventData } from '../../lib/sse'
+import { withQueryParams } from '../../lib/url'
 import { useEventStream } from '../realtime/event-stream'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { executorKeys } from './keys'
 
 // Executor conversation leases: the holder's own, beside the composer, and a
@@ -40,17 +40,16 @@ export const executorLeaseRecheckDelay = (
 }
 
 /** `executor.lease.changed`, read off the shared per-session event stream. */
-export const parseExecutorLeaseChangedFrame = (frame: SseFrame): { threadId: string } | null => {
+export const parseExecutorLeaseChangedFrame = (
+  frame: { data?: string; event?: string }
+): { threadId: string } | null => {
   if (frame.event !== 'executor.lease.changed' || !frame.data) return null
-  try {
-    const parsed = WsEventSchema.safeParse(JSON.parse(frame.data))
-    return parsed.success && parsed.data.event === 'executor.lease.changed'
-      ? { threadId: parsed.data.data.threadId }
-      : null
-  } catch {
-    // One malformed persisted event must not end the stream for everyone else.
-    return null
-  }
+  const raw = parseSseEventData(frame as unknown as Event)
+  if (raw === null) return null
+  const parsed = WsEventSchema.safeParse(raw)
+  return parsed.success && parsed.data.event === 'executor.lease.changed'
+    ? { threadId: parsed.data.data.threadId }
+    : null
 }
 
 /**
@@ -59,20 +58,19 @@ export const parseExecutorLeaseChangedFrame = (frame: SseFrame): { threadId: str
  * of it — and would be answered with an empty list if they asked.
  */
 export const useOwnExecutorLeases = (threadId?: string) => {
-  const apiClient = useApiClient()
   const queryClient = useQueryClient()
-  const onFrame = useCallback((frame: SseFrame) => {
+  const onFrame = useCallback((frame: { data?: string; event?: string }) => {
     const changed = parseExecutorLeaseChangedFrame(frame)
     if (changed) void queryClient.invalidateQueries({ queryKey: executorKeys.conversationLeases(changed.threadId) })
   }, [queryClient])
   useEventStream({ enabled: Boolean(threadId), onFrame })
-  return useQuery({
+  return useApiQuery({
     // A lease reaches one conversation; another's must never stand beside this
     // composer, where it would claim a reach this room lacks and End it from here.
     placeholderData: undefined,
     queryKey: executorKeys.conversationLeases(threadId),
-    queryFn: () => apiClient.get(
-      `/api/executor-leases?threadId=${encodeURIComponent(threadId as string)}`,
+    queryFn: (apiClient) => apiClient.get(
+      withQueryParams('/api/executor-leases', { threadId }),
       ExecutorConversationLeaseRecordSchema.array(),
     ),
     enabled: Boolean(threadId),
@@ -81,30 +79,23 @@ export const useOwnExecutorLeases = (threadId?: string) => {
 }
 
 /** `enabled` is the reader's standing: only the machine's administrators are answered. */
-export const useExecutorMachineLeases = (executorId: string, enabled = true) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useExecutorMachineLeases = (executorId: string, enabled = true) =>
+  useApiQuery({
     enabled,
     // One machine's leases are never listed, or ended, from another's page.
     placeholderData: undefined,
     queryKey: executorKeys.machineLeases(executorId),
-    queryFn: () => apiClient.get(
+    queryFn: (apiClient) => apiClient.get(
       `/api/executors/${executorId}/leases`,
       ExecutorMachineLeaseRecordSchema.array(),
     ),
   })
-}
 
 /** End, by the holder or by someone who manages the machine; both lists re-read. */
-export const useEndExecutorLease = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (leaseId: string) => apiClient.post(
+export const useEndExecutorLease = () =>
+  useApiMutation({
+    invalidate: [executorKeys.all],
+    mutationFn: (apiClient, leaseId: string) => apiClient.post(
       `/api/executor-leases/${leaseId}/end`, {}, undefined, ExecutorLeaseEndResponseSchema,
     ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: executorKeys.all })
-    },
   })
-}

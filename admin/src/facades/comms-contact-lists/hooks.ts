@@ -1,109 +1,69 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CommsContactListMembersResultSchema,
   CommsContactListSchema,
   CommsContactListsResponseSchema,
   type CommsContactList,
 } from '@nessie/schemas'
-
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
-import { refreshClientsDirectory } from '../comms/directory'
 import { commsContactKeys } from '../comms-contacts/keys'
+import { refreshClientsDirectory } from '../comms/directory'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { commsContactListKeys } from './keys'
 
 export type { CommsContactList }
 
-/**
- * Contact lists (docs/standards/comms-contact-lists.md): the selected team's
- * named sets of contacts. The server answers the team the reader is in;
- * nothing here names one.
- */
 const ROOT = '/api/comms/contact-lists'
 const listPath = (id: string) => `${ROOT}/${encodeURIComponent(id)}`
-
-/** The team's lists, oldest first, each with how many people it holds. */
-export const useContactLists = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery<CommsContactList[]>({
-    enabled,
-    queryKey: commsContactListKeys.lists(),
-    placeholderData: keepPreviousData,
-    queryFn: async () => CommsContactListsResponseSchema.parse(await api.get(ROOT)).lists,
-  })
-}
-
-/** Re-read one committed row so a delayed mutation response cannot restore older metadata. */
-const useCacheList = () => {
-  const client = useQueryClient()
-  const api = useApiClient()
-  return (list: CommsContactList) => refreshClientsDirectory(client, api, { kind: 'contact-list', id: list.id })
-}
-
-// Each dialog names a refusal beside the control that caused it, so the
-// app-wide "Something went wrong" toast is kept off them.
 const quiet = () => undefined
 
-export const useCreateContactList = () => {
+export const useContactLists = (enabled = true) =>
+  useApiQuery<CommsContactList[]>({
+    enabled,
+    keepPrevious: true,
+    queryFn: async (api) => CommsContactListsResponseSchema.parse(await api.get(ROOT)).lists,
+    queryKey: commsContactListKeys.lists(),
+  })
+
+const useListMutation = <TInput>(
+  mutationFn: (api: ReturnType<typeof useApiClient>, input: TInput) => Promise<CommsContactList>,
+) => {
   const api = useApiClient()
-  const cacheList = useCacheList()
-  return useMutation({
-    mutationFn: async (name: string) => CommsContactListSchema.parse(await api.post(ROOT, { name })),
+  return useApiMutation({
+    mutationFn,
     onError: quiet,
-    onSuccess: cacheList,
+    onSuccess: (list, _v, { queryClient }) =>
+      refreshClientsDirectory(queryClient, api, { kind: 'contact-list', id: list.id }),
   })
 }
 
-export const useRenameContactList = () => {
+const useListMembersMutation = (method: 'post' | 'delete') => {
   const api = useApiClient()
-  const cacheList = useCacheList()
-  return useMutation({
-    mutationFn: async ({ id, name }: { id: string; name: string }) =>
-      CommsContactListSchema.parse(await api.patch(listPath(id), { name })),
+  return useApiMutation({
+    mutationFn: async (client, { id, recordIds }: { id: string; recordIds: string[] }) =>
+      CommsContactListMembersResultSchema.parse(await client[method](`${listPath(id)}/members`, { recordIds })),
     onError: quiet,
-    onSuccess: cacheList,
-  })
-}
-
-/** Deletes the list and its membership; the contacts themselves are untouched. */
-export const useDeleteContactList = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => api.delete(listPath(id), { delete: true }),
-    onError: quiet,
-    onSuccess: (_result, id) => client.setQueryData<CommsContactList[]>(commsContactListKeys.lists(),
-      (rows) => rows?.filter((row) => row.id !== id)),
-  })
-}
-
-/** Puts CRM records of the team into a list; one already in it is left as it is. */
-export const useAddContactListMembers = () => {
-  const api = useApiClient()
-  const cacheList = useCacheList()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, recordIds }: { id: string; recordIds: string[] }) =>
-      CommsContactListMembersResultSchema.parse(await api.post(`${listPath(id)}/members`, { recordIds })),
-    onError: quiet,
-    onSuccess: async (result) => {
-      await cacheList(result.list)
-      void client.invalidateQueries({ queryKey: commsContactKeys.all })
+    onSuccess: async (result, _v, { queryClient }) => {
+      await refreshClientsDirectory(queryClient, api, { kind: 'contact-list', id: result.list.id })
+      void queryClient.invalidateQueries({ queryKey: commsContactKeys.all })
     },
   })
 }
 
-export const useRemoveContactListMembers = () => {
-  const api = useApiClient()
-  const cacheList = useCacheList()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, recordIds }: { id: string; recordIds: string[] }) =>
-      CommsContactListMembersResultSchema.parse(await api.delete(`${listPath(id)}/members`, { recordIds })),
+export const useCreateContactList = () =>
+  useListMutation<string>(async (api, name) => CommsContactListSchema.parse(await api.post(ROOT, { name })))
+
+export const useRenameContactList = () =>
+  useListMutation<{ id: string; name: string }>(async (api, { id, name }) =>
+    CommsContactListSchema.parse(await api.patch(listPath(id), { name })))
+
+export const useDeleteContactList = () =>
+  useApiMutation({
+    mutationFn: (api, id: string) => api.delete(listPath(id), { delete: true }),
     onError: quiet,
-    onSuccess: async (result) => {
-      await cacheList(result.list)
-      void client.invalidateQueries({ queryKey: commsContactKeys.all })
-    },
+    onSuccess: (_result, id, { queryClient }) =>
+      queryClient.setQueryData<CommsContactList[]>(commsContactListKeys.lists(), (rows) =>
+        rows?.filter((row) => row.id !== id)),
   })
-}
+
+export const useAddContactListMembers = () => useListMembersMutation('post')
+export const useRemoveContactListMembers = () => useListMembersMutation('delete')

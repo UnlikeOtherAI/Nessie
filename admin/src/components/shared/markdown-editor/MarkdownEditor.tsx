@@ -1,3 +1,4 @@
+import '../email-composer/email-composer.css'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AnyExtension } from '@tiptap/core'

@@ -107,12 +107,36 @@ export const localizationOptions = (language: Language): InitOptions => ({
   returnNull: false,
 })
 
+const chooseImmediateLanguage = (
+  pending: unknown,
+  stored: unknown,
+  locales: readonly string[],
+): Language | null => {
+  if (isLanguage(pending)) return pending
+  if (isLanguage(stored)) return stored
+  return languageFromInterface(locales)
+}
+
 export const initializeLocalization = async (): Promise<unknown> => {
   if (i18n.isInitialized) return
-  const initial = await chooseInitialLanguage(
-    readPendingLanguage(), readStoredLanguage(), interfaceLanguages(), lookupCountry,
-  )
-  return i18n.use(catalogBackend).use(initReactI18next).init(localizationOptions(initial))
+  const pending = readPendingLanguage()
+  const stored = readStoredLanguage()
+  const locales = interfaceLanguages()
+  const immediate = chooseImmediateLanguage(pending, stored, locales)
+  const initial = immediate ?? DEFAULT_LANGUAGE
+  const result = await i18n.use(catalogBackend).use(initReactI18next).init(localizationOptions(initial))
+  // Never block first paint on a third-party GeoIP lookup (up to 1.5s). When no
+  // explicit, stored or browser-interface language matched, resolve country in
+  // the background and switch only if the person has not already picked one.
+  if (!immediate && typeof window !== 'undefined') {
+    void lookupCountry().then((country) => {
+      const detected = languageFromCountry(country)
+      if (detected && detected !== i18n.language && !readStoredLanguage() && !readPendingLanguage()) {
+        void i18n.changeLanguage(detected)
+      }
+    })
+  }
+  return result
 }
 
 export default i18n

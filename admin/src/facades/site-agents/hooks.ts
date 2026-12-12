@@ -1,7 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { siteAgentKeys as keys } from './keys'
 
 export type SiteAgentInstallation = {
@@ -18,61 +15,49 @@ export type SiteAgentInstallation = {
   scriptUrl?: string
 }
 
-export type SiteAgentInput = Pick<SiteAgentInstallation, 'name' | 'frontendOrigin' | 'instructions'> & { conversationEnabled?: boolean }
+export type SiteAgentInput = Pick<SiteAgentInstallation, 'name' | 'frontendOrigin' | 'instructions'> & {
+  conversationEnabled?: boolean
+}
 
 const path = (id: string) => `/api/site-agents/${encodeURIComponent(id)}`
 const quiet = () => undefined
 
-export const useSiteAgentInstallations = (teamId: string | undefined, enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery<SiteAgentInstallation[]>({
+export const useSiteAgentInstallations = (teamId: string | undefined, enabled: boolean) =>
+  useApiQuery<SiteAgentInstallation[]>({
     enabled,
+    path: '/api/site-agents',
     queryKey: keys.list(teamId ?? ''),
-    queryFn: () => api.get<SiteAgentInstallation[]>('/api/site-agents'),
   })
-}
 
-export const useSiteAgentInstallation = (
-  teamId: string | undefined, id: string | undefined, enabled: boolean,
-) => {
-  const api = useApiClient()
-  return useQuery<SiteAgentInstallation>({
+export const useSiteAgentInstallation = (teamId: string | undefined, id: string | undefined, enabled: boolean) =>
+  useApiQuery<SiteAgentInstallation>({
     enabled: enabled && Boolean(id),
+    path: path(id ?? ''),
     queryKey: keys.detail(teamId ?? '', id ?? ''),
-    queryFn: () => api.get<SiteAgentInstallation>(path(id ?? '')),
   })
-}
 
-export const useCreateSiteAgentInstallation = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (input: SiteAgentInput & { id: string }) =>
-      api.post<SiteAgentInstallation>('/api/site-agents', input),
+export const useCreateSiteAgentInstallation = () =>
+  useApiMutation<SiteAgentInstallation, SiteAgentInput & { id: string }>({
+    waitForInvalidation: true,
+    invalidateOnSettled: [keys.all],
+    mutationFn: (api, input) => api.post<SiteAgentInstallation>('/api/site-agents', input),
     onError: quiet,
-    onSuccess: (row) => client.setQueryData(keys.detail(row.teamId, row.id), row),
-    onSettled: () => client.invalidateQueries({ queryKey: keys.all }),
+    onSuccess: (row, _input, { queryClient }) => queryClient.setQueryData(keys.detail(row.teamId, row.id), row),
   })
-}
 
-export const useUpdateSiteAgentInstallation = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: SiteAgentInput }) =>
-      api.patch<SiteAgentInstallation>(path(id), input),
+export const useUpdateSiteAgentInstallation = () =>
+  useApiMutation<SiteAgentInstallation, { id: string; input: SiteAgentInput }>({
+    waitForInvalidation: true,
+    invalidateOnSettled: [keys.all],
+    mutationFn: (api, { id, input }) => api.patch<SiteAgentInstallation>(path(id), input),
     onError: quiet,
-    onSuccess: (row) => client.setQueryData(keys.detail(row.teamId, row.id), row),
-    onSettled: () => client.invalidateQueries({ queryKey: keys.all }),
+    onSuccess: (row, _vars, { queryClient }) => queryClient.setQueryData(keys.detail(row.teamId, row.id), row),
   })
-}
 
-export const useDeleteSiteAgentInstallation = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => api.delete(path(id), { delete: true }),
+export const useDeleteSiteAgentInstallation = () =>
+  useApiMutation<unknown, string>({
+    waitForInvalidation: true,
+    invalidateOnSettled: [keys.all],
+    mutationFn: (api, id) => api.delete(path(id), { delete: true }),
     onError: quiet,
-    onSettled: () => client.invalidateQueries({ queryKey: keys.all }),
   })
-}

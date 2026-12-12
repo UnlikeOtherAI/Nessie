@@ -1,19 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {
-  faBolt,
-  faGear,
-  faRobot,
-  faScrewdriverWrench,
-  faServer,
-  type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons'
 import type {
   WorkflowInstallationRecord,
   WorkflowTemplateRecord,
 } from '../../../lib/api-client'
 import { EmptyState } from '../../shared/EmptyState'
 import { Row, RowList } from '../../shared/RowList'
+import { Icon, type IconName } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import {
@@ -41,13 +33,13 @@ type WorkflowTemplateDetailProps = {
   template: WorkflowTemplateRecord
 }
 
-const STEP_TYPE_ICONS: Record<string, IconDefinition> = {
-  agent: faRobot,
-  agent_task: faRobot,
-  environment_launch: faServer,
-  tool: faScrewdriverWrench,
-  tool_call: faScrewdriverWrench,
-  trigger: faBolt,
+const STEP_TYPE_ICONS: Record<string, IconName> = {
+  agent: 'bot',
+  agent_task: 'bot',
+  environment_launch: 'server',
+  tool: 'tools',
+  tool_call: 'tools',
+  trigger: 'zap',
 }
 
 export const WorkflowTemplateDetail = ({
@@ -130,9 +122,10 @@ export const WorkflowTemplateDetail = ({
                     <span className="w-5 text-right text-xs tabular-nums text-[color:var(--tx3)]">
                       {index + 1}
                     </span>
-                    <FontAwesomeIcon
-                      className="h-3.5 w-3.5 text-[color:var(--tx3)]"
-                      icon={STEP_TYPE_ICONS[step.type] ?? faGear}
+                    <Icon
+                      className="text-[color:var(--tx3)]"
+                      name={STEP_TYPE_ICONS[step.type] ?? 'settings'}
+                      size="sm"
                     />
                   </span>
                 }

@@ -1,10 +1,16 @@
+import './comms.css'
 import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationSort } from '@nessie/schemas'
 
-import { AddChannelDialog } from './AddChannelDialog'
+import { useSearchParamPatch } from '../../../hooks/useUrlParams'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
+
+const AddChannelDialog = lazyDoorway(
+  () => import('./AddChannelDialog').then((module) => module.AddChannelDialog),
+)
 import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../shared/ColumnEdgeResizer'
 import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
@@ -47,7 +53,7 @@ import { useSmsInboxAccess } from '../../../facades/sms/inbox-access'
 export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; selectedId?: string }) => {
   const { t } = useTranslation('comms')
   const { t: sales } = useTranslation('commsOutbox')
-  const [params, setParams] = useSearchParams()
+  const [params, patchParams] = useSearchParamPatch()
   const queryString = params.toString()
   const criteria = commsInboxCriteria(queryString)
   const view = readInboxView(criteria.view)
@@ -75,14 +81,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const sync = useSyncCommsEndpoint()
   const now = useNow(60_000)
   const selectedEndpoint = endpoints.data?.endpoints.find((item) => item.id === criteria.endpoint)
-  const setFilter = (key: CommsInboxCriterion, value: string) => {
-    setParams((previous) => {
-      const next = new URLSearchParams(previous)
-      if (value) next.set(key, value)
-      else next.delete(key)
-      return next
-    }, { replace: true })
-  }
+  const setFilter = (key: CommsInboxCriterion, value: string) => patchParams({ [key]: value || null })
   const chooseSort = (next: CommsConversationSort) => {
     storeInboxSort(next)
     setSort(next)
@@ -205,11 +204,13 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         </QueryState>
       </div>
       {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
-      <AddChannelDialog
-        availableMailboxes={endpoints.data?.availableMailboxes ?? []}
-        onClose={() => setAddingChannel(false)}
-        open={addingChannel}
-      />
+      {addingChannel ? (
+        <AddChannelDialog
+          availableMailboxes={endpoints.data?.availableMailboxes ?? []}
+          onClose={() => setAddingChannel(false)}
+          open={addingChannel}
+        />
+      ) : null}
     </aside>
   )
 }

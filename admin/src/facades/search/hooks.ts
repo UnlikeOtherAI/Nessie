@@ -10,10 +10,12 @@ import {
   type SearchKind,
 } from '@nessie/schemas'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { searchKeys } from './keys'
 import i18n from '../../i18n/i18n'
+import { readStoredString, writeStoredString } from '../../lib/draft-storage'
+import { withQueryParams } from '../../lib/url'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
+import { searchKeys } from './keys'
 
 const MIN_QUERY_LENGTH = 2
 const MAX_QUERY_LENGTH = 200
@@ -23,10 +25,6 @@ const SEARCH_MODE_STORAGE_KEY = 'nessie.search.mode'
 export const GLOBAL_SEARCH_MODES = ['fulltext', 'semantic'] as const
 export type GlobalSearchMode = (typeof GLOBAL_SEARCH_MODES)[number]
 
-/**
- * The kinds the top bar asks for on every keystroke: everything local. Remote
- * authorities (a mailbox provider, DeepCRM) run only on the results page.
- */
 export const LOCAL_SEARCH_KINDS: readonly SearchKind[] = SEARCH_KINDS.filter(
   (kind) => kind !== 'mail_thread' && kind !== 'crm_record',
 )
@@ -35,27 +33,24 @@ export const toEntitySearchMode = (mode: GlobalSearchMode): EntitySearchMode =>
   mode === 'semantic' ? 'hybrid' : 'lexical'
 
 export const parseGlobalSearchMode = (value: string | null): GlobalSearchMode | null =>
-  value === 'semantic' || value === 'fulltext'
-    ? value
-    : value === 'text' ? 'fulltext' : null
+  value === 'semantic' || value === 'fulltext' ? value : value === 'text' ? 'fulltext' : null
 
-export const readStoredSearchMode = (): GlobalSearchMode => {
-  if (typeof window === 'undefined') return 'fulltext'
-  return parseGlobalSearchMode(window.localStorage.getItem(SEARCH_MODE_STORAGE_KEY)) ?? 'fulltext'
-}
+export const readStoredSearchMode = (): GlobalSearchMode =>
+  parseGlobalSearchMode(readStoredString(SEARCH_MODE_STORAGE_KEY)) ?? 'fulltext'
 
 export const writeStoredSearchMode = (nextMode: GlobalSearchMode): void => {
-  if (typeof window === 'undefined') return
-  window.localStorage.setItem(SEARCH_MODE_STORAGE_KEY, nextMode)
+  writeStoredString(SEARCH_MODE_STORAGE_KEY, nextMode)
 }
 
 export const usePersistedGlobalSearchMode = (): readonly [GlobalSearchMode, (nextMode: GlobalSearchMode) => void] => {
   const [mode, setMode] = useState<GlobalSearchMode>(readStoredSearchMode)
-  const updateMode = (nextMode: GlobalSearchMode) => {
-    setMode(nextMode)
-    writeStoredSearchMode(nextMode)
-  }
-  return [mode, updateMode] as const
+  return [
+    mode,
+    (nextMode: GlobalSearchMode) => {
+      setMode(nextMode)
+      writeStoredSearchMode(nextMode)
+    },
+  ] as const
 }
 
 export const isInvalidSearchCursor = (error: unknown): boolean =>
@@ -81,10 +76,6 @@ export type EntitySearchState = {
   errorMessage: string | null
 }
 
-/**
- * The one search read: one `GET /api/search` per settled query, with a
- * continuation read only when `loadMore` is pressed on a one-kind query.
- */
 export const useEntitySearch = (
   query: string,
   mode: GlobalSearchMode = 'fulltext',
@@ -101,27 +92,25 @@ export const useEntitySearch = (
   const ready = active && trimmed.length >= MIN_QUERY_LENGTH
   const wireMode = toEntitySearchMode(mode)
   const kinds = options.kinds
-  const queryKey = useMemo(
-    () => searchKeys.results(trimmed, wireMode, kinds),
-    [trimmed, wireMode, kinds],
-  )
+  const queryKey = useMemo(() => searchKeys.results(trimmed, wireMode, kinds), [trimmed, wireMode, kinds])
 
   const result = useInfiniteQuery({
-    queryKey,
-    queryFn: ({ pageParam }) => apiClient.get(
-      `/api/search?${new URLSearchParams({
-        query: trimmed,
-        mode: wireMode,
-        ...(kinds ? { kinds: kinds.join(',') } : {}),
-        ...(options.perKind ? { perKind: String(options.perKind) } : {}),
-        ...(options.limit ? { limit: String(options.limit) } : {}),
-        ...(pageParam ? { cursor: pageParam } : {}),
-      })}`,
-      EntitySearchResponseSchema,
-    ),
-    initialPageParam: '',
-    getNextPageParam: (lastPage) => lastPage.next ?? undefined,
     enabled: ready,
+    queryFn: ({ pageParam }) =>
+      apiClient.get(
+        withQueryParams('/api/search', {
+          cursor: pageParam || undefined,
+          kinds: kinds?.join(','),
+          limit: options.limit,
+          mode: wireMode,
+          perKind: options.perKind,
+          query: trimmed,
+        }),
+        EntitySearchResponseSchema,
+      ),
+    getNextPageParam: (lastPage) => lastPage.next ?? undefined,
+    initialPageParam: '',
+    queryKey,
   })
 
   const pages = result.data?.pages
@@ -129,23 +118,20 @@ export const useEntitySearch = (
     () => (current && ready ? pages?.flatMap((page) => page.hits) ?? [] : []),
     [current, pages, ready],
   )
-  const coverage = useMemo(
-    () => (current && ready ? pages?.[0]?.coverage ?? [] : []),
-    [current, pages, ready],
-  )
+  const coverage = useMemo(() => (current && ready ? pages?.[0]?.coverage ?? [] : []), [current, pages, ready])
   const invalidCursor = isInvalidSearchCursor(result.error)
   const failed = ready && result.isError && !invalidCursor
 
   return {
     appliedQuery: trimmed,
-    hits,
     coverage,
-    isLoading: requested.length >= MIN_QUERY_LENGTH && (!current || result.isLoading),
-    isFetchingMore: result.isFetchingNextPage,
+    errorMessage: failed ? i18n.t('searchFailed', { ns: 'search' }) : null,
     hasMore: Boolean(result.hasNextPage),
+    hits,
     invalidCursor,
+    isFetchingMore: result.isFetchingNextPage,
+    isLoading: requested.length >= MIN_QUERY_LENGTH && (!current || result.isLoading),
     loadMore: () => { if (result.hasNextPage && !result.isFetchingNextPage) void result.fetchNextPage() },
     restart: () => { void queryClient.resetQueries({ queryKey }) },
-    errorMessage: failed ? i18n.t('searchFailed', { ns: 'search' }) : null,
   }
 }

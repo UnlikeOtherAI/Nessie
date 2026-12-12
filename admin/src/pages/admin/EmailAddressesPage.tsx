@@ -1,16 +1,16 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
-import { ConnectMailboxDialog } from '../../components/features/connected-mail/ConnectMailboxDialog'
 import {
   ADD_EMAIL_ADDRESS_PATH,
   emailAddressPath,
 } from '../../components/features/email-addresses/email-address-paths'
-import { CompanySignaturePanel } from '../../components/features/email-signatures/CompanySignaturePanel'
 import { Icon } from '../../components/primitives/icons'
+import { Skeleton } from '../../components/primitives/Skeleton'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { TabBar } from '../../components/primitives/TabBar'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
@@ -25,6 +25,11 @@ import { useTeams } from '../../facades/projects/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+
+const ConnectMailboxDialog = lazyDoorway(() =>
+  import('../../components/features/connected-mail/ConnectMailboxDialog').then((m) => m.ConnectMailboxDialog))
+const CompanySignaturePanel = lazyDoorway(() =>
+  import('../../components/features/email-signatures/CompanySignaturePanel').then((m) => m.CompanySignaturePanel))
 
 const EMAIL_TABS = ['addresses', 'signature'] as const
 const PERSONAL_TABS = ['addresses'] as const
@@ -110,8 +115,11 @@ export const EmailAddressesPage = ({ addingTeamAddress = false }: { addingTeamAd
         {addingTeamAddress && !canManageTeam ? (
           <p>{t(isAdmin ? 'emailAddresses.chooseTeam' : 'emailAddresses.adminRequired')}</p>
         ) : null}
-        {tab === 'signature' ? <CompanySignaturePanel />
-          : (
+        {tab === 'signature' ? (
+          <Suspense fallback={<Skeleton className="py-4" variant="detail" />}>
+            <CompanySignaturePanel />
+          </Suspense>
+        ) : (
             <QueryState
               errorLabel={t('emailAddresses.loadError')}
               loadingLabel={t('emailAddresses.loading')}
@@ -128,7 +136,11 @@ export const EmailAddressesPage = ({ addingTeamAddress = false }: { addingTeamAd
             </QueryState>
           )}
       </PageBody>
-      <ConnectMailboxDialog onClose={() => setConnectingPersonal(false)} open={connectingPersonal} />
+      {connectingPersonal ? (
+        <Suspense fallback={null}>
+          <ConnectMailboxDialog onClose={() => setConnectingPersonal(false)} open />
+        </Suspense>
+      ) : null}
     </HelpRailLayout>
   )
 }

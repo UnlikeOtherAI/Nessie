@@ -60,3 +60,13 @@ export const EmbeddedWidgetFallback = () => (
     <SkeletonBlock className="h-32 w-full rounded-lg border border-[color:var(--sep)]" />
   </div>
 )
+
+/** Generic compact chat card placeholder while a rare message card chunk loads. */
+export const CompactCardFallback = () => (
+  <ChatCardShell>
+    <div className="flex flex-col gap-2">
+      <SkeletonBlock className="h-3.5 w-36" />
+      <SkeletonBlock className="h-3 w-full" />
+    </div>
+  </ChatCardShell>
+)

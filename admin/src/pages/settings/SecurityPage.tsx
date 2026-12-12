@@ -1,5 +1,5 @@
-import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useClientPagination } from '../../facades/pagination/useClientPagination'
+import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useChangePassword,
@@ -7,12 +7,13 @@ import {
   useSessions,
 } from '../../facades/auth/hooks'
 import { useOrganizationAdministration } from '../../facades/organization/hooks'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { SecretsPanel } from './SecretsPanel'
-import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
+import { Button } from '../../components/primitives/Button'
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { TabBar } from '../../components/primitives/TabBar'
-import { Dialog } from '../../components/shared/Dialog'
+import { FormDialog } from '../../components/shared/FormDialog'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useLocation } from 'react-router-dom'
@@ -21,14 +22,25 @@ import { Section } from '../../components/shared/PageBody'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { ActiveSessionsTable } from '../../components/features/settings/ActiveSessionsTable'
 import { AUDIT_FILTER_PARAMS, AUDIT_PAGE_PARAMS } from '../../components/features/audit/audit-filters'
-import { OrganizationProgramsSection } from '../../components/features/paired-agents/OrganizationProgramsSection'
-import { ProgramsSignedInAsYou } from '../../components/features/paired-agents/ProgramsSignedInAsYou'
-import { OrganizationSsoPage } from '../admin/OrganizationSsoPage'
-import { AuditLogPage } from '../AuditLogPage'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
-import { SessionDocumentPublicLinkSettings } from '../../components/features/knowledge/DocumentPublicLinkSettings'
+
+const SecretsPanel = lazyDoorway(() => import('./SecretsPanel').then((m) => m.SecretsPanel))
+const OrganizationSsoPage = lazyDoorway(() =>
+  import('../admin/OrganizationSsoPage').then((m) => m.OrganizationSsoPage))
+const AuditLogPage = lazyDoorway(() => import('../AuditLogPage').then((m) => m.AuditLogPage))
+const OrganizationProgramsSection = lazyDoorway(() =>
+  import('../../components/features/paired-agents/OrganizationProgramsSection')
+    .then((m) => m.OrganizationProgramsSection))
+const ProgramsSignedInAsYou = lazyDoorway(() =>
+  import('../../components/features/paired-agents/ProgramsSignedInAsYou')
+    .then((m) => m.ProgramsSignedInAsYou))
+const SessionDocumentPublicLinkSettings = lazyDoorway(() =>
+  import('../../components/features/knowledge/DocumentPublicLinkSettings')
+    .then((m) => m.SessionDocumentPublicLinkSettings))
+
+const securityTabFallback = <Skeleton className="p-6" variant="detail" />
 
 const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation('settings')
@@ -42,86 +54,77 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
     currentPassword?: string
     newPassword?: string
   }>({})
-  const [feedback, setFeedback] = useState<SettingsFeedback | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setFeedback(null)
+    setError(null)
     const errors: typeof fieldErrors = {}
     if (!currentPassword) errors.currentPassword = t('security.passwordRequired')
     if (newPassword.length < 8) errors.newPassword = t('security.passwordMinimum')
     if (!confirmPassword) errors.confirmPassword = tCommon('required')
-    else if (newPassword !== confirmPassword) {
-      errors.confirmPassword = t('security.passwordMismatch')
-    }
+    else if (newPassword !== confirmPassword) errors.confirmPassword = t('security.passwordMismatch')
     setFieldErrors(errors)
-    if (Object.keys(errors).length > 0) {
-      return
-    }
+    if (Object.keys(errors).length > 0) return
     try {
       await changePassword.mutateAsync({ currentPassword, newPassword })
       onClose()
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirmPassword('')
-      setFieldErrors({})
-    } catch (error) {
-      setFeedback({
-        kind: 'error',
-        message: formErrorMessage(error, t('security.passwordChangeFailed')),
-      })
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); setFieldErrors({})
+    } catch (cause) {
+      setError(formErrorMessage(cause, t('security.passwordChangeFailed')))
     }
   }
 
   return (
-    <Dialog dismissDisabled={changePassword.isPending} onClose={onClose} open title={t('security.changePassword')}>
-      <form className="grid gap-3" noValidate onSubmit={submit}>
-        <FormField error={fieldErrors.currentPassword} label={t('security.currentPassword')} required>
-          <Input
-            autoComplete="current-password"
-            onChange={(event) => {
-              setCurrentPassword(event.target.value)
-              setFieldErrors((current) => ({ ...current, currentPassword: undefined }))
-            }}
-            placeholder={t('security.currentPassword')}
-            type="password"
-            value={currentPassword}
-          />
-        </FormField>
-        <FormField error={fieldErrors.newPassword} label={t('security.newPassword')} required>
-          <Input
-            autoComplete="new-password"
-            onChange={(event) => {
-              setNewPassword(event.target.value)
-              setFieldErrors((current) => ({ ...current, newPassword: undefined, confirmPassword: undefined }))
-            }}
-            placeholder={t('security.passwordMinimum')}
-            type="password"
-            value={newPassword}
-          />
-        </FormField>
-        <FormField error={fieldErrors.confirmPassword} label={t('security.confirmNewPassword')} required>
-          <Input
-            autoComplete="new-password"
-            onChange={(event) => {
-              setConfirmPassword(event.target.value)
-              setFieldErrors((current) => ({ ...current, confirmPassword: undefined }))
-            }}
-            placeholder={t('security.reenterNewPassword')}
-            type="password"
-            value={confirmPassword}
-          />
-        </FormField>
-        <button
-          className="admin-button admin-button-primary justify-self-start disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={changePassword.isPending}
-          type="submit"
-        >
-          {changePassword.isPending ? t('common.saving') : t('security.changePassword')}
-        </button>
-        <FeedbackBanner feedback={feedback} />
-      </form>
-    </Dialog>
+    <FormDialog
+      cancelLabel={t('common.cancel')}
+      error={error}
+      largeClose={false}
+      onClose={onClose}
+      onSubmit={(event) => void submit(event)}
+      open
+      pending={changePassword.isPending}
+      pendingLabel={t('common.saving')}
+      submitLabel={t('security.changePassword')}
+      title={t('security.changePassword')}
+    >
+      <FormField error={fieldErrors.currentPassword} label={t('security.currentPassword')} required>
+        <Input
+          autoComplete="current-password"
+          onChange={(event) => {
+            setCurrentPassword(event.target.value)
+            setFieldErrors((current) => ({ ...current, currentPassword: undefined }))
+          }}
+          placeholder={t('security.currentPassword')}
+          type="password"
+          value={currentPassword}
+        />
+      </FormField>
+      <FormField error={fieldErrors.newPassword} label={t('security.newPassword')} required>
+        <Input
+          autoComplete="new-password"
+          onChange={(event) => {
+            setNewPassword(event.target.value)
+            setFieldErrors((current) => ({ ...current, newPassword: undefined, confirmPassword: undefined }))
+          }}
+          placeholder={t('security.passwordMinimum')}
+          type="password"
+          value={newPassword}
+        />
+      </FormField>
+      <FormField error={fieldErrors.confirmPassword} label={t('security.confirmNewPassword')} required>
+        <Input
+          autoComplete="new-password"
+          onChange={(event) => {
+            setConfirmPassword(event.target.value)
+            setFieldErrors((current) => ({ ...current, confirmPassword: undefined }))
+          }}
+          placeholder={t('security.reenterNewPassword')}
+          type="password"
+          value={confirmPassword}
+        />
+      </FormField>
+    </FormDialog>
   )
 }
 
@@ -194,10 +197,7 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   const pairing = useProgramsArrival('code', tab, selectTab)
   const authorizing = useProgramsArrival('authorize', tab, selectTab)
   const [passwordOpen, setPasswordOpen] = useState(false)
-  const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = usePageSizePreference('security-sessions')
-  const pageCount = Math.max(1, Math.ceil(sessions.length / pageSize))
-  const currentPage = Math.min(page, pageCount - 1)
+  const pagination = useClientPagination(sessions, 'security-sessions')
   if (!me) return null
   const isLocalAccount = me.auth.providerType === 'local-bootstrap'
   const labels: Record<SecurityTab, string> = {
@@ -211,41 +211,42 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   const host = { title: t('security.title'), tabs: <TabBar
     ariaLabel={t('security.sections')} items={tabs.map((value) => ({ label: labels[value], value }))}
     onChange={selectTab} value={tab} /> }
-  if (tab === 'keys') return <SecretsPanel host={host} />
-  if (tab === 'sso') return <OrganizationSsoPage host={host} />
-  if (tab === 'audit') return <AuditLogPage host={host} />
+  if (tab === 'keys') return <Suspense fallback={securityTabFallback}><SecretsPanel host={host} /></Suspense>
+  if (tab === 'sso') return <Suspense fallback={securityTabFallback}><OrganizationSsoPage host={host} /></Suspense>
+  if (tab === 'audit') return <Suspense fallback={securityTabFallback}><AuditLogPage host={host} /></Suspense>
   if (tab === 'document-sharing') return <SettingsPanel host={host} title={labels[tab]}>
-    <SessionDocumentPublicLinkSettings />
+    <Suspense fallback={securityTabFallback}><SessionDocumentPublicLinkSettings /></Suspense>
   </SettingsPanel>
   return <>
-    {tab === 'programs' ? <ProgramsSignedInAsYou authorize={authorizing.linked} hasAuthorizationLink={authorizing.hasLink} host={host}
-      linked={pairing.linked} onAuthorizeOffered={authorizing.onOffered}
-      onLinkedOffered={pairing.onOffered}
-      // Inside Admin a credential opens beside the page it came from, not in Your settings.
-      {...(organisation ? { detailPath: adminProgramPath } : {})}
-      organisation={organisation && administers ? <OrganizationProgramsSection /> : undefined} /> : (
+    {tab === 'programs' ? <Suspense fallback={securityTabFallback}>
+      <ProgramsSignedInAsYou authorize={authorizing.linked} hasAuthorizationLink={authorizing.hasLink} host={host}
+        linked={pairing.linked} onAuthorizeOffered={authorizing.onOffered}
+        onLinkedOffered={pairing.onOffered}
+        // Inside Admin a credential opens beside the page it came from, not in Your settings.
+        {...(organisation ? { detailPath: adminProgramPath } : {})}
+        organisation={organisation && administers ? (
+          <Suspense fallback={null}><OrganizationProgramsSection /></Suspense>
+        ) : undefined} />
+    </Suspense> : (
       <SettingsPanel host={host} title={t('security.title')} footer={(
-        <PaginationFooter canNext={currentPage + 1 < pageCount} canPrevious={currentPage > 0}
-          label={t('security.sessionRange', { start: sessions.length ? currentPage * pageSize + 1 : 0,
-            end: Math.min((currentPage + 1) * pageSize, sessions.length), count: sessions.length })}
-          onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(0) }}
-          page={currentPage} pageCount={pageCount} pageSize={pageSize} />
+        <PaginationFooter canNext={pagination.canNext} canPrevious={pagination.canPrevious}
+          label={t('security.sessionRange', { start: pagination.rangeStart, end: pagination.rangeEnd, count: pagination.total })}
+          onPageChange={pagination.setPage} onPageSizeChange={pagination.setPageSize}
+          page={pagination.page} pageCount={pagination.pageCount} pageSize={pagination.pageSize} />
       )}>
         {isLocalAccount ? (
           <div className="mb-8">
             <SettingsGroup title={t('security.password')}>
               <SettingsRow layout="compact-action" title={tc('profileProvider.localAccount')}>
-                <button className="admin-button admin-button-secondary admin-button-compact"
-                  onClick={() => setPasswordOpen(true)} type="button">
+                <Button compact onClick={() => setPasswordOpen(true)}>
                   {t('security.changePassword')}
-                </button>
+                </Button>
               </SettingsRow>
             </SettingsGroup>
           </div>
         ) : <p className="mb-6 text-sm text-[color:var(--tx2)]">{t('security.identityProviderPassword')}</p>}
         <Section description={t('security.sessionsDescription')} title={t('security.activeSessions')}>
-          <ActiveSessionsTable isLoading={isLoading}
-            sessions={sessions.slice(currentPage * pageSize, (currentPage + 1) * pageSize)} />
+          <ActiveSessionsTable isLoading={isLoading} sessions={pagination.pageRows} />
         </Section>
       </SettingsPanel>
     )}

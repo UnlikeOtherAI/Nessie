@@ -1,3 +1,4 @@
+import './code-input.css'
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef,
   type ClipboardEvent, type KeyboardEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'

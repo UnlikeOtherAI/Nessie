@@ -1,25 +1,34 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import { observeProductOperation } from '../../lib/product-usage'
-import { useMutation } from '../../providers/useContentMutation'
-import type {
-  KnowledgeIndexingState,
-  KnowledgePageKind,
-  KnowledgePageTransferState,
-  KnowledgePageSummary,
-  KnowledgeSpaceResponse,
+import {
+  KnowledgePageSummarySchema,
+  type KnowledgeIndexingState,
+  type KnowledgePageKind,
+  type KnowledgePageSummary,
+  type KnowledgePageTransferState,
+  type KnowledgeSpaceResponse,
 } from '@nessie/schemas'
-import { KnowledgePageSummarySchema } from '@nessie/schemas'
-import type { ApiClient } from '../../lib/api-client'
-import { knowledgeKeys } from './keys'
-import { refreshWrittenKnowledgePage, refreshWrittenKnowledgeSpace } from './written-directory'
+import { observeProductOperation } from '../../lib/product-usage'
+import { scopedContentStorageKey } from '../../lib/team-content-context'
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { usePagedList } from '../pagination/usePagedList'
-import { scopedContentStorageKey } from '../../lib/team-content-context'
-import { creationRecoveryStore, recoverPageCreation } from './recover-page-creation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { fetchKnowledgeSpace, fetchKnowledgeSpacePages } from './fetchers'
+import { knowledgeKeys } from './keys'
+import {
+  restoreKnowledgePages,
+  restoreKnowledgeSpace,
+  SavedKnowledgePagesSchema,
+  SavedKnowledgeSpaceSchema,
+} from './navigation-cache'
 import type { PageCreationRecovery } from './page-creation-recovery-state'
-import { useSavedKnowledgeRead, retryFailedKnowledgeRead } from './useSavedKnowledgeRead'
-import { SavedKnowledgeSpaceSchema, SavedKnowledgePagesSchema, restoreKnowledgeSpace, restoreKnowledgePages } from './navigation-cache'
+import { creationRecoveryStore, recoverPageCreation } from './recover-page-creation'
+import { retryFailedKnowledgeRead, useSavedKnowledgeRead } from './useSavedKnowledgeRead'
+import { refreshWrittenKnowledgePage, refreshWrittenKnowledgeSpace } from './written-directory'
+
+export { fetchKnowledgeSpace, fetchKnowledgeSpacePages }
+export type { KnowledgePageKind } from '@nessie/schemas'
 
 export type KnowledgeVersionRecord = {
   id: string
@@ -38,19 +47,7 @@ export type KnowledgeVersionRecord = {
   policyChainTrace: string[]
 }
 
-// Full page responses envelope the page, not its nested versions. The history
-// endpoint envelopes each version instead; keep that stronger contract above.
 type KnowledgeNestedVersion = Omit<KnowledgeVersionRecord, 'sourceRef' | 'visibilityReason' | 'policyChainTrace'>
-
-// Re-exported from the shared contract rather than hand-written: this type was
-// one of three independent spellings of the page kind, and the API's own
-// contract was missing it entirely. A spreadsheet is one of its kinds, not a
-// file node that happens to be an xlsx: the workbook is the document, and the
-// xlsx rendition is only what an export or a version download serves.
-export type { KnowledgePageKind } from '@nessie/schemas'
-
-// Never hand-copy the API response here. In particular, ownerAgentId must not
-// be allowed to disappear from the server contract while the UI still compiles.
 export type KnowledgeSpaceRecord = KnowledgeSpaceResponse
 
 export type KnowledgePageRecord = {
@@ -64,7 +61,6 @@ export type KnowledgePageRecord = {
   userId?: string | null
   deletedAt?: string | null
   publishedReadOnly?: boolean
-  /** Read-only Markdown derived from the authorized version, never an artifact/editor body. */
   researchReader?: { versionId: string; markdown: string } | null
   id: string
   spaceId: string
@@ -85,17 +81,12 @@ export type KnowledgePageRecord = {
   policyChainTrace: string[]
   createdAt: string
   updatedAt: string
-  // Optimistic concurrency for the page row: what a rename's `If-Match` sends.
   revision?: number
-  // The Finder's row fields, optional until Wave 1A computes them server-side.
-  // `sizeBytes` is a decimal string because the server's value is a BigInt.
   mime?: string | null
   sizeBytes?: string | null
   shareCount?: number
   sharedByLink?: boolean
   indexing?: KnowledgeIndexingState
-  // Set while a cross-space move or copy of this page is in flight: the row
-  // reads "Moving…"/"Copying…" and its menu offers Get Info only.
   transfer?: KnowledgePageTransferState | null
 }
 
@@ -115,9 +106,6 @@ export type UpdateSpaceInput = {
   description?: string | null
   memberAgentIds?: string[]
   memberUserIds?: string[]
-  // `PATCH /spaces/:id` has always accepted this; nothing in the admin ever
-  // sent it, so a folder's audience could be chosen once at creation and never
-  // changed — the Rule-zero gap `SpaceSettingsDialog` now closes.
   visibility?: KnowledgeSpaceRecord['visibility']
   writeRestricted?: boolean
 }
@@ -125,9 +113,6 @@ export type UpdateSpaceInput = {
 export type SavePageInput = {
   body?: string | null
   changeComment?: string | null
-  // `folder` on a create is what makes an empty folder a folder. The API
-  // contract accepts 'document' | 'folder'; a file node is created by the
-  // upload route, never by this one.
   kind?: Extract<KnowledgePageKind, 'document' | 'folder' | 'package'>
   labels?: string[]
   metadata?: Record<string, unknown> | null
@@ -138,225 +123,174 @@ export type SavePageInput = {
 
 export type EnsureMyDocsResponse = { spaceId: string }
 
-// Org-wide by default (the Knowledge section). Pass a projectId for a
-// project's own Documents tab: the API narrows the list to that project on top
-// of the caller's per-space read access.
-export const useKnowledgeSpaces = (
-  projectId?: string,
-  enabled = true,
-  includePersonal = false,
-) => {
-  return usePagedList<KnowledgeSpaceRecord>({ preferenceKey: 'documents',
+export const useKnowledgeSpaces = (projectId?: string, enabled = true, includePersonal = false) =>
+  usePagedList<KnowledgeSpaceRecord>({
+    preferenceKey: 'documents',
     enabled,
     queryKey: knowledgeKeys.scopedSpaces(projectId),
     path: '/api/knowledge-base/spaces',
     params: { includePersonal: includePersonal ? 'true' : undefined, projectId },
   })
-}
-
-/** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
-export const fetchKnowledgeSpace = (
-  apiClient: ApiClient,
-  spaceId: string,
-): Promise<KnowledgeSpaceRecord> =>
-  apiClient.get(`/api/knowledge-base/spaces/${spaceId}`)
-
-/** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
-export const fetchKnowledgeSpacePages = (
-  apiClient: ApiClient,
-  spaceId: string,
-): Promise<KnowledgePageSummary[]> =>
-  apiClient.get<unknown>(`/api/knowledge-base/spaces/${spaceId}/page-summaries`)
-    .then(data => KnowledgePageSummarySchema.array().parse(data))
 
 export const useKnowledgeSpace = (spaceId?: string) => {
-  const apiClient = useApiClient()
-
-  const query = useQuery<KnowledgeSpaceRecord | null>({
+  const query = useApiQuery<KnowledgeSpaceRecord | null>({
     enabled: Boolean(spaceId),
+    queryFn: (api) => fetchKnowledgeSpace(api, spaceId ?? ''),
     queryKey: knowledgeKeys.space(spaceId),
-    queryFn: () => fetchKnowledgeSpace(apiClient, spaceId ?? ''),
     refetchInterval: retryFailedKnowledgeRead,
   })
-  return useSavedKnowledgeRead(query, knowledgeKeys.space(spaceId), knowledgeKeys.spaceNavigation(spaceId),
-    SavedKnowledgeSpaceSchema, restoreKnowledgeSpace)
+  return useSavedKnowledgeRead(
+    query,
+    knowledgeKeys.space(spaceId),
+    knowledgeKeys.spaceNavigation(spaceId),
+    SavedKnowledgeSpaceSchema,
+    restoreKnowledgeSpace,
+  )
 }
 
 export const useKnowledgePages = (spaceId?: string, sharedRootPageId?: string) => {
-  const apiClient = useApiClient()
-
   const key = sharedRootPageId
-    ? knowledgeKeys.sharedPageSummaries(spaceId, sharedRootPageId) : knowledgeKeys.pageSummaries(spaceId)
-  const query = useQuery<KnowledgePageSummary[]>({
-    queryKey: key,
-    queryFn: async () => sharedRootPageId
-      ? z.array(KnowledgePageSummarySchema).parse(await apiClient.get(
-        `/api/knowledge-base/spaces/${spaceId}/page-summaries?${new URLSearchParams({ sharedRootPageId })}`))
-      : fetchKnowledgeSpacePages(apiClient, spaceId ?? ''),
+    ? knowledgeKeys.sharedPageSummaries(spaceId, sharedRootPageId)
+    : knowledgeKeys.pageSummaries(spaceId)
+  const query = useApiQuery<KnowledgePageSummary[]>({
     enabled: Boolean(spaceId),
+    queryFn: async (api) => sharedRootPageId
+      ? z.array(KnowledgePageSummarySchema).parse(
+        await api.get(withQueryParams(`/api/knowledge-base/spaces/${spaceId}/page-summaries`, { sharedRootPageId })),
+      )
+      : fetchKnowledgeSpacePages(api, spaceId ?? ''),
+    queryKey: key,
     refetchInterval: retryFailedKnowledgeRead,
   })
-  return useSavedKnowledgeRead(query, key, knowledgeKeys.pageNavigation(spaceId, sharedRootPageId),
-    SavedKnowledgePagesSchema, restoreKnowledgePages)
+  return useSavedKnowledgeRead(
+    query,
+    key,
+    knowledgeKeys.pageNavigation(spaceId, sharedRootPageId),
+    SavedKnowledgePagesSchema,
+    restoreKnowledgePages,
+  )
 }
 
-export const useKnowledgePage = (pageId?: string) => {
-  const apiClient = useApiClient()
-
-  return useQuery<KnowledgePageRecord>({
-    queryKey: knowledgeKeys.page(pageId),
-    queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}`),
+export const useKnowledgePage = (pageId?: string) =>
+  useApiQuery<KnowledgePageRecord>({
     enabled: Boolean(pageId),
+    path: `/api/knowledge-base/pages/${pageId}`,
+    queryKey: knowledgeKeys.page(pageId),
   })
-}
 
-// Imperative counterpart to useKnowledgePage: resolves a page (and, crucially,
-// its owning spaceId) on demand from just a pageId — used by pageId-only deep
-// links (e.g. a DeepWater research run's `knowledgePageId`) that don't know
-// which space the page lives in ahead of time. Shares the same cache entry as
-// useKnowledgePage via fetchQuery, so a page opened this way is not re-fetched
-// once the team subsequently renders it.
 export const useKnowledgePageLookup = () => {
-  const apiClient = useApiClient()
   const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (pageId: string) =>
+  return useApiMutation({
+    mutationFn: (api, pageId: string) =>
       queryClient.fetchQuery({
         queryKey: knowledgeKeys.page(pageId),
-        queryFn: () => apiClient.get<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`),
+        queryFn: () => api.get<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`),
       }),
   })
 }
 
-export const useKnowledgeVersions = (pageId?: string) => {
-  const apiClient = useApiClient()
-
-  return useQuery<KnowledgeVersionRecord[]>({
-    queryKey: knowledgeKeys.versions(pageId),
-    queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}/versions`),
+export const useKnowledgeVersions = (pageId?: string) =>
+  useApiQuery<KnowledgeVersionRecord[]>({
     enabled: Boolean(pageId),
+    path: `/api/knowledge-base/pages/${pageId}/versions`,
+    queryKey: knowledgeKeys.versions(pageId),
   })
-}
 
-// Idempotent "ensure my personal space" call — provisions (or fetches) the
-// caller's private "My Docs" space. staleTime: Infinity because the result
-// never changes for the session; we only need to call it once per mount.
-// `enabled` is false on project-scoped surfaces, which have no business
-// provisioning the caller's personal space.
-export const useEnsureMyDocsSpace = (enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<EnsureMyDocsResponse>({
-    queryKey: knowledgeKeys.myDocs,
-    queryFn: () => apiClient.post('/api/knowledge-base/my-docs', {}),
-    staleTime: Infinity,
+export const useEnsureMyDocsSpace = (enabled = true) =>
+  useApiQuery<EnsureMyDocsResponse>({
     enabled,
+    queryFn: (api) => api.post('/api/knowledge-base/my-docs', {}),
+    queryKey: knowledgeKeys.myDocs,
+    staleTime: Infinity,
   })
-}
 
-// Resolve the same canonical folder as the Knowledge root. A paginated list
-// may omit it, and opening a newly created project must provision it as well.
 export const useEnsureProjectDocumentsSpace = (projectId?: string) => {
-  const apiClient = useApiClient()
-  const query = useQuery<KnowledgeSpaceRecord | null>({
+  const query = useApiQuery<KnowledgeSpaceRecord | null>({
     enabled: Boolean(projectId),
+    queryFn: (api) => api.post(`/api/knowledge-base/projects/${projectId}/documents`, {}),
     queryKey: knowledgeKeys.projectDocuments(projectId),
-    queryFn: () => apiClient.post(`/api/knowledge-base/projects/${projectId}/documents`, {}),
     refetchInterval: retryFailedKnowledgeRead,
   })
-  return useSavedKnowledgeRead(query, knowledgeKeys.projectDocuments(projectId),
+  return useSavedKnowledgeRead(
+    query,
+    knowledgeKeys.projectDocuments(projectId),
     knowledgeKeys.projectDocumentsNavigation(projectId),
-    SavedKnowledgeSpaceSchema, restoreKnowledgeSpace)
+    SavedKnowledgeSpaceSchema,
+    restoreKnowledgeSpace,
+  )
 }
 
-export const useCreateKnowledgeSpace = () => {
+const useSpaceMutation = <TInput>(
+  mutationFn: (api: ReturnType<typeof useApiClient>, input: TInput) => Promise<KnowledgeSpaceRecord>,
+) => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: CreateSpaceInput) =>
-      apiClient.post<KnowledgeSpaceRecord>('/api/knowledge-base/spaces', input),
-    onSuccess: (space) => { void refreshWrittenKnowledgeSpace(queryClient, apiClient, space.id) },
-  })
-}
-
-export const useUpdateKnowledgeSpace = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: UpdateSpaceInput) => {
-      const { spaceId, ...body } = input
-      return apiClient.patch<KnowledgeSpaceRecord>(`/api/knowledge-base/spaces/${spaceId}`, body)
+  return useApiMutation({
+    mutationFn,
+    onSuccess: (space, _v, { queryClient }) => {
+      void refreshWrittenKnowledgeSpace(queryClient, apiClient, space.id)
     },
-    onSuccess: (space) => { void refreshWrittenKnowledgeSpace(queryClient, apiClient, space.id) },
   })
 }
 
-export const useCreateKnowledgePage = (spaceId?: string) => {
+const usePageMutation = <TInput>(
+  mutationFn: (api: ReturnType<typeof useApiClient>, input: TInput) => Promise<KnowledgePageRecord>,
+  refreshVersions: boolean | ((input: TInput) => boolean) = false,
+) => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+  return useApiMutation({
+    mutationFn,
+    onSuccess: (page, input, { queryClient }) => {
+      const includeVersions = typeof refreshVersions === 'function' ? refreshVersions(input) : refreshVersions
+      void refreshWrittenKnowledgePage(queryClient, apiClient, page, includeVersions)
+    },
+  })
+}
 
-  return useMutation({
-    mutationFn: (input: SavePageInput) =>
+export const useCreateKnowledgeSpace = () =>
+  useSpaceMutation<CreateSpaceInput>((api, input) => api.post('/api/knowledge-base/spaces', input))
+
+export const useUpdateKnowledgeSpace = () =>
+  useSpaceMutation<UpdateSpaceInput>((api, { spaceId, ...body }) =>
+    api.patch(`/api/knowledge-base/spaces/${spaceId}`, body))
+
+export const useCreateKnowledgePage = (spaceId?: string) =>
+  usePageMutation<SavePageInput>(
+    (api, input) =>
       observeProductOperation('document_create', () =>
-        apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${spaceId}/pages`, input)),
-    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page, true) },
-  })
-}
+        api.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${spaceId}/pages`, input)),
+    true,
+  )
 
-export const useRecoverKnowledgePageCreation = (spaceId?: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { recovery: PageCreationRecovery; values: SavePageInput; publish: boolean }) => {
+export const useRecoverKnowledgePageCreation = (spaceId?: string) =>
+  usePageMutation<{ recovery: PageCreationRecovery; values: SavePageInput; publish: boolean }>(
+    (api, input) => {
       const key = scopedContentStorageKey(`knowledge-page-creation:${input.recovery.key}`)
       if (!spaceId || !key) throw new Error('No document destination is admitted')
-      return recoverPageCreation({ api: apiClient, spaceId, ...input, store: creationRecoveryStore(key) })
+      return recoverPageCreation({ api, spaceId, ...input, store: creationRecoveryStore(key) })
     },
-    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page, true) },
-  })
-}
+    true,
+  )
 
-export const useUpdateKnowledgePage = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+export const useUpdateKnowledgePage = () =>
+  usePageMutation<SavePageInput & { pageId: string }>(
+    (api, { pageId, ...body }) => api.patch(`/api/knowledge-base/pages/${pageId}`, body),
+    (input) => input.body !== undefined || input.changeComment !== undefined,
+  )
 
-  return useMutation({
-    mutationFn: (input: SavePageInput & { pageId: string }) => {
-      const { pageId, ...body } = input
-      return apiClient.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`, body)
-    },
-    onSuccess: (page, input) => {
-      void refreshWrittenKnowledgePage(queryClient, apiClient, page,
-        input.body !== undefined || input.changeComment !== undefined)
-    },
-  })
-}
-
-/**
- * One save of an open document as it is typed
- * (docs/standards/design-system.md → "Settings save as they change"). `version`
- * false is an autosave the server collapses into the person's open version;
- * true — Publish, "Name this version…", leaving the editor — seals it.
- * `revision` is the page revision the editor last read, sent as `If-Match`.
- */
 export type AutosavePageInput = SavePageInput & { pageId: string; revision?: number; version: boolean }
 
 export const useAutosaveKnowledgePage = () => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: ({ pageId, revision, ...body }: AutosavePageInput) =>
-      apiClient.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`, body,
-        revision === undefined ? undefined : { 'If-Match': String(revision) }),
-    // The editor's status line says a refusal, so the app-wide toast stays quiet.
+  return useApiMutation({
+    mutationFn: (api, { pageId, revision, ...body }: AutosavePageInput) =>
+      api.patch<KnowledgePageRecord>(
+        `/api/knowledge-base/pages/${pageId}`,
+        body,
+        revision === undefined ? undefined : { 'If-Match': String(revision) },
+      ),
     onError: () => undefined,
-    onSuccess: (page, input) => {
+    onSuccess: (page, input, { queryClient }) => {
       const cached = queryClient.getQueryData<KnowledgePageRecord>(knowledgeKeys.page(page.id))
-      // A body keystroke refreshes its content only; a seal/title/label change also projects its metadata.
       if (input.version || cached?.title !== page.title || cached?.labels.join() !== page.labels.join()) {
         void refreshWrittenKnowledgePage(queryClient, apiClient, page, true)
       } else {
@@ -367,39 +301,21 @@ export const useAutosaveKnowledgePage = () => {
   })
 }
 
-export const usePublishKnowledgePage = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+export const usePublishKnowledgePage = () =>
+  usePageMutation<{ pageId: string; expectedVersionId: string }>(
+    (api, input) =>
+      api.post(`/api/knowledge-base/pages/${input.pageId}/publish`, { expectedVersionId: input.expectedVersionId }),
+    true,
+  )
 
-  return useMutation({
-    mutationFn: (input: { pageId: string; expectedVersionId: string }) =>
-      apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}/publish`,
-        { expectedVersionId: input.expectedVersionId }),
-    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page, true) },
-  })
-}
+export const useArchiveKnowledgePage = () =>
+  usePageMutation<{ pageId: string }>((api, input) => api.delete(`/api/knowledge-base/pages/${input.pageId}`))
 
-export const useArchiveKnowledgePage = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { pageId: string }) =>
-      apiClient.delete<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}`),
-    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page) },
-  })
-}
-
-export const useRestoreKnowledgeVersion = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { pageId: string; versionId: string; changeComment?: string }) =>
-      apiClient.post<KnowledgePageRecord>(
-        `/api/knowledge-base/pages/${input.pageId}/versions/${input.versionId}/restore`,
-        { changeComment: input.changeComment },
-      ),
-    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page, true) },
-  })
-}
+export const useRestoreKnowledgeVersion = () =>
+  usePageMutation<{ pageId: string; versionId: string; changeComment?: string }>(
+    (api, input) =>
+      api.post(`/api/knowledge-base/pages/${input.pageId}/versions/${input.versionId}/restore`, {
+        changeComment: input.changeComment,
+      }),
+    true,
+  )

@@ -4,12 +4,14 @@ import { useParams } from 'react-router-dom'
 import { BoardIconField } from '../../components/features/projects/kanban/BoardIconField'
 import { projectBoardColumnName, projectBoardName } from '../../facades/boards/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
+import { Button } from '../../components/primitives/Button'
 import { TabBar } from '../../components/primitives/TabBar'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
 import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
+import { useTransientSaveBanner } from '../../hooks/useAsyncAction'
 import { useProjectSources } from '../../facades/board-sources/hooks'
 import {
   useProjectBoards,
@@ -21,24 +23,40 @@ import { useCanModifyProject } from '../../facades/projects/administration'
 import { useProjects } from '../../facades/projects/hooks'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { projectSettingsPath } from '../../navigation/project-sections'
+import { useBack } from '../../navigation/useBack'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useConsumedIntents } from '../../navigation/intent'
-import { SourcesSettingsSection } from './settings/SourcesSettingsSection'
 import type { BoardSourceProvider } from '../../facades/board-sources/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
-import { ArchivedBoardSection } from './settings/ArchivedBoardSection'
 import { BoardRemovalSection } from './settings/BoardRemovalSection'
-import { BoardColumnsEditor, type BindableState } from './settings/BoardColumnsEditor'
-import { BoardWatchersEditor } from './settings/BoardWatchersEditor'
-import { LabelsSettingsSection } from './settings/LabelsSettingsSection'
-import { TypesSettingsSection } from './settings/TypesSettingsSection'
-import { BoardSharingSection } from './settings/BoardSharingSection'
+import type { BindableState } from './settings/BoardColumnsEditor'
 import { BoardProjectManager } from './settings/BoardProjectManager'
+
+const SourcesSettingsSection = lazyDoorway(
+  () => import('./settings/SourcesSettingsSection').then((module) => module.SourcesSettingsSection),
+)
+const ArchivedBoardSection = lazyDoorway(
+  () => import('./settings/ArchivedBoardSection').then((module) => module.ArchivedBoardSection),
+)
+const BoardColumnsEditor = lazyDoorway(
+  () => import('./settings/BoardColumnsEditor').then((module) => module.BoardColumnsEditor),
+)
+const BoardWatchersEditor = lazyDoorway(
+  () => import('./settings/BoardWatchersEditor').then((module) => module.BoardWatchersEditor),
+)
+const LabelsSettingsSection = lazyDoorway(
+  () => import('./settings/LabelsSettingsSection').then((module) => module.LabelsSettingsSection),
+)
+const TypesSettingsSection = lazyDoorway(
+  () => import('./settings/TypesSettingsSection').then((module) => module.TypesSettingsSection),
+)
+const BoardSharingSection = lazyDoorway(
+  () => import('./settings/BoardSharingSection').then((module) => module.BoardSharingSection),
+)
 
 // Appended, never reordered: every existing `?tab=` link keeps its meaning.
 const TABS = ['general', 'columns', 'watchers', 'labels', 'types', 'sources', 'sharing'] as const
 const BOARD_SETTINGS_INTENTS = ['connect'] as const
-
-type SaveState = { message?: string; status: 'error' | 'idle' | 'success' }
 
 const BoardGeneralSettings = ({
   board,
@@ -110,14 +128,9 @@ const BoardGeneralSettings = ({
             <p className="text-sm text-[color:var(--tx2)]">{t('boardSettings.isDefault')}</p>
           ) : !board.managedSourceId ? (
             <div>
-              <button
-                className="admin-button"
-                disabled={updateBoard.isPending}
-                onClick={() => update({ isDefault: true })}
-                type="button"
-              >
+              <Button disabled={updateBoard.isPending} onClick={() => update({ isDefault: true })} variant="secondary">
                 {t('boardSettings.makeDefault')}
-              </button>
+              </Button>
             </div>
           ) : null}
         </div>
@@ -136,6 +149,7 @@ export const BoardSettingsPage = () => {
   const provider = ['github', 'linear', 'jira', 'trello'].includes(intents.values.connect ?? '')
     ? intents.values.connect as BoardSourceProvider : undefined
   const navigation = usePhoneNavigation()
+  const goBack = useBack(projectId ? projectSettingsPath(projectId, 'boards') : undefined)
   const { data: projects = [] } = useProjects()
   const boardsQuery = useProjectBoards(projectId)
   const archivedBoardsQuery = useProjectBoards(projectId, true)
@@ -144,7 +158,7 @@ export const BoardSettingsPage = () => {
   const sourcesQuery = useProjectSources(
     canAdminister && tab === 'columns' ? projectId : undefined,
   )
-  const [saveState, setSaveState] = useState<SaveState>({ status: 'idle' })
+  const { markError, markSaved, state: saveState } = useTransientSaveBanner()
   const boards = boardsQuery.data ?? []
   const board = boards.find((item) => item.id === boardId)
     ?? archivedBoardsQuery.data?.find((item) => item.id === boardId) ?? null
@@ -154,12 +168,6 @@ export const BoardSettingsPage = () => {
       ? `/projects/${projectId}/board`
       : `/projects/${projectId}/board?board=${encodeURIComponent(board.id)}`
     : undefined
-
-  useEffect(() => {
-    if (saveState.status !== 'success') return
-    const timer = window.setTimeout(() => setSaveState({ status: 'idle' }), 2500)
-    return () => window.clearTimeout(timer)
-  }, [saveState.status])
 
   const bindableStates = useMemo<BindableState[]>(
     () => (sourcesQuery.data ?? []).filter((source) => source.boardId === boardId)
@@ -199,7 +207,7 @@ export const BoardSettingsPage = () => {
           priority: 100,
         }] : []}
         backLabel={backLabel}
-        onBack={() => navigation?.back({ fallback: projectSettingsPath(projectId, 'boards') })}
+        onBack={goBack}
         project={project}
         subtitle={project?.name}
         tabs={board && !board.archivedAt ? (
@@ -244,8 +252,8 @@ export const BoardSettingsPage = () => {
               <BoardGeneralSettings
                 board={board}
                 boards={boards}
-                onSaveError={(message) => setSaveState({ message, status: 'error' })}
-                onSaved={() => setSaveState({ status: 'success' })}
+                onSaveError={markError}
+                onSaved={markSaved}
                 projectId={projectId}
               />
             ) : null}
@@ -265,8 +273,8 @@ export const BoardSettingsPage = () => {
                       bindableStates={bindableStates}
                       boardId={board.id}
                       columns={board.columns}
-                      onSaveError={(message) => setSaveState({ message, status: 'error' })}
-                      onSaved={() => setSaveState({ status: 'success' })}
+                      onSaveError={markError}
+                      onSaved={markSaved}
                       projectId={projectId}
                       showMapping={hasConnectedSources}
                     />
@@ -279,8 +287,8 @@ export const BoardSettingsPage = () => {
                 key={board.id + ':' + intents.serial}
                 boardId={board.id}
                 canAdminister={canAdminister}
-                onSaveError={(message) => setSaveState({ message, status: 'error' })}
-                onSaved={() => setSaveState({ status: 'success' })}
+                onSaveError={markError}
+                onSaved={markSaved}
                 projectId={projectId}
                 provider={provider}
                 startWithConnect={canAdminister && Boolean(intents.values.connect)}
@@ -299,8 +307,8 @@ export const BoardSettingsPage = () => {
               <LabelsSettingsSection
                 boardId={board.id}
                 canAdminister={canAdminister}
-                onSaveError={(message) => setSaveState({ message, status: 'error' })}
-                onSaved={() => setSaveState({ status: 'success' })}
+                onSaveError={markError}
+                onSaved={markSaved}
                 projectId={projectId}
               />
             ) : null}
@@ -310,8 +318,8 @@ export const BoardSettingsPage = () => {
               <TypesSettingsSection
                 boardId={board.id}
                 canAdminister={canAdminister}
-                onSaveError={(message) => setSaveState({ message, status: 'error' })}
-                onSaved={() => setSaveState({ status: 'success' })}
+                onSaveError={markError}
+                onSaved={markSaved}
                 projectId={projectId}
               />
             ) : null}

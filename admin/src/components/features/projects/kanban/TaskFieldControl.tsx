@@ -1,8 +1,7 @@
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import type { TaskFieldDefinitionRecord } from '../../../../facades/task-fields/hooks'
 import { Input, Select } from '../../../shared/FormControls'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { TokenInput } from '../../../shared/TokenInput'
 import { userDisplayLabel } from '../../../../lib/user-display-label'
@@ -120,7 +119,7 @@ export const TaskFieldControl = ({
                   tabIndex={-1}
                   type="button"
                 >
-                  <FontAwesomeIcon icon={faXmark} />
+                  <Icon name="x" size="xs" />
                 </button>
               ) : null}
             </Pill>

@@ -1,6 +1,5 @@
 import { ChannelPanelHost, useChannelPresentation, useCollapsedPickerPresentation } from './ChannelPanelHost'
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from './icons'
 import { haptic } from '../../lib/haptics'
 import {
   useCallback,
@@ -293,7 +292,7 @@ const TabBarContents = <T extends string>({
                   <span className="tabbar-count">({selected.count})</span>
                 )}
               </span>
-              <FontAwesomeIcon className="tabbar-trigger-chevron" icon={faChevronDown} />
+              <Icon className="tabbar-trigger-chevron" name="chevronDown" size="sm" />
             </button>
           )
           if (!inChannel && CollapsedPicker) {

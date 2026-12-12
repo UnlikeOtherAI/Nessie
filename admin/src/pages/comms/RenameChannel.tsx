@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
 
-import { Dialog } from '../../components/shared/Dialog'
-import { FormError } from '../../components/shared/FormActions'
+import { Button } from '../../components/primitives/Button'
+import { FormDialog } from '../../components/shared/FormDialog'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
 import { useRenameCommsEndpoint } from '../../facades/comms/meta'
@@ -32,43 +32,34 @@ export const RenameChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const name = label.trim()
-    if (!name) {
-      setError(commonT('required'))
-      return
-    }
-    if (name === endpoint.label) {
-      setOpen(false)
-      return
-    }
+    if (!name) return setError(commonT('required'))
+    if (name === endpoint.label) return setOpen(false)
     rename.mutate(name, { onError: () => setError(t('accounts.rename.failed')), onSuccess: () => setOpen(false) })
   }
   return (
     <>
-      <button className="admin-button admin-button-secondary admin-button-compact" data-testid="channel-rename"
-        onClick={start} type="button">
+      <Button compact data-testid="channel-rename" onClick={start} variant="secondary">
         {/* The same word every email channel uses: here it edits the one thing there is to edit. */}
         {mailT('edit.button')}
-      </button>
-      {open ? (
-        <Dialog onClose={() => setOpen(false)} open size="md" title={t('accounts.rename.title')}>
-          <form className="grid gap-4" noValidate onSubmit={save}>
-            <p className="text-sm text-[color:var(--tx2)]">{t('accounts.rename.help', { address: endpoint.address })}</p>
-            <FormField label={t('accounts.rename.name')} required>
-              <Input maxLength={120} onChange={(event) => { setError(null); setLabel(event.target.value) }}
-                required value={label} />
-            </FormField>
-            <FormError>{error}</FormError>
-            <div className="flex flex-wrap gap-2">
-              <button className="admin-button admin-button-primary" disabled={rename.isPending} type="submit">
-                {commonT(rename.isPending ? 'saving' : 'save')}
-              </button>
-              <button className="admin-button admin-button-secondary" onClick={() => setOpen(false)} type="button">
-                {commonT('cancel')}
-              </button>
-            </div>
-          </form>
-        </Dialog>
-      ) : null}
+      </Button>
+      <FormDialog
+        cancelLabel={commonT('cancel')}
+        error={error}
+        onClose={() => setOpen(false)}
+        onSubmit={save}
+        open={open}
+        pending={rename.isPending}
+        pendingLabel={commonT('saving')}
+        size="md"
+        submitLabel={commonT('save')}
+        title={t('accounts.rename.title')}
+      >
+        <p className="text-sm text-[color:var(--tx2)]">{t('accounts.rename.help', { address: endpoint.address })}</p>
+        <FormField label={t('accounts.rename.name')} required>
+          <Input maxLength={120} onChange={(event) => { setError(null); setLabel(event.target.value) }}
+            required value={label} />
+        </FormField>
+      </FormDialog>
     </>
   )
 }

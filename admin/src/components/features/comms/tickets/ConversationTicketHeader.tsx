@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '../../../primitives/Button'
 import { Notice } from '../../../primitives/Notice'
 import { SkeletonBlock } from '../../../primitives/Skeleton'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -125,12 +126,12 @@ export const ConversationTicketHeader = ({
               value={instruction}
             />
             <span className="flex justify-end gap-2">
-              <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setInstructionOpen(false)} type="button">
+              <Button compact onClick={() => setInstructionOpen(false)} variant="secondary">
                 {t('tickets.cancel')}
-              </button>
-              <button className="admin-button admin-button-primary admin-button-compact" onClick={askRedraft} type="button">
+              </Button>
+              <Button compact onClick={askRedraft} variant="primary">
                 {t('tickets.draft')}
-              </button>
+              </Button>
             </span>
           </div>
         ) : (

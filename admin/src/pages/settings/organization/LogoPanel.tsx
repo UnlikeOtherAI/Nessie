@@ -1,3 +1,4 @@
+import { Button } from '../../../components/primitives/Button'
 import { Skeleton } from '../../../components/primitives/Skeleton'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -86,23 +87,13 @@ export const LogoPanel = () => {
       <SettingsMediaRow
         actions={canEdit ? (
           <>
-            <button
-              className="admin-button admin-button-secondary"
-              disabled={busy}
-              onClick={() => inputRef.current?.click()}
-              type="button"
-            >
+            <Button disabled={busy} onClick={() => inputRef.current?.click()}>
               {organization.logoAttachmentId ? t('organization.replaceLogo') : t('organization.uploadLogo')}
-            </button>
+            </Button>
             {organization.logoAttachmentId && (
-              <button
-                className="admin-button admin-button-secondary admin-button-danger"
-                disabled={busy}
-                onClick={handleRemove}
-                type="button"
-              >
+              <Button className="admin-button-danger" disabled={busy} onClick={handleRemove}>
                 {t('organization.removeLogo')}
-              </button>
+              </Button>
             )}
             <input
               accept="image/*"

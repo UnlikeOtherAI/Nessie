@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { ExecutorVerificationChallengeSchema, RetainedIssuerApproveSchema, RetainedIssuerReviewSchema } from '@nessie/schemas'
 import type { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useMutation } from '../../providers/useContentMutation'
-import { runInAdmittedTeamContent } from '../../lib/team-content-context'
+import { useAdmittedQuery } from '../shared/api-hooks'
 import { createRetainedImportTransport } from './retained-import-transport'
 import { executorKeys } from './keys'
 
@@ -18,17 +18,19 @@ export const useRetainedImport = (executorId: string, enrollmentId?: string, gra
   const client = useQueryClient()
   const transport = useMemo(() => createRetainedImportTransport(api, executorId), [api, executorId])
   const options = { gcTime: 0, staleTime: 0, retry: false as const, placeholderData: undefined,
-    enabled: context.key !== null, refetchInterval: 5_000, refetchIntervalInBackground: false }
-  const issuers = useQuery({ ...options, queryKey: executorKeys.retainedRead(context.generation, executorId, 'issuers'),
-    queryFn: () => runInAdmittedTeamContent(context, transport.discover) })
-  const grants = useQuery({ ...options, queryKey: executorKeys.retainedRead(context.generation, executorId, 'grants'),
-    queryFn: () => runInAdmittedTeamContent(context, transport.listGrants) })
-  const issuer = useQuery({ ...options, enabled: options.enabled && Boolean(enrollmentId),
-    queryKey: executorKeys.retainedRead(context.generation, executorId, 'issuer', enrollmentId),
-    queryFn: () => runInAdmittedTeamContent(context, () => transport.readIssuer(enrollmentId!)) })
-  const grant = useQuery({ ...options, enabled: options.enabled && Boolean(grantId),
-    queryKey: executorKeys.retainedRead(context.generation, executorId, 'grant', grantId),
-    queryFn: () => runInAdmittedTeamContent(context, () => transport.readGrant(grantId!)) })
+    refetchInterval: 5_000, refetchIntervalInBackground: false }
+  const issuers = useAdmittedQuery({ ...options,
+    queryKey: (generation) => executorKeys.retainedRead(generation, executorId, 'issuers'),
+    queryFn: () => transport.discover() })
+  const grants = useAdmittedQuery({ ...options,
+    queryKey: (generation) => executorKeys.retainedRead(generation, executorId, 'grants'),
+    queryFn: () => transport.listGrants() })
+  const issuer = useAdmittedQuery({ ...options, enabled: Boolean(enrollmentId),
+    queryKey: (generation) => executorKeys.retainedRead(generation, executorId, 'issuer', enrollmentId),
+    queryFn: () => transport.readIssuer(enrollmentId!) })
+  const grant = useAdmittedQuery({ ...options, enabled: Boolean(grantId),
+    queryKey: (generation) => executorKeys.retainedRead(generation, executorId, 'grant', grantId),
+    queryFn: () => transport.readGrant(grantId!) })
   const changed = () => {
     void client.invalidateQueries({ queryKey: executorKeys.retained(context.generation, executorId) })
     void client.invalidateQueries({ queryKey: executorKeys.catalogs })

@@ -5,6 +5,7 @@ import type { MailboxConnectionRecord } from '../../../lib/api-client'
 import { useEnrollCommsEndpoint } from '../../../facades/comms/management'
 import { AllowAgents } from '../accounts/AllowAgents'
 import { MailboxConnectionForm } from '../mailbox-connections/MailboxConnectionForm'
+import { Button } from '../../primitives/Button'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 
@@ -64,13 +65,9 @@ export const EmailAddressWizard = ({ clientsOnly, onCancel, onFinished, teamId }
         description={t('emailAddresses.wizard.agentsLead', { address: connection.address })}
         footer={(
           <FormActions>
-            <button
-              className="admin-button admin-button-primary"
-              onClick={() => setStep({ connection, kind: 'clients' })}
-              type="button"
-            >
+            <Button onClick={() => setStep({ connection, kind: 'clients' })} variant="primary">
               {t('emailAddresses.wizard.continue')}
-            </button>
+            </Button>
           </FormActions>
         )}
         onClose={finish}
@@ -98,22 +95,12 @@ export const EmailAddressWizard = ({ clientsOnly, onCancel, onFinished, teamId }
       dismissDisabled={enroll.isPending}
       footer={(
         <FormActions>
-          <button
-            className="admin-button admin-button-secondary"
-            disabled={enroll.isPending}
-            onClick={finish}
-            type="button"
-          >
+          <Button disabled={enroll.isPending} onClick={finish}>
             {t('emailAddresses.wizard.notNow')}
-          </button>
-          <button
-            className="admin-button admin-button-primary"
-            disabled={enroll.isPending}
-            onClick={() => void addToClients()}
-            type="button"
-          >
+          </Button>
+          <Button disabled={enroll.isPending} onClick={() => void addToClients()} variant="primary">
             {t('emailAddresses.wizard.addToClients')}
-          </button>
+          </Button>
         </FormActions>
       )}
       onClose={finish}

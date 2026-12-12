@@ -1,16 +1,9 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  faArrowUpRightFromSquare,
-  faDownload,
-  faTriangleExclamation,
-  faUpload,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { COMMENT_REMOVAL_REASON, sanitizeHttpUrl, type TaskAttachmentRecord } from '@nessie/schemas'
+import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
 import { SectionLabel } from '../../../primitives/SectionLabel'
@@ -58,11 +51,11 @@ const Thumbnail = ({ attachment, token }: { attachment: TaskAttachmentRecord; to
       {url ? (
         <img alt="" className="h-full w-full object-cover" src={url} />
       ) : attachment.external?.status === 'link' ? (
-        <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+        <Icon name="arrowUpRight" />
       ) : attachment.external?.status === 'failed' ? (
-        <FontAwesomeIcon className="text-[color:var(--warning-text)]" icon={faTriangleExclamation} />
+        <Icon className="text-[color:var(--warning-text)]" name="circleAlert" />
       ) : (
-        <FontAwesomeIcon icon={iconForFilename(attachment.filename)} />
+        <Icon name={iconForFilename(attachment.filename)} />
       )}
     </span>
   )
@@ -304,7 +297,7 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
           title={t('attachments.download')}
           type="button"
         >
-          <FontAwesomeIcon icon={faDownload} />
+          <Icon name="download" size="sm" />
         </button>
         {canEdit && !external && !removal ? (
           <button
@@ -314,7 +307,7 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
             title={t('attachments.remove')}
             type="button"
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <Icon name="x" size="sm" />
           </button>
         ) : null}
       </li>
@@ -339,7 +332,7 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
             onClick={() => fileInputRef.current?.click()}
             type="button"
           >
-            <FontAwesomeIcon icon={faUpload} />
+            <Icon name="upload" size="sm" />
             {t('attachments.uploadFile')}
           </button>
         ) : null}
@@ -407,7 +400,7 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
           {uploading.map((entry) => (
             <li className={rowClass} data-uploading="true" key={entry.key}>
               <span className="flex h-10 w-10 flex-none items-center justify-center rounded-md bg-[color:var(--overlay-weak)] text-[color:var(--tx3)]">
-                <FontAwesomeIcon icon={iconForFilename(entry.filename)} />
+                <Icon name={iconForFilename(entry.filename)} />
               </span>
               <span className="grid min-w-0 flex-1 gap-1">
                 <span className="truncate text-sm text-[color:var(--tx)]">{entry.filename}</span>

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
 import { Icon } from '../../components/primitives/icons'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import { CopyField } from '../../components/shared/CopyField'
 import { DataTable } from '../../components/shared/DataTable'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -175,10 +175,6 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
     try { await update.mutateAsync({ id: row.id, input }); setSaved(true) }
     catch { /* Rejection stays beside the form. */ }
   }
-  const deleteNow = async () => {
-    try { await remove.mutateAsync(row.id); await navigate(home, { replace: true }) }
-    catch { setConfirmDelete(false) }
-  }
   return <>
     <p className="text-sm text-[color:var(--tx2)]">{t('draftExplanation')}</p>
     {row.conversationEnabled ? <button className="admin-button admin-button-secondary w-fit" type="button"
@@ -196,7 +192,6 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
           setFieldErrors({})
         }} />
         <FormError>{update.error ? errorText(update.error, t('saveError')) : null}</FormError>
-        <FormError>{remove.error ? errorText(remove.error, t('deleteError')) : null}</FormError>
         <FormSuccess>{saved ? t('saved') : null}</FormSuccess>
         <FormActions destructive={<button className="admin-button admin-button-danger" type="button"
           onClick={() => setConfirmDelete(true)}>{t('delete')}</button>}>
@@ -206,10 +201,18 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
       </form>
     </Section>
     <SiteAgentHostIdentityForm id={row.id} />
-    <ConfirmDialog title={t('deleteTitle', { name: row.name })} body={t('deleteBody')}
-      cancelLabel={t('cancel')} confirmLabel={t('delete')} destructive open={confirmDelete}
-      pending={remove.isPending} onCancel={() => setConfirmDelete(false)}
-      onConfirm={() => void deleteNow()} />
+    <ConfirmMutationDialog
+      body={t('deleteBody')}
+      cancelLabel={t('cancel')}
+      confirmLabel={t('delete')}
+      errorFallback={t('deleteError')}
+      mutation={remove}
+      onClose={() => setConfirmDelete(false)}
+      onSuccess={() => { void navigate(home, { replace: true }) }}
+      open={confirmDelete}
+      title={t('deleteTitle', { name: row.name })}
+      variables={row.id}
+    />
   </>
 }
 

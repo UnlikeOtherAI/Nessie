@@ -8,8 +8,9 @@ import {
   useUpdateSignatureField,
 } from '../../../facades/email-signature/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { Button } from '../../primitives/Button'
 import { Icon } from '../../primitives/icons'
-import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../shared/ConfirmMutationDialog'
 import { FormError } from '../../shared/FormActions'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
 
@@ -81,14 +82,9 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
         >
           <span className="flex items-center gap-2">
             {keyChip(field.key)}
-            <button
-              aria-label={t('fields.remove', { label: field.label })}
-              className="admin-button admin-button-secondary admin-button-compact"
-              onClick={() => setRemoving(field)}
-              type="button"
-            >
+            <Button aria-label={t('fields.remove', { label: field.label })} compact onClick={() => setRemoving(field)}>
               <Icon name="trash" size="sm" />
-            </button>
+            </Button>
           </span>
         </SettingsRow>
       ))}
@@ -113,34 +109,29 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
         />
         )}
       >
-        <button
-          className="admin-button admin-button-primary admin-button-compact"
+        <Button
+          compact
           disabled={!label.trim() || taken.has(previewKey) || create.isPending}
           onClick={add}
-          type="button"
+          variant="primary"
         >
           {t('fields.add')}
-        </button>
+        </Button>
       </SettingsRow>
       {actionError ? (
         <SettingsRow title={<FormError>{actionError}</FormError>}>{null}</SettingsRow>
       ) : null}
 
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={removing ? t('fields.removeBody', { key: `{${removing.key}}` }) : undefined}
         cancelLabel={t('fields.removeCancel')}
         confirmLabel={t('fields.removeConfirm')}
-        destructive
-        onCancel={() => setRemoving(null)}
-        onConfirm={() => {
-          if (removing) {
-            setActionError(null)
-            remove.mutate(removing.id, { onError: reportError })
-          }
-          setRemoving(null)
-        }}
+        errorFallback={t('fields.actionError')}
+        mutation={remove}
+        onClose={() => setRemoving(null)}
         open={removing !== null}
         title={removing ? t('fields.removeTitle', { label: removing.label }) : ''}
+        variables={removing?.id ?? null}
       />
     </SettingsGroup>
   )

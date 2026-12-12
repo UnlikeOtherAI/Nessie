@@ -171,7 +171,7 @@ test('the conversation surface renders the composer behind canPost', () => {
   assert.match(surface,
     /\(sessionHome \? phoneLayout : roomControls\.canPost && !workThread\?\.readOnly\)\s+\? surfaceComposer : null/)
   assert.match(surface, /const surfaceComposer = \(\s*<ConversationSurfaceComposer/)
-  assert.match(source('components/features/channels/workspace/ConversationSurfaceComposer.tsx'), /<ChannelComposer /)
+  assert.match(source('components/features/channels/workspace/ConversationSurfaceComposer.tsx'), /<ChannelComposer\s/)
   // …and the refusal is drawn in its place, so a person is told why rather
   // than shown a room with no way to type in it.
   assert.match(

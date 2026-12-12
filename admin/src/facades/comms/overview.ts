@@ -1,18 +1,12 @@
-import {
-  keepPreviousData,
-  useIsFetching,
-  useQueries,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
 import { useCallback } from 'react'
+import { keepPreviousData, useIsFetching, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CommsAccountAttentionSchema,
   CommsConversationCountsSchema,
   CommsConversationStageCountsSchema,
   CommsOverviewLifecycleSchema,
-  CommsOverviewStagesSchema,
   CommsOverviewQueueSchema,
+  CommsOverviewStagesSchema,
   CommsOverviewTeamSchema,
   CommsOverviewTrendSchema,
   type CommsConversationCounts,
@@ -24,10 +18,11 @@ import {
   type CommsOverviewTrend,
   type CommsOverviewTrendDays,
 } from '@nessie/schemas'
-
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { customerCommsKeys } from './keys'
 import { useCrmIdentity } from '../comms-crm/records'
+import { useApiQuery } from '../shared/api-hooks'
+import { customerCommsKeys } from './keys'
 import { retainCommsReadAfterError } from './refresh'
 
 export type {
@@ -40,42 +35,27 @@ export type {
   CommsOverviewTrendDays,
 }
 
-const withTeam = (params: Record<string, string>, teamId: string): string =>
-  new URLSearchParams({ ...params, ...(teamId ? { teamId } : {}) }).toString()
-
-/**
- * Open conversations per Inbox view, from the same where-builder as the list.
- * An empty `teamId` is every team the reader may see. A team switch keeps the
- * previous numbers on screen until the new ones land: counts are the reader's
- * own entitlement either way, never another person's content.
- */
 const commsCountsQuery = (api: ReturnType<typeof useApiClient>, teamId: string) => ({
   queryKey: customerCommsKeys.counts(teamId),
   placeholderData: keepPreviousData,
   refetchInterval: 60_000,
-  queryFn: async (): Promise<CommsConversationCounts> => CommsConversationCountsSchema.parse(
-    await api.get(`/api/comms/conversations/counts?${withTeam({}, teamId)}`),
-  ),
+  queryFn: async (): Promise<CommsConversationCounts> =>
+    CommsConversationCountsSchema.parse(await api.get(withQueryParams('/api/comms/conversations/counts', { teamId }))),
 })
 
-export const useCommsAccountAttention = (enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery({
-    queryKey: customerCommsKeys.accountAttention, enabled, refetchInterval: 15_000,
-    queryFn: async () => CommsAccountAttentionSchema.parse(await api.get('/api/comms/conversations/account-attention')),
+export const useCommsAccountAttention = (enabled: boolean) =>
+  useApiQuery({
+    enabled,
+    queryFn: async (api) => CommsAccountAttentionSchema.parse(await api.get('/api/comms/conversations/account-attention')),
+    queryKey: customerCommsKeys.accountAttention,
+    refetchInterval: 15_000,
   })
-}
 
 export const useCommsCounts = (teamId = '') => {
   const api = useApiClient()
   return useQuery<CommsConversationCounts>(commsCountsQuery(api, teamId))
 }
 
-/**
- * Each listed team's own open conversations, by team id: one read per team,
- * under the key `useCommsCounts(teamId)` reads, so a team's number is the
- * same wherever it is shown. A team whose read has not landed is absent.
- */
 export const useCommsTeamOpenCounts = (teamIds: readonly string[]): Record<string, number> => {
   const api = useApiClient()
   return useQueries({
@@ -87,102 +67,81 @@ export const useCommsTeamOpenCounts = (teamIds: readonly string[]): Record<strin
   })
 }
 
-/**
- * Open conversations per lifecycle stage of their contact, for the Inbox
- * menu's stage rows. Each read asks the CRM about every linked contact in an
- * open conversation, so it runs only while those rows are on screen.
- */
-export const useCommsStageCounts = (teamId: string, enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery<CommsConversationStageCounts>({
+export const useCommsStageCounts = (teamId: string, enabled: boolean) =>
+  useApiQuery<CommsConversationStageCounts>({
+    enabled,
+    keepPrevious: true,
+    queryFn: async (api) =>
+      CommsConversationStageCountsSchema.parse(
+        await api.get(withQueryParams('/api/comms/conversations/stage-counts', { teamId })),
+      ),
     queryKey: customerCommsKeys.stageCounts(teamId),
-    enabled,
-    placeholderData: keepPreviousData,
     refetchInterval: 60_000,
-    queryFn: async () => CommsConversationStageCountsSchema.parse(await api.get(
-      `/api/comms/conversations/stage-counts?${withTeam({}, teamId)}`,
-    )),
   })
-}
 
-export const useCommsOverviewQueue = (tab: CommsOverviewQueueTab, page: number, teamId: string, enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery<CommsOverviewQueue>({
+export const useCommsOverviewQueue = (tab: CommsOverviewQueueTab, page: number, teamId: string, enabled: boolean) =>
+  useApiQuery<CommsOverviewQueue>({
+    enabled,
+    keepPrevious: true,
+    queryFn: async (api) =>
+      CommsOverviewQueueSchema.parse(await api.get(withQueryParams('/api/comms/overview/queue', { tab, page, teamId }))),
     queryKey: customerCommsKeys.overviewQueue(tab, page, teamId),
-    enabled,
-    placeholderData: keepPreviousData,
-    queryFn: async () => CommsOverviewQueueSchema.parse(await api.get(
-      `/api/comms/overview/queue?${withTeam({ tab, page: String(page) }, teamId)}`,
-    )),
   })
-}
 
-export const useCommsOverviewTeam = (teamId: string, enabled = true) => {
-  const api = useApiClient()
-  return useQuery<CommsOverviewTeam>({
-    queryKey: customerCommsKeys.overviewTeam(teamId),
+export const useCommsOverviewTeam = (teamId: string, enabled = true) =>
+  useApiQuery<CommsOverviewTeam>({
     enabled,
-    placeholderData: keepPreviousData,
-    queryFn: async () => CommsOverviewTeamSchema.parse(await api.get(
-      `/api/comms/overview/team?${withTeam({}, teamId)}`,
-    )),
+    keepPrevious: true,
+    queryFn: async (api) =>
+      CommsOverviewTeamSchema.parse(await api.get(withQueryParams('/api/comms/overview/team', { teamId }))),
+    queryKey: customerCommsKeys.overviewTeam(teamId),
   })
-}
 
 export const useCommsOverviewTrend = (
-  days: CommsOverviewTrendDays, timeZone: string, teamId: string, enabled: boolean,
-) => {
-  const api = useApiClient()
-  return useQuery<CommsOverviewTrend>({
-    queryKey: customerCommsKeys.overviewTrend(days, timeZone, teamId),
+  days: CommsOverviewTrendDays,
+  timeZone: string,
+  teamId: string,
+  enabled: boolean,
+) =>
+  useApiQuery<CommsOverviewTrend>({
     enabled,
-    placeholderData: keepPreviousData,
-    queryFn: async () => CommsOverviewTrendSchema.parse(await api.get(
-      `/api/comms/overview/trend?${withTeam({ days: String(days), tz: timeZone }, teamId)}`,
-    )),
+    keepPrevious: true,
+    queryFn: async (api) =>
+      CommsOverviewTrendSchema.parse(
+        await api.get(withQueryParams('/api/comms/overview/trend', { days, tz: timeZone, teamId })),
+      ),
+    queryKey: customerCommsKeys.overviewTrend(days, timeZone, teamId),
   })
-}
 
 export const useCommsOverviewLifecycle = (teamId: string, enabled = true) => {
-  const api = useApiClient()
   const identity = useCrmIdentity()
-  return useQuery<CommsOverviewLifecycle>({
-    queryKey: customerCommsKeys.overviewLifecycle(teamId, identity),
+  return useApiQuery<CommsOverviewLifecycle>({
     enabled,
     placeholderData: undefined,
-    queryFn: async () => CommsOverviewLifecycleSchema.parse(await api.get(
-      `/api/comms/overview/lifecycle?${withTeam({}, teamId)}`,
-    )),
+    queryFn: async (api) =>
+      CommsOverviewLifecycleSchema.parse(await api.get(withQueryParams('/api/comms/overview/lifecycle', { teamId }))),
+    queryKey: customerCommsKeys.overviewLifecycle(teamId, identity),
   })
 }
 
-/** Stage links and labels do not wait for customer-record counts. */
 export const fetchCommsStages = async (api: ReturnType<typeof useApiClient>, teamId: string) => {
-  const result = CommsOverviewStagesSchema.parse(await api.get(
-    `/api/comms/overview/stages?${withTeam({}, teamId)}`,
-  ))
-  // A provider outage is a failed read, so TanStack keeps its last valid data.
-  // Removed configuration is a successful result and replaces the old choices.
+  const result = CommsOverviewStagesSchema.parse(await api.get(withQueryParams('/api/comms/overview/stages', { teamId })))
   if (result.state === 'unavailable') throw new Error('CRM_STAGE_METADATA_UNAVAILABLE')
   return result
 }
 
 export const useCommsStages = (teamId: string, enabled = true) => {
-  const api = useApiClient()
   const identity = useCrmIdentity()
-  const query = useQuery({
-    queryKey: customerCommsKeys.stages(teamId, identity), enabled,
-    queryFn: () => fetchCommsStages(api, teamId),
+  const query = useApiQuery({
+    enabled,
+    queryFn: (api) => fetchCommsStages(api, teamId),
+    queryKey: customerCommsKeys.stages(teamId, identity),
   })
-  // Every consumer hides old choices after a refusal, including dropdowns.
   return query.isError && !retainCommsReadAfterError(query) ? { ...query, data: undefined } : query
 }
 
-/** Whether any Dashboard card is reading right now — Refresh's busy state. */
 export const useCommsOverviewFetching = (): boolean =>
   useIsFetching({ queryKey: customerCommsKeys.overview }) > 0
-
-/** Refetch every Dashboard card on screen, and the counts beside it. */
 
 export const useRefreshCommsOverview = () => {
   const client = useQueryClient()
@@ -190,7 +149,6 @@ export const useRefreshCommsOverview = () => {
     await Promise.all([
       client.refetchQueries({ queryKey: customerCommsKeys.overview, type: 'active' }),
       client.refetchQueries({ queryKey: customerCommsKeys.countsRoot, type: 'active' }),
-
     ])
   }, [client])
 }

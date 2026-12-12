@@ -1,7 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faChevronDown, faCircleXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../../components/primitives/icons'
 import { Popover } from '../../../components/overlays/Popover'
 import { EmojiPickerPanel } from '../../../components/shared/EmojiPickerPanel'
 import { useFormFieldControl } from '../../../components/shared/FormField'
@@ -52,9 +51,10 @@ export const StatusEmojiPicker = ({ className, label, onChange, value }: StatusE
         >
           {value || t('statuses.icon')}
         </span>
-        <FontAwesomeIcon
-          className="shrink-0 text-[10px] text-[color:var(--tx3)]"
-          icon={faChevronDown}
+        <Icon
+          className="shrink-0 text-[color:var(--tx3)]"
+          name="chevronDown"
+          size="xs"
         />
       </button>
       <Popover
@@ -78,7 +78,7 @@ export const StatusEmojiPicker = ({ className, label, onChange, value }: StatusE
             title={t('statuses.clearIcon')}
             type="button"
           >
-            <FontAwesomeIcon icon={faCircleXmark} />
+            <Icon name="circleX" size="sm" />
           </button>
         </div>
         <EmojiPickerPanel onSelect={pick} />

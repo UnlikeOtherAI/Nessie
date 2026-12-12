@@ -1,6 +1,5 @@
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { useTranslation } from 'react-i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../primitives/icons'
 import { formatBytes } from '../../../lib/upload-xhr'
 import type { ComposerAttachments as ComposerAttachmentsState } from './useComposerAttachments'
 
@@ -55,7 +54,7 @@ export const ComposerAttachments = ({
                   title={t('composer.removeAttachmentTitle')}
                   type="button"
                 >
-                  <FontAwesomeIcon className="h-3 w-3" icon={faXmark} />
+                  <Icon className="h-3 w-3" name="x" size="xs" />
                 </button>
               </div>
               {entry.status === 'uploading' ? (

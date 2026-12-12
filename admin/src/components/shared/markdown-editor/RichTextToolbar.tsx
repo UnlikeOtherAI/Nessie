@@ -8,19 +8,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Editor } from '@tiptap/react'
-import {
-  faBold,
-  faCode,
-  faFileCode,
-  faHeading,
-  faImage,
-  faItalic,
-  faLink,
-  faListOl,
-  faListUl,
-  faQuoteLeft,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../primitives/icons'
 import { Popover } from '../../overlays/Popover'
 
 type ToolbarButtonProps = {
@@ -129,7 +117,7 @@ const LinkToolbarButton = ({ editor, shortcut }: { editor: Editor; shortcut: boo
     <>
       <ToolbarButton
         active={editor.isActive('link')}
-        label={<FontAwesomeIcon className="h-4 w-4" icon={faLink} />}
+        label={<Icon name="link" size="md" />}
         onClick={openPopover}
         ref={anchorRef}
         title={t('formatting.link')}
@@ -163,7 +151,7 @@ const ImageToolbarButton = ({ onPickImages }: { onPickImages: (files: File[]) =>
   const inputRef = useRef<HTMLInputElement>(null)
   return (
     <>
-      <ToolbarButton label={<FontAwesomeIcon icon={faImage} />} onClick={() => inputRef.current?.click()} title={t('formatting.image')} />
+      <ToolbarButton label={<Icon name="image" size="md" />} onClick={() => inputRef.current?.click()} title={t('formatting.image')} />
       <input
         accept="image/*"
         aria-hidden="true"
@@ -218,13 +206,13 @@ export const RichTextToolbar = ({
   <div aria-label={t('formatting.label')} className={className} role="toolbar">
     <ToolbarButton
       active={editor.isActive('bold')}
-      label={<FontAwesomeIcon className="h-4 w-4" icon={faBold} />}
+      label={<Icon name="bold" size="md" />}
       onClick={() => editor.chain().focus().toggleBold().run()}
       title={t('formatting.bold')}
     />
     <ToolbarButton
       active={editor.isActive('italic')}
-      label={<FontAwesomeIcon className="h-4 w-4" icon={faItalic} />}
+      label={<Icon name="italic" size="md" />}
       onClick={() => editor.chain().focus().toggleItalic().run()}
       title={t('formatting.italic')}
     />
@@ -235,7 +223,7 @@ export const RichTextToolbar = ({
         key={level}
         label={(
           <>
-            <FontAwesomeIcon className="h-4 w-4" icon={faHeading} />
+            <Icon name="heading" size="md" />
             <span className="-ml-0.5 text-[9px] font-semibold leading-none">{level}</span>
           </>
         )}
@@ -246,19 +234,19 @@ export const RichTextToolbar = ({
     <ToolbarDivider />
     <ToolbarButton
       active={editor.isActive('bulletList')}
-      label={<FontAwesomeIcon className="h-4 w-4" icon={faListUl} />}
+      label={<Icon name="list" size="md" />}
       onClick={() => editor.chain().focus().toggleBulletList().run()}
       title={t('formatting.bulletList')}
     />
     <ToolbarButton
       active={editor.isActive('orderedList')}
-      label={<FontAwesomeIcon className="h-4 w-4" icon={faListOl} />}
+      label={<Icon name="listOrdered" size="md" />}
       onClick={() => editor.chain().focus().toggleOrderedList().run()}
       title={t('formatting.numberedList')}
     />
     <ToolbarButton
       active={editor.isActive('blockquote')}
-      label={<FontAwesomeIcon className="h-4 w-4" icon={faQuoteLeft} />}
+      label={<Icon name="quote" size="md" />}
       onClick={() => editor.chain().focus().toggleBlockquote().run()}
       title={t('formatting.quote')}
     />
@@ -266,13 +254,13 @@ export const RichTextToolbar = ({
     {code ? <>
       <ToolbarButton
         active={editor.isActive('code')}
-        label={<FontAwesomeIcon className="h-4 w-4" icon={faCode} />}
+        label={<Icon name="code" size="md" />}
         onClick={() => editor.chain().focus().toggleCode().run()}
         title={t('formatting.inlineCode')}
       />
       <ToolbarButton
         active={editor.isActive('codeBlock')}
-        label={<FontAwesomeIcon className="h-4 w-4" icon={faFileCode} />}
+        label={<Icon name="fileCode" size="md" />}
         onClick={() => editor.chain().focus().toggleCodeBlock().run()}
         title={t('formatting.codeBlock')}
       />

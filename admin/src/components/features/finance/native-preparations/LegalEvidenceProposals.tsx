@@ -10,16 +10,13 @@ import { evidenceFacts, readStatement, type ResponsibilityDraft } from '../../..
 import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
 import { readTeamContentContext } from '../../../../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../../../../lib/uploads'
+import { withQueryParams } from '../../../../lib/url'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
-import { Section } from '../../../shared/PageBody'
 import { FinanceFacts } from '../FinanceCatalogue'
+import { FinanceProposalDecision, FinanceProposalStatus } from '../FinanceProposalDecision'
+import { FinanceProposalSection } from '../FinanceProposalSection'
 import { PreparationEvidence } from './PreparationEvidence'
 
-const statusKey = {
-  pending: 'child.approvalGate.statusPending', completed: 'child.approvalGate.statusApproved',
-  declined: 'child.approvalGate.statusRejected', cancelled: 'child.approvalGate.statusCancelled',
-  expired: 'child.approvalGate.statusExpired',
-} as const
 const button = 'admin-button admin-button-secondary min-h-11'
 
 function SignedResponsibilityReview({ detail, canUse, onRecorded, proposed }: Pick<
@@ -35,24 +32,21 @@ export function LegalEvidenceProposals({ detail, canManage, canUse, onRecorded }
 }) {
   const [params] = useSearchParams()
   const proposal = FinanceNativeIdSchema.safeParse(params.get('evidenceProposal'))
-  const { t, i18n } = useTranslation('financeNativeActions')
+  const { t } = useTranslation('financeNativeActions')
   const { t: approval } = useTranslation('channels')
-  const { t: decision } = useTranslation('emailTriggerReplies')
   const session = useOptionalAuthSession()
   const [fileError, setFileError] = useState(false)
   const { target } = detail.preparation
   const { documentId, documentKind: kind } = target
   const { ledgerId } = detail.preparedCommand
-  const review = useFinanceProposalReview({ key: ['document-evidence-proposals', ledgerId, kind, documentId],
+  const review = useFinanceProposalReview({
+    key: ['document-evidence-proposals', ledgerId, kind, documentId],
     proposalId: proposal.data?.toLowerCase(), schema: FinanceNativeEvidenceProposalSchema,
-    listPath: '/api/finance/native/document-evidence-proposals?'
-      + new URLSearchParams({ kind, documentId }).toString(),
+    listPath: withQueryParams('/api/finance/native/document-evidence-proposals', { kind, documentId }),
     matches: row => row.review.ledgerId === ledgerId && row.review.target.documentId === documentId
       && row.review.target.documentKind === kind && row.review.target.evidenceHash === target.evidenceHash,
     onCompleted: onRecorded,
   })
-  if (!review.target && !review.data?.length) return null
-  const expiry = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
   const ready = () => canUse() && review.canUse() && !review.saving
   const downloadOriginal = async (evidence: FinanceNativeLegalSource) => {
     if (!ready() || evidence.source.kind !== 'ticket') return
@@ -66,35 +60,34 @@ export function LegalEvidenceProposals({ detail, canManage, canUse, onRecorded }
       if (ready()) await saveDownloadBlob(new Blob([bytes], { type: 'application/json' }), 'evidence.json', context)
     } catch { if (ready()) setFileError(true) }
   }
-  return <Section title={t('preparation.addEvidence')}>
-    {review.failure || review.isError ? <div>
-      <p role="alert">{t('preparation.unavailable')}</p>
-      <button className={button} type="button" onClick={review.refetch}>{t('reload')}</button>
-    </div> : null}
-    {review.target && review.isLoading ? <p role="status">{t('loading')}</p> : null}
-    {fileError ? <p role="alert">{t('preparation.downloadFailed')}</p> : null}
-    {review.data?.map(row => {
+  return <FinanceProposalSection
+    title={t('preparation.addEvidence')}
+    proposals={review}
+    errorMessage={() => t('preparation.unavailable')}
+    loadingMessage={t('loading')}
+    retryLabel={t('reload')}
+    minHeightRetry
+    beforeRows={fileError ? <p role="alert">{t('preparation.downloadFailed')}</p> : null}
+  >
+    {rows => rows.map(row => {
       const { role, statement, evidence } = row.review
       const ownRole = row.status === 'pending' && canManage ? role : null
       return <div key={row.id} className="grid gap-3" data-nessie-private>
-        <p role="status">{approval(statusKey[row.status])}</p>
+        <FinanceProposalStatus status={row.status} expiresAt={row.expiresAt} showExpiry={row.status === 'pending'} />
         {statement ? <FinanceFacts group={evidenceFacts(statement, t)} /> : null}
         {evidence ? <button type="button" className={button + ' justify-self-start'} disabled={!ready()}
           onClick={() => { void downloadOriginal(evidence) }}>{t('preparation.downloadOriginal')}</button> : null}
         {row.status === 'pending' ? <>
-          <p>{decision('expires')} <time dateTime={row.expiresAt}>{expiry.format(new Date(row.expiresAt))}</time></p>
           {ownRole ? <SignedResponsibilityReview detail={detail} canUse={ready} onRecorded={onRecorded} proposed={{
             role: ownRole, record: input => review.decide(row, 'approved', input),
           }} /> : null}
-          <div className="flex flex-wrap gap-2">
-            {statement ? <button type="button" className="admin-button admin-button-primary min-h-11"
-              disabled={!canManage || !ready()}
-              onClick={() => { void review.decide(row, 'approved') }}>{approval('child.approvalGate.approve')}</button> : null}
-            <button type="button" className={button} disabled={!ready()}
-              onClick={() => { void review.decide(row, 'declined') }}>{decision('decline')}</button>
-          </div>
+          <FinanceProposalDecision
+            approveLabel={approval('child.approvalGate.approve')} canApprove={canManage}
+            hideApprove={!statement} saving={review.saving} canUse={ready}
+            decide={choice => { void review.decide(row, choice) }}
+          />
         </> : null}
       </div>
     })}
-  </Section>
+  </FinanceProposalSection>
 }

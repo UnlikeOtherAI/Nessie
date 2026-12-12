@@ -1,3 +1,4 @@
+import './task-dialog.css'
 import { useProjects } from '../../../../facades/projects/hooks'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'

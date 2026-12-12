@@ -5,12 +5,14 @@ import { FINANCE_RECEIPT_MATCH_PAGE_SIZE, type FinanceCashReceiptDetail,
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { cashReceiptCandidateLabel, cashReceiptMatchCommand, cashReceiptMatchModel, useCashReceiptMatches } from '../../../../facades/finance-cash/receipts'
 import { LOCAL_BACK_PRIORITY, useLocalBack } from '../../../../navigation/LocalBackContext'
+import { Button } from '../../../primitives/Button'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
+import { FinanceReadState } from '../FinanceReadState'
 import { useBankMutation } from '../bank/useBankMutation'
 
 type ReviewProps = { canUse: () => boolean; onSaved: () => void }
@@ -34,10 +36,9 @@ export function CashReceiptMatching({ source, id, canUse, onSaved, onCancel }: R
   useLocalBack({ id: 'cash-receipt-match-' + id, active: true, label: heading,
     priority: LOCAL_BACK_PRIORITY.columnBase, onBack: onCancel })
   return <Section title={heading} description={t('cash.receiptMatch.eligibility')}>
-    {!query.data ? query.isError ? <div>
-      <p role="alert">{t('cash.' + cashErrorKey(query.error))}</p>
-      <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button>
-    </div> : <p role="status">{t('cash.loading')}</p> : null}
+    {!query.data ? <FinanceReadState
+      error={query.isError ? query.error : undefined}
+      retry={query.isError ? query.refetch : undefined} /> : null}
     {query.data ? <FinanceDataTable model={cashReceiptMatchModel(query.data, i18n.language, t)}
       onOpen={id => {
         const candidate = query.data?.candidates.find(choice => choice.id === id)
@@ -48,7 +49,7 @@ export function CashReceiptMatching({ source, id, canUse, onSaved, onCancel }: R
       pageCount={page + Number(query.data.hasNext)} showPageSize={false} label={heading} canPrevious={page > 1}
       canNext={query.data.hasNext} onPageSizeChange={() => undefined}
       onPageChange={value => setPage(value + 1)} /> : null}
-    <button type="button" className="admin-button admin-button-secondary self-start" onClick={onCancel}>{common('cancel')}</button>
+    <Button className="self-start" onClick={onCancel}>{common('cancel')}</Button>
     <ConfirmDialog open={Boolean(selection)} title={confirm} confirmLabel={confirm} cancelLabel={common('cancel')}
       pending={mutation.busy} stackActionsOnPhone confirmDisabled={noLongerEligible}
       onCancel={() => setSelection(undefined)}
@@ -78,8 +79,9 @@ export function CashReceiptDetach({ receipt, entryId, canUse, onSaved }: ReviewP
   const mutation = useBankMutation(canUse)
   const action = t('cash.receiptMatch.detach')
   return <div className="mt-3">
-    <button type="button" className="admin-button admin-button-secondary min-h-11"
-      onClick={() => { if (canUse()) { setReason(''); mutation.clear(); setOpen(true) } }}>{action}</button>
+    <Button className="min-h-11" onClick={() => { if (canUse()) { setReason(''); mutation.clear(); setOpen(true) } }}>
+      {action}
+    </Button>
     <ConfirmDialog open={open} title={action} confirmLabel={action} cancelLabel={common('cancel')}
       confirmDisabled={!reason.trim()} stackActionsOnPhone pending={mutation.busy} onCancel={() => setOpen(false)}
       body={<div data-nessie-private className="grid gap-3">

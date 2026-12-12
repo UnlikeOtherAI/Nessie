@@ -2,10 +2,13 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { CrmField } from '@nessie/schemas'
-import { CrmTeamSelect } from '../../components/features/comms/crm-records/CrmTeamSelect'
 import { CrmFieldDefinitionDialog } from '../../components/features/comms/crm-records/CrmFieldDefinitionDialog'
-import { CrmArchiveFieldDialog } from '../../components/features/comms/crm-records/CrmArchiveFieldDialog'
+import { CrmMutationFeedback } from '../../components/features/comms/crm-records/CrmMutationFeedback'
+import { Button } from '../../components/primitives/Button'
+import { Dialog } from '../../components/shared/Dialog'
 import { Input, Select } from '../../components/shared/FormControls'
+import { FormField } from '../../components/shared/FormField'
+import { useSearchParamPatch } from '../../hooks/useUrlParams'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
@@ -15,13 +18,37 @@ import { SettingsGroup, SettingsLinkRow } from '../../components/shared/Settings
 import { Notice } from '../../components/primitives/Notice'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { crmObjectsPath, useCrmCatalog } from '../../facades/comms-crm/profiles'
-import { useCrmIdentity, useCrmRecordSchema } from '../../facades/comms-crm/records'
+import { useCrmAction, useCrmIdentity, useCrmRecordSchema } from '../../facades/comms-crm/records'
+import type { CrmObject } from '@nessie/schemas'
+
+const ArchiveFieldDialog = (
+  { schema, field, onClose }: { schema: CrmObject; field: CrmField; onClose: () => void }
+) => {
+  const { t } = useTranslation('commsCrm')
+  const action = useCrmAction(schema, onClose)
+  return (
+    <Dialog dismissDisabled={action.pending} onClose={onClose} open title={t('fields.archiveTitle', { name: field.label })}>
+      <div className="grid gap-4">
+        <p className="text-sm text-[color:var(--tx2)]">{t('fields.archiveHelp')}</p>
+        <CrmMutationFeedback action={action} />
+        <div className="flex justify-end gap-2">
+          <Button disabled={action.pending} onClick={onClose}>{t('fields.cancel')}</Button>
+          <Button disabled={action.pending || action.result?.state === 'confirmation'} onClick={() => void action.run({
+            method: 'post', path: `/fields/${encodeURIComponent(field.key)}/archive`,
+            body: { authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion, confirmed: true },
+          })} variant="primary">{t('fields.archive')}</Button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
 
 const CommsCrmFieldsBody = () => {
   const { t } = useTranslation('commsCrm')
   const { kind: routeKind } = useParams()
   const kind = routeKind === 'objects' ? 'objects' : routeKind === 'businesses' ? 'businesses' : 'contacts'
   const [params, setParams] = useSearchParams()
+  const [, patchParams] = useSearchParamPatch()
   const authorities = useCustomerAuthorities()
   const teams = (authorities.data?.teams ?? []).filter((team) =>
     authorities.data?.authorities.some((row) => row.teamId === team.id),
@@ -80,21 +107,22 @@ const CommsCrmFieldsBody = () => {
         />
       ) : null}
       {schema && archive ? (
-        <CrmArchiveFieldDialog field={archive} onClose={() => setArchive(null)} schema={schema} />
+        <ArchiveFieldDialog field={archive} onClose={() => setArchive(null)} schema={schema} />
       ) : null}
       <PageBody>
         <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={authorities}>
           {() => (
             <div className="grid gap-4">
-              <CrmTeamSelect
-                onChange={(id) => {
+              <FormField label={t('settings.team')}>
+                <Select onChange={(event) => {
                   setEditing(null)
                   setArchive(null)
-                  setParams(id ? { team: id } : {}, { replace: true })
-                }}
-                teams={teams}
-                value={teamId}
-              />
+                  setParams(event.target.value ? { team: event.target.value } : {}, { replace: true })
+                }} value={teamId}>
+                  <option value="">{t('fields.chooseTeam')}</option>
+                  {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+                </Select>
+              </FormField>
               {kind === 'objects' && catalog.data ? (
                 <Select
                   aria-label={t('profiles.object')}
@@ -102,14 +130,7 @@ const CommsCrmFieldsBody = () => {
                   onChange={(event) => {
                     setEditing(null)
                     setArchive(null)
-                    setParams(
-                      (previous) => {
-                        const next = new URLSearchParams(previous)
-                        next.set('object', event.target.value)
-                        return next
-                      },
-                      { replace: true },
-                    )
+                    patchParams({ object: event.target.value })
                   }}
                 >
                   <option value="">{t('profiles.chooseObject')}</option>
@@ -153,21 +174,13 @@ const CommsCrmFieldsBody = () => {
                                   schema.canConfigure && field.archivable ? (
                                     <div className="flex flex-wrap gap-2">
                                       {field.type !== 'unsupported' ? (
-                                        <button
-                                          className="admin-button admin-button-secondary admin-button-compact"
-                                          onClick={() => setEditing(field)}
-                                          type="button"
-                                        >
+                                        <Button compact onClick={() => setEditing(field)} variant="secondary">
                                           {t('fields.edit')}
-                                        </button>
+                                        </Button>
                                       ) : null}
-                                      <button
-                                        className="admin-button admin-button-secondary admin-button-compact"
-                                        onClick={() => setArchive(field)}
-                                        type="button"
-                                      >
+                                      <Button compact onClick={() => setArchive(field)} variant="secondary">
                                         {t('fields.archive')}
-                                      </button>
+                                      </Button>
                                     </div>
                                   ) : undefined
                                 }

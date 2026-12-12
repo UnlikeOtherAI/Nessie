@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeepWaterResearchRunView } from '@nessie/schemas'
-import { faArrowUpRightFromSquare, faCopy, faDownload } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../primitives/icons'
 import {
   copyText,
   downloadResearchArtifact,
@@ -82,13 +81,13 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
       <div className="flex flex-wrap items-center gap-2">
         {run.artifacts?.report ? (
           <button className={buttonClass} onClick={() => download('report')} type="button">
-            <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faDownload} />
+            <Icon className="h-3 w-3" name="download" size="xs" />
             {downloadReportLabel(run.reportKind)}
           </button>
         ) : null}
         {run.artifacts?.sources ? (
           <button className={buttonClass} onClick={() => download('sources')} type="button">
-            <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faDownload} />
+            <Icon className="h-3 w-3" name="download" size="xs" />
             {t('artifacts.downloadSources')}
           </button>
         ) : null}
@@ -99,7 +98,7 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
             onClick={() => void copyMarkdown()}
             type="button"
           >
-            <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faCopy} />
+            <Icon className="h-3 w-3" name="copy" size="xs" />
             {copy.kind === 'copied' ? t('artifacts.copied') : copy.kind === 'copying' ? t('artifacts.copying') : t('artifacts.copyMarkdown')}
           </button>
         ) : null}
@@ -111,7 +110,7 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
             rel="noopener noreferrer"
             target="_blank"
           >
-            <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faArrowUpRightFromSquare} />
+            <Icon className="h-3 w-3" name="arrowUpRight" size="xs" />
             {t('artifacts.openPublic')}
           </a>
         ) : null}

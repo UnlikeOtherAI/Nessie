@@ -1,13 +1,12 @@
 import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
-import { faPenToSquare } from '@fortawesome/free-regular-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 import { useTranslation } from 'react-i18next'
 
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { conversationPath } from '../../../../lib/conversation-path'
 import { focusComposerState } from '../../../../facades/agents/conversations/conversation-intent'
@@ -122,7 +121,7 @@ export const AgentConversationStartButton = ({
           onClick={control.start}
           type="button"
         >
-          <FontAwesomeIcon aria-hidden className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx2)]" icon={faPenToSquare} />
+          <Icon className="text-[color:var(--tx2)]" name="squarePen" size="sm" />
           <span className="truncate">{label}</span>
         </ChannelActionButton>
       ) : (

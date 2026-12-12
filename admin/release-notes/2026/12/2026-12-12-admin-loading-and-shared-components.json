@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Load admin screens on demand",
+  "changes": [
+    "Load feature code and styles when the corresponding admin screens open.",
+    "Share common admin controls and data-loading code across existing screens."
+  ]
+}

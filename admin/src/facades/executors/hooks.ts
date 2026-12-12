@@ -1,6 +1,4 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { z } from 'zod'
-import { useMutation } from '../../providers/useContentMutation'
 import {
   ExecutorAccessChangeRequestSchema,
   ExecutorVerificationChallengeSchema,
@@ -18,16 +16,16 @@ import {
 } from '@nessie/schemas'
 
 import type { ApiClient } from '../../lib/api-client'
+import { withQueryParams } from '../../lib/url'
 import { threadKeys } from '../threads/keys'
 import { usePagedList, type PagedResponse } from '../pagination/usePagedList'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { ExecutorListRecordSchema } from './computers'
 import { executorKeys } from './keys'
 import { ExecutorAccessViewWithLocalMcpSchema } from './local-mcp'
-import { useApiClient } from '../../providers/ApiClientProvider'
 
-export const useExecutors = (projectId?: string, enabled = true) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useExecutors = (projectId?: string, enabled = true) =>
+  useApiQuery({
     enabled,
     // A project switch must not show machines shared with the previous project.
     placeholderData: undefined,
@@ -40,11 +38,10 @@ export const useExecutors = (projectId?: string, enabled = true) => {
         return current && current.updatedAt > record.updatedAt ? current : record
       })
     },
-    queryFn: async () => ExecutorListRecordSchema.array().parse(
-      await apiClient.get(projectId ? `/api/executors?projectId=${projectId}` : '/api/executors'),
+    queryFn: async (apiClient) => ExecutorListRecordSchema.array().parse(
+      await apiClient.get(withQueryParams('/api/executors', { projectId })),
     ),
   })
-}
 
 /**
  * The executor detail screen's first read, as a function so the row that
@@ -54,9 +51,8 @@ export const useExecutors = (projectId?: string, enabled = true) => {
 export const fetchExecutorAccess = (apiClient: ApiClient, executorId: string) =>
   apiClient.get(`/api/executors/${executorId}/access`, ExecutorAccessViewWithLocalMcpSchema)
 
-export const useExecutorAccess = (executorId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useExecutorAccess = (executorId?: string) =>
+  useApiQuery({
     // Consent must never show permissions retained from a different machine.
     placeholderData: undefined,
     queryKey: executorKeys.access(executorId),
@@ -69,89 +65,82 @@ export const useExecutorAccess = (executorId?: string) => {
     // desktop shell is frozen at its build, so one additive server field
     // hid this executor's whole access surface behind a screen that said
     // "unknown" instead of saying the app was stale.
-    queryFn: async () => fetchExecutorAccess(apiClient, executorId as string),
+    queryFn: async (apiClient) => fetchExecutorAccess(apiClient, executorId as string),
     enabled: Boolean(executorId),
   })
-}
 
-export const useExecutorWorkspaceReviews = (executorId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery({
-    placeholderData: keepPreviousData,
+export const useExecutorWorkspaceReviews = (executorId?: string) =>
+  useApiQuery({
+    keepPrevious: true,
     queryKey: executorKeys.workspaceReviews(executorId),
-    queryFn: async () => ExecutorWorkspaceReviewRecordResponseSchema.array().parse(
+    queryFn: async (apiClient) => ExecutorWorkspaceReviewRecordResponseSchema.array().parse(
       await apiClient.get(`/api/executors/${executorId}/workspace-reviews`),
     ),
     enabled: Boolean(executorId),
   })
-}
 
-export const useMyExecutorWorkspaceReviews = () => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useMyExecutorWorkspaceReviews = () =>
+  useApiQuery({
     queryKey: executorKeys.myWorkspaceReviews,
-    queryFn: async () => OriginatingExecutorWorkspaceReviewRecordResponseSchema.array().parse(
+    queryFn: async (apiClient) => OriginatingExecutorWorkspaceReviewRecordResponseSchema.array().parse(
       await apiClient.get('/api/executor-workspace-reviews/mine'),
     ),
   })
-}
 
-export const useExecutorWorkspacePromotion = (promotionId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery({
-    placeholderData: keepPreviousData,
+export const useExecutorWorkspacePromotion = (promotionId?: string) =>
+  useApiQuery({
+    keepPrevious: true,
     queryKey: executorKeys.workspacePromotion(promotionId),
-    queryFn: async () => ExecutorWorkspacePromotionRecordResponseSchema.parse(
+    queryFn: async (apiClient) => ExecutorWorkspacePromotionRecordResponseSchema.parse(
       await apiClient.get(`/api/executor-workspace-promotions/${promotionId}`),
     ),
     enabled: Boolean(promotionId),
     retry: false,
   })
-}
 
-export const useExecutorAccessChange = (accessChangeId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useExecutorAccessChange = (accessChangeId?: string) =>
+  useApiQuery({
     // Each token approves one exact change; a previous change cannot stand in.
     placeholderData: undefined,
     queryKey: executorKeys.accessChange(accessChangeId),
-    queryFn: async () => ExecutorAccessChangeResponseSchema.parse(
+    queryFn: async (apiClient) => ExecutorAccessChangeResponseSchema.parse(
       await apiClient.get(`/api/executor-access-changes/${accessChangeId}`),
     ),
     enabled: Boolean(accessChangeId),
     retry: false,
   })
-}
 
 /**
  * Availability returns opaque, short-lived choices. The UI intentionally never
  * receives executor identities or another private scope's membership roster.
  */
-export const useExecutorAvailability = () => {
-  const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: async (input: {
-      agentId: string
-      operationKeys: ImplementedExecutorOperationKey[]
-      projectId?: string
-    }) => ExecutorAvailabilityResponseSchema.parse(
+export const useExecutorAvailability = () =>
+  useApiMutation({
+    mutationFn: async (
+      apiClient,
+      input: {
+        agentId: string
+        operationKeys: ImplementedExecutorOperationKey[]
+        projectId?: string
+      },
+    ) => ExecutorAvailabilityResponseSchema.parse(
       await apiClient.post('/api/executor-availability', input),
     ),
   })
-}
 
-export const useLaunchExecutorRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (input: {
-      agentId: string
-      candidateHandle: string
-      content: string
-      operationKeys: ImplementedExecutorOperationKey[]
-      creditBudgetIntent?: { limitCredits: string }
-      threadId: string
-    }) => ExecutorRunLaunchResponseSchema.parse(
+export const useLaunchExecutorRun = () =>
+  useApiMutation({
+    mutationFn: async (
+      apiClient,
+      input: {
+        agentId: string
+        candidateHandle: string
+        content: string
+        operationKeys: ImplementedExecutorOperationKey[]
+        creditBudgetIntent?: { limitCredits: string }
+        threadId: string
+      },
+    ) => ExecutorRunLaunchResponseSchema.parse(
       await apiClient.post(`/api/threads/${input.threadId}/executor-runs`, {
         agentId: input.agentId,
         candidateHandle: input.candidateHandle,
@@ -160,56 +149,39 @@ export const useLaunchExecutorRun = () => {
         ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
       }),
     ),
-    onSuccess: (_result, input) => {
-      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(input.threadId) })
-    },
+    invalidate: (_result, input) => [threadKeys.messages(input.threadId)],
   })
-}
 
-export const usePrepareExecutorWorkspacePromotion = () => {
-  const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: async (input: { reviewCommandId: string }) =>
+export const usePrepareExecutorWorkspacePromotion = () =>
+  useApiMutation({
+    mutationFn: async (apiClient, input: { reviewCommandId: string }) =>
       PreparedExecutorWorkspacePromotionResponseSchema.parse(
         await apiClient.post('/api/executor-workspace-promotions', input),
       ),
   })
-}
 
-export const useConfirmExecutorWorkspacePromotion = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { confirmationToken: string; currentPassword: string; promotionId: string }) =>
+export const useConfirmExecutorWorkspacePromotion = () =>
+  useApiMutation({
+    invalidate: [executorKeys.all],
+    mutationFn: (apiClient, input: { confirmationToken: string; currentPassword: string; promotionId: string }) =>
       apiClient.post(`/api/executor-workspace-promotions/${input.promotionId}/confirm`, {
         confirmationToken: input.confirmationToken,
         currentPassword: input.currentPassword,
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: executorKeys.all })
-    },
   })
-}
 
-export const useRejectExecutorWorkspacePromotion = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { confirmationToken: string; promotionId: string }) =>
+export const useRejectExecutorWorkspacePromotion = () =>
+  useApiMutation({
+    invalidate: [executorKeys.all],
+    mutationFn: (apiClient, input: { confirmationToken: string; promotionId: string }) =>
       apiClient.post(`/api/executor-workspace-promotions/${input.promotionId}/reject`, {
         confirmationToken: input.confirmationToken,
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: executorKeys.all })
-    },
   })
-}
 
-export const usePrepareExecutorAccessChange = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (input: { change: unknown; executorId: string }) => {
+export const usePrepareExecutorAccessChange = () =>
+  useApiMutation({
+    mutationFn: async (apiClient, input: { change: unknown; executorId: string }) => {
       const change = ExecutorAccessChangeRequestSchema.parse(input.change)
       return PreparedExecutorAccessChangeResponseSchema.parse(
         await apiClient.post('/api/executor-access-changes', {
@@ -218,56 +190,44 @@ export const usePrepareExecutorAccessChange = () => {
         }),
       )
     },
-    onSuccess: (prepared) => {
-      void queryClient.invalidateQueries({ queryKey: executorKeys.detail(prepared.executorId) })
-    },
+    invalidate: (prepared) => [executorKeys.detail(prepared.executorId)],
   })
-}
 
-export const useConfirmExecutorAccessChange = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      accessChangeId: string
-      confirmationToken: string
-      currentPassword?: string
-      ssoVerification?: ExecutorSsoVerification
-    }) => apiClient.post(`/api/executor-access-changes/${input.accessChangeId}/confirm`, {
+export const useConfirmExecutorAccessChange = () =>
+  useApiMutation({
+    invalidate: [executorKeys.all],
+    mutationFn: (
+      apiClient,
+      input: {
+        accessChangeId: string
+        confirmationToken: string
+        currentPassword?: string
+        ssoVerification?: ExecutorSsoVerification
+      },
+    ) => apiClient.post(`/api/executor-access-changes/${input.accessChangeId}/confirm`, {
       confirmationToken: input.confirmationToken,
       ...(input.currentPassword ? { currentPassword: input.currentPassword } : {}),
       ...(input.ssoVerification ? { ssoVerification: input.ssoVerification } : {}),
     }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: executorKeys.all })
-    },
   })
-}
 
-export const useStartExecutorVerification = () => {
-  const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: async (input: { accessChangeId: string; confirmationToken: string }) =>
+export const useStartExecutorVerification = () =>
+  useApiMutation({
+    mutationFn: async (apiClient, input: { accessChangeId: string; confirmationToken: string }) =>
       ExecutorVerificationChallengeSchema.parse(await apiClient.post(
         `/api/executor-access-changes/${input.accessChangeId}/verification`,
         { confirmationToken: input.confirmationToken },
       )),
   })
-}
 
-export const useRejectExecutorAccessChange = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { accessChangeId: string; confirmationToken: string }) =>
+export const useRejectExecutorAccessChange = () =>
+  useApiMutation({
+    invalidate: [executorKeys.all],
+    mutationFn: (apiClient, input: { accessChangeId: string; confirmationToken: string }) =>
       apiClient.post(`/api/executor-access-changes/${input.accessChangeId}/reject`, {
         confirmationToken: input.confirmationToken,
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: executorKeys.all })
-    },
   })
-}
 
 export type ExecutorListRecord = z.infer<typeof ExecutorListRecordSchema>
 

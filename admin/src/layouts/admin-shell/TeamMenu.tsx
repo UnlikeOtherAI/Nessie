@@ -1,7 +1,6 @@
 import { useMemo, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faCheck, faPlus, faSpinner } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../components/primitives/icons'
 import type { UoaPendingTeamInvite } from '@nessie/schemas'
 
 import type { TeamPicker, TeamPickerRow } from '../../lib/interface/catalogue.generated'
@@ -163,7 +162,7 @@ export const TeamMenu = ({
             onClick={() => onAddTeam(ssoProviderId)}
             type="button"
           >
-            <FontAwesomeIcon aria-hidden className="h-3 w-3" icon={faPlus} />
+            <Icon className="h-3 w-3" name="plus" size="sm" />
             {model.addLabel}
           </button>
         ) : null}
@@ -195,9 +194,9 @@ export const TeamMenu = ({
               ) : null}
             </span>
             {isBusy ? (
-              <FontAwesomeIcon className="h-3.5 w-3.5 text-[color:var(--accent)]" icon={faSpinner} spin />
+              <Icon className="animate-spin text-[color:var(--accent)]" name="loader" size="sm" />
             ) : isActive ? (
-              <FontAwesomeIcon className="h-3.5 w-3.5 text-[color:var(--accent)]" icon={faCheck} />
+              <Icon className="text-[color:var(--accent)]" name="check" size="sm" />
             ) : null}
           </button>
         )
@@ -235,7 +234,7 @@ export const TeamMenu = ({
                     className="rounded-md border border-[color:var(--border-strong)] px-2 py-1 text-xs font-semibold text-[color:var(--tx)] disabled:opacity-60">
                     {model.declineLabel}
                   </button>
-                  {isBusy ? <FontAwesomeIcon aria-hidden icon={faSpinner} spin className="self-center text-[color:var(--tx2)]" /> : null}
+                  {isBusy ? <Icon className="animate-spin self-center text-[color:var(--tx2)]" name="loader" size="sm" /> : null}
                 </div>
               </div>
             )

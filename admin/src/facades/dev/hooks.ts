@@ -1,4 +1,3 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   DevEnvironmentSchema,
   DevEnvironmentsResponseSchema,
@@ -15,56 +14,43 @@ import {
   type DevPauseBody,
   type DevPlacement,
 } from '@nessie/schemas'
-
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { executorKeys } from '../executors/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { devKeys } from './keys'
 
-// Dev's reads and writes (docs/plans/2026-12-07-dev-on-t3/overview.md). The
-// server decides what a reader may see and what a machine may take; nothing
-// here narrows or widens either.
-
-/** A list a person watches: follow it while the tab is in front, never behind. */
 const LIVE_RECHECK_MS = 10_000
-/** A thread's log while it works: only what is new is read, so this can be quick. */
 const LOG_RECHECK_MS = 4_000
-
 const useContextKey = () => String(useTeamContentContext().generation)
 
 export const useDevWork = (view: 'open' | 'done' = 'open') => {
-  const api = useApiClient()
   const context = useContextKey()
-  return useQuery({
+  return useApiQuery({
+    queryFn: (api) => api.get(`/api/dev/work?view=${view}`, DevWorkListSchema),
     queryKey: devKeys.work(context, view),
-    queryFn: () => api.get(`/api/dev/work?view=${view}`, DevWorkListSchema),
     refetchInterval: view === 'open' ? LIVE_RECHECK_MS : false,
     refetchIntervalInBackground: false,
   })
 }
 
 export const useDevTicket = (taskId: string) => {
-  const api = useApiClient()
   const context = useContextKey()
-  return useQuery({
-    queryKey: devKeys.ticket(context, taskId),
+  return useApiQuery({
     enabled: Boolean(taskId),
-    queryFn: () => api.get(`/api/dev/work/${taskId}`, DevWorkDetailSchema),
+    queryFn: (api) => api.get(`/api/dev/work/${taskId}`, DevWorkDetailSchema),
+    queryKey: devKeys.ticket(context, taskId),
     refetchInterval: LIVE_RECHECK_MS,
     refetchIntervalInBackground: false,
   })
 }
 
-/** The newest page of a thread's log; it is read again while the thread works. */
 export const useDevSessionLog = (sessionId: string) => {
-  const api = useApiClient()
   const context = useContextKey()
-  return useQuery({
-    queryKey: devKeys.sessionLog(context, sessionId),
+  return useApiQuery({
     enabled: Boolean(sessionId),
-    queryFn: () => api.get(`/api/dev/sessions/${encodeURIComponent(sessionId)}/log`, DevSessionLogSchema),
-    refetchInterval: query => {
+    queryFn: (api) => api.get(`/api/dev/sessions/${encodeURIComponent(sessionId)}/log`, DevSessionLogSchema),
+    queryKey: devKeys.sessionLog(context, sessionId),
+    refetchInterval: (query) => {
       const state = query.state.data?.session.state
       return state === 'working' || state === 'starting' || state === 'waiting' ? LOG_RECHECK_MS : false
     },
@@ -72,118 +58,104 @@ export const useDevSessionLog = (sessionId: string) => {
   })
 }
 
-/** One older page, asked for by a press; the page keeps what it has already shown. */
-export const useDevSessionLogOlder = (sessionId: string) => {
-  const api = useApiClient()
-  return useMutation({
-    mutationFn: (before: string) => api.get(
-      `/api/dev/sessions/${encodeURIComponent(sessionId)}/log?before=${encodeURIComponent(before)}`,
-      DevSessionLogSchema,
-    ),
+export const useDevSessionLogOlder = (sessionId: string) =>
+  useApiMutation({
+    mutationFn: (api, before: string) =>
+      api.get(`/api/dev/sessions/${encodeURIComponent(sessionId)}/log?before=${encodeURIComponent(before)}`, DevSessionLogSchema),
   })
-}
 
 export const useDevMachines = (enabled = true) => {
-  const api = useApiClient()
   const context = useContextKey()
-  return useQuery({
-    queryKey: devKeys.machines(context),
+  return useApiQuery({
     enabled,
-    queryFn: () => api.get('/api/dev/machines', DevMachinesResponseSchema),
+    queryFn: (api) => api.get('/api/dev/machines', DevMachinesResponseSchema),
+    queryKey: devKeys.machines(context),
     refetchInterval: LIVE_RECHECK_MS,
     refetchIntervalInBackground: false,
   })
 }
 
 export const useSaveDevMachineSettings = (machineId: string) => {
-  const api = useApiClient()
   const context = useContextKey()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (update: DevMachineSettingsUpdate) =>
+  return useApiMutation({
+    waitForInvalidation: true,
+    invalidate: [devKeys.machines(context)],
+    mutationFn: (api, update: DevMachineSettingsUpdate) =>
       api.put(`/api/executors/${machineId}/dev-settings`, update, undefined, DevMachineSettingsSchema),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: devKeys.machines(context) }),
   })
 }
 
-/** Pause all work on a machine, or end that pause. */
 export const useDevMachinePause = (machineId: string) => {
-  const api = useApiClient()
   const context = useContextKey()
-  const queryClient = useQueryClient()
-  const settle = () => queryClient.invalidateQueries({ queryKey: devKeys.machines(context) })
-  const pause = useMutation({
-    mutationFn: (body: DevPauseBody) =>
+  const invalidate = [devKeys.machines(context)] as const
+  const pause = useApiMutation({
+    waitForInvalidation: true,
+    invalidate,
+    mutationFn: (api, body: DevPauseBody) =>
       api.post(`/api/executors/${machineId}/dev-pause`, body, undefined, DevPauseSchema),
-    onSuccess: settle,
   })
-  const resume = useMutation({
-    mutationFn: () => api.delete<void>(`/api/executors/${machineId}/dev-pause`),
-    onSuccess: settle,
+  const resume = useApiMutation({
+    waitForInvalidation: true,
+    invalidate,
+    mutationFn: (api) => api.delete<void>(`/api/executors/${machineId}/dev-pause`),
   })
   return { pause, resume }
 }
 
-/** Whether an agent that may use a computer may also pause and resume all work on it. */
-export const useSetAgentPausesWork = (machineId: string) => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ agentId, pausesWork }: { agentId: string; pausesWork: boolean }) =>
+export const useSetAgentPausesWork = (machineId: string) =>
+  useApiMutation({
+    waitForInvalidation: true,
+    invalidate: [executorKeys.access(machineId)],
+    mutationFn: (api, { agentId, pausesWork }: { agentId: string; pausesWork: boolean }) =>
       api.put(`/api/executors/${machineId}/agents`, { agentId, state: 'allowed', manageDevWork: pausesWork }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: executorKeys.access(machineId) }),
   })
-}
 
 export const useDevPlacement = (taskId: string) => {
-  const api = useApiClient()
   const context = useContextKey()
-  return useQuery({
-    queryKey: devKeys.placement(context, taskId),
+  return useApiQuery({
     enabled: Boolean(taskId),
-    queryFn: () => api.get(`/api/dev/placement/${taskId}`, DevPlacementViewSchema),
+    queryFn: (api) => api.get(`/api/dev/placement/${taskId}`, DevPlacementViewSchema),
+    queryKey: devKeys.placement(context, taskId),
   })
 }
 
 export const useSaveDevPlacement = (taskId: string) => {
-  const api = useApiClient()
   const context = useContextKey()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (placement: DevPlacement) =>
+  return useApiMutation({
+    mutationFn: (api, placement: DevPlacement) =>
       api.put(`/api/dev/placement/${taskId}`, placement, undefined, DevPlacementViewSchema),
-    onSuccess: view => queryClient.setQueryData(devKeys.placement(context, taskId), view),
+    onSuccess: (view, _v, { queryClient }) => queryClient.setQueryData(devKeys.placement(context, taskId), view),
   })
 }
 
 export const useDevEnvironments = (enabled = true) => {
-  const api = useApiClient()
   const context = useContextKey()
-  return useQuery({
-    queryKey: devKeys.environments(context),
+  return useApiQuery({
     enabled,
-    queryFn: () => api.get('/api/dev/environments', DevEnvironmentsResponseSchema),
+    queryFn: (api) => api.get('/api/dev/environments', DevEnvironmentsResponseSchema),
+    queryKey: devKeys.environments(context),
   })
 }
 
 export const useDevEnvironmentWrites = () => {
-  const api = useApiClient()
   const context = useContextKey()
-  const queryClient = useQueryClient()
-  const settle = () => queryClient.invalidateQueries({ queryKey: devKeys.environments(context) })
-  const add = useMutation({
-    mutationFn: (body: DevEnvironmentCreate) =>
+  const invalidate = [devKeys.environments(context)] as const
+  const add = useApiMutation({
+    waitForInvalidation: true,
+    invalidate,
+    mutationFn: (api, body: DevEnvironmentCreate) =>
       api.post('/api/dev/environments', body, undefined, DevEnvironmentSchema),
-    onSuccess: settle,
   })
-  const bind = useMutation({
-    mutationFn: ({ id, ...body }: DevEnvironmentUpdate & { id: string }) =>
+  const bind = useApiMutation({
+    waitForInvalidation: true,
+    invalidate,
+    mutationFn: (api, { id, ...body }: DevEnvironmentUpdate & { id: string }) =>
       api.patch(`/api/dev/environments/${id}`, body, undefined, DevEnvironmentSchema),
-    onSuccess: settle,
   })
-  const remove = useMutation({
-    mutationFn: (id: string) => api.delete<void>(`/api/dev/environments/${id}`),
-    onSuccess: settle,
+  const remove = useApiMutation({
+    waitForInvalidation: true,
+    invalidate,
+    mutationFn: (api, id: string) => api.delete<void>(`/api/dev/environments/${id}`),
   })
   return { add, bind, remove }
 }

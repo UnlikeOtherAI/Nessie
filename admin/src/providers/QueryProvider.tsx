@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react'
-import { reportError } from '../lib/error-reporting'
+import { reportError } from '../lib/error-reporting-client'
 import { createQueryClient, QueryProvider as BaseQueryProvider } from '@nessie/client-core'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import i18n from '../i18n/i18n'

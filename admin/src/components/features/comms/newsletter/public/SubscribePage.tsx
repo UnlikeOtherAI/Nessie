@@ -1,7 +1,9 @@
-import { Skeleton } from '../../../../primitives/Skeleton'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  NEWSLETTER_SIGNUP_PUBLIC_PATHS,
+  NewsletterSignupFormPublicSchema,
+  createApiResponseSchema,
   newsletterSignupEmbedConfig,
   newsletterSignupPageWords,
   newsletterSignupScriptUrls,
@@ -9,29 +11,19 @@ import {
   type NewsletterSignupFormPublic,
 } from '@nessie/schemas'
 
-import { HostedFormMount, PublicFormLanding } from '../../public-forms/HostedFormMount'
-import { signupOrigins } from '../signup/signup-model'
-import { SignupFormMissing, readPublicSignupForm } from './subscribe-api'
+import { PublicHostedPage, readPublicForm, type PublicFormOutcome } from '../../public-forms/HostedFormMount'
 
 /** Where the confirmation flow has got to, named in the address: nothing (the form), or one of its three landings. */
-export type SubscribeOutcome = 'confirmed' | 'invalid' | 'sent'
+export type SubscribeOutcome = PublicFormOutcome
 
-type View = { form: NewsletterSignupFormPublic; kind: 'form' } | { kind: 'loading' | 'missing' | 'unreachable' }
+const Envelope = createApiResponseSchema(NewsletterSignupFormPublicSchema)
 
-/**
- * The form as a website would hold it, so the hosted page and the pasted
- * snippet are one thing. A form that is not taking signups says so instead
- * of its fields.
- */
-const HostedForm = ({ form }: { form: NewsletterSignupFormPublic }) => {
-  const origins = signupOrigins()
-  // Nessie's own page has no site styles to inherit, so an unstyled form is drawn classic here.
-  const shown = useMemo(() => ({ ...form, style: form.style === 'unstyled' ? 'classic' as const : form.style }), [form])
-  const markup = useMemo(() => renderNewsletterSignupMarkup(shown, origins), [origins, shown])
-  const config = useMemo(() => newsletterSignupEmbedConfig(shown), [shown])
-  const scripts = useMemo(() => newsletterSignupScriptUrls(shown, origins), [origins, shown])
-  return <HostedFormMount config={config} markup={markup} scripts={scripts} />
-}
+const loadPublicSignupForm = (formId: string): Promise<NewsletterSignupFormPublic> =>
+  readPublicForm(
+    NEWSLETTER_SIGNUP_PUBLIC_PATHS.form(encodeURIComponent(formId)),
+    (raw) => Envelope.parse(raw),
+    'Signup form',
+  )
 
 export const SubscribePage = ({ email, formId, outcome }: {
   /** The address a plain post carried to the "almost finished" page, so it can be named. */
@@ -40,50 +32,30 @@ export const SubscribePage = ({ email, formId, outcome }: {
   outcome: SubscribeOutcome | null
 }) => {
   const { t } = useTranslation('commsNewsletter')
-  const [view, setView] = useState<View>({ kind: 'loading' })
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    let live = true
-    setView({ kind: 'loading' })
-    readPublicSignupForm(formId)
-      .then((form) => { if (live) setView({ form, kind: 'form' }) })
-      .catch((error: unknown) => { if (live) setView({ kind: error instanceof SignupFormMissing ? 'missing' : 'unreachable' }) })
-    return () => { live = false }
-  }, [attempt, formId])
-  const form = view.kind === 'form' ? view.form : null
-  useEffect(() => {
-    if (form) document.title = form.title
-  }, [form])
-  const words = form ? newsletterSignupPageWords(form) : null
-
-  const landing = (title: string, lead: string) => <PublicFormLanding lead={lead} title={title} />
+  const landingFor = useCallback((form: NewsletterSignupFormPublic, state: SubscribeOutcome | 'closed') => {
+    const words = newsletterSignupPageWords(form)
+    if (state === 'sent') return words.sent(email ?? '')
+    if (state === 'confirmed') return words.confirmed(email ?? '')
+    if (state === 'invalid') return words.invalid
+    return { lead: words.notAccepting, title: form.title }
+  }, [email])
 
   return (
-    <main className="min-h-dvh bg-[color:var(--bg)] px-4 py-10 text-[color:var(--tx)]">
-      <div className="mx-auto grid w-full max-w-xl gap-5">
-        {view.kind === 'loading' ? (
-          <Skeleton label={t('public.loading')} variant="detail" />
-        ) : view.kind === 'missing' ? (
-          landing(t('public.invalid.lead'), t('forms.public.missing'))
-        ) : view.kind === 'unreachable' ? (
-          <div className="grid gap-3">
-            <p className="text-sm">{t('public.unreachable')}</p>
-            <button className="admin-button admin-button-secondary justify-self-start" onClick={() => setAttempt((count) => count + 1)}
-              type="button">{t('actions.retry')}</button>
-          </div>
-        ) : !form || !words ? null : outcome === 'sent' ? (
-          landing(words.sent(email ?? '').title, words.sent(email ?? '').lead)
-        ) : outcome === 'confirmed' ? (
-          landing(words.confirmed(email ?? '').title, words.confirmed(email ?? '').lead)
-        ) : outcome === 'invalid' ? (
-          landing(words.invalid.title, words.invalid.lead)
-        ) : !form.accepting ? (
-          landing(form.title, words.notAccepting)
-        ) : (
-          <HostedForm form={form} />
-        )}
-
-      </div>
-    </main>
+    <PublicHostedPage
+      formId={formId}
+      landingFor={landingFor}
+      load={loadPublicSignupForm}
+      outcome={outcome}
+      renderConfig={newsletterSignupEmbedConfig}
+      renderMarkup={renderNewsletterSignupMarkup}
+      renderScripts={newsletterSignupScriptUrls}
+      words={{
+        loading: t('public.loading'),
+        missingLead: t('forms.public.missing'),
+        missingTitle: t('public.invalid.lead'),
+        retry: t('actions.retry'),
+        unreachable: t('public.unreachable'),
+      }}
+    />
   )
 }

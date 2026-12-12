@@ -1,13 +1,13 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import { ProjectDashboard } from '../../components/features/projects/ProjectDashboard'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { projectBoardName } from '../../facades/boards/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
-import { TaskDialog } from '../../components/features/projects/kanban/TaskDialog'
+import { Skeleton } from '../../components/primitives/Skeleton'
 import type {
   PageHeaderAction,
   PageHeaderMenuItem,
@@ -28,12 +28,19 @@ import { useArchiveDoneTasks, usePresentedTask } from '../../facades/tasks/hooks
 import { Notice } from '../../components/primitives/Notice'
 import { QueryState } from '../../components/shared/QueryState'
 import { useToasts } from '../../providers/ToastProvider'
-import { ProjectBacklogTab } from './ProjectBacklogTab'
-import { ProjectBoardTab } from './ProjectBoardTab'
-import { ProjectDocsTab } from './ProjectDocsTab'
-import { ProjectInsightsTab } from './ProjectInsightsTab'
-import { ProjectDashboardsTab } from './ProjectDashboardsTab'
-import { ProjectSettingsPage } from './ProjectSettingsPage'
+
+const ProjectDashboard = lazyDoorway(() =>
+  import('../../components/features/projects/ProjectDashboard').then((m) => m.ProjectDashboard))
+const TaskDialog = lazyDoorway(() =>
+  import('../../components/features/projects/kanban/TaskDialog').then((m) => m.TaskDialog))
+const ProjectBacklogTab = lazyDoorway(() => import('./ProjectBacklogTab').then((m) => m.ProjectBacklogTab))
+const ProjectBoardTab = lazyDoorway(() => import('./ProjectBoardTab').then((m) => m.ProjectBoardTab))
+const ProjectDocsTab = lazyDoorway(() => import('./ProjectDocsTab').then((m) => m.ProjectDocsTab))
+const ProjectInsightsTab = lazyDoorway(() => import('./ProjectInsightsTab').then((m) => m.ProjectInsightsTab))
+const ProjectDashboardsTab = lazyDoorway(() => import('./ProjectDashboardsTab').then((m) => m.ProjectDashboardsTab))
+const ProjectSettingsPage = lazyDoorway(() => import('./ProjectSettingsPage').then((m) => m.ProjectSettingsPage))
+
+const tabFallback = <Skeleton className="p-6" variant="detail" />
 
 export const ProjectView = () => {
   const { t } = useTranslation('projects')
@@ -376,6 +383,7 @@ export const ProjectView = () => {
       />
 
       <div className="min-h-0 flex-1">
+        <Suspense fallback={tabFallback}>
         {tab === 'settings' ? (
           <ProjectSettingsPage projectId={projectId} />
         ) : tab === 'docs' ? (
@@ -423,6 +431,7 @@ export const ProjectView = () => {
             )}
           </QueryState>
         )}
+        </Suspense>
       </div>
       {project?.archivedAt ? <Notice size="sm" tone="info">{shell('projects.archiveNotice')}</Notice> : null}
       {taskUnavailable ? (
@@ -452,19 +461,23 @@ export const ProjectView = () => {
           </button>
         </Notice>
       ) : null}
-      <TaskDialog
-        boardId={taskIsInProject ? taskBoard?.id : board?.id}
-        onClose={taskIsInProject ? closeTaskDetail : () => {
-          setTaskDialogOpen(false)
-          setAddToEpicId(null)
-        }}
-        open={taskDialogOpen || addToEpicId !== null || Boolean(taskIsInProject && taskBoard)}
-        parentTaskId={taskIsInProject ? undefined : addToEpicId ?? undefined}
-        projectId={projectId}
-        readOnly={taskIsInProject && requestedTask?.viewerCanEdit === false}
-        task={taskIsInProject ? requestedTask : null}
-        taskColumnId={taskIsInProject ? taskColumnId : undefined}
-      />
+      {taskDialogOpen || addToEpicId !== null || Boolean(taskIsInProject && taskBoard) ? (
+        <Suspense fallback={null}>
+          <TaskDialog
+            boardId={taskIsInProject ? taskBoard?.id : board?.id}
+            onClose={taskIsInProject ? closeTaskDetail : () => {
+              setTaskDialogOpen(false)
+              setAddToEpicId(null)
+            }}
+            open
+            parentTaskId={taskIsInProject ? undefined : addToEpicId ?? undefined}
+            projectId={projectId}
+            readOnly={taskIsInProject && requestedTask?.viewerCanEdit === false}
+            task={taskIsInProject ? requestedTask : null}
+            taskColumnId={taskIsInProject ? taskColumnId : undefined}
+          />
+        </Suspense>
+      ) : null}
     </section>
   )
 }
