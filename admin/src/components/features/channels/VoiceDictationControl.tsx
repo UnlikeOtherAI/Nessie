@@ -1,3 +1,4 @@
+import './voice-dictation.css'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
