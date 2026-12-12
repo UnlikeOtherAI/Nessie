@@ -30,12 +30,42 @@ const workingSpans = (blocks: ContextBlock[], allowance: number): WorkingSpan[] 
       pending.delete(index)
     }
   }
-  let remainingWeight = [...pending].reduce((sum, index) => sum + weights[index]!, 0)
-  for (const index of pending) {
-    const weight = weights[index]!
-    spans[index]!.allowance = Math.floor(remainingAllowance * weight / remainingWeight)
-    remainingWeight -= weight
-    remainingAllowance -= spans[index]!.allowance
+  const remaining = [...pending]
+  if (remaining.length) {
+    // Reserve each oversized span's indivisible trailing group when all tails
+    // fit together so a recent atomic tool result is never needlessly dropped,
+    // then distribute remaining budget fairly so one bloated span cannot starve
+    // an already-compacted historical span.
+    const tails = remaining.map(index => {
+      const lastGroup = groupMessages(spans[index]!.blocks.flatMap(block => block.messages)).at(-1)
+      return lastGroup ? Math.min(weights[index]!, estimateMessagesTokens(lastGroup)) : 0
+    })
+    const totalTails = tails.reduce((sum, tail) => sum + tail, 0)
+    if (totalTails > 0 && totalTails <= remainingAllowance) {
+      for (let i = 0; i < remaining.length; i++) {
+        spans[remaining[i]!]!.allowance = tails[i]!
+        remainingAllowance -= tails[i]!
+      }
+    }
+    const caps = new Map(remaining.map(index => [index, weights[index]! - spans[index]!.allowance]))
+    const active = new Set(remaining.filter(index => (caps.get(index) ?? 0) > 0))
+    for (;;) {
+      if (!active.size || remainingAllowance <= 0) break
+      const short = [...active].filter(index => (caps.get(index) ?? 0) <= remainingAllowance / active.size)
+      if (!short.length) break
+      for (const index of short) {
+        const add = caps.get(index)!
+        spans[index]!.allowance += add
+        remainingAllowance -= add
+        active.delete(index)
+      }
+    }
+    const rest = [...active]
+    for (let i = 0; i < rest.length; i++) {
+      const share = Math.floor(remainingAllowance / (rest.length - i))
+      spans[rest[i]!]!.allowance += share
+      remainingAllowance -= share
+    }
   }
   return spans
 }
@@ -63,13 +93,19 @@ export const compactWorkingContext = async (manifest: ContextManifest, allowance
   // notes keep that invocation lineage even when replacing just one editable span.
   const sources = [...new Map(manifest.blocks.filter(block => block.retention !== 'archived')
     .flatMap(block => block.sources).map(source => [hashJsonValue(source), source])).values()]
+  let unusedAllowance = 0
   for (const [spanIndex, span] of workingSpans(manifest.blocks, allowance).entries()) {
     const messages = span.blocks.flatMap(block => block.messages)
-    if (estimateMessagesTokens(messages) <= span.allowance) blocks.push(...span.blocks)
-    else {
-      const compacted = span.allowance > 0 ? await runContextCompaction({ messages,
-        targetTokens: span.allowance, generateNote, ...(noteInputTokens ? { noteInputTokens } : {}) }) : null
-      const next = trimConversationToFit(compacted ?? messages, span.allowance)
+    const spanTokens = estimateMessagesTokens(messages)
+    const effectiveAllowance = span.allowance + unusedAllowance
+    if (spanTokens <= effectiveAllowance) {
+      blocks.push(...span.blocks)
+      unusedAllowance = Math.max(0, effectiveAllowance - spanTokens)
+    } else {
+      const compacted = effectiveAllowance > 0 ? await runContextCompaction({ messages,
+        targetTokens: effectiveAllowance, generateNote, ...(noteInputTokens ? { noteInputTokens } : {}) }) : null
+      const next = trimConversationToFit(compacted ?? messages, effectiveAllowance)
+      unusedAllowance = Math.max(0, effectiveAllowance - estimateMessagesTokens(next))
       const byFirstMessage = new Map(span.blocks.map(block => [block.messages[0], block]))
       for (const [index, group] of groupMessages(next).entries()) {
         // Groups kept verbatim retain their source receipts and original purpose.

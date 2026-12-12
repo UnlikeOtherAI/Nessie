@@ -48,25 +48,57 @@ const schemaVariants = (schema: unknown): unknown[] => {
   ]
 }
 
+const isNullSchema = (schema: unknown): boolean => {
+  if (!schema || typeof schema !== 'object') return false
+  const record = schema as { const?: unknown; enum?: unknown; type?: unknown }
+  if (record.type === 'null' || record.const === null) return true
+  if (Array.isArray(record.enum) && record.enum.length === 1 && record.enum[0] === null) return true
+  return false
+}
+
 const allowsNull = (schema: unknown): boolean => {
   if (!schema || typeof schema !== 'object') return false
-  const type = (schema as { type?: unknown }).type
-  if (type === 'null' || (Array.isArray(type) && type.includes('null'))) return true
+  const record = schema as { type?: unknown }
+  if (isNullSchema(schema) || (Array.isArray(record.type) && record.type.includes('null'))) return true
   return schemaVariants(schema).some(allowsNull)
 }
 
-const declaredType = (schema: unknown): string | null => {
+/**
+ * Resolve the single unambiguous non-null branch of a nullable union, or the
+ * schema itself when it has no `anyOf`/`oneOf` alternatives. Returns `null` if
+ * any non-null alternative is untyped or multiple distinct non-null branches exist.
+ */
+const resolveSingleBranch = (schema: unknown): Record<string, unknown> | null => {
   if (!schema || typeof schema !== 'object') return null
-  const type = (schema as { type?: unknown }).type
+  const variants = schemaVariants(schema)
+  if (!variants.length) return schema as Record<string, unknown>
+  const nonNull = variants.filter((variant) => !isNullSchema(variant))
+  if (nonNull.length !== 1) return null
+  return resolveSingleBranch(nonNull[0])
+}
+
+const declaredType = (schema: unknown): string | null => {
+  const resolved = resolveSingleBranch(schema)
+  if (!resolved) return null
+  const type = resolved.type
   if (typeof type === 'string') return type
   if (Array.isArray(type)) {
     const nonNull = type.filter((entry): entry is string => typeof entry === 'string' && entry !== 'null')
-    if (nonNull.length === 1) return nonNull[0]!
+    return nonNull.length === 1 ? nonNull[0]! : null
   }
-  const variantTypes = schemaVariants(schema)
-    .map(declaredType)
-    .filter((entry): entry is string => entry !== null && entry !== 'null')
-  return variantTypes.length === 1 ? variantTypes[0]! : null
+  return null
+}
+
+/**
+ * Stringified `"null"`/`"None"` may only become JSON `null` when the parameter
+ * explicitly permits `null` AND does NOT permit `string` (so valid free-text
+ * notes, comments, or opaque string cursors equal to `"None"` or `"null"` are
+ * never silently corrupted).
+ */
+const allowsStringifiedNull = (schema: unknown): boolean => {
+  if (!allowsNull(schema)) return false
+  const nonNullType = declaredType(schema)
+  return nonNullType !== null && nonNullType !== 'string'
 }
 
 const coerceScalar = (value: string, want: string | null): unknown => {
@@ -122,7 +154,8 @@ const coerceItems = (value: unknown[], itemSchema: unknown): unknown[] => {
 }
 
 const declaredProperties = (inputSchema: unknown): Record<string, unknown> | null => {
-  const properties = (inputSchema as { properties?: unknown } | null | undefined)?.properties
+  const resolved = resolveSingleBranch(inputSchema)
+  const properties = resolved?.properties
   return properties && typeof properties === 'object' && !Array.isArray(properties)
     ? properties as Record<string, unknown>
     : null
@@ -170,11 +203,12 @@ export const coerceToolArgumentsToSchema = (
   let corrected: Record<string, unknown> | null = null
   for (const [key, value] of Object.entries(args)) {
     const schema = properties[key]
+    const resolvedSchema = resolveSingleBranch(schema)
     const want = options.scalarsOnly ? null : declaredKind(schema)
 
     let next: unknown = value
     if (typeof value === 'string') {
-      if (allowsNull(schema) && (value === 'null' || value === 'None')) {
+      if (!options.scalarsOnly && allowsStringifiedNull(schema) && (value === 'null' || value === 'None')) {
         next = null
       } else if (want) {
         const parsed = parseAs(value, want)
@@ -188,12 +222,12 @@ export const coerceToolArgumentsToSchema = (
     // An array may also arrive as real array of stringified records, which is
     // the same fault one level down.
     if (want === 'array' && Array.isArray(next)) {
-      next = coerceItems(next, (schema as { items?: unknown }).items)
+      next = coerceItems(next, resolvedSchema?.items)
     }
     // A declared nested object is corrected by its own properties the same
     // way: `limits: { ticketUsd: "20" }` is the scalar fault one level down.
     if (kindOf(next) === 'object' && declaredProperties(schema)) {
-      next = coerceToolArgumentsToSchema(schema, next as Record<string, unknown>, options)
+      next = coerceToolArgumentsToSchema(resolvedSchema, next as Record<string, unknown>, options)
     }
     if (next !== value) {
       corrected ??= { ...args }
