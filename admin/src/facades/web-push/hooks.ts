@@ -9,6 +9,18 @@ export type WebPushConfig = {
   registeredEndpoints: string[]
 }
 
+/** Apply a subscription change without mutating the cached config. */
+export const updateRegisteredEndpoints = (
+  current: WebPushConfig | undefined,
+  endpoint: string,
+  subscribed: boolean,
+): WebPushConfig | undefined => current && ({
+  ...current,
+  registeredEndpoints: subscribed
+    ? [...new Set([...current.registeredEndpoints, endpoint])]
+    : current.registeredEndpoints.filter((registered) => registered !== endpoint),
+})
+
 export const useWebPushConfig = () => {
   const apiClient = useApiClient()
 
@@ -27,10 +39,9 @@ export const useSubscribeWebPush = () => {
     mutationFn: (subscription) =>
       apiClient.post<{ endpoint: string }>('/api/push/web/subscribe', subscription),
     onSuccess: (subscription) => {
-      queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) => current && ({
-        ...current,
-        registeredEndpoints: [...new Set([...current.registeredEndpoints, subscription.endpoint])],
-      }))
+      queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) =>
+        updateRegisteredEndpoints(current, subscription.endpoint, true),
+      )
     },
   })
 }
@@ -42,10 +53,9 @@ export const useUnsubscribeWebPush = () => {
   return useMutation<void, Error, { endpoint: string }>({
     mutationFn: (body) => apiClient.post<void>('/api/push/web/unsubscribe', body),
     onSuccess: (_result, input) => {
-      queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) => current && ({
-        ...current,
-        registeredEndpoints: current.registeredEndpoints.filter((endpoint) => endpoint !== input.endpoint),
-      }))
+      queryClient.setQueryData<WebPushConfig>(webPushKeys.config, (current) =>
+        updateRegisteredEndpoints(current, input.endpoint, false),
+      )
     },
   })
 }
