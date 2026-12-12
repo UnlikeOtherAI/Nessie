@@ -193,6 +193,7 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       channelMember: { findMany: async () => [{ channelId: DESTINATION_CHANNEL_ID }] },
       teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
       projectMember: { findMany: async () => [{ projectId: PROJECT_ID }] },
+      knowledgeSpace: { findMany: async () => [] },
       run: {
         // Serves both of `claimThreadRunOrPend`'s reads: no run already
         // delivered for this message, and no run in flight on the thread.
