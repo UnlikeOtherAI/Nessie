@@ -16,6 +16,10 @@ export const EPHEMERAL_TOKEN_KIND = {
   BOARD_SOURCE_OAUTH_STATE: 'board_source_oauth_state',
   MCP_OAUTH_STATE: 'mcp_oauth_state',
   COMMS_OAUTH_STATE: 'comms_oauth_state',
+  COMMS_IMPORT_SOURCE_SESSION: 'comms_import_source_session',
+  SECRET_REVEAL_VERIFICATION: 'secret_reveal_verification',
+  SITE_AGENT_HOST_HANDOFF: 'site_agent_host_handoff',
+  SITE_AGENT_HOST_ASSERTION: 'site_agent_host_assertion',
 } as const
 
 export type EphemeralTokenKind =

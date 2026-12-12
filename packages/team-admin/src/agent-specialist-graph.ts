@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { Agent, PrismaClient } from '@prisma/client'
 import {
   AgentSpecialistGraphSchema, type AgentSpecialistGraph, type AgentSpecialistNode,
@@ -90,11 +91,16 @@ export const loadAgentSpecialistGraph = async (
   let snapshot: GraphSnapshot
   let revision: string
   if (options.revision) {
-    const saved = await prisma.agentSpecialistGraphRevision.findFirst({
-      where: { id: options.revision, organizationId: viewer.actor.organizationId, rootAgentId },
+    const saved = await prisma.operationReceipt.findFirst({
+      where: {
+        id: options.revision,
+        scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_SPECIALIST_GRAPH,
+        organizationId: viewer.actor.organizationId,
+        scopeId: rootAgentId,
+      },
     })
-    if (!saved) throw new AgentSpecialistError('SPECIALIST_REVISION_NOT_FOUND', 'Team revision not found.', 404)
-    snapshot = SnapshotSchema.parse(saved.snapshot)
+    if (!saved || !saved.id) throw new AgentSpecialistError('SPECIALIST_REVISION_NOT_FOUND', 'Team revision not found.', 404)
+    snapshot = SnapshotSchema.parse(saved.payload)
     revision = saved.id
   } else {
     snapshot = await currentSnapshot(prisma, context, rootAgentId)
@@ -102,15 +108,28 @@ export const loadAgentSpecialistGraph = async (
     const contentHash = createHash('sha256').update(JSON.stringify({
       ...snapshot, nodes: snapshot.nodes.map(({ status: _status, ...node }) => node),
     })).digest('hex')
-    const key = { organizationId: viewer.actor.organizationId, rootAgentId, contentHash }
+    const receiptKey = {
+      scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_SPECIALIST_GRAPH,
+      scopeId: rootAgentId,
+      operationKey: contentHash,
+    }
     // Concurrent loads of one unsaved graph race to insert the same revision.
     // Prisma's upsert is not atomic against that and the loser fails on the
     // unique key, so insert-or-nothing and let every caller read the kept row.
-    await prisma.agentSpecialistGraphRevision.createMany({ data: [{ ...key, snapshot }], skipDuplicates: true })
-    const saved = await prisma.agentSpecialistGraphRevision.findUniqueOrThrow({
-      where: { organizationId_rootAgentId_contentHash: key }, select: { id: true },
+    await prisma.operationReceipt.createMany({
+      data: [{
+        ...receiptKey,
+        id: randomUUID(),
+        organizationId: viewer.actor.organizationId,
+        payload: snapshot,
+      }],
+      skipDuplicates: true,
     })
-    revision = saved.id
+    const saved = await prisma.operationReceipt.findUniqueOrThrow({
+      where: { scopeKind_scopeId_operationKey: receiptKey },
+      select: { id: true },
+    })
+    revision = saved.id!
   }
   const currentAgents = await prisma.agent.findMany({
     where: { AND: [viewer.where], id: { in: snapshot.nodes.map((node) => node.agentId) } },

@@ -73,12 +73,12 @@ export async function listPlatformSkills(
   prisma: PrismaClient, input: PlatformSkillListInput, publishedOnly = false,
 ): Promise<PlatformSkillCataloguePage | PlatformSkillManagementPage> {
   const historicalCategory = input.category && !input.categoryId
-    ? await prisma.platformSkillCategoryAlias.findUnique({ where: { name: input.category } }) : null
+    ? await prisma.platformSkillCategory.findFirst({ where: { aliases: { has: input.category } }, select: { id: true } }) : null
   const rows = await prisma.platformSkill.findMany({
     where: { ...(input.cursor ? { id: { gt: input.cursor } } : {}),
       ...(publishedOnly || input.status === 'published' ? { publishedReleaseId: { not: null } }
         : input.status === 'draft' ? { publishedReleaseId: null } : {}),
-      ...(input.categoryId || historicalCategory ? { categoryId: input.categoryId ?? historicalCategory!.categoryId }
+      ...(input.categoryId || historicalCategory ? { categoryId: input.categoryId ?? historicalCategory!.id }
         : input.category ? { category: { name: input.category } } : {}),
       AND: [...(input.allowedIds ? [{ id: { in: [...input.allowedIds] } }] : []),
         ...(publishedOnly && input.releasesBySkill ? [{ id: { in: Object.keys(input.releasesBySkill) } }] : [])],

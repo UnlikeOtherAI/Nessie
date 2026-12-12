@@ -64,7 +64,15 @@ test('translation-assisted handling fails closed to shared-language routing when
 
 test('a second exact message translation is served from the durable cache', async () => {
   let calls = 0
-  let cached: Record<string, unknown> | null = null
+  let translations: unknown[] = []
+  const commsMessageMock = {
+    findFirst: async () => ({ id: 'message-1', body: 'Xin chào', translations }),
+    findUniqueOrThrow: async () => ({ id: 'message-1', body: 'Xin chào', translations }),
+    update: async ({ data }: { data: { translations: unknown[] } }) => {
+      translations = data.translations
+      return { id: 'message-1', translations }
+    },
+  }
   const prisma = {
     commsTranslationPolicy: { findUnique: async () => ({ enabled: true, modelTier: 'low', revision: 3 }) },
     // No saved plan and no place chosen: the built-in plan's Anywhere has no
@@ -72,14 +80,8 @@ test('a second exact message translation is served from the durable cache', asyn
     team: { findUnique: async () => ({ project: { organizationId: 'org-1' } }) },
     installationSetting: { findUnique: async () => null },
     scopedSetting: { findMany: async () => [] },
-    commsMessage: { findFirst: async () => ({ id: 'message-1', body: 'Xin chào' }) },
-    commsMessageTranslation: {
-      findUnique: async () => cached,
-      upsert: async ({ create }: { create: Record<string, unknown> }) => {
-        cached = create
-        return create
-      },
-    },
+    commsMessage: commsMessageMock,
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>) => fn({ commsMessage: commsMessageMock }),
   } as unknown as PrismaClient
   const createClient = (() => ({
     chatJson: async () => {

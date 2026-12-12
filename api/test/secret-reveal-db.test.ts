@@ -245,8 +245,10 @@ test('a proof is this session\'s, for five minutes, and a revoked secret is not 
   const otherTeam = await reveal(app, world.owner, own.reference, { sessionId: 'session-one', teamId: world.teamB })
   assert.equal(json(otherTeam).error?.code, 'SECRET_REVEAL_VERIFICATION_REQUIRED', 'nor has the same session in another team')
 
-  await prisma.secretRevealVerification.updateMany({ where: { sessionId: 'session-one', userId: world.owner },
-    data: { expiresAt: new Date(Date.now() - 1_000) } })
+  await prisma.ephemeralAuthToken.updateMany({
+    where: { kind: 'secret_reveal_verification', userId: world.owner, subjectId: { endsWith: ':session-one' } },
+    data: { expiresAt: new Date(Date.now() - 1_000) },
+  })
   const lapsed = await reveal(app, world.owner, own.reference, { sessionId: 'session-one' })
   assert.equal(json(lapsed).error?.code, 'SECRET_REVEAL_VERIFICATION_REQUIRED', 'a proof older than five minutes is not fresh')
 

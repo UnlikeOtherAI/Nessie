@@ -19,12 +19,20 @@ const lockName = (tx: Tx, name: string) => tx.$executeRaw(
   Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`platform-skill-category:${name}`}, 0))`)
 
 const claimName = async (tx: Tx, name: string, categoryId: string) => {
-  const alias = await tx.platformSkillCategoryAlias.findUnique({ where: { name } })
+  const aliasOwner = await tx.platformSkillCategory.findFirst({ where: { aliases: { has: name } } })
   const current = await tx.platformSkillCategory.findUnique({ where: { name } })
-  if ((alias && alias.categoryId !== categoryId) || (current && current.id !== categoryId)) {
+  if ((aliasOwner && aliasOwner.id !== categoryId) || (current && current.id !== categoryId)) {
     throw new PlatformSkillError(409, 'This name belongs to an existing category or historical category link')
   }
-  if (!alias) await tx.platformSkillCategoryAlias.create({ data: { name, categoryId } })
+  if (!aliasOwner) {
+    const owner = current?.id === categoryId ? current : await tx.platformSkillCategory.findUniqueOrThrow({ where: { id: categoryId } })
+    if (!owner.aliases.includes(name)) {
+      await tx.platformSkillCategory.update({
+        where: { id: categoryId },
+        data: { aliases: [...owner.aliases, name] },
+      })
+    }
+  }
 }
 
 /** Old category names are accepted at the migration boundary; every skill stores the stable ID. */
@@ -36,8 +44,8 @@ export const resolvePlatformSkillCategory = async (tx: Tx, input: { categoryId?:
   }
   const name = input.category ?? 'Product guidance'
   await lockName(tx, name)
-  const alias = await tx.platformSkillCategoryAlias.findUnique({ where: { name }, include: { category: true } })
-  const existing = alias?.category ?? await tx.platformSkillCategory.findUnique({ where: { name } })
+  const existing = await tx.platformSkillCategory.findFirst({ where: { aliases: { has: name } } })
+    ?? await tx.platformSkillCategory.findUnique({ where: { name } })
   if (existing) {
     if (existing.archivedAt) throw new PlatformSkillError(400, 'Choose an active category')
     await claimName(tx, name, existing.id)
@@ -45,8 +53,7 @@ export const resolvePlatformSkillCategory = async (tx: Tx, input: { categoryId?:
   }
   const base = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/gu, '-').replace(/^-|-$/gu, '') || 'category'
   const created = await tx.platformSkillCategory.create({
-    data: { name, slug: `${base.slice(0, 65)}-${randomUUID().slice(0, 8)}` } })
-  await claimName(tx, name, created.id)
+    data: { name, slug: `${base.slice(0, 65)}-${randomUUID().slice(0, 8)}`, aliases: [name] } })
   return created
 }
 
@@ -63,7 +70,7 @@ export const createPlatformSkillCategory = (prisma: PrismaClient, actorId: strin
   prisma.$transaction(async (tx) => {
     await operator(tx, actorId)
     await lockName(tx, input.name)
-    if (await tx.platformSkillCategoryAlias.findUnique({ where: { name: input.name } })
+    if (await tx.platformSkillCategory.findFirst({ where: { aliases: { has: input.name } } })
       || await tx.platformSkillCategory.findUnique({ where: { name: input.name } })) {
       throw new PlatformSkillError(409, 'A category with this name already exists')
     }
@@ -92,12 +99,16 @@ export const updatePlatformSkillCategory = (
     if (!input.moveToCategoryId || input.moveToCategoryId === categoryId) {
       throw new PlatformSkillError(409, 'Choose another category for these skills before archiving')
     }
-    await resolvePlatformSkillCategory(tx, { categoryId: input.moveToCategoryId })
+    const target = await resolvePlatformSkillCategory(tx, { categoryId: input.moveToCategoryId })
     await tx.platformSkill.updateMany({ where: { categoryId }, data: {
       categoryId: input.moveToCategoryId, revision: { increment: 1 },
     } })
-    await tx.platformSkillCategoryAlias.updateMany({ where: { categoryId },
-      data: { categoryId: input.moveToCategoryId } })
+    const latestSource = await tx.platformSkillCategory.findUniqueOrThrow({ where: { id: categoryId } })
+    if (latestSource.aliases.length > 0) {
+      const merged = [...new Set([...target.aliases, ...latestSource.aliases])]
+      await tx.platformSkillCategory.update({ where: { id: input.moveToCategoryId }, data: { aliases: merged } })
+      await tx.platformSkillCategory.update({ where: { id: categoryId }, data: { aliases: [] } })
+    }
   }
   return categoryRecord(await tx.platformSkillCategory.update({ where: { id: categoryId }, data: {
     name: input.name, position: input.position, ...(input.archive ? { archivedAt: new Date() } : {}),

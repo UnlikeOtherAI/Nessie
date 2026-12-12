@@ -80,8 +80,19 @@ dbTest('expiry, grant rotation and sponsor revocation fence outstanding handoffs
   const f = await setup()
   try {
     const expired = await f.issue()
-    await f.prisma.siteAgentHostHandoff.updateMany({ data: { redeemBefore: new Date(0) },
-      where: { authorization: { installationId: f.installation.id } } })
+    const auths = await f.prisma.siteAgentHostAuthorization.findMany({
+      where: { installationId: f.installation.id },
+      select: { id: true },
+    })
+    const handoffTokens = await f.prisma.ephemeralAuthToken.findMany({
+      where: { kind: 'site_agent_host_handoff', subjectId: { in: auths.map((a) => a.id) } },
+    })
+    for (const token of handoffTokens) {
+      await f.prisma.ephemeralAuthToken.update({
+        where: { kind_lookupKey: { kind: token.kind, lookupKey: token.lookupKey } },
+        data: { payload: { ...(token.payload as Record<string, unknown>), redeemBefore: new Date(0).toISOString() } },
+      })
+    }
     await assert.rejects(f.redeem(expired.token))
     const old = await f.issue()
     await configureSiteAgentHostIdentity(f.prisma, f.admission, f.sponsor, f.installation.id,

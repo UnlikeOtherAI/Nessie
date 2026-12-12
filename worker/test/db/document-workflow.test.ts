@@ -129,9 +129,12 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   }
   assert.match(output, /complete=true/)
   assert.match(output, /sectionsRead=65/)
-  assert.equal(await prisma.documentResearchNote.count({ where: { researchId, level: 0 } }), 22)
-  const tail = await prisma.documentResearchNote.findFirstOrThrow({ where: { researchId, level: 0 },
-    orderBy: { noteIndex: 'desc' } })
+  const researchRow = await prisma.documentResearch.findUniqueOrThrow({ where: { id: researchId } })
+  const level0Notes = (Array.isArray(researchRow.notes) ? researchRow.notes : [])
+    .filter((n): n is { level: number; noteIndex: number; lastSection: number } =>
+      Boolean(n) && typeof n === 'object' && (n as { level?: number }).level === 0)
+  assert.equal(level0Notes.length, 22)
+  const tail = level0Notes.sort((a, b) => b.noteIndex - a.noteIndex)[0]!
   assert.equal(tail.lastSection, 64)
   assert.equal(tail.model, 'approved-cheap-reader')
   const calls = mapRanges.length
@@ -156,7 +159,8 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   await second
   const raced = await prisma.documentResearch.findUniqueOrThrow({ where: { id: race.id } })
   assert.equal(raced.nextSection, 6, 'a later claim must continue after the committed prefix')
-  assert.equal(await prisma.documentResearchNote.count({ where: { researchId: race.id, level: 0 } }), 2)
+  assert.equal((Array.isArray(raced.notes) ? raced.notes : [])
+    .filter((n) => Boolean(n) && typeof n === 'object' && (n as { level?: number }).level === 0).length, 2)
   await assert.rejects(researchDocumentStep({ ...context, agentId: randomUUID() }, row,
     DocumentReadControlsSchema.parse({ action: 'notes', researchId })), /not found/)
   await assert.rejects(researchDocumentStep({ ...context, run: { ...context.run, threadId: randomUUID() } }, row,

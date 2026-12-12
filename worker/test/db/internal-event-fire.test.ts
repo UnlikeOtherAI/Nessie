@@ -193,7 +193,9 @@ runDatabaseTest('one delivery per dedupe key, one thread per request, and a fire
   const other = await prisma.$transaction((tx) => fireInternalEvent(tx, researchRequest(s, { title: 'Travel spend' })))
   const otherThread = other.kind === 'fired' ? other.deliveries[0]!.threadId : null
   assert.ok(otherThread && otherThread !== thread.id)
-  assert.equal(await prisma.agentTriggerSubjectThread.count({ where: { triggerId: s.financeTriggerId } }), 2)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: 'agent_trigger_subject_thread', scopeId: s.financeTriggerId },
+  }), 2)
 })
 
 runDatabaseTest('a wake acts as the agent, with nobody behind it, for its own delivery', async (t) => {

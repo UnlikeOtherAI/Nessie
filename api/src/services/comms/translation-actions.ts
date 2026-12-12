@@ -9,6 +9,7 @@ import {
   type UpdateCommsConversationTranslationState,
   type UpdateCommsTranslationSettings,
 } from '@nessie/schemas'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { listModelTierOffers, resolveSelectedTeamManagement } from '@nessie/team-admin'
 
 import { createModelTierSources } from '../../routes/model-tier-sources.js'
@@ -92,10 +93,15 @@ export const createCommsTranslationActions = (deps: TranslationDeps, logger: Tra
     ) {
       const teamId = await teamForConversation(actor, conversationId)
       const userId = actor.actor.actorId
-      await prisma.commsConversationTranslationPreference.upsert({
-        where: { conversationId_userId: { conversationId, userId } },
-        create: { conversationId, userId, mode: body.mode, targetLanguage: body.targetLanguage },
-        update: { mode: body.mode, targetLanguage: body.targetLanguage },
+      const receiptKey = {
+        scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONV_TRANSLATION_PREF,
+        scopeId: conversationId,
+        operationKey: userId,
+      }
+      await prisma.operationReceipt.upsert({
+        where: { scopeKind_scopeId_operationKey: receiptKey },
+        create: { ...receiptKey, status: body.mode, inputHash: body.targetLanguage ?? null },
+        update: { status: body.mode, inputHash: body.targetLanguage ?? null },
       })
       return CommsConversationTranslationStateSchema.parse(
         await conversationTranslationState(prisma, { conversationId, teamId, userId }),

@@ -14,6 +14,17 @@ const transferDefaults = (schedule: Schedule) => ({
   receivedAmount: schedule.receivedAmount?.toFixed(),
   feeAmount: schedule.feeAmount?.toFixed(),
 })
+type StoredCashScheduleSkip = { date: string; description: string; amount: string }
+
+const parseStoredSkips = (value: unknown): StoredCashScheduleSkip[] => {
+  if (!Array.isArray(value)) return []
+  return value.filter((item): item is StoredCashScheduleSkip =>
+    Boolean(item && typeof item === 'object'
+      && typeof (item as Record<string, unknown>).date === 'string'
+      && typeof (item as Record<string, unknown>).description === 'string'
+      && typeof (item as Record<string, unknown>).amount === 'string'))
+}
+
 type Db = Prisma.TransactionClient
 
 async function loadScheduleChange(tx: Db, bookId: string, command: ScheduleChange) {
@@ -81,11 +92,10 @@ export async function changeCashSchedule(tx: Db, bookId: string, command: Schedu
     if (command.date !== command.expectedDate && command.expectedDate <= today)
       throw new FinanceCashError('conflict')
     if (start < nextOn) {
+      const startDay = dayString(start)
       const [posted, skipped] = await Promise.all([
         tx.financeCashEntry.findFirst({ where: { scheduleId: id, bookedOn: { gte: start } }, select: { id: true } }),
-        tx.financeCashScheduleSkip.findFirst({
-          where: { scheduleId: id, date: { gte: start } }, select: { date: true },
-        }),
+        Promise.resolve(parseStoredSkips(schedule.skips).some((item) => item.date >= startDay)),
       ])
       if (posted || skipped) throw new FinanceCashError('conflict')
     }
@@ -103,28 +113,35 @@ export async function changeCashSchedule(tx: Db, bookId: string, command: Schedu
       unit: command.unit, interval: command.interval, shortMonth: command.shortMonth, timeZone: command.timeZone })
   }
 
-  const skipped = (date: Date) => ({ scheduleId: id, date, description: schedule.description, amount: schedule.amount })
-  const move = (next: ReturnType<typeof advanceCashSchedule>) =>
-    update({ ...next, state: next.nextOn ? 'active' : 'completed' })
+  const skipped = (date: Date): StoredCashScheduleSkip => ({
+    date: dayString(date),
+    description: schedule.description,
+    amount: schedule.amount.toFixed(),
+  })
+  const mergeSkips = (additions: readonly StoredCashScheduleSkip[]) => {
+    const byDate = new Map(parseStoredSkips(schedule.skips).map((item) => [item.date, item]))
+    for (const item of additions) byDate.set(item.date, item)
+    return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date))
+  }
+  const move = (next: ReturnType<typeof advanceCashSchedule>, extra?: Prisma.FinanceCashScheduleUpdateInput) =>
+    update({ ...next, ...extra, state: next.nextOn ? 'active' : 'completed' })
   if (command.action === 'resumeSchedule') {
     if (state !== 'paused') throw new FinanceCashError('conflict')
     if (command.missed === 'review') return update({ state: 'active' })
     const startOfToday = cashDate(today)
-    const missed: Prisma.FinanceCashScheduleSkipCreateManyInput[] = []
+    const missed: StoredCashScheduleSkip[] = []
     let next: ReturnType<typeof advanceCashSchedule> = { nextOn, remaining }
     while (next.nextOn && next.nextOn < startOfToday) {
       if (missed.length === FINANCE_CASH_MAX_RESUME_SKIPS) throw new FinanceCashError('invalid')
       missed.push(skipped(next.nextOn))
       next = advanceCashSchedule(schedule, next.nextOn, next.remaining)
     }
-    if (missed.length) await tx.financeCashScheduleSkip.createMany({ data: missed })
-    return move(next)
+    return move(next, missed.length ? { skips: mergeSkips(missed) } : undefined)
   }
   if (state !== 'active') throw new FinanceCashError('conflict')
   const next = advanceCashSchedule(schedule, nextOn, remaining)
   if (command.action === 'skipSchedule') {
-    await tx.financeCashScheduleSkip.create({ data: skipped(nextOn) })
-    return move(next)
+    return move(next, { skips: mergeSkips([skipped(nextOn)]) })
   }
   const { amount, description, terms } = await scheduledPostingTerms(tx, bookId, schedule, command, today)
   let entryId: string
@@ -174,17 +191,19 @@ export async function readCashSchedules(db: Db, bookId: string, query: {
   }
   const schedule = await db.financeCashSchedule.findFirst({ where, include: accounts })
   if (!schedule) throw new FinanceCashError('not_found')
-  const [history, posted, skipped] = await Promise.all([
+  const [history, posted] = await Promise.all([
     db.$queryRaw<{ date: Date; title: string; amount: Prisma.Decimal; entryId: string | null }[]>`
       SELECT booked_on AS date, description AS title, amount, id AS "entryId"
       FROM finance_cash_entries WHERE schedule_id = ${schedule.id}::uuid AND book_id = ${bookId}::uuid
       UNION ALL
-      SELECT date, description AS title, amount, NULL AS "entryId"
-      FROM finance_cash_schedule_skips WHERE schedule_id = ${schedule.id}::uuid
+      SELECT (elem->>'date')::date AS date, elem->>'description' AS title,
+        (elem->>'amount')::numeric(21,3) AS amount, NULL AS "entryId"
+      FROM finance_cash_schedules s, LATERAL jsonb_array_elements(s.skips) elem
+      WHERE s.id = ${schedule.id}::uuid
       ORDER BY date DESC LIMIT ${page.take} OFFSET ${page.skip}`,
     db.financeCashEntry.count({ where: { bookId, scheduleId } }),
-    db.financeCashScheduleSkip.count({ where: { scheduleId } }),
   ])
+  const skipped = parseStoredSkips(schedule.skips).length
   const currency = cashCurrency(schedule.account.currency)
   const rows: FinanceCashScheduleHistoryRow[] = history.map(item => ({ date: dayString(item.date), title: item.title,
     amount: cashAmount(currency, item.amount), currency, status: item.entryId ? 'posted' : 'skipped', entryId: item.entryId }))

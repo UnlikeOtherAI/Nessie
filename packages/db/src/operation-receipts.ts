@@ -17,6 +17,9 @@ export const OPERATION_RECEIPT_SCOPE = {
   CRM_WATCH_DELIVERY: 'crm_watch_delivery',
   WEBSITE_CHAT_WELCOME_CLAIM: 'website_chat_welcome_claim',
   EMAIL_TRIGGER_REPLY_OWNER: 'email_trigger_reply_owner',
+  AGENT_SPECIALIST_GRAPH: 'agent_specialist_graph',
+  AGENT_TRIGGER_SUBJECT_THREAD: 'agent_trigger_subject_thread',
+  COMMS_CONV_TRANSLATION_PREF: 'comms_conv_translation_pref',
 } as const
 
 export type OperationReceiptScope =

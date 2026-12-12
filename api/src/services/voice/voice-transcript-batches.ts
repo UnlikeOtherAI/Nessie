@@ -312,32 +312,21 @@ export const recordVoiceTranscriptBatch = async (
     if (current.transcriptComplete) {
       return { alreadyComplete: true as const, session: current, batches: [] as Array<{ lines: unknown }> }
     }
-    await tx.voiceTranscriptBatch.upsert({
-      where: {
-        voiceSessionId_batchNumber: {
-          voiceSessionId: input.session.id,
-          batchNumber: input.batchNumber,
-        },
-      },
-      create: {
-        voiceSessionId: input.session.id,
-        batchNumber: input.batchNumber,
-        lines: input.lines as unknown as Prisma.InputJsonValue,
-      },
-      update: {},
-    })
+    const existingBatches = Array.isArray(current.transcriptBatches)
+      ? (current.transcriptBatches as Array<{ batchNumber: number; lines: unknown }>)
+        .filter((entry) => entry && typeof entry === 'object' && typeof entry.batchNumber === 'number')
+      : []
+    const nextBatches = existingBatches.some((entry) => entry.batchNumber === input.batchNumber)
+      ? existingBatches
+      : [...existingBatches, { batchNumber: input.batchNumber, lines: input.lines }].sort((a, b) => a.batchNumber - b.batchNumber)
     const updatedSession = await tx.voiceSession.update({
       where: { id: input.session.id },
       data: {
         lastTranscriptBatch: Math.max(current.lastTranscriptBatch, input.batchNumber),
+        transcriptBatches: nextBatches as unknown as Prisma.InputJsonValue,
       },
     })
-    const batches = await tx.voiceTranscriptBatch.findMany({
-      where: { voiceSessionId: input.session.id },
-      orderBy: { batchNumber: 'asc' },
-      select: { lines: true },
-    })
-    return { alreadyComplete: false as const, session: updatedSession, batches }
+    return { alreadyComplete: false as const, session: updatedSession, batches: nextBatches }
   })
 
   if (state.alreadyComplete) {
@@ -390,11 +379,12 @@ export const finalizeInterruptedVoiceTranscript = async (
   if (!session || session.transcriptComplete) {
     return { finalized: false, messageId: session?.transcriptMessageId ?? null }
   }
-  const batches = await prisma.voiceTranscriptBatch.findMany({
-    where: { voiceSessionId: session.id },
-    orderBy: { batchNumber: 'asc' },
-    select: { lines: true },
-  })
+  const batches = (Array.isArray(session.transcriptBatches)
+    ? (session.transcriptBatches as Array<{ batchNumber: number; lines: unknown }>)
+      .filter((entry) => entry && typeof entry === 'object' && typeof entry.batchNumber === 'number')
+      .sort((a, b) => a.batchNumber - b.batchNumber)
+      .map((entry) => ({ lines: entry.lines }))
+    : [])
   if (batches.length === 0) {
     await prisma.voiceSession.updateMany({
       where: { id: session.id, status: 'active' },
@@ -428,11 +418,16 @@ export const loadRecentDelegationContextText = async (
   prisma: PrismaClient,
   voiceSessionId: string,
 ): Promise<string> => {
-  const batches = await prisma.voiceTranscriptBatch.findMany({
-    where: { voiceSessionId },
-    orderBy: { batchNumber: 'asc' },
-    select: { lines: true },
+  const session = await prisma.voiceSession.findUnique({
+    where: { id: voiceSessionId },
+    select: { transcriptBatches: true },
   })
+  const batches = (Array.isArray(session?.transcriptBatches)
+    ? (session.transcriptBatches as Array<{ batchNumber: number; lines: unknown }>)
+      .filter((entry) => entry && typeof entry === 'object' && typeof entry.batchNumber === 'number')
+      .sort((a, b) => a.batchNumber - b.batchNumber)
+      .map((entry) => ({ lines: entry.lines }))
+    : [])
   const merged = mergeBatchFragmentsToLines(batches).lines
   if (merged.length === 0) {
     return 'Respond to the caller’s latest request from the active live voice call.'

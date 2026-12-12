@@ -7,6 +7,27 @@ import type { AuthorizedActionContext, SiteAgentChatInput } from '@nessie/schema
 import { loadSiteAgentAuthority, SiteAgentError } from './site-agent-authority.js'
 import { answerSiteAgent, type SiteAgentChatDeps } from './site-agent-chat.js'
 
+type StoredHostRound = {
+  id: string
+  roundIndex: number
+  inputDigest: string
+  status: string
+  reply: string
+  actionDigest: string | null
+  actionName: string | null
+  cards: unknown
+  actionClaimedAt: string | null
+  createdAt: string
+}
+
+const parseHostRounds = (value: unknown): StoredHostRound[] => {
+  if (!Array.isArray(value)) return []
+  return value.filter((item): item is StoredHostRound =>
+    Boolean(item && typeof item === 'object'
+      && typeof (item as Record<string, unknown>).id === 'string'
+      && typeof (item as Record<string, unknown>).roundIndex === 'number'))
+}
+
 const HostCards = z.array(SiteAgentHostResourceReferenceSchema).min(1).max(4)
 type Deps = SiteAgentChatDeps
 type Tx = Prisma.TransactionClient
@@ -45,13 +66,14 @@ const pageOfMessages = async (prisma: Pick<PrismaClient, 'siteAgentHostTurn'>, c
   const turns = await prisma.siteAgentHostTurn.findMany({ where: { conversationId,
     ...(before ? { OR: [{ createdAt: { lt: before.createdAt } },
       { createdAt: before.createdAt, id: { lt: before.id } }] } : {}) },
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 6,
-    include: { rounds: { orderBy: { roundIndex: 'asc' } } } })
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 6 })
   const selected = turns.slice(0,5)
   return {
     messages: [...selected].reverse().flatMap((turn) => [
       { role: 'user' as const, content: turn.userText },
-      ...turn.rounds.filter((round) => round.status === 'ready' && (round.reply || HostCards.safeParse(round.cards).success))
+      ...parseHostRounds(turn.rounds)
+        .sort((a, b) => a.roundIndex - b.roundIndex)
+        .filter((round) => round.status === 'ready' && (round.reply || HostCards.safeParse(round.cards).success))
         .map((round) => {
           const cards = HostCards.safeParse(round.cards)
           return { role: 'assistant' as const, content: round.reply, ...(cards.success ? { cards: cards.data } : {}) }
@@ -180,27 +202,56 @@ export const answerHostTurnRound = async (deps: Deps, actor: AuthorizedActionCon
   const roundId = randomUUID()
   const turn = await deps.prisma.$transaction(async (tx) => {
     const current = await ownedTurn(tx, scope, actor, input.turnId, input.input.page.instanceId)
-    if (await tx.siteAgentHostRound.findUnique({ where: {
-      turnId_roundIndex: { turnId: current.id, roundIndex: input.roundIndex },
-    } })) return conflict()
+    const rounds = parseHostRounds(current.rounds)
+    if (rounds.some((round) => round.roundIndex === input.roundIndex)) return conflict()
     if (input.roundIndex > 0) {
-      const previous = await tx.siteAgentHostRound.findUnique({ where: {
-        turnId_roundIndex: { turnId: current.id, roundIndex: input.roundIndex - 1 },
-      } })
+      const previous = rounds.find((round) => round.roundIndex === input.roundIndex - 1)
       if (!previous || (previous.status !== 'abandoned' && (previous.status !== 'ready' || !previous.actionDigest || !previous.actionClaimedAt))) return conflict()
     }
-    await tx.siteAgentHostRound.create({ data: { id: roundId, turnId: current.id,
-      roundIndex: input.roundIndex, inputDigest: digest(input.input) } })
-    await tx.siteAgentHostTurn.update({ where: { id: current.id }, data: { updatedAt: new Date() } })
+    const nextRounds: StoredHostRound[] = [
+      ...rounds,
+      {
+        id: roundId,
+        roundIndex: input.roundIndex,
+        inputDigest: digest(input.input),
+        status: 'processing',
+        reply: '',
+        actionDigest: null,
+        actionName: null,
+        cards: [],
+        actionClaimedAt: null,
+        createdAt: new Date().toISOString(),
+      },
+    ]
+    await tx.siteAgentHostTurn.update({
+      where: { id: current.id },
+      data: { rounds: nextRounds as unknown as Prisma.InputJsonValue, updatedAt: new Date() },
+    })
     return current
   })
+  const markProcessingRound = async (nextStatus: 'abandoned' | 'interrupted', interruptTurn: boolean) => {
+    await deps.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM site_agent_host_conversations WHERE id = ${turn.conversationId}::uuid FOR UPDATE`
+      const current = await tx.siteAgentHostTurn.findUnique({ where: { id: turn.id } })
+      if (!current) return
+      const rounds = parseHostRounds(current.rounds).map((round) =>
+        round.id === roundId && round.status === 'processing' ? { ...round, status: nextStatus } : round)
+      await tx.siteAgentHostTurn.update({
+        where: { id: turn.id },
+        data: {
+          rounds: rounds as unknown as Prisma.InputJsonValue,
+          ...(interruptTurn && current.status === 'running' ? { status: 'interrupted' } : {}),
+        },
+      })
+    })
+  }
   try {
     const messages = await transcript(deps.prisma, turn.conversationId)
-    const previous = await deps.prisma.siteAgentHostTurn.findFirst({where:{
-      conversationId:turn.conversationId,id:{not:turn.id},
-    },orderBy:[{createdAt:'desc'},{id:'desc'}],include:{rounds:{select:{actionClaimedAt:true}}}})
-    const uncertain = previous && ['stopped','interrupted'].includes(previous.status)
-      && previous.rounds.some((round)=>round.actionClaimedAt)
+    const previous = await deps.prisma.siteAgentHostTurn.findFirst({ where: {
+      conversationId: turn.conversationId, id: { not: turn.id },
+    }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] })
+    const uncertain = previous && ['stopped', 'interrupted'].includes(previous.status)
+      && parseHostRounds(previous.rounds).some((round) => Boolean(round.actionClaimedAt))
     const answer = await answerSiteAgent({ ...deps,
       durableRound: { turnId: turn.id, first: input.roundIndex === 0 },
       ...(uncertain ? { historyWarning: 'uncertain_action' as const } : {}),
@@ -208,11 +259,19 @@ export const answerHostTurnRound = async (deps: Deps, actor: AuthorizedActionCon
     await scopeFor(deps, actor)
     const actionDigest = answer.action ? digest(answer.action) : null
     const activityVersion = await deps.prisma.$transaction(async (tx) => {
-      await ownedTurn(tx, scope, actor, input.turnId, input.input.page.instanceId)
-      await tx.siteAgentHostRound.update({ where: { id: roundId }, data: {
-        status: 'ready', reply: answer.reply.slice(0,4000), actionDigest, actionName: answer.action?.name ?? null,
-      } })
+      const current = await ownedTurn(tx, scope, actor, input.turnId, input.input.page.instanceId)
+      const updatedRounds = parseHostRounds(current.rounds).map((round) =>
+        round.id === roundId
+          ? {
+              ...round,
+              status: 'ready',
+              reply: answer.reply.slice(0, 4000),
+              actionDigest,
+              actionName: answer.action?.name ?? null,
+            }
+          : round)
       await tx.siteAgentHostTurn.update({ where: { id: turn.id }, data: {
+        rounds: updatedRounds as unknown as Prisma.InputJsonValue,
         updatedAt: new Date(), ...(!answer.action ? { status: answer.turnState === 'needs_input' ? 'needs_input' : 'completed' } : {}),
       } })
       const conversation = answer.reply
@@ -224,11 +283,10 @@ export const answerHostTurnRound = async (deps: Deps, actor: AuthorizedActionCon
     return { answer, actionDigest, activityVersion }
   } catch (error) {
     if (error instanceof SiteAgentError && error.code === 'SITE_AGENT_PAGE_CHANGED') {
-      await deps.prisma.siteAgentHostRound.updateMany({ where: { id: roundId, status: 'processing' }, data: { status: 'abandoned' } })
+      await markProcessingRound('abandoned', false)
       throw new SiteAgentError('SITE_AGENT_ROUND_ABANDONED', 'Read the changed page before continuing this turn.')
     }
-    await deps.prisma.siteAgentHostRound.updateMany({ where: { id: roundId, status: 'processing' }, data: { status: 'interrupted' } })
-    await deps.prisma.siteAgentHostTurn.updateMany({ where: { id: turn.id, status: 'running' }, data: { status: 'interrupted' } })
+    await markProcessingRound('interrupted', true)
     throw error
   }
 }
@@ -239,12 +297,17 @@ export const claimHostTurnAction = async (deps: Deps, actor: AuthorizedActionCon
   const authority = await loadSiteAgentAuthority({ ...deps, actor })
   await requireSiteOccurrence(deps.prisma, actor, authority, input.turnId, input.instanceId, input.turnId, false)
   return deps.prisma.$transaction(async (tx) => {
-    await ownedTurn(tx, scope, actor, input.turnId, input.instanceId)
-    const changed = await tx.siteAgentHostRound.updateMany({ where: { turnId: input.turnId,
-      roundIndex: input.roundIndex, status: 'ready', actionDigest: input.actionDigest, actionClaimedAt: null },
-    data: { actionClaimedAt: new Date() } })
-    if (changed.count !== 1) return conflict()
-    await tx.siteAgentHostTurn.update({ where: { id: input.turnId }, data: { updatedAt: new Date() } })
+    const turn = await ownedTurn(tx, scope, actor, input.turnId, input.instanceId)
+    const rounds = parseHostRounds(turn.rounds)
+    const idx = rounds.findIndex((round) =>
+      round.roundIndex === input.roundIndex && round.status === 'ready'
+      && round.actionDigest === input.actionDigest && !round.actionClaimedAt)
+    if (idx < 0) return conflict()
+    const nextRounds = rounds.map((round, i) => i === idx ? { ...round, actionClaimedAt: new Date().toISOString() } : round)
+    await tx.siteAgentHostTurn.update({
+      where: { id: input.turnId },
+      data: { rounds: nextRounds as unknown as Prisma.InputJsonValue, updatedAt: new Date() },
+    })
     return { claimed: true }
   })
 }
@@ -272,9 +335,8 @@ export const recordHostTurnCards = async (deps: Deps, actor: AuthorizedActionCon
   const scope = await scopeFor(deps, actor)
   return deps.prisma.$transaction(async (tx) => {
     const turn = await ownedTurn(tx,scope,actor,input.turnId,input.instanceId)
-    const round = await tx.siteAgentHostRound.findUnique({where:{turnId_roundIndex:{
-      turnId:turn.id,roundIndex:input.roundIndex,
-    }}})
+    const rounds = parseHostRounds(turn.rounds)
+    const round = rounds.find((entry) => entry.roundIndex === input.roundIndex)
     if (!round || round.status !== 'ready' || !round.actionClaimedAt || round.actionName !== 'page_tool_execute') return conflict()
     const previous = HostCards.safeParse(round.cards)
     if (previous.success) {
@@ -283,7 +345,11 @@ export const recordHostTurnCards = async (deps: Deps, actor: AuthorizedActionCon
       return {cards:previous.data,activityVersion:conversation.activityVersion}
     }
     if (!Array.isArray(round.cards) || round.cards.length) return conflict()
-    await tx.siteAgentHostRound.update({where:{id:round.id},data:{cards}})
+    const nextRounds = rounds.map((entry) => entry.id === round.id ? { ...entry, cards } : entry)
+    await tx.siteAgentHostTurn.update({
+      where: { id: turn.id },
+      data: { rounds: nextRounds as unknown as Prisma.InputJsonValue },
+    })
     const conversation = await tx.siteAgentHostConversation.update({where:{id:turn.conversationId},
       data:{activityVersion:{increment:1}}})
     return {cards,activityVersion:conversation.activityVersion}

@@ -15,10 +15,10 @@
  * a 401: the session itself is fine, and a 401 makes a client renew the
  * session and send the same password again.
  */
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import type { FastifyRequest } from 'fastify'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { EPHEMERAL_TOKEN_KIND, writeAuditEntryInTransaction } from '@nessie/db'
 import {
   loadUoaDelegatedIdentitySettings,
   UoaInteractiveActionRequiredError,
@@ -104,20 +104,52 @@ export const revealVerificationMethod = async (
   return user.uoaSub === null && user.passwordHash ? 'password' : 'unavailable'
 }
 
-const presenceWhere = (presence: RevealPresence) => ({
-  organizationId: presence.organizationId, sessionId: presence.sessionId, teamId: presence.teamId,
-  userId: presence.userId,
-})
+const REVEAL_KIND = EPHEMERAL_TOKEN_KIND.SECRET_REVEAL_VERIFICATION
+
+const presenceSubjectId = (presence: RevealPresence): string =>
+  `${presence.organizationId}:${presence.teamId}:${presence.userId}:${presence.sessionId}`
+
+type StoredRevealPayload = {
+  teamId: string
+  sessionId: string
+  method: string
+  status: string
+  challengeNonce: string | null
+  uoaChallengeId: string | null
+  verifiedAt: string | null
+}
+
+const parseRevealPayload = (value: Prisma.JsonValue): StoredRevealPayload | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const p = value as Record<string, unknown>
+  if (typeof p.teamId !== 'string' || typeof p.sessionId !== 'string'
+    || typeof p.method !== 'string' || typeof p.status !== 'string') return null
+  return {
+    teamId: p.teamId,
+    sessionId: p.sessionId,
+    method: p.method,
+    status: p.status,
+    challengeNonce: typeof p.challengeNonce === 'string' ? p.challengeNonce : null,
+    uoaChallengeId: typeof p.uoaChallengeId === 'string' ? p.uoaChallengeId : null,
+    verifiedAt: typeof p.verifiedAt === 'string' ? p.verifiedAt : null,
+  }
+}
 
 /** The live proof's end, or null. Read again inside the reveal's own transaction. */
 export const freshRevealVerifiedUntil = async (
   db: PrismaClient | Prisma.TransactionClient, presence: RevealPresence,
 ): Promise<Date | null> => {
-  const row = await db.secretRevealVerification.findFirst({
-    where: { ...presenceWhere(presence), status: 'verified', expiresAt: { gt: new Date() } },
-    orderBy: { expiresAt: 'desc' }, select: { expiresAt: true, method: true },
+  const rows = await db.ephemeralAuthToken.findMany({
+    where: {
+      kind: REVEAL_KIND,
+      subjectId: presenceSubjectId(presence),
+      expiresAt: { gt: new Date() },
+    },
+    orderBy: { expiresAt: 'desc' },
+    select: { expiresAt: true, payload: true },
   })
-  return row?.expiresAt ?? null
+  const verified = rows.find((row) => parseRevealPayload(row.payload)?.status === 'verified')
+  return verified?.expiresAt ?? null
 }
 
 export const readRevealVerificationState = async (
@@ -167,21 +199,42 @@ export const startRevealChallenge = async (
   if (method === 'unavailable') throw unavailable()
   if (method !== 'sso_code') throw new SecretRevealError(400, 'SECRET_REVEAL_CHALLENGE_NOT_USED',
     'Confirm with your password instead.')
-  const row = await prisma.secretRevealVerification.create({ data: {
-    ...presenceWhere(presence), method, status: 'pending', challengeNonce: randomBytes(24).toString('base64url'),
-    expiresAt: new Date(Date.now() + PENDING_LIFETIME_MS),
-  }, select: { id: true, challengeNonce: true } })
+  const id = randomUUID()
+  const challengeNonce = randomBytes(24).toString('base64url')
+  const basePayload: StoredRevealPayload = {
+    teamId: presence.teamId,
+    sessionId: presence.sessionId,
+    method,
+    status: 'pending',
+    challengeNonce,
+    uoaChallengeId: null,
+    verifiedAt: null,
+  }
+  await prisma.ephemeralAuthToken.create({
+    data: {
+      kind: REVEAL_KIND,
+      lookupKey: id,
+      organizationId: presence.organizationId,
+      userId: presence.userId,
+      subjectId: presenceSubjectId(presence),
+      payload: basePayload,
+      expiresAt: new Date(Date.now() + PENDING_LIFETIME_MS),
+    },
+  })
+  const row = { id, challengeNonce }
   let challenge: SecretRevealChallenge
   try {
     challenge = SecretRevealChallengeSchema.parse(await verifyUoaHumanAction(prisma, presence.actor, {
       actionDigest: actionDigest(presence, row), description: CHALLENGE_DESCRIPTION,
     }, deps.assuranceResolver, deps.transport))
   } catch (error) {
-    await prisma.secretRevealVerification.delete({ where: { id: row.id } }).catch(() => undefined)
+    await prisma.ephemeralAuthToken.deleteMany({ where: { kind: REVEAL_KIND, lookupKey: row.id } }).catch(() => undefined)
     return fromUoa(error)
   }
-  await prisma.secretRevealVerification.update({ where: { id: row.id },
-    data: { uoaChallengeId: challenge.challengeId } })
+  await prisma.ephemeralAuthToken.update({
+    where: { kind_lookupKey: { kind: REVEAL_KIND, lookupKey: row.id } },
+    data: { payload: { ...basePayload, uoaChallengeId: challenge.challengeId } },
+  })
   return challenge
 }
 
@@ -210,10 +263,21 @@ export const verifyRevealPresence = async (
   } else {
     if (!('verification' in body)) throw new SecretRevealError(400, 'SECRET_REVEAL_CODE_REQUIRED',
       'Enter the code that was sent to you.')
-    const pending = await prisma.secretRevealVerification.findFirst({ where: {
-      ...presenceWhere(presence), method: 'sso_code', status: 'pending',
-      uoaChallengeId: body.verification.challengeId, expiresAt: { gt: new Date(now) },
-    }, select: { id: true, challengeNonce: true } })
+    const candidates = await prisma.ephemeralAuthToken.findMany({
+      where: {
+        kind: REVEAL_KIND,
+        subjectId: presenceSubjectId(presence),
+        expiresAt: { gt: new Date(now) },
+      },
+      select: { lookupKey: true, payload: true },
+    })
+    const pendingRow = candidates.find((row) => {
+      const p = parseRevealPayload(row.payload)
+      return p?.method === 'sso_code' && p.status === 'pending' && p.uoaChallengeId === body.verification.challengeId
+    })
+    const pending = pendingRow
+      ? { id: pendingRow.lookupKey, challengeNonce: parseRevealPayload(pendingRow.payload)?.challengeNonce ?? null }
+      : null
     if (!pending) throw new SecretRevealError(409, 'SECRET_REVEAL_CHALLENGE_STALE', 'Send a new code and try again.')
     try {
       await verifyUoaHumanAction(prisma, presence.actor, { actionDigest: actionDigest(presence, pending),
@@ -226,19 +290,45 @@ export const verifyRevealPresence = async (
   await prisma.$transaction(async (tx) => {
     if (pendingId) {
       // One code proves one request: a second check of the same code finds nothing pending.
-      const claimed = await tx.secretRevealVerification.updateMany({
-        where: { id: pendingId, status: 'pending' },
-        data: { status: 'verified', verifiedAt: new Date(now), expiresAt },
+      await tx.$queryRaw`SELECT lookup_key FROM ephemeral_auth_tokens WHERE kind = ${REVEAL_KIND} AND lookup_key = ${pendingId} FOR UPDATE`
+      const locked = await tx.ephemeralAuthToken.findUnique({
+        where: { kind_lookupKey: { kind: REVEAL_KIND, lookupKey: pendingId } },
       })
-      if (claimed.count !== 1) throw new SecretRevealError(409, 'SECRET_REVEAL_CHALLENGE_STALE',
-        'Send a new code and try again.')
+      const lockedPayload = locked ? parseRevealPayload(locked.payload) : null
+      if (!locked || !lockedPayload || lockedPayload.status !== 'pending') {
+        throw new SecretRevealError(409, 'SECRET_REVEAL_CHALLENGE_STALE',
+          'Send a new code and try again.')
+      }
+      await tx.ephemeralAuthToken.update({
+        where: { kind_lookupKey: { kind: REVEAL_KIND, lookupKey: pendingId } },
+        data: {
+          expiresAt,
+          payload: { ...lockedPayload, status: 'verified', verifiedAt: new Date(now).toISOString() },
+        },
+      })
     } else {
-      await tx.secretRevealVerification.create({ data: {
-        ...presenceWhere(presence), method, status: 'verified', verifiedAt: new Date(now), expiresAt,
-      } })
+      await tx.ephemeralAuthToken.create({
+        data: {
+          kind: REVEAL_KIND,
+          lookupKey: randomUUID(),
+          organizationId: presence.organizationId,
+          userId: presence.userId,
+          subjectId: presenceSubjectId(presence),
+          expiresAt,
+          payload: {
+            teamId: presence.teamId,
+            sessionId: presence.sessionId,
+            method,
+            status: 'verified',
+            challengeNonce: null,
+            uoaChallengeId: null,
+            verifiedAt: new Date(now).toISOString(),
+          },
+        },
+      })
     }
-    await tx.secretRevealVerification.deleteMany({
-      where: { userId: presence.userId, expiresAt: { lte: new Date(now) } },
+    await tx.ephemeralAuthToken.deleteMany({
+      where: { kind: REVEAL_KIND, userId: presence.userId, expiresAt: { lte: new Date(now) } },
     })
     await writeAuditEntryInTransaction(tx, {
       organizationId: presence.organizationId, teamId: presence.teamId, actorType: 'user', actorId: presence.userId,

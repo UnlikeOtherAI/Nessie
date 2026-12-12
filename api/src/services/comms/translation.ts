@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { emailPlainText, looksLikeEmailHtml } from '@nessie/agent-mail'
 import type { ModelConfig } from '@nessie/config'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { resolveOrganisationModel } from '@nessie/team-admin'
 import {
   ClientLanguageTagSchema,
@@ -105,21 +106,22 @@ export const conversationTranslationState = async (
   input: { conversationId: string; teamId: string; userId: string },
 ): Promise<CommsConversationTranslationState> => {
   const [preference, policy, user] = await Promise.all([
-    prisma.commsConversationTranslationPreference.findUnique({
-      where: { conversationId_userId: {
-        conversationId: input.conversationId,
-        userId: input.userId,
+    prisma.operationReceipt.findUnique({
+      where: { scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONV_TRANSLATION_PREF,
+        scopeId: input.conversationId,
+        operationKey: input.userId,
       } },
     }),
     prisma.commsTranslationPolicy.findUnique({ where: { teamId: input.teamId } }),
     prisma.user.findUnique({ where: { id: input.userId }, select: { preferences: true } }),
   ])
   const preferences = UserPreferencesSchema.safeParse(user?.preferences).data
-  const mode = preference?.mode === 'translate' || preference?.mode === 'original'
-    ? preference.mode
+  const mode = preference?.status === 'translate' || preference?.status === 'original'
+    ? preference.status
     : 'inherit'
   const targetLanguage = ClientLanguageTagSchema.safeParse(
-    preference?.targetLanguage
+    preference?.inputHash
       ?? preferences?.clientsTranslationLanguage
       ?? preferences?.language
       ?? 'en',
@@ -187,6 +189,39 @@ export const translateCommsText = async (input: TranslateTextInput) => {
   }
 }
 
+type CachedMessageTranslation = {
+  targetLanguage: string
+  sourceHash: string
+  sourceLanguage: string
+  translatedBody: string
+  modelProvider: string
+  model: string
+  policyRevision: number
+}
+
+const readCachedTranslations = (value: unknown): CachedMessageTranslation[] =>
+  Array.isArray(value)
+    ? value.filter((item): item is CachedMessageTranslation =>
+      Boolean(item) && typeof item === 'object'
+      && typeof (item as Record<string, unknown>).targetLanguage === 'string'
+      && typeof (item as Record<string, unknown>).sourceHash === 'string'
+      && typeof (item as Record<string, unknown>).sourceLanguage === 'string'
+      && typeof (item as Record<string, unknown>).translatedBody === 'string'
+      && typeof (item as Record<string, unknown>).modelProvider === 'string'
+      && typeof (item as Record<string, unknown>).model === 'string'
+      && typeof (item as Record<string, unknown>).policyRevision === 'number')
+    : []
+
+const matchesTranslationKey = (
+  entry: CachedMessageTranslation,
+  key: Omit<CachedMessageTranslation, 'sourceLanguage' | 'translatedBody'>,
+): boolean =>
+  entry.targetLanguage === key.targetLanguage
+  && entry.sourceHash === key.sourceHash
+  && entry.modelProvider === key.modelProvider
+  && entry.model === key.model
+  && entry.policyRevision === key.policyRevision
+
 export const translateCommsMessage = async (
   prisma: PrismaClient,
   input: Omit<TranslateTextInput, 'attribution' | 'effort' | 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
@@ -200,7 +235,7 @@ export const translateCommsMessage = async (
     sendableTranslationPolicy(prisma, input.teamId, input.config),
     prisma.commsMessage.findFirst({
       where: { id: input.messageId, conversationId: input.conversationId },
-      select: { id: true, body: true },
+      select: { id: true, body: true, translations: true },
     }),
   ])
   if (!message) {
@@ -209,16 +244,13 @@ export const translateCommsMessage = async (
   const sourceText = looksLikeEmailHtml(message.body) ? emailPlainText(message.body) : message.body
   const sourceHash = createHash('sha256').update(sourceText).digest('hex')
   const cacheKey = {
-    messageId: message.id,
     targetLanguage: input.targetLanguage,
     sourceHash,
     modelProvider: policy.provider,
     model: policy.model,
     policyRevision: policy.revision,
   }
-  const cached = await prisma.commsMessageTranslation.findUnique({
-    where: { messageId_targetLanguage_sourceHash_modelProvider_model_policyRevision: cacheKey },
-  })
+  const cached = readCachedTranslations(message.translations).find((entry) => matchesTranslationKey(entry, cacheKey))
   if (cached) {
     return {
       sourceLanguage: detectedLanguage(ClientLanguageTagSchema.parse(cached.sourceLanguage)),
@@ -238,14 +270,24 @@ export const translateCommsMessage = async (
     model: policy.model,
     provider: policy.provider,
   })
-  const created = await prisma.commsMessageTranslation.upsert({
-    where: { messageId_targetLanguage_sourceHash_modelProvider_model_policyRevision: cacheKey },
-    create: {
+  const created = await prisma.$transaction(async (tx) => {
+    const current = await tx.commsMessage.findUniqueOrThrow({
+      where: { id: message.id },
+      select: { translations: true },
+    })
+    const existing = readCachedTranslations(current.translations)
+    const found = existing.find((entry) => matchesTranslationKey(entry, cacheKey))
+    if (found) return found
+    const next: CachedMessageTranslation = {
       ...cacheKey,
       sourceLanguage: translated.sourceLanguage,
       translatedBody: translated.translatedText,
-    },
-    update: {},
+    }
+    await tx.commsMessage.update({
+      where: { id: message.id },
+      data: { translations: [...existing, next] as unknown as Prisma.InputJsonValue },
+    })
+    return next
   })
   return {
     sourceLanguage: ClientLanguageTagSchema.parse(created.sourceLanguage),

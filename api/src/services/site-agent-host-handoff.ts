@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import { importJWK, jwtVerify } from 'jose'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
@@ -45,13 +46,41 @@ export const issueSiteAgentHostHandoff = async (prisma: PrismaClient,
     const current = await tx.siteAgentHostAuthorization.findUnique({ where: { id: grant.id } })
     if (!current?.enabled || current.revision !== grant.revision) return hostIdentityDenied()
     await consumeSiteAgentSponsor(tx, sponsor)
-    await tx.siteAgentHostHandoff.deleteMany({ where: { expiresAt: { lt: new Date(now) } } })
+    await tx.ephemeralAuthToken.deleteMany({
+      where: {
+        kind: { in: [EPHEMERAL_TOKEN_KIND.SITE_AGENT_HOST_HANDOFF, EPHEMERAL_TOKEN_KIND.SITE_AGENT_HOST_ASSERTION] },
+        expiresAt: { lt: new Date(now) },
+      },
+    })
+    const assertionDigest = digest(`${grant.id}:${claims.jti}`)
+    const expiresAt = new Date(claims.exp * 1000 + 30_000)
+    const redeemBefore = new Date(Math.min(now + 15_000, claims.exp * 1000))
     // Retain the assertion nonce beyond its expiry, including clock tolerance.
-    await tx.siteAgentHostHandoff.create({ data: { id: randomUUID(), authorizationId: grant.id,
-      authorizationRevision: grant.revision, assertionDigest: digest(`${grant.id}:${claims.jti}`),
-      tokenDigest: digest(token), externalSubjectRef: claims.sub, hostSessionRef: claims.sid,
-      redeemBefore: new Date(Math.min(now + 15_000, claims.exp * 1000)),
-      expiresAt: new Date(claims.exp * 1000 + 30_000) } })
+    await tx.ephemeralAuthToken.create({
+      data: {
+        kind: EPHEMERAL_TOKEN_KIND.SITE_AGENT_HOST_ASSERTION,
+        lookupKey: assertionDigest,
+        subjectId: grant.id,
+        expiresAt,
+      },
+    })
+    await tx.ephemeralAuthToken.create({
+      data: {
+        kind: EPHEMERAL_TOKEN_KIND.SITE_AGENT_HOST_HANDOFF,
+        lookupKey: digest(token),
+        subjectId: grant.id,
+        expiresAt,
+        payload: {
+          id: randomUUID(),
+          authorizationId: grant.id,
+          authorizationRevision: grant.revision,
+          assertionDigest,
+          externalSubjectRef: claims.sub,
+          hostSessionRef: claims.sid,
+          redeemBefore: redeemBefore.toISOString(),
+        },
+      },
+    })
   })
   return { token: `nessie-site-host-v1.${token}` }
 }
@@ -60,26 +89,46 @@ export const redeemSiteAgentHostHandoff = async (prisma: PrismaClient, publicId:
   hostOrigin: string, token: string, requestId: string) => prisma.$transaction(async (tx) => {
   if (!/^nessie-site-host-v1\.[A-Za-z0-9_-]{43}$/u.test(token)) return hostIdentityDenied()
   const tokenDigest = digest(token.slice('nessie-site-host-v1.'.length))
-  const row = await tx.siteAgentHostHandoff.findUnique({ where: { tokenDigest },
-    include: { authorization: { include: { installation: true } } } })
-  if (!row) return hostIdentityDenied()
-  const grant = row.authorization, installation = grant.installation
+  const tokenRow = await tx.ephemeralAuthToken.findUnique({
+    where: { kind_lookupKey: { kind: EPHEMERAL_TOKEN_KIND.SITE_AGENT_HOST_HANDOFF, lookupKey: tokenDigest } },
+  })
+  const rawPayload = tokenRow?.payload && typeof tokenRow.payload === 'object' && !Array.isArray(tokenRow.payload)
+    ? tokenRow.payload as Record<string, unknown>
+    : null
+  if (!tokenRow || !rawPayload || typeof rawPayload.authorizationId !== 'string'
+    || typeof rawPayload.authorizationRevision !== 'number'
+    || typeof rawPayload.externalSubjectRef !== 'string'
+    || typeof rawPayload.hostSessionRef !== 'string'
+    || typeof rawPayload.redeemBefore !== 'string') return hostIdentityDenied()
+  const grant = await tx.siteAgentHostAuthorization.findUnique({
+    where: { id: rawPayload.authorizationId },
+    include: { installation: true },
+  })
+  if (!grant) return hostIdentityDenied()
+  const installation = grant.installation
   await lockSiteAgentHostAuthorization(tx, grant.id)
   const current = await tx.siteAgentHostAuthorization.findUnique({ where: { id: grant.id } })
-  if (!current?.enabled || current.revision !== row.authorizationRevision
+  if (!current?.enabled || current.revision !== rawPayload.authorizationRevision
     || installation.publicId !== publicId || installation.frontendOrigin !== hostOrigin
     || grant.issuer !== hostOrigin || installation.deletedAt) return hostIdentityDenied()
-  const consumed = await tx.siteAgentHostHandoff.updateMany({ where: { id: row.id, consumedAt: null,
-    redeemBefore: { gt: new Date() } }, data: { consumedAt: new Date() } })
+  if (new Date(rawPayload.redeemBefore) <= new Date()) return hostIdentityDenied()
+  const consumed = await tx.ephemeralAuthToken.updateMany({
+    where: {
+      kind: EPHEMERAL_TOKEN_KIND.SITE_AGENT_HOST_HANDOFF,
+      lookupKey: tokenDigest,
+      consumedAt: null,
+    },
+    data: { consumedAt: new Date() },
+  })
   if (consumed.count !== 1) return hostIdentityDenied()
   const sponsor = AuthorizedActionContextSchema.parse(grant.sponsorOrigin)
   return AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: installation.agentId },
     tenant: { organizationId: installation.organizationId, teamId: installation.teamId }, actionContext: {
       requestId, sessionId: digest(JSON.stringify([
-        grant.id, grant.revision, row.externalSubjectRef, row.hostSessionRef,
+        grant.id, grant.revision, rawPayload.externalSubjectRef, rawPayload.hostSessionRef,
       ])),
       purpose: 'site-agent.host', siteAgentHost: { authorizationId: grant.id, revision: grant.revision,
-        externalSubjectRef: row.externalSubjectRef },
+        externalSubjectRef: rawPayload.externalSubjectRef },
       billingOrigin: { userId: sponsor.actor.actorId, uoaIdentity: sponsor.actionContext.uoaIdentity },
     } })
 })

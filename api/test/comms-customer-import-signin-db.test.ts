@@ -71,11 +71,11 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
     secretResolver: createMcpSecretResolver(prisma, KEY), fetchImpl })
   // The sweep is instance-wide; a test on a shared database sweeps its own organisation only.
   const own = <T extends { where?: object }>(input: T): T => ({ ...input, where: { ...input.where, organizationId: seed.organizationId } })
-  const sessions = prisma.commsImportSourceSession
-  const scoped = { mcpOAuthSecret: prisma.mcpOAuthSecret, commsImportSourceSession: {
-    findMany: (input: Parameters<typeof sessions.findMany>[0]) => sessions.findMany(own(input!)),
-    updateMany: (input: Parameters<typeof sessions.updateMany>[0]) => sessions.updateMany(own(input)),
-    deleteMany: (input: Parameters<typeof sessions.deleteMany>[0]) => sessions.deleteMany(own(input!)),
+  const tokens = prisma.ephemeralAuthToken
+  const scoped = { mcpOAuthSecret: prisma.mcpOAuthSecret, ephemeralAuthToken: {
+    findMany: (input: Parameters<typeof tokens.findMany>[0]) => tokens.findMany(own(input!)),
+    updateMany: (input: Parameters<typeof tokens.updateMany>[0]) => tokens.updateMany(own(input)),
+    deleteMany: (input: Parameters<typeof tokens.deleteMany>[0]) => tokens.deleteMany(own(input!)),
   } } as unknown as PrismaClient
   const sweep = (now?: Date) => sweepExpiredImportSourceSessions(scoped, now)
   return { prisma, seed, app, calls, service, get, connect, session, callback, remoteSourceFor, sweep,
@@ -118,10 +118,13 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
   await f.callback('mailchimp', { state: start.state, code: 'code-2' })
   assert.equal(f.calls.length, 2)
 
-  const row = await f.prisma.commsImportSourceSession.findUniqueOrThrow({ where: { id: start.sessionId } })
+  const tokenRow = await f.prisma.ephemeralAuthToken.findUniqueOrThrow({
+    where: { kind_lookupKey: { kind: 'comms_import_source_session', lookupKey: start.sessionId } },
+  })
+  const row = tokenRow.payload as { credentialRef: string | null }
   assert.match(row.credentialRef!, /^secret_mcp_/)
   const secret = await f.prisma.mcpOAuthSecret.findUniqueOrThrow({ where: { ref: row.credentialRef! } })
-  assert.doesNotMatch(JSON.stringify(row) + JSON.stringify(secret), new RegExp(`${TOKEN}|client-secret-1`))
+  assert.doesNotMatch(JSON.stringify(tokenRow) + JSON.stringify(secret), new RegExp(`${TOKEN}|client-secret-1`))
 
   const audiences = `/api/comms/import-sources/sessions/${start.sessionId}/audiences`
   assert.deepEqual(CommsImportSourceChoicesSchema.parse((await f.get(audiences)).json().data).choices,
@@ -148,7 +151,10 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
   await source.close()
   assert.equal((await f.session(start.sessionId)).status, 'closed')
   assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: row.credentialRef! } }), 0)
-  assert.equal((await f.prisma.commsImportSourceSession.findUniqueOrThrow({ where: { id: start.sessionId } })).credentialRef, null)
+  const closedToken = await f.prisma.ephemeralAuthToken.findUniqueOrThrow({
+    where: { kind_lookupKey: { kind: 'comms_import_source_session', lookupKey: start.sessionId } },
+  })
+  assert.equal((closedToken.payload as { credentialRef: string | null }).credentialRef, null)
   assert.equal((await f.get(audiences)).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')
   await assert.rejects(f.remoteSourceFor(f.actor(), f.seed.teamA, { kind: 'mailchimp', sessionId: start.sessionId, target: 'a1b2c3' }),
     errorCode('IMPORT_REMOTE_UNAUTHORIZED'))
@@ -161,7 +167,9 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   // The service's own description of the error is its text: only the kind of outcome is kept.
   await f.callback('linkedin', { state: declined.state, error: 'user_cancelled_authorize', error_description: 'The user said <b>no</b>' })
   assert.deepEqual(await f.session(declined.sessionId), { id: declined.sessionId, provider: 'linkedin', status: 'failed', failure: 'denied', account: null })
-  assert.doesNotMatch(JSON.stringify(await f.prisma.commsImportSourceSession.findUniqueOrThrow({ where: { id: declined.sessionId } })), /said/)
+  assert.doesNotMatch(JSON.stringify(await f.prisma.ephemeralAuthToken.findUniqueOrThrow({
+    where: { kind_lookupKey: { kind: 'comms_import_source_session', lookupKey: declined.sessionId } },
+  })), /said/)
 
   const broken = await f.connect('linkedin')
   await f.callback('linkedin', { state: broken.state, error: 'unauthorized_scope_error' })
@@ -175,8 +183,10 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   assert.deepEqual([(await f.session(refused.sessionId)).status, (await f.session(refused.sessionId)).failure], ['failed', 'provider_error'])
   f.service.tokenStatus = 200
   // None of them left a token behind.
-  assert.equal(await f.prisma.commsImportSourceSession.count({
-    where: { organizationId: f.seed.organizationId, credentialRef: { not: null } } }), 0)
+  const orgTokens = await f.prisma.ephemeralAuthToken.findMany({
+    where: { kind: 'comms_import_source_session', organizationId: f.seed.organizationId },
+  })
+  assert.equal(orgTokens.filter((t) => (t.payload as { credentialRef?: string | null })?.credentialRef != null).length, 0)
 
   // LinkedIn names no account; its sign-in is authorized all the same.
   const linkedin = await f.connect('linkedin')
@@ -187,7 +197,10 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   // Half an hour on, a sign-in nobody finished cannot be finished, and one that was authorizes nothing.
   const late = await f.connect()
   const past = new Date(Date.now() - 1000)
-  await f.prisma.commsImportSourceSession.updateMany({ where: { id: { in: [late.sessionId, linkedin.sessionId] } }, data: { expiresAt: past } })
+  await f.prisma.ephemeralAuthToken.updateMany({
+    where: { kind: 'comms_import_source_session', lookupKey: { in: [late.sessionId, linkedin.sessionId] } },
+    data: { expiresAt: past },
+  })
   const before = f.calls.length
   await f.callback('mailchimp', { state: late.state, code: 'too-late' })
   assert.equal(f.calls.length, before)
@@ -195,18 +208,26 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   await assert.rejects(f.remoteSourceFor(f.actor(), f.seed.teamA, { kind: 'linkedin', sessionId: linkedin.sessionId, target: null }),
     errorCode('IMPORT_REMOTE_UNAUTHORIZED'))
 
-  const held = await f.prisma.commsImportSourceSession.findUniqueOrThrow({ where: { id: linkedin.sessionId } })
+  const heldToken = await f.prisma.ephemeralAuthToken.findUniqueOrThrow({
+    where: { kind_lookupKey: { kind: 'comms_import_source_session', lookupKey: linkedin.sessionId } },
+  })
+  const held = heldToken.payload as { credentialRef: string | null }
   assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: held.credentialRef! } }), 1)
   assert.equal(await f.sweep(), 1)
   assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: held.credentialRef! } }), 0)
-  const swept = await f.prisma.commsImportSourceSession.findUniqueOrThrow({ where: { id: linkedin.sessionId } })
+  const sweptToken = await f.prisma.ephemeralAuthToken.findUniqueOrThrow({
+    where: { kind_lookupKey: { kind: 'comms_import_source_session', lookupKey: linkedin.sessionId } },
+  })
+  const swept = sweptToken.payload as { status: string; credentialRef: string | null }
   assert.deepEqual([swept.status, swept.credentialRef], ['expired', null])
   // A day later the rows themselves are gone; a sign-in still inside its half hour is untouched.
   const fresh = await f.connect()
   assert.equal(await f.sweep(new Date(Date.now() + IMPORT_SOURCE_SESSION_TTL_MS - 60_000)), 0)
   assert.equal((await f.session(fresh.sessionId)).status, 'pending')
   await f.sweep(new Date(Date.now() + 25 * 3600_000))
-  assert.equal(await f.prisma.commsImportSourceSession.count({ where: { organizationId: f.seed.organizationId } }), 0)
+  assert.equal(await f.prisma.ephemeralAuthToken.count({
+    where: { kind: 'comms_import_source_session', organizationId: f.seed.organizationId },
+  }), 0)
 })
 
 dbTest('legacy HubSpot credentials never enable built-in imports and remain untouched', async (t) => {

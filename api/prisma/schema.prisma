@@ -104,17 +104,9 @@ model PlatformSkillCategory {
   archivedAt DateTime? @map("archived_at")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
+  aliases    String[] @default([])
   skills     PlatformSkill[]
-  aliases    PlatformSkillCategoryAlias[]
   @@map("platform_skill_categories")
-}
-
-model PlatformSkillCategoryAlias {
-  name       String @id
-  categoryId String @map("category_id") @db.Uuid
-  category   PlatformSkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  @@index([categoryId])
-  @@map("platform_skill_category_aliases")
 }
 
 model AgentSkillPolicy {
@@ -1426,7 +1418,6 @@ model User {
   nessieCalendars NessieCalendar[]
   personalAssistantPortraits PersonalAssistantPortrait[]
   createdChannelWebhooks ChannelWebhook[] @relation("ChannelWebhookCreatedBy")
-  secretRevealVerifications SecretRevealVerification[]
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
@@ -1495,7 +1486,6 @@ model User {
   ownedOutcomeJobSpecialists            OutcomeJobSpecialist[]                 @relation("OutcomeJobTargetOwner")
   messageConversationReadStates         MessageConversationReadState[]
   commsConversationReads                CommsConversationRead[]
-  commsConversationTranslationPreferences CommsConversationTranslationPreference[]
   userAlerts                            UserAlert[]
   newsletterSubscriberAlertPreferences NewsletterSubscriberAlertPreference[]
   billingOrganizationAttentionReconciliations BillingOrganizationAttentionReconciliation[]
@@ -1846,7 +1836,6 @@ model Organization {
   newsletterSubscriberEvents NewsletterSubscriberEvent[]
   contactForms ContactForm[]
   contactFormSubmissions ContactFormSubmission[]
-  commsImportSourceSessions CommsImportSourceSession[]
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
@@ -1922,7 +1911,6 @@ model Organization {
   productWebhookSecrets                 ProductWebhookSecret[]
   channelWebhooks                       ChannelWebhook[]
   secrets                               Secret[]
-  secretRevealVerifications             SecretRevealVerification[]
   agentAppConnectionRequests            AgentAppConnectionRequest[]
   agentHandoffRequests                  AgentHandoffRequest[]
   automaticMembershipDomains            AutomaticMembershipDomain[]
@@ -3412,7 +3400,6 @@ model Thread {
   executorConversationLeases ExecutorConversationLease[]
   ticketWork                 AgentTicketWork[]
   agentReminders             AgentReminder[]
-  internalEventSubjects      AgentTriggerSubjectThread[]
 
   agentCards AgentCard[]
 
@@ -4521,7 +4508,6 @@ model Agent {
   childAgents                    Agent[]                         @relation("AgentHierarchy")
   configuredSpecialists          AgentSpecialist[]               @relation("SpecialistCoordinator")
   specialistFor                  AgentSpecialist[]               @relation("SpecialistTarget")
-  specialistGraphRevisions       AgentSpecialistGraphRevision[]
   coordinatedDelegations         AgentDelegation[]               @relation("DelegationCoordinator")
   specialistDelegations          AgentDelegation[]               @relation("DelegationAgentTarget")
   ledOutcomeJobs                 OutcomeJob[]                    @relation("OutcomeJobLead")
@@ -4725,20 +4711,6 @@ model AgentSpecialist {
   @@unique([coordinatorAgentId, specialistAgentId])
   @@index([organizationId, specialistAgentId])
   @@map("agent_specialists")
-}
-
-/// Chat stores only the revision id; every read rechecks each saved node.
-model AgentSpecialistGraphRevision {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  rootAgentId    String   @map("root_agent_id") @db.Uuid
-  contentHash    String   @map("content_hash")
-  snapshot       Json
-  createdAt      DateTime @default(now()) @map("created_at")
-  rootAgent Agent @relation(fields: [organizationId, rootAgentId], references: [organizationId, id], onDelete: Cascade)
-
-  @@unique([organizationId, rootAgentId, contentHash])
-  @@map("agent_specialist_graph_revisions")
 }
 
 /// One durable assignment; both reusable specialists and temporary workers
@@ -6176,7 +6148,6 @@ model AgentTrigger {
   ticketWork               AgentTicketWork[]
   standingPolicies         ExecutorStandingPolicy[]
   mcpDependencies          AgentTriggerMcpDependency[]
-  subjectThreads           AgentTriggerSubjectThread[]
   emailReplyConsents       EmailTriggerReplyConsent[]
 
   @@index([agentId, createdAt])
@@ -6244,21 +6215,6 @@ model AgentTriggerDelivery {
   // Retry poller scan: find failed deliveries due for re-attempt (sp-webhook).
   @@index([status, nextRetryAt])
   @@map("agent_trigger_deliveries")
-}
-
-/// One thread per (trigger, subject) for a `per_subject` internal event whose
-/// source keeps no mapping of its own (docs/standards/internal-events.md →
-/// "Threads"). Both keys cascade: the mapping means nothing without either.
-model AgentTriggerSubjectThread {
-  triggerId  String       @map("trigger_id") @db.Uuid
-  subjectKey String       @map("subject_key")
-  threadId   String       @unique @map("thread_id") @db.Uuid
-  createdAt  DateTime     @default(now()) @map("created_at")
-  trigger    AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
-  thread     Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
-
-  @@id([triggerId, subjectKey])
-  @@map("agent_trigger_subject_threads")
 }
 
 /// One ticket's work under one `ticket_changed` trigger. A pickup creates it
@@ -11019,35 +10975,6 @@ model Secret {
 }
 
 /// A person's proof of presence for showing secrets (docs/secret-management-spec.md →
-/// "Showing a secret"). One row per proof, bound to the exact session, person,
-/// organisation and team that gave it; it allows showing values until
-/// `expiresAt`, five minutes after `verifiedAt`. A sign-in-service code waits as
-/// `pending` with the nonce its action digest names until the code is checked.
-/// Never holds a password, a code or a value.
-model SecretRevealVerification {
-  id             String    @id @default(uuid()) @db.Uuid
-  userId         String    @map("user_id") @db.Uuid
-  organizationId String    @map("organization_id") @db.Uuid
-  teamId         String    @map("team_id") @db.Uuid
-  sessionId      String    @map("session_id")
-  /// `password` or `sso_code`.
-  method         String
-  /// `pending` (a code was sent) or `verified`.
-  status         String
-  challengeNonce String?   @map("challenge_nonce")
-  uoaChallengeId String?   @map("uoa_challenge_id")
-  verifiedAt     DateTime? @map("verified_at")
-  expiresAt      DateTime  @map("expires_at")
-  createdAt      DateTime  @default(now()) @map("created_at")
-
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@index([sessionId, userId])
-  @@index([userId, expiresAt])
-  @@map("secret_reveal_verifications")
-}
-
 /// Explicit permissions supplement a secret's home scope. An agent can receive
 /// only `use`; the API refuses every other permission for an agent principal.
 model SecretGrant {
@@ -11296,27 +11223,12 @@ model DocumentResearch {
   claimToken String? @map("claim_token")
   claimExpiresAt DateTime? @map("claim_expires_at")
   summary String? @db.Text
+  notes Json @default("[]") @db.JsonB
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   extraction DocumentExtraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
-  notes DocumentResearchNote[]
   @@index([organizationId, threadId])
   @@map("document_research")
-}
-
-model DocumentResearchNote {
-  researchId String @map("research_id") @db.Uuid
-  level Int
-  noteIndex Int @map("note_index")
-  firstSection Int @map("first_section")
-  lastSection Int @map("last_section")
-  content String @db.Text
-  model String
-  provider String?
-  runId String @map("run_id") @db.Uuid
-  research DocumentResearch @relation(fields: [researchId], references: [id], onDelete: Cascade)
-  @@id([researchId, level, noteIndex])
-  @@map("document_research_notes")
 }
 
 // In-app user feedback. Each row is one submission; when GitHub is configured
@@ -12807,7 +12719,7 @@ model VoiceSession {
   organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   installation      VoiceInstallation      @relation(fields: [installationId], references: [id], onDelete: Cascade)
   toolCalls         VoiceToolCall[]
-  transcriptBatches VoiceTranscriptBatch[]
+  transcriptBatches Json                   @default("[]") @map("transcript_batches") @db.JsonB
 
   @@index([organizationId, status])
   @@index([userId, startedAt])
@@ -13129,7 +13041,7 @@ model LocalInferenceHost {
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   userAlerts               UserAlert[]               @relation("LocalInferenceHealthAlert")
-  modelContexts            LocalInferenceModelContext[]
+  modelContexts            Json                      @default("{}") @map("model_contexts") @db.JsonB
 
   resourceEnrollment       LocalInferenceResourceEnrollment?
 
@@ -13139,20 +13051,6 @@ model LocalInferenceHost {
   @@index([inferenceResourceId])
   @@index([organizationId, lastSeenAt])
   @@map("local_inference_hosts")
-}
-
-/// The context window a host's owner entered for one model whose provider
-/// reports none. A reported context always wins; this only fills the gap.
-model LocalInferenceModelContext {
-  hostId        String             @map("host_id") @db.Uuid
-  modelName     String             @map("model_name")
-  contextTokens Int                @map("context_tokens")
-  setByUserId   String             @map("set_by_user_id") @db.Uuid
-  updatedAt     DateTime           @updatedAt @map("updated_at")
-  host          LocalInferenceHost @relation(fields: [hostId], references: [id], onDelete: Cascade)
-
-  @@id([hostId, modelName])
-  @@map("local_inference_model_contexts")
 }
 
 /// Public key authority for one user-owned cloud host. It never contains provider credentials.
@@ -14024,20 +13922,6 @@ model VoiceToolCall {
   @@map("voice_tool_calls")
 }
 
-model VoiceTranscriptBatch {
-  id             String   @id @default(uuid()) @db.Uuid
-  voiceSessionId String   @map("voice_session_id") @db.Uuid
-  batchNumber    Int      @map("batch_number")
-  lines          Json
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  session VoiceSession @relation(fields: [voiceSessionId], references: [id], onDelete: Cascade)
-
-  @@unique([voiceSessionId, batchNumber])
-  @@index([voiceSessionId, batchNumber])
-  @@map("voice_transcript_batches")
-}
-
 // ---------------------------------------------------------------------------
 // Automatic team access after sign-in, by DNS-verified email domain.
 // Plan: docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md
@@ -14759,7 +14643,7 @@ model TaskSetItem {
   statusChangedAt DateTime @default(now()) @map("status_changed_at")
   taskSet         TaskSet  @relation(fields: [taskSetId], references: [id], onDelete: Cascade)
   history         TaskSetAttempt[]
-  revisions       TaskSetItemRevision[]
+  revisions       Json     @default("[]") @db.JsonB
 
   @@unique([taskSetId, sequence])
   @@unique([taskSetId, clientKey])
@@ -14785,18 +14669,6 @@ model TaskSetAttempt {
 
   @@unique([itemId, number])
   @@map("task_set_attempts")
-}
-
-model TaskSetItemRevision {
-  id        String      @id @default(uuid()) @db.Uuid
-  itemId    String      @map("item_id") @db.Uuid
-  revision  Int
-  snapshot  Json
-  createdAt DateTime    @default(now()) @map("created_at")
-  item      TaskSetItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
-
-  @@unique([itemId, revision])
-  @@map("task_set_item_revisions")
 }
 
 model TaskSetStep {
@@ -15601,7 +15473,6 @@ model CommsConversation {
   recordEntries CommsRecordEntry[]
   userAlerts UserAlert[]
   reads CommsConversationRead[]
-  translationPreferences CommsConversationTranslationPreference[]
   websiteChatEvents CommsWebsiteChatEvent[]
   tickets CommsConversationTicket[]
 
@@ -15731,12 +15602,12 @@ model CommsMessage {
   crmContextReviewedAt  DateTime? @map("crm_context_reviewed_at")
   crmReviewLastError    String?   @map("crm_review_last_error")
   crmReviewUpdatedAt    DateTime? @map("crm_review_updated_at")
+  translations          Json      @default("[]") @db.JsonB
   createdAt          DateTime          @default(now()) @map("created_at")
 
   conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   stream CommsStream? @relation(fields: [streamId], references: [id], onDelete: Restrict)
   outreachRecipient OutreachRecipient? @relation(fields: [outreachRecipientId], references: [id], onDelete: SetNull)
-  translations CommsMessageTranslation[]
   crmSuggestions CommsCrmMessageSuggestion[]
   screening CommsMessageScreening?
   websiteChatEvents CommsWebsiteChatEvent[]
@@ -16405,45 +16276,6 @@ model CommsContactLanguagePolicy {
   @@map("comms_contact_language_policies")
 }
 
-/// A person's explicit override for one conversation. `inherit` follows their
-/// product preference, while `translate` and `original` remain local to it.
-model CommsConversationTranslationPreference {
-  conversationId String   @map("conversation_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  mode           String   @default("inherit")
-  targetLanguage String?  @map("target_language")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([conversationId, userId])
-  @@index([userId])
-  @@map("comms_conversation_translation_preferences")
-}
-
-/// Exact translation of an immutable message body for one target/model/policy
-/// combination. Source hashing also protects the cache if imported data is repaired.
-model CommsMessageTranslation {
-  id             String   @id @default(uuid()) @db.Uuid
-  messageId      String   @map("message_id") @db.Uuid
-  targetLanguage String   @map("target_language")
-  sourceHash     String   @map("source_hash")
-  sourceLanguage String   @map("source_language")
-  translatedBody String   @map("translated_body")
-  modelProvider  String   @map("model_provider")
-  model          String
-  policyRevision Int      @map("policy_revision")
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  message CommsMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
-
-  @@unique([messageId, targetLanguage, sourceHash, modelProvider, model, policyRevision])
-  @@index([messageId, targetLanguage])
-  @@map("comms_message_translations")
-}
-
 // One provider-stable way a person reached a team's endpoint, with the sender
 // name the provider attached (latest seen). Transport facts only.
 model CommsContactIdentity {
@@ -16823,37 +16655,6 @@ model CommsContactListMember {
   @@map("comms_contact_list_members")
 }
 
-// One sign-in to another service (Mailchimp, LinkedIn), held only long enough
-// to read contacts out of it for one import. The token sits in the encrypted
-// secret store behind `credentialRef` and is erased when the read ends or the
-// session lapses; `account` carries what to call the account and where its
-// API lives, never a credential.
-model CommsImportSourceSession {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  teamId         String   @map("team_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  provider       String
-  stateToken     String   @unique @map("state_token")
-  redirectUri    String   @map("redirect_uri")
-  status         String   @default("pending")
-  failureCode    String?  @map("failure_code")
-  credentialRef  String?  @map("credential_ref")
-  account        Json?
-  expiresAt      DateTime @map("expires_at")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId, userId])
-  @@index([expiresAt])
-  @@map("comms_import_source_sessions")
-}
-
-
-
-
 /// Exact credential used by a saved routine; server-owned, never exposed in DTOs.
 model AgentTriggerMcpDependency {
   triggerId            String @map("trigger_id") @db.Uuid
@@ -17127,23 +16928,16 @@ model EmailMessageProcessing {
   @@map("email_message_processing")
 }
 
-/// Product-owned correspondence trust; no human identity/profile authority.
-model EmailTrustedSender {
-  mailboxId String @map("mailbox_id") @db.Uuid
+/// Product-owned correspondence trust and block rules (`verdict`: `trusted` | `blocked`).
+model EmailSenderRule {
+  mailboxId String   @map("mailbox_id") @db.Uuid
   /// An exact lowercased address, or `@domain` for every address at a domain.
-  address String
+  address   String
+  verdict   String
   createdAt DateTime @default(now()) @map("created_at")
-  @@id([mailboxId, address])
-  @@map("email_trusted_senders")
-}
 
-/// Senders a mailbox never accepts: an exact lowercased address or `@domain`.
-model EmailBlockedSender {
-  mailboxId String @map("mailbox_id") @db.Uuid
-  address String
-  createdAt DateTime @default(now()) @map("created_at")
   @@id([mailboxId, address])
-  @@map("email_blocked_senders")
+  @@map("email_sender_rules")
 }
 
 /// Bounded tokenizer chunks, owned by the canonical message processing generation.
@@ -18431,25 +18225,7 @@ model SiteAgentHostAuthorization {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  handoffs SiteAgentHostHandoff[]
   @@map("site_agent_host_authorizations")
-}
-
-/// One request, no browser session, user account, raw page content or provider credential.
-model SiteAgentHostHandoff {
-  id String @id @default(uuid()) @db.Uuid
-  authorizationId String @map("authorization_id") @db.Uuid
-  authorizationRevision Int @map("authorization_revision")
-  assertionDigest String @unique @map("assertion_digest")
-  tokenDigest String @unique @map("token_digest")
-  externalSubjectRef String @map("external_subject_ref")
-  hostSessionRef String @map("host_session_ref")
-  redeemBefore DateTime @map("redeem_before")
-  expiresAt DateTime @map("expires_at")
-  consumedAt DateTime? @map("consumed_at")
-  authorization SiteAgentHostAuthorization @relation(fields: [authorizationId], references: [id], onDelete: Cascade)
-  @@index([expiresAt])
-  @@map("site_agent_host_handoffs")
 }
 
 /// Visitor conversations belong to an installation and opaque product subject, never a Nessie human.
@@ -18481,27 +18257,9 @@ model SiteAgentHostTurn {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   conversation SiteAgentHostConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  rounds SiteAgentHostRound[]
+  rounds Json @default("[]") @db.JsonB
   @@index([conversationId, createdAt])
   @@map("site_agent_host_turns")
-}
-
-/// Only generated text and action digests persist. DOM snapshots, screenshots and executable refs do not.
-model SiteAgentHostRound {
-  id String @id @default(uuid()) @db.Uuid
-  turnId String @map("turn_id") @db.Uuid
-  roundIndex Int @map("round_index")
-  inputDigest String @map("input_digest")
-  status String @default("processing")
-  reply String @default("") @db.Text
-  actionDigest String? @map("action_digest")
-  actionName String? @map("action_name")
-  cards Json @default("[]")
-  actionClaimedAt DateTime? @map("action_claimed_at")
-  createdAt DateTime @default(now()) @map("created_at")
-  turn SiteAgentHostTurn @relation(fields: [turnId], references: [id], onDelete: Cascade)
-  @@unique([turnId, roundIndex])
-  @@map("site_agent_host_rounds")
 }
 
 /// Personal monitoring preferences and stable DeepCRM pointers; never a second customer store.
@@ -19429,20 +19187,10 @@ model FinanceCashSchedule {
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
   destination FinanceCashAccount? @relation("CashScheduleDestination", fields: [bookId, destinationId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_schedules_destination_fkey")
   entries     FinanceCashEntry[]
-  skips       FinanceCashScheduleSkip[]
+  skips       Json @default("[]") @db.JsonB
   @@unique([accountId, id])
   @@index([bookId, nextOn, id])
   @@map("finance_cash_schedules")
-}
-
-model FinanceCashScheduleSkip {
-  scheduleId  String @map("schedule_id") @db.Uuid
-  date        DateTime @db.Date
-  description String
-  amount      Decimal @db.Decimal(21, 3)
-  schedule    FinanceCashSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
-  @@id([scheduleId, date])
-  @@map("finance_cash_schedule_skips")
 }
 
 /// Selected-team native economic namespace. No provider credential or human profile ownership.

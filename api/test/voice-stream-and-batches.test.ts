@@ -57,6 +57,7 @@ const sessionRow = {
   lastTranscriptBatch: 0,
   transcriptComplete: false,
   transcriptMessageId: null,
+  transcriptBatches: [] as Array<{ batchNumber: number; lines: unknown }>,
   toolCallCount: 0,
   selectedToolIds: [],
   catalogRevision: 0,
@@ -84,10 +85,9 @@ test('mergeBatchFragmentsToLines orders chronologically and merges adjacent turn
 })
 
 test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes partial drops on hangup', async () => {
-  const batches = new Map<number, unknown>()
   const messages = new Map<string, { id: string; content: string; metadata: Record<string, unknown> }>()
   const uploads: Array<{ filename: string; content: string }> = []
-  let session = { ...sessionRow }
+  let session = { ...sessionRow, transcriptBatches: [] as Array<{ batchNumber: number; lines: unknown }> }
 
   const prisma = {
     thread: {
@@ -151,16 +151,6 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
         return { count: 1 }
       },
     },
-    voiceTranscriptBatch: {
-      upsert: async (args: { create: { batchNumber: number; lines: unknown } }) => {
-        if (!batches.has(args.create.batchNumber)) batches.set(args.create.batchNumber, args.create.lines)
-        return args.create
-      },
-      findMany: async () =>
-        [...batches.entries()]
-          .sort((a, b) => a[0] - b[0])
-          .map(([, lines]) => ({ lines })),
-    },
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>) =>
       fn({
         $queryRaw: async () => [{ id: session.id }],
@@ -171,16 +161,6 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
             session = { ...session, ...args.data }
             return session
           },
-        },
-        voiceTranscriptBatch: {
-          upsert: async (args: { create: { batchNumber: number; lines: unknown } }) => {
-            if (!batches.has(args.create.batchNumber)) batches.set(args.create.batchNumber, args.create.lines)
-            return args.create
-          },
-          findMany: async () =>
-            [...batches.entries()]
-              .sort((a, b) => a[0] - b[0])
-              .map(([, lines]) => ({ lines })),
         },
         attachment: {
           create: async () => ({ id: '00000000-0000-4000-8000-000000000888' }),

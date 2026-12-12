@@ -12,6 +12,26 @@ const Answer = z.object({ text: z.string().min(1).max(6_000),
 const MAP_SECTIONS = 3
 const REDUCE_NOTES = 6
 
+type StoredResearchNote = {
+  level: number
+  noteIndex: number
+  firstSection: number
+  lastSection: number
+  content: string
+  model: string
+  provider: string | null
+  runId: string
+}
+
+const parseResearchNotes = (value: unknown): StoredResearchNote[] => {
+  if (!Array.isArray(value)) return []
+  return value.filter((item): item is StoredResearchNote =>
+    Boolean(item && typeof item === 'object'
+      && typeof (item as Record<string, unknown>).level === 'number'
+      && typeof (item as Record<string, unknown>).noteIndex === 'number'
+      && typeof (item as Record<string, unknown>).content === 'string'))
+}
+
 export type DocumentResearchInference = NonNullable<BuiltinToolRuntimeContext['lowCostHelper']>
 type Context = BuiltinToolRuntimeContext
 
@@ -61,8 +81,10 @@ export const researchDocumentStep = async (
     ...(summary ? [summary] : []),
   ].join('\n')
   if (input.action === 'notes') {
-    const notes = await prisma.documentResearchNote.findMany({ where: { researchId: research.id,
-      level: 0, noteIndex: { gte: input.section } }, orderBy: { noteIndex: 'asc' }, take: 3 })
+    const notes = parseResearchNotes(research.notes)
+      .filter((note) => note.level === 0 && note.noteIndex >= input.section)
+      .sort((a, b) => a.noteIndex - b.noteIndex)
+      .slice(0, 3)
     return [status(), `nextSection=${notes[2]?.noteIndex ?? 'none'}`,
       'This is one page of saved findings. Follow nextSection to read the remaining notes.',
       ...notes.slice(0, 2).map(note => `--- sections ${note.firstSection}–${note.lastSection} ---\n${note.content}`),
@@ -84,10 +106,13 @@ export const researchDocumentStep = async (
     const sections = !reducing ? await prisma.documentSection.findMany({ where: {
       extractionId: extraction.id, sectionIndex: { gte: research.nextSection },
     }, orderBy: { sectionIndex: 'asc' }, take: MAP_SECTIONS }) : []
-    const notes = reducing ? await prisma.documentResearchNote.findMany({ where: {
-      researchId: research.id, level: research.reduceLevel - 1,
-      noteIndex: { gte: research.reduceIndex * REDUCE_NOTES },
-    }, orderBy: { noteIndex: 'asc' }, take: REDUCE_NOTES }) : []
+    const notes = reducing
+      ? parseResearchNotes(research.notes)
+        .filter((note) => note.level === research!.reduceLevel - 1
+          && note.noteIndex >= research!.reduceIndex * REDUCE_NOTES)
+        .sort((a, b) => a.noteIndex - b.noteIndex)
+        .slice(0, REDUCE_NOTES)
+      : []
     if (!reducing && sections.length < MAP_SECTIONS && extraction.status !== 'ready') {
       return status('More sections are being prepared. Wait for the next batch; saved findings are intact.')
     }
@@ -117,26 +142,36 @@ export const researchDocumentStep = async (
       const held = await tx.documentResearch.updateMany({ where: { id: research!.id, claimToken },
         data: { claimExpiresAt: new Date(Date.now() + 5 * 60_000) } })
       if (!held.count) throw new Error('Document research continued on another worker; saved findings were retained.')
-      await tx.documentResearchNote.upsert({ where: { researchId_level_noteIndex: {
-        researchId: research!.id, level: reducing ? research!.reduceLevel : 0,
-        noteIndex: reducing ? research!.reduceIndex : Math.floor(research!.nextSection / MAP_SECTIONS),
-      } }, create: { researchId: research!.id, level: reducing ? research!.reduceLevel : 0,
-        noteIndex: reducing ? research!.reduceIndex : Math.floor(research!.nextSection / MAP_SECTIONS),
-        firstSection: first, lastSection: last, content: text, model: inference.model,
-        provider: inference.provider, runId: context.run.id }, update: {} })
+      const fresh = await tx.documentResearch.findUniqueOrThrow({ where: { id: research!.id } })
+      const allNotes = parseResearchNotes(fresh.notes)
+      const level = reducing ? research!.reduceLevel : 0
+      const noteIndex = reducing ? research!.reduceIndex : Math.floor(research!.nextSection / MAP_SECTIONS)
+      if (!allNotes.some((n) => n.level === level && n.noteIndex === noteIndex)) {
+        allNotes.push({
+          level,
+          noteIndex,
+          firstSection: first,
+          lastSection: last,
+          content: text,
+          model: inference.model,
+          provider: inference.provider ?? null,
+          runId: context.run.id,
+        })
+      }
       if (!reducing) {
         research = await tx.documentResearch.update({ where: { id: research!.id },
-          data: { nextSection: last + 1 } })
+          data: { nextSection: last + 1, notes: allNotes } })
       } else {
-        const count = await tx.documentResearchNote.count({ where: {
-          researchId: research!.id, level: research!.reduceLevel - 1,
-        } })
+        const count = allNotes.filter((n) => n.level === research!.reduceLevel - 1).length
         const end = (research!.reduceIndex + 1) * REDUCE_NOTES >= count
         const complete = end && research!.reduceIndex === 0
-        research = await tx.documentResearch.update({ where: { id: research!.id }, data: complete
-          ? { status: 'complete', summary: text }
-          : end ? { reduceLevel: research!.reduceLevel + 1, reduceIndex: 0 }
-            : { reduceIndex: research!.reduceIndex + 1 } })
+        research = await tx.documentResearch.update({ where: { id: research!.id }, data: {
+          notes: allNotes,
+          ...(complete
+            ? { status: 'complete', summary: text }
+            : end ? { reduceLevel: research!.reduceLevel + 1, reduceIndex: 0 }
+              : { reduceIndex: research!.reduceIndex + 1 }),
+        } })
       }
     })
     return status(research.summary ?? `Saved findings for sections ${first}–${last}; helperModel=${inference.model}.`)

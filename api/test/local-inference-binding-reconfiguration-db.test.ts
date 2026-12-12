@@ -65,8 +65,14 @@ const seed = async (t: TestContext, choice: Choice) => {
       followRunningLocalModels(tx, { hostId: host.id, inventory })),
     read: () => prisma.agentLocalInferenceBinding.findUniqueOrThrow({ where: { id: binding.id } }),
     agentModel: async () => (await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).model,
-    enter: (modelName: string, contextTokens: number) => prisma.localInferenceModelContext.create({
-      data: { hostId: host.id, modelName, contextTokens, setByUserId: ownerId } }),
+    enter: async (modelName: string, contextTokens: number) => {
+      const current = await prisma.localInferenceHost.findUniqueOrThrow({ where: { id: host.id }, select: { modelContexts: true } })
+      const map = (current.modelContexts && typeof current.modelContexts === 'object' && !Array.isArray(current.modelContexts))
+        ? { ...(current.modelContexts as Record<string, unknown>) }
+        : {}
+      map[modelName] = { contextTokens, setByUserId: ownerId, updatedAt: new Date().toISOString() }
+      return prisma.localInferenceHost.update({ where: { id: host.id }, data: { modelContexts: map } })
+    },
   }
 }
 

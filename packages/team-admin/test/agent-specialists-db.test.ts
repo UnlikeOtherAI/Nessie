@@ -90,13 +90,19 @@ dbTest('concurrent loads of one unsaved graph share one revision', async () => {
     await upsertAgentSpecialist(prisma, f.actor(), f.cto.id, f.manager.id, configured)
     // A rename changes the content hash, so no caller finds a saved row first.
     await prisma.agent.update({ where: { id: f.librarian.id }, data: { name: 'Renamed librarian' } })
-    const before = await prisma.agentSpecialistGraphRevision.findMany({ where: { rootAgentId: f.cto.id } })
+    const before = await prisma.operationReceipt.findMany({
+      where: { scopeKind: 'agent_specialist_graph', scopeId: f.cto.id },
+    })
     const graphs = await Promise.all(Array.from({ length: 16 }, () =>
       loadAgentSpecialistGraph(prisma, f.actor(), f.cto.id)))
     const revisions = new Set(graphs.map((graph) => graph.revision))
     assert.equal(revisions.size, 1, 'every concurrent caller gets the same revision')
-    const added = await prisma.agentSpecialistGraphRevision.findMany({
-      where: { rootAgentId: f.cto.id, id: { notIn: before.map((row) => row.id) } },
+    const added = await prisma.operationReceipt.findMany({
+      where: {
+        scopeKind: 'agent_specialist_graph',
+        scopeId: f.cto.id,
+        id: { notIn: before.map((row) => row.id).filter((id): id is string => id !== null) },
+      },
     })
     assert.deepEqual(added.map((row) => row.id), [...revisions], 'the race stores exactly one revision')
   })

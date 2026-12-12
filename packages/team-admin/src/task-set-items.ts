@@ -99,11 +99,17 @@ export const updateTaskSetItemForActor = async (
     if (Buffer.byteLength(JSON.stringify(input.input ?? {})) > 256_000) {
       throw new TaskSetError('TASK_SET_INPUT_SIZE', 'An item input exceeds 256 KB; select fewer fields.')
     }
-    await tx.taskSetItemRevision.create({ data: {
-      itemId, revision: item.revision, snapshot: taskSetJson({
-        prompt: item.prompt, input: item.input, dependencies: item.dependencies, disclosure: item.disclosure,
-      }),
-    } })
+    const existingRevisions = Array.isArray(item.revisions) ? item.revisions : []
+    const nextRevisions = [
+      ...existingRevisions,
+      {
+        revision: item.revision,
+        snapshot: taskSetJson({
+          prompt: item.prompt, input: item.input, dependencies: item.dependencies, disclosure: item.disclosure,
+        }),
+        createdAt: new Date().toISOString(),
+      },
+    ]
     const basis = mergeTaskSetDisclosure(set.disclosure, item.disclosure, disclosure)
     await tx.taskSet.update({ where: { id }, data: { disclosure: taskSetJson(basis) } })
     const updated = await tx.taskSetItem.update({ where: { id: itemId }, data: {
@@ -111,6 +117,7 @@ export const updateTaskSetItemForActor = async (
       ...(Object.hasOwn(input, 'input') ? { input: taskSetJson(input.input) } : {}),
       ...(input.dependencies ? { dependencies: input.dependencies } : {}),
       disclosure: taskSetJson(basis),
+      revisions: taskSetJson(nextRevisions),
       revision: { increment: 1 }, retryBase: item.attempts, reason: null, status: 'pending', statusChangedAt: new Date(),
     } })
     await auditTaskSetMutation(tx, actor, id, 'item_updated')

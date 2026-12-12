@@ -94,7 +94,7 @@ dbTest('each round and page-action claim has one owner; current accepted text re
     await answerHostTurnRound(f.deps,actor,{turnId:accepted.turnId,roundIndex:1,input})
     const page = await readHostConversation(f.deps,actor,{conversationId:accepted.conversationId,instanceId})
     assert.equal(page.messages.at(-1)?.content,'The staging task is complete.')
-    const rows = await f.prisma.siteAgentHostRound.findMany({where:{turnId:accepted.turnId}})
+    const rows = (await f.prisma.siteAgentHostTurn.findUniqueOrThrow({where:{id:accepted.turnId}})).rounds
     assert.ok(!JSON.stringify(rows).includes('"ref":"r1"'))
     assert.ok(!JSON.stringify(rows).includes('capabilityFingerprint'))
     await assert.rejects(claimHostTurnAction(f.deps,actor,{
@@ -118,8 +118,9 @@ dbTest('stopping a turn fences an in-flight answer before any action can be clai
     await stopHostTurn(f.deps,actor,{turnId:accepted.turnId,instanceId,status:'stopped'})
     finish()
     await assert.rejects(answering)
-    assert.equal((await f.prisma.siteAgentHostTurn.findUniqueOrThrow({where:{id:accepted.turnId}})).status,'stopped')
-    const stoppedRound=await f.prisma.siteAgentHostRound.findFirstOrThrow({where:{turnId:accepted.turnId}})
+    const stoppedTurn = await f.prisma.siteAgentHostTurn.findUniqueOrThrow({where:{id:accepted.turnId}})
+    assert.equal(stoppedTurn.status,'stopped')
+    const stoppedRound = (stoppedTurn.rounds as Array<{ actionClaimedAt: string | null }>)[0]!
     assert.equal(stoppedRound.actionClaimedAt,null)
   } finally { await f.close() }
 })
@@ -137,8 +138,9 @@ dbTest('a changed page abandons only that inference round and continues with a f
       return {outputText:'',toolCalls:[{toolCallId:randomUUID(),toolName:'page_click',arguments:{ref:'r1'}}]}
     }}}
     await assert.rejects(answerHostTurnRound(deps,actor,{turnId:accepted.turnId,roundIndex:0,input}),{code:'SITE_AGENT_ROUND_ABANDONED'})
-    assert.equal((await f.prisma.siteAgentHostTurn.findUniqueOrThrow({where:{id:accepted.turnId}})).status,'running')
-    assert.equal((await f.prisma.siteAgentHostRound.findFirstOrThrow({where:{turnId:accepted.turnId}})).status,'abandoned')
+    const abandonedTurn = await f.prisma.siteAgentHostTurn.findUniqueOrThrow({where:{id:accepted.turnId}})
+    assert.equal(abandonedTurn.status,'running')
+    assert.equal((abandonedTurn.rounds as Array<{ status: string }>)[0]!.status,'abandoned')
     input.page.epoch=nextEpoch
     f.answer({reply:'The new page is ready.',turnState:'complete'})
     await answerHostTurnRound(f.deps,actor,{turnId:accepted.turnId,roundIndex:1,input})
@@ -199,8 +201,10 @@ dbTest('host cards persist only bounded references after a claimed host-tool act
       turnId:accepted.turnId,roundIndex:0,instanceId,actionDigest:round.actionDigest!})
     await assert.rejects(recordHostTurnCards(f.deps,actor,request),'DOM clicks cannot claim product cards')
     // This fixture exercises the persistence boundary after a trusted tool claim, independently of inference.
-    await f.prisma.siteAgentHostRound.update({where:{turnId_roundIndex:{turnId:accepted.turnId,roundIndex:0}},
-      data:{actionName:'page_tool_execute'}})
+    const cardTurn = await f.prisma.siteAgentHostTurn.findUniqueOrThrow({where:{id:accepted.turnId}})
+    const updatedRounds = (cardTurn.rounds as Array<Record<string, unknown>>).map((r) =>
+      r.roundIndex === 0 ? { ...r, actionName: 'page_tool_execute' } : r)
+    await f.prisma.siteAgentHostTurn.update({where:{id:accepted.turnId}, data:{rounds:updatedRounds as never}})
     const saved=await recordHostTurnCards(f.deps,actor,request)
     assert.deepEqual(saved.cards,[card])
     assert.deepEqual(await recordHostTurnCards(f.deps,actor,request),saved)
@@ -209,7 +213,7 @@ dbTest('host cards persist only bounded references after a claimed host-tool act
     await assert.rejects(recordHostTurnCards(f.deps,stranger,request))
     const transcript=await readHostConversation(f.deps,actor,{conversationId:accepted.conversationId,instanceId})
     assert.deepEqual(transcript.messages.at(-1)?.cards,[card])
-    const stored=await f.prisma.siteAgentHostRound.findFirstOrThrow({where:{turnId:accepted.turnId}})
+    const stored=((await f.prisma.siteAgentHostTurn.findUniqueOrThrow({where:{id:accepted.turnId}})).rounds as Array<{ cards?: unknown }>)[0]!
     assert.deepEqual(stored.cards,[card])
     assert.ok(!JSON.stringify(stored).includes('quantity'))
     f.revoke()
