@@ -3,12 +3,12 @@ import { test } from 'node:test'
 
 import type { McpToolResult } from '@nessie/mcp-client'
 
-import { normaliseCrmPhone } from '../src/services/comms/contacts/normalise.js'
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
+import { normaliseCrmPhone } from '../src/sections/comms/services/comms/contacts/normalise.js'
+import { CustomerProviderError } from '../src/sections/comms/services/comms/customer-provider.js'
 import {
   createDeepCrmCustomerProvider, DeepCrmMappingError, prepareDeepCrmCustomerScope,
-} from '../src/services/comms/deepcrm-customer.js'
-import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '../src/services/comms/hubspot-customer.js'
+} from '../src/sections/comms/services/comms/deepcrm-customer.js'
+import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '../src/sections/comms/services/comms/hubspot-customer.js'
 
 const scope = { orgId: 'uoa-org-1', teamId: 'uoa-team-1' }
 

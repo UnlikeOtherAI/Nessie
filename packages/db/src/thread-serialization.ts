@@ -74,7 +74,7 @@ import { enqueueRunExecution } from './queue.js'
 //   chat") keeps the brief the person was handed over with, rather than losing
 //   it behind their next message in the same DM;
 // - any other mailbox delivery — a plan or workflow step's mail, or mail sent
-//   through `POST /api/mailbox` — keeps its body, which is its whole prompt;
+//   through `POST /api/v1/comms/mailbox` — keeps its body, which is its whole prompt;
 // - a ticket-work wake (`ticket.work`) keeps the facts rebuilt from its work
 //   record, and runs as the agent with no effective user, so a person's
 //   message is never consumed by a run that acts as the agent and may hold a

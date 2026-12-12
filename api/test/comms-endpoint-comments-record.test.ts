@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { CommsEndpointSchema } from '@nessie/schemas'
 
-import { commsEndpointRecord, type CommsEndpointRecordRow } from '../src/services/comms/endpoint-record.js'
+import { commsEndpointRecord, type CommsEndpointRecordRow } from '../src/sections/comms/services/comms/endpoint-record.js'
 
 // Whether a channel's connection allows public comments, as the endpoint
 // list tells the comment agent's form (docs/plans/2026-09-28-comms/event-triggers.md

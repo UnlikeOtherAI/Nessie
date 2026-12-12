@@ -22,29 +22,6 @@ import { registerAuditLogRoutes } from './routes/audit-log.js'
 import { registerCallRoutes } from './routes/calls.js'
 import { registerCapabilityRoutes } from './routes/capabilities.js'
 import { registerChannelRoutes } from './routes/channels.js'
-import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
-import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
-import { registerCommsOverviewRoutes } from './routes/comms/overview.js'
-import { registerCommsContactRoutes } from './routes/comms/contacts.js'
-import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
-import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
-import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-comms-endpoint-lifecycle.js'
-import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
-import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
-import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
-import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
-import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-automation.js'
-import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comms-endpoint-agents.js'
-import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
-import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
-import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
-import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
-import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
-import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
-import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
-import { registerConnectedMailRoutes } from './routes/connected-mail.js'
-import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
-import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
 import { registerDashboardRoutes } from './routes/dashboards.js'
 import { registerDesignerRoutes } from './routes/designer.js'
 import { registerWebSearchRoutes } from './routes/web-search.js'
@@ -57,7 +34,6 @@ import { registerExternalAgentRoutes } from './routes/external-agent.js'
 import { registerFavoriteRoutes } from './routes/favorites.js'
 import { registerIntegrationRoutes } from './routes/integrations.js'
 import { createSpreadsheetRouteContext } from './sections/knowledge/public.js'
-import { registerMailboxRoutes } from './routes/mailbox.js'
 import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
 import { registerPlanRoutes } from './routes/plans.js'
 import { registerPolicyRoutes } from './routes/policy.js'
@@ -116,40 +92,12 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerExecutorRoutes(app, deps)
   registerBrowserCookieImportRoutes(app, deps)
   registerBrowserPersonalAccessRoutes(app, deps)
-  registerMailboxRoutes(app, deps)
   registerMeetingLinkRoutes(app, deps)
   registerResourceLockRoutes(app, deps)
   registerRunRoutes(app, deps)
   registerToolRoutes(app, deps)
   registerDeviceRoutes(app, deps)
   registerWebPushRoutes(app, deps)
-  registerCommsConnectionRoutes(app, deps)
-  registerCommsCustomerAuthorityRoutes(app, deps)
-  registerCommsCustomerReadRoutes(app, deps)
-  registerCommsContactRoutes(app, deps)
-  // Facebook and Instagram in Clients: the Meta app is read once, here, and its
-  // one Graph client is shared by every route that talks to Meta.
-  const commsMeta = resolveCommsMetaRuntime(process.env, {
-    warn: (message) => app.log.warn(message),
-  })
-  registerCustomerCommsEndpointRoutes(app, deps)
-  registerCommsOverviewRoutes(app, deps)
-  registerCustomerCommsEndpointLifecycleRoutes(app, deps, commsMeta)
-  registerCustomerCommsConversationRoutes(app, deps, commsMeta)
-  registerCustomerCommsAutomationRoutes(app, deps)
-  registerCustomerCommsEndpointAgentRoutes(app, deps)
-  registerCustomerCommsReplyRoutes(app, deps, commsMeta)
-  registerCommsMetaConnectRoutes(app, deps, commsMeta)
-  registerCustomerCommsDispositionRoutes(app, deps)
-  registerCustomerCommsMessageRoutes(app, deps)
-  registerGmailDraftRoutes(app, deps)
-  registerCommsWebhookRoutes(app, deps)
-  registerCommsMetaWebhookRoutes(app, deps, commsMeta)
-  registerAgentEmailInboundRoutes(app, deps)
-  registerAgentEmailDraftRoutes(app, deps)
-  registerAgentMailboxRoutes(app, deps)
-  registerMailboxConnectionRoutes(app, deps)
-  registerConnectedMailRoutes(app, deps)
   registerCapabilityRoutes(app, deps)
   registerFavoriteRoutes(app, deps)
   registerDashboardRoutes(app, {

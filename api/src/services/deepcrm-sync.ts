@@ -19,7 +19,7 @@ import {
   type DeepCrmSyncState,
 } from '@nessie/schemas'
 
-import type { DeepCrmConnection } from './comms/customer-provider-resolution.js'
+import type { DeepCrmConnection } from '../sections/comms/public.js'
 
 /**
  * Reading DeepCRM's `tools/list`, prompts and help resources as a person, and

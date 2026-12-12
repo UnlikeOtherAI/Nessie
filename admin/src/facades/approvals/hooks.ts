@@ -45,8 +45,8 @@ export const useMailSendApprovalDraft = (
     enabled: Boolean(approvalId && toolName && active),
     queryKey: approvalKeys.mailSendDraft(toolName ?? 'mailbox_send', approvalId),
     queryFn: () => apiClient.get(toolName === 'gmail_draft_send'
-      ? `/api/gmail/drafts/approvals/${approvalId}/draft`
-      : `/api/mailbox-connections/approvals/${approvalId}/draft`),
+      ? `/api/v1/comms/gmail/drafts/approvals/${approvalId}/draft`
+      : `/api/v1/comms/mailbox-connections/approvals/${approvalId}/draft`),
     // A different approval can contain somebody else's complete private email.
     // Never paint the previous approval while this exact identity resolves.
     placeholderData: undefined,

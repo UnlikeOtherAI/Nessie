@@ -103,8 +103,8 @@ export const createOnboardingFixtures = () => {
     if (pathname === '/api/v1/identity/presence') return json([])
     if (pathname === '/api/v1/identity/presence/heartbeat' || pathname === '/api/v1/identity/push-surfaces/heartbeat') return json({})
     if (pathname === '/api/voice/capability') return json({ available: false })
-    if (pathname === '/api/comms/connections') return json({ connections: [] })
-    if (pathname === '/api/comms/providers') {
+    if (pathname === '/api/v1/comms/connections') return json({ connections: [] })
+    if (pathname === '/api/v1/comms/providers') {
       // Neither OAuth route is registered on this server, so the address is the
       // only way through — which is the path this suite is about.
       return json({ providers: [
@@ -115,14 +115,14 @@ export const createOnboardingFixtures = () => {
     if (pathname === '/api/browser-cloud/connections') return json({ connections: [] })
     // Connected accounts lists every tab from the one accounts read.
     if (pathname === '/api/v1/identity/accounts') return json({ accounts: [] })
-    if (pathname === '/api/mailbox-connections' && method === 'GET') return json({ connections: [] })
+    if (pathname === '/api/v1/comms/mailbox-connections' && method === 'GET') return json({ connections: [] })
 
-    if (pathname === '/api/mailbox-connections/discover') {
+    if (pathname === '/api/v1/comms/mailbox-connections/discover') {
       const body = JSON.parse(request.postData() ?? '{}')
       return json(undiscoverable(body.email ?? 'person@example.com'))
     }
 
-    if (pathname === '/api/mailbox-connections' && method === 'POST') {
+    if (pathname === '/api/v1/comms/mailbox-connections' && method === 'POST') {
       const body = JSON.parse(request.postData() ?? '{}')
       connectAttempts.push(body)
       const verdict = script[connectAttempts.length - 1] ?? script.at(-1)

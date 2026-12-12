@@ -202,7 +202,7 @@ spending the session.
 
 - **The doorway is Clients › Channels › Add channel**, a dialog offering
   Facebook & Instagram and a shared mailbox. Facebook & Instagram reads its
-  state from `GET /api/comms/meta/status`, fetched only while the dialog, a
+  state from `GET /api/v1/comms/meta/status`, fetched only while the dialog, a
   Meta channel's page or a Meta conversation's composer is open; with the
   server not configured the row is dimmed and says so.
 - **Connecting is a page, `/comms/accounts/connect?session=<id>`**

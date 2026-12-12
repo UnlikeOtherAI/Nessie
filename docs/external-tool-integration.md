@@ -880,7 +880,7 @@ the opposite of DeepWater in the one respect that matters: its tool set is not
 a contract Nessie pins but DeepCRM's own `tools/list`, re-read at enable, on
 Refresh and every six hours, so a tool DeepCRM ships reaches agents with no
 Nessie change. There is no product toggle: choosing DeepCRM as a team's CRM in
-Clients (`PUT /api/comms/crm-authorities/:teamId`) provisions the team-scoped
+Clients (`PUT /api/v1/comms/crm-authorities/:teamId`) provisions the team-scoped
 tool-projecting instance from the public `deep-crm` catalog entry and projects
 the list (`projectDeepCrmTeamTools`); choosing HubSpot removes it. Each row
 carries DeepCRM's group and access class from the tool's `_meta` — `standard`

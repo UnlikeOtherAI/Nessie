@@ -7,15 +7,15 @@ import { createPgSecretStore } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext, CommsCustomerSummary } from '@nessie/schemas'
 import { resolveContactIdentity, type SenderFacts } from '@nessie/team-admin'
 
-import { registerCommsContactRoutes } from '../src/routes/comms/contacts.js'
-import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
+import { registerCommsContactRoutes } from '../src/sections/comms/routes/comms/contacts.js'
+import { registerCustomerCommsConversationRoutes } from '../src/sections/comms/routes/customer-comms-conversations.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import {
   CustomerProviderError,
   type CustomerProvider,
   type CustomerRecordMergeOutcome,
   type CustomerRecordUnmergeOutcome,
-} from '../src/services/comms/customer-provider.js'
+} from '../src/sections/comms/services/comms/customer-provider.js'
 
 /**
  * One unbound organisation for the contact-identities suites
@@ -208,8 +208,10 @@ export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubC
     sharedModelClient: { embeddingModel: TEST_EMBEDDING_MODEL },
     mcpSecretStore: createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
   } as unknown as RouteDeps
-  registerCommsContactRoutes(app, deps, { resolveProvider: async () => crm.provider })
-  registerCustomerCommsConversationRoutes(app, deps)
+  void app.register(async (scoped) => {
+    registerCommsContactRoutes(scoped, deps, { resolveProvider: async () => crm.provider })
+    registerCustomerCommsConversationRoutes(scoped, deps)
+  }, { prefix: '/api/v1/comms' })
   return {
     app,
     crm,

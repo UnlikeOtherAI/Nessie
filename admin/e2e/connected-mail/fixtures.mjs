@@ -214,30 +214,30 @@ export const createMailFixtures = () => {
       contentType: 'application/json', status: 200,
     })
     if (pathname === `/api/approvals/${gmailApprovalId}`) return json(gmailApproval)
-    if (pathname === `/api/gmail/drafts/approvals/${gmailApprovalId}/draft`) {
+    if (pathname === `/api/v1/comms/gmail/drafts/approvals/${gmailApprovalId}/draft`) {
       await new Promise((resolve) => { releaseGmailApprovalPreview = resolve })
       return json(gmailApprovalPreview)
     }
     if (pathname.startsWith('/api/v1/identity/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
     if (pathname === '/api/voice/capability') return json({ available: false })
     if (pathname === '/api/v1/identity/auth/accounts') return json({ accounts: [] })
-    if (pathname === '/api/comms/connections') return json({ connections: [] })
+    if (pathname === '/api/v1/comms/connections') return json({ connections: [] })
     // /mail sits in Clients, so its menu reads the open counts, the accounts
     // and the entitled teams beside every mail screen.
-    if (pathname === '/api/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
-    if (pathname === '/api/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
-    if (pathname === '/api/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
+    if (pathname === '/api/v1/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
+    if (pathname === '/api/v1/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
+    if (pathname === '/api/v1/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
     if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)
     if (pathname.startsWith('/api/v1/knowledge/messages/') && pathname.endsWith('/attachments')) return json([])
     if (pathname === '/api/events/stream') return route.fulfill({
       body: '', contentType: 'text/event-stream', headers: { 'cache-control': 'no-cache' }, status: 200,
     })
-    if (pathname === '/api/mail/accounts') return json(accounts())
-    if (pathname.endsWith('/threads') && pathname.startsWith('/api/mail/accounts/')) return json(threads)
-    if (!doorwayAllowed && pathname.startsWith('/api/mail/accounts/gmail/gmail-1/')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unavailable' } }) })
-    if (pathname.endsWith('/threads/thread-1') && pathname.startsWith('/api/mail/accounts/')) return json(conversation)
-    if (pathname.endsWith('/threads/thread-2') && pathname.startsWith('/api/mail/accounts/')) return json(conversationTwo)
-    if (pathname === `/api/gmail/drafts/${gmailDraftId}/status` && method === 'GET') return json({
+    if (pathname === '/api/v1/comms/mail/accounts') return json(accounts())
+    if (pathname.endsWith('/threads') && pathname.startsWith('/api/v1/comms/mail/accounts/')) return json(threads)
+    if (!doorwayAllowed && pathname.startsWith('/api/v1/comms/mail/accounts/gmail/gmail-1/')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unavailable' } }) })
+    if (pathname.endsWith('/threads/thread-1') && pathname.startsWith('/api/v1/comms/mail/accounts/')) return json(conversation)
+    if (pathname.endsWith('/threads/thread-2') && pathname.startsWith('/api/v1/comms/mail/accounts/')) return json(conversationTwo)
+    if (pathname === `/api/v1/comms/gmail/drafts/${gmailDraftId}/status` && method === 'GET') return json({
       id: gmailDraftId, sendAfter: gmailSendAfter, state: gmailDraftState,
     })
     if (pathname === `/api/agent-cards/${mailboxComposeCardId}` && method === 'GET') return json({
@@ -258,29 +258,29 @@ export const createMailFixtures = () => {
       }
       return json({ cardId: mailboxComposeCardId, responseMessageId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', status: 'resolved' })
     }
-    if (pathname === `/api/gmail/drafts/${gmailDraftId}` && method === 'GET') return json({
+    if (pathname === `/api/v1/comms/gmail/drafts/${gmailDraftId}` && method === 'GET') return json({
       attachments: [], bcc: [], body: 'Thanks — I will take this from here.', cc: [],
       connectionId: 'gmail-1', contentFingerprint: 'fingerprint-1', editable: gmailDraftState === 'draft', id: gmailDraftId, revision: 1, state: gmailDraftState,
       sendAfter: gmailSendAfter,
       subject: 'Re: Launch checklist', to: ['casey@acme.example'],
     })
-    if (pathname === `/api/gmail/drafts/${gmailDraftId}/send` && method === 'POST') {
+    if (pathname === `/api/v1/comms/gmail/drafts/${gmailDraftId}/send` && method === 'POST') {
       gmailDraftState = 'sending'
       gmailSendAfter = new Date(Date.now() + 15_000).toISOString()
       return json({ sendAfter: gmailSendAfter, status: 'sending' })
     }
-    if (pathname.startsWith('/api/gmail/drafts/') && pathname.endsWith('/undo') && method === 'POST') {
+    if (pathname.startsWith('/api/v1/comms/gmail/drafts/') && pathname.endsWith('/undo') && method === 'POST') {
       gmailDraftState = 'draft'
       gmailSendAfter = null
       return json({ state: 'draft' })
     }
-    if (pathname.endsWith('/drafts') && pathname.startsWith('/api/mail/accounts/') && method === 'POST') return json({
+    if (pathname.endsWith('/drafts') && pathname.startsWith('/api/v1/comms/mail/accounts/') && method === 'POST') return json({
       contentFingerprint: 'fingerprint-1', id: gmailDraftId, status: 'draft',
     })
-    if (pathname.includes('/drafts/') && pathname.startsWith('/api/mail/accounts/') && method === 'PATCH') return json({
+    if (pathname.includes('/drafts/') && pathname.startsWith('/api/v1/comms/mail/accounts/') && method === 'PATCH') return json({
       contentFingerprint: 'fingerprint-2', id: pathname.split('/').at(-1), status: 'draft',
     })
-    if (pathname.endsWith('/send') && pathname.startsWith('/api/mail/accounts/') && method === 'POST') {
+    if (pathname.endsWith('/send') && pathname.startsWith('/api/v1/comms/mail/accounts/') && method === 'POST') {
       const gmail = pathname.includes('/gmail/')
       if (gmail) {
         gmailDraftState = 'sending'

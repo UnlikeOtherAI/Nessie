@@ -19,7 +19,7 @@ test('mailbox discovery resolves to its own bucket, capped at thirty per minute'
   const bucket = resolveGlobalRateLimitBucket({
     isPublic: false,
     method: 'POST',
-    routePath: '/api/mailbox-connections/discover',
+    routePath: '/api/v1/comms/mailbox-connections/discover',
   })
   assert.equal(bucket, 'mailboxDiscoverIp')
 
@@ -34,7 +34,7 @@ test('discovery is only limited on the write; reading connections is not', () =>
     resolveGlobalRateLimitBucket({
       isPublic: false,
       method: 'GET',
-      routePath: '/api/mailbox-connections',
+      routePath: '/api/v1/comms/mailbox-connections',
     }),
     null,
   )

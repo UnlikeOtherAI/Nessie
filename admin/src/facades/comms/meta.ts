@@ -19,8 +19,8 @@ import { customerCommsKeys } from './keys'
  * say the same thing a second time.
  */
 
-const endpointPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}`
-const connectPath = (id: string) => `/api/comms/meta/connect/${encodeURIComponent(id)}`
+const endpointPath = (id: string) => `/api/v1/comms/endpoints/${encodeURIComponent(id)}`
+const connectPath = (id: string) => `/api/v1/comms/meta/connect/${encodeURIComponent(id)}`
 
 const RepliesSchema = z.object({
   repliesEnabled: z.boolean(),
@@ -33,7 +33,7 @@ export const useCommsMetaStatus = (enabled = true) => {
   return useQuery({
     enabled,
     queryKey: customerCommsKeys.metaStatus(),
-    queryFn: async () => CommsMetaStatusSchema.parse(await api.get('/api/comms/meta/status')),
+    queryFn: async () => CommsMetaStatusSchema.parse(await api.get('/api/v1/comms/meta/status')),
   })
 }
 
@@ -41,7 +41,7 @@ export const useStartCommsMetaConnect = () => {
   const api = useApiClient()
   return useMutation({
     mutationFn: async () => CommsMetaConnectStartResponseSchema.parse(
-      await api.post('/api/comms/meta/connect', {}),
+      await api.post('/api/v1/comms/meta/connect', {}),
     ),
     onError: () => undefined,
   })

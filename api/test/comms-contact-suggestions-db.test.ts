@@ -41,10 +41,10 @@ dbTest('a dismissed claim stays dismissed however often its evidence recurs', as
     assert.equal(row?.status, 'open')
 
     api.as(seed.responder.id)
-    const refused = await api.send('POST', `/api/comms/contact-suggestions/${row!.id}/dismiss`, { dismiss: true })
+    const refused = await api.send('POST', `/api/v1/comms/contact-suggestions/${row!.id}/dismiss`, { dismiss: true })
     assert.equal(refused.statusCode, 403, 'a responder may not answer for the manager')
     api.as(seed.manager.id)
-    const dismissed = await api.send('POST', `/api/comms/contact-suggestions/${row!.id}/dismiss`, { dismiss: true })
+    const dismissed = await api.send('POST', `/api/v1/comms/contact-suggestions/${row!.id}/dismiss`, { dismiss: true })
     assert.equal(dismissed.statusCode, 200, dismissed.body)
     assert.equal(dismissed.json().data.status, 'dismissed')
     assert.equal(await prisma.commsActivity.count({
@@ -59,13 +59,13 @@ dbTest('a dismissed claim stays dismissed however often its evidence recurs', as
     assert.equal(after.status, 'dismissed', 'the recurring evidence did not reopen it')
     assert.ok(after.lastEvaluatedAt > before.lastEvaluatedAt, 'the evidence was evaluated again')
 
-    const open = CommsContactSuggestionListResponseSchema.parse((await api.get('/api/comms/contact-suggestions')).json().data)
+    const open = CommsContactSuggestionListResponseSchema.parse((await api.get('/api/v1/comms/contact-suggestions')).json().data)
     assert.equal(open.total, 0)
     const listed = CommsContactSuggestionListResponseSchema.parse(
-      (await api.get('/api/comms/contact-suggestions?status=dismissed')).json().data)
+      (await api.get('/api/v1/comms/contact-suggestions?status=dismissed')).json().data)
     assert.deepEqual(listed.rows.map((view) => view.id), [row!.id])
 
-    const reopened = await api.send('POST', `/api/comms/contact-suggestions/${row!.id}/reopen`, { reopen: true })
+    const reopened = await api.send('POST', `/api/v1/comms/contact-suggestions/${row!.id}/reopen`, { reopen: true })
     assert.equal(reopened.statusCode, 200, reopened.body)
     assert.equal(reopened.json().data.status, 'open', 'reopening is a person’s act, and the only way back')
   } finally {
@@ -87,8 +87,8 @@ dbTest('CRM evidence: a record linked to one contact makes one merge claim with 
     }))
     await seed.link(a.contactId, authority.id, 'hs-1')
 
-    assert.equal((await api.get(`/api/comms/contacts/${a.contactId}`)).statusCode, 200)
-    const detail = await api.get(`/api/comms/contacts/${b.contactId}`)
+    assert.equal((await api.get(`/api/v1/comms/contacts/${a.contactId}`)).statusCode, 200)
+    const detail = await api.get(`/api/v1/comms/contacts/${b.contactId}`)
     assert.equal(detail.statusCode, 200, detail.body)
     const rows = await prisma.commsContactSuggestion.findMany({ where: { teamId: seed.teamA } })
     assert.equal(rows.length, 1, 'exactly one claim')
@@ -122,10 +122,10 @@ dbTest('a link claim whose record the viewer cannot read is neither listed nor c
     hidden.records.set('dc-1', crmRecord('deepcrm', 'dc-1', { displayName: 'Lead', emails: ['lead@example.cz'] }))
     hidden.hidden.add('dc-1')
     const withheld = contactsApp(prisma, seed, hidden)
-    const list = CommsContactSuggestionListResponseSchema.parse((await withheld.get('/api/comms/contact-suggestions')).json().data)
+    const list = CommsContactSuggestionListResponseSchema.parse((await withheld.get('/api/v1/comms/contact-suggestions')).json().data)
     assert.deepEqual(list.rows, [])
     assert.equal(list.total, 0)
-    const counts = CommsContactCountsSchema.parse((await withheld.get('/api/comms/contacts/counts')).json().data)
+    const counts = CommsContactCountsSchema.parse((await withheld.get('/api/v1/comms/contacts/counts')).json().data)
     assert.equal(counts.suggestions, 0)
     assert.equal(counts.all, 1)
 
@@ -133,10 +133,10 @@ dbTest('a link claim whose record the viewer cannot read is neither listed nor c
     const shown = stubCrm()
     shown.records.set('dc-1', crmRecord('deepcrm', 'dc-1', { displayName: 'Lead', emails: ['lead@example.cz'] }))
     const readable = contactsApp(prisma, seed, shown)
-    const visible = CommsContactSuggestionListResponseSchema.parse((await readable.get('/api/comms/contact-suggestions')).json().data)
+    const visible = CommsContactSuggestionListResponseSchema.parse((await readable.get('/api/v1/comms/contact-suggestions')).json().data)
     assert.equal(visible.total, 1)
     assert.equal(visible.rows[0]!.record?.displayName, 'Lead')
-    assert.equal(CommsContactCountsSchema.parse((await readable.get('/api/comms/contacts/counts')).json().data).suggestions, 1)
+    assert.equal(CommsContactCountsSchema.parse((await readable.get('/api/v1/comms/contacts/counts')).json().data).suggestions, 1)
   } finally {
     await seed.cleanup()
   }
@@ -159,8 +159,8 @@ dbTest('a viewer’s read asks the judge again under the viewer’s origin', asy
       data: { status: 'indexed', contentHash: contactNameContentHash('Jan Novák') },
     })
     api.as(seed.manager.id, UOA_IDENTITY)
-    assert.equal((await api.get(`/api/comms/contacts/${skipped.contactId}`)).statusCode, 200)
-    assert.equal((await api.get(`/api/comms/contacts/${indexed.contactId}`)).statusCode, 200)
+    assert.equal((await api.get(`/api/v1/comms/contacts/${skipped.contactId}`)).statusCode, 200)
+    assert.equal((await api.get(`/api/v1/comms/contacts/${indexed.contactId}`)).statusCode, 200)
 
     const jobs = await prisma.$queryRaw<Array<{ topic: string; payload: Record<string, unknown>; key: string }>>(Prisma.sql`
       SELECT topic, payload, idempotency_key AS key FROM queue_jobs

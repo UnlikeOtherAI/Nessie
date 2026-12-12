@@ -40,7 +40,7 @@ org A row left untouched.
 | Tasks | `GET /api/v1/tasks`, `GET …/:id` (404) | — | `resources-read.test.ts` |
 | Iterations | `GET /api/v1/tasks/projects/:id/iterations` (404) | — | `resources-read.test.ts` |
 | Threads / messages | `GET /api/threads/:id/messages` (404) | — | `resources-read.test.ts` |
-| Comms connections | `GET /api/comms/connections` (empty), `GET …/:id` (404) | — | `resources-read.test.ts` |
+| Comms connections | `GET /api/v1/comms/connections` (empty), `GET …/:id` (404) | — | `resources-read.test.ts` |
 | Workflow installations | `GET /api/workflow-installations` (empty) | — | `resources-read.test.ts` |
 | MCP instances | `GET /api/mcp/instances` (empty) | — | `resources-read.test.ts` |
 | Knowledge base | `GET /api/v1/knowledge/spaces` forwards the **caller's** org | — | `knowledge.test.ts` |

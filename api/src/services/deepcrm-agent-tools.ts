@@ -21,7 +21,7 @@ import {
 } from '@nessie/schemas'
 import { canEditAgent } from '@nessie/team-admin'
 
-import { visibleCommsTeamIds } from './comms/access.js'
+import { visibleCommsTeamIds } from '../sections/comms/public.js'
 
 /**
  * `GET /api/integrations/products/deep-crm/agent-tools?agentId=` — the

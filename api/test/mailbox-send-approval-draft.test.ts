@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerAgentEmailDraftRoutes } from '../src/routes/agent-email-draft.js'
+import { registerAgentEmailDraftRoutes } from '../src/sections/comms/routes/agent-email-draft.js'
 
 const APPROVAL_ID = '11111111-1111-4111-8111-111111111111'
 const ORGANIZATION_ID = '22222222-2222-4222-8222-222222222222'
@@ -45,10 +45,12 @@ const makeApp = (actorId: string, roles: string[] = []) => {
     },
   } as unknown as PrismaClient
   const app = Fastify()
-  registerAgentEmailDraftRoutes(app, {
-    prisma,
-    requireActorContext: () => context(actorId, roles),
-  } as never)
+  void app.register(async (scoped) => {
+    registerAgentEmailDraftRoutes(scoped, {
+      prisma,
+      requireActorContext: () => context(actorId, roles),
+    } as never)
+  }, { prefix: '/api/v1/comms' })
   return app
 }
 
@@ -58,7 +60,7 @@ test('the pinned mailbox approver receives every frozen recipient and body field
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
+      url: `/api/v1/comms/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
     })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, {
@@ -84,7 +86,7 @@ test('an organization owner who is not pinned cannot read the mailbox draft', as
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
+      url: `/api/v1/comms/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
     })
     assert.equal(response.statusCode, 404, response.body)
   } finally {
@@ -98,7 +100,7 @@ test('private preview responses are no-store, including an absent approval', asy
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
+      url: `/api/v1/comms/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
     })
     assert.equal(response.headers['cache-control'], 'private, no-store')
   } finally {

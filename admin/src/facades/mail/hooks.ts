@@ -44,7 +44,7 @@ export const useConnectedMailAccounts = (enabled = true) => {
     enabled,
     queryKey: connectedMailKeys.accounts(),
     queryFn: async () => ConnectedMailAccountRecordSchema.array().parse(
-      await apiClient.get('/api/mail/accounts'),
+      await apiClient.get('/api/v1/comms/mail/accounts'),
     ),
     refetchOnWindowFocus: true,
     staleTime: 0,
@@ -66,7 +66,7 @@ export const useConnectedMailThreads = (
       if (input.query) params.set('query', input.query)
       if (input.unreadOnly) params.set('unreadOnly', 'true')
       return ConnectedMailPageSchema(ConnectedMailThreadSummarySchema).parse(
-        await apiClient.get(`/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads?${params}`),
+        await apiClient.get(`/api/v1/comms/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads?${params}`),
       )
     },
   })
@@ -92,7 +92,7 @@ export const fetchConnectedMailConversation = async (
 ): Promise<ConnectedMailConversation> => {
   if (!address || !threadId) throw new Error(i18n.t('mailErrors.chooseConversation', { ns: 'mailConnections' }))
   return ConnectedMailConversationSchema.parse(await apiClient.get(
-    `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}`,
+    `/api/v1/comms/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}`,
   ))
 }
 
@@ -109,7 +109,7 @@ export type MailboxSendActionStatus = {
 }
 
 const mailMutationUrl = ({ accountId, source }: MailAddress, suffix: string): string =>
-  `/api/mail/accounts/${source}/${encodeURIComponent(accountId)}${suffix}`
+  `/api/v1/comms/mail/accounts/${source}/${encodeURIComponent(accountId)}${suffix}`
 
 export const useConnectedMailDraft = (address: MailAddress | null) => {
   const apiClient = useApiClient()
@@ -202,7 +202,7 @@ export const useConnectedMailUndo = (address: MailAddress | null) => {
   return useMutation({
     mutationFn: (draftId: string) => {
       if (!address || address.source !== 'gmail') throw new Error(i18n.t('mailErrors.undoUnavailable', { ns: 'mailConnections' }))
-      return apiClient.post<{ state: string }>(`/api/gmail/drafts/${encodeURIComponent(draftId)}/undo`, {})
+      return apiClient.post<{ state: string }>(`/api/v1/comms/gmail/drafts/${encodeURIComponent(draftId)}/undo`, {})
     },
   })
 }

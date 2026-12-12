@@ -54,10 +54,6 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
   [
-    'api/src/sections/identity/routes/account-grant-write.ts -> api/src/routes/mailbox-connections',
-    'Moves to sections/comms/public.ts when the comms section migrates (Phase 4).',
-  ],
-  [
     'api/src/sections/identity/routes/account-grant-write.ts -> api/src/routes/mcp/shared',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
@@ -183,6 +179,22 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
   ],
   [
     'api/src/sections/knowledge/services/librarian.ts -> api/src/services/tool-grants',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/comms/routes/comms/customer-authorities.ts -> api/src/db/seed-connectors',
+    'Moves to platform/db.ts or sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/comms/routes/comms/customer-authorities.ts -> api/src/services/deepcrm-activation',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/comms/routes/comms/customer-authorities.ts -> api/src/services/deepcrm-readiness',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/comms/routes/comms/customer-authorities.ts -> api/src/services/deepcrm-sync',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
 ])

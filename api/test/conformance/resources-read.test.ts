@@ -5,7 +5,7 @@ import { registerProjectRoutes } from '../../src/sections/tasks/routes/projects.
 import { registerTaskRoutes } from '../../src/sections/tasks/routes/tasks.js'
 import { registerIterationRoutes } from '../../src/sections/tasks/routes/iterations.js'
 import { registerThreadRoutes } from '../../src/routes/threads.js'
-import { registerCommsConnectionRoutes } from '../../src/routes/comms-connections.js'
+import { registerCommsConnectionRoutes } from '../../src/sections/comms/routes/comms-connections.js'
 import { registerWorkflowRoutes } from '../../src/routes/workflows.js'
 import { registerMcpRoutes } from '../../src/routes/mcp.js'
 import { IDS, foreignOwner, makeApp, seedTenants } from './harness.js'
@@ -143,13 +143,17 @@ test('comms connections: list is scoped to the caller\'s org + user', async () =
       createdAt: new Date('2026-07-01T00:00:00.000Z'),
     },
   ])
-  const app = makeApp(registerCommsConnectionRoutes, store, foreignOwner())
+  const app = makeApp((instance, deps) => {
+    void instance.register(async (scoped) => {
+      registerCommsConnectionRoutes(scoped, deps)
+    }, { prefix: '/api/v1/comms' })
+  }, store, foreignOwner())
 
-  const list = await app.inject({ method: 'GET', url: '/api/comms/connections' })
+  const list = await app.inject({ method: 'GET', url: '/api/v1/comms/connections' })
   assert.equal(list.statusCode, 200)
   assert.deepEqual((list.json() as { data: { connections: unknown[] } }).data.connections, [])
 
-  const byId = await app.inject({ method: 'GET', url: `/api/comms/connections/${IDS.connectionA}` })
+  const byId = await app.inject({ method: 'GET', url: `/api/v1/comms/connections/${IDS.connectionA}` })
   assert.equal(byId.statusCode, 404)
   await app.close()
 })

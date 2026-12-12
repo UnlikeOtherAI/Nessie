@@ -30,7 +30,7 @@ export type AgentEmailConfig = {
 export const useAgentEmailConfig = () => {
   const apiClient = useApiClient()
   return useQuery<AgentEmailConfig>({
-    queryFn: () => apiClient.get('/api/agent-email/config'),
+    queryFn: () => apiClient.get('/api/v1/comms/agent-email/config'),
     queryKey: agentMailboxKeys.config(),
     staleTime: 5 * 60_000,
   })
@@ -45,7 +45,7 @@ export const useAgentMailbox = (agentId: string | undefined) => {
     placeholderData: keepPreviousData,
     queryFn: async () => {
       try {
-        return await apiClient.get<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`)
+        return await apiClient.get<AgentMailboxRecord>(`/api/v1/comms/agents/${agentId}/mailbox`)
       } catch (error) {
         // No mailbox is a legitimate steady state, not an error to surface.
         if (error instanceof ApiClientError && error.status === 404) return null
@@ -71,7 +71,7 @@ export const useMailboxConversations = (
       const params = new URLSearchParams({ filter })
       if (cursor) params.set('cursor', cursor)
       return apiClient.getPage<EmailConversationRecord[]>(
-        `/api/agents/${agentId}/mailbox/conversations?${params.toString()}`,
+        `/api/v1/comms/agents/${agentId}/mailbox/conversations?${params.toString()}`,
       )
     },
     queryKey: agentMailboxKeys.conversations(agentId, filter, cursor),
@@ -88,7 +88,7 @@ export const useMailboxConversation = (
     placeholderData: keepPreviousData,
     queryFn: () =>
       apiClient.get(
-        `/api/agents/${agentId}/mailbox/conversations/${conversationId}/messages`,
+        `/api/v1/comms/agents/${agentId}/mailbox/conversations/${conversationId}/messages`,
       ),
     queryKey: agentMailboxKeys.conversation(agentId, conversationId),
   })
@@ -99,7 +99,7 @@ export const useCreateMailbox = (agentId: string | undefined) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: CreateAgentMailboxBody) =>
-      apiClient.post<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`, body),
+      apiClient.post<AgentMailboxRecord>(`/api/v1/comms/agents/${agentId}/mailbox`, body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
     },
@@ -111,7 +111,7 @@ export const useUpdateMailbox = (agentId: string | undefined) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: { sendPolicy?: AgentMailboxSendPolicy; displayName?: string | null }) =>
-      apiClient.patch<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`, body),
+      apiClient.patch<AgentMailboxRecord>(`/api/v1/comms/agents/${agentId}/mailbox`, body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
     },
@@ -122,7 +122,7 @@ export const useDeleteMailbox = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => apiClient.delete(`/api/agents/${agentId}/mailbox`),
+    mutationFn: () => apiClient.delete(`/api/v1/comms/agents/${agentId}/mailbox`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
     },

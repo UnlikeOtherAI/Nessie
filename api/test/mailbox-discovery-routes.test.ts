@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerMailboxConnectionRoutes } from '../src/routes/mailbox-connections.js'
+import { registerMailboxConnectionRoutes } from '../src/sections/comms/routes/mailbox-connections.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const USER_ID = '22222222-2222-4222-8222-222222222222'
@@ -42,11 +42,13 @@ const makeApp = (input: {
     },
   } as unknown as PrismaClient
   const app = Fastify()
-  registerMailboxConnectionRoutes(app, {
-    authSecret: 'test-secret',
-    prisma,
-    requireActorContext: () => actorContext(input.role),
-  } as never)
+  void app.register(async (scoped) => {
+    registerMailboxConnectionRoutes(scoped, {
+      authSecret: 'test-secret',
+      prisma,
+      requireActorContext: () => actorContext(input.role),
+    } as never)
+  }, { prefix: '/api/v1/comms' })
   return { app, seen }
 }
 
@@ -56,7 +58,7 @@ test('authenticated discovery returns a native provider result without probing a
   try {
     const response = await app.inject({
       method: 'POST',
-      url: '/api/mailbox-connections/discover',
+      url: '/api/v1/comms/mailbox-connections/discover',
       payload: { email: 'person@gmail.com' },
     })
     assert.equal(response.statusCode, 200, response.body)
@@ -73,7 +75,7 @@ test('discovery maps malformed addresses to a field-level 400', async () => {
   try {
     const response = await app.inject({
       method: 'POST',
-      url: '/api/mailbox-connections/discover',
+      url: '/api/v1/comms/mailbox-connections/discover',
       payload: { email: 'not-an-address' },
     })
     assert.equal(response.statusCode, 400, response.body)
@@ -89,7 +91,7 @@ test('discovery returns only the caller-owned personal or native duplicate hint'
   await own.app.ready()
   try {
     const response = await own.app.inject({
-      method: 'POST', url: '/api/mailbox-connections/discover', payload: { email: 'person@gmail.com' },
+      method: 'POST', url: '/api/v1/comms/mailbox-connections/discover', payload: { email: 'person@gmail.com' },
     })
     assert.deepEqual(response.json().data.existingConnection, {
       id: CONNECTION_ID, kind: 'mailbox_connection', scope: 'user',
@@ -102,7 +104,7 @@ test('discovery returns only the caller-owned personal or native duplicate hint'
   await native.app.ready()
   try {
     const response = await native.app.inject({
-      method: 'POST', url: '/api/mailbox-connections/discover', payload: { email: 'person@gmail.com' },
+      method: 'POST', url: '/api/v1/comms/mailbox-connections/discover', payload: { email: 'person@gmail.com' },
     })
     assert.deepEqual(response.json().data.existingConnection, {
       id: CONNECTION_ID, kind: 'comms_connection',
@@ -118,7 +120,7 @@ test('a manager sees a duplicate only in the explicitly selected shared-team tar
   try {
     const response = await app.inject({
       method: 'POST',
-      url: '/api/mailbox-connections/discover',
+      url: '/api/v1/comms/mailbox-connections/discover',
       payload: { email: 'person@fastmail.com', scope: 'team', teamId: TEAM_ID },
     })
     assert.deepEqual(response.json().data.existingConnection, {
@@ -135,7 +137,7 @@ test('a member receives no cross-user or cross-team duplicate existence hint', a
   try {
     const response = await app.inject({
       method: 'POST',
-      url: '/api/mailbox-connections/discover',
+      url: '/api/v1/comms/mailbox-connections/discover',
       payload: { email: 'person@gmail.com', scope: 'team', teamId: TEAM_ID },
     })
     assert.equal(response.statusCode, 200, response.body)

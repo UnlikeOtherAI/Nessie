@@ -3,10 +3,10 @@ import { test } from 'node:test'
 
 import { UoaDelegatedIdentityError, type DeepCrmMcpIdentityService } from '@nessie/runtime'
 
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
+import { CustomerProviderError } from '../src/sections/comms/services/comms/customer-provider.js'
 import {
   resolveCustomerProvider, type CustomerAuthority, type CustomerViewer,
-} from '../src/services/comms/customer-provider-resolution.js'
+} from '../src/sections/comms/services/comms/customer-provider-resolution.js'
 
 const authority: CustomerAuthority = {
   provider: 'deepcrm',

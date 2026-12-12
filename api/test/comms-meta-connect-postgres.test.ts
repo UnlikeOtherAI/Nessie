@@ -4,7 +4,7 @@ import test from 'node:test'
 import { AT_REST_SECRET_PURPOSE, openSecret } from '@nessie/runtime'
 import { MetaGraphError } from '@nessie/comms-meta'
 
-import { registerCommsMetaConnectRoutes } from '../src/routes/comms/meta-connect.js'
+import { registerCommsMetaConnectRoutes } from '../src/sections/comms/routes/comms/meta-connect.js'
 import {
   discoveredPage,
   fakeMetaRuntime,
@@ -23,18 +23,20 @@ type Runtime = ReturnType<typeof fakeMetaRuntime>
 
 const connectApp = (fixture: { prisma: MetaFixture['prisma']; organizationId: string }, userId: string, meta: Runtime | null) => {
   const app = metaApp()
-  registerCommsMetaConnectRoutes(app, metaRouteDeps(fixture, userId), meta)
+  void app.register(async (scoped) => {
+    registerCommsMetaConnectRoutes(scoped, metaRouteDeps(fixture, userId), meta)
+  }, { prefix: '/api/v1/comms' })
   return app
 }
 
 /** Start a sign-in and come back through the callback; answers the session id. */
 const signIn = async (app: ReturnType<typeof metaApp>) => {
-  const started = await app.inject(mutation('POST', '/api/comms/meta/connect'))
+  const started = await app.inject(mutation('POST', '/api/v1/comms/meta/connect'))
   assert.equal(started.statusCode, 200, started.body)
   const { authorizeUrl, sessionId } = started.json().data as { authorizeUrl: string; sessionId: string }
   const state = new URL(authorizeUrl).searchParams.get('state')!
   const callback = await app.inject({
-    method: 'GET', url: `/api/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
+    method: 'GET', url: `/api/v1/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
   })
   assert.equal(callback.statusCode, 302)
   assert.ok(callback.headers.location?.endsWith(`/comms/accounts/connect?session=${sessionId}`))
@@ -47,27 +49,27 @@ databaseTest('a connect session belongs to the person who started it, and expire
     const app = connectApp(fixture, fixture.memberId, meta)
     const outsiderApp = connectApp(fixture, fixture.outsiderId, meta)
     try {
-      const started = await app.inject(mutation('POST', '/api/comms/meta/connect'))
+      const started = await app.inject(mutation('POST', '/api/v1/comms/meta/connect'))
       assert.equal(started.statusCode, 200, started.body)
       const { authorizeUrl, sessionId } = started.json().data
       assert.equal(new URL(authorizeUrl).searchParams.get('redirect_uri'),
-        'https://api.example.test/api/comms/meta/callback')
-      const own = await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })
+        'https://api.example.test/api/v1/comms/meta/callback')
+      const own = await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })
       assert.equal(own.json().data.status, 'pending')
-      const theirs = await outsiderApp.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })
+      const theirs = await outsiderApp.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })
       assert.equal(theirs.statusCode, 404, 'another person gets not found, never forbidden')
       const unknown = await app.inject({
-        method: 'GET', url: '/api/comms/meta/connect/00000000-0000-4000-8000-000000000000',
+        method: 'GET', url: '/api/v1/comms/meta/connect/00000000-0000-4000-8000-000000000000',
       })
       assert.equal(unknown.statusCode, 404)
       await fixture.prisma.commsMetaConnectSession.update({
         where: { id: sessionId }, data: { expiresAt: new Date(Date.now() - 1000) },
       })
-      const expired = await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })
+      const expired = await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })
       assert.equal(expired.json().data.status, 'expired')
       const late = await app.inject({
         method: 'GET',
-        url: `/api/comms/meta/callback?code=x&state=${new URL(authorizeUrl).searchParams.get('state')}`,
+        url: `/api/v1/comms/meta/callback?code=x&state=${new URL(authorizeUrl).searchParams.get('state')}`,
       })
       assert.ok(late.headers.location?.endsWith('?error=state_invalid'), 'an expired state is refused')
     } finally {
@@ -80,16 +82,18 @@ databaseTest('a connect session belongs to the person who started it, and expire
 databaseTest('starting a sign-in needs an administrator, a browser origin and a configured app', async () => {
   await withMetaFixture(async (fixture) => {
     const member = metaApp()
-    registerCommsMetaConnectRoutes(member, metaRouteDeps(fixture, fixture.memberId, ['member']), fakeMetaRuntime())
+    await member.register(async (scoped) => {
+      registerCommsMetaConnectRoutes(scoped, metaRouteDeps(fixture, fixture.memberId, ['member']), fakeMetaRuntime())
+    }, { prefix: '/api/v1/comms' })
     const unconfigured = connectApp(fixture, fixture.memberId, null)
     try {
-      assert.equal((await member.inject(mutation('POST', '/api/comms/meta/connect'))).statusCode, 403)
-      const noOrigin = await unconfigured.inject({ method: 'POST', url: '/api/comms/meta/connect' })
+      assert.equal((await member.inject(mutation('POST', '/api/v1/comms/meta/connect'))).statusCode, 403)
+      const noOrigin = await unconfigured.inject({ method: 'POST', url: '/api/v1/comms/meta/connect' })
       assert.equal(noOrigin.statusCode, 403)
-      const refused = await unconfigured.inject(mutation('POST', '/api/comms/meta/connect', {}))
+      const refused = await unconfigured.inject(mutation('POST', '/api/v1/comms/meta/connect', {}))
       assert.equal(refused.statusCode, 503)
       assert.equal(refused.json().error.code, 'META_NOT_CONFIGURED')
-      const status = await unconfigured.inject({ method: 'GET', url: '/api/comms/meta/status' })
+      const status = await unconfigured.inject({ method: 'GET', url: '/api/v1/comms/meta/status' })
       assert.deepEqual(status.json().data, { configured: false, humanAgentWindow: false })
     } finally {
       await member.close()
@@ -117,14 +121,14 @@ databaseTest('the callback claims its state once and shows the accounts without 
     try {
       const { sessionId, state } = await signIn(app)
       const replay = await app.inject({
-        method: 'GET', url: `/api/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
+        method: 'GET', url: `/api/v1/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
       })
       assert.ok(replay.headers.location?.endsWith('?error=state_invalid'))
       assert.equal(meta.callsTo('exchangeCode').length, 1, 'the code is exchanged once')
       assert.deepEqual(meta.callsTo('exchangeCode')[0]!.input, {
-        code: 'one-time-code', redirectUri: 'https://api.example.test/api/comms/meta/callback',
+        code: 'one-time-code', redirectUri: 'https://api.example.test/api/v1/comms/meta/callback',
       })
-      const response = await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })
       const session = response.json().data
       assert.equal(session.status, 'authorized')
       for (const token of [newPage.accessToken, noTask.accessToken, connected.accessToken,
@@ -155,11 +159,11 @@ databaseTest('a refused, empty or failed sign-in is read from the session', asyn
     const outcome = async (meta: Runtime, query: string) => {
       const app = connectApp(fixture, fixture.memberId, meta)
       try {
-        const started = await app.inject(mutation('POST', '/api/comms/meta/connect'))
+        const started = await app.inject(mutation('POST', '/api/v1/comms/meta/connect'))
         const { authorizeUrl, sessionId } = started.json().data
         const state = new URL(authorizeUrl).searchParams.get('state')!
-        await app.inject({ method: 'GET', url: `/api/comms/meta/callback?state=${encodeURIComponent(state)}&${query}` })
-        return (await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })).json().data
+        await app.inject({ method: 'GET', url: `/api/v1/comms/meta/callback?state=${encodeURIComponent(state)}&${query}` })
+        return (await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })).json().data
       } finally {
         await app.close()
       }
@@ -193,7 +197,7 @@ databaseTest('completing creates the channels, the sealed credential, the grants
     const app = connectApp(fixture, fixture.memberId, meta)
     try {
       const { sessionId } = await signIn(app)
-      const completed = await app.inject(mutation('POST', `/api/comms/meta/connect/${sessionId}/complete`, {
+      const completed = await app.inject(mutation('POST', `/api/v1/comms/meta/connect/${sessionId}/complete`, {
         teamId: fixture.teamId,
         selections: [{ pageId: page.pageId, facebook: true, instagram: true }],
         repliesEnabled: true,
@@ -232,7 +236,7 @@ databaseTest('completing creates the channels, the sealed credential, the grants
         [{ pageId: page.pageId, pageToken: page.accessToken }])
       const session = await fixture.prisma.commsMetaConnectSession.findUniqueOrThrow({ where: { id: sessionId } })
       assert.deepEqual([session.status, session.discoveryCiphertext], ['completed', null])
-      const again = await app.inject(mutation('POST', `/api/comms/meta/connect/${sessionId}/complete`, {
+      const again = await app.inject(mutation('POST', `/api/v1/comms/meta/connect/${sessionId}/complete`, {
         teamId: fixture.teamId, selections: [{ pageId: page.pageId, facebook: true, instagram: false }],
         repliesEnabled: false,
       }))
@@ -253,10 +257,10 @@ databaseTest('a Page another organisation holds is refused, and a refusal keeps 
     const app = connectApp({ prisma: fixture.prisma, organizationId: other.organizationId }, other.adminId, meta)
     try {
       const { sessionId } = await signIn(app)
-      const session = (await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })).json().data
+      const session = (await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })).json().data
       assert.deepEqual(session.pages[0].facebook,
         { available: false, reason: 'connected_elsewhere', endpointId: null })
-      const refused = await app.inject(mutation('POST', `/api/comms/meta/connect/${sessionId}/complete`, {
+      const refused = await app.inject(mutation('POST', `/api/v1/comms/meta/connect/${sessionId}/complete`, {
         teamId: other.teamId, selections: [{ pageId: fixture.pageId, facebook: true, instagram: false }],
         repliesEnabled: true,
       }))
@@ -266,7 +270,7 @@ databaseTest('a Page another organisation holds is refused, and a refusal keeps 
       assert.equal(await fixture.prisma.commsEndpoint.count({ where: { organizationId: other.organizationId } }), 0)
       const kept = await fixture.prisma.commsMetaConnectSession.findUniqueOrThrow({ where: { id: sessionId } })
       assert.equal(kept.status, 'authorized', 'the person can change the selection and try again')
-      const foreignTeam = await app.inject(mutation('POST', `/api/comms/meta/connect/${sessionId}/complete`, {
+      const foreignTeam = await app.inject(mutation('POST', `/api/v1/comms/meta/connect/${sessionId}/complete`, {
         teamId: fixture.teamId, selections: [{ pageId: fixture.pageId, facebook: true, instagram: false }],
         repliesEnabled: true,
       }))
@@ -293,10 +297,10 @@ databaseTest('reconnecting replaces the credential and returns a disconnected ch
     const app = connectApp(fixture, fixture.memberId, meta)
     try {
       const { sessionId } = await signIn(app)
-      const session = (await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })).json().data
+      const session = (await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })).json().data
       assert.deepEqual(session.pages[0].facebook,
         { available: true, reason: null, endpointId: fixture.facebookEndpointId })
-      const completed = await app.inject(mutation('POST', `/api/comms/meta/connect/${sessionId}/complete`, {
+      const completed = await app.inject(mutation('POST', `/api/v1/comms/meta/connect/${sessionId}/complete`, {
         teamId: fixture.teamId, selections: [{ pageId: fixture.pageId, facebook: true, instagram: false }],
         repliesEnabled: false,
       }))
