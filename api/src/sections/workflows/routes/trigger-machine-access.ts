@@ -10,7 +10,7 @@ import { z } from 'zod'
 
 import { NonEmptyStringSchema } from '../../../platform/contracts.js'
 import { parseRequest, sendApiError, sendCreated } from '../../../platform/http.js'
-import { sendExecutorError } from '../../../routes/executor-route-errors.js'
+import { sendExecutorError } from '../../executors/public.js'
 import type { WorkflowsSectionDeps } from '../deps.js'
 
 export type TriggerMachineAccessRoutesDeps = Pick<
@@ -32,7 +32,7 @@ const TriggerIdParamsSchema = z.object({ triggerId: NonEmptyStringSchema })
  * confirmation token to the author's own browser, as preparing any executor
  * access change does, and the card that says in plain words what they would
  * agree to; they confirm it through `POST
- * /api/executor-access-changes/:id/confirm` with their password, which
+ * /api/v1/executors/access-changes/:id/confirm` with their password, which
  * applies every machine's assignment, grant and tool enablement and the
  * policy in one transaction.
  */

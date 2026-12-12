@@ -2,7 +2,7 @@ import { authorizeExecutorDaemonControlCall } from '@nessie/executor-manage'
 import type { FastifyInstance } from 'fastify'
 
 import { createApiResponse, parseRequest } from '../../../platform/http.js'
-import { sendExecutorError } from '../../../routes/executor-route-errors.js'
+import { sendExecutorError } from '../../executors/public.js'
 import {
   LocalInferenceExecutorHostBodySchema,
   LocalInferenceExecutorHostSchema,

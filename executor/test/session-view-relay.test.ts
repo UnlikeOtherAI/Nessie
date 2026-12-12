@@ -17,7 +17,7 @@ test('terminal relay signs HTTP exchanges, uploads only demanded screens and dro
   let serverFailure: unknown
   const server = createServer(async (incoming, response) => {
     try {
-      assert.equal(incoming.url, '/api/executor-daemon/session-views')
+      assert.equal(incoming.url, '/api/v1/executors/daemon/session-views')
       const chunks = []
       for await (const chunk of incoming) chunks.push(Buffer.from(chunk))
       const body = ExecutorSessionViewExchangeSchema.parse(JSON.parse(Buffer.concat(chunks).toString()))

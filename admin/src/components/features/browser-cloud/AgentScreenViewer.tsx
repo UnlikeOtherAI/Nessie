@@ -64,7 +64,7 @@ const canvasUrl = (sessionId: string, token: string): string => {
   const base = getBaseUrl()
   const url = base ? new URL(base) : new URL(window.location.href)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
-  url.pathname = `/api/browser-sessions/${sessionId}/canvas`
+  url.pathname = `/api/v1/executors/browser-sessions/${sessionId}/canvas`
   url.searchParams.set('token', token)
   return url.toString()
 }

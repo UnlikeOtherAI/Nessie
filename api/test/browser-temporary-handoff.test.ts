@@ -16,7 +16,7 @@ import {
   sweepExpiredTemporaryBrowserLoginCards,
 } from '../src/sections/agents/services/agent-card-sweep.js'
 import { requestRunCancellation } from '../src/sections/agents/services/runs.js'
-import { findTemporaryBrowserLoginCardForViewer } from '../src/services/browser-login-card-selection.js'
+import { findTemporaryBrowserLoginCardForViewer } from '../src/sections/executors/services/browser-login-card-selection.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

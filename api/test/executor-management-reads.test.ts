@@ -9,9 +9,9 @@ import {
 } from '@nessie/executor-manage'
 import { AuthorizedActionContextSchema, ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
 import { applyExecutorAgentPolicyChange } from '@nessie/team-admin'
-import { getExecutorAttentionSummary, listExecutorAgentAccess } from '../src/services/executor-management-reads.js'
-import { registerExecutorRoutes } from '../src/routes/executors.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import { getExecutorAttentionSummary, listExecutorAgentAccess } from '../src/sections/executors/public.js'
+import { registerExecutorRoutes } from '../src/sections/executors/routes/executors.js'
+import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const signal = <T>() => {
@@ -40,9 +40,11 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
-  registerExecutorRoutes(app, {
-    prisma, requireActorContext: () => actor, requireUserActor: () => true,
-  } as unknown as RouteDeps)
+  await app.register(async (scoped) => {
+    registerExecutorRoutes(scoped, {
+      prisma, requireActorContext: () => actor, requireUserActor: () => true,
+    } as unknown as ExecutorsSectionDeps)
+  }, { prefix: '/api/v1/executors' })
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Executor list test' } })
     await prisma.user.createMany({ data: [userId, otherUserId].map((id) => ({ id, email: `${id}@example.test`, displayName: id })) })
@@ -56,7 +58,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     const prepared = await prepareExecutorAccessChange(prisma, actor, {
       executorId, change: { kind: 'descriptor_review', revision: 1, status: 'active' },
     })
-    const reviewUrl = `/api/executor-access-changes/${prepared.accessChangeId}`
+    const reviewUrl = `/api/v1/executors/access-changes/${prepared.accessChangeId}`
     const unavailable = await app.inject({ method: 'GET', url: reviewUrl })
     assert.equal(unavailable.statusCode, 200)
     assert.equal(unavailable.json().data.verificationMethod, 'unavailable')
@@ -85,7 +87,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
       authorizationRevision: 1, updatedByUserId: userId,
     } })
     const first = await listExecutorAgentAccess(prisma, actor, executorId, { limit: 1 })
-    const routed = await app.inject({ method: 'GET', url: `/api/executors/${executorId}/agents?limit=1` })
+    const routed = await app.inject({ method: 'GET', url: `/api/v1/executors/${executorId}/agents?limit=1` })
     assert.equal(routed.statusCode, 200)
     assert.deepEqual(routed.json(), first)
     assert.equal(first.meta.total, 3, 'neither another person’s private agent nor a deleted agent leaks in the count')
@@ -155,7 +157,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     } })
     const continuations = await prisma.executorContinuation.count({ where: { executorId } })
     const direct = (agentId: string, state: string) => app.inject({ method: 'PUT',
-      url: `/api/executors/${executorId}/agents`, payload: { agentId, state },
+      url: `/api/v1/executors/${executorId}/agents`, payload: { agentId, state },
     })
     assert.equal((await direct(ids[4]!, 'allowed')).statusCode, 200, 'assignment needs no password or review')
     assert.equal(await prisma.executorPrivateAssignment.count({ where: { executorId, agentId: ids[4] } }), 1)
@@ -187,9 +189,11 @@ dbTest('agent policy and executor access commit together only after a valid cont
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
-  registerExecutorRoutes(app, {
-    prisma, requireActorContext: () => actor, requireUserActor: () => true,
-  } as unknown as RouteDeps)
+  await app.register(async (scoped) => {
+    registerExecutorRoutes(scoped, {
+      prisma, requireActorContext: () => actor, requireUserActor: () => true,
+    } as unknown as ExecutorsSectionDeps)
+  }, { prefix: '/api/v1/executors' })
   const prepare = (state: 'allowed' | 'denied') => prepareExecutorAccessChange(prisma, actor, {
     executorId, change: { kind: 'agent_executor_access', agentId, state },
   })
@@ -246,7 +250,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
       })
       const before = await snapshot()
       const response = await app.inject({
-        method: 'POST', url: `/api/executor-access-changes/${prepared.accessChangeId}/confirm`,
+        method: 'POST', url: `/api/v1/executors/access-changes/${prepared.accessChangeId}/confirm`,
         payload: { confirmationToken: reason === 'wrong_token' ? 'x'.repeat(43) : prepared.confirmationToken },
       })
       assert.ok(response.statusCode >= 400 && response.statusCode < 500, `${reason}: ${response.body}`)

@@ -12,3 +12,4 @@ export {
   type RateLimitBucketName,
 } from '../routes/auth-rate-limit.js'
 export type { RateLimiter, RateLimitRule } from '../services/rate-limit.js'
+export { canonicalizeIpIdentity } from '../services/rate-limit-identity.js'

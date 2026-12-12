@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   browserSessionIsShared,
   viewerMaySeeCloudBrowserSession,
-} from '../src/routes/browser-cloud.js'
+} from '../src/sections/executors/routes/browser-cloud.js'
 
 const unsignedAgentRun = {
   agentBrowserId: 'browser-1',

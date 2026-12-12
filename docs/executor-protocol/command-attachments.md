@@ -31,7 +31,7 @@ carries these references.
 
 ## The request
 
-`POST /api/executor-daemon/commands/attachment`
+`POST /api/v1/executors/daemon/commands/attachment`
 (`ExecutorDaemonCommandAttachmentRequestSchema`):
 
 ```json

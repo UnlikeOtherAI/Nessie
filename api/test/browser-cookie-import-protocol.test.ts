@@ -7,7 +7,7 @@ import { canonicalExecutorJson } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
-import { registerBrowserCookieImportRoutes } from '../src/routes/browser-cookie-imports.js'
+import { registerBrowserCookieImportRoutes } from '../src/sections/executors/routes/browser-cookie-imports.js'
 
 const executorId = '11111111-1111-4111-8111-111111111111'
 const requestId = '22222222-2222-4222-8222-222222222222'
@@ -126,12 +126,14 @@ const appWithProtocol = async (harness: ReturnType<typeof protocolHarness>) => {
     prisma: harness.prisma,
     rateLimiter: { guard: async () => ({ allowed: true }) } as never,
   } as never)
-  registerBrowserCookieImportRoutes(harness.app, {
-    authSecret: 'test-auth-secret-for-cookie-import-protocol',
-    browserCookieImporter: harness.importer,
-    prisma: harness.prisma,
-    privateImportTargetLoader: async () => ({ agentName: 'Private agent', agentOwnerUserId: 'user-1' }),
-  } as never)
+  await harness.app.register(async (scoped) => {
+    registerBrowserCookieImportRoutes(scoped, {
+      authSecret: 'test-auth-secret-for-cookie-import-protocol',
+      browserCookieImporter: harness.importer,
+      prisma: harness.prisma,
+      privateImportTargetLoader: async () => ({ agentName: 'Private agent', agentOwnerUserId: 'user-1' }),
+    } as never)
+  }, { prefix: '/api/v1/executors' })
   await harness.app.ready()
   return harness.app
 }
@@ -141,14 +143,14 @@ test('signed cookie import daemon calls bypass global session auth and can be us
   const app = await appWithProtocol(harness)
   try {
     const poll = await app.inject({
-      method: 'POST', url: '/api/executor-daemon/browser-cookie-imports/pending', payload: signedPoll(harness),
+      method: 'POST', url: '/api/v1/executors/daemon/browser-cookie-imports/pending', payload: signedPoll(harness),
     })
     assert.equal(poll.statusCode, 200)
     assert.equal(poll.json().data.offer.requestId, requestId)
     assert.equal(harness.authenticateCalls(), 0)
 
     const first = await app.inject({
-      method: 'POST', url: '/api/executor-daemon/browser-cookie-imports/upload', payload: signedUpload(harness),
+      method: 'POST', url: '/api/v1/executors/daemon/browser-cookie-imports/upload', payload: signedUpload(harness),
     })
     assert.equal(first.statusCode, 200)
     assert.deepEqual(first.json().data, { status: 'imported' })
@@ -157,7 +159,7 @@ test('signed cookie import daemon calls bypass global session auth and can be us
     assert.equal(harness.state(), 'imported')
 
     const replay = await app.inject({
-      method: 'POST', url: '/api/executor-daemon/browser-cookie-imports/upload', payload: signedUpload(harness),
+      method: 'POST', url: '/api/v1/executors/daemon/browser-cookie-imports/upload', payload: signedUpload(harness),
     })
     assert.equal(replay.statusCode, 409)
     assert.equal(replay.json().error.code, 'BROWSER_COOKIE_IMPORT_UNAVAILABLE')
@@ -173,7 +175,7 @@ test('a signed import request from a fenced connection epoch is refused', async 
   const app = await appWithProtocol(harness)
   try {
     const response = await app.inject({
-      method: 'POST', url: '/api/executor-daemon/browser-cookie-imports/pending', payload: signedPoll(harness, '7'),
+      method: 'POST', url: '/api/v1/executors/daemon/browser-cookie-imports/pending', payload: signedPoll(harness, '7'),
     })
     assert.equal(response.statusCode, 401)
     assert.equal(response.json().error.code, 'EXECUTOR_CONNECTION_FENCED')

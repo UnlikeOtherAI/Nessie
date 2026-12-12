@@ -12,8 +12,8 @@ import {
   AgentCardResponseError,
   respondToAgentCard,
 } from "../src/sections/agents/services/agent-card-response.js";
-import { findBrowserLoginCardForViewer } from "../src/services/browser-login-card-selection.js";
-import { registerBrowserCloudRoutes } from "../src/routes/browser-cloud.js";
+import { findBrowserLoginCardForViewer } from "../src/sections/executors/services/browser-login-card-selection.js";
+import { registerBrowserCloudRoutes } from "../src/sections/executors/routes/browser-cloud.js";
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip;
 
@@ -297,19 +297,21 @@ runDatabaseTest(
       },
     });
     const strangerApp = Fastify();
-    registerBrowserCloudRoutes(strangerApp, {
-      ...deps,
-      requireActorContext: () => ({
-        actionContext: { requestId: `foreign-${suffix}` },
-        actor: { actorId: stranger.id, actorType: "user", roles: ["member"] },
-        tenant: { organizationId: organization.id },
-      }),
-      requireOwner: () => true,
-      requireUserActor: () => true,
-    } as never);
+    await strangerApp.register(async (scoped) => {
+      registerBrowserCloudRoutes(scoped, {
+        ...deps,
+        requireActorContext: () => ({
+          actionContext: { requestId: `foreign-${suffix}` },
+          actor: { actorId: stranger.id, actorType: "user", roles: ["member"] },
+          tenant: { organizationId: organization.id },
+        }),
+        requireOwner: () => true,
+        requireUserActor: () => true,
+      } as never);
+    }, { prefix: "/api/v1/executors" });
     const foreign = await strangerApp.inject({
       method: "DELETE",
-      url: `/api/browser-sessions/${session.id}`,
+      url: `/api/v1/executors/browser-sessions/${session.id}`,
     });
     assert.equal(
       foreign.statusCode,
@@ -320,7 +322,7 @@ runDatabaseTest(
       (
         await strangerApp.inject({
           method: "GET",
-          url: `/api/browser-sessions/${ephemeral.id}`,
+          url: `/api/v1/executors/browser-sessions/${ephemeral.id}`,
         })
       ).statusCode,
       404,
@@ -330,24 +332,26 @@ runDatabaseTest(
       (
         await strangerApp.inject({
           method: "POST",
-          url: `/api/browser-sessions/${preLoginEphemeral.id}/control`,
+          url: `/api/v1/executors/browser-sessions/${preLoginEphemeral.id}/control`,
         })
       ).statusCode,
       404,
       "a stranger cannot claim an ephemeral session before sign-in",
     );
     const requesterApp = Fastify();
-    registerBrowserCloudRoutes(requesterApp, {
-      ...deps,
-      requireActorContext: () => actorContext,
-      requireOwner: () => true,
-      requireUserActor: () => true,
-    } as never);
+    await requesterApp.register(async (scoped) => {
+      registerBrowserCloudRoutes(scoped, {
+        ...deps,
+        requireActorContext: () => actorContext,
+        requireOwner: () => true,
+        requireUserActor: () => true,
+      } as never);
+    }, { prefix: "/api/v1/executors" });
     assert.equal(
       (
         await requesterApp.inject({
           method: "GET",
-          url: `/api/browser-sessions/${ephemeral.id}`,
+          url: `/api/v1/executors/browser-sessions/${ephemeral.id}`,
         })
       ).statusCode,
       200,
@@ -357,7 +361,7 @@ runDatabaseTest(
       (
         await requesterApp.inject({
           method: "POST",
-          url: `/api/browser-sessions/${ephemeral.id}/control`,
+          url: `/api/v1/executors/browser-sessions/${ephemeral.id}/control`,
         })
       ).statusCode,
       200,
@@ -367,7 +371,7 @@ runDatabaseTest(
       (
         await requesterApp.inject({
           method: "DELETE",
-          url: `/api/browser-sessions/${ephemeral.id}`,
+          url: `/api/v1/executors/browser-sessions/${ephemeral.id}`,
         })
       ).statusCode,
       204,
@@ -385,7 +389,7 @@ runDatabaseTest(
       (
         await requesterApp.inject({
           method: "POST",
-          url: `/api/browser-sessions/${preLoginEphemeral.id}/control`,
+          url: `/api/v1/executors/browser-sessions/${preLoginEphemeral.id}/control`,
         })
       ).statusCode,
       200,
@@ -402,7 +406,7 @@ runDatabaseTest(
       (
         await strangerApp.inject({
           method: "GET",
-          url: `/api/browser-sessions/${preLoginEphemeral.id}`,
+          url: `/api/v1/executors/browser-sessions/${preLoginEphemeral.id}`,
         })
       ).statusCode,
       404,
@@ -416,7 +420,7 @@ runDatabaseTest(
       (
         await requesterApp.inject({
           method: "GET",
-          url: `/api/browser-sessions/${preLoginEphemeral.id}`,
+          url: `/api/v1/executors/browser-sessions/${preLoginEphemeral.id}`,
         })
       ).statusCode,
       404,
@@ -426,7 +430,7 @@ runDatabaseTest(
       (
         await requesterApp.inject({
           method: "POST",
-          url: `/api/browser-sessions/${preLoginEphemeral.id}/control`,
+          url: `/api/v1/executors/browser-sessions/${preLoginEphemeral.id}/control`,
         })
       ).statusCode,
       404,
@@ -436,7 +440,7 @@ runDatabaseTest(
       (
         await requesterApp.inject({
           method: "DELETE",
-          url: `/api/browser-sessions/${preLoginEphemeral.id}/control`,
+          url: `/api/v1/executors/browser-sessions/${preLoginEphemeral.id}/control`,
         })
       ).statusCode,
       204,

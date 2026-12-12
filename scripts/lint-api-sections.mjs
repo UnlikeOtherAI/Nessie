@@ -30,28 +30,12 @@ const SECTIONS_ROOT = 'api/src/sections'
 // entry the moment the target section moves under `api/src/sections/`.
 const LEGACY_SECTION_ALLOWLIST = new Map([
   [
-    'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
-    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
-  ],
-  [
-    'api/src/sections/identity/routes/account-grant-write.ts -> api/src/routes/executor-agent-access-change',
-    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
-  ],
-  [
-    'api/src/sections/identity/routes/account-grant-write.ts -> api/src/routes/executor-route-errors',
-    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
-  ],
-  [
     'api/src/sections/identity/routes/account-grant-write.ts -> api/src/routes/mcp/shared',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
   [
     'api/src/sections/identity/routes/auth-login.ts -> api/src/services/integrations',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
-  ],
-  [
-    'api/src/sections/identity/services/accounts/account-grants-read.ts -> api/src/services/executor-management-reads',
-    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
   [
     'api/src/sections/identity/services/uoa-team-switch.ts -> api/src/services/integrations',
@@ -82,10 +66,6 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
   [
-    'api/src/sections/workflows/routes/trigger-machine-access.ts -> api/src/routes/executor-route-errors',
-    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
-  ],
-  [
     'api/src/sections/workflows/services/approvals.ts -> api/src/services/deepcrm-readiness',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
@@ -108,14 +88,6 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
   [
     'api/src/sections/agents/routes/agents.ts -> api/src/routes/knowledge-base-access',
     'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
-  ],
-  [
-    'api/src/sections/agents/services/agent-card-response.ts -> api/src/services/browser-login-handover',
-    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
-  ],
-  [
-    'api/src/sections/agents/services/agent-card-secret-placement.ts -> api/src/services/browserbase-card-connection',
-    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
   ],
   [
     'api/src/sections/agents/services/agent-card-secret-placement.ts -> api/src/services/infisical-vault',

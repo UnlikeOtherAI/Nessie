@@ -369,7 +369,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Executors</td>
-          <td><code>/api/executors</code>, <code>/api/execution-environment-templates</code></td>
+          <td><code>/api/v1/executors</code>, <code>/api/v1/executors/environments/templates</code></td>
           <td>The machines agents work on, their environments, and the daemon pairing channel.</td>
         </tr>
         <tr>

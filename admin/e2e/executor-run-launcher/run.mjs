@@ -67,8 +67,8 @@ const openCase = async (browser, { localAppsReady, width }) => {
     if (path.startsWith('/api/v1/identity/auth/')) {
       return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'fixture' } } })
     }
-    if (path === '/api/executor-leases' && request.method() === 'GET') return respond([])
-    if (path === '/api/executor-availability') {
+    if (path === '/api/v1/executors/leases' && request.method() === 'GET') return respond([])
+    if (path === '/api/v1/executors/availability') {
       availability.push(body)
       const localApps = JSON.stringify(body.operationKeys) === JSON.stringify(LOCAL_APPS)
       if (localApps && localAppsReady) {
@@ -91,7 +91,7 @@ const openCase = async (browser, { localAppsReady, width }) => {
         }],
       })
     }
-    if (path === `/api/threads/${THREAD_ID}/executor-runs`) {
+    if (path === `/api/v1/executors/threads/${THREAD_ID}/runs`) {
       launches.push(body)
       const runId = uuid('d7')
       return respond({

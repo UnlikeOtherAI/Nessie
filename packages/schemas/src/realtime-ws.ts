@@ -493,7 +493,7 @@ export type TaskActivityEvent = z.infer<typeof TaskActivityEventSchema>
  * One of the recipient's own executor conversation leases was opened, used,
  * or ended. Published only on the holder's `user` scope — never a channel —
  * because a lease names a machine the rest of the room may not know about;
- * and ids only, so the client's refetch of `GET /api/executor-leases` stays
+ * and ids only, so the client's refetch of `GET /api/v1/executors/leases` stays
  * the one place the lease is read.
  */
 export const ExecutorLeaseChangedEventSchema = z.object({

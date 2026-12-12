@@ -97,7 +97,7 @@ const decodedBase64Length = (value: string): number =>
   (value.length / 4) * 3 - (value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0)
 
 /**
- * `POST /api/executor-daemon/commands/attachment`, signed under the daemon's
+ * `POST /api/v1/executors/daemon/commands/attachment`, signed under the daemon's
  * `attachment` domain over `{connectionEpoch, executorId, attachment}`. The
  * signature does not cover `dataBase64`; it covers `attachment.digest`, which
  * the control plane recomputes from the decoded bytes.

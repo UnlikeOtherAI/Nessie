@@ -52,7 +52,7 @@ const detail = (fixture, state) => ({
 })
 
 const installMediatedFixture = async (page, fixture, state) => {
-  await page.route('**/api/threads/**/browser-sessions?active=1', (route) => json(route, {
+  await page.route('**/api/v1/executors/browser-sessions/threads/**?active=1', (route) => json(route, {
     sessions: [{
       agentId: fixture.agentId, agentName: fixture.agentName,
       controlledByUserId: state.controller ? fixture.userId : null,
@@ -60,13 +60,13 @@ const installMediatedFixture = async (page, fixture, state) => {
       startedAt: '2036-09-07T11:00:00.000Z', status: 'active',
     }],
   }))
-  await page.route(`**/api/browser-sessions/${SESSION_ID}`, (route) => json(route, detail(fixture, state)))
-  await page.route(`**/api/browser-sessions/${SESSION_ID}/screenshot`, (route) => json(route, { imageDataUrl: FRAME }))
-  await page.route(`**/api/browser-sessions/${SESSION_ID}/control`, (route) => {
+  await page.route(`**/api/v1/executors/browser-sessions/${SESSION_ID}`, (route) => json(route, detail(fixture, state)))
+  await page.route(`**/api/v1/executors/browser-sessions/${SESSION_ID}/screenshot`, (route) => json(route, { imageDataUrl: FRAME }))
+  await page.route(`**/api/v1/executors/browser-sessions/${SESSION_ID}/control`, (route) => {
     if (route.request().method() === 'POST') state.controller = true
     return route.fulfill({ status: 204 })
   })
-  await page.route(`**/api/browser-sessions/${SESSION_ID}/home`, (route) => {
+  await page.route(`**/api/v1/executors/browser-sessions/${SESSION_ID}/home`, (route) => {
     state.homeRequests = (state.homeRequests ?? 0) + 1
     if (state.homeFailure) {
       return route.fulfill({
