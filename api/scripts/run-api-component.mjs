@@ -136,8 +136,16 @@ export function buildComponentRunnerPlan(rawArgs, env = process.env, apiDir = de
     }
     // The T3 shard exchanges live, five-second permits with guarded child processes.
     // Run its DB files serially so discovery and Prisma do not starve those exchanges.
-    if (mode !== 'unit' && componentIds.includes('t3-sessions')) return ['--test-concurrency=1']
+    if (mode !== 'unit' && componentIds.includes('t3-sessions') && componentIds.length === 1) {
+      return ['--test-concurrency=1']
+    }
     if (mode === 'unit') return ['--test-concurrency=4']
+    const envConc = String(env.CI_API_DB_CONCURRENCY ?? (env.CI ? '3' : '')).trim()
+    if (envConc) {
+      const parsed = Number(envConc)
+      if (!Number.isInteger(parsed) || parsed < 1) throw new Error(`Invalid CI_API_DB_CONCURRENCY "${envConc}"`)
+      return [`--test-concurrency=${parsed}`]
+    }
     return []
   })()
 
@@ -172,8 +180,37 @@ export function buildComponentRunnerPlan(rawArgs, env = process.env, apiDir = de
   }
 }
 
-function main() {
-  const plan = buildComponentRunnerPlan(process.argv.slice(2))
+function runSpawnedPlan(plan) {
+  return new Promise((resolveRun, rejectRun) => {
+    const child = spawn(plan.executable, plan.args, {
+      cwd: plan.cwd,
+      shell: false,
+      stdio: 'inherit',
+      windowsHide: true,
+    })
+
+    const forwardSignal = signal => {
+      if (!child.killed) child.kill(signal)
+    }
+    process.on('SIGINT', forwardSignal)
+    process.on('SIGTERM', forwardSignal)
+
+    child.on('error', error => {
+      process.off('SIGINT', forwardSignal)
+      process.off('SIGTERM', forwardSignal)
+      rejectRun(error)
+    })
+    child.on('close', (code, signal) => {
+      process.off('SIGINT', forwardSignal)
+      process.off('SIGTERM', forwardSignal)
+      resolveRun(signal ? 1 : (code ?? 1))
+    })
+  })
+}
+
+async function main() {
+  const rawArgs = process.argv.slice(2)
+  const plan = buildComponentRunnerPlan(rawArgs)
   if (plan.list) {
     process.stdout.write(`${plan.testFiles.join('\n')}\n`)
     return
@@ -187,39 +224,38 @@ function main() {
     return
   }
 
-  const child = spawn(plan.executable, plan.args, {
-    cwd: plan.cwd,
-    shell: false,
-    stdio: 'inherit',
-    windowsHide: true,
-  })
-
-  const forwardSignal = signal => {
-    if (!child.killed) child.kill(signal)
-  }
-  process.on('SIGINT', forwardSignal)
-  process.on('SIGTERM', forwardSignal)
-
-  child.on('error', error => {
-    console.error(error instanceof Error ? error.message : String(error))
-    process.exit(1)
-  })
-  child.on('close', (code, signal) => {
-    process.off('SIGINT', forwardSignal)
-    process.off('SIGTERM', forwardSignal)
-    if (signal) {
-      process.exit(1)
+  // When a packed DB shard mixes `t3-sessions` (which must run serially) with
+  // parallel-safe components, run the parallel components at bounded DB
+  // concurrency first and `t3-sessions` alone at concurrency=1 so `t3-sessions`
+  // never drags sibling components down to serial execution.
+  if (plan.mode !== 'unit' && !plan.shard && plan.componentIds.includes('t3-sessions') && plan.componentIds.length > 1) {
+    const parallelIds = plan.componentIds.filter(id => id !== 't3-sessions')
+    const baseOpts = [`--mode=${plan.mode}`]
+    const parallelPlan = buildComponentRunnerPlan([parallelIds.join(','), ...baseOpts])
+    if (parallelPlan.testCount > 0) {
+      const code = await runSpawnedPlan(parallelPlan)
+      if (code !== 0) {
+        process.exit(code)
+        return
+      }
+    }
+    const serialPlan = buildComponentRunnerPlan(['t3-sessions', ...baseOpts])
+    if (serialPlan.testCount > 0) {
+      const code = await runSpawnedPlan(serialPlan)
+      process.exit(code)
       return
     }
-    process.exit(code ?? 1)
-  })
+    process.exit(0)
+    return
+  }
+
+  const code = await runSpawnedPlan(plan)
+  process.exit(code)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  try {
-    main()
-  } catch (error) {
+  main().catch(error => {
     console.error(error instanceof Error ? error.message : String(error))
     process.exit(1)
-  }
+  })
 }

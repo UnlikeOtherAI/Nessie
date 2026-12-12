@@ -223,6 +223,16 @@ test('run-api-component.mjs supports --dry-run, --list, sharding, safe Windows a
   assert.deepEqual(t3Plan.args.slice(0, 5),
     ['--test', '--import', 'tsx', '--test-concurrency=1', '--test-shard=2/2'])
 
+  // In CI (where containers use soft --cpus quotas and os.availableParallelism()
+  // returns host CPUs), DB shards default to bounded concurrency=3 instead of
+  // spawning host-CPU-count workers per shard.
+  const ciDbPlan = buildComponentRunnerPlan(['foundation', '--mode=db', '--dry-run'], { CI: 'true' }, apiDir)
+  assert.deepEqual(ciDbPlan.args.slice(0, 4), ['--test', '--import', 'tsx', '--test-concurrency=3'])
+  const ciCustomPlan = buildComponentRunnerPlan(['foundation', '--mode=db', '--dry-run'], { CI: 'true', CI_API_DB_CONCURRENCY: '2' }, apiDir)
+  assert.deepEqual(ciCustomPlan.args.slice(0, 4), ['--test', '--import', 'tsx', '--test-concurrency=2'])
+  const ciUnitPlan = buildComponentRunnerPlan(['foundation', '--mode=unit', '--dry-run'], { CI: 'true' }, apiDir)
+  assert.deepEqual(ciUnitPlan.args.slice(0, 4), ['--test', '--import', 'tsx', '--test-concurrency=4'])
+
   for (const badArgs of [['unknown-comp'], [], ['finance', '--shard=0/2'], ['finance', '--shard=4/3'], ['finance', '--nope']]) {
     const bad = spawnSync(process.execPath, [runnerCli, ...badArgs], { cwd: apiDir, encoding: 'utf8' })
     assert.notEqual(bad.status, 0, `expected failure for ${badArgs.join(' ')}`)
