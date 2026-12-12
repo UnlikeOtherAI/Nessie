@@ -1,5 +1,5 @@
 import type { CanonicalAgentCore } from '@nessie/knowledge'
-import { VoiceSessionError } from './voice-session.js'
+import { VoiceSessionError } from './voice-session-caps.js'
 
 export const voiceAgentCore = async (
   agent: { systemManaged: boolean; speakingStyle?: string | null; systemPrompt?: string | null },

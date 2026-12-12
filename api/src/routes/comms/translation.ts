@@ -10,7 +10,7 @@ import { SelectedTeamManagementError } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { sendContactActionError } from '../../services/comms/contacts/errors.js'
+import { sendContactActionError } from './contact-errors.js'
 import { CommsTranslationError } from '../../services/comms/translation.js'
 import { createCommsTranslationActions } from '../../services/comms/translation-actions.js'
 import type { RouteDeps } from '../types.js'

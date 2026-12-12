@@ -9,7 +9,7 @@ import websocket from '@fastify/websocket'
 import { readVoiceCallRecord, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerVoiceStreamRoute } from '../src/routes/voice-stream.js'
-import { resolveVoiceUsageGeneration } from '../src/services/voice/voice-session.js'
+import { resolveVoiceUsageGeneration } from '../src/services/voice/voice-session-access.js'
 import { handleVoiceDelegation } from '../src/services/voice/voice-delegation.js'
 import {
   finalizeInterruptedVoiceTranscript,

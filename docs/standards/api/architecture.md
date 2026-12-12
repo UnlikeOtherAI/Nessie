@@ -53,6 +53,26 @@ Type-only imports do not create runtime cycles, but a service importing a route
 type still reverses ownership. A filename containing `context` does not make
 that dependency acceptable.
 
+### Contact and voice dependencies
+
+Contact summaries and agent lookups pass the identities they already loaded to
+`contacts/assignment-read.ts`. This module also owns live CRM target reads for
+the assignment writer and reverse lookups. Only the writer manages assignment
+receipts and mutations. Suggestion display and re-keying both parse stored
+evidence through `suggestion-evidence.ts`. The HTTP adapter for contact errors
+lives in `routes/comms/contact-errors.ts`.
+
+Voice sessions read settings from `voice-config.ts`. Prompts and dispatch use
+`voice-tool-catalog.ts` for tool declarations. Its keys define the handlers
+required in `voice-tools.ts`. Polling, streaming and delegation share
+`voice-replies.ts` for viewer-scoped reads. Import session access checks from
+`voice-session-access.ts` and session errors from `voice-session-caps.ts`.
+
+The API tests `comms-contact-dependencies.test.ts` and `voice-dependencies.test.ts`
+check static runtime imports and re-exports among sibling modules. They reject
+cycles, dependencies on HTTP handlers and paths back from reads to writes or
+from configuration to execution.
+
 ## Naming and module shape
 
 Use one domain vocabulary across modules, exported symbols, contracts and tests.

@@ -13,11 +13,9 @@ import {
   StartVoiceSessionRequestSchema,
 } from '@nessie/schemas'
 
-import {
-  buildVoiceSystemInstruction,
-  resolveVoiceName,
-  voiceToolNames,
-} from '../src/services/voice/voice-context.js'
+import { resolveVoiceName } from '../src/services/voice/voice-config.js'
+import { buildVoiceSystemInstruction } from '../src/services/voice/voice-context.js'
+import { voiceToolNames } from '../src/services/voice/voice-tool-catalog.js'
 
 /**
  * The two per-agent settings the Agent Designer writes, at the point where the

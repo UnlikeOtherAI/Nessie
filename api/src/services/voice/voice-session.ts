@@ -5,13 +5,12 @@ import { requireVoiceThreadReadAccess } from './voice-record-access.js'
 
 import type { PrismaClient, VoiceInstallation, VoiceSession } from '@prisma/client'
 import type { LedgerIdentityService } from '@nessie/runtime'
-import {
-  GEMINI_DEFAULT_MODEL,
-  type AuthorizedActionContext,
-  type OpenAiVoiceName,
-  type VoiceInstallationPlatform,
-  type VoiceProvider,
-  type VoiceSessionTransport,
+import type {
+  AuthorizedActionContext,
+  OpenAiVoiceName,
+  VoiceInstallationPlatform,
+  VoiceProvider,
+  VoiceSessionTransport,
 } from '@nessie/schemas'
 import type { UoaRosterDeps } from '@nessie/team-admin'
 
@@ -25,17 +24,13 @@ import {
   type GptLiveInputItem,
 } from './ledger-openai-live.js'
 import { mintFishVoice } from './ledger-fish-live.js'
-import { resolveVoiceLimits } from './voice-context.js'
+import { positiveInt, resolveGeminiVoiceModel, resolveVoiceLimits } from './voice-config.js'
 import {
   DEFAULT_MAX_INSTALLATIONS_PER_USER,
   VoiceSessionError,
   assertActiveConcurrencyCap,
-  positiveInt,
 } from './voice-session-caps.js'
 import { voiceSessionBillingContext } from './voice-session-access.js'
-
-export { requireActiveSession, requireRecordableSession, resolveVoiceUsageGeneration, voiceSessionBillingContext }
-  from './voice-session-access.js'
 
 /**
  * Voice-call lifecycle: registering an installation, starting a call, and
@@ -44,8 +39,6 @@ export { requireActiveSession, requireRecordableSession, resolveVoiceUsageGenera
  * Concurrency and installation caps protect shared resources (see
  * `voice-session-caps.ts`). No count of past calls or reconnects refuses one.
  */
-
-export { VoiceSessionError } from './voice-session-caps.js'
 
 export type RegisterInstallationInput = {
   organizationId: string
@@ -291,7 +284,7 @@ export const startVoiceSession = async (
   }
 
   const geminiModel = input.gemini?.model
-    ?? (env['NESSIE_VOICE_GEMINI_MODEL']?.trim() || GEMINI_DEFAULT_MODEL)
+    ?? resolveGeminiVoiceModel(env)
   const credential = await mintVoiceCredential({
     ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
     actorContext: input.actorContext,

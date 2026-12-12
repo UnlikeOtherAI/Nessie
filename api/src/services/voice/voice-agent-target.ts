@@ -5,7 +5,7 @@ import { isAgentVisibleForConversations } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { findThreadForUser } from '../message-read-state.js'
-import { VoiceSessionError } from './voice-session.js'
+import { VoiceSessionError } from './voice-session-caps.js'
 
 /** Resolve a browser call from the authorized conversation, never an ambient agent. */
 export const resolveVoiceAgentTarget = async (

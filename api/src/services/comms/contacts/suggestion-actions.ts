@@ -1,3 +1,4 @@
+import type { CommsContactSuggestion as SuggestionRow, Prisma } from '@prisma/client'
 import type { AuthorizedActionContext, CommsContactSuggestionListResponse } from '@nessie/schemas'
 
 import { visibleCommsTeamIds } from '../access.js'
@@ -5,9 +6,7 @@ import { resolveCommsConversationScope, type CommsConversationScope } from '../c
 import { combinedStanding } from './access.js'
 import type { ContactServiceDeps } from './deps.js'
 import { contactForbidden, suggestionNotFound } from './errors.js'
-import {
-  loadVisibleSuggestions, resolveSuggestion, suggestionContactIds, suggestionViews,
-} from './suggestion-rows.js'
+import { loadVisibleSuggestions, suggestionContactIds, suggestionViews } from './suggestion-rows.js'
 
 export const listContactSuggestions = async (deps: ContactServiceDeps, actor: AuthorizedActionContext,
   scope: CommsConversationScope, query: { teamId?: string; status: 'open' | 'dismissed'; page: number; limit: number },
@@ -20,6 +19,34 @@ export const listContactSuggestions = async (deps: ContactServiceDeps, actor: Au
   const page = Math.min(query.page, pageCount)
   const rows = await suggestionViews(deps, actor, scope, visible.slice((page - 1) * limit, page * limit))
   return { rows, page, pageCount, total: visible.length }
+}
+
+/**
+ * Dismiss or reopen a claim: a person's answer, recorded on every contact it
+ * names. A dismissed row stays dismissed until someone reopens it here; no
+ * evaluation ever reopens it.
+ */
+const resolveSuggestion = async (
+  tx: Prisma.TransactionClient,
+  input: { row: SuggestionRow; actorUserId: string; to: 'dismissed' | 'open' },
+): Promise<boolean> => {
+  const changed = await tx.commsContactSuggestion.updateMany({
+    where: { id: input.row.id, status: input.row.status },
+    data: input.to === 'dismissed'
+      ? { status: 'dismissed', resolution: 'dismissed', resolvedAt: new Date(), resolvedByUserId: input.actorUserId }
+      : { status: 'open', resolution: null, resolvedAt: null, resolvedByUserId: null },
+  })
+  if (changed.count !== 1) return false
+  for (const contactId of suggestionContactIds(input.row)) {
+    await tx.commsActivity.create({ data: {
+      organizationId: input.row.organizationId,
+      contactId,
+      actorUserId: input.actorUserId,
+      kind: input.to === 'dismissed' ? 'suggestion_dismissed' : 'suggestion_reopened',
+      detail: { suggestionId: input.row.id, kind: input.row.kind },
+    } })
+  }
+  return true
 }
 
 export const changeContactSuggestion = async (deps: ContactServiceDeps, actor: AuthorizedActionContext,

@@ -2,7 +2,6 @@ import { clientTaskAgentProject, clientTaskReadProject } from '../client-task-ag
 import { carriedClientsReader } from '../clients-carried-reader.js'
 import { createClientsManagementOperation, type ClientsWorkspace } from '../clients-management.js'
 import { createClientTaskService } from '../client-tasks.js'
-import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { CLIENTS_CARRIED_PERSON_REFUSED, parseProjectId, ClientRecordReferenceSchema,
   type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
 import { CLIENTS_TASKS_READ_TOOL_ID, openSecret, sealSecret } from '@nessie/runtime'
@@ -18,7 +17,8 @@ import { createCrmRelationService } from '../crm-records/relations.js'
 import { createCrmAuthorityAccess } from '../crm-records/access.js'
 import { CrmRecordError } from '../crm-records/provider.js'
 import type { RouteDeps } from '../../../routes/types.js'
-import { assignContactIdentity, identityAssignmentViews } from './assignment.js'
+import { assignContactIdentity } from './assignment.js'
+import { identityAssignmentViews } from './assignment-read.js'
 import { contactEndpoints, contactStandings } from './access.js'
 import { createContactServiceDeps } from './deps.js'
 import { ContactActionError, contactNotFound } from './errors.js'
@@ -194,19 +194,13 @@ export const createCommsContactAgentOperation = (deps: RouteDeps,
     sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm, embeddingModel: null })
-  const crm = services?.crm ?? createCrmRecordService({ prisma: deps.prisma,
-    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-    deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
-  const profiles = createCrmProfileSetupService({ prisma: deps.prisma,
-    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-    deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
-  const relations = createCrmRelationService({ prisma: deps.prisma,
-    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-    deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
+  const crmDeps = { prisma: deps.prisma, secretResolver: contacts.secretResolver,
+    deepCrm, encryptionKeyRing: deps.encryptionKeyRing }
+  const crm = services?.crm ?? createCrmRecordService(crmDeps)
+  const profiles = createCrmProfileSetupService(crmDeps)
+  const relations = createCrmRelationService(crmDeps)
   const tasks = createClientTaskService(deps, crm)
-  const crmAccess = createCrmAuthorityAccess({ prisma: deps.prisma,
-    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-    deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
+  const crmAccess = createCrmAuthorityAccess(crmDeps)
   const publishSuggestion = async (row: { organizationId: string; teamId: string;
     conversationId: string }) => {
     await deps.realtimeHub.publishWs([teamScope(row.organizationId, row.teamId)], {
@@ -436,7 +430,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps,
       allowed.push(identity)
     }
     if (action.identityId && allowed.length === 0) throw contactNotFound()
-    const views = await identityAssignmentViews(contacts, sponsor, allowed.map((row) => row.id))
+    const views = await identityAssignmentViews(contacts, sponsor, allowed)
     return { identities: allowed.map((row) => {
       const assignment = views.get(row.id) ?? null
       return { identityId: row.id, contactId: row.contactId,
