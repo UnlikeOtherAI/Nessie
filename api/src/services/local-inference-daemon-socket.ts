@@ -1,15 +1,17 @@
 import { personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
-import { randomUUID } from 'node:crypto'
+import { randomUUID, type KeyObject } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import type { WebSocket } from '@fastify/websocket'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
-import { localInferenceSocketSignedBody, verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import {
-  LOCAL_INFERENCE_SOCKET_PURPOSE, LOCAL_INFERENCE_SOCKET_REFUSED, LocalInferenceHostSocketMessageSchema,
-  type LocalInferenceEnvelopePurpose, type LocalInferenceHostSocketMessage, type LocalInferenceServerSocketMessage,
-  type LocalInferenceSignedEnvelope,
+  localInferenceSocketSignedBody, parseLocalInferencePublicKey, verifyLocalInferenceEnvelope,
+} from '@nessie/local-inference-host'
+import {
+  LOCAL_INFERENCE_SOCKET_BEAT_SECONDS, LOCAL_INFERENCE_SOCKET_PURPOSE, LOCAL_INFERENCE_SOCKET_REFUSED,
+  LocalInferenceHostSocketMessageSchema, type LocalInferenceEnvelopePurpose, type LocalInferenceHostSocketMessage,
+  type LocalInferenceServerSocketMessage, type LocalInferenceSignedEnvelope,
 } from '@nessie/schemas'
 
 import type { LocalInferenceDaemonAuthorization } from './local-inference-daemon-auth.js'
@@ -17,7 +19,8 @@ import { localInferenceEnvelopeIsFresh, openLocalInferenceDaemonSocket } from '.
 import { answerLocalInferenceDaemonRequest, type LocalInferencePublicationReceipt } from './local-inference-daemon-requests.js'
 import type { LocalInferenceRelayHub } from './local-inference-wake.js'
 
-const PING_INTERVAL_MS = 20_000
+const CONNECT_TIMEOUT_MS = 10_000
+const PING_INTERVAL_MS = 15_000
 const LEASE_RENEWAL_MS = 60_000
 const MAX_MESSAGE_BYTES = 1024 * 1024
 const MAX_PENDING_REQUESTS = 64
@@ -26,6 +29,7 @@ const MAX_BUFFERED_BYTES = 1024 * 1024
 type Session = {
   authorization: LocalInferenceDaemonAuthorization
   connectionId: string
+  machinePublicKey: KeyObject | string
   resourceId: string | null
 }
 type Tracked = { deadlineAt: number; dispatchFence: number; stamped: boolean; stopped: boolean }
@@ -36,9 +40,24 @@ export type LocalInferenceDaemonSocketDeps = {
   encryptionKeyRing: EncryptionKeyRingInput
   hub: LocalInferenceRelayHub
   prisma: PrismaClient
+  connectTimeoutMs?: number
   pingIntervalMs?: number
+  /** Enabled when the connecting host declared beat support on upgrade. */
+  beatEnabled?: boolean
+  beatIntervalMs?: number
   publicationReceipt?: (receipt: LocalInferencePublicationReceipt & { hostId: string; organizationId: string;
     hostEpoch: number }) => void
+}
+
+const tuneTcpSocket = (socket: WebSocket): void => {
+  const raw = (socket as unknown as {
+    _socket?: {
+      setNoDelay?: (noDelay?: boolean) => void
+      setKeepAlive?: (enable?: boolean, initialDelay?: number) => void
+    }
+  })._socket
+  raw?.setNoDelay?.(true)
+  raw?.setKeepAlive?.(true, 15_000)
 }
 
 /**
@@ -48,26 +67,51 @@ export type LocalInferenceDaemonSocketDeps = {
  * without a database write; only the first frame of an attempt stamps it.
  */
 export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalInferenceDaemonSocketDeps): void => {
+  tuneTcpSocket(socket)
   let session: Session | null = null
   let opening = false
   let closed = false
   let alive = true
   let pending = 0
   let removeFromHub: (() => void) | null = null
+  let beatTimer: ReturnType<typeof setTimeout> | null = null
+  let connectTimer: ReturnType<typeof setTimeout> | null = null
   const sequences = new Map<LocalInferenceEnvelopePurpose, number>()
   const tracked = new Map<string, Tracked>()
   const lanes = new Map<string, Promise<void>>()
   const publicationOutcomes = new Set<string>()
+  const beatEnabled = deps.beatEnabled === true
+  const beatIntervalMs = deps.beatIntervalMs ?? LOCAL_INFERENCE_SOCKET_BEAT_SECONDS * 1_000
+
+  const cleanup = (): void => {
+    clearInterval(interval)
+    if (connectTimer) clearTimeout(connectTimer)
+    connectTimer = null
+    if (beatTimer) clearTimeout(beatTimer)
+    beatTimer = null
+    removeFromHub?.()
+    removeFromHub = null
+    session = null
+    tracked.clear()
+  }
 
   const close = (code: number, reason: string): void => {
     if (closed) return
     closed = true
+    cleanup()
     socket.close(code, reason)
+  }
+  const scheduleBeat = (): void => {
+    if (!beatEnabled || closed || !session) return
+    if (beatTimer) clearTimeout(beatTimer)
+    beatTimer = setTimeout(() => send({ type: 'beat' }), beatIntervalMs)
+    beatTimer.unref?.()
   }
   const send = (message: LocalInferenceServerSocketMessage): void => {
     if (closed || socket.readyState !== 1) return
     if (socket.bufferedAmount > MAX_BUFFERED_BYTES) { close(1013, 'Host is not reading.'); return }
     socket.send(JSON.stringify(message))
+    scheduleBeat()
   }
   /** Tell the host once; an attempt it was never given is remembered as stopped too. */
   const stop = (attemptId: string, state: 'cancelled' | 'expired' | 'fenced'): void => {
@@ -93,8 +137,9 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
       || !localInferenceEnvelopeIsFresh(envelope)) return false
     if (envelope.sequence <= (sequences.get(purpose) ?? 0)) return false
     const signed = localInferenceSocketSignedBody(session.connectionId, body)
-    const { machinePublicKey } = authorization
-    if (!verifyLocalInferenceEnvelope({ body: signed, envelope, machinePublicKey }).ok) return false
+    if (!verifyLocalInferenceEnvelope({
+      body: signed, envelope, machinePublicKey: session.machinePublicKey, envelopePrevalidated: true,
+    }).ok) return false
     sequences.set(purpose, envelope.sequence)
     return true
   }
@@ -111,20 +156,31 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
   const connect = async (message: Extract<LocalInferenceHostSocketMessage, { type: 'connect' }>): Promise<void> => {
     const authorization = await openLocalInferenceDaemonSocket(deps.prisma, message, deps.config, deps.humanAuthority)
     if (!authorization || closed) { close(LOCAL_INFERENCE_SOCKET_REFUSED, 'Local host unavailable.'); return }
-    const host = await deps.prisma.localInferenceHost.findUnique({
-      where: { id: authorization.host.id }, select: { inferenceResourceId: true },
-    })
-    // Attempts this host already holds stay relayable across a dropped socket.
-    const live = await deps.prisma.localInferenceAttempt.findMany({
-      where: { hostId: authorization.host.id, state: { in: ['leased', 'accepted'] } },
-      select: { deadlineAt: true, dispatchFence: true, firstFrameAt: true, id: true },
-    })
+    const [host, live] = await Promise.all([
+      deps.prisma.localInferenceHost.findUnique({
+        where: { id: authorization.host.id }, select: { inferenceResourceId: true },
+      }),
+      // Attempts this host already holds stay relayable across a dropped socket.
+      deps.prisma.localInferenceAttempt.findMany({
+        where: { hostId: authorization.host.id, state: { in: ['leased', 'accepted'] } },
+        select: { deadlineAt: true, dispatchFence: true, firstFrameAt: true, id: true },
+      }),
+    ])
     if (closed) return
+    if (connectTimer) { clearTimeout(connectTimer); connectTimer = null }
     for (const attempt of live) {
       tracked.set(attempt.id, { deadlineAt: attempt.deadlineAt.getTime(), dispatchFence: attempt.dispatchFence,
         stamped: attempt.firstFrameAt !== null, stopped: false })
     }
-    session = { authorization, connectionId: randomUUID(), resourceId: host?.inferenceResourceId ?? null }
+    let machinePublicKey: KeyObject | string
+    try {
+      machinePublicKey = parseLocalInferencePublicKey(authorization.machinePublicKey)
+    } catch {
+      machinePublicKey = authorization.machinePublicKey
+    }
+    session = {
+      authorization, connectionId: randomUUID(), machinePublicKey, resourceId: host?.inferenceResourceId ?? null,
+    }
     removeFromHub = deps.hub.addHost({
       hostId: authorization.host.id,
       organizationId: authorization.host.organizationId,
@@ -134,8 +190,11 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
       trackedAttemptIds: () => [...tracked.keys()],
       close,
     })
-    send({ type: 'connected', connectionEpoch: String(authorization.host.connectionEpoch),
-      connectionId: session.connectionId, serverTime: new Date().toISOString() })
+    send({
+      type: 'connected', connectionEpoch: String(authorization.host.connectionEpoch),
+      connectionId: session.connectionId, serverTime: new Date().toISOString(),
+      ...(beatEnabled ? { beatSeconds: Math.max(5, Math.min(60, Math.round(beatIntervalMs / 1_000))) } : {}),
+    })
   }
 
   const relay = (message: Extract<LocalInferenceHostSocketMessage, { type: 'frame' }>): void => {
@@ -197,6 +256,12 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
     })
   }
 
+  connectTimer = setTimeout(() => {
+    connectTimer = null
+    if (!session) close(LOCAL_INFERENCE_SOCKET_REFUSED, 'Connect expected.')
+  }, deps.connectTimeoutMs ?? CONNECT_TIMEOUT_MS)
+  connectTimer.unref?.()
+
   socket.on('message', (raw: Buffer | ArrayBuffer | Buffer[], binary: boolean) => {
     const bytes = Array.isArray(raw) ? Buffer.concat(raw) : Buffer.from(raw as Buffer)
     if (closed) return
@@ -205,6 +270,7 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
     try { value = JSON.parse(bytes.toString('utf8')) } catch { close(1007, 'Malformed message.'); return }
     const parsed = LocalInferenceHostSocketMessageSchema.safeParse(value)
     if (!parsed.success) { close(1008, 'Malformed message.'); return }
+    alive = true
     const message = parsed.data
     if (message.type === 'connect') {
       if (session || opening) { close(1008, 'Already connected.'); return }
@@ -227,7 +293,7 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
   // attempt keeps its delivery lease while its socket answers; nothing else
   // has to ask, and an idle host costs no database write here.
   const interval = setInterval(() => {
-    if (!alive) { socket.terminate(); return }
+    if (!alive) { closed = true; cleanup(); socket.terminate(); return }
     alive = false
     socket.ping()
   }, deps.pingIntervalMs ?? PING_INTERVAL_MS)
@@ -248,10 +314,6 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
   socket.on('error', () => close(1011, 'Socket error.'))
   socket.on('close', () => {
     closed = true
-    clearInterval(interval)
-    removeFromHub?.()
-    removeFromHub = null
-    session = null
-    tracked.clear()
+    cleanup()
   })
 }

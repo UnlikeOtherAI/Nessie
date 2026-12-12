@@ -13,11 +13,22 @@ export const EXECUTOR_DAEMON_SOCKET_REFUSED = 4401
 export const EXECUTOR_DAEMON_POLL_SECONDS = 15
 
 const CONNECT_TIMEOUT_MS = 10_000
-const PING_INTERVAL_MS = 20_000
+const PING_INTERVAL_MS = 15_000
 const RECHECK_INTERVAL_MS = 60_000
 const VIEWER_WAKE_INTERVAL_MS = 1_000
 const MAX_MESSAGE_BYTES = 4 * 1024
 const MAX_BUFFERED_BYTES = 64 * 1024
+
+const tuneTcpSocket = (socket: WebSocket): void => {
+  const raw = (socket as unknown as {
+    _socket?: {
+      setNoDelay?: (noDelay?: boolean) => void
+      setKeepAlive?: (enable?: boolean, initialDelay?: number) => void
+    }
+  })._socket
+  raw?.setNoDelay?.(true)
+  raw?.setKeepAlive?.(true, 15_000)
+}
 
 export type ExecutorDaemonSocketDeps = {
   hub: ExecutorDaemonWakeHub
@@ -53,6 +64,7 @@ export type ExecutorDaemonSocketDeps = {
  *   missed beats and reconnect.
  */
 export const attachExecutorDaemonSocket = (socket: WebSocket, deps: ExecutorDaemonSocketDeps): void => {
+  tuneTcpSocket(socket)
   const now = deps.now ?? Date.now
   const viewerInterval = deps.viewerWakeIntervalMs ?? VIEWER_WAKE_INTERVAL_MS
   let closed = false

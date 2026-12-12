@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { LOCAL_INFERENCE_SOCKET_PATH } from '@nessie/local-inference-host'
-import { LOCAL_INFERENCE_CHANNEL_PATH } from '@nessie/runtime'
+import { LOCAL_INFERENCE_CHANNEL_BEAT_HEADER, LOCAL_INFERENCE_CHANNEL_PATH } from '@nessie/runtime'
+import { LOCAL_INFERENCE_SOCKET_BEAT_HEADER } from '@nessie/schemas'
 
 import { sendApiError } from '../lib/api.js'
 import { attachLocalInferenceDaemonSocket } from '../services/local-inference-daemon-socket.js'
@@ -18,8 +19,9 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
   registerLocalInferenceReceiptRoutes(app, deps)
   const hub = deps.localInferenceRelay
 
-  app.get(LOCAL_INFERENCE_SOCKET_PATH, { websocket: true, config: { public: true } }, (socket) => {
+  app.get(LOCAL_INFERENCE_SOCKET_PATH, { websocket: true, config: { public: true } }, (socket, request) => {
     attachLocalInferenceDaemonSocket(socket, {
+      beatEnabled: request.headers[LOCAL_INFERENCE_SOCKET_BEAT_HEADER] === '1',
       config: deps.config, humanAuthority: deps.humanAuthority, encryptionKeyRing: deps.encryptionKeyRing, hub,
         prisma: deps.prisma,
       publicationReceipt: receipt => app.log.info({ ...receipt, event: 'local_inference.publication' },
@@ -37,7 +39,11 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
       sendApiError(reply, 401, 'UNAUTHORIZED', 'Internal channel unavailable.')
       return reply
     },
-  }, (socket) => {
-    attachLocalInferenceWorkerChannel(socket, { frames: hub.frames, register: hub.addWorker })
+  }, (socket, request) => {
+    attachLocalInferenceWorkerChannel(socket, {
+      beatEnabled: request.headers[LOCAL_INFERENCE_CHANNEL_BEAT_HEADER] === '1',
+      frames: hub.frames,
+      register: hub.addWorker,
+    })
   })
 }
