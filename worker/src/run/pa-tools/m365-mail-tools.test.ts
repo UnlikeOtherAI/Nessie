@@ -78,6 +78,7 @@ const makeContext = async (options: {
     channelMember: { findMany: async () => [{ channelId: CHANNEL }] },
     project: { findMany: async () => [{ id: PROJECT, archivedAt: null }] },
     projectMember: { findMany: async () => [{ projectId: PROJECT }] },
+    knowledgeSpace: { findMany: async () => [] },
     agent: { findMany: async () => [], findUnique: async () => ({ visibility: 'team' }) },
     teamMember: { findMany: async () => [{ teamId: TEAM }],
       findFirst: async () => ({ id: TEAM, role: 'member' }), findUnique: async () => ({ id: TEAM, role: 'member' }) },

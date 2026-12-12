@@ -288,6 +288,7 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     },
     knowledgeSpace: {
       findFirst: async () => options.space ?? null,
+      findMany: async () => [],
     },
     // A personal assistant delegated to a person resolves that person's live
     // entitlement: an unbound local organisation with an active membership.

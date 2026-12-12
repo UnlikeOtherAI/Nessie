@@ -377,6 +377,7 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
       },
       channelMember: { findMany: async () => [{ channelId: CHANNEL }] },
       projectMember: { findMany: async () => [] },
+      knowledgeSpace: { findMany: async () => [] },
       agent: { findMany: async () => [] },
       channel: {
         findMany: async ({ where }: { where: Record<string, unknown> }) => {
