@@ -266,7 +266,8 @@ runDatabaseTest('K18 inspects native typed saves through immutable correction, s
     assert.equal((await read(localMemoryId(knowledge.id))).role, 'knowledge')
     assert.equal((await read(localMemoryId(procedure.id))).role, 'procedure')
     observe(t, 'K18/R28', { forgotten: next, absentFromList: true, exactReadDenied: true,
-      independentKnowledgeAndProcedureReadable: true, retryDeniedWithoutResurrection: true, remotePairingUsed: false })
+      independentKnowledgeAndProcedureReadable: true, retryDeniedWithoutResurrection: true,
+      localOnlyWithoutRemotePairing: true })
   } finally {
     await cleanLocalMemory(prisma, f)
   }
@@ -311,7 +312,7 @@ for (const typed of typedCases) {
       await assert.rejects(runMemoryReadTool(context, { id: hiddenId }), /unavailable|not readable/)
       assert.equal(await uses(hiddenId), 0)
       observe(t, typed.pair, { id, hiddenId, kind: typed.kind, indexHadNoFinalCondition: true,
-        trailingCondition: typed.condition, fullBodyAppliedOnce: true, hiddenApplied: false })
+        trailingCondition: typed.condition, fullBodyAppliedOnce: true, hiddenNotApplied: true })
     })
   })
 }
