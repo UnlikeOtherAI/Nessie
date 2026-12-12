@@ -1,18 +1,16 @@
-import type { CommsContactSuggestion as SuggestionRow, CommsCrmAuthority, Prisma } from '@prisma/client'
+import type { CommsContactSuggestion as SuggestionRow, CommsCrmAuthority } from '@prisma/client'
 import {
   COMMS_CONTACT_EVIDENCE_KINDS,
-  CommsContactEvidenceSchema,
   type AuthorizedActionContext,
-  type CommsContactEvidence,
   type CommsContactSuggestion,
   type CommsCustomerSummary,
 } from '@nessie/schemas'
-import { z } from 'zod'
 
 import type { CommsConversationScope } from '../conversation-query.js'
 import { contactStandings } from './access.js'
 import type { ContactServiceDeps } from './deps.js'
 import { loadContactSummaries } from './read.js'
+import { suggestionEvidence } from './suggestion-evidence.js'
 
 /**
  * Suggestion rows as a viewer sees them (contact-identities/suggestions.md
@@ -22,17 +20,12 @@ import { loadContactSummaries } from './read.js'
  * when the viewer cannot read that record, because it then drives no decision.
  */
 
-const EvidenceListSchema = z.array(CommsContactEvidenceSchema)
-
-export const suggestionEvidence = (row: Pick<SuggestionRow, 'evidence'>): CommsContactEvidence[] =>
-  EvidenceListSchema.parse(row.evidence)
-
 /**
  * Ranking in every list: rows carrying more than one kind of evidence first,
  * then by their strongest kind in the closed list's order (exact equality
  * above a judgement), then newest first.
  */
-export const compareSuggestions = (a: SuggestionRow, b: SuggestionRow): number => {
+const compareSuggestions = (a: SuggestionRow, b: SuggestionRow): number => {
   const shape = (row: SuggestionRow) => {
     const kinds = new Set(suggestionEvidence(row).map((entry) => entry.kind))
     const strongest = Math.min(...[...kinds].map((kind) => COMMS_CONTACT_EVIDENCE_KINDS.indexOf(kind)))
@@ -98,8 +91,7 @@ export const suggestionViews = async (
   scope: CommsConversationScope,
   page: VisibleSuggestion[],
 ): Promise<CommsContactSuggestion[]> => {
-  const contactIds = [...new Set(page.flatMap(({ row }) =>
-    row.otherContactId ? [row.contactId, row.otherContactId] : [row.contactId]))]
+  const contactIds = [...new Set(page.flatMap(({ row }) => suggestionContactIds(row)))]
   const contacts = await deps.prisma.commsContact.findMany({ where: { id: { in: contactIds } } })
   const [summaries, standings] = await Promise.all([
     loadContactSummaries(deps, actor, contacts, scope),
@@ -133,32 +125,3 @@ export const suggestionViews = async (
 /** The contacts a claim names: both sides of a merge, the one of a link. */
 export const suggestionContactIds = (row: Pick<SuggestionRow, 'contactId' | 'otherContactId'>): string[] =>
   row.otherContactId ? [row.contactId, row.otherContactId] : [row.contactId]
-
-/**
- * Dismiss or reopen a claim: a person's answer, recorded on every contact it
- * names. A dismissed row stays dismissed until someone reopens it here; no
- * evaluation ever reopens it.
- */
-export const resolveSuggestion = async (
-  tx: Prisma.TransactionClient,
-  input: { row: SuggestionRow; actorUserId: string; to: 'dismissed' | 'open' },
-): Promise<boolean> => {
-  const from = input.to === 'dismissed' ? 'open' : 'dismissed'
-  const changed = await tx.commsContactSuggestion.updateMany({
-    where: { id: input.row.id, status: from },
-    data: input.to === 'dismissed'
-      ? { status: 'dismissed', resolution: 'dismissed', resolvedAt: new Date(), resolvedByUserId: input.actorUserId }
-      : { status: 'open', resolution: null, resolvedAt: null, resolvedByUserId: null },
-  })
-  if (changed.count !== 1) return false
-  for (const contactId of suggestionContactIds(input.row)) {
-    await tx.commsActivity.create({ data: {
-      organizationId: input.row.organizationId,
-      contactId,
-      actorUserId: input.actorUserId,
-      kind: input.to === 'dismissed' ? 'suggestion_dismissed' : 'suggestion_reopened',
-      detail: { suggestionId: input.row.id, kind: input.row.kind },
-    } })
-  }
-  return true
-}

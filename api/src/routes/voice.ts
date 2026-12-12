@@ -29,28 +29,23 @@ import {
 } from '../services/voice/ledger-openai-live.js'
 import { transcribeVoiceDictation } from '../services/voice/ledger-google-speech.js'
 import {
-  buildGptLiveInstructions,
-  buildVoiceFunctionDeclarations,
-  buildVoiceSystemInstruction,
-  loadVoiceSeedTurns,
-  resolveCallProvider,
-  resolveOpenAiVoiceName,
-  resolveVoiceName,
-  voiceToolNames,
+  resolveCallProvider, resolveGeminiVoiceModel, resolveOpenAiVoiceName, resolveVoiceName,
+} from '../services/voice/voice-config.js'
+import {
+  buildGptLiveInstructions, buildVoiceSystemInstruction, loadVoiceSeedTurns,
 } from '../services/voice/voice-context.js'
 import {
   requireActiveSession,
-  requireOwnedInstallation,
   requireRecordableSession,
   resolveVoiceUsageGeneration,
-  rotateVoiceSession,
-  startVoiceSession,
   voiceSessionBillingContext,
-} from '../services/voice/voice-session.js'
+} from '../services/voice/voice-session-access.js'
+import { requireOwnedInstallation, rotateVoiceSession, startVoiceSession } from '../services/voice/voice-session.js'
 import { runVoiceToolCall, voiceSessionCatalog } from '../services/voice/voice-tools.js'
+import { voiceToolDeclarations, voiceToolNames } from '../services/voice/voice-tool-catalog.js'
 import { requireVoiceThreadReadAccess } from '../services/voice/voice-record-access.js'
 import { resolveVoiceAgentTarget } from '../services/voice/voice-agent-target.js'
-import { VoiceSessionError } from '../services/voice/voice-session.js'
+import { VoiceSessionError } from '../services/voice/voice-session-caps.js'
 
 import { registerVoiceCallRecordRoute } from './voice-call-record.js'
 import { registerVoiceConversationRoutes } from './voice-conversation.js'
@@ -59,7 +54,6 @@ import {
   formatParticipantSeedTurns,
   loadGeminiRotationConfig,
   loadOpenAiRotationConfig,
-  resolveGeminiVoiceModel,
 } from './voice-openai-config.js'
 import { registerVoiceStreamRoute } from './voice-stream.js'
 import { sendVoiceError } from './voice-route-errors.js'
@@ -295,7 +289,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
               model: geminiModel,
               voiceName: geminiVoiceName,
               systemInstruction,
-              functionDeclarations: buildVoiceFunctionDeclarations(),
+              functionDeclarations: voiceToolDeclarations(),
               sessionDurationSeconds: 900,
             },
           }),

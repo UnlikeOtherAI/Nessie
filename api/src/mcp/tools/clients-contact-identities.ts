@@ -5,7 +5,8 @@ import {
 import { z } from 'zod'
 
 import { loadActionableContact } from '../../services/comms/contacts/access.js'
-import { assignContactIdentity, listIdentitiesForTarget } from '../../services/comms/contacts/assignment.js'
+import { assignContactIdentity } from '../../services/comms/contacts/assignment.js'
+import { listIdentitiesForTarget } from '../../services/comms/contacts/assignment-read.js'
 import { linkContactRecord, unlinkContactRecord } from '../../services/comms/contacts/record-links.js'
 import { NOT_IN_CLIENTS } from '../clients-runtime.js'
 import type { McpToolDefinition } from '../tool-context.js'

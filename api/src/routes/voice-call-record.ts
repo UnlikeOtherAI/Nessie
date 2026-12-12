@@ -6,12 +6,9 @@ import { SubmitVoiceTranscriptRequestSchema, type MessageRole } from '@nessie/sc
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { publishMessageNew } from '../services/message-delivery.js'
-import {
-  closeOpenAiVoiceLedgerSession,
-  endVoiceSession,
-  requireRecordableSession,
-  VoiceSessionError,
-} from '../services/voice/voice-session.js'
+import { closeOpenAiVoiceLedgerSession, endVoiceSession } from '../services/voice/voice-session.js'
+import { requireRecordableSession } from '../services/voice/voice-session-access.js'
+import { VoiceSessionError } from '../services/voice/voice-session-caps.js'
 import {
   assertTranscriptPlausible,
   writeVoiceCallRecord,

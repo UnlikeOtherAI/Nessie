@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient, VoiceSession } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { voiceSessionBillingContext, VoiceSessionError } from '../src/services/voice/voice-session.js'
+import { voiceSessionBillingContext } from '../src/services/voice/voice-session-access.js'
+import { VoiceSessionError } from '../src/services/voice/voice-session-caps.js'
 
 const ids = {
   org: '00000000-0000-4000-8000-000000000001',

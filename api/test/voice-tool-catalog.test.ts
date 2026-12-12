@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createVoiceToolCatalog, hashToolArguments, runVoiceToolCall,
-  voiceSessionCatalog } from '../src/services/voice/voice-tools.js'
+import { createVoiceToolCatalog } from '../src/services/voice/voice-tool-catalog.js'
+import { hashToolArguments, runVoiceToolCall, voiceSessionCatalog } from '../src/services/voice/voice-tools.js'
 import { buildSetupPayload } from '../../admin/src/facades/voice/gemini-live-protocol.js'
 
 const fake = (holdResult?: Promise<void>) => {
@@ -83,6 +83,17 @@ test('voice setup and reconnect declarations use the same selected catalog state
     { action: 'release', operationIds: ['web_search'] })
   assert.deepEqual(released.catalog?.functionDeclarations.map((item) => item['name']),
     ['tool_catalog', 'pa_send', 'system_tool_feedback'])
+})
+
+test('OpenAI preloads the full catalog with lowercase function schemas', async () => {
+  const { prisma } = fake()
+  const { functionDeclarations } = await voiceSessionCatalog(prisma as never, 'session-1', 'gpt-live-1.1')
+  assert.deepEqual(functionDeclarations.map((item) => item['name']),
+    ['tool_catalog', 'conversation_history', 'pa_send', 'system_tool_feedback', 'web_search'])
+  for (const item of functionDeclarations) {
+    assert.equal(item['type'], 'function')
+    assert.equal((item['parameters'] as { type: string }).type, 'object')
+  }
 })
 
 test('voice call hashes include nested arguments in a stable order', () => {
