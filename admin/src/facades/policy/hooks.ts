@@ -1,46 +1,46 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { ApiClientError } from '@nessie/client-core'
 import { PolicyRuleResponseSchema } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useMutation } from '../../providers/useContentMutation'
 import { useIsSuperAdmin } from '../auth/hooks'
 import { usePagedList } from '../pagination/usePagedList'
-import { policyKeys } from './keys'
+import { useApiMutation } from '../shared/api-hooks'
 import { policyRuleBody, type CreateRuleInput } from './form'
+import { policyKeys } from './keys'
 
 export const PolicyDirectoryRuleSchema = PolicyRuleResponseSchema.extend({
   defaultRule: z.enum(['protected', 'restored']).nullable(),
 })
 export type PolicyRule = z.infer<typeof PolicyDirectoryRuleSchema>
 
-export const usePolicyRules = () => usePagedList<PolicyRule>({
-  preferenceKey: 'policy-rules', enabled: useIsSuperAdmin(),
-  path: '/api/policy/rules', queryKey: policyKeys.page, schema: PolicyDirectoryRuleSchema.array(),
-})
+export const usePolicyRules = () =>
+  usePagedList<PolicyRule>({
+    enabled: useIsSuperAdmin(),
+    path: '/api/policy/rules',
+    preferenceKey: 'policy-rules',
+    queryKey: policyKeys.page,
+    schema: PolicyDirectoryRuleSchema.array(),
+  })
+
 export const useCreatePolicyRule = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
   const { me } = useAuthSession()
   const permitted = useIsSuperAdmin()
-  return useMutation({
-    mutationFn: (input: CreateRuleInput) => {
+  return useApiMutation<unknown, CreateRuleInput>({
+    invalidate: [policyKeys.all],
+    mutationFn: (api, input) => {
       if (!permitted || !me) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
       return api.post('/api/policy/rules', policyRuleBody(input, me.context))
     },
-    onSuccess: () => { void client.invalidateQueries({ queryKey: policyKeys.all }) },
   })
 }
+
 export const useDeletePolicyRule = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
   const permitted = useIsSuperAdmin()
-  return useMutation({
-    mutationFn: (id: string) => {
+  return useApiMutation<unknown, string>({
+    invalidate: [policyKeys.all],
+    mutationFn: (api, id) => {
       if (!permitted) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
       return api.delete(`/api/policy/rules/${id}`)
     },
-    onSuccess: () => { void client.invalidateQueries({ queryKey: policyKeys.all }) },
   })
 }

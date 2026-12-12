@@ -1,47 +1,25 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { WebSearchRequest, WebSearchResponsePayload } from '@nessie/schemas'
-
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { webSearchKeys } from './keys'
 import { fetchWebSearchPage } from './request'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
 
-/**
- * A page of web results, fetched because a person asked for it.
- *
- * The card a run posted already carries the page the agent fetched, so this
- * only runs when the reader has paged away from it — a thread full of search
- * cards costs nothing to open, and every search here is one somebody clicked
- * for. Pages stay cached under their own key so paging back is free.
- */
-export const useWebSearchPage = (
-  input: WebSearchRequest | null,
-) => {
-  const apiClient = useApiClient()
-
-  return useQuery<WebSearchResponsePayload>({
+export const useWebSearchPage = (input: WebSearchRequest | null) =>
+  useApiQuery<WebSearchResponsePayload>({
     enabled: input !== null,
-    placeholderData: keepPreviousData,
-    queryFn: () => fetchWebSearchPage(apiClient, input!),
+    keepPrevious: true,
+    queryFn: (apiClient) => fetchWebSearchPage(apiClient, input!),
     queryKey: webSearchKeys.page(input?.query ?? '', input?.page ?? 0, input?.count ?? 0, input?.source),
-    // A page of search results does not change while somebody reads it, and
-    // refetching one spends a provider credit.
-    staleTime: 'static',
-    refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
     retry: false,
+    staleTime: 'static',
   })
-}
 
-/** Only the reader's refresh button starts another metered search on this page. */
-export const useRefreshWebSearchPage = () => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    retry: false,
-    mutationFn: (request: WebSearchRequest) => fetchWebSearchPage(client, request),
-    onSuccess: (page, request) => {
-      cache.setQueryData(webSearchKeys.page(page.query, page.page, page.count, request.source), page)
+export const useRefreshWebSearchPage = () =>
+  useApiMutation<WebSearchResponsePayload, WebSearchRequest>({
+    mutationFn: (client, request) => fetchWebSearchPage(client, request),
+    onSuccess: (page, request, { queryClient }) => {
+      queryClient.setQueryData(webSearchKeys.page(page.query, page.page, page.count, request.source), page)
     },
+    retry: false,
   })
-}
