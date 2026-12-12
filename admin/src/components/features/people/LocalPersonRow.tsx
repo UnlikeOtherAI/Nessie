@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isAdminRole, type LocalPerson } from '@nessie/schemas'
 
@@ -7,9 +7,8 @@ import { useSetUserDeactivated, useUpdateUserRole } from '../../../facades/users
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import i18n from '../../../i18n/i18n'
 import { Pill } from '../../primitives/Pill'
-import { Icon } from '../../primitives/icons'
-import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
-import { useContextMenu } from '../../overlays/useContextMenu'
+import type { ContextMenuItem } from '../../overlays/ContextMenu'
+import { ActionMenuButton } from '../../shared/ActionMenuButton'
 import { FormError } from '../../shared/FormActions'
 import { Select } from '../../shared/FormControls'
 import { Row } from '../../shared/RowList'
@@ -67,8 +66,6 @@ export const LocalPersonRow = ({
   const [sectionsOpen, setSectionsOpen] = useState(false)
   const [handoverOpen, setHandoverOpen] = useState(false)
   const [supervisionOpen, setSupervisionOpen] = useState(false)
-  const menu = useContextMenu()
-  const menuButton = useRef<HTMLButtonElement | null>(null)
   const [error, setError] = useState<string | null>(null)
   const deactivated = person.status === 'DEACTIVATED'
   const busy = updateRole.isPending || setDeactivated.isPending
@@ -143,29 +140,13 @@ export const LocalPersonRow = ({
         </Select>
       )}
       {menuItems.length > 0 ? (
-        <>
-          <button
-            aria-expanded={menu.anchor !== null}
-            aria-haspopup="menu"
-            aria-label={t('people.moreActionsFor', { value: person.displayName })}
-            className="settings-row-icon-action settings-row-icon-action-compact"
-            disabled={busy}
-            onClick={(event) => menu.openFor(event.currentTarget)}
-            ref={menuButton}
-            title={t('people.moreActionsFor', { value: person.displayName })}
-            type="button"
-          >
-            <Icon name="ellipsis" size="md" />
-          </button>
-          <ContextMenu
-            anchor={menu.anchor}
-            items={menuItems}
-            label={t('people.moreActionsFor', { value: person.displayName })}
-            onClose={menu.close}
-            placement="bottom-end"
-            returnFocusRef={menuButton}
-          />
-        </>
+        <ActionMenuButton
+          className="settings-row-icon-action settings-row-icon-action-compact"
+          disabled={busy}
+          iconSize="md"
+          items={menuItems}
+          label={t('people.moreActionsFor', { value: person.displayName })}
+        />
       ) : null}
     </>
   )

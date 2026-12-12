@@ -1,4 +1,3 @@
-import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -7,7 +6,7 @@ import { agentDisplayName } from '../facades/agents/agent-display-name'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgents } from '../facades/agents/hooks'
-import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
+import { useBack } from '../navigation/useBack'
 
 /** The conversation history reached from an agent's Tree branch. */
 export const AgentCommunicationHistoryPage = () => {
@@ -15,12 +14,7 @@ export const AgentCommunicationHistoryPage = () => {
   const { t } = useTranslation('agents')
   const query = useAgents({ scope: 'all' })
   const agent = query.isError ? undefined : query.data?.find((candidate) => candidate.id === agentId)
-  const navigation = usePhoneNavigation()
-  const navigate = useOpenRoute()
-  const back = () => {
-    if (navigation) navigation.back({ fallback: '/channels' })
-    else void navigate('/channels')
-  }
+  const back = useBack('/channels', { replace: false })
   return (
     <div className="flex h-full min-w-0 flex-col" data-testid="agent-communication-history">
       <ScreenHeader title={agent ? agentDisplayName(agent, t) : t('detail.title')} onBack={back} />

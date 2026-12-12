@@ -1,14 +1,17 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { ContextMenu, type ContextMenuItem } from '../overlays/ContextMenu'
 import type { PopoverPlacement } from '../overlays/placePopover'
+import { useContextMenu } from '../overlays/useContextMenu'
 import { Icon, type IconName } from '../primitives/icons'
 
 export type ActionMenuButtonProps = {
   className?: string
   disabled?: boolean
   icon?: IconName
+  iconSize?: 'xs' | 'sm' | 'md' | 'lg'
   items: ContextMenuItem[]
   label: string
+  layer?: 'popover' | 'modal'
   placement?: PopoverPlacement
 }
 
@@ -20,38 +23,39 @@ export const ActionMenuButton = ({
   className = 'admin-button admin-button-secondary admin-button-compact',
   disabled = false,
   icon = 'ellipsis',
+  iconSize = 'sm',
   items,
   label,
+  layer = 'popover',
   placement = 'bottom-end',
 }: ActionMenuButtonProps) => {
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
+  const menu = useContextMenu()
 
   return (
     <>
       <button
         ref={triggerRef}
-        aria-expanded={open}
+        aria-expanded={menu.anchor !== null}
         aria-haspopup="menu"
         aria-label={label}
         className={className}
         disabled={disabled || items.length === 0}
-        onClick={() => setOpen((current) => !current)}
+        onClick={(event) => menu.openFor(event.currentTarget)}
         title={label}
         type="button"
       >
-        <Icon name={icon} size="sm" />
+        <Icon name={icon} size={iconSize} />
       </button>
-      {open ? (
-        <ContextMenu
-          anchor={{ kind: 'element', ref: triggerRef }}
-          items={items}
-          label={label}
-          onClose={() => setOpen(false)}
-          placement={placement}
-          returnFocusRef={triggerRef}
-        />
-      ) : null}
+      <ContextMenu
+        anchor={menu.anchor}
+        items={items}
+        label={label}
+        layer={layer}
+        onClose={menu.close}
+        placement={placement}
+        returnFocusRef={triggerRef}
+      />
     </>
   )
 }
