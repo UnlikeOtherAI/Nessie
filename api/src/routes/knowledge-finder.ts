@@ -103,16 +103,18 @@ export const registerKnowledgeFinderRoutes = (
     if (!decision) return reply
     const projectId = requireProjectId(actorContext, undefined, reply)
     if (!projectId) return reply
-    const viewer = await buildViewer(actorContext)
-    // Existing tenants may predate required files. Provision only incomplete
-    // visible agents, in bounded batches; one corrupt legacy agent is logged
-    // and omitted rather than making every person's Documents root fail.
-    const repairFailures = await provisionVisibleAgentCoreDocuments(
-      prisma,
-      provider,
-      fileService,
-      { actorContext, limit: ROOT_SHARED_SPACE_CAP },
-    )
+    // Existing tenants may predate required files. Run viewer setup, bounded
+    // core-doc provisioning, and accessible project resolution concurrently.
+    const [viewer, repairFailures, accessibleProjectIds] = await Promise.all([
+      buildViewer(actorContext),
+      provisionVisibleAgentCoreDocuments(
+        prisma,
+        provider,
+        fileService,
+        { actorContext, limit: ROOT_SHARED_SPACE_CAP },
+      ),
+      listAccessibleProjectIds(actorContext),
+    ])
     for (const failure of repairFailures) {
       request.log.warn({
         agentId: failure.agentId,
@@ -123,7 +125,7 @@ export const registerKnowledgeFinderRoutes = (
       // The same reader GET /api/projects is scoped by, so a project an
       // organisation owner/admin reaches without a membership has a folder
       // here too — the two surfaces must agree.
-      accessibleProjectIds: await listAccessibleProjectIds(actorContext),
+      accessibleProjectIds,
       organizationId: actorContext.tenant.organizationId,
       projectId,
       userId: actorContext.actor.actorId,
@@ -208,18 +210,16 @@ export const registerKnowledgeFinderRoutes = (
       'view',
     )
     if (!decision) return null
-    const page = await provider.getPage(actorContext.tenant.organizationId, params.pageId)
+    const [page, viewer] = await Promise.all([
+      provider.getPage(actorContext.tenant.organizationId, params.pageId),
+      buildViewer(actorContext),
+    ])
     if (!page) {
       sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
       return null
     }
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return null
-    const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
-    if (!space) {
-      sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
-      return null
-    }
+    const space = await accessPageSpace(actorContext, page, viewer, 'read', reply)
+    if (!space) return null
     return { actorContext, page, space, viewer }
   }
 

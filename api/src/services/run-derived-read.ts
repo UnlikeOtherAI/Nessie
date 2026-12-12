@@ -1,1 +1,1 @@
-export { canUserReadRunDerivedRecord, runIsSearchSafe } from '@nessie/runtime'
+export { canUserReadRunDerivedRecord, filterReadableRunDerivedIds, runIsSearchSafe } from '@nessie/runtime'

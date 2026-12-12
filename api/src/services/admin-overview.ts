@@ -132,58 +132,82 @@ export const readAdminOverview = async (
   readInvitations: (() => Promise<PendingInvitations>) | null,
 ): Promise<AdminOverviewResponse> => {
   const { organizationId } = viewer
-  const items: AdminOverviewItem[] = []
-  const unavailable: AdminOverviewUncheckable[] = []
+  const teamId = viewer.teamId ?? NO_SELECTED_TEAM_ID
   const administers = viewer.administration === 'allowed'
 
-  if (viewer.bound && readInvitations) {
-    if (viewer.administration === 'unavailable') unavailable.push('invitations')
-    else if (administers) {
-      try {
-        const invitations = await readInvitations()
-        if (invitations.count > 0) items.push({ ...invitations, kind: 'invitations_waiting' })
-      } catch (error) {
-        if (!isProviderMiss(error)) throw error
-        unavailable.push('invitations')
-      }
-    }
-  }
+  const [
+    invitationsResult,
+    triggerItems,
+    automaticAccessResult,
+    companyAccountItems,
+    organisationModelItem,
+    teamModelItems,
+    deepCrmItem,
+  ] = await Promise.all([
+    viewer.bound && readInvitations
+      ? viewer.administration === 'unavailable'
+        ? Promise.resolve({ unavailable: 'invitations' as const, item: null })
+        : administers
+          ? readInvitations()
+              .then((invitations) => ({
+                unavailable: null,
+                item: invitations.count > 0 ? ({ ...invitations, kind: 'invitations_waiting' as const }) : null,
+              }))
+              .catch((error) => {
+                if (!isProviderMiss(error)) throw error
+                return { unavailable: 'invitations' as const, item: null }
+              })
+          : Promise.resolve({ unavailable: null, item: null })
+      : Promise.resolve({ unavailable: null, item: null }),
+    viewer.isOrganizationAdmin
+      ? (async (): Promise<AdminOverviewItem[]> => {
+          const triggers = await listOrganizationTriggers(prisma, organizationId, viewer.userId, teamId)
+          const stopped = stoppedSchedules(triggers)
+          const waiting = await workWaitingForComputers(prisma, organizationId, triggers)
+          return [...(stopped ? [stopped] : []), ...waiting]
+        })()
+      : Promise.resolve<AdminOverviewItem[]>([]),
+    viewer.bound && viewer.automaticMembershipEnabled
+      ? viewer.administration === 'unavailable'
+        ? Promise.resolve({ unavailable: 'automatic_access' as const, item: null })
+        : administers
+          ? automaticAccessNeedingReauthorization(prisma, organizationId).then((item) => ({ unavailable: null, item }))
+          : Promise.resolve({ unavailable: null, item: null })
+      : Promise.resolve({ unavailable: null, item: null }),
+    viewer.isAdmin
+      ? companyAccountsNeedingAttention(prisma, {
+          isManager: viewer.isAdmin,
+          teamId,
+          isOrganizationAdmin: viewer.isOrganizationAdmin,
+          organizationId,
+          userId: viewer.userId,
+          readTeamName: viewer.readTeamName,
+        })
+      : Promise.resolve<AdminOverviewItem[]>([]),
+    viewer.isAdmin && viewer.isOrganizationAdmin
+      ? organisationModelsDisabledInUse(prisma, organizationId, teamId)
+      : Promise.resolve(null),
+    viewer.isAdmin
+      ? teamModelsDisabledInUse(prisma, organizationId, teamId)
+      : Promise.resolve<AdminOverviewItem[]>([]),
+    viewer.isAdmin
+      ? deepCrmSyncNeedingReauthorization(prisma, organizationId)
+      : Promise.resolve(null),
+  ])
 
-  if (viewer.isOrganizationAdmin) {
-    const triggers = await listOrganizationTriggers(
-      prisma, organizationId, viewer.userId, viewer.teamId ?? NO_SELECTED_TEAM_ID,
-    )
-    const stopped = stoppedSchedules(triggers)
-    if (stopped) items.push(stopped)
-    items.push(...await workWaitingForComputers(prisma, organizationId, triggers))
-  }
-
-  if (viewer.bound && viewer.automaticMembershipEnabled) {
-    if (viewer.administration === 'unavailable') unavailable.push('automatic_access')
-    else if (administers) {
-      const rules = await automaticAccessNeedingReauthorization(prisma, organizationId)
-      if (rules) items.push(rules)
-    }
-  }
-
-  if (viewer.isAdmin) {
-    items.push(...await companyAccountsNeedingAttention(prisma, {
-      isManager: viewer.isAdmin,
-      teamId: viewer.teamId ?? NO_SELECTED_TEAM_ID,
-      isOrganizationAdmin: viewer.isOrganizationAdmin,
-      organizationId,
-      userId: viewer.userId, readTeamName: viewer.readTeamName,
-    }))
-    if (viewer.isOrganizationAdmin) {
-      const organisationModels = await organisationModelsDisabledInUse(
-        prisma, organizationId, viewer.teamId ?? NO_SELECTED_TEAM_ID,
-      )
-      if (organisationModels) items.push(organisationModels)
-    }
-    items.push(...await teamModelsDisabledInUse(prisma, organizationId, viewer.teamId ?? NO_SELECTED_TEAM_ID))
-    const deepCrm = await deepCrmSyncNeedingReauthorization(prisma, organizationId)
-    if (deepCrm) items.push(deepCrm)
-  }
+  const items: AdminOverviewItem[] = [
+    ...(invitationsResult.item ? [invitationsResult.item] : []),
+    ...triggerItems,
+    ...(automaticAccessResult.item ? [automaticAccessResult.item] : []),
+    ...companyAccountItems,
+    ...(organisationModelItem ? [organisationModelItem] : []),
+    ...teamModelItems,
+    ...(deepCrmItem ? [deepCrmItem] : []),
+  ]
+  const unavailable: AdminOverviewUncheckable[] = [
+    ...(invitationsResult.unavailable ? [invitationsResult.unavailable] : []),
+    ...(automaticAccessResult.unavailable ? [automaticAccessResult.unavailable] : []),
+  ]
 
   return { items, unavailable }
 }

@@ -136,28 +136,32 @@ const loadVersionFacts = async (
       })
     }
   }
-  if (latestForPageIds.length > 0) {
-    remember(await prisma.$queryRaw<VersionRow[]>(Prisma.sql`
-      SELECT DISTINCT ON (v.page_id)
-             v.page_id AS "pageId",
-             v.id AS "versionId",
-             v.attachment_id AS "attachmentId",
-             octet_length(coalesce(v.body, '')) AS "bodyBytes"
-      FROM knowledge_page_versions v
-      WHERE v.page_id = ANY(${latestForPageIds}::uuid[])
-      ORDER BY v.page_id, v.version_number DESC
-    `))
-  }
-  if (byVersionIds.length > 0) {
-    remember(await prisma.$queryRaw<VersionRow[]>(Prisma.sql`
-      SELECT v.page_id AS "pageId",
-             v.id AS "versionId",
-             v.attachment_id AS "attachmentId",
-             octet_length(coalesce(v.body, '')) AS "bodyBytes"
-      FROM knowledge_page_versions v
-      WHERE v.id = ANY(${byVersionIds}::uuid[])
-    `))
-  }
+  const [latestRows, byVersionRows] = await Promise.all([
+    latestForPageIds.length > 0
+      ? prisma.$queryRaw<VersionRow[]>(Prisma.sql`
+          SELECT DISTINCT ON (v.page_id)
+                 v.page_id AS "pageId",
+                 v.id AS "versionId",
+                 v.attachment_id AS "attachmentId",
+                 octet_length(coalesce(v.body, '')) AS "bodyBytes"
+          FROM knowledge_page_versions v
+          WHERE v.page_id = ANY(${latestForPageIds}::uuid[])
+          ORDER BY v.page_id, v.version_number DESC
+        `)
+      : Promise.resolve([]),
+    byVersionIds.length > 0
+      ? prisma.$queryRaw<VersionRow[]>(Prisma.sql`
+          SELECT v.page_id AS "pageId",
+                 v.id AS "versionId",
+                 v.attachment_id AS "attachmentId",
+                 octet_length(coalesce(v.body, '')) AS "bodyBytes"
+          FROM knowledge_page_versions v
+          WHERE v.id = ANY(${byVersionIds}::uuid[])
+        `)
+      : Promise.resolve([]),
+  ])
+  remember(latestRows)
+  remember(byVersionRows)
   return facts
 }
 
@@ -356,12 +360,18 @@ export const indexingStatesFor = async (
       .map((version) => version.attachmentId)
       .filter((id): id is string => id !== null),
   ))
-  const attachmentRows = attachmentIds.length > 0
-    ? await prisma.attachment.findMany({
-        where: { id: { in: attachmentIds } },
-        select: { id: true, filename: true, mime: true, sizeBytes: true },
-      })
-    : []
+  const versionIds = Array.from(new Set(
+    Array.from(versions.values()).map((version) => version.versionId),
+  ))
+  const [attachmentRows, chunks] = await Promise.all([
+    attachmentIds.length > 0
+      ? prisma.attachment.findMany({
+          where: { id: { in: attachmentIds } },
+          select: { id: true, filename: true, mime: true, sizeBytes: true },
+        })
+      : Promise.resolve([]),
+    loadChunkFacts(prisma, versionIds),
+  ])
   const attachments = new Map<string, AttachmentFacts>(
     attachmentRows.map((row) => [row.id, {
       filename: row.filename,
@@ -369,16 +379,17 @@ export const indexingStatesFor = async (
       sizeBytes: row.sizeBytes,
     }]),
   )
-  const versionIds = Array.from(new Set(
-    Array.from(versions.values()).map((version) => version.versionId),
-  ))
-  const chunks = await loadChunkFacts(prisma, versionIds)
   const extractPrefixes: string[] = []
   const embedPrefixes: string[] = []
   for (const page of considered) {
     const version = versions.get(page.id)
     if (!version) continue
-    embedPrefixes.push(knowledgeEmbedJobKeyPrefix(page.id, version.versionId))
+    const chunkFacts = chunks.get(version.versionId)
+    // Only query embed job status when unembedded chunks actually exist;
+    // `stateFromChunks` never consults `embedJobStatus` otherwise.
+    if (chunkFacts && chunkFacts.total > 0 && chunkFacts.unembedded > 0) {
+      embedPrefixes.push(knowledgeEmbedJobKeyPrefix(page.id, version.versionId))
+    }
     if (page.kind === 'file') {
       extractPrefixes.push(knowledgeExtractJobKey(page.id, version.versionId))
     }

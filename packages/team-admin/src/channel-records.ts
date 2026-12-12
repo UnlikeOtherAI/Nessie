@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import type { Channel, PrismaClient } from '@prisma/client'
+import type { Channel, MemberRole, PrismaClient } from '@prisma/client'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
@@ -16,8 +16,6 @@ import {
 import type { AuthorizedActionContext, ChannelRecord } from '@nessie/schemas'
 
 import { isAnnouncementAdministrator } from './channel-announcement-authority.js'
-import { canManageChannelAgents } from './channel-agent-authority.js'
-import { canModifyChannel } from './resource-authority.js'
 import { loadChannelUnreadCount } from './message-unread.js'
 export { loadChannelUnreadCount, loadUnreadCountsByThread } from './message-unread.js'
 
@@ -248,22 +246,41 @@ export const mapChannelRecord = async (
    * `isOrganizationAdmin`; omitted, it is read from the membership row, so a
    * caller that has it saves a query rather than deciding the answer.
    */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext; teamName?: string | null } = {},
+  viewer: {
+    isOrganizationAdmin?: boolean
+    actorContext?: AuthorizedActionContext
+    teamName?: string | null
+    prefetched?: {
+      defaultThreadId?: string
+      unreadCount?: number
+      lastMessageAt?: Date | null
+      channelMemberRole?: MemberRole | null
+      externalOrgId?: string | null
+      localTeamRole?: MemberRole | null
+    }
+  } = {},
 ): Promise<ChannelRecord> => {
-  const defaultThreadId = channel.dashboardId
-    ? (await prisma.thread.findFirstOrThrow({ where: { channelId: channel.id }, orderBy: { createdAt: 'asc' } })).id
-    : await ensureDefaultThread(prisma, channel.id)
-  const unreadCount = userId
-    ? await loadChannelUnreadCount(prisma, channel.id, userId)
-    : 0
-  // Every emission of a channel record carries lastMessageAt, not just the list
-  // read: single-channel reads and post-mutation responses flow through here
-  // too, and the admin patches its cached channel list in place from those
-  // responses — a record without the field would blank a row's recency the
-  // moment anyone renamed or joined a channel.
-  const lastMessageAt =
-    (await loadLastMessageAtByThread(prisma, [defaultThreadId])).get(defaultThreadId) ?? null
-  const [team, project] = await Promise.all([
+  const prefetched = viewer.prefetched
+  const [
+    defaultThreadId,
+    unreadCount,
+    team,
+    project,
+    channelMember,
+    organization,
+    localOrgMember,
+    localTeamMember,
+  ] = await Promise.all([
+    prefetched?.defaultThreadId !== undefined
+      ? Promise.resolve(prefetched.defaultThreadId)
+      : channel.dashboardId
+        ? prisma.thread.findFirstOrThrow({ where: { channelId: channel.id }, orderBy: { createdAt: 'asc' }, select: { id: true } }).then((t) => t.id)
+        : ensureDefaultThread(prisma, channel.id),
+    prefetched?.unreadCount !== undefined
+      ? Promise.resolve(prefetched.unreadCount)
+      : userId
+        ? loadChannelUnreadCount(prisma, channel.id, userId)
+        : Promise.resolve(0),
     channel.team ?? prisma.team.findUniqueOrThrow({
       where: { id: channel.teamId },
       select: { name: true, externalTeamId: true },
@@ -271,60 +288,59 @@ export const mapChannelRecord = async (
     channel.projectId ? channel.project ?? prisma.project.findUniqueOrThrow({
       where: { id: channel.projectId },
       select: { channelRoot: true, id: true, name: true, archivedAt: true },
-    }) : null,
-  ])
-  // A single-record mapping, so one extra lookup here is not the N+1 a list
-  // read would be — `listChannelsForUser` computes this batched instead of
-  // calling through this function per row.
-  const viewerIsMember = userId
-    ? (await prisma.channelMember.count({
-        where: { channelId: channel.id, userId },
-      })) > 0
-    : false
-  // The caller already reached this channel, so the team asked here is the
-  // channel's own: its row names the team of its project.
-  const viewerCanManage = userId
-    ? (await canModifyChannel(prisma, {
-        channelId: channel.id,
-        isOrganizationAdmin: viewer.isOrganizationAdmin,
-        organizationId: channel.organizationId,
-        teamId: channel.teamId,
-        userId,
-      })) !== null
-    : false
-
-  // Placing an agent is owner-or-admin standing, so it is its own answer
-  // rather than a reading of `viewerCanManage` — which is any member of the
-  // channel and would draw the control for everyone the binding routes refuse.
-  const viewerCanManageAgents = userId
-    ? await canManageChannelAgents(prisma, {
-        channel: {
-          organizationId: channel.organizationId,
-          systemChannelType: channel.systemChannelType ?? null,
-          type: channel.type,
-        },
-        isOrganizationAdmin: viewer.isOrganizationAdmin,
-        userId,
-      })
-    : false
-
-  const [organization, localOrgMember, localTeamMember] = userId
-    ? await Promise.all([
-      prisma.organization.findUnique({
-        where: { id: channel.organizationId }, select: { externalOrgId: true },
-      }),
-      viewer.isOrganizationAdmin === undefined
-        ? prisma.organizationMember.findUnique({
+    }) : Promise.resolve(null),
+    prefetched && 'channelMemberRole' in prefetched
+      ? Promise.resolve(prefetched.channelMemberRole ? { role: prefetched.channelMemberRole } : null)
+      : userId
+        ? prisma.channelMember.findUnique({
+            where: { channelId_userId: { channelId: channel.id, userId } },
+            select: { role: true },
+          })
+        : Promise.resolve(null),
+    prefetched && 'externalOrgId' in prefetched
+      ? Promise.resolve({ externalOrgId: prefetched.externalOrgId ?? null })
+      : userId
+        ? prisma.organization.findUnique({
+            where: { id: channel.organizationId }, select: { externalOrgId: true },
+          })
+        : Promise.resolve(null),
+    userId && viewer.isOrganizationAdmin === undefined
+      ? prisma.organizationMember.findUnique({
           where: { organizationId_userId: { organizationId: channel.organizationId, userId } },
           select: { role: true },
         })
+      : Promise.resolve(null),
+    prefetched && 'localTeamRole' in prefetched
+      ? Promise.resolve(prefetched.localTeamRole ? { role: prefetched.localTeamRole } : null)
+      : userId
+        ? prisma.teamMember.findUnique({
+            where: { teamId_userId: { teamId: channel.teamId, userId } },
+            select: { role: true },
+          })
         : Promise.resolve(null),
-      prisma.teamMember.findUnique({
-        where: { teamId_userId: { teamId: channel.teamId, userId } },
-        select: { role: true },
-      }),
-    ])
-    : [null, null, null]
+  ])
+  // Every emission of a channel record carries lastMessageAt, not just the list
+  // read: single-channel reads and post-mutation responses flow through here
+  // too, and the admin patches its cached channel list in place from those
+  // responses — a record without the field would blank a row's recency the
+  // moment anyone renamed or joined a channel.
+  const lastMessageAt = prefetched && 'lastMessageAt' in prefetched
+    ? (prefetched.lastMessageAt ?? null)
+    : (await loadLastMessageAtByThread(prisma, [defaultThreadId])).get(defaultThreadId) ?? null
+  const viewerIsMember = channelMember !== null
+  const viewerIsOrgAdmin = viewer.isOrganizationAdmin ?? isAdminRole(localOrgMember?.role)
+  const viewerCanManage = Boolean(userId)
+    && !channel.deletedAt
+    && !project?.archivedAt
+    && !channel.systemChannelType
+    && !channel.dashboardId
+    && (channel.type === 'dm'
+      ? viewerIsMember && (viewerIsOrgAdmin || isAdminRole(channelMember?.role) || isAdminRole(localTeamMember?.role))
+      : viewerIsMember || (viewerIsOrgAdmin && channel.type === 'standard' && !isGroupDm(channel)))
+  const viewerCanManageAgents = Boolean(userId)
+    && !channel.systemChannelType
+    && channel.type === 'standard'
+    && viewerIsOrgAdmin
   const viewerCanConfigureAnnouncements = Boolean(userId) && isAnnouncementAdministrator({
     channelType: channel.type,
     systemChannelType: channel.systemChannelType,

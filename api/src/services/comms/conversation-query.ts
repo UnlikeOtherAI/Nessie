@@ -33,7 +33,7 @@ export const resolveCommsConversationScope = async (
     actorUserId: actor.actor.actorId,
     teamIds,
     endpoints: await prisma.commsEndpoint.findMany({
-      where: await visibleCommsEndpointWhere(prisma, actor),
+      where: await visibleCommsEndpointWhere(prisma, actor, teamIds),
       select: { id: true, teamId: true },
       orderBy: { id: 'asc' },
     }),

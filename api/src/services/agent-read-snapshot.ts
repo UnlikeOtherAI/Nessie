@@ -2,8 +2,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { parseAgentId, parseRunId, type WsScope, type WsSnapshot } from '@nessie/schemas'
 import {
   buildAccessibleChannelWhere,
-  buildDisclosureReadableThreadWhere,
   isSystemManagedAgent,
+  resolveReadableMailboxIds,
 } from '@nessie/team-admin'
 
 import { filterReadableAgentRuns, type DisclosureAgentVisibilityScope } from './agent-read-disclosure.js'
@@ -20,6 +20,13 @@ export const buildSnapshotForScopes = async (
 ): Promise<WsSnapshot> => {
   if (scopes.length === 0) return { agents: [] }
 
+  const readableMailboxIds = options?.visibility
+    ? await resolveReadableMailboxIds(prisma, options.visibility)
+    : undefined
+  const visibilityWithMailboxes = options?.visibility
+    ? { ...options.visibility, readableMailboxIds }
+    : undefined
+
   const agentIds = new Set<string>()
   const bindingOr: Prisma.AgentBindingWhereInput[] = []
   for (const scope of scopes) {
@@ -30,16 +37,16 @@ export const buildSnapshotForScopes = async (
     if (scope.kind === 'channel') {
       bindingOr.push({
         channelId: scope.channelId,
-        ...(options?.visibility
-          ? { channel: buildAccessibleChannelWhere(options.visibility) }
+        ...(visibilityWithMailboxes
+          ? { channel: buildAccessibleChannelWhere(visibilityWithMailboxes) }
           : {}),
       })
       continue
     }
     if (scope.kind === 'user' || scope.kind === 'dashboard' || scope.kind === 'executor_inventory') continue
     bindingOr.push({
-      channel: options?.visibility
-        ? buildAccessibleChannelWhere(options.visibility)
+      channel: visibilityWithMailboxes
+        ? buildAccessibleChannelWhere(visibilityWithMailboxes)
         : { organizationId: scope.organizationId },
     })
   }
@@ -53,22 +60,33 @@ export const buildSnapshotForScopes = async (
   }
   if (agentIds.size === 0) return { agents: [] }
 
-  const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
+  const runVisibilityWhere = buildAccessibleRunWhere(visibilityWithMailboxes)
   const agents = await prisma.agent.findMany({
     where: {
       id: { in: Array.from(agentIds) },
       ...(options?.visibility ? { organizationId: options.visibility.organizationId } : {}),
     },
-    include: {
-      messages: {
-        where: options?.visibility
-          ? { thread: buildDisclosureReadableThreadWhere(options.visibility) }
-          : {},
-        orderBy: { createdAt: 'desc' },
-        take: 1,
-      },
+    select: {
+      id: true,
+      status: true,
+      updatedAt: true,
+      agentKind: true,
+      systemManaged: true,
       runs: {
-        include: { toolCalls: { orderBy: { startedAt: 'desc' }, take: 1, where: { parentToolCallId: null } } },
+        select: {
+          id: true,
+          status: true,
+          toolCalls: {
+            orderBy: { startedAt: 'desc' },
+            take: 1,
+            where: { parentToolCallId: null },
+            select: {
+              toolName: true,
+              startedAt: true,
+              endedAt: true,
+            },
+          },
+        },
         // Every live status, as the status read and the live `agent.status`
         // events report it: a suspended run is still the agent's current run.
         where: { ...runVisibilityWhere, status: { in: ACTIVE_RUN_STATUSES } },
@@ -78,30 +96,34 @@ export const buildSnapshotForScopes = async (
     },
   })
 
+  const visibleAgents = agents.filter((agent) => !isSystemManagedAgent(agent))
+  const allRuns = visibleAgents.flatMap((agent) => agent.runs)
+  const readableRuns = allRuns.length > 0
+    ? await filterReadableAgentRuns(prisma, allRuns, options?.visibility)
+    : []
+  const readableRunIds = new Set(readableRuns.map((run) => run.id))
+
   return {
-    agents: await Promise.all(agents
-      .filter((agent) => !isSystemManagedAgent(agent))
-      .map(async (agent) => {
-        const runs = await filterReadableAgentRuns(prisma, agent.runs, options?.visibility)
-        const latestRun = runs[0]
-        const latestToolCall = latestRun?.toolCalls[0]
-        const isActiveRun = latestRun !== undefined
-          && latestRun.status !== 'completed'
-          && latestRun.status !== 'failed'
-          && latestRun.status !== 'cancelled'
-        const isToolActive = isActiveRun && (latestRun.status === 'pending' || latestRun.status === 'running')
-        return {
-          agentId: parseAgentId(agent.id),
-          status: agent.status,
-          since: agent.updatedAt.toISOString(),
-          currentRunId: isActiveRun ? parseRunId(latestRun.id) : undefined,
-          currentToolName: isToolActive && latestToolCall?.endedAt === null
-            ? latestToolCall.toolName
-            : undefined,
-          currentToolStartedAt: isToolActive && latestToolCall?.endedAt === null
-            ? toTimestamp(latestToolCall.startedAt)
-            : undefined,
-        }
-      })),
+    agents: visibleAgents.map((agent) => {
+      const latestRun = agent.runs.find((run) => readableRunIds.has(run.id))
+      const latestToolCall = latestRun?.toolCalls[0]
+      const isActiveRun = latestRun !== undefined
+        && latestRun.status !== 'completed'
+        && latestRun.status !== 'failed'
+        && latestRun.status !== 'cancelled'
+      const isToolActive = isActiveRun && (latestRun.status === 'pending' || latestRun.status === 'running')
+      return {
+        agentId: parseAgentId(agent.id),
+        status: agent.status,
+        since: agent.updatedAt.toISOString(),
+        currentRunId: isActiveRun ? parseRunId(latestRun.id) : undefined,
+        currentToolName: isToolActive && latestToolCall?.endedAt === null
+          ? latestToolCall.toolName
+          : undefined,
+        currentToolStartedAt: isToolActive && latestToolCall?.endedAt === null
+          ? toTimestamp(latestToolCall.startedAt)
+          : undefined,
+      }
+    }),
   }
 }

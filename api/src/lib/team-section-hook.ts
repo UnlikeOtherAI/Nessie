@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import type { ConfigurableTeamSection } from '@nessie/schemas'
-import { canUseTeamSection } from '@nessie/db'
+import { allowedTeamSections, type ConfigurableTeamSection } from '@nessie/schemas'
+import { canUseTeamSection, readTeamSectionPolicy } from '@nessie/db'
 import { sendApiError } from './api.js'
 
 // Classify the registered template after routing, including parameterised detail and mutation routes.
@@ -48,8 +48,19 @@ export function registerTeamSectionHook(app: FastifyInstance, prisma: PrismaClie
     const actor = request.actorContext
     if (!section || !actor || reply.sent) return
     const clientFinance = template.startsWith('/api/finance/clients')
-    if (!await canUseTeamSection(prisma, actor, section)
-      || (clientFinance && !await canUseTeamSection(prisma, actor, 'comms'))) {
+    if (clientFinance) {
+      const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
+      const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
+      if (userId && teamId) {
+        const allowed = allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId))
+        if (!allowed.includes(section) || !allowed.includes('comms')) {
+          sendApiError(reply, 403, 'TEAM_SECTION_DENIED', 'You do not have access to this section in the selected team.')
+          return reply
+        }
+      }
+      return
+    }
+    if (!await canUseTeamSection(prisma, actor, section)) {
       sendApiError(reply, 403, 'TEAM_SECTION_DENIED', 'You do not have access to this section in the selected team.')
       return reply
     }

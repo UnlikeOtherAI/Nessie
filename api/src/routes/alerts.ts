@@ -70,8 +70,11 @@ export const registerAlertRoutes = (
       }
       throw error
     }
-    await materializeAnnouncementAlerts(prisma, actorContext, reader.uoaTeamIds)
-    if (reader.currentAuthority) Object.assign(reader.currentAuthority, await currentBillingAuthority(actorContext))
+    const [, billingAuthority] = await Promise.all([
+      materializeAnnouncementAlerts(prisma, actorContext, reader.uoaTeamIds),
+      reader.currentAuthority ? currentBillingAuthority(actorContext) : Promise.resolve(null),
+    ])
+    if (reader.currentAuthority && billingAuthority) Object.assign(reader.currentAuthority, billingAuthority)
     return reader
   }
 
@@ -139,8 +142,12 @@ export const registerAlertRoutes = (
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
     let currentTeamIds: string[]
+    let billingAuthority: Awaited<ReturnType<typeof currentBillingAuthority>>
     try {
-      currentTeamIds = await currentAnnouncementTeamIds(prisma, actorContext)
+      ;[currentTeamIds, billingAuthority] = await Promise.all([
+        currentAnnouncementTeamIds(prisma, actorContext),
+        currentBillingAuthority(actorContext),
+      ])
     } catch (error) {
       if (error instanceof AnnouncementMembershipUnavailableError) {
         return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
@@ -150,7 +157,7 @@ export const registerAlertRoutes = (
     const result = await markUserAlertsRead(prisma, {
       sourceActor: actorContext,
       currentTeamIds,
-      billingAuthority: await currentBillingAuthority(actorContext),
+      billingAuthority,
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId,
@@ -173,24 +180,26 @@ export const registerAlertRoutes = (
       ids.push(alert.id)
       alertIdsByChannel.set(alert.channelId, ids)
     }
-    for (const [channelId, alertIds] of alertIdsByChannel) {
-      try {
-        await realtimeHub.publishWs(
-          buildChannelRealtimeScopes({ channelId, organizationId }),
-          {
-            data: {
-              userId: parseUserId(userId),
-              alertIds,
-              channelId: parseChannelId(channelId),
-              readAt: result.readAt.toISOString(),
+    await Promise.allSettled(
+      [...alertIdsByChannel].map(async ([channelId, alertIds]) => {
+        try {
+          await realtimeHub.publishWs(
+            buildChannelRealtimeScopes({ channelId, organizationId }),
+            {
+              data: {
+                userId: parseUserId(userId),
+                alertIds,
+                channelId: parseChannelId(channelId),
+                readAt: result.readAt.toISOString(),
+              },
+              event: 'alert.read',
             },
-            event: 'alert.read',
-          },
-        )
-      } catch (error) {
-        app.log.error({ err: error, channelId }, '[alerts] failed to publish alert.read')
-      }
-    }
+          )
+        } catch (error) {
+          app.log.error({ err: error, channelId }, '[alerts] failed to publish alert.read')
+        }
+      }),
+    )
 
     return createApiResponse(
       MarkAlertsReadResponseSchema.parse({

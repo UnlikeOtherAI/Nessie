@@ -146,7 +146,16 @@ const listUnreadMessages = async (
 
   const messages = await prisma.message.findMany({
     where: { id: { in: [...latestMessageIdByThread.values()] } },
-    include: previewMessageInclude,
+    select: {
+      id: true,
+      threadId: true,
+      rootMessageId: true,
+      content: true,
+      createdAt: true,
+      deletedAt: true,
+      agentId: true,
+      ...previewMessageInclude,
+    },
   })
   const messagesById = new Map(messages.map((message) => [message.id, message]))
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
@@ -254,12 +263,15 @@ export const markUnreadChannelMessagesRead = async (
   const unreadByThread = await loadUnreadCountsByThread(
     prisma, channels.flatMap(({ threads }) => threads.map(({ id }) => id)), input.userId,
   )
-  const threadIds: string[] = []
-  for (const channel of channels) {
-    if (!channel.threads.some(({ id }) => unreadByThread.get(id))) continue
-    const readable = await listReadableChannelThreadIds(prisma, channel.id, input) ?? []
-    threadIds.push(...readable.filter((id) => !scope.threadId || scope.threadId === id))
-  }
+  const unreadChannels = channels.filter((channel) =>
+    channel.threads.some(({ id }) => unreadByThread.get(id)),
+  )
+  const readableLists = await Promise.all(
+    unreadChannels.map((channel) => listReadableChannelThreadIds(prisma, channel.id, input)),
+  )
+  const threadIds = readableLists.flatMap((readable) =>
+    (readable ?? []).filter((id) => !scope.threadId || scope.threadId === id),
+  )
   if (threadIds.length === 0) return []
   return acknowledgeUnreadMessages(prisma, input.userId, Prisma.sql`
     SELECT m.id AS message_id, COALESCE(m.root_message_id, m.id) AS root_id, m.created_at,
