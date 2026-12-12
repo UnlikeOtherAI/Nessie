@@ -9,7 +9,7 @@ import { createApiResponse, parseInput } from '../lib/api.js'
 import { disconnectChannel, renameChannel, setChannelReplies } from '../services/comms/channel-lifecycle.js'
 import { sendCommsChannelError } from './comms/channel-error.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()

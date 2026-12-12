@@ -8,7 +8,7 @@ import { employeeOriginal, listEmployeeReceipts, resendEmployeeReceipt, submitEm
 import { reviewEmployeeReceipt } from '../services/finance-employee/review.js'
 import { scanReceiptOriginal } from '../services/finance-cash/receipt-scan.js'
 import { interactivePresence } from '../services/secret-reveal-verification.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { receiptSuggestionDeps } from './finance-cash-receipt-category.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse, sendFinanceNativeTransportError } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'

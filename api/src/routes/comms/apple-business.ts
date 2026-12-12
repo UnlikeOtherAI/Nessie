@@ -4,7 +4,7 @@ import { appleBusinessAccount, AppleInbound, AppleReports, receiveAppleMessage, 
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 
 export function registerAppleBusiness(app: FastifyInstance, deps: RouteDeps) {

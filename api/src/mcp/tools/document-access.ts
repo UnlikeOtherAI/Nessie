@@ -3,8 +3,9 @@ import { canReadSpace, canWriteSpace, viewerHoldsPageShare, isAgentCoreDocumentP
 import { captureSavedActorAuthority, consumeActorHumanAuthority, liveEntitlementsMatchReader,
   prepareActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { KnowledgeAccess, McpToolContext } from '../tool-context.js'
-import { AGENT_CORE_HUMAN_EDIT_REQUIRED, agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
+import type { KnowledgeAccess } from '../../services/knowledge-reader.js'
+import type { McpToolContext } from '../tool-context.js'
+import { AGENT_CORE_HUMAN_EDIT_REQUIRED, agentCoreDocumentEditRefusal } from '../../services/knowledge-document-policy.js'
 import { requireScope } from '../scopes.js'
 import { admitMcpAgentActor } from './agents.js'
 

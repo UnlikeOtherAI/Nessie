@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { AgentTelephoneVoiceError, createAgentTelephoneVoice, TelephoneVoiceAgentId,
   TelephoneVoiceInput } from '../services/voice/telephony/agent-telephone-voice.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const Params = z.object({ agentId: TelephoneVoiceAgentId }).strict()

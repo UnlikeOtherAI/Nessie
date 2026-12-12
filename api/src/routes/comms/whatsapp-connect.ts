@@ -12,7 +12,7 @@ import {
 } from '../../services/comms/whatsapp-native-session.js'
 import { resolvePublicOrigin } from '../../lib/public-origin.js'
 import { WHATSAPP_SIGNUP_PATH, registerWhatsAppSignupFrame } from './whatsapp-signup-frame.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 import type { CommsMetaRuntime } from './meta-runtime.js'
 

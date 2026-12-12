@@ -1,10 +1,10 @@
-import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import { resolvePrivateTicketWorkAuthority, BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { PRIVATE_TICKET_HISTORY_TOOL_IDS } from './run-tool-admission.js'
+import {
+  BUILTIN_TOOL_DEFINITIONS, privateTicketOwnerGrantForActor, resolvePrivateTicketWorkAuthority, TOOL_CATALOG_NAME,
+} from '@nessie/runtime'
+import { PRIVATE_TICKET_HISTORY_TOOL_IDS, TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './run-tool-restrictions.js'
 import type { AuthorizedActionContext, RunExecuteJobPayload } from '@nessie/schemas'
 
-import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { launchConversationScope } from '../executor-host-output.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import { summarizeToolInput } from '../tool-util.js'
@@ -29,17 +29,6 @@ import type { RunContext } from './types.js'
  */
 
 export type TicketWorkScope = { standing: boolean; taskId: string; privateAuthority?: boolean }
-
-/** Withheld from, and refused on, a standing run. MCP tools are withheld as a toolset (`withoutMcpTools`). */
-export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set([
-  'http_fetch', 'web_fetch', 'web_search',
-  'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request', 'browser_tabs',
-  'browser_secret_request', 'browser_secret_fill',
-  'browser_control',
-  'dashboard_source_probe',
-  'delegate', 'capability_use', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
-  'agent_conversation_start', 'agent_conversation_send',
-])
 
 export const TICKET_WORK_STANDING_REFUSAL = 'This ticket\'s work can reach its owner\'s machine, so it cannot reach '
   + 'the web, a connector or another agent: work from the ticket, the machine and the coding session.'

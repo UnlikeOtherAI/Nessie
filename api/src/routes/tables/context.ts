@@ -5,7 +5,7 @@ import { teamDatabaseRefusal, type TableViewer, type TeamDataDeps } from '@nessi
 
 import { publishTableChanged } from '../../services/tables/realtime.js'
 import { tableViewerFor } from '../../services/tables/viewer.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 import { failTable } from './respond.js'
 

@@ -253,15 +253,8 @@ export default [
       // The same drag geometry, lifted out of useReplyThread so the reply
       // panel and the agent-screen panel cannot disagree about clamping.
       'admin/src/hooks/useSidePanelGeometry.ts',
-      // Popover/overlay placement geometry (D11): they clamp coordinates to the
-      // window, they do not classify the device. The list shrinks as call sites
-      // adopt the one placePopover helper (docs/navigation/overview.md §7) — the account,
-      // team, create and reaction menus and the wikilink suggestion list
-      // came off it that way in step 8; the wikilink create confirm and the
-      // page-notes layer came off it with D11's clipping-ancestor placement
-      // (admin/src/lib/popover-placement.ts + popover-placement-hook.ts).
-      'admin/src/components/overlays/placePopover.ts',
-      'admin/src/hooks/usePopoverPlacement.ts',
+      // Placement uses viewport bounds for geometry, never for device classification.
+      'admin/src/lib/popover-placement.ts',
       'admin/src/layouts/admin-shell/GroupDmSidebarLabel.tsx',
     ],
     rules: {

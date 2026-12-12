@@ -40,7 +40,7 @@ import { linkContactRecord, unlinkContactRecord } from '../../services/comms/con
 import { splitContactIdentity } from '../../services/comms/contacts/unmerge.js'
 import { publishContactChange } from '../../services/comms/contacts/realtime.js'
 import type { RouteDeps } from '../types.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import { registerCommsContactListRoutes } from './contact-lists.js'
 import { registerCommsContactMergeRoutes } from './contact-merges.js'
 import { registerCommsContactSuggestionRoutes } from './contact-suggestions.js'

@@ -14,7 +14,7 @@ import {
 } from '@nessie/comms-connect'
 
 import { toInputJson } from '../../db/prisma-json.js'
-import { GmailTransferError, type prepareGmailCutover } from './gmail-transfer.js'
+import { GmailTransferError, type prepareGmailCutover } from '../../services/comms/gmail-transfer.js'
 
 /**
  * Persist the outcome of a successful provider `connect()` into durable state:

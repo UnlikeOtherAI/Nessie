@@ -57,7 +57,8 @@ import {
 } from './voice-openai-config.js'
 import { registerVoiceStreamRoute } from './voice-stream.js'
 import { sendVoiceError } from './voice-route-errors.js'
-import { guardAuthRequest, RATE_LIMIT_BUCKETS } from './auth-rate-limit.js'
+import { RATE_LIMIT_BUCKETS } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 
 import type { RouteDeps } from './types.js'

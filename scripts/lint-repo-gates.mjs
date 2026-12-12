@@ -22,6 +22,7 @@ export const REPO_LINT_TASKS = Object.freeze([
   'lint:translations-gate',
   'lint:raw-ui-strings',
   'lint:layers',
+  'lint:module-dependencies',
   'lint:admin-layers',
   'lint:admin-first-load',
   'lint:test-globs',

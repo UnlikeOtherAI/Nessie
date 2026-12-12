@@ -1,16 +1,9 @@
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 import type { ZodTypeAny } from 'zod'
+import type { SpreadsheetServiceDeps } from '@nessie/knowledge'
+import type { KnowledgeAccess } from '../services/knowledge-reader.js'
 import type {
-  KnowledgePageRecord,
-  KnowledgePageVersionRecord,
-  KnowledgeProvider,
-  SpaceViewer,
-  SpreadsheetServiceDeps,
-} from '@nessie/knowledge'
-import type {
-  DisclosureViewer,
-  LiveEntitlements,
   EncryptionKeyRingInput,
   FileService,
   PgRealtimeTransport,
@@ -126,7 +119,7 @@ export type McpToolContext = {
   ) => Promise<boolean>
   /**
    * The knowledge-base access seam the routes build with
-   * `createKnowledgeAccess` — the same provider and the same viewer builder, so
+   * `createKnowledgeReader` — the same provider and the same viewer builder, so
    * a tool cannot read or write by a different rule than a click does. Null on
    * a deployment with no knowledge provider configured.
    */
@@ -177,27 +170,6 @@ export type TaskWithOrigin = {
   labels?: TaskLabelSummary[]
   projectId?: string | null
   status?: string
-}
-
-/**
- * The knowledge seam, typed against the real provider interface rather than a
- * local restatement of its shape — a second declaration is a second thing that
- * can drift from the one that actually runs.
- */
-export type KnowledgeAccess = {
-  buildDisclosureViewer: (viewer: SpaceViewer) => DisclosureViewer | null
-  buildViewer: (actorContext: AuthorizedActionContext, prepared?: LiveEntitlements) => Promise<SpaceViewer>
-  /** One version's source boundary, asked after the page itself is admitted. */
-  canReadVersion: (
-    viewer: SpaceViewer,
-    version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
-  ) => boolean
-  filterReadablePages: (
-    viewer: SpaceViewer,
-    pages: readonly KnowledgePageRecord[],
-    publishedProjection?: boolean,
-  ) => Promise<KnowledgePageRecord[]>
-  provider: KnowledgeProvider
 }
 
 /**

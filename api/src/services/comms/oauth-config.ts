@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import type { FastifyRequest } from 'fastify'
 import {
   DEFAULT_GOOGLE_CAPABILITIES,
   DEFAULT_MICROSOFT_CAPABILITIES,
@@ -15,7 +14,6 @@ import { hasConnector } from '@nessie/comms-connect'
 import { approvedGoogleCapabilities } from '@nessie/team-admin'
 
 import { localAdminOrigin } from '../../lib/local-admin.js'
-import { resolvePublicOrigin } from '../../lib/public-origin.js'
 
 /**
  * Server-side OAuth *start* configuration for the Individual Communications
@@ -201,21 +199,6 @@ export const generateOAuthNonce = (): string => randomBytes(32).toString('base64
 
 export const commsCallbackAtOrigin = (origin: string, provider: CommsProvider): string =>
   `${origin}/api/comms/connections/${provider}/callback`
-
-/**
- * Build the callback URL the provider redirects back to. The origin comes
- * from `resolvePublicOrigin`: the configured `api.publicUrl`, or — local
- * mode only — Fastify's trust-proxy-scoped protocol/hostname. Raw
- * X-Forwarded-* / Host headers are never consulted, and a hosted/selfHosted
- * deployment without `api.publicUrl` fails loudly instead of trusting the
- * request.
- */
-export const buildCommsCallbackUrl = (
-  request: FastifyRequest,
-  provider: CommsProvider,
-  config: Parameters<typeof resolvePublicOrigin>[1],
-): string =>
-  commsCallbackAtOrigin(resolvePublicOrigin(request, config), provider)
 
 export type BuildAuthorizeUrlInput = {
   config: CommsOAuthProviderConfig

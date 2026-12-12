@@ -5,11 +5,11 @@ import { isPreparedPrivateMailboxRecipient, preparePrivateMailboxRecipients } fr
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import { privateMailboxRecipients } from '../private-mailbox-transfer.js'
 import { sendMemberManagementError } from '../member-management-errors.js'
 import type { RouteDeps } from '../types.js'
-import { GmailTransferError, transferMailCapabilities, transferSourceWhere } from './gmail-transfer.js'
+import { GmailTransferError, transferMailCapabilities, transferSourceWhere } from '../../services/comms/gmail-transfer.js'
 
 const Id = z.object({ id: z.string().uuid() })
 const scopeOf = (actor: AuthorizedActionContext) => ({

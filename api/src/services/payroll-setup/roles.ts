@@ -6,7 +6,7 @@ import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from '@n
 import type { z } from 'zod'
 import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../finance-authority.js'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
-import { lockPayrollBook } from '../finance-payroll/command.js'
+import { lockPayrollBook } from '../finance-payroll/book-lock.js'
 import { assignedRoles, grants, lockPayrollGrantChanges, payrollDelegation, payrollSelfAssignable,
   payrollTeamAdmin, rolePrefix } from './role-grants.js'
 import { createPolicyRule, deletePolicyRule } from '../policy-rules.js'

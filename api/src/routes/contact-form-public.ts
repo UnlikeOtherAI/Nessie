@@ -11,8 +11,9 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { submitContactForm, type ContactFormSubmitAnswer } from '../services/comms/contact-forms/public.js'
 import { issuePublicFormChallenge } from '../services/comms/public-forms/challenge.js'
-import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
-import { commsAdminBaseUrl } from './comms/oauth-config.js'
+import { rateLimitForRules } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
+import { commsAdminBaseUrl } from '../services/comms/oauth-config.js'
 import {
   PUBLIC_FORM_ANY_SITE as ANY_SITE,
   PUBLIC_FORM_CALLBACK,

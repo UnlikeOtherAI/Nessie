@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { Popover } from '../../overlays/Popover'
-import type { PopoverAnchorRect } from '../../overlays/placePopover'
+import type { PopoverAnchorRect } from '../../../lib/popover-placement'
 import { QueryState } from '../../shared/QueryState'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import {

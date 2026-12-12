@@ -10,8 +10,8 @@ import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { type UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import { toMemberDirectoryView } from '../services/users.js'
 import { sendMemberManagementError } from './member-management-errors.js'
-import { requireMailMutationRequest } from './connected-mail.js'
-import { sendMailboxConnectionRefusal } from './mailbox-connections.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
+import { sendMailboxConnectionRefusal } from './mailbox-connection-errors.js'
 import type { RouteDeps } from './types.js'
 
 const IdSchema = z.object({ id: z.string().uuid() }).strict()

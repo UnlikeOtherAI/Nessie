@@ -47,7 +47,8 @@ import {
   isUoaConfigured,
   loadUoaSettings,
 } from '../services/uoa-auth.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { registerAuthLogoutRoute } from './auth-logout.js'
 import { registerAuthMeRoute } from './auth-me.js'
 import { registerNavigationSectionRoutes } from './auth-navigation-sections.js'

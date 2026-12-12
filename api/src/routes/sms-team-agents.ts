@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { parseInput, sendApiError } from '../lib/api.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
 import { SmsPrepaidConsentSchema } from '../services/comms/sms-prepaid-consent.js'
 import {

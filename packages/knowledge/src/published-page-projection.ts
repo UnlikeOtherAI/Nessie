@@ -1,8 +1,14 @@
 import { htmlToPlainText } from '@nessie/schemas'
 import type { KnowledgePageRecord } from './types.js'
 
+const knowledgeBodyText = (body: string | null | undefined): string => htmlToPlainText(body ?? '')
+
 export const knowledgeVersionCaption = (body: string | null): string =>
-  htmlToPlainText(body ?? '').split('\n').find(line => line.trim())?.trim().slice(0, 120) ?? ''
+  knowledgeBodyText(body).split('\n').find(line => line.trim())?.trim().slice(0, 120) ?? ''
+
+/** A search result may quote only the version a published-only reader can open. */
+export const publishedKnowledgeText = (page: { publishedVersion: { body: string | null } | null }): string =>
+  knowledgeBodyText(page.publishedVersion?.body)
 
 /** Only published bytes may caption a view that cannot read newer page metadata. */
 export const publishedPageProjection = <T extends KnowledgePageRecord>(page: T, textFiles = false): T | null => {

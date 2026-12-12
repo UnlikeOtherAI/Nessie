@@ -113,6 +113,7 @@ const EXACT_TEST_OWNER = {
   'team-voice-outbox': 'conversations-agents',
   'ticket-trigger-form': 'conversations-agents',
   'unread-messages-inbox': 'conversations-agents',
+  'web-push-cache-update': 'conversations-agents',
 
   // finance-clients
   'add-contacts-model': 'finance-clients',
@@ -392,6 +393,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/facades/web-push/',
       'admin/src/facades/workflows/',
       'admin/src/lib/agent-card-diagram.ts',
+      'admin/src/lib/agent-identity.ts',
       'admin/src/lib/browser-window.ts',
       'admin/src/lib/channel-*.ts',
       'admin/src/lib/chat-message-link.ts',

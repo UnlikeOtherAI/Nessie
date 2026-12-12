@@ -4,7 +4,7 @@ import { CommsImportSourceChoicesSchema, CommsImportSourceSessionSchema, CommsIm
   type AuthorizedActionContext, type CommsImportSourceProvider } from '@nessie/schemas'
 
 import { PublicOriginConfigError } from '../../../lib/public-origin.js'
-import { generateOAuthStateToken } from '../../../routes/comms/oauth-config.js'
+import { generateOAuthStateToken } from '../oauth-config.js'
 import { CustomerImportError } from '../customer-import/errors.js'
 import type { ImportSourceFetch } from './http.js'
 import { linkedinAuthorizeUrl } from './linkedin.js'

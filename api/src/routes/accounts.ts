@@ -52,8 +52,6 @@ import type { RouteDeps } from './types.js'
 
 const AgentParams = z.object({ agentId: z.string().uuid() }).strict()
 
-export { accountViewer } from '../services/accounts/account-viewer.js'
-
 const notFound = (reply: FastifyReply): FastifyReply => {
   sendApiError(reply, 404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
   return reply

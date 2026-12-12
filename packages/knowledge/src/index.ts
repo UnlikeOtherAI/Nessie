@@ -19,8 +19,9 @@ export {
   readPortableAgentSkillPolicy, importPortableAgentSkillPolicy, copyAgentSkillPolicy,
   type PortableAgentSkillPolicy,
 } from './agent-skill-portable.js'
+export { PlatformSkillError } from './platform-skill-release.js'
 export {
-  PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill, authorizePublishedPlatformSkillVersion,
+  listPlatformSkills, readPublishedPlatformSkill, authorizePublishedPlatformSkillVersion,
   authorizePublishedPlatformSkillMetadata,
 } from './platform-skill-read.js'
 export {
@@ -338,7 +339,7 @@ export type {
 } from './transfer/copy.js'
 export { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 export { canReadKnowledgePageVersion } from './version-disclosure-access.js'
-export { publishedPageProjection, knowledgeVersionCaption } from './published-page-projection.js'
+export { publishedPageProjection, publishedKnowledgeText, knowledgeVersionCaption } from './published-page-projection.js'
 export {
   allKnowledgePageVersionsReadable,
   filterReadableKnowledgePages,

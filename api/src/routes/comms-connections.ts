@@ -21,7 +21,7 @@ import { registerGmailTransferRoutes } from './comms/gmail-transfer-routes.js'
 import {
   isProviderCapability,
   serializeConnectionDetail,
-} from './comms/serialize.js'
+} from '../services/comms/serialize.js'
 
 export const registerCommsConnectionRoutes = (
   app: FastifyInstance,

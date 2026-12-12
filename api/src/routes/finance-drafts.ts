@@ -13,7 +13,7 @@ import { FinanceDraftFileMetadataSchema } from '../services/finance-drafts/files
 import { createFinanceClientService } from '../services/finance-clients/service.js'
 import { FinanceClientError } from '../services/finance-clients/errors.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const Base = '/api/finance/drafts'

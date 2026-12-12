@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 import { listModelTierOffers, resolveSelectedTeamManagement } from '@nessie/team-admin'
 
-import { createModelTierSources } from '../../routes/model-tier-sources.js'
+import { createModelTierSources } from '../model-tier-sources.js'
 import type { RouteDeps } from '../../routes/types.js'
 import { emitAuditEvent } from '../audit.js'
 import { loadCommsConversationAccess } from './access.js'

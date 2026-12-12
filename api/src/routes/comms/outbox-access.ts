@@ -2,7 +2,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { OutboxError, SelectedTeamManagementError } from '@nessie/team-admin'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { sendApiError } from '../../lib/api.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 
 export const outboxRouteAccess = (deps: RouteDeps) => {

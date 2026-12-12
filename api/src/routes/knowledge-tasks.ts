@@ -1,3 +1,4 @@
+import { canViewerReachProject } from '../services/knowledge-document-policy.js'
 import type { PrismaClient } from '@prisma/client'
 import type { FastifyReply, FastifyRequest, FastifyInstance } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -22,7 +23,6 @@ import { sendFileServiceError } from './uploads.js'
 import {
   actorAuthorType,
   attachPageEnvelope,
-  canViewerReachProject,
   createKnowledgeAccess,
   requireKnowledgePolicy,
   requireProjectId,
