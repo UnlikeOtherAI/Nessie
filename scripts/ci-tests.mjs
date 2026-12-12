@@ -46,7 +46,10 @@ const adminRunTestsModule = existsSync(DEFAULT_ADMIN_RUN_TESTS_PATH)
   : null
 
 export const API_SHARDS_PER_COMPONENT = 2
-export const MAX_API_CI_SHARDS = 6
+export const MAX_API_CI_SHARDS = 9
+export const SERIAL_API_COMPONENT_SHARDS = Object.freeze({
+  't3-sessions': 2,
+})
 
 // Relative DB execution weight per API component (real DB test file counts,
 // with serial `t3-sessions` weighted 3x) so packed DB shards balance cleanly.
@@ -983,9 +986,30 @@ export function buildPackedApiShardMatrix({
       matrix: { include: [] },
     }
   }
-  const bucketCount = Math.min(base.uncachedComponents.length, maxShards)
+  const serialShards = []
+  const parallelComponents = []
+  for (const id of base.uncachedComponents) {
+    const splitCount = maxShards >= 2 ? (SERIAL_API_COMPONENT_SHARDS[id] ?? 0) : 0
+    if (splitCount > 1) {
+      for (let i = 1; i <= splitCount; i += 1) {
+        serialShards.push({
+          component: id,
+          shard: `${i}/${splitCount}`,
+          shard_slug: `${id}-${i}-of-${splitCount}`,
+          shard_label: `${id} (${i}/${splitCount})`,
+          pass_key: passKeys[id],
+          component_keys: JSON.stringify({ [id]: passKeys[id] }),
+          mode,
+        })
+      }
+    } else {
+      parallelComponents.push(id)
+    }
+  }
+  const parallelBudget = Math.max(1, maxShards - serialShards.length)
+  const bucketCount = Math.min(parallelComponents.length, parallelBudget)
   const buckets = Array.from({ length: bucketCount }, () => ({ weight: 0, components: [] }))
-  const sorted = [...base.uncachedComponents].sort(
+  const sorted = [...parallelComponents].sort(
     (a, b) => (API_COMPONENT_WEIGHTS[b] ?? 120) - (API_COMPONENT_WEIGHTS[a] ?? 120),
   )
   for (const id of sorted) {
@@ -993,19 +1017,26 @@ export function buildPackedApiShardMatrix({
     buckets[0].components.push(id)
     buckets[0].weight += API_COMPONENT_WEIGHTS[id] ?? 120
   }
-  const include = buckets.map((bucket, idx) => {
-    const ordered = API_COMPONENT_IDS.filter((id) => bucket.components.includes(id))
-    const shardIndex = idx + 1
-    return {
-      component: ordered.join(','),
-      shard: '1/1',
-      shard_slug: `packed-${shardIndex}-of-${bucketCount}`,
-      shard_label: `${shardIndex}/${bucketCount} (${ordered.join(', ')})`,
-      pass_key: ordered.length === 1 ? passKeys[ordered[0]] : '',
-      component_keys: JSON.stringify(Object.fromEntries(ordered.map((id) => [id, passKeys[id]]))),
-      mode,
-    }
-  })
+  const totalMatrixShards = buckets.length + serialShards.length
+  const include = [
+    ...buckets.map((bucket, idx) => {
+      const ordered = API_COMPONENT_IDS.filter((id) => bucket.components.includes(id))
+      const shardIndex = idx + 1
+      return {
+        component: ordered.join(','),
+        shard: '1/1',
+        shard_slug: `packed-${shardIndex}-of-${totalMatrixShards}`,
+        shard_label: `${shardIndex}/${totalMatrixShards} (${ordered.join(', ')})`,
+        pass_key: ordered.length === 1 ? passKeys[ordered[0]] : '',
+        component_keys: JSON.stringify(Object.fromEntries(ordered.map((id) => [id, passKeys[id]]))),
+        mode,
+      }
+    }),
+    ...serialShards.map((entry, idx) => ({
+      ...entry,
+      shard_label: `${buckets.length + idx + 1}/${totalMatrixShards} (${entry.shard_label})`,
+    })),
+  ]
   return {
     hasShards: include.length > 0,
     cachedComponents: base.cachedComponents,
@@ -1360,6 +1391,7 @@ export function verifyApiTestGate({
   sha,
   passMarkersDir,
   shardsPerComponent = API_SHARDS_PER_COMPONENT,
+  splitSerialComponents = false,
   optionalLegResults = {},
 }) {
   if (scopeResult !== 'success') throw new Error(`CI scope job did not succeed (${scopeResult})`)
@@ -1394,7 +1426,11 @@ export function verifyApiTestGate({
     cachedComponents,
     validIds: API_COMPONENT_IDS,
     keyPrefix: 'api-comp-v1',
-    shardsForComponent: () => shardsPerComponent,
+    shardsForComponent: (id) => (
+      splitSerialComponents && shardsPerComponent === 1 && SERIAL_API_COMPONENT_SHARDS[id]
+        ? SERIAL_API_COMPONENT_SHARDS[id]
+        : shardsPerComponent
+    ),
     componentPassKeys,
     bypassCache,
     shardReceiptsDir,
@@ -1545,6 +1581,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         sha: process.env.GITHUB_SHA?.trim(),
         passMarkersDir: process.env.PASS_MARKERS_DIR?.trim(),
         shardsPerComponent,
+        splitSerialComponents: process.env.CI_SPLIT_SERIAL_API_SHARDS === '1',
         optionalLegResults,
       })
       process.stderr.write(

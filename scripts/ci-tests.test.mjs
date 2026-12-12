@@ -440,10 +440,12 @@ test('packed API shard matrix caps shards at MAX_API_CI_SHARDS and covers every 
   })
   assert.equal(full.hasShards, true)
   assert.equal(full.matrix.include.length, MAX_API_CI_SHARDS)
-  const covered = full.matrix.include.flatMap((entry) => entry.component.split(','))
+  const covered = [...new Set(full.matrix.include.flatMap((entry) => entry.component.split(',')))]
   assert.deepEqual(covered.sort(), [...API_COMPONENT_IDS].sort())
+  const t3Shards = full.matrix.include.filter((entry) => entry.component === 't3-sessions').map((entry) => entry.shard)
+  assert.deepEqual(t3Shards, ['1/2', '2/2'])
   for (const entry of full.matrix.include) {
-    assert.equal(entry.shard, '1/1')
+    assert.equal(entry.shard, entry.component === 't3-sessions' ? entry.shard : '1/1')
     assert.equal(entry.mode, 'db')
     const parsedKeys = JSON.parse(entry.component_keys)
     for (const id of entry.component.split(',')) {
