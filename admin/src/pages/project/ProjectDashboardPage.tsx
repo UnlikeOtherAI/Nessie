@@ -24,7 +24,7 @@ import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { DashboardWidgetKind } from '@nessie/schemas'
-import { lazyDoorway } from '../../lib/lazy-doorway'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import { DashboardCanvas } from '../../components/features/dashboards/DashboardCanvas'
 import { useDashboard, useDeleteDashboard } from '../../facades/dashboards/hooks'
@@ -46,15 +46,15 @@ import { SaveStatus } from '../../components/shared/SaveStatus'
 
 const DashboardVersionsPanel = lazyDoorway(
   () => import('../../components/features/dashboards/DashboardVersionsPanel')
-    .then((module) => ({ default: module.DashboardVersionsPanel })),
+    .then((module) => module.DashboardVersionsPanel),
 )
 const AddWidgetPanel = lazyDoorway(
   () => import('../../components/features/dashboards/AddWidgetPanel')
-    .then((module) => ({ default: module.AddWidgetPanel })),
+    .then((module) => module.AddWidgetPanel),
 )
 const DashboardConversation = lazyDoorway(
   () => import('../../components/features/dashboards/DashboardConversation')
-    .then((module) => ({ default: module.DashboardConversation })),
+    .then((module) => module.DashboardConversation),
 )
 
 /**

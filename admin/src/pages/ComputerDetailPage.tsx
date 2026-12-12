@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { formatAccountId, type PreparedExecutorAccessChangeResponse } from '@nessie/schemas'
-import { lazyDoorway } from '../lib/lazy-doorway'
+import { lazyDoorway } from '../hooks/lazy-doorway'
 import type { PreparedExecutorPromotion } from '../components/features/executors/ExecutorDraftsDialog'
 import { ExecutorLocalMcpPanel } from '../components/features/executors/ExecutorLocalMcpPanel'
 import { ExecutorStandingAccessPanel } from '../components/features/executors/ExecutorStandingAccessPanel'
@@ -17,23 +17,23 @@ import { useComputerSyncActions } from '../components/features/executors/home/us
 
 const ExecutorDesktopCompanionPanel = lazyDoorway(
   () => import('../components/features/executors/ExecutorDesktopCompanionPanel')
-    .then((module) => ({ default: module.ExecutorDesktopCompanionPanel })),
+    .then((module) => module.ExecutorDesktopCompanionPanel),
 )
 const ExecutorAccessChangeDialog = lazyDoorway(
   () => import('../components/features/executors/ExecutorReviewDialogs')
-    .then((module) => ({ default: module.ExecutorAccessChangeDialog })),
+    .then((module) => module.ExecutorAccessChangeDialog),
 )
 const ExecutorPromotionDialog = lazyDoorway(
   () => import('../components/features/executors/ExecutorReviewDialogs')
-    .then((module) => ({ default: module.ExecutorPromotionDialog })),
+    .then((module) => module.ExecutorPromotionDialog),
 )
 const LocalInferenceHostStatus = lazyDoorway(
   () => import('../components/features/local-inference/LocalInferenceHostStatus')
-    .then((module) => ({ default: module.LocalInferenceHostStatus })),
+    .then((module) => module.LocalInferenceHostStatus),
 )
 const PersonalChatgptSection = lazyDoorway(
   () => import('../components/features/local-inference/PersonalChatgptSection')
-    .then((module) => ({ default: module.PersonalChatgptSection })),
+    .then((module) => module.PersonalChatgptSection),
 )
 import { Dialog } from '../components/shared/Dialog'
 import { QueryState } from '../components/shared/QueryState'

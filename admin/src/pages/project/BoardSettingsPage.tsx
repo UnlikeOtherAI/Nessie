@@ -24,7 +24,7 @@ import { useProjects } from '../../facades/projects/hooks'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { projectSettingsPath } from '../../navigation/project-sections'
 import { useBack } from '../../navigation/useBack'
-import { lazyDoorway } from '../../lib/lazy-doorway'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useConsumedIntents } from '../../navigation/intent'
 import type { BoardSourceProvider } from '../../facades/board-sources/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
@@ -33,25 +33,25 @@ import type { BindableState } from './settings/BoardColumnsEditor'
 import { BoardProjectManager } from './settings/BoardProjectManager'
 
 const SourcesSettingsSection = lazyDoorway(
-  () => import('./settings/SourcesSettingsSection').then((module) => ({ default: module.SourcesSettingsSection })),
+  () => import('./settings/SourcesSettingsSection').then((module) => module.SourcesSettingsSection),
 )
 const ArchivedBoardSection = lazyDoorway(
-  () => import('./settings/ArchivedBoardSection').then((module) => ({ default: module.ArchivedBoardSection })),
+  () => import('./settings/ArchivedBoardSection').then((module) => module.ArchivedBoardSection),
 )
 const BoardColumnsEditor = lazyDoorway(
-  () => import('./settings/BoardColumnsEditor').then((module) => ({ default: module.BoardColumnsEditor })),
+  () => import('./settings/BoardColumnsEditor').then((module) => module.BoardColumnsEditor),
 )
 const BoardWatchersEditor = lazyDoorway(
-  () => import('./settings/BoardWatchersEditor').then((module) => ({ default: module.BoardWatchersEditor })),
+  () => import('./settings/BoardWatchersEditor').then((module) => module.BoardWatchersEditor),
 )
 const LabelsSettingsSection = lazyDoorway(
-  () => import('./settings/LabelsSettingsSection').then((module) => ({ default: module.LabelsSettingsSection })),
+  () => import('./settings/LabelsSettingsSection').then((module) => module.LabelsSettingsSection),
 )
 const TypesSettingsSection = lazyDoorway(
-  () => import('./settings/TypesSettingsSection').then((module) => ({ default: module.TypesSettingsSection })),
+  () => import('./settings/TypesSettingsSection').then((module) => module.TypesSettingsSection),
 )
 const BoardSharingSection = lazyDoorway(
-  () => import('./settings/BoardSharingSection').then((module) => ({ default: module.BoardSharingSection })),
+  () => import('./settings/BoardSharingSection').then((module) => module.BoardSharingSection),
 )
 
 // Appended, never reordered: every existing `?tab=` link keeps its meaning.

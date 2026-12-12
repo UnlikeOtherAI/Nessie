@@ -9,24 +9,24 @@ import { useProjects } from '../../facades/projects/hooks'
 import {
   PROJECT_SETTINGS_SECTIONS,
 } from '../../navigation/project-sections'
-import { lazyDoorway } from '../../lib/lazy-doorway'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useTabParam } from '../../navigation/useTabParam'
 import { ProjectGeneralSection } from './settings/ProjectGeneralSection'
 
 const FieldsSettingsSection = lazyDoorway(
-  () => import('./settings/FieldsSettingsSection').then((module) => ({ default: module.FieldsSettingsSection })),
+  () => import('./settings/FieldsSettingsSection').then((module) => module.FieldsSettingsSection),
 )
 const ProjectBoardsSection = lazyDoorway(
-  () => import('./settings/ProjectBoardsSection').then((module) => ({ default: module.ProjectBoardsSection })),
+  () => import('./settings/ProjectBoardsSection').then((module) => module.ProjectBoardsSection),
 )
 const ProjectComputersSection = lazyDoorway(
-  () => import('./settings/ProjectComputersSection').then((module) => ({ default: module.ProjectComputersSection })),
+  () => import('./settings/ProjectComputersSection').then((module) => module.ProjectComputersSection),
 )
 const ProjectPeopleSection = lazyDoorway(
-  () => import('./settings/ProjectPeopleSection').then((module) => ({ default: module.ProjectPeopleSection })),
+  () => import('./settings/ProjectPeopleSection').then((module) => module.ProjectPeopleSection),
 )
 const LegacySourceSettings = lazyDoorway(
-  () => import('./settings/LegacySourceSettings').then((module) => ({ default: module.LegacySourceSettings })),
+  () => import('./settings/LegacySourceSettings').then((module) => module.LegacySourceSettings),
 )
 
 type ProjectSettingsPageProps = {

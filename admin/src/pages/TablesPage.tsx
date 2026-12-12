@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { lazyDoorway } from '../lib/lazy-doorway'
+import { lazyDoorway } from '../hooks/lazy-doorway'
 import { TablesMark } from '../components/features/tables/TablesIcon'
 import { useTablesPaths } from '../components/features/tables/paths'
 import { useOpenRoute } from '../navigation/useOpenRoute'
@@ -13,19 +13,19 @@ import { useTablesEnabled } from '../components/features/tables/useTablesEnabled
 import { NotFoundPage } from './NotFoundPage'
 
 const TableRowSlot = lazyDoorway(
-  () => import('../components/features/tables/grid/TableRowSlot').then((module) => ({ default: module.TableRowSlot })),
+  () => import('../components/features/tables/grid/TableRowSlot').then((module) => module.TableRowSlot),
 )
 const TableImportSlot = lazyDoorway(
-  () => import('../components/features/tables/import/TableImportSlot').then((module) => ({ default: module.TableImportSlot })),
+  () => import('../components/features/tables/import/TableImportSlot').then((module) => module.TableImportSlot),
 )
 const TablesBinScreen = lazyDoorway(
-  () => import('../components/features/tables/list/TablesBinScreen').then((module) => ({ default: module.TablesBinScreen })),
+  () => import('../components/features/tables/list/TablesBinScreen').then((module) => module.TablesBinScreen),
 )
 const TablesHome = lazyDoorway(
-  () => import('../components/features/tables/list/TablesHome').then((module) => ({ default: module.TablesHome })),
+  () => import('../components/features/tables/list/TablesHome').then((module) => module.TablesHome),
 )
 const TableScreen = lazyDoorway(
-  () => import('../components/features/tables/page/TableScreen').then((module) => ({ default: module.TableScreen })),
+  () => import('../components/features/tables/page/TableScreen').then((module) => module.TableScreen),
 )
 
 // Tables' routes, in Docs and in a project's Docs (navigation/tables-surfaces.ts).
