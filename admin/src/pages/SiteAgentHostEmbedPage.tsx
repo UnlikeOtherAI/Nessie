@@ -1,3 +1,4 @@
+import '../components/shared/site-agent-product.css'
 import { SiteAgentLoading } from '../components/shared/SiteAgentLoading'
 import { connectSiteAgentFrame, type SiteAgentFrameTransport } from '@nessie/site-agent-browser'
 import { useEffect, useMemo, useState } from 'react'

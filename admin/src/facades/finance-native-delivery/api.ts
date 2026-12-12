@@ -3,14 +3,14 @@ import { FINANCE_NATIVE_API_BASE } from '@nessie/schemas/finance-native-transpor
 import { FinanceMailSelectionSchema, FinanceMailSendSchema, FinanceMailStatusSchema, type FinanceMailSend,
   type FinanceMailSelection } from '@nessie/schemas/finance-native-legal'
 import { sameFinanceNativeId } from '@nessie/schemas'
+import { withQueryParams } from '../../lib/url'
 
 export function createFinanceMailGateway(api: Pick<ApiClient, 'get' | 'post'>, raw: FinanceMailSelection) {
   const selection = FinanceMailSelectionSchema.parse(raw)
   const path = FINANCE_NATIVE_API_BASE + '/preparations/' + encodeURIComponent(selection.documentId) + '/email'
-  const query = new URLSearchParams({ ledgerId: selection.ledgerId, documentKind: selection.documentKind })
-  const recordPath = path + '/record?' + query.toString()
-  query.set('artifactId', selection.artifactId)
-  const url = path + '?' + query.toString()
+  const baseQuery = { ledgerId: selection.ledgerId, documentKind: selection.documentKind }
+  const recordPath = withQueryParams(path + '/record', baseQuery)
+  const url = withQueryParams(path, { ...baseQuery, artifactId: selection.artifactId })
   const readResponse = (input: unknown) => {
     const result = FinanceMailStatusSchema.parse(input)
     if (!sameFinanceNativeId(result.ledgerId, selection.ledgerId)

@@ -1,3 +1,4 @@
+import './board-list.css'
 import type { InactiveAssignmentRule } from '@nessie/schemas'
 import { InactiveAssignmentRules } from '../../ticket-work/InactiveAssignmentRules'
 import { useId, useMemo } from 'react'

@@ -19,9 +19,10 @@ import { IdentityRow } from '../../components/features/comms/contacts/IdentityRo
 import { REVIEW_CHOOSE } from '../../components/features/comms/contacts/merge-review'
 import { CustomerIdentityTile } from '../../components/features/comms/CustomerIdentityTile'
 import { ContactLanguagePolicySection } from '../../components/features/comms/contacts/ContactLanguagePolicySection'
+import { Button } from '../../components/primitives/Button'
 import { Notice } from '../../components/primitives/Notice'
 import { TabBar } from '../../components/primitives/TabBar'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { RowList } from '../../components/shared/RowList'
@@ -59,7 +60,6 @@ export const CommsContactDetailPage = () => {
   const split = useSplitIdentity(contactId)
   const [section, setSection] = useTabParam('section', SECTIONS, 'conversations')
   const [moving, setMoving] = useState<CommsContactIdentity | null>(null)
-  const [failure, setFailure] = useState('')
   const contact = detail.data?.status === 'ready' ? detail.data.contact : null
   const survivorId = detail.data?.status === 'merged' ? detail.data.survivorId : null
   const person = contact ? personPath(contact) : null
@@ -91,18 +91,6 @@ export const CommsContactDetailPage = () => {
     ? <CustomerIdentityTile name={contact.label} pictureUrl={contact.pictureUrl} seed={contact.seed} size={36} />
     : undefined
 
-  const moveOut = async () => {
-    if (!moving) return
-    setFailure('')
-    try {
-      await split.mutateAsync(moving.id)
-      setMoving(null)
-    } catch {
-      setMoving(null)
-      setFailure(t('contact.moveFailed'))
-    }
-  }
-
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader leading={face} title={contact?.label ?? t('contact.title')} />
@@ -120,23 +108,17 @@ export const CommsContactDetailPage = () => {
                 onLink={() => open({ link: '1' })}
                 onRetry={() => void detail.refetch()}
               />
-              {mergedFrom || failure ? (
-                <div className="grid gap-2">
-                  {mergedFrom ? <Notice tone="neutral">{t('contact.mergedFrom')}</Notice> : null}
-                  {failure ? <Notice role="alert" tone="danger">{failure}</Notice> : null}
-                </div>
-              ) : null}
+              {mergedFrom ? <Notice tone="neutral">{t('contact.mergedFrom')}</Notice> : null}
               <ContactNotices
                 contact={contact}
                 onReview={(suggestion) => open(suggestion.kind === 'merge' ? { review: suggestion.id } : { link: '1' })}
               />
               <Section
                 actions={(
-                  <button className="admin-button admin-button-secondary admin-button-compact"
-                    disabled={!contact.canAct} onClick={() => open({ review: REVIEW_CHOOSE })} title={standing}
-                    type="button">
+                  <Button compact disabled={!contact.canAct} onClick={() => open({ review: REVIEW_CHOOSE })}
+                    title={standing} variant="secondary">
                     {t('contact.mergeInto')}
-                  </button>
+                  </Button>
                 )}
                 title={t('contact.identities')}
               >
@@ -200,15 +182,17 @@ export const CommsContactDetailPage = () => {
           if (result.survivorId !== contactId) redirect(survivorPath(result.survivorId, ''))
         }}
       />
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={moving ? t('contact.moveBody', { key: moving.senderLabel ?? moving.senderKey }) : undefined}
         cancelLabel={t('merge.cancel')}
         confirmLabel={t('contact.moveConfirm')}
-        onCancel={() => setMoving(null)}
-        onConfirm={() => void moveOut()}
+        destructive={false}
+        errorFallback={t('contact.moveFailed')}
+        mutation={split}
+        onClose={() => setMoving(null)}
         open={moving !== null}
-        pending={split.isPending}
         title={t('contact.moveTitle')}
+        variables={moving?.id ?? null}
       />
     </div>
   )

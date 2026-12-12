@@ -24,10 +24,9 @@ import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { DashboardWidgetKind } from '@nessie/schemas'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import { DashboardCanvas } from '../../components/features/dashboards/DashboardCanvas'
-import { DashboardVersionsPanel } from '../../components/features/dashboards/DashboardVersionsPanel'
-import { AddWidgetPanel } from '../../components/features/dashboards/AddWidgetPanel'
 import { useDashboard, useDeleteDashboard } from '../../facades/dashboards/hooks'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { QueryState } from '../../components/shared/QueryState'
@@ -40,11 +39,23 @@ import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useReducedMotion } from '../../navigation/reduced-motion'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { WorkspaceDrawer } from '../../components/shared/WorkspaceDrawer'
-import { DashboardConversation } from '../../components/features/dashboards/DashboardConversation'
 import { useDashboardRealtime } from '../../providers/DashboardRealtimeProvider'
 import { useDashboardChanges } from '../../components/features/dashboards/useDashboardChanges'
 import { useDashboardLayoutAutosave } from '../../components/features/dashboards/useDashboardLayoutAutosave'
 import { SaveStatus } from '../../components/shared/SaveStatus'
+
+const DashboardVersionsPanel = lazyDoorway(
+  () => import('../../components/features/dashboards/DashboardVersionsPanel')
+    .then((module) => module.DashboardVersionsPanel),
+)
+const AddWidgetPanel = lazyDoorway(
+  () => import('../../components/features/dashboards/AddWidgetPanel')
+    .then((module) => module.AddWidgetPanel),
+)
+const DashboardConversation = lazyDoorway(
+  () => import('../../components/features/dashboards/DashboardConversation')
+    .then((module) => module.DashboardConversation),
+)
 
 /**
  * The tile a person tapped on the project's Overview, in viewport
@@ -318,11 +329,13 @@ export const ProjectDashboardPage = () => {
         priority={LOCAL_BACK_PRIORITY.dashboardPanel}
         title={t('dashboardDetail.addWidget')}
       >
-        <AddWidgetPanel
-          dashboardId={dashboard.id}
-          onAdded={() => queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboard.id) })}
-          onClose={() => setShowAddWidget(false)}
-        />
+        {showAddWidget ? (
+          <AddWidgetPanel
+            dashboardId={dashboard.id}
+            onAdded={() => queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboard.id) })}
+            onClose={() => setShowAddWidget(false)}
+          />
+        ) : null}
       </NestedStage>
 
       <NestedStage
@@ -333,10 +346,12 @@ export const ProjectDashboardPage = () => {
         priority={LOCAL_BACK_PRIORITY.dashboardVersions}
         title={t('dashboardDetail.versions')}
       >
-        <DashboardVersionsPanel
-          dashboardId={dashboard.id}
-          onClose={() => setShowVersions(false)}
-        />
+        {showVersions ? (
+          <DashboardVersionsPanel
+            dashboardId={dashboard.id}
+            onClose={() => setShowVersions(false)}
+          />
+        ) : null}
       </NestedStage>
       </WorkspaceDrawer>
       <ConfirmDialog

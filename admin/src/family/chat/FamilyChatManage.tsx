@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
-import { Dialog } from '../../components/shared/Dialog'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { FamilyButton } from '../shell'
+import { FamilyFormDialog } from '../shell'
 import type { FamilyChat } from './chat-list'
 import { FamilyChoices, toggled } from './FamilyChoices'
 import { newChatChoices } from './new-chat'
@@ -60,33 +59,44 @@ export const FamilyChatManage = ({ chat, dialog, family, name, onClose }: {
 
   return (
     <>
-      <Dialog footer={(
-        <div className="family-chat-dialog-actions">
-          <FamilyButton onClick={onClose} tone="quiet">{t('manage.cancel')}</FamilyButton>
-          <FamilyButton disabled={actions.pending || !draft.trim()}
-            onClick={() => attempt(() => actions.rename(channelId, draft.trim()))}>{t('manage.save')}</FamilyButton>
-        </div>
-      )} onClose={onClose} open={dialog === 'rename'} size="md" title={t('manage.renameTitle')}>
+      <FamilyFormDialog
+        cancelLabel={t('manage.cancel')}
+        error={error}
+        onClose={onClose}
+        onSubmit={(event) => {
+          event.preventDefault()
+          attempt(() => actions.rename(channelId, draft.trim()))
+        }}
+        open={dialog === 'rename'}
+        pending={actions.pending}
+        size="md"
+        submitDisabled={!draft.trim()}
+        submitLabel={t('manage.save')}
+        title={t('manage.renameTitle')}
+      >
         <label className="family-chat-field">
           <span>{t('manage.nameLabel')}</span>
           <input maxLength={120} onChange={(event) => setDraft(event.target.value)} placeholder={name} value={draft} />
         </label>
-        {error}
-      </Dialog>
+      </FamilyFormDialog>
 
-      <Dialog footer={(
-        <div className="family-chat-dialog-actions">
-          <FamilyButton onClick={onClose} tone="quiet">{t('manage.cancel')}</FamilyButton>
-          {nobodyToAdd ? null : (
-            <FamilyButton disabled={actions.pending || people.size + helpers.size === 0}
-              onClick={() => attempt(() => actions.addToChat(channelId, {
-                agentIds: [...helpers], userIds: [...people],
-              }))}>
-              {t('manage.add')}
-            </FamilyButton>
-          )}
-        </div>
-      )} onClose={onClose} open={dialog === 'add'} title={t('manage.addTitle')}>
+      <FamilyFormDialog
+        cancelLabel={t('manage.cancel')}
+        error={error}
+        hideSubmit={nobodyToAdd}
+        onClose={onClose}
+        onSubmit={(event) => {
+          event.preventDefault()
+          attempt(() => actions.addToChat(channelId, {
+            agentIds: [...helpers], userIds: [...people],
+          }))
+        }}
+        open={dialog === 'add'}
+        pending={actions.pending}
+        submitDisabled={people.size + helpers.size === 0}
+        submitLabel={t('manage.add')}
+        title={t('manage.addTitle')}
+      >
         {nobodyToAdd ? <p>{t('manage.nobodyToAdd')}</p> : (
           <FamilyChoices helpers={addableHelpers} helpersTitle={t('new.helpers')} nessieName={t('nessie')}
             onToggleHelper={(id) => setHelpers((current) => toggled(current, id))}
@@ -94,8 +104,7 @@ export const FamilyChatManage = ({ chat, dialog, family, name, onClose }: {
             people={addablePeople} peopleTitle={t('new.who')} selectedHelpers={helpers} selectedPeople={people}
             token={family.token} />
         )}
-        {error}
-      </Dialog>
+      </FamilyFormDialog>
 
       <ConfirmDialog body={failed ? t('manage.failed') : t('manage.leaveBody')} cancelLabel={t('manage.cancel')}
         confirmLabel={t('manage.leaveConfirm')} destructive onCancel={onClose}

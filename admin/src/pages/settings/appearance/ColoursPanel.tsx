@@ -1,3 +1,4 @@
+import './theme-picker.css'
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +12,7 @@ import { Pill } from '../../../components/primitives/Pill'
 import { Icon } from '../../../components/primitives/icons'
 import { Select } from '../../../components/shared/FormControls'
 import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
-import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../../components/shared/ConfirmMutationDialog'
 import { Notice } from '../../../components/primitives/Notice'
 
 const ThemePreview = ({ colors }: { colors: readonly (string | undefined)[] }) => (
@@ -59,12 +60,6 @@ export const ColoursPanel = ({ onUpload }: { onUpload?: () => void }) => {
     setError('')
     try { await operations.changeDefault.mutateAsync({ scope, value: value ? value as ThemeChoice : null }) }
     catch (failure) { setError(failure instanceof Error ? failure.message : t('appearance.custom.failed')) }
-  }
-  const remove = async () => {
-    if (!deleting) return
-    setError('')
-    try { await operations.remove.mutateAsync(deleting); setDeleting(null) }
-    catch (failure) { setError(failure instanceof Error ? failure.message : t('appearance.custom.failed')); setDeleting(null) }
   }
   const swatchesFor = (option: (typeof themes)[number] | undefined) => option?.custom
     ? (['rail', 'accent', 'tx'] as const).map((key) =>
@@ -143,9 +138,16 @@ export const ColoursPanel = ({ onUpload }: { onUpload?: () => void }) => {
     {settings?.canManageOrganization ? <Link className="w-fit text-sm text-[color:var(--lnk)] hover:underline"
       to="/admin/organisation?tab=appearance">{t(hasOrganizationTheme
         ? 'appearance.editOrganisationTheme' : 'appearance.setupOrganisationTheme')}</Link> : null}
-    <ConfirmDialog open={!!deleting} onCancel={() => setDeleting(null)} onConfirm={() => { void remove() }}
-      pending={operations.remove.isPending} destructive confirmLabel={t('appearance.custom.delete')}
-      cancelLabel={t('appearance.custom.cancel')} title={t('appearance.custom.deleteTitle', { name: deleting?.manifest.name })}
-      body={t('appearance.custom.deleteConsequence')} />
+    <ConfirmMutationDialog
+      body={t('appearance.custom.deleteConsequence')}
+      cancelLabel={t('appearance.custom.cancel')}
+      confirmLabel={t('appearance.custom.delete')}
+      errorFallback={t('appearance.custom.failed')}
+      mutation={operations.remove}
+      onClose={() => setDeleting(null)}
+      open={Boolean(deleting)}
+      title={t('appearance.custom.deleteTitle', { name: deleting?.manifest.name })}
+      variables={deleting}
+    />
   </div>
 }

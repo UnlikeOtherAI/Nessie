@@ -1,4 +1,4 @@
-import { useVirtualizer } from '@tanstack/react-virtual'
+import '../table-sheet.css'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableRow } from '@nessie/schemas'
@@ -10,9 +10,9 @@ import type { TableGridSlotProps } from '../page/slot-props'
 import { isTableFull } from '../page-state'
 import { ColumnDialog, type ColumnDialogMode } from './ColumnDialog'
 import { reorderedIds } from './column-order'
-import { liveColumns, type GridColumn } from './column-types'
+import type { GridColumn } from './column-types'
 import {
-  FOOTER_HEIGHT, GUTTER_WIDTH, HEADER_HEIGHT, LOAD_AHEAD_ROWS, OVERSCAN_ROWS, rowHeight, SKELETON_ROWS, stickyStyle,
+  FOOTER_HEIGHT, GUTTER_WIDTH, HEADER_HEIGHT, OVERSCAN_ROWS, rowHeight, SKELETON_ROWS, stickyStyle,
 } from './grid-geometry'
 import { rangeBox, type GridCell } from './grid-keys'
 import { GridBulkBar } from './GridBulkBar'
@@ -20,14 +20,16 @@ import { GridColumnMenu } from './GridColumnMenu'
 import { GridFooter } from './GridFooter'
 import { GridHeader } from './GridHeader'
 import { GridRow, GridSkeletonRow, type GridRowEvents } from './GridRow'
-import { GridFullLine, GridLoadFailed, GridNoMatch, GridNoRows } from './GridStates'
+import { GridFullLine } from './GridStates'
 import { NO_SELECTION, rowIdsPredicate, toggleRow, type RowSelection } from './row-selection'
+import { TableRowsStateFrame } from './TableRowsStateFrame'
 import { useGridController } from './useGridController'
 import { useGridLayout } from './useGridLayout'
 import { useAddRowRequest, type GridRows } from './useGridRows'
 import { useOpenView } from './useOpenView'
 import { useOptimisticCells } from './useOptimisticCells'
 import { useRowWrites } from './useRowWrites'
+import { useVirtualizedTableRows, useVisibleColumns } from './useVirtualizedTableRows'
 import { useCellFlash, type TableLive } from '../query/live/useTableLiveChanges'
 
 type TableGridProps = TableGridSlotProps & {
@@ -53,11 +55,7 @@ export const TableGrid = ({
   const ROW = rowHeight(coarsePointer)
   const canEdit = detail.access.canEdit
   const view = useOpenView(detail)
-  const allColumns = useMemo(() => liveColumns(detail.columns), [detail.columns])
-  const columns = useMemo(() => {
-    const hidden = new Set(state.parts.hidden)
-    return allColumns.filter((column) => !hidden.has(column.key))
-  }, [allColumns, state.parts.hidden])
+  const { allColumns, columns } = useVisibleColumns(detail.columns, state.parts.hidden)
   const layout = useGridLayout(detail, view)
   // One array for as long as the widths hold, so a row redraws only when its own cells change.
   const widthsKey = columns.map(layout.widthOf).join(',')
@@ -67,22 +65,19 @@ export const TableGrid = ({
   const rename = useUpdateColumn(detail.table.id)
   const reorder = useReorderColumns(detail.table.id)
   const { rows } = cells
-  const scrollRef = useRef<HTMLDivElement>(null)
   const [selection, setSelection] = useState<RowSelection>(NO_SELECTION)
   const [menu, setMenu] = useState<{ column: GridColumn; anchor: RefObject<HTMLElement | null> } | null>(null)
   const [dialog, setDialog] = useState<ColumnDialogMode | null>(null)
   const [editRowId, setEditRowId] = useState<string | null>(null)
 
-  const virtualizer = useVirtualizer({
-    count: rows.length, getScrollElement: () => scrollRef.current, estimateSize: () => ROW, overscan: OVERSCAN_ROWS,
-    scrollPaddingStart: HEADER_HEIGHT, scrollPaddingEnd: FOOTER_HEIGHT,
+  const { items, scrollRef, virtualizer } = useVirtualizedTableRows({
+    estimateSize: ROW,
+    loadMore: data.loadMore,
+    overscan: OVERSCAN_ROWS,
+    rowCount: rows.length,
+    scrollPaddingEnd: FOOTER_HEIGHT,
+    scrollPaddingStart: HEADER_HEIGHT,
   })
-  const items = virtualizer.getVirtualItems()
-  const lastIndex = items[items.length - 1]?.index ?? 0
-  const { loadMore } = data
-  useEffect(() => {
-    if (rows.length > 0 && lastIndex >= rows.length - LOAD_AHEAD_ROWS) loadMore()
-  }, [lastIndex, loadMore, rows.length])
 
   const reveal = (cell: GridCell) => {
     virtualizer.scrollToIndex(cell.row, { align: 'auto' })
@@ -135,7 +130,7 @@ export const TableGrid = ({
       latest.current.controller.cancel()
       scrollRef.current?.focus({ preventScroll: true })
     },
-  }), [])
+  }), [scrollRef])
 
   const total = data.total
   const allSelected: boolean | 'mixed' = selection.kind === 'all' ? true : selection.ids.size === 0 ? false
@@ -166,10 +161,15 @@ export const TableGrid = ({
             onResize={layout.setWidth}
             onSelectAll={(checked) => setSelection(checked && total ? { kind: 'all', count: total } : NO_SELECTION)}
             widthOf={layout.widthOf} />
-          {data.error ? <GridLoadFailed error={data.error} narrowed={state.narrowed} onRetry={data.refetch} /> : null}
-          {empty ? (state.narrowed
-            ? <GridNoMatch onClear={() => { state.clearFilter(); state.setSearch('') }} />
-            : <GridNoRows canEdit={canEdit} onAddRow={() => void addRow()} onImportRows={onImportRows} />) : null}
+          <TableRowsStateFrame
+            canEdit={canEdit}
+            empty={empty}
+            error={data.error}
+            onAddRow={() => void addRow()}
+            onImportRows={onImportRows}
+            onRetry={data.refetch}
+            state={state}
+          />
           {!data.error && !empty ? (
             <div className="relative w-max min-w-full" style={{ height: bodyHeight }}>
               {data.loading

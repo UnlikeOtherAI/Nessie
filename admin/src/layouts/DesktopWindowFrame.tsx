@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState, type PropsWithChildren, type ReactElement } from 'react'
-import { DesktopWindowControls } from './admin-shell/DesktopWindowControls'
+import { lazy, Suspense, useCallback, useEffect, useState, type PropsWithChildren, type ReactElement } from 'react'
 import { desktopPlatform, type DesktopPlatform } from '../lib/desktop'
 import {
   DESKTOP_RESIZE_HANDLES,
   tauriDesktopWindowFrameAdapter,
   type DesktopWindowFrameAdapter,
 } from './desktop-window-adapter'
+
+const DesktopWindowControls = lazy(() =>
+  import('./admin-shell/DesktopWindowControls').then((module) => ({ default: module.DesktopWindowControls })))
 
 type DesktopWindowFrameProps = PropsWithChildren<{
   adapter?: DesktopWindowFrameAdapter
@@ -83,7 +85,9 @@ export const DesktopWindowFrame = ({
           : undefined}
       />
       <div className="desktop-window-frame-controls">
-        <DesktopWindowControls visible />
+        <Suspense fallback={null}>
+          <DesktopWindowControls visible />
+        </Suspense>
       </div>
 
       {children}

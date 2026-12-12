@@ -1,6 +1,7 @@
+import '../../components/features/comms/comms.css'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { ConversationsCard } from '../../components/features/comms/dashboard/ConversationsCard'
 import { readDashboardRange, readDashboardTab, readMemberStatus, readPage } from '../../components/features/comms/dashboard/dashboard-format'
@@ -11,7 +12,9 @@ import { TeamMembersCard } from '../../components/features/comms/dashboard/TeamM
 import { ClientsHelpRail } from '../../components/features/comms/setup/ClientsHelpRail'
 import { ClientsSetupGuide } from '../../components/features/comms/setup/ClientsSetupGuide'
 import { isFirstTime } from '../../facades/comms/clients-setup-state'
+import { Button } from '../../components/primitives/Button'
 import { Icon } from '../../components/primitives/icons'
+import { useSearchParamPatch } from '../../hooks/useUrlParams'
 import { HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
@@ -22,7 +25,11 @@ import { formatRelativeTime } from '../../i18n/formatters'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useNow } from '../../hooks/useNow'
-import { AddChannelDialog } from '../../components/features/comms/AddChannelDialog'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+
+const AddChannelDialog = lazyDoorway(
+  () => import('../../components/features/comms/AddChannelDialog').then((module) => module.AddChannelDialog),
+)
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 
@@ -37,7 +44,7 @@ const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 export const CommsDashboardPage = () => {
   const { t, i18n } = useTranslation('comms')
   const single = useNavigationLayout() === 'single'
-  const [params, setParams] = useSearchParams()
+  const [params, patchParams] = useSearchParamPatch()
   const { me } = useAuthSession()
   const endpointsQuery = useCommsEndpoints()
   const authorities = useCustomerAuthorities()
@@ -83,14 +90,8 @@ export const CommsDashboardPage = () => {
 
   // Filters and pages are what the screen shows, not places: `replace`, and a
   // default is written as no parameter at all.
-  const update = (values: Record<string, string | number | null>) => setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    for (const [key, value] of Object.entries(values)) {
-      if (value === null || value === '' || value === 1) next.delete(key)
-      else next.set(key, String(value))
-    }
-    return next
-  }, { replace: true })
+  const update = (values: Record<string, string | number | null>) =>
+    patchParams(Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === 1 ? null : value])))
 
   const teamSelect = teams.length > 1 ? (
     <select
@@ -118,11 +119,10 @@ export const CommsDashboardPage = () => {
         </span>
         <div className="flex flex-wrap items-center gap-2">
           {teamSelect}
-          <button className="admin-button admin-button-secondary admin-button-compact"
-            disabled={fetching} onClick={() => void refresh()} type="button">
+          <Button compact disabled={fetching} onClick={() => void refresh()} variant="secondary">
             <Icon name="refresh" size="sm" />
             {fetching ? t('dashboard.refreshing') : t('dashboard.refresh')}
-          </button>
+          </Button>
         </div>
       </div>
       <LifecycleSection
@@ -194,11 +194,13 @@ export const CommsDashboardPage = () => {
             </Link>}
         </div>
       </div>
-      <AddChannelDialog
-        availableMailboxes={endpointsQuery.data?.availableMailboxes ?? []}
-        onClose={() => setAddingChannel(false)}
-        open={addingChannel}
-      />
+      {addingChannel ? (
+        <AddChannelDialog
+          availableMailboxes={endpointsQuery.data?.availableMailboxes ?? []}
+          onClose={() => setAddingChannel(false)}
+          open={addingChannel}
+        />
+      ) : null}
     </HelpRailLayout>
   )
 }

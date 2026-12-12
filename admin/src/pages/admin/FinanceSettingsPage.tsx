@@ -1,26 +1,53 @@
+import '../../components/features/finance/finance-controls.css'
+import '../../components/features/finance/finance-date-input.css'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { ConnectedFinanceNativeProvider } from '../../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { useFinanceNativeIntegration } from '../../components/features/finance/native-summary/integration'
-import { FinanceNativeIssuerPage } from '../../components/features/finance/native-issuer'
 import { FinanceLiveHelp } from '../../components/features/finance/help/FinanceLiveHelp'
-import { PayrollAccess } from '../../components/features/finance/payroll-setup/PayrollAccess'
-import PayrollSetupPanel from '../../components/features/finance/payroll-setup/PayrollSetupPanel'
-import { BankConnections } from '../../components/features/finance/bank/BankConnections'
-import { CashReportingPreferences } from '../../components/features/finance/cash/CashReportingPreferences'
-import { CashLabelPreferences } from '../../components/features/finance/cash/CashLabelPreferences'
 import { LedgerAccountForm, LedgerDrafts, LedgerSetupForm } from '../../components/features/finance/general-ledger/LedgerForms'
+import { FinanceKeyValueList } from '../../components/features/finance/FinanceProposalSection'
+import { FinanceReadState } from '../../components/features/finance/FinanceReadState'
 import { useGeneralLedger } from '../../facades/finance-general-ledger'
 import { useFinancePageAdmission } from '../../facades/finance-page-read'
 import { financeSettingsPayrollOrigin, financeSettingsTabs } from '../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTabParam } from '../../navigation/useTabParam'
+import { Button } from '../../components/primitives/Button'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { PageBody } from '../../components/shared/PageBody'
 import { TabBar } from '../../components/primitives/TabBar'
 import { Icon } from '../../components/primitives/icons'
 
-import { FinanceTeamAccess } from '../../components/features/finance/FinanceTeamAccess'
+const FinanceNativeIssuerPage = lazyDoorway(
+  () => import('../../components/features/finance/native-issuer')
+    .then((module) => module.FinanceNativeIssuerPage),
+)
+const PayrollAccess = lazyDoorway(
+  () => import('../../components/features/finance/payroll-setup/PayrollAccess')
+    .then((module) => module.PayrollAccess),
+)
+const PayrollSetupPanel = lazyDoorway(
+  () => import('../../components/features/finance/payroll-setup/PayrollSetupPanel')
+    .then((module) => module.default),
+)
+const BankConnections = lazyDoorway(
+  () => import('../../components/features/finance/bank/BankConnections')
+    .then((module) => module.BankConnections),
+)
+const CashReportingPreferences = lazyDoorway(
+  () => import('../../components/features/finance/cash/CashReportingPreferences')
+    .then((module) => module.CashReportingPreferences),
+)
+const CashLabelPreferences = lazyDoorway(
+  () => import('../../components/features/finance/cash/CashLabelPreferences')
+    .then((module) => module.CashLabelPreferences),
+)
+const FinanceTeamAccess = lazyDoorway(
+  () => import('../../components/features/finance/FinanceTeamAccess')
+    .then((module) => module.FinanceTeamAccess),
+)
 
 function LedgerSettings() {
   const { t } = useTranslation('finance')
@@ -33,20 +60,21 @@ function LedgerSettings() {
     else value.delete('add')
     return value
   }, { replace: true })
-  if (query.isError) return <div role="alert" className="grid justify-items-start gap-2">
-    <p>{t('cash.unavailable')}</p><button type="button" className="admin-button admin-button-secondary min-h-11"
-      onClick={query.refetch}>{t('cash.retry')}</button>
-  </div>
+  if (query.isError) return <FinanceReadState message={t('cash.unavailable')} minHeight retry={query.refetch} role="alert" />
   const data = query.data
-  if (!data || !query.canUse()) return <p role="status">{t('cash.loading')}</p>
+  if (!data || !query.canUse()) return <FinanceReadState />
   return <LedgerDrafts>{data.book ? <section className="grid justify-items-start gap-3">
-    <dl className="flex flex-wrap gap-x-8 gap-y-3">
-      <div><dt className="text-sm text-[color:var(--tx2)]">{t('ledger.currency')}</dt><dd>{data.book.currency}</dd></div>
-      <div><dt className="text-sm text-[color:var(--tx2)]">{t('ledger.opensOn')}</dt><dd>{data.book.opensOn}</dd></div>
-    </dl>
+    <FinanceKeyValueList
+      className="flex flex-wrap gap-x-8 gap-y-3"
+      items={[
+        { label: t('ledger.currency'), value: data.book.currency },
+        { label: t('ledger.opensOn'), value: data.book.opensOn },
+      ]}
+      variant="grid"
+    />
     {data.canWrite && (editing ? <LedgerAccountForm canUse={query.canUse}
       onSaved={() => { setEditing(false); query.refetch() }} />
-      : <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => setEditing(true)}>{t('ledger.addAccount')}</button>)}
+      : <Button className="min-h-11" onClick={() => setEditing(true)}>{t('ledger.addAccount')}</Button>)}
   </section> : <><p>{t('ledger.setupHelp')}</p>{data.canWrite
     ? <LedgerSetupForm today={data.today} canUse={query.canUse} onSaved={query.refetch} />
     : <p>{t('ledger.errors.denied')}</p>}</>}</LedgerDrafts>

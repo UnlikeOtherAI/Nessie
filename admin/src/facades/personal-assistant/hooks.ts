@@ -1,14 +1,12 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import type {
   ChannelRecord,
   PersonalAssistantBootstrapResponse,
   PersonalAssistantStateResponse,
 } from '../../lib/api-client'
-import { channelKeys } from '../channels/keys'
-import { personalAssistantKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { upsertChannel } from '../channels/channel-cache'
+import { channelKeys } from '../channels/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { personalAssistantKeys } from './keys'
 
 export {
   isExternalAgentChannel,
@@ -17,26 +15,19 @@ export {
   isUserDmChannel,
 } from './channel-kinds'
 
-export const usePersonalAssistant = (enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<PersonalAssistantStateResponse | null>({
+export const usePersonalAssistant = (enabled = true) =>
+  useApiQuery<PersonalAssistantStateResponse | null>({
     enabled,
+    path: '/api/personal-assistant',
     queryKey: personalAssistantKeys.all,
-    queryFn: () => apiClient.get('/api/personal-assistant'),
     retry: false,
     staleTime: 30_000,
   })
-}
 
-export const usePersonalAssistantBootstrap = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: () =>
-      apiClient.post<PersonalAssistantBootstrapResponse>('/api/personal-assistant/bootstrap'),
-    onSuccess: (response) => {
+export const usePersonalAssistantBootstrap = () =>
+  useApiMutation<PersonalAssistantBootstrapResponse>({
+    mutationFn: (apiClient) => apiClient.post<PersonalAssistantBootstrapResponse>('/api/personal-assistant/bootstrap'),
+    onSuccess: (response, _vars, { queryClient }) => {
       queryClient.setQueryData<ChannelRecord[] | undefined>(
         channelKeys.all,
         (current) => upsertChannel(current, response.channel),
@@ -52,33 +43,15 @@ export const usePersonalAssistantBootstrap = () => {
       void queryClient.invalidateQueries({ queryKey: personalAssistantKeys.all })
     },
   })
-}
 
-// PA presence is a channel-member action, not generic agent binding. Keeping
-// its mutation beside the PA facade prevents a caller from accidentally using
-// the ordinary binding route (which correctly refuses the singleton PA).
-export const useAddPersonalAssistantPresence = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (channelId: string) =>
-      apiClient.post(`/api/channels/${channelId}/personal-assistant`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-    },
+export const useAddPersonalAssistantPresence = () =>
+  useApiMutation<unknown, string>({
+    invalidate: [channelKeys.all],
+    mutationFn: (apiClient, channelId) => apiClient.post(`/api/channels/${channelId}/personal-assistant`),
   })
-}
 
-export const useRemovePersonalAssistantPresence = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (channelId: string) =>
-      apiClient.delete(`/api/channels/${channelId}/personal-assistant`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-    },
+export const useRemovePersonalAssistantPresence = () =>
+  useApiMutation<unknown, string>({
+    invalidate: [channelKeys.all],
+    mutationFn: (apiClient, channelId) => apiClient.delete(`/api/channels/${channelId}/personal-assistant`),
   })
-}

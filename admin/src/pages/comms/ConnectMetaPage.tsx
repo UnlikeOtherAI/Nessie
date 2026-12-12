@@ -1,5 +1,5 @@
+import { Button } from '../../components/primitives/Button'
 import { Skeleton } from '../../components/primitives/Skeleton'
-import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +7,7 @@ import { ApiClientError } from '@nessie/client-core'
 import type { CommsMetaConnectSession } from '@nessie/schemas'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useCommsMetaConnectSession } from '../../facades/comms/meta'
-import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+import { useBack } from '../../navigation/useBack'
 import { useRedirect } from '../../navigation/redirect'
 import { ConnectMetaForm } from './ConnectMetaForm'
 import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
@@ -41,17 +41,10 @@ const Ending = ({ onCancel, outcome }: { onCancel: () => void; outcome: Outcome 
     <div className="space-y-4" data-outcome={outcome}>
       <p className="text-sm text-[color:var(--tx)]" role="status">{t(`connect.outcome.${outcome}`)}</p>
       <div className="flex flex-wrap gap-2">
-        <button
-          className="admin-button admin-button-primary"
-          disabled={connect.busy}
-          onClick={() => void connect.begin()}
-          type="button"
-        >
+        <Button disabled={connect.busy} onClick={() => void connect.begin()} variant="primary">
           {connect.busy ? t('accounts.add.metaOpening') : t(`connect.${action}`)}
-        </button>
-        <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">
-          {tCommon('cancel')}
-        </button>
+        </Button>
+        <Button onClick={onCancel} variant="secondary">{tCommon('cancel')}</Button>
       </div>
       {connect.error ? (
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">
@@ -87,12 +80,7 @@ export const CommsConnectMetaPage = () => {
   const [params] = useSearchParams()
   const sessionId = params.get('session')
   const session = useCommsMetaConnectSession(sessionId)
-  const navigation = usePhoneNavigation()
-  const navigate = useOpenRoute()
-  const cancel = () => {
-    if (navigation) navigation.back({ fallback: CHANNELS_PATH })
-    else void navigate(CHANNELS_PATH)
-  }
+  const cancel = useBack(CHANNELS_PATH, { replace: false })
   const missing = session.error instanceof ApiClientError && session.error.status === 404
 
   const body = () => {
@@ -115,9 +103,7 @@ export const CommsConnectMetaPage = () => {
         return (
           <div className="space-y-4">
             <p className="text-sm text-[color:var(--tx)]" role="status">{t('connect.pending')}</p>
-            <button className="admin-button admin-button-secondary" onClick={cancel} type="button">
-              {tCommon('cancel')}
-            </button>
+            <Button onClick={cancel} variant="secondary">{tCommon('cancel')}</Button>
           </div>
         )
       case 'authorized':

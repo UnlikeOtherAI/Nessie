@@ -1,5 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import type {
   AgentTodoRecord,
   AgentTodoStepStatus,
@@ -7,152 +5,92 @@ import type {
   AgentTodoTemplateStepInput,
   AgentTodoTemplateStatus,
 } from '@nessie/schemas'
-
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation } from '../shared/api-hooks'
 import { agentTodoKeys } from './keys'
 
-const invalidateTemplates = (queryClient: ReturnType<typeof useQueryClient>, agentId: string) => {
-  void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(agentId) })
-  void queryClient.invalidateQueries({ queryKey: agentTodoKeys.template(agentId) })
-  void queryClient.invalidateQueries({ queryKey: agentTodoKeys.templates(agentId, false) })
-  void queryClient.invalidateQueries({ queryKey: agentTodoKeys.templates(agentId, true) })
-}
+const templateKeys = (agentId: string) => [
+  agentTodoKeys.items(agentId),
+  agentTodoKeys.template(agentId),
+  agentTodoKeys.templates(agentId, false),
+  agentTodoKeys.templates(agentId, true),
+] as const
 
-export const useCreateAgentTodoTemplate = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+const todoKeys = (agentId: string, todoId: string) => [
+  agentTodoKeys.instances(agentId),
+  agentTodoKeys.items(agentId),
+  agentTodoKeys.card(todoId),
+] as const
 
-  return useMutation({
-    mutationFn: (input: {
-      agentId: string
-      description?: string | null
-      name: string
-      status?: Exclude<AgentTodoTemplateStatus, 'archived'>
-      steps: AgentTodoTemplateStepInput[]
-      visibility?: 'private' | 'team'
-    }) => {
-      const { agentId, ...body } = input
-      return apiClient.post<AgentTodoTemplateRecord>(`/api/agents/${agentId}/todo-templates`, body)
-    },
-    onSuccess: (_data, input) => invalidateTemplates(queryClient, input.agentId),
+export const useCreateAgentTodoTemplate = () =>
+  useApiMutation<AgentTodoTemplateRecord, {
+    agentId: string
+    description?: string | null
+    name: string
+    status?: Exclude<AgentTodoTemplateStatus, 'archived'>
+    steps: AgentTodoTemplateStepInput[]
+    visibility?: 'private' | 'team'
+  }>({
+    invalidate: (_data, input) => templateKeys(input.agentId),
+    mutationFn: (api, { agentId, ...body }) => api.post(`/api/agents/${agentId}/todo-templates`, body),
   })
-}
 
-export const useUpdateAgentTodoTemplate = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      agentId: string
-      description?: string | null
-      name?: string
-      steps?: AgentTodoTemplateStepInput[]
-      templateId: string
-      version: number
-    }) => {
-      const { agentId, templateId, ...body } = input
-      return apiClient.put<AgentTodoTemplateRecord>(
-        `/api/agents/${agentId}/todo-templates/${templateId}`,
-        body,
-      )
-    },
-    onSuccess: (_data, input) => invalidateTemplates(queryClient, input.agentId),
-    // A refused revision is read again, so the editor can take the newer one.
-    onError: (_error, input) => invalidateTemplates(queryClient, input.agentId),
-  })
-}
-
-export const useArchiveAgentTodoTemplate = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { agentId: string; templateId: string }) =>
-      apiClient.post<AgentTodoTemplateRecord>(
-        `/api/agents/${input.agentId}/todo-templates/${input.templateId}/archive`,
-        {},
-      ),
-    onSuccess: (_data, input) => invalidateTemplates(queryClient, input.agentId),
-  })
-}
-
-export const useCreateAgentTodo = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { agentId: string; visibility?: 'private' | 'team' } & (
-      | { templateId: string; title?: never; steps?: never }
-      | { title: string; steps: AgentTodoTemplateStepInput[]; templateId?: never }
-    )) => {
-      const { agentId, ...body } = input
-      return apiClient.post<AgentTodoRecord>(`/api/agents/${agentId}/todos`, body)
-    },
-    onSuccess: (_data, input) => {
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.instances(input.agentId) })
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(input.agentId) })
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.card(_data.id) })
+export const useUpdateAgentTodoTemplate = () =>
+  useApiMutation<AgentTodoTemplateRecord, {
+    agentId: string
+    description?: string | null
+    name?: string
+    steps?: AgentTodoTemplateStepInput[]
+    templateId: string
+    version: number
+  }>({
+    invalidate: (_data, input) => templateKeys(input.agentId),
+    mutationFn: (api, { agentId, templateId, ...body }) =>
+      api.put(`/api/agents/${agentId}/todo-templates/${templateId}`, body),
+    onError: (_error, input, { queryClient }) => {
+      for (const queryKey of templateKeys(input.agentId)) {
+        void queryClient.invalidateQueries({ queryKey })
+      }
     },
   })
-}
 
-export const useUpdateAgentTodoStep = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      agentId: string
-      note?: string | null
-      status: AgentTodoStepStatus
-      stepKey: string
-      todoId: string
-    }) => {
-      const { agentId, stepKey, todoId, ...body } = input
-      return apiClient.post<AgentTodoRecord>(
-        `/api/agents/${agentId}/todos/${todoId}/steps/${stepKey}`,
-        body,
-      )
-    },
-    onSuccess: (_data, input) => {
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.instances(input.agentId) })
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(input.agentId) })
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.card(input.todoId) })
-    },
+export const useArchiveAgentTodoTemplate = () =>
+  useApiMutation<AgentTodoTemplateRecord, { agentId: string; templateId: string }>({
+    invalidate: (_data, input) => templateKeys(input.agentId),
+    mutationFn: (api, { agentId, templateId }) =>
+      api.post(`/api/agents/${agentId}/todo-templates/${templateId}/archive`, {}),
   })
-}
 
-export const useCancelAgentTodo = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { agentId: string; todoId: string }) =>
-      apiClient.post<AgentTodoRecord>(
-        `/api/agents/${input.agentId}/todos/${input.todoId}/cancel`,
-        {},
-      ),
-    onSuccess: (_data, input) => {
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.instances(input.agentId) })
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(input.agentId) })
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.card(input.todoId) })
-    },
+export const useCreateAgentTodo = () =>
+  useApiMutation<AgentTodoRecord, { agentId: string; visibility?: 'private' | 'team' } & (
+    | { templateId: string; title?: never; steps?: never }
+    | { title: string; steps: AgentTodoTemplateStepInput[]; templateId?: never }
+  )>({
+    invalidate: (data, input) => todoKeys(input.agentId, data.id),
+    mutationFn: (api, { agentId, ...body }) => api.post(`/api/agents/${agentId}/todos`, body),
   })
-}
 
-export const useRunAgentTodo = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { agentId: string; channelId: string; todoId: string }) =>
-      apiClient.post(`/api/agents/${input.agentId}/todos/${input.todoId}/run`, {
-        channelId: input.channelId,
-      }),
-    onSuccess: (_data, input) => {
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.instances(input.agentId) })
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.items(input.agentId) })
-      void queryClient.invalidateQueries({ queryKey: agentTodoKeys.card(input.todoId) })
-    },
+export const useUpdateAgentTodoStep = () =>
+  useApiMutation<AgentTodoRecord, {
+    agentId: string
+    note?: string | null
+    status: AgentTodoStepStatus
+    stepKey: string
+    todoId: string
+  }>({
+    invalidate: (_data, input) => todoKeys(input.agentId, input.todoId),
+    mutationFn: (api, { agentId, stepKey, todoId, ...body }) =>
+      api.post(`/api/agents/${agentId}/todos/${todoId}/steps/${stepKey}`, body),
   })
-}
+
+export const useCancelAgentTodo = () =>
+  useApiMutation<AgentTodoRecord, { agentId: string; todoId: string }>({
+    invalidate: (_data, input) => todoKeys(input.agentId, input.todoId),
+    mutationFn: (api, { agentId, todoId }) => api.post(`/api/agents/${agentId}/todos/${todoId}/cancel`, {}),
+  })
+
+export const useRunAgentTodo = () =>
+  useApiMutation<unknown, { agentId: string; channelId: string; todoId: string }>({
+    invalidate: (_data, input) => todoKeys(input.agentId, input.todoId),
+    mutationFn: (api, { agentId, channelId, todoId }) =>
+      api.post(`/api/agents/${agentId}/todos/${todoId}/run`, { channelId }),
+  })

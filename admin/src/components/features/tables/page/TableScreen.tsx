@@ -11,11 +11,12 @@ import { tableRefusalMessage, useDeleteTable, useRestoreTable, useUpdateTable } 
 import { DeleteTableDialog } from '../dialogs/DeleteTableDialog'
 import { TableSettingsDialog } from '../dialogs/TableSettingsDialog'
 import { TableGridSlot } from '../grid/TableGridSlot'
+import { TableHistoryDrawer } from '../history/TableHistoryDrawer'
 import { TablesMark } from '../TablesIcon'
 import { isTableFull } from '../page-state'
 import { useTablesPaths } from '../paths'
-import { TableOverlaysSlot } from '../query/TableOverlaysSlot'
 import { TableQueryPanelSlot } from '../query/TableQueryPanelSlot'
+import { TableExportDialog } from '../transfer/TableExportDialog'
 import { useTableQueryState } from '../useTableQueryState'
 import { TableBar, TableSearchField } from './TableBar'
 import { TableDeletedState } from './TableDeletedState'
@@ -124,8 +125,10 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
           onOpenHistory={() => setOverlay('history')} showAsTable={showAsTable} state={state} />
         </div>
       </div>
-      <TableOverlaysSlot detail={detail} exportRows={exportRows} onClose={() => setOverlay(null)} overlay={overlay}
-        state={state} />
+      {overlay === 'export' ? (
+        <TableExportDialog detail={detail} onClose={() => setOverlay(null)} state={state} target={exportRows} />
+      ) : null}
+      <TableHistoryDrawer detail={detail} onClose={() => setOverlay(null)} open={overlay === 'history'} state={state} />
       <TableSettingsDialog detail={detail} key={`${table.id}:${settingsOpen}`} onClose={() => setSettingsOpen(false)}
         onDelete={() => { setSettingsOpen(false); setDeleting(true) }} open={settingsOpen} />
       <DeleteTableDialog error={remove.error ? tableRefusalMessage(remove.error) : null}

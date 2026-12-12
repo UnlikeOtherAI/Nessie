@@ -95,6 +95,18 @@ test('refuses a manifest from another build or one with a dangling import', () =
   /_gone\.js/)
 })
 
+test('counts the conversation chunk when its manifest entry uses another module path', () => {
+  const sharedSource = 'src/facades/notifications/preferences.ts'
+  const manifest = {
+    ...MANIFEST_IN_ENTRY,
+    [sharedSource]: { file: 'admin-assets/ChannelsPage-d.js', src: sharedSource, imports: ['_vendor-b.js'] },
+  }
+  assert.deepEqual(landingScripts(manifest, ENTRY.file), {
+    chunk: 'admin-assets/ChannelsPage-d.js',
+    files: ['admin-assets/ChannelsPage-d.js', VENDOR.file],
+  })
+})
+
 test('under budget passes, whatever main measures', () => {
   for (const baseline of [null, main(size(100)), main(size(5000))]) {
     assert.deepEqual(judge(sizes(size(1000, 400)), { baseline }), { over: [], failures: [], notes: [] })

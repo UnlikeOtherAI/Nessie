@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
 
 import { useRecordPerson } from '../../../../facades/comms-contacts/record-person'
+import { useSearchParamPatch } from '../../../../hooks/useUrlParams'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { ContactDialogs } from '../contacts/ContactDialogs'
 import { ContactConversations, ContactHistory } from '../contacts/ContactSections'
@@ -34,7 +34,7 @@ export const usePersonRecord = ({ authority, record }: {
   authority: { provider: 'deepcrm' | 'hubspot'; teamId: string; externalTeamId: string | null } | null
   record: { displayName: string; id: string; objectId: string } | null
 }): PersonRecordView | null => {
-  const [params, setParams] = useSearchParams()
+  const [params, open] = useSearchParamPatch()
   const single = useNavigationLayout() === 'single'
   const key = authority && record ? {
     kind: 'person' as const, provider: authority.provider, objectId: record.objectId,
@@ -46,11 +46,6 @@ export const usePersonRecord = ({ authority, record }: {
   const assigning = params.get('assign')
   const dialogContact = person.contacts.find((contact) =>
     contact.identities.some((identity) => identity.id === assigning)) ?? first
-  const open = (values: Record<string, string>) => setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    for (const [name, value] of Object.entries(values)) next.set(name, value)
-    return next
-  }, { replace: true })
   const seed = first?.seed ?? customerRecordSeed({
     provider: authority.provider, teamId: authority.externalTeamId ?? authority.teamId, recordId: record.id,
   })

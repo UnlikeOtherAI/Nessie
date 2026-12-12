@@ -78,11 +78,10 @@ test('team pictures prefer the team relay and accept the UOA public fallback', (
     switcher.match(/imageUrl=\{active\?\.avatarImageUrl\}/g)?.length === 2,
     'both web team triggers must render the public avatar fallback',
   )
-  assert.match(switcher, /faChevronDown/)
+  assert.match(switcher, /name="chevronDown"/)
   assert.match(switcher, /bottom-0\.5 right-0\.5/)
   assert.match(switcher, /h-\[10px\] w-\[10px\][\s\S]*?rounded-\[3px\]/)
-  assert.match(switcher, /<FontAwesomeIcon[\s\S]*?className=\{\[[\s\S]*?rotate-180/)
-  assert.match(switcher, /icon=\{faChevronDown\}/)
+  assert.match(switcher, /<Icon[\s\S]*?className=\{\[[\s\S]*?rotate-180/)
   assert.match(switcher, /open \? 'rotate-180' : 'rotate-0'/)
   // The menu's own fade/mount timer is gone: opening and closing is the
   // Popover primitive's motion, on the overlay scale's popover token.

@@ -1,3 +1,4 @@
+import './portrait-style.css'
 import { useTranslation } from 'react-i18next'
 
 import { IdentityTile } from '../../primitives/IdentityTile'

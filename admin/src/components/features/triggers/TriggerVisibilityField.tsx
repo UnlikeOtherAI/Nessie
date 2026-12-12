@@ -1,8 +1,7 @@
-import { faLock } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { TabBar } from '../../primitives/TabBar'
 import { fieldLabelClass } from './trigger-config'
@@ -48,7 +47,7 @@ export const TriggerVisibilityPill = ({ visibility }: { visibility?: TriggerVisi
   const { t } = useTranslation('triggers')
   return visibility === 'private' ? (
     <Pill radius="chip" size="sm" title={t('visibility.privateTitle')} uppercase={false}>
-      <FontAwesomeIcon className="mr-1" icon={faLock} />
+      <Icon className="mr-1 h-3 w-3" name="lock" size="xs" />
       {t('visibility.private')}
     </Pill>
   ) : null

@@ -6,8 +6,6 @@ import { RowTitle, RowPreview } from '../../../shared/interface/RowParts'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { agentMessageDisplayText } from '../../../../i18n/agent-failure-notice'
 import { useState, type ComponentPropsWithoutRef } from 'react'
-import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 import { useTranslation } from 'react-i18next'
 import type { AgentCommunicationSummary, AgentConversationRecord } from '@nessie/schemas'
@@ -17,6 +15,7 @@ import { conversationPath } from '../../../../lib/conversation-path'
 import { prewarmRowHandlers, usePrewarm } from '../../../../navigation/prewarm'
 import { useBulkRead } from '../../../../facades/threads/bulk-read'
 import { useContextAction } from '../../../overlays/useContextAction'
+import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
 import { Skeleton } from '../../../primitives/Skeleton'
@@ -390,7 +389,7 @@ export const AgentConversationList = ({
         onClick={() => input.setOpen(!input.open)}
         type="button"
       >
-        <FontAwesomeIcon aria-hidden className="h-2.5 w-2.5" icon={input.open ? faChevronDown : faChevronRight} />
+        <Icon name={input.open ? 'chevronDown' : 'chevronRight'} size="xs" />
         {/* Sized here: `button { font: inherit }` outranks a size on the button. */}
         <span className={presentation === 'column' ? 'flex-1 text-xs' : 'flex-1'}>{input.label}</span>
         {/* Counted over the rows loaded so far: more may sit behind "Show older". */}

@@ -3,31 +3,52 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useRedirect } from '../navigation/redirect'
 import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import {
   type ConnectedMailThreadFilter,
   type MailReplyMode,
   reviewUrlForMailPresentation,
 } from '@nessie/schemas'
 
+import { lazyDoorway } from '../hooks/lazy-doorway'
 import { reviveMailComposeDraft } from '../components/features/connected-mail/ConnectedMailCompose'
 import { ConnectedMailAccounts } from '../components/features/connected-mail/ConnectedMailAccounts'
-import { ConnectedMailHelpRail } from '../components/features/connected-mail/ConnectedMailHelpRail'
-import {
-  CreateTicketFromMailDialog,
-  SendMailToFinanceDialog,
-  ShareMailInChannelDialog,
-} from '../components/features/connected-mail/MailBridgeDialogs'
-import { SaveMailAttachmentToDocsDialog } from '../components/features/connected-mail/SaveMailAttachmentToDocsDialog'
 import { MailListPane } from '../components/features/connected-mail/ConnectedMailListPane'
 import {
-  ConnectedMailComposeView,
   MailAccountMissing,
   MailAccountsUnreachable,
   MailBatchSelectionPanel,
   MailReader,
-  MoveMailToFolderDialog,
 } from '../components/features/connected-mail/ConnectedMailPagePanels'
+
+const ConnectedMailHelpRail = lazyDoorway(
+  () => import('../components/features/connected-mail/ConnectedMailHelpRail')
+    .then((module) => module.ConnectedMailHelpRail),
+)
+const CreateTicketFromMailDialog = lazyDoorway(
+  () => import('../components/features/connected-mail/MailBridgeDialogs')
+    .then((module) => module.CreateTicketFromMailDialog),
+)
+const SendMailToFinanceDialog = lazyDoorway(
+  () => import('../components/features/connected-mail/MailBridgeDialogs')
+    .then((module) => module.SendMailToFinanceDialog),
+)
+const ShareMailInChannelDialog = lazyDoorway(
+  () => import('../components/features/connected-mail/MailBridgeDialogs')
+    .then((module) => module.ShareMailInChannelDialog),
+)
+const SaveMailAttachmentToDocsDialog = lazyDoorway(
+  () => import('../components/features/connected-mail/SaveMailAttachmentToDocsDialog')
+    .then((module) => module.SaveMailAttachmentToDocsDialog),
+)
+const ConnectedMailComposeView = lazyDoorway(
+  () => import('../components/features/connected-mail/ConnectedMailPagePanels')
+    .then((module) => module.ConnectedMailComposeView),
+)
+const MoveMailToFolderDialog = lazyDoorway(
+  () => import('../components/features/connected-mail/ConnectedMailPagePanels')
+    .then((module) => module.MoveMailToFolderDialog),
+)
 import {
   accountAddress,
   isUuid,
@@ -55,6 +76,7 @@ import { useOpenPrograms } from '../components/features/paired-agents/MailAiApps
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
+import { useSearchParamPatch } from '../hooks/useUrlParams'
 import { usePageSizePreference } from '../facades/pagination/usePageSizePreference'
 
 export const ConnectedMailPage = () => {
@@ -72,7 +94,7 @@ export const ConnectedMailPage = () => {
   const routeLocation = useLocation()
   const layout = useNavigationLayout()
   const help = useHelpRail('connected-mail')
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams, patchParams] = useSearchParamPatch()
 
   const isLegacyMailRoute = routeLocation.pathname === '/mail' || routeLocation.pathname.startsWith('/mail/')
   useEffect(() => {
@@ -139,13 +161,7 @@ export const ConnectedMailPage = () => {
     ? 'all-inboxes'
     : `${source ?? ''}:${accountId ?? ''}:${folder ?? 'INBOX'}`
 
-  const completeNewCompose = useCallback(() => {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current)
-      next.delete('new')
-      return next
-    }, { replace: true })
-  }, [setSearchParams])
+  const completeNewCompose = useCallback(() => patchParams({ new: null }), [patchParams])
 
   const state = useConnectedMailPageState({
     account,
@@ -241,19 +257,13 @@ export const ConnectedMailPage = () => {
   ]
 
   const hasStructuredFilter = Boolean(
-    state.structuredApplied.from
-    || state.structuredApplied.to
-    || state.structuredApplied.subject
-    || state.structuredApplied.since,
+    state.structuredApplied.from || state.structuredApplied.to
+      || state.structuredApplied.subject || state.structuredApplied.since,
   )
-  const emptyLabel = (state.query || hasStructuredFilter)
-    ? t('mail.emptySearch')
-    : filter === 'unread'
-      ? t('mail.emptyUnread')
-      : filter === 'flagged'
-        ? t('mail.filters.emptyFlagged')
-        : filter === 'files'
-          ? t('mail.filters.emptyFiles')
+  const emptyLabel = (state.query || hasStructuredFilter) ? t('mail.emptySearch')
+    : filter === 'unread' ? t('mail.emptyUnread')
+      : filter === 'flagged' ? t('mail.filters.emptyFlagged')
+        : filter === 'files' ? t('mail.filters.emptyFiles')
           : t('mail.emptyAll')
 
   const degradedAccounts = isAllInboxes ? (state.unifiedQuery.data?.degraded ?? []) : []
@@ -418,73 +428,68 @@ export const ConnectedMailPage = () => {
                     : <MailboxWorkspace conversation={reader} conversationList={list} layout={layout} />}
       </div>
 
-      <SaveMailAttachmentToDocsDialog
-        address={state.effectiveAddress}
-        onClose={() => state.setSaveToDocsTarget(null)}
-        target={state.saveToDocsTarget}
-      />
-
-      <CreateTicketFromMailDialog
-        address={state.effectiveAddress}
-        defaultDescription={state.activeThreadSummary?.snippet}
-        defaultTitle={state.conversation.data?.messages[0]?.subject ?? state.activeThreadSummary?.subject ?? ''}
-        hasAttachments={Boolean(state.conversation.data?.messages.some((msg) => msg.attachments.length > 0))}
-        onClose={() => state.setCreateTicketOpen(false)}
-        open={state.createTicketOpen}
-        threadId={state.activeThreadId ?? null}
-      />
-
-      <SendMailToFinanceDialog
-        address={state.effectiveAddress}
-        onClose={() => state.setFinanceTarget(null)}
-        target={state.financeTarget}
-      />
-
-      <ShareMailInChannelDialog
-        address={state.effectiveAddress}
-        onClose={() => state.setShareChannelOpen(false)}
-        open={state.shareChannelOpen}
-        subject={state.conversation.data?.messages[0]?.subject ?? state.activeThreadSummary?.subject}
-        threadId={state.activeThreadId ?? null}
-      />
-
-      <MoveMailToFolderDialog
-        error={state.organise.error}
-        folders={state.movableFolders}
-        isError={state.organise.isError}
-        isPending={state.organise.isPending}
-        moveFolderId={state.moveFolderId}
-        onClose={() => {
-          state.organise.reset()
-          state.setMoveDialogOpen(false)
-        }}
-        onConfirm={() => {
-          if (!state.effectiveAddress || state.moveTargetIds.length === 0 || !state.moveFolderId) return
-          state.organise.mutate(
-            {
-              address: state.effectiveAddress,
-              input: {
-                action: 'move',
-                folder: state.effectiveAddress.folder,
-                targetFolder: state.moveFolderId,
-                threadIds: state.moveTargetIds,
+      {state.saveToDocsTarget ? (
+        <SaveMailAttachmentToDocsDialog address={state.effectiveAddress}
+          onClose={() => state.setSaveToDocsTarget(null)} target={state.saveToDocsTarget} />
+      ) : null}
+      {state.createTicketOpen ? (
+        <CreateTicketFromMailDialog
+          address={state.effectiveAddress}
+          defaultDescription={state.activeThreadSummary?.snippet}
+          defaultTitle={state.conversation.data?.messages[0]?.subject ?? state.activeThreadSummary?.subject ?? ''}
+          hasAttachments={Boolean(state.conversation.data?.messages.some((msg) => msg.attachments.length > 0))}
+          onClose={() => state.setCreateTicketOpen(false)}
+          open={state.createTicketOpen}
+          threadId={state.activeThreadId ?? null}
+        />
+      ) : null}
+      {state.financeTarget ? (
+        <SendMailToFinanceDialog address={state.effectiveAddress}
+          onClose={() => state.setFinanceTarget(null)} target={state.financeTarget} />
+      ) : null}
+      {state.shareChannelOpen ? (
+        <ShareMailInChannelDialog
+          address={state.effectiveAddress}
+          onClose={() => state.setShareChannelOpen(false)}
+          open={state.shareChannelOpen}
+          subject={state.conversation.data?.messages[0]?.subject ?? state.activeThreadSummary?.subject}
+          threadId={state.activeThreadId ?? null}
+        />
+      ) : null}
+      {state.moveDialogOpen ? (
+        <MoveMailToFolderDialog
+          error={state.organise.error}
+          folders={state.movableFolders}
+          isError={state.organise.isError}
+          isPending={state.organise.isPending}
+          moveFolderId={state.moveFolderId}
+          onClose={() => { state.organise.reset(); state.setMoveDialogOpen(false) }}
+          onConfirm={() => {
+            if (!state.effectiveAddress || state.moveTargetIds.length === 0 || !state.moveFolderId) return
+            state.organise.mutate(
+              {
+                address: state.effectiveAddress,
+                input: {
+                  action: 'move', folder: state.effectiveAddress.folder,
+                  targetFolder: state.moveFolderId, threadIds: state.moveTargetIds,
+                },
               },
-            },
-            {
-              onError: (cause) => notifyMutationError(formErrorMessage(cause, t('mail.actions.organiseFailed'))),
-              onSuccess: () => {
-                state.setMoveDialogOpen(false)
-                state.setSelectedThreadIds(new Set())
-                if (address && threadId && state.moveTargetIds.includes(threadId)) {
-                  navigate(`${mailPath(address)}${mailFolderSearch(address)}`)
-                }
+              {
+                onError: (cause) => notifyMutationError(formErrorMessage(cause, t('mail.actions.organiseFailed'))),
+                onSuccess: () => {
+                  state.setMoveDialogOpen(false)
+                  state.setSelectedThreadIds(new Set())
+                  if (address && threadId && state.moveTargetIds.includes(threadId)) {
+                    navigate(`${mailPath(address)}${mailFolderSearch(address)}`)
+                  }
+                },
               },
-            },
-          )
-        }}
-        onSelectFolder={state.setMoveFolderId}
-        open={state.moveDialogOpen}
-      />
+            )
+          }}
+          onSelectFolder={state.setMoveFolderId}
+          open={state.moveDialogOpen}
+        />
+      ) : null}
     </HelpRailLayout>
   )
 }

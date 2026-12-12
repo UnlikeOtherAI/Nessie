@@ -1,40 +1,4 @@
-/* Family Notes's layout. Every colour, radius and the font come from the
-   `:root[data-shell='family']` tokens in admin/src/styles.css. Class names
-   start with `fnote-`. */
-
-.fnote-page {
-  display: flex;
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  min-height: 100%;
-  background: var(--family-paper);
-  color: var(--family-ink);
-  font-family: var(--family-font);
-}
-
-.fnote-page[data-layout='single'] { flex-direction: column; }
-.fnote-page[data-layout='single'] > .family-page { flex: 1 1 auto; }
-
-/* ── Wider than a phone: the shelves, then the open note ── */
-.fnote-shelves-column {
-  display: flex;
-  width: 340px;
-  flex: none;
-  flex-direction: column;
-  border-right: 1px solid var(--family-line);
-}
-
-.fnote-shelves-column > .family-page {
-  --page-gutter: 20px;
-  --page-header-height: 72px;
-  --page-header-title-font-size: 26px;
-}
-
-.fnote-open-column { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; background: var(--family-card); }
-.fnote-open-column > .family-page { flex: 1 1 auto; }
-
-.fnote-missing { display: flex; flex: 1 1 auto; align-items: flex-start; justify-content: center; padding: 24px; }
+/* Family Notes's layout. Shared split shell lives in family/shell/family-split.css. */
 
 /* ── The search field and the two shelves ── */
 .fnote-search {

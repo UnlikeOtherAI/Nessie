@@ -1,3 +1,4 @@
+import '../components/features/workflow-designer/workflow-designer.css'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {

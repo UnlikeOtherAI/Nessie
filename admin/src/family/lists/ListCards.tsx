@@ -1,11 +1,10 @@
-import { faBasketShopping, faCheck, faListUl } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 
+import { Icon, type IconName } from '../../components/primitives/icons'
 import { useBoardTasks } from '../../facades/boards/hooks'
 import { itemsLeft, type FamilyList } from './list-model'
 
-const ICONS = { shopping: faBasketShopping, toDo: faCheck, other: faListUl } as const
+const ICONS: Record<FamilyList['kind'], IconName> = { shopping: 'shoppingBasket', toDo: 'check', other: 'list' }
 
 /** How many are left, read through the list's own board read (shared with the open list). */
 const LeftCount = ({ list, projectId }: { list: FamilyList; projectId: string }) => {
@@ -38,7 +37,7 @@ export const ListCards = ({ activeBoardId, lists, onOpen, projectId }: {
             onClick={() => onOpen(list)}
             type="button"
           >
-            <span aria-hidden className="flist-card-icon"><FontAwesomeIcon icon={ICONS[list.kind]} /></span>
+            <span aria-hidden className="flist-card-icon"><Icon name={ICONS[list.kind]} /></span>
             <span className="flist-card-text">
               <b>{list.board.name}</b>
               <LeftCount list={list} projectId={projectId} />

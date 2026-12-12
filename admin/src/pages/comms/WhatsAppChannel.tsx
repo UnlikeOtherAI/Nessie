@@ -4,6 +4,7 @@ import type { CommsEndpoint } from '@nessie/schemas'
 import { CHANNEL_STATE_TONE, channelState } from '../../components/features/comms/channel-state'
 import { SharePhoneChannel } from '../../components/features/comms/SharePhoneChannel'
 import { WhatsAppConnectForm } from '../../components/features/comms/WhatsAppConnectForm'
+import { Button } from '../../components/primitives/Button'
 import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
 import { Dialog } from '../../components/shared/Dialog'
@@ -57,10 +58,9 @@ export const WhatsAppChannel = ({ endpoint, audience }: {
               {state === 'needs_reconnecting' && !endpoint.canManage ? ` ${t('accounts.meta.askAdministrator')}` : ''}
             </span>
             {remedy ? (
-              <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setSetup(true)}
-                type="button">
+              <Button compact onClick={() => setSetup(true)} variant="secondary">
                 {t(remedy === 'finish' ? 'accounts.whatsapp.finishSetup' : 'accounts.meta.reconnect')}
-              </button>
+              </Button>
             ) : null}
           </div>
         </Notice>

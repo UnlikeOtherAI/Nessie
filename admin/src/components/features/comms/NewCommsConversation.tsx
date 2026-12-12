@@ -12,7 +12,10 @@ import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { emptyReplyDraft, reviveReplyDraft, type ReplyDraft } from './reply-draft-state'
-import { CommsAttachButton, useCommsReplyFiles } from './CommsComposerFiles'
+import {
+  ComposerAttachButton as CommsAttachButton,
+  useDraftComposerAttachments as useCommsReplyFiles,
+} from '../channels/DraftComposerAttachments'
 import { useEmailComposerMedia } from './useEmailComposerMedia'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { EmailComposer } from '../../shared/email-composer/EmailComposer'

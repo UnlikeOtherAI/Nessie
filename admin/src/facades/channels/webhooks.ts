@@ -1,73 +1,43 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ChannelWebhookRecordSchema,
   ChannelWebhookWithUrlSchema,
   type ChannelWebhookRecord,
   type ChannelWebhookWithUrl,
 } from '@nessie/schemas'
-
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { channelKeys } from './keys'
 
-/**
- * A channel's incoming webhooks (docs/standards/channel-webhooks.md). The list
- * never carries a URL: only making a webhook or giving it a new address answers
- * one, once, because the server keeps nothing it could show again.
- */
-
-export const useChannelWebhooks = (channelId: string, enabled: boolean) => {
-  const apiClient = useApiClient()
-  return useQuery<ChannelWebhookRecord[]>({
+export const useChannelWebhooks = (channelId: string, enabled: boolean) =>
+  useApiQuery<ChannelWebhookRecord[]>({
     enabled,
+    path: `/api/channels/${channelId}/webhooks`,
     queryKey: channelKeys.webhooks(channelId),
-    queryFn: () => apiClient.get(`/api/channels/${channelId}/webhooks`, ChannelWebhookRecordSchema.array()),
+    schema: ChannelWebhookRecordSchema.array(),
   })
-}
 
-const useInvalidateWebhooks = (channelId: string) => {
-  const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: channelKeys.webhooks(channelId) })
-}
-
-export const useCreateChannelWebhook = (channelId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateWebhooks(channelId)
-  return useMutation<ChannelWebhookWithUrl, Error, { name: string }>({
-    mutationFn: ({ name }) => apiClient.post(
-      `/api/channels/${channelId}/webhooks`, { name }, undefined, ChannelWebhookWithUrlSchema,
-    ),
-    onSuccess: () => void invalidate(),
+export const useCreateChannelWebhook = (channelId: string) =>
+  useApiMutation<ChannelWebhookWithUrl, { name: string }>({
+    invalidate: [channelKeys.webhooks(channelId)],
+    mutationFn: (api, { name }) =>
+      api.post(`/api/channels/${channelId}/webhooks`, { name }, undefined, ChannelWebhookWithUrlSchema),
   })
-}
 
-export const useRenameChannelWebhook = (channelId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateWebhooks(channelId)
-  return useMutation<ChannelWebhookRecord, Error, { name: string; webhookId: string }>({
-    mutationFn: ({ name, webhookId }) => apiClient.patch(
-      `/api/channels/${channelId}/webhooks/${webhookId}`, { name }, undefined, ChannelWebhookRecordSchema,
-    ),
-    onSuccess: () => void invalidate(),
+export const useRenameChannelWebhook = (channelId: string) =>
+  useApiMutation<ChannelWebhookRecord, { name: string; webhookId: string }>({
+    invalidate: [channelKeys.webhooks(channelId)],
+    mutationFn: (api, { name, webhookId }) =>
+      api.patch(`/api/channels/${channelId}/webhooks/${webhookId}`, { name }, undefined, ChannelWebhookRecordSchema),
   })
-}
 
-export const useReplaceChannelWebhookUrl = (channelId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateWebhooks(channelId)
-  return useMutation<ChannelWebhookWithUrl, Error, { webhookId: string }>({
-    mutationFn: ({ webhookId }) => apiClient.post(
-      `/api/channels/${channelId}/webhooks/${webhookId}/new-url`, undefined, undefined, ChannelWebhookWithUrlSchema,
-    ),
-    onSuccess: () => void invalidate(),
+export const useReplaceChannelWebhookUrl = (channelId: string) =>
+  useApiMutation<ChannelWebhookWithUrl, { webhookId: string }>({
+    invalidate: [channelKeys.webhooks(channelId)],
+    mutationFn: (api, { webhookId }) =>
+      api.post(`/api/channels/${channelId}/webhooks/${webhookId}/new-url`, undefined, undefined, ChannelWebhookWithUrlSchema),
   })
-}
 
-export const useDeleteChannelWebhook = (channelId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateWebhooks(channelId)
-  return useMutation<void, Error, { webhookId: string }>({
-    mutationFn: ({ webhookId }) => apiClient.delete<void>(`/api/channels/${channelId}/webhooks/${webhookId}`),
-    onSuccess: () => void invalidate(),
+export const useDeleteChannelWebhook = (channelId: string) =>
+  useApiMutation<void, { webhookId: string }>({
+    invalidate: [channelKeys.webhooks(channelId)],
+    mutationFn: (api, { webhookId }) => api.delete<void>(`/api/channels/${channelId}/webhooks/${webhookId}`),
   })
-}

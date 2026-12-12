@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { faCheck } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { LucideIcon } from 'lucide-react'
 import { useViewport } from '../../hooks/useViewport'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
@@ -45,8 +42,7 @@ export type ContextMenuItem =
       label: string
       /** A line under the label — what a choice does, when the label alone does not say. */
       detail?: string
-      icon?: IconDefinition
-      /** A mark from the one icon library, preferred over the two drawings below. */
+      /** A mark from the one icon library, preferred over an outline icon. */
       iconName?: IconName
       outlineIcon?: LucideIcon
       shortcut?: string
@@ -359,9 +355,10 @@ export const ContextMenu = ({
       )
     }
     const disabled = item.kind === 'item' && item.disabled === true
-    const icon = item.kind === 'radio' ? (item.checked ? faCheck : undefined) : item.kind === 'item' ? item.icon : undefined
     const OutlineIcon = item.kind === 'item' ? item.outlineIcon : undefined
-    const iconName = item.kind === 'item' || item.kind === 'submenu' ? item.iconName : undefined
+    const iconName = item.kind === 'radio'
+      ? (item.checked ? 'check' : undefined)
+      : item.kind === 'item' || item.kind === 'submenu' ? item.iconName : undefined
     const detail = item.kind === 'item' || item.kind === 'submenu' ? item.detail : undefined
     return (
       <button
@@ -388,7 +385,7 @@ export const ContextMenu = ({
             ? <Icon name={iconName} size="sm" />
             : OutlineIcon
               ? <OutlineIcon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-              : icon ? <FontAwesomeIcon className="h-4 w-4" fixedWidth icon={icon} /> : null}
+              : null}
         </span>
         {item.kind !== 'submenu' && item.leading
           ? <span className="-ml-1 flex shrink-0 items-center">{item.leading}</span>

@@ -2,7 +2,7 @@ import { readTeamContentContext, scopedContentStorageKey } from '../../lib/team-
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { appKeys } from './keys'
 import { useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation } from '../shared/api-hooks'
 import type { AppDetailRecord, ConnectionFieldInput, McpServerScopeType } from '@nessie/schemas'
 
 import { normalizeConnectError } from './connect-error-copy'
@@ -127,84 +127,47 @@ const readMarker = (key: string | null, now: number) => {
   }
 }
 
-/**
- * `POST /api/apps/:slug/connect`.
- *
- * Exposed on its own because the response is the whole contract — the three
- * outcomes a caller may have to render — and because a caller that only wants
- * to kick a connect off (a wizard, a retry from elsewhere) should not have to
- * take the window machinery with it. The body is unvalidated at this layer; the
- * flow parses it before believing it.
- */
-export const useConnectApp = (slug: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (scope: AppConnectScope) => {
-      const body = {
+/** `POST /api/apps/:slug/connect` — body is parsed by the connect flow before trusting. */
+export const useConnectApp = (slug: string) =>
+  useApiMutation({
+    mutationFn: (api, scope: AppConnectScope) =>
+      api.post<unknown>(`/api/apps/${encodeURIComponent(slug)}/connect`, {
         scopeType: scope.scopeType,
         ...(scope.connectionId ? { connectionId: scope.connectionId } : {}),
         ...(scope.customAudience ? { customAudience: scope.customAudience } : {}),
         ...(scope.accountLabel ? { accountLabel: scope.accountLabel } : {}),
         ...(scope.scopeId ? { scopeId: scope.scopeId } : {}),
         ...(scope.connectionFields ? { connectionFields: scope.connectionFields } : {}),
-      }
-      return apiClient.post<unknown>(`/api/apps/${encodeURIComponent(slug)}/connect`, body)
-    },
-    onSettled: () => {
-      // A failed probe may already have changed the connection's persisted
-      // health, so refresh the Apps status even when Connect rejects.
+      }),
+    onSettled: (_d, _e, _v, { queryClient }) => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
     },
   })
-}
 
-/**
- * Adds an app by address after discovering its connection requirements. The
- * resulting detail page opens the shared review dialog; it cannot create the
- * first account until the person confirms there.
- */
-export const useAddCustomApp = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: CustomAppInput) =>
-      apiClient.post<CustomAppResult>('/api/apps/custom', input),
-    onSuccess: (result) => {
+/** Adds an app by address after discovering its connection requirements. */
+export const useAddCustomApp = () =>
+  useApiMutation({
+    mutationFn: (api, input: CustomAppInput) => api.post<CustomAppResult>('/api/apps/custom', input),
+    onSuccess: (result, _v, { queryClient }) => {
       queryClient.setQueryData(appKeys.detail(result.app.slug ?? result.app.id), result.app)
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
     },
   })
-}
 
-/**
- * Stores one person's key for a pending app connection. The server accepts the
- * plaintext once and returns no secret material; all app reads are then
- * invalidated so the connection state re-renders from the authoritative row.
- */
-export const useSetAppConnectionSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      connectionId: string
-      secret: string
-      shared: boolean
-      connectionFields?: ConnectionFieldInput
-    }) =>
-      apiClient.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
+/** Stores one person's key for a pending app connection and refreshes app reads. */
+export const useSetAppConnectionSecret = () =>
+  useApiMutation({
+    invalidate: [APPS_QUERY_KEY],
+    mutationFn: (
+      api,
+      input: { connectionId: string; secret: string; shared: boolean; connectionFields?: ConnectionFieldInput },
+    ) =>
+      api.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
         secret: input.secret,
         shared: input.shared,
         ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
-    },
   })
-}
 
 export const useAppConnectFlow = (input: {
   /** Injected by tests and by a native shell; the web popup is the default. */

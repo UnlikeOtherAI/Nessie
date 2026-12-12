@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { reportPageNotFound } from '../lib/error-reporting'
+import { reportPageNotFound } from '../lib/error-reporting-client'
 import { useTranslation } from 'react-i18next'
 import { isReactNativeWebView } from '../lib/native-shell'
 import { RedirectRoute } from '../navigation/RedirectRoute'

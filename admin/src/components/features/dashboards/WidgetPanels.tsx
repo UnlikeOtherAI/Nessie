@@ -6,8 +6,6 @@ import { ChannelPanelHost } from '../../primitives/ChannelPanelHost'
  * separate HTTP(S) destination; unbound or unsafe URLs remain plain text.
  */
 
-import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import type {
   DashboardCell,
@@ -18,6 +16,7 @@ import type {
   TableWidgetSchema,
 } from '@nessie/schemas'
 import type { z } from 'zod'
+import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { DataTable } from '../../shared/DataTable'
 import { Sparkline } from './WidgetSparkline'
@@ -95,7 +94,7 @@ export const StatWidgetView = ({
             tone={improving ? 'success' : 'danger'}
             uppercase={false}
           >
-            <FontAwesomeIcon aria-hidden className="h-2.5 w-2.5" icon={delta >= 0 ? faArrowUp : faArrowDown} />
+            <Icon className="h-2.5 w-2.5" name={delta >= 0 ? 'arrowUp' : 'arrowDown'} size="xs" />
             <span className="sr-only">{t(delta >= 0 ? 'change_up' : 'change_down', { change })}</span>
             <span aria-hidden>{change}</span>
           </Pill>

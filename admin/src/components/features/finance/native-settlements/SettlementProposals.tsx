@@ -4,11 +4,13 @@ import { FinanceNativeSettlementProposalSchema } from '@nessie/schemas/finance-n
 import { useFinanceClientResolution } from '../../../../facades/finance-clients/hooks'
 import { financeClientPath, sameFinanceReference } from '../../../../facades/finance-clients/model'
 import type { SettlementFilter } from '../../../../facades/finance-native-settlements/contracts'
-import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
 import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
+import { withQueryParams } from '../../../../lib/url'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { Section } from '../../../shared/PageBody'
 import { FinanceProposalDecision, FinanceProposalStatus } from '../FinanceProposalDecision'
+import {
+  FinanceKeyValueList, FinanceProposalSection, formatFinanceMoney, formatFinanceUtcDate,
+} from '../FinanceProposalSection'
 
 export function ReviewedDebtor({ debtor, expectedVersion, canUse }: {
   debtor: FinanceClientRef; expectedVersion?: string | null; canUse: () => boolean
@@ -30,38 +32,37 @@ export function SettlementProposals({ ledgerId, proposalId, filter, canRecord, o
 }) {
   const { t, i18n } = useTranslation('financeNativeSettlements')
   const { t: common } = useTranslation('common')
-  const review = useFinanceProposalReview({ key: ['settlement-proposals', ledgerId, filter], proposalId,
-    listPath: `/api/finance/native/settlements/proposals?ledgerId=${encodeURIComponent(ledgerId)}`,
+  const review = useFinanceProposalReview({
+    key: ['settlement-proposals', ledgerId, filter], proposalId,
+    listPath: withQueryParams('/api/finance/native/settlements/proposals', { ledgerId }),
     schema: FinanceNativeSettlementProposalSchema,
     matches: row => row.review.ledgerId === ledgerId
       && (!filter || sameFinanceReference(filter.client, row.review.debtor)),
     onCompleted: onRecorded,
   })
-  if (!review.target && !review.data?.length) return null
-  const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' })
-  return <Section title={t('actions.settlement.record')}>
-    {review.failure || review.isError ? <div className="grid justify-items-start gap-2">
-      <p role="alert">{t('states.unavailable')}</p>
-      <button type="button" className="admin-button admin-button-secondary" onClick={review.refetch}>
-        {common('retry')}</button>
-    </div> : null}
-    {review.target && review.isLoading ? <p role="status">{t('states.pending')}</p> : null}
-    {review.data?.map(row => <section key={row.id} className="grid gap-3" data-nessie-private>
+  return <FinanceProposalSection
+    title={t('actions.settlement.record')}
+    proposals={review}
+    errorMessage={() => t('states.unavailable')}
+    loadingMessage={t('states.pending')}
+    retryLabel={common('retry')}
+  >
+    {rows => rows.map(row => <section key={row.id} className="grid gap-3" data-nessie-private>
       <FinanceProposalStatus status={row.status} expiresAt={row.expiresAt} />
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-        <dt>{t('fields.amount')}</dt>
-        <dd><bdi>{formatNativeSummaryAmount(row.review.money.amount, i18n.language)} {row.review.money.currency}</bdi>
-        </dd>
-        <dt>{t('fields.date')}</dt><dd>{dates.format(new Date(row.review.receivedDate + 'T00:00:00Z'))}</dd>
-        <dt>{t('fields.debtor')}</dt>
-        <dd><ReviewedDebtor debtor={row.review.debtor} expectedVersion={row.review.reviewed.debtor.recordVersion}
-          canUse={review.canUse} /></dd>
-        <dt>{t('fields.payerDescription')}</dt><dd><bdi>{row.review.payer.description}</bdi></dd>
-        <dt>{t('statementReference')}</dt><dd><bdi>{row.review.evidence.reference}</bdi></dd>
-      </dl>
+      <FinanceKeyValueList items={[
+        { label: t('fields.amount'), value: formatFinanceMoney(row.review.money, i18n.language), bdi: true },
+        { label: t('fields.date'), value: formatFinanceUtcDate(row.review.receivedDate, i18n.language) },
+        {
+          label: t('fields.debtor'),
+          value: <ReviewedDebtor debtor={row.review.debtor} expectedVersion={row.review.reviewed.debtor.recordVersion}
+            canUse={review.canUse} />,
+        },
+        { label: t('fields.payerDescription'), value: row.review.payer.description, bdi: true },
+        { label: t('statementReference'), value: row.review.evidence.reference, bdi: true },
+      ]} />
       {row.status === 'pending' ? <FinanceProposalDecision approveLabel={t('actions.settlement.record')}
         canApprove={canRecord} saving={review.saving} canUse={review.canUse}
         decide={choice => { void review.decide(row, choice) }} /> : null}
     </section>)}
-  </Section>
+  </FinanceProposalSection>
 }

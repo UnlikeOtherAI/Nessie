@@ -1,14 +1,13 @@
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useTranslation } from 'react-i18next'
 import { Suspense, useState } from 'react'
-import { faDownload } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useMessageAttachmentSource } from '../../shared/message-attachment-source'
 import { attachmentPath, downloadAuthedPath, type AttachmentRecord } from '../../../lib/uploads'
 import { formatBytes } from '../../../lib/upload-xhr'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { HoverHint } from '../../primitives/HoverHint'
+import { Icon } from '../../primitives/icons'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 
 // The transcript reader loads when a transcript is first opened.
@@ -144,7 +143,7 @@ const TranscriptDownload = ({
       label={t(partial ? 'child.voice.downloadPartialTranscript' : 'child.voice.downloadTranscript')}
       onClick={download}
     >
-      <FontAwesomeIcon icon={faDownload} spin={downloading} />
+      <Icon className={downloading ? 'animate-spin' : undefined} name={downloading ? 'loader' : 'download'} size="xs" />
     </HoverHint>
   )
 }

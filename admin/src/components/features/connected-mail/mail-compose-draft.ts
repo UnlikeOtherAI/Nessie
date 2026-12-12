@@ -102,6 +102,48 @@ export const mailComposeReplyHeaders = (
   providerThreadId: frozen?.threadId ?? message?.threadId,
 })
 export const recipients = (value: string): string[] => value.split(',').map((part) => part.trim()).filter(Boolean)
+
+/** Build the raw compose/draft payload shared by autosave and send. */
+export const buildMailComposePayload = ({
+  attachmentIds,
+  draft,
+  replyHeaders,
+  source,
+  staged,
+}: {
+  attachmentIds: string[]
+  draft: MailComposeDraft
+  replyHeaders: ReturnType<typeof mailComposeReplyHeaders>
+  source: ConnectedMailSource
+  staged: ReadonlyArray<{ emailFileFingerprint?: string }>
+}) => {
+  const documentIds = draft.attachedDocuments?.map((doc) => doc.id) ?? []
+  const forwarded = draft.forwardedAttachments?.map((item) => ({
+    accountId: item.accountId,
+    attachmentIndex: item.attachmentIndex,
+    ...(item.folder ? { folder: item.folder } : {}),
+    messageId: item.messageId,
+    source: item.source,
+    threadId: item.threadId,
+  })) ?? []
+  return {
+    attachmentIds,
+    ...(source === 'gmail' ? {
+      retainedAttachmentFingerprints: staged
+        .flatMap((file) => (file.emailFileFingerprint ? [file.emailFileFingerprint] : [])),
+    } : {}),
+    bcc: recipients(draft.bcc),
+    body: draft.body,
+    cc: recipients(draft.cc),
+    ...(documentIds.length > 0 ? { documentIds } : {}),
+    format: 'rich' as const,
+    ...(forwarded.length > 0 ? { forwardedAttachments: forwarded } : {}),
+    ...(typeof draft.includeSignature === 'boolean' ? { includeSignature: draft.includeSignature } : {}),
+    ...replyHeaders,
+    subject: draft.subject,
+    to: recipients(draft.to),
+  }
+}
 export type RecipientField = 'to' | 'cc' | 'bcc'
 export type RecipientErrors = Partial<Record<RecipientField, string>>
 

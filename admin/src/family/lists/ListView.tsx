@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/primitives/icons'
+
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
+import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../../components/shared/page-header-action-types'
 import { useRemoveBoard, useUpdateBoard } from '../../facades/boards/hooks'
-import { claimError } from '../../lib/claimed-errors'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FamilyButton, FamilyCard } from '../shell'
 import { AddItemField } from './AddItemField'
@@ -100,26 +101,28 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
         ) : null}
         {listError ? <p className="flist-line" data-tone="refused" role="alert">{listError}</p> : null}
 
-        {items.isError && items.isPending ? (
-          <FamilyCard>
-            <p className="flist-quiet">{t('itemsError')}</p>
-            <FamilyButton onClick={() => void items.refetch()} tone="quiet">{t('tryAgain')}</FamilyButton>
-          </FamilyCard>
-        ) : items.isPending ? (
-          <FamilyCard><p className="flist-quiet">{t('itemsLoading')}</p></FamilyCard>
-        ) : (
-          <FamilyCard className="flist-items-card">
-            {items.open.length > 0
-              ? <ul aria-label={t('openLabel', { list: list.board.name })} className="flist-items">{items.open.map(row)}</ul>
-              : <p className="flist-quiet flist-empty-line">{t(items.ticked.length > 0 ? 'empty.allTicked' : `empty.${kind}`)}</p>}
-          </FamilyCard>
-        )}
+        <QueryState
+          errorLabel={t('itemsError')}
+          loadingLabel={t('itemsLoading')}
+          query={{
+            isError: items.isError && items.isPending,
+            isLoading: items.isPending && !items.isError, refetch: items.refetch
+          }}
+        >
+          {() => (
+            <FamilyCard className="flist-items-card">
+              {items.open.length > 0
+                ? <ul aria-label={t('openLabel', { list: list.board.name })} className="flist-items">{items.open.map(row)}</ul>
+                : <p className="flist-quiet flist-empty-line">{t(items.ticked.length > 0 ? 'empty.allTicked' : `empty.${kind}`)}</p>}
+            </FamilyCard>
+          )}
+        </QueryState>
 
         {items.ticked.length > 0 ? (
           <section className="flist-ticked" data-open={showTicked ? '' : undefined}>
             <div className="flist-ticked-head">
               <button aria-expanded={showTicked} className="flist-ticked-toggle" onClick={() => setShowTicked((open) => !open)} type="button">
-                <FontAwesomeIcon className="flist-ticked-chevron" icon={faChevronDown} />
+                <Icon className="flist-ticked-chevron" name="chevronDown" size="sm" />
                 {t(kind === 'shopping' ? 'ticked.got' : 'ticked.done', { n: items.ticked.length })}
               </button>
               <FamilyButton className="flist-clear" onClick={() => setDialog('clear')} tone="quiet">{t('ticked.clear')}</FamilyButton>
@@ -141,29 +144,18 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
           }}
         />
       ) : null}
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={<p>{t('remove.body', { list: list.board.name })}</p>}
         cancelLabel={t('remove.cancel')}
         confirmLabel={t('remove.confirm')}
-        destructive
-        onCancel={() => setDialog(null)}
-        onConfirm={() => {
-          removeBoard.mutate({ id: list.board.id, action: 'delete', confirmed: true }, {
-            onError: (failure) => {
-              claimError(failure)
-              setDialog(null)
-              setListError(t('remove.failed', { list: list.board.name }))
-            },
-            onSuccess: () => {
-              setDialog(null)
-              onRemoved()
-            },
-          })
-        }}
+        errorFallback={t('remove.failed', { list: list.board.name })}
+        mutation={removeBoard}
+        onClose={() => setDialog(null)}
+        onSuccess={onRemoved}
         open={dialog === 'remove'}
-        pending={removeBoard.isPending}
         stackActionsOnPhone
         title={t('remove.title', { list: list.board.name })}
+        variables={{ action: 'delete', confirmed: true, id: list.board.id }}
       />
       <ConfirmDialog
         body={<p>{t(kind === 'shopping' ? 'clear.bodyGot' : 'clear.bodyDone', { count: items.ticked.length })}</p>}

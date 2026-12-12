@@ -1,10 +1,10 @@
-import { faCube, faGlobe, type IconDefinition } from '@fortawesome/free-solid-svg-icons'
 import { useState } from 'react'
 import type { AppSummaryRecord } from '@nessie/schemas'
 import { Link } from 'react-router-dom'
 import { prewarmRowHandlers, usePrewarm } from '../../../navigation/prewarm'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { HoverHint } from '../../primitives/HoverHint'
+import type { IconName } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { AppConnectDialog } from './AppConnectDialog'
 import { AppIcon } from './AppIcon'
@@ -49,11 +49,11 @@ type AppCardProps = {
 // A built-in row's cube says what its trust chip says, from the same words.
 const KIND_BADGES: Record<'builtin' | 'remote', () => {
   description: string
-  icon: IconDefinition
+  icon: IconName
   label: string
 }> = {
-  builtin: () => ({ ...builtInAppText(), icon: faCube }),
-  remote: () => ({ description: appText('app.remoteHelp'), icon: faGlobe, label: appText('app.remote') }),
+  builtin: () => ({ ...builtInAppText(), icon: 'box' }),
+  remote: () => ({ description: appText('app.remoteHelp'), icon: 'globe', label: appText('app.remote') }),
 }
 
 const ACTION_TONE = CATALOGUE_CARD_ACTION_CLASS

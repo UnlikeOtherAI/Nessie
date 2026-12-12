@@ -1,11 +1,17 @@
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { isKnowledgeHtml } from '../../../lib/knowledge-body'
 import { isDeepWaterReport } from '../../../lib/research-report'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
-import { ResearchReportReader } from '../deep-water/ResearchReportReader'
 import { PageNotesLayer } from './notes/PageNotesLayer'
-import { RichTextContent } from './RichTextContent'
 import type { ReactNode } from 'react'
+
+const ResearchReportReader = lazyDoorway(
+  () => import('../deep-water/ResearchReportReader').then((module) => module.ResearchReportReader),
+)
+const RichTextContent = lazyDoorway(
+  () => import('./RichTextContent').then((module) => module.RichTextContent),
+)
 
 /** Each source format reaches its own parser; Markdown never enters an HTML parser. */
 export const DocumentBody = ({ page, canWrite, renderLink }: {

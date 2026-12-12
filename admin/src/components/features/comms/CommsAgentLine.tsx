@@ -1,13 +1,38 @@
 import { useState } from 'react'
-import { faRobot } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { CLIENTS_AGENT_REPLY_CAPS, type CommsAutomationState, type CommsConversationDetail } from '@nessie/schemas'
-import { useCommsMutation } from '../../../facades/comms/hooks'
-import { CommsMailDraftReview } from './CommsMailDraftReview'
+import { Icon } from '../../primitives/icons'
+import { useResolveApproval } from '../../../facades/approvals/hooks'
+import { useCommsDraftApproval, useCommsMutation } from '../../../facades/comms/hooks'
+import { customerCommsKeys } from '../../../facades/comms/keys'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { Dialog } from '../../shared/Dialog'
+import { MailApprovalForm } from '../channels/MailApprovalForm'
 import { presentedCommsAgentMode } from './agent-mode-policy'
+
+const CommsMailDraftReview = ({ conversationId, onClose }: { conversationId: string; onClose: () => void }) => {
+  const { t: tChannels } = useTranslation('channels')
+  const client = useQueryClient()
+  const draft = useCommsDraftApproval(conversationId)
+  const resolve = useResolveApproval()
+  const decide = (resolution: 'approved' | 'rejected') => {
+    if (!draft.data) { if (resolution === 'rejected') onClose(); return }
+    resolve.mutate({ id: draft.data.approvalId, resolution }, { onSuccess: () => {
+      void client.invalidateQueries({ queryKey: customerCommsKeys.all })
+      onClose()
+    } })
+  }
+  return (
+    <Dialog open onClose={onClose} title={tChannels('child.emailToSend')} size="lg">
+      <MailApprovalForm draft={draft.data} loading={draft.isLoading} failed={draft.isError} showHeading={false}
+        pending={resolve.isPending} error={resolve.isError ? formErrorMessage(resolve.error, tChannels('child.approvalGate.resolveError')) : null}
+        onSend={() => decide('approved')} onCancel={() => decide('rejected')} />
+    </Dialog>
+  )
+}
 
 type Conversation = CommsConversationDetail['conversation']
 
@@ -99,7 +124,7 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
           className={`flex min-w-0 flex-[1_1_12rem] items-center gap-1.5 ${state === 'paused_by_agent' || state === 'paused_authority'
             ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx2)]'}`}
         >
-          <FontAwesomeIcon aria-hidden className="shrink-0 text-[10px]" icon={faRobot} />
+          <Icon className="shrink-0" name="bot" size="xs" />
           <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]" title={sentenceTitle}>{sentence}</span>
         </span>
         <span className="flex flex-wrap items-center gap-2">

@@ -482,9 +482,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/pages/finance-payroll/',
       'admin/src/providers/useFinancePageAdmission.ts',
     ],
-    sharedTriggerPaths: [
-      'admin/src/pages/settings/HubSpotSyncPage.tsx',
-    ],
+    sharedTriggerPaths: [],
   },
   {
     id: 'knowledge-projects',
@@ -754,7 +752,6 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/format-bytes.ts',
       'admin/src/lib/haptics.ts',
       'admin/src/lib/identity-shape.ts',
-      'admin/src/lib/multipart.ts',
       'admin/src/lib/open-external-url.ts',
       'admin/src/lib/popover-placement.ts',
       'admin/src/lib/push-surface.ts',

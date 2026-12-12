@@ -1,4 +1,3 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CommsContactLanguagePolicySchema,
   CommsConversationTranslationStateSchema,
@@ -9,102 +8,77 @@ import {
   type CommsTranslationResult,
   type UpdateCommsTranslationSettings,
 } from '@nessie/schemas'
-
-import { useMutation } from '../../providers/useContentMutation'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { customerCommsKeys } from './keys'
 import { commsContactKeys } from '../comms-contacts/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { customerCommsKeys } from './keys'
 
 const path = (value: string) => encodeURIComponent(value)
+const quiet = () => undefined
 
-export const useCommsTranslationSettings = () => {
-  const api = useApiClient()
-  return useQuery({
+export const useCommsTranslationSettings = () =>
+  useApiQuery({
+    queryFn: async (api) => CommsTranslationSettingsSchema.parse(await api.get('/api/comms/translation/settings')),
     queryKey: customerCommsKeys.translationSettings(),
-    queryFn: async () => CommsTranslationSettingsSchema.parse(
-      await api.get('/api/comms/translation/settings'),
-    ),
   })
-}
 
-export const useUpdateCommsTranslationSettings = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (input: UpdateCommsTranslationSettings) =>
+export const useUpdateCommsTranslationSettings = () =>
+  useApiMutation({
+    mutationFn: async (api, input: UpdateCommsTranslationSettings) =>
       CommsTranslationSettingsSchema.parse(await api.patch('/api/comms/translation/settings', input)),
-    onSuccess: (settings) => {
-      client.setQueryData(customerCommsKeys.translationSettings(), settings)
-      void client.invalidateQueries({ queryKey: customerCommsKeys.all })
+    onError: quiet,
+    onSuccess: (settings, _v, { queryClient }) => {
+      queryClient.setQueryData(customerCommsKeys.translationSettings(), settings)
+      void queryClient.invalidateQueries({ queryKey: customerCommsKeys.all })
     },
-    onError: () => undefined,
   })
-}
 
-export const useUpdateContactLanguagePolicy = (contactId: string) => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (input: CommsContactLanguagePolicy) =>
-      CommsContactLanguagePolicySchema.parse(await api.put(
-        `/api/comms/contacts/${path(contactId)}/language-policy`,
-        input,
-      )),
-    onSuccess: async () => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: commsContactKeys.detail(contactId) }),
-        client.invalidateQueries({ queryKey: customerCommsKeys.all }),
-      ])
-    },
-    onError: () => undefined,
+export const useUpdateContactLanguagePolicy = (contactId: string) =>
+  useApiMutation({
+    waitForInvalidation: true,
+    invalidate: [commsContactKeys.detail(contactId), customerCommsKeys.all],
+    mutationFn: async (api, input: CommsContactLanguagePolicy) =>
+      CommsContactLanguagePolicySchema.parse(
+        await api.put(`/api/comms/contacts/${path(contactId)}/language-policy`, input),
+      ),
+    onError: quiet,
   })
-}
 
-export const useUpdateConversationTranslation = (conversationId: string) => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (input: Pick<CommsConversationTranslationState, 'mode' | 'targetLanguage'>) =>
-      CommsConversationTranslationStateSchema.parse(await api.patch(
-        `/api/comms/conversations/${path(conversationId)}/translation`,
-        input,
-      )),
-    onSuccess: (translation) => client.setQueryData(
-      customerCommsKeys.conversation(conversationId),
-      (current: unknown) => {
-        if (!current || typeof current !== 'object') return current
-        return { ...current, translation }
-      },
-    ),
-    onError: () => undefined,
+export const useUpdateConversationTranslation = (conversationId: string) =>
+  useApiMutation({
+    mutationFn: async (api, input: Pick<CommsConversationTranslationState, 'mode' | 'targetLanguage'>) =>
+      CommsConversationTranslationStateSchema.parse(
+        await api.patch(`/api/comms/conversations/${path(conversationId)}/translation`, input),
+      ),
+    onError: quiet,
+    onSuccess: (translation, _v, { queryClient }) =>
+      queryClient.setQueryData(customerCommsKeys.conversation(conversationId), (current: unknown) =>
+        !current || typeof current !== 'object' ? current : { ...current, translation }),
   })
-}
 
 export const useTranslateMessage = (
   conversationId: string,
   messageId: string,
   targetLanguage: string | null,
   enabled: boolean,
-) => {
-  const api = useApiClient()
-  return useQuery({
-    queryKey: customerCommsKeys.messageTranslation(conversationId, messageId, targetLanguage),
+) =>
+  useApiQuery({
     enabled: enabled && targetLanguage !== null,
-    queryFn: async () => CommsTranslationResultSchema.parse(await api.post(
-      `/api/comms/conversations/${path(conversationId)}/messages/${path(messageId)}/translation`,
-      { targetLanguage },
-    )),
+    queryFn: async (api) =>
+      CommsTranslationResultSchema.parse(
+        await api.post(
+          `/api/comms/conversations/${path(conversationId)}/messages/${path(messageId)}/translation`,
+          { targetLanguage },
+        ),
+      ),
+    queryKey: customerCommsKeys.messageTranslation(conversationId, messageId, targetLanguage),
     staleTime: Infinity,
   })
-}
 
-export const useTranslateReply = (conversationId: string) => {
-  const api = useApiClient()
-  return useMutation<CommsTranslationResult, Error, { body: string; targetLanguage: string }>({
-    mutationFn: async (input) => CommsTranslationResultSchema.parse(await api.post(
-      `/api/comms/conversations/${path(conversationId)}/reply-translation`,
-      input,
-    )),
-    onError: () => undefined,
+export const useTranslateReply = (conversationId: string) =>
+  useApiMutation<CommsTranslationResult, { body: string; targetLanguage: string }>({
+    mutationFn: async (api, input) =>
+      CommsTranslationResultSchema.parse(
+        await api.post(`/api/comms/conversations/${path(conversationId)}/reply-translation`, input),
+      ),
+    onError: quiet,
   })
-}

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Popover } from '../../../overlays/Popover'
+import { Icon } from '../../../primitives/icons'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { CostMeter } from '../../model-tiers/CostMeter'
 import { modelOptionKey, readTypedQuery } from './model-options'
@@ -191,9 +190,10 @@ export const ModelCombobox = ({
         type="text"
         value={query ?? valueLabel}
       />
-      <FontAwesomeIcon
-        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-[color:var(--tx3)]"
-        icon={faChevronDown}
+      <Icon
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--tx3)]"
+        name="chevronDown"
+        size="xs"
       />
 
       <Popover

@@ -8,6 +8,7 @@
 // and a test reads another file's language. Loading every catalog here makes
 // each change apply at once, so a file sees the language it set.
 // `localization-lazy-catalogs.test.ts` proves the lazy path on its own instance.
+import './asset-stub-hooks.mjs'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n.js'
 import { catalogs } from './catalogs.js'
 

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { faCamera, faPlus } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
+
+import { Icon } from '../../components/primitives/icons'
 
 import type { PhotoState } from './usePhotoToList'
 
@@ -33,7 +33,7 @@ export const AddItemField = ({ onAdd, photo, placeholder }: {
           add()
         }}
       >
-        <FontAwesomeIcon aria-hidden className="flist-add-plus" icon={faPlus} />
+        <Icon className="flist-add-plus" name="plus" />
         <input
           aria-label={t('add.label')}
           autoComplete="off"
@@ -53,7 +53,7 @@ export const AddItemField = ({ onAdd, photo, placeholder }: {
               title={t('photo.button')}
               type="button"
             >
-              <FontAwesomeIcon icon={faCamera} />
+              <Icon name="camera" />
             </button>
             <input
               accept="image/*"

@@ -1,3 +1,4 @@
+import './finder.css'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
 import { pageHeaderRenderProps } from '../../../shared/screen-bar-actions'

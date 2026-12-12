@@ -3,19 +3,9 @@ import { useTaskDocumentLinks } from '../../../../facades/knowledge/task-documen
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  faFileLines,
-  faFolder,
-  faLink,
-  faPlus,
-  faSpinner,
-  faTable,
-  faUpload,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-
 import { iconForFilename } from '../../../shared/file-icons'
 import { Input } from '../../../shared/FormControls'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { taskDocumentStatusTone } from './task-status-presentation'
@@ -96,7 +86,7 @@ export const TaskDocuments = ({
         {canEdit ? <div className="flex min-w-0 max-w-full flex-wrap gap-2">
           <button className="admin-button admin-button-secondary admin-button-compact gap-1.5"
             disabled={linking} onClick={() => setLinking(true)} type="button">
-            <FontAwesomeIcon icon={faLink} />{t('taskDocuments.linkExisting')}
+            <Icon name="link" size="sm" />{t('taskDocuments.linkExisting')}
           </button>
           <button
             className="admin-button admin-button-secondary admin-button-compact gap-1.5"
@@ -104,9 +94,10 @@ export const TaskDocuments = ({
             onClick={() => fileInputRef.current?.click()}
             type="button"
           >
-            <FontAwesomeIcon
-              icon={uploadFile.isPending ? faSpinner : faUpload}
-              spin={uploadFile.isPending}
+            <Icon
+              className={uploadFile.isPending ? 'animate-spin' : undefined}
+              name={uploadFile.isPending ? 'loader' : 'upload'}
+              size="sm"
             />
             {t('taskDocuments.uploadFile')}
           </button>
@@ -120,7 +111,7 @@ export const TaskDocuments = ({
             }}
             type="button"
           >
-            <FontAwesomeIcon icon={faTable} />
+            <Icon name="spreadsheet" size="sm" />
             {t('taskDocuments.newSpreadsheet')}
           </button>
           <button
@@ -131,7 +122,7 @@ export const TaskDocuments = ({
             }}
             type="button"
           >
-            <FontAwesomeIcon icon={faPlus} />
+            <Icon name="plus" size="sm" />
             {t('taskDocuments.newNote')}
           </button>
         </div> : null}
@@ -199,16 +190,16 @@ export const TaskDocuments = ({
               onClick={() => openPage(page.spaceId, page.id)}
               type="button"
             >
-              <FontAwesomeIcon
-                className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx3)]"
-                fixedWidth
-                icon={
+              <Icon
+                className="text-[color:var(--tx3)]"
+                name={
                   page.kind === 'file'
                     ? iconForFilename(page.title)
-                    : page.kind === 'folder' ? faFolder : page.kind === 'spreadsheet'
-                      ? faTable
-                      : faFileLines
+                    : page.kind === 'folder' ? 'folder' : page.kind === 'spreadsheet'
+                      ? 'spreadsheet'
+                      : 'fileText'
                 }
+                size="sm"
               />
               <span className="min-w-0 flex-1 truncate">{page.title}</span>
               <Pill className="shrink-0" size="sm" tone={taskDocumentStatusTone(page.status)}>

@@ -1,3 +1,4 @@
+import './finder.css'
 import { FinderBulkSelection } from './FinderBulkSelection'
 import { useFinderWireframes } from './useFinderWireframes'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -13,12 +14,13 @@ import { getCookie, setCookie } from '../../../../lib/storage'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { ColumnBrowserColumn } from '../../../shared/column-browser/ColumnBrowserColumn'
 import { ColumnBrowserViewport } from '../../../shared/column-browser/ColumnBrowserViewport'
 import { useKnowledge } from '../KnowledgeProvider'
 import { isAgentDraft } from '../page-status'
+import { FinderAgentsColumn } from './FinderAgentsColumn'
 import { FinderListHost } from './FinderListView'
 import { FinderRootBrowserColumn } from './FinderRootBrowserColumn'
-import { FinderAgentsBrowserColumn } from './FinderAgentsBrowserColumn'
 import { FinderStatusStrip } from './FinderStatusBar'
 import type { FinderVirtualRow } from './FinderVirtualColumn'
 import { FinderVirtualPane } from './FinderVirtualPane'
@@ -276,16 +278,23 @@ export const DocumentsFinder = ({
     />
   )
   const agentsColumn = agentsDirectoryRendered ? (
-    <FinderAgentsBrowserColumn
-      activeAgentId={knowledge.selectedRoot?.kind === 'agent-space'
-        ? knowledge.selectedRoot.agentId : undefined}
-      backToRoot={backToRoot}
-      columnActive={activeKey === 'virtual:agents'}
-      onOpen={openAgentHome}
-      query={rootQuery}
+    <ColumnBrowserColumn
+      key="virtual:agents"
+      onBack={backToRoot}
       resize={resizeFor('virtual')}
-      root={rootQuery.data}
-    />
+      screen
+      scrollKey="finder:agents"
+      showBack={Boolean(backToRoot)}
+      title={finderText('agents', 'Agents')}
+    >
+      <FinderAgentsColumn
+        activeAgentId={knowledge.selectedRoot?.kind === 'agent-space' ? knowledge.selectedRoot.agentId : undefined}
+        columnActive={activeKey === 'virtual:agents'}
+        onOpen={openAgentHome}
+        query={rootQuery}
+        root={rootQuery.data}
+      />
+    </ColumnBrowserColumn>
   ) : null
   const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
   const activeRead = orgScope && (rootColumnActive || agentsDirectoryActive)

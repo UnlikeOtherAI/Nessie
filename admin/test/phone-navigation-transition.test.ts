@@ -29,8 +29,11 @@ test('the full-screen phone thread owns the shared Back doorway', () => {
     '../src/components/features/channels/thread-panel/ThreadReplyPanel.tsx',
   )
 
-  assert.match(threadPanel, /<ScreenHeader role="panel" flowOwnsBack onBack=\{closeThread\}/)
-  assert.match(threadPanel, /backLabel=\{commonT\('threadPanel\.backToChannel'\)\}/)
+  const header = threadPanel.match(/<ScreenHeader\b[\s\S]*?\/>/)?.[0] ?? ''
+  assert.match(header, /role="panel"/)
+  assert.match(header, /\bflowOwnsBack\b/)
+  assert.match(header, /onBack=\{closeThread\}/)
+  assert.match(header, /backLabel=\{commonT\('threadPanel\.backToChannel'\)\}/)
   assert.doesNotMatch(threadPanel, /<PhoneBackButton/)
 
 })

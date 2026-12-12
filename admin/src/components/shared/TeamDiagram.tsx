@@ -1,3 +1,4 @@
+import './team-diagram.css'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseTeamDiagram, type TeamDiagramGraph } from '../../lib/team-diagram'

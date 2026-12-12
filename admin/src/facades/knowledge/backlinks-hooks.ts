@@ -1,6 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
+import { useApiQuery } from '../shared/api-hooks'
 import { knowledgeKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type KnowledgeBacklink = {
   pageId: string
@@ -9,17 +8,10 @@ export type KnowledgeBacklink = {
   snippet: string | null
 }
 
-// Pages that link to this page via a resolved wikilink (ACL-filtered
-// server-side).
-export const useKnowledgeBacklinks = (pageId?: string) => {
-  const apiClient = useApiClient()
-
-  return useQuery<KnowledgeBacklink[]>({
-    // A previous page's links are not this page's relationships and may name
-    // documents the new page never references.
+export const useKnowledgeBacklinks = (pageId?: string) =>
+  useApiQuery<KnowledgeBacklink[]>({
+    enabled: Boolean(pageId),
+    path: `/api/knowledge-base/pages/${pageId}/backlinks`,
     placeholderData: undefined,
     queryKey: knowledgeKeys.backlinks(pageId),
-    queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}/backlinks`),
-    enabled: Boolean(pageId),
   })
-}

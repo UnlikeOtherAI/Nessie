@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { Button } from '../../components/primitives/Button'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import { useDisconnectCommsEndpoint } from '../../facades/comms/meta'
 
 /**
@@ -15,39 +16,22 @@ export const ChannelDisconnectSection = ({ endpoint }: { endpoint: CommsEndpoint
   const { t: tCommon } = useTranslation('common')
   const disconnect = useDisconnectCommsEndpoint(endpoint.id)
   const [confirming, setConfirming] = useState(false)
-  const [error, setError] = useState('')
-
-  const confirm = async () => {
-    setError('')
-    try {
-      await disconnect.mutateAsync()
-      setConfirming(false)
-    } catch {
-      setConfirming(false)
-      setError(t('accounts.disconnect.error'))
-    }
-  }
 
   return (
     <section aria-label={t('accounts.disconnect.action')} className="space-y-2 border-t border-[color:var(--sep)] py-4">
-      <button
-        className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
-        onClick={() => setConfirming(true)}
-        type="button"
-      >
+      <Button compact onClick={() => setConfirming(true)} variant="danger">
         {t('accounts.disconnect.action')}
-      </button>
-      {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-      <ConfirmDialog
+      </Button>
+      <ConfirmMutationDialog
         body={t('accounts.disconnect.body', { label: endpoint.label })}
         cancelLabel={tCommon('cancel')}
         confirmLabel={t('accounts.disconnect.action')}
-        destructive
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => void confirm()}
+        errorFallback={t('accounts.disconnect.error')}
+        mutation={disconnect}
+        onClose={() => setConfirming(false)}
         open={confirming}
-        pending={disconnect.isPending}
         title={t('accounts.disconnect.title', { label: endpoint.label })}
+        variables={undefined}
       />
     </section>
   )

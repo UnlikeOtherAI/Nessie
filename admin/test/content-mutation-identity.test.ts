@@ -4,10 +4,12 @@ import { JSDOM } from 'jsdom'
 import { act, createElement as h } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { useApiMutation } from '../src/facades/shared/api-hooks'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { useMutation } from '../src/providers/useContentMutation'
 
-test('content mutation methods keep identity through renders and retain the retired-generation fence', async () => {
+test('content mutations retain their identity, generation fence and refresh timing', async (t) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://app.example', pretendToBeVisual: true })
   const globals = { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
     IS_REACT_ACT_ENVIRONMENT: true }
@@ -20,13 +22,20 @@ test('content mutation methods keep identity through renders and retain the reti
     queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity },
   } })
   const root = createRoot(dom.window.document.getElementById('root')!)
+  const api = createApiClient({ baseUrl: 'https://api.example', token: null })
   let latest: ReturnType<typeof useMutation<number, Error, number>> | undefined
+  let runBackground: (() => Promise<number>) | undefined
+  let runWaiting: (() => Promise<number>) | undefined
   let writes = 0
   const Harness = ({ tick }: { tick: number }) => {
     latest = useMutation<number, Error, number>({ mutationFn: async (value) => { writes += 1; return value + 1 } })
+    const options = { mutationFn: async () => tick, invalidate: [['example']] }
+    runBackground = useApiMutation(options).mutateAsync
+    runWaiting = useApiMutation({ ...options, waitForInvalidation: true }).mutateAsync
     return h('p', null, tick)
   }
-  const draw = (tick: number) => root.render(h(QueryClientProvider, { client }, h(Harness, { tick })))
+  const draw = (tick: number) => root.render(h(QueryClientProvider, { client },
+    h(ApiClientProvider, { client: api }, h(Harness, { tick }))))
   try {
     activateTeamContent({ apiOrigin: 'https://api.example', userId: 'person', organizationId: 'org', teamId: 'team' })
     await act(async () => draw(1))
@@ -48,6 +57,29 @@ test('content mutation methods keep identity through renders and retain the reti
     assert.throws(() => first.mutateAsync(7), { name: 'AbortError' }, 'a retired context never revives')
     await act(async () => { assert.equal(await latest!.mutateAsync(8), 9) })
     assert.equal(writes, 2, 'the replacement admitted context uses its own live mutation')
+
+    const refresh = Promise.withResolvers<void>()
+    const called = Promise.withResolvers<void>()
+    const invalidate = t.mock.method(client, 'invalidateQueries', () => {
+      called.resolve()
+      return refresh.promise
+    })
+    const observed: string[] = []
+    await act(async () => {
+      const background = runBackground!().then(() => { observed.push('background') })
+      const waiting = runWaiting!().then(() => { observed.push('waiting') })
+      try {
+        await called.promise
+        assert.equal(await Promise.race([background.then(() => 'saved'),
+          new Promise((resolve) => setImmediate(resolve, 'pending'))]), 'saved')
+        assert.deepEqual(observed, ['background'])
+        assert.equal(invalidate.mock.callCount(), 2)
+      } finally {
+        refresh.resolve()
+        await Promise.all([background, waiting])
+      }
+    })
+    assert.deepEqual(observed, ['background', 'waiting'])
   } finally {
     await act(async () => root.unmount())
     client.clear(); retireTeamContent(); dom.window.close()

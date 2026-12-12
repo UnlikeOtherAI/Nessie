@@ -1,108 +1,69 @@
-import { useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiClientError } from '@nessie/client-core'
 import {
   NEWSLETTER_SIGNUP_LIMITS,
   newsletterSignupPageUrl,
+  renderNewsletterSignupAssistantBrief,
+  renderNewsletterSignupEmbedCode,
   type NewsletterRecordRef,
   type NewsletterSignupForm,
 } from '@nessie/schemas'
 
-import { useContactLists } from '../../../../../facades/comms-contact-lists/hooks'
-import { useNewsletterSenders } from '../../../../../facades/comms-newsletter/hooks'
-import { useSignupForm, useSignupProperties, useUpdateSignupForm } from '../../../../../facades/comms-newsletter/signup-hooks'
-import { useTitleRename } from '../../../../../hooks/useTitleRename'
-import { useTabParam } from '../../../../../navigation/useTabParam'
-import { TabBar } from '../../../../primitives/TabBar'
-import { EmptyState } from '../../../../shared/EmptyState'
-import { PageBody } from '../../../../shared/PageBody'
-import type { PageHeaderAction } from '../../../../shared/page-header-action-types'
-import { QueryState } from '../../../../shared/QueryState'
-import { SaveStatus } from '../../../../shared/SaveStatus'
-import { ScreenHeader } from '../../../../shared/ScreenHeader'
+import { useNewsletterSettings } from '../../../../../facades/comms-newsletter/hooks'
+import { useSignupForm, useUpdateSignupForm } from '../../../../../facades/comms-newsletter/signup-hooks'
+import { PublicFormEmbed } from '../../public-forms/PublicFormEmbed'
+import { PublicFormScreenShell } from '../../public-forms/PublicFormScreenShell'
+import { publicFormOrigins } from '../../public-forms/public-form-model'
 import { useNewsletterRefusal } from '../newsletter-errors'
 import { DeleteSignupFormDialog } from './SignupFormDialogs'
-import { SignupEmbedTab } from './SignupEmbedTab'
 import { SignupFormSetup } from './SignupFormSetup'
 import { FormStatusPill } from './SignupFormsTable'
-import { FormInstallation } from './WebsiteChannels'
 import { SignupsTab } from './SignupsTab'
-import { signupOrigins } from './signup-model'
+import { publicFormView, signupFormPath } from './signup-model'
 
-const TABS = ['form', 'embed', 'signups'] as const
-type Tab = (typeof TABS)[number]
-
-/**
- * One form, under three tabs: what it asks and how it looks, how it goes on a
- * site, and who came in through it. The title row is the team's own name for
- * it, renamed where it stands; under the rule, whether it takes signups and
- * how many people it has brought.
- */
-const FormBody = ({ form, onDeleted, onOpenRecord }: {
-  form: NewsletterSignupForm
-  onDeleted: () => void
-  onOpenRecord: (record: NewsletterRecordRef) => void
-}) => {
+const SignupEmbedView = ({ form }: { form: NewsletterSignupForm }) => {
   const { t } = useTranslation('commsNewsletter')
-  const refusal = useNewsletterRefusal()
-  const update = useUpdateSignupForm()
-  const lists = useContactLists()
-  const senders = useNewsletterSenders()
-  const properties = useSignupProperties()
-  const [tab, setTab] = useTabParam<Tab>('tab', TABS, 'form', { clears: ['show', 'q'] })
-  const [deleting, setDeleting] = useState(false)
-  const title = useTitleRename(form.name, (name) => update.mutateAsync({ id: form.id, patch: { name } }))
-  const support = {
-    isError: lists.isError || senders.isError || properties.isError,
-    isLoading: lists.isLoading || senders.isLoading || properties.isLoading,
-    refetch: () => Promise.all([lists.refetch(), senders.refetch(), properties.refetch()]),
-  }
-  const actions: PageHeaderAction[] = [
-    { href: newsletterSignupPageUrl(signupOrigins(), form.id), icon: 'link', id: 'open-page', kind: 'link',
-      label: t('forms.openPage'), priority: 50, rel: 'noreferrer', target: '_blank' },
-    { id: 'more', items: [{ id: 'delete', label: t('actions.delete'), onSelect: () => setDeleting(true) }],
-      kind: 'menu', label: t('actions.more'), priority: 10 },
-  ]
+  const origins = publicFormOrigins()
+  const provider = useNewsletterSettings().data?.challenge ?? null
+  const view = useMemo(() => publicFormView(form, provider), [form, provider])
+  const code = useMemo(() => renderNewsletterSignupEmbedCode(view, origins), [origins, view])
+  const brief = useMemo(() => renderNewsletterSignupAssistantBrief(view, origins), [origins, view])
   return (
-    <>
-      <ScreenHeader actions={actions} onBack={() => undefined}
-        rename={{ label: t('forms.rename.label'), maxLength: NEWSLETTER_SIGNUP_LIMITS.formNameCharacters, onRename: title.rename }}
-        title={title.name} />
-      <PageBody className="gap-5">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
-          <FormStatusPill form={form} />
-          <span>
-            {form.blocked ? t(`forms.blocked.${form.blocked}`) : t('forms.standing', {
-              added: form.counts.added, pending: form.counts.pending,
-            })}
-          </span>
-          <span aria-hidden="true">·</span>
-          <FormInstallation form={form} />
-          <SaveStatus error={title.autosave.error ? refusal(title.autosave.error, t('forms.rename.failed')) : null}
-            onRetry={title.autosave.retry} state={title.autosave.state} />
-        </div>
-        <TabBar
-          ariaLabel={t('forms.tabsLabel')}
-          items={TABS.map((value) => ({
-            count: value === 'signups' ? form.counts.added + form.counts.confirmed + form.counts.pending + form.counts.blocked : undefined,
-            label: t(`forms.tabs.${value}`), value,
-          }))}
-          onChange={setTab}
-          value={tab}
-        />
-        {tab === 'signups' ? <SignupsTab form={form} onOpenRecord={onOpenRecord} />
-          : tab === 'embed' ? <SignupEmbedTab form={form} /> : (
-            <QueryState errorLabel={t('forms.setup.loadFailed')} loadingVariant="detail"
-              loadingLabel={t('forms.setup.loading')} query={support}>
-              {() => (
-                <SignupFormSetup form={form} lists={lists.data ?? []} properties={properties.data ?? []}
-                  senders={senders.data ?? []} />
-              )}
-            </QueryState>
-          )}
-      </PageBody>
-      <DeleteSignupFormDialog form={deleting ? form : null} onClose={() => setDeleting(false)} onDeleted={onDeleted} />
-    </>
+    <PublicFormEmbed
+      blocked={form.blocked ? {
+        linkLabel: t('forms.embed.blockedLink'),
+        message: t('forms.embed.blocked', { reason: t(`forms.blocked.${form.blocked}`) }),
+        to: signupFormPath(form.id),
+      } : null}
+      brief={brief}
+      code={code}
+      flow={{
+        help: t('forms.embed.flow.help'),
+        steps: [
+          t('forms.embed.flow.step1'),
+          t('forms.embed.flow.step2', { sender: form.sender?.address ?? t('forms.embed.flow.noSender') }),
+          t('forms.embed.flow.step3', { list: t('forms.embed.flow.theList') }),
+        ],
+        title: t('forms.embed.flow.title'),
+      }}
+      pageUrl={newsletterSignupPageUrl(origins, form.id)}
+      words={{
+        assistant: {
+          copy: t('forms.embed.assistant.copy'), help: t('forms.embed.assistant.help'),
+          show: t('forms.embed.assistant.show'), title: t('forms.embed.assistant.title'),
+        },
+        code: {
+          copy: t('forms.embed.copyCode'), help: t('forms.embed.code.help'),
+          note: t(form.style === 'unstyled' ? 'forms.embed.code.unstyled' : 'forms.embed.code.styled'),
+          title: t('forms.embed.code.title'),
+        },
+        copied: t('forms.embed.copied'),
+        link: {
+          help: t('forms.embed.link.help'), label: t('forms.embed.link.label'),
+          open: t('forms.embed.link.open'), title: t('forms.embed.link.title'),
+        },
+      }}
+    />
   )
 }
 
@@ -114,22 +75,49 @@ export const SignupFormScreen = ({ formId, onBack, onDeleted, onOpenRecord }: {
   onOpenRecord: (record: NewsletterRecordRef) => void
 }) => {
   const { t } = useTranslation('commsNewsletter')
+  const refusal = useNewsletterRefusal()
   const form = useSignupForm(formId)
-  if (!form.data) {
-    const gone = form.error instanceof ApiClientError && form.error.status === 404
-    return (
-      <>
-        <ScreenHeader onBack={onBack} title={t('home.titles.forms')} />
-        <PageBody>
-          {gone ? <EmptyState>{t('forms.notFound')}</EmptyState> : (
-            <QueryState errorLabel={t('forms.loadFailedOne')} loadingLabel={t('forms.loadingOne')} query={form}>
-              {() => null}
-            </QueryState>
-          )}
-        </PageBody>
-      </>
-    )
-  }
-  // A form opened after another has its own fields to hold: nothing typed into one may land in the next.
-  return <FormBody form={form.data} key={form.data.id} onDeleted={onDeleted} onOpenRecord={onOpenRecord} />
+  const update = useUpdateSignupForm()
+  return (
+    <PublicFormScreenShell
+      fallbackTitle={t('home.titles.forms')}
+      formatError={refusal}
+      loadFailedLabel={t('forms.loadFailedOne')}
+      loadingLabel={t('forms.loadingOne')}
+      maxNameLength={NEWSLETTER_SIGNUP_LIMITS.formNameCharacters}
+      notFoundLabel={t('forms.notFound')}
+      onBack={onBack}
+      pageUrl={(current) => newsletterSignupPageUrl(publicFormOrigins(), current.id)}
+      query={form}
+      recordsCount={(current) =>
+        current.counts.added + current.counts.confirmed
+          + current.counts.pending + current.counts.blocked}
+      recordsTab="signups"
+      renameMutation={update}
+      renderDeleteDialog={(current, open, onClose) => (
+        <DeleteSignupFormDialog form={open ? current : null} onClose={onClose} onDeleted={onDeleted} />
+      )}
+      renderEmbed={(current) => <SignupEmbedView form={current} />}
+      renderRecords={(current) => <SignupsTab form={current} onOpenRecord={onOpenRecord} />}
+      renderSetup={(current, { lists, properties, senders }) => (
+        <SignupFormSetup form={current} lists={lists} properties={properties} senders={senders} />
+      )}
+      setupLoadingVariant="detail"
+      standing={(current) => (current.blocked
+        ? t(`forms.blocked.${current.blocked}`)
+        : t('forms.standing', { added: current.counts.added, pending: current.counts.pending }))}
+      statusPill={(current) => <FormStatusPill form={current} />}
+      words={{
+        deleteAction: t('actions.delete'),
+        moreAction: t('actions.more'),
+        openPage: t('forms.openPage'),
+        renameFailed: t('forms.rename.failed'),
+        renameLabel: t('forms.rename.label'),
+        setupLoadFailed: t('forms.setup.loadFailed'),
+        setupLoading: t('forms.setup.loading'),
+        tabLabels: { embed: t('forms.tabs.embed'), form: t('forms.tabs.form'), signups: t('forms.tabs.signups') },
+        tabsLabel: t('forms.tabsLabel'),
+      }}
+    />
+  )
 }

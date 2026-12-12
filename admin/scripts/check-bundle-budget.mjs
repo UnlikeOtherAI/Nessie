@@ -114,15 +114,16 @@ export const initialScripts = (html) => {
 
 /**
  * The chunk that holds the landing screen, and that chunk with everything it
- * imports statically. `chunk` is null while the screen is part of the entry:
- * Vite's manifest lists a module only when it is a chunk's own entry point.
+ * imports statically. Vite can list a merged conversation chunk under the
+ * source path of another module. Its emitted name still identifies it.
  */
 export const landingScripts = (manifest, entry) => {
   if (!Object.values(manifest).some((chunk) => chunk.isEntry && chunk.file === entry)) {
     throw new Error(`Vite's manifest does not describe ${entry}: it was written by another build`)
   }
-  const screen = manifest[LANDING_SCREEN]
-  if (!screen) return { chunk: null, files: [] }
+  const screenKey = manifest[LANDING_SCREEN] ? LANDING_SCREEN : Object.keys(manifest)
+    .find((key) => /^admin-assets\/ChannelsPage-[\w-]+\.js$/.test(manifest[key].file))
+  if (!screenKey) return { chunk: null, files: [] }
   const files = new Set()
   const visit = (key) => {
     const chunk = manifest[key]
@@ -131,8 +132,8 @@ export const landingScripts = (manifest, entry) => {
     files.add(chunk.file)
     for (const imported of chunk.imports ?? []) visit(imported)
   }
-  visit(LANDING_SCREEN)
-  return { chunk: screen.file, files: [...files] }
+  visit(screenKey)
+  return { chunk: manifest[screenKey].file, files: [...files] }
 }
 
 const sizeOf = async (distDir, path) => {

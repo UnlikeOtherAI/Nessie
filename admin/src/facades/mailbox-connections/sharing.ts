@@ -1,9 +1,10 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { customerCommsKeys } from '../comms/keys'
 import { connectedMailKeys } from '../mail/keys'
+import { useApiQuery } from '../shared/api-hooks'
 import { mailboxConnectionKeys } from './keys'
 
 const state = z.object({ teamName: z.string(), canApprove: z.boolean(), requests: z.array(z.object({
@@ -16,22 +17,27 @@ const reviewSchema = z.object({ teamId: z.string().uuid(), address: z.string(), 
 type ShareReview = z.infer<typeof reviewSchema>
 
 export const useMailboxShareReview = (source: PrivateMailSource, enabled: boolean) => {
-  const api = useApiClient()
   const kind = source.kind === 'gmail' ? 'google' : 'mailbox'
-  return useQuery({ queryKey: mailboxConnectionKeys.shareReview(kind, source.id), enabled,
-    queryFn: () => api.get(`/api/mailbox-shares/${kind}/${encodeURIComponent(source.id)}`, reviewSchema),
-    staleTime: 0, refetchOnWindowFocus: true })
+  return useApiQuery({
+    queryKey: mailboxConnectionKeys.shareReview(kind, source.id),
+    enabled,
+    queryFn: (api) => api.get(`/api/mailbox-shares/${kind}/${encodeURIComponent(source.id)}`, reviewSchema),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  })
 }
 
 type Change = { action: 'stage'; source: PrivateMailSource; password: string }
   | { action: 'verify' | 'approve' | 'cancel'; id: string }
   | { action: 'google'; id: string; review: ShareReview }
 
-export const useMailboxShares = () => {
-  const api = useApiClient()
-  return useQuery({ queryKey: mailboxConnectionKeys.shares, queryFn: () => api.get('/api/mailbox-shares', state),
-    staleTime: 0, refetchOnWindowFocus: true })
-}
+export const useMailboxShares = () =>
+  useApiQuery({
+    queryKey: mailboxConnectionKeys.shares,
+    queryFn: (api) => api.get('/api/mailbox-shares', state),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  })
 
 export const useChangeMailboxShare = () => {
   const api = useApiClient()

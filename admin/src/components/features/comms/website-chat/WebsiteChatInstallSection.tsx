@@ -4,38 +4,24 @@ import { useTranslation } from 'react-i18next'
 
 import { useRemoveWebsiteChat, useRotateWebsiteChatKey } from '../../../../facades/comms/website-chat'
 import { useRedirect } from '../../../../navigation/redirect'
+import { Button } from '../../../primitives/Button'
 import { Icon } from '../../../primitives/icons'
 import { Switch } from '../../../primitives/Switch'
 import { Card } from '../../../shared/Card'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
+import { ConfirmMutationDialog } from '../../../shared/ConfirmMutationDialog'
 import { CopyField } from '../../../shared/CopyField'
 import { Disclosure } from '../../../shared/Disclosure'
 import { SettingsRow } from '../../../shared/SettingsRows'
 import { SetupStep } from '../../../shared/SetupStep'
+import type { WebsiteChatEditor } from './useWebsiteChatEditor'
 import {
   buildWebsiteChatInstallPrompt,
   describeMomentAgo,
   hostnameOfOrigin,
   websiteChatApiOrigin,
 } from './website-chat-snippet'
-import type { WebsiteChatEditor } from './useWebsiteChatEditor'
 
-/** Reports a copy in place for two seconds, as `CopyField` does. */
-const useCopied = () => {
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return undefined
-    const timer = window.setTimeout(() => setCopied(false), 2_000)
-    return () => window.clearTimeout(timer)
-  }, [copied])
-  return { copied, setCopied }
-}
-
-/**
- * Step 5 — whether the bubble shows on websites at all, the one line of code,
- * the brief for an AI assistant editing the site, where the bubble was last
- * seen, and the rare things under folds.
- */
+/** Step 5 — visibility switch, embed snippet, AI brief, last seen, and key rotation. */
 export const WebsiteChatInstallSection = ({ editor, endpointId }: {
   editor: WebsiteChatEditor
   endpointId: string
@@ -44,10 +30,15 @@ export const WebsiteChatInstallSection = ({ editor, endpointId }: {
   const widget = editor.draft
   const snippet = buildWebsiteChatSnippet(widget.scriptUrl, widget.key)
   const origin = websiteChatApiOrigin(widget.scriptUrl)
-  const prompt = useCopied()
+  const [promptCopied, setPromptCopied] = useState(false)
   const rotate = useRotateWebsiteChatKey(endpointId)
   const [confirmRotate, setConfirmRotate] = useState(false)
-  const [rotateError, setRotateError] = useState('')
+
+  useEffect(() => {
+    if (!promptCopied) return undefined
+    const timer = window.setTimeout(() => setPromptCopied(false), 2_000)
+    return () => window.clearTimeout(timer)
+  }, [promptCopied])
 
   const copyPrompt = () => {
     const text = buildWebsiteChatInstallPrompt(t, {
@@ -56,17 +47,7 @@ export const WebsiteChatInstallSection = ({ editor, endpointId }: {
       origin,
       snippet,
     })
-    void navigator.clipboard?.writeText(text).then(() => prompt.setCopied(true), () => prompt.setCopied(false))
-  }
-  const rotateKey = async () => {
-    setRotateError('')
-    try {
-      await rotate.mutateAsync()
-    } catch {
-      setRotateError(t('install.rotateError'))
-    } finally {
-      setConfirmRotate(false)
-    }
+    void navigator.clipboard?.writeText(text).then(() => setPromptCopied(true), () => setPromptCopied(false))
   }
   const seenHost = widget.seen.lastOrigin ? hostnameOfOrigin(widget.seen.lastOrigin) ?? widget.seen.lastOrigin : null
 
@@ -95,10 +76,10 @@ export const WebsiteChatInstallSection = ({ editor, endpointId }: {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-[color:var(--tx)]">{t('install.ai')}</span>
-        <button className="admin-button admin-button-secondary admin-button-compact" onClick={copyPrompt} type="button">
+        <Button compact onClick={copyPrompt}>
           <Icon name="copy" size="sm" />
-          {prompt.copied ? t('install.promptCopied') : t('install.copyPrompt')}
-        </button>
+          {promptCopied ? t('install.promptCopied') : t('install.copyPrompt')}
+        </Button>
       </div>
       <Disclosure label={t('install.csp')}>
         <p className="text-sm text-[color:var(--tx2)]">{t('install.cspHelp', { origin })}</p>
@@ -108,25 +89,22 @@ export const WebsiteChatInstallSection = ({ editor, endpointId }: {
           <CopyField label={t('install.key')} value={widget.key} />
           <p className="text-xs text-[color:var(--tx3)]">{t('install.keyHelp')}</p>
           <div>
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
-              disabled={rotate.isPending}
-              onClick={() => setConfirmRotate(true)}
-              type="button"
-            >
+            <Button compact disabled={rotate.isPending} onClick={() => setConfirmRotate(true)}>
               {t('install.rotate')}
-            </button>
+            </Button>
           </div>
-          {rotateError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{rotateError}</p> : null}
         </div>
       </Disclosure>
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={t('install.rotateBody')}
         confirmLabel={t('install.rotateConfirm')}
-        onCancel={() => setConfirmRotate(false)}
-        onConfirm={() => void rotateKey()}
+        destructive={false}
+        errorFallback={t('install.rotateError')}
+        mutation={rotate}
+        onClose={() => setConfirmRotate(false)}
         open={confirmRotate}
         title={t('install.rotateTitle')}
+        variables={undefined}
       />
     </SetupStep>
   )
@@ -138,38 +116,21 @@ export const WebsiteChatRemoveSection = ({ endpointId, label }: { endpointId: st
   const redirect = useRedirect()
   const remove = useRemoveWebsiteChat(endpointId)
   const [confirm, setConfirm] = useState(false)
-  const [error, setError] = useState('')
-  const removeChat = async () => {
-    setError('')
-    try {
-      await remove.mutateAsync()
-      setConfirm(false)
-      // The page is gone with the chat: it does not stay behind in the browser's history.
-      redirect('/comms/accounts')
-    } catch {
-      setError(t('remove.error'))
-      setConfirm(false)
-    }
-  }
   return (
     <section className="border-t border-[color:var(--sep)] pt-4">
-      <button
-        className="admin-button admin-button-secondary admin-button-compact"
-        disabled={remove.isPending}
-        onClick={() => setConfirm(true)}
-        type="button"
-      >
+      <Button compact disabled={remove.isPending} onClick={() => setConfirm(true)}>
         {t('remove.action')}
-      </button>
-      {error ? <p className="mt-2 text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-      <ConfirmDialog
+      </Button>
+      <ConfirmMutationDialog
         body={t('remove.body')}
         confirmLabel={t('remove.confirm')}
-        destructive
-        onCancel={() => setConfirm(false)}
-        onConfirm={() => void removeChat()}
+        errorFallback={t('remove.error')}
+        mutation={remove}
+        onClose={() => setConfirm(false)}
+        onSuccess={() => redirect('/comms/accounts')}
         open={confirm}
         title={t('remove.title', { label })}
+        variables={undefined}
       />
     </section>
   )

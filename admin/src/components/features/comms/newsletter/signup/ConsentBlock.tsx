@@ -1,12 +1,12 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NewsletterConsent, NewsletterConsentState } from '@nessie/schemas'
 
 import { useUpdateNewsletterConsent } from '../../../../../facades/comms-newsletter/signup-hooks'
+import { Button } from '../../../../primitives/Button'
 import { Pill, type PillTone } from '../../../../primitives/Pill'
 import { ConfirmDialog } from '../../../../shared/ConfirmDialog'
-import { Dialog } from '../../../../shared/Dialog'
-import { FormActions, FormError } from '../../../../shared/FormActions'
+import { FormDialog } from '../../../../shared/FormDialog'
 import { Textarea } from '../../../../shared/FormControls'
 import { FormField } from '../../../../shared/FormField'
 import { formatDay } from '../newsletter-format'
@@ -33,7 +33,6 @@ export const ConsentBlock = ({ consent, recordId }: { consent: NewsletterConsent
   const [reason, setReason] = useState('')
   const [reasonError, setReasonError] = useState('')
   const [error, setError] = useState('')
-  const formId = useId()
   if (!consent) return <p className="text-sm text-[color:var(--tx3)]">{t('record.consent.unknown')}</p>
 
   const close = () => { setOpen(null); setError(''); setReason(''); setReasonError('') }
@@ -62,39 +61,34 @@ export const ConsentBlock = ({ consent, recordId }: { consent: NewsletterConsent
       </div>
       <div className="flex flex-wrap gap-2">
         {consent.state === 'confirmed' ? null : (
-          <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setOpen('confirm')}
-            type="button">{t('record.consent.actions.confirm')}</button>
+          <Button compact onClick={() => setOpen('confirm')}>{t('record.consent.actions.confirm')}</Button>
         )}
         {consent.state === 'declined' ? null : (
-          <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setOpen('decline')}
-            type="button">{t('record.consent.actions.decline')}</button>
+          <Button compact onClick={() => setOpen('decline')}>{t('record.consent.actions.decline')}</Button>
         )}
         {consent.state === 'not_confirmed' ? null : (
-          <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setOpen('reset')}
-            type="button">{t('record.consent.actions.reset')}</button>
+          <Button compact onClick={() => setOpen('reset')}>{t('record.consent.actions.reset')}</Button>
         )}
       </div>
       {error && open === null ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
       {open === 'confirm' ? (
-        <Dialog description={t('record.consent.confirmDialog.lead')} dismissDisabled={update.isPending} onClose={close} open
-          title={t('record.consent.confirmDialog.title')}>
-          <form className="grid gap-4 pt-3" id={formId} noValidate onSubmit={recordConsent}>
-            <FormField error={reasonError} help={t('record.consent.confirmDialog.reasonHelp')} label={t('record.consent.confirmDialog.reason')}
-              required>
-              <Textarea autoFocus maxLength={500} onChange={(event) => { setReasonError(''); setReason(event.target.value) }} rows={3}
-                value={reason} />
-            </FormField>
-            <FormError>{error}</FormError>
-            <FormActions>
-              <button className="admin-button admin-button-secondary" disabled={update.isPending} onClick={close} type="button">
-                {t('actions.cancel')}
-              </button>
-              <button className="admin-button admin-button-primary" disabled={update.isPending} type="submit">
-                {t('record.consent.confirmDialog.confirm')}
-              </button>
-            </FormActions>
-          </form>
-        </Dialog>
+        <FormDialog
+          cancelLabel={t('actions.cancel')}
+          description={t('record.consent.confirmDialog.lead')}
+          error={error || null}
+          onClose={close}
+          onSubmit={recordConsent}
+          open
+          pending={update.isPending}
+          submitLabel={t('record.consent.confirmDialog.confirm')}
+          title={t('record.consent.confirmDialog.title')}
+        >
+          <FormField error={reasonError} help={t('record.consent.confirmDialog.reasonHelp')} label={t('record.consent.confirmDialog.reason')}
+            required>
+            <Textarea autoFocus maxLength={500} onChange={(event) => { setReasonError(''); setReason(event.target.value) }} rows={3}
+              value={reason} />
+          </FormField>
+        </FormDialog>
       ) : null}
       <ConfirmDialog
         body={t('record.consent.declineDialog.body')}

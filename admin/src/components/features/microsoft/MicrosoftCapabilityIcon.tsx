@@ -1,30 +1,14 @@
-import {
-  faCalendarDays,
-  faCloud,
-  faComments,
-  faEnvelope,
-  faFolderTree,
-  faTableCells,
-  type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { type MicrosoftCapabilityId, type MicrosoftProduct } from '@nessie/schemas'
+import type { MicrosoftCapabilityId, MicrosoftProduct } from '@nessie/schemas'
 import { getMicrosoftCapability } from '@nessie/schemas/microsoft-capabilities'
+import { Icon, type IconName } from '../../primitives/icons'
 
-/**
- * Which Microsoft 365 product a permission opens, as a plain product glyph
- * beside it — Microsoft's own marks are not redrawn here. The one drawing for
- * the first-connection picker, an account's Permissions and the in-chat
- * request card. Decorative: the row's label already says what it does.
- */
-
-const PRODUCT_ICON: Record<MicrosoftProduct, IconDefinition> = {
-  'outlook-mail': faEnvelope,
-  'outlook-calendar': faCalendarDays,
-  'microsoft-teams': faComments,
-  onedrive: faCloud,
-  sharepoint: faFolderTree,
-  'microsoft-excel': faTableCells,
+const PRODUCT_ICON: Record<MicrosoftProduct, IconName> = {
+  'microsoft-excel': 'spreadsheet',
+  'microsoft-teams': 'conversations',
+  onedrive: 'cloud',
+  'outlook-calendar': 'calendar',
+  'outlook-mail': 'mail',
+  sharepoint: 'folder',
 }
 
 export const MicrosoftCapabilityIcon = ({
@@ -42,7 +26,7 @@ export const MicrosoftCapabilityIcon = ({
       data-microsoft-product={product}
       style={{ height: size, width: size }}
     >
-      <FontAwesomeIcon icon={PRODUCT_ICON[product]} style={{ height: size * 0.8, width: size * 0.8 }} />
+      <Icon name={PRODUCT_ICON[product]} size={size >= 20 ? 'md' : 'sm'} />
     </span>
   )
 }

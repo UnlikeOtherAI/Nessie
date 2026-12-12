@@ -1,8 +1,10 @@
 import { ConversationStack } from '../../../../lib/interface/catalogue.generated'
 import { ScreenSlots } from '../../../shared/interface/ScreenSlots'
 import { userDisplayLabel } from '../../../../lib/user-display-label'
-import type { Dispatch, ReactNode, SetStateAction } from 'react'
+import { Suspense, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
+import { lazyDoorway } from '../../../../hooks/lazy-doorway'
+import { Skeleton } from '../../../primitives/Skeleton'
 import type { ExternalAgentIdentity } from '../../../../facades/integrations/hooks'
 import type {
   AgentRecord,
@@ -19,12 +21,9 @@ import {
   ChannelMessageFeed,
   type MessageHistoryStatus,
 } from '../ChannelMessageFeed'
-import { ChannelSearchPanel } from '../ChannelSearchPanel'
 import { ChannelTabPanels, ChannelTabStrip } from '../ChannelTabPanels'
-import { ExternalAgentIntro } from '../ExternalAgentIntro'
+import { ConversationScrollPane, feedActionProps } from '../ConversationPane'
 import { useFeedSteering } from '../useFeedSteering'
-import { AgentSessionHome } from '../../agents/conversations/AgentSessionHome'
-import { AgentConversationBrowser } from '../../agents/conversations/AgentConversationBrowser'
 import type { ChannelTitleFavorite } from '../ChannelFavoriteButton'
 import type { ConversationRenameDoorway } from '../rename-conversation'
 import { buildFeedItems } from '../channel-feed'
@@ -51,6 +50,15 @@ import type { AgentSessionHomeState } from './useAgentSessionHome'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
 import { SupervisionNotice } from '../../supervision/SupervisionNotice'
 import type { WorkThreadComposer } from '../../ticket-work/WorkThreadReadOnlyNotice'
+const ChannelSearchPanel = lazyDoorway(() =>
+  import('../ChannelSearchPanel').then((module) => module.ChannelSearchPanel))
+const ExternalAgentIntro = lazyDoorway(() =>
+  import('../ExternalAgentIntro').then((module) => module.ExternalAgentIntro))
+const AgentSessionHome = lazyDoorway(() =>
+  import('../../agents/conversations/AgentSessionHome').then((module) => module.AgentSessionHome))
+const AgentConversationBrowser = lazyDoorway(() =>
+  import('../../agents/conversations/AgentConversationBrowser').then((module) => module.AgentConversationBrowser))
+
 /** Whose conversations, held in which DM, with which one on screen. */
 type AgentDmConversations = { activeThreadId: string | null; agent: AgentRecord; channelId: string }
 
@@ -237,18 +245,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   workThread,
   } = props
   const { t } = useTranslation(['channels', 'inbox'])
-  const {
-    addReaction,
-    cancelEdit,
-    changeEditingContent,
-    confirmDelete,
-    deleteConfirm,
-    editingContent,
-    editingMessageId,
-    startEdit,
-    submitEdit,
-    updatePending,
-  } = messageActions
+  const { deleteConfirm } = messageActions
   // The same derivation the header uses, so the composer and the Join action
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
@@ -294,13 +291,15 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
 
 
       {search.searchOpen ? (
-        <ChannelSearchPanel
-          searchQuery={search.searchQuery}
-          searchResults={search.searchResults}
-          onChangeQuery={search.setSearchQuery}
-          onClose={search.closeSearch}
-          onSelectResult={search.selectResult}
-        />
+        <Suspense fallback={null}>
+          <ChannelSearchPanel
+            searchQuery={search.searchQuery}
+            searchResults={search.searchResults}
+            onChangeQuery={search.setSearchQuery}
+            onClose={search.closeSearch}
+            onSelectResult={search.selectResult}
+          />
+        </Suspense>
       ) : null}
 
       {activeCall?.meetingUri ? (
@@ -322,11 +321,13 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           stands, beside the sections it lists conversations into. */}
       <div className="flex min-h-0 flex-1">
         {conversationsColumn ? (
-          <AgentConversationBrowser
-            {...conversationsColumn}
-            key={conversationsColumn.agent.id}
-            layout="column"
-          />
+          <Suspense fallback={<Skeleton className="w-64 shrink-0 p-3" count={6} variant="list" />}>
+            <AgentConversationBrowser
+              {...conversationsColumn}
+              key={conversationsColumn.agent.id}
+              layout="column"
+            />
+          </Suspense>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ScreenSlots layout={ConversationStack}>{{
@@ -343,20 +344,23 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
             ),
             transcript: (
               <div className="relative flex min-h-0 flex-1 flex-col">
-              <div
+              <ConversationScrollPane
                 className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
-                data-testid="channel-content-scroll"
-                ref={feedScroll.containerRef}
+                contentClassName={homeShown ? 'flex min-h-full flex-col' : undefined}
+                scroll={feedScroll}
+                testId="channel-content-scroll"
               >
-                <div className={homeShown ? 'flex min-h-full flex-col' : undefined} ref={feedScroll.contentRef}>
                   {visibleActiveTab === 'messages' && sessionHome ? (
-                    <AgentSessionHome
-                      composer={phoneLayout ? null : surfaceComposer}
-                      home={sessionHome}
-                      locked={composer.isSendPending || composer.hasUnresolvedAttempt}
-                    />
+                    <Suspense fallback={<Skeleton className="p-6" variant="feed" />}>
+                      <AgentSessionHome
+                        composer={phoneLayout ? null : surfaceComposer}
+                        home={sessionHome}
+                        locked={composer.isSendPending || composer.hasUnresolvedAttempt}
+                      />
+                    </Suspense>
                   ) : visibleActiveTab === 'messages' ? (
                     <ChannelMessageFeed
+                      {...feedActionProps(messageActions)}
                       readOnly={!roomControls.canPost}
                        canGrantChannelAccess={Boolean(activeChannel?.viewerIsMember && activeChannel.visibility === 'protected'
                          && !activeChannel.archivedAt && !props.messagesOnly && !props.packageEditor)}
@@ -370,8 +374,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                       agentMap={agentMap}
                       channelUsers={channelUsers}
                       personalAssistantPresences={personalAssistantPresences}
-                      editingContent={editingContent}
-                      editingMessageId={editingMessageId}
                       externalAgentDisplayName={activeChannel?.label}
                       feedItems={feedItems}
                       revealMessageId={search.revealMessageId}
@@ -391,13 +393,14 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                       showLivenessHint={channelLiveness.visible}
                       threadId={activeThreadId ?? undefined}
                       token={token}
-                      updatePending={updatePending}
                       emptyState={
                         isExternalAgentConversation && externalAgentIdentity ? (
-                          <ExternalAgentIntro
-                            identity={externalAgentIdentity}
-                            onSelectStarter={(prompt) => void composer.sendText(prompt)}
-                          />
+                          <Suspense fallback={null}>
+                            <ExternalAgentIntro
+                              identity={externalAgentIdentity}
+                              onSelectStarter={(prompt) => void composer.sendText(prompt)}
+                            />
+                          </Suspense>
                         ) : emptyState ?? (unreadChannelId ? (
                           <div className="p-5">
                             <div className="admin-card flex flex-wrap items-center gap-3 p-4 text-sm text-[color:var(--tx3)]">
@@ -413,28 +416,24 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                       shareRestrictedMessage={async (messageId, input) => {
                         await shareRestricted.mutateAsync({ messageId, ...input })
                       }}
-                      onAddReaction={addReaction}
-                      onCancelEdit={cancelEdit}
-                      onChangeEditingContent={changeEditingContent}
-                      onConfirmDelete={confirmDelete}
                       onOpenThread={replyThread.openThread}
                       onJumpToMessage={search.jumpToMessage}
                       onSelectAgent={
                         isPersonalAssistantConversation ? undefined : onSelectMessageAgent
                       }
                       onSelectUser={activeChannel?.type === 'dm' ? undefined : onSelectMessageUser}
-                      onStartEdit={startEdit}
-                      onSubmitEdit={(messageId) => void submitEdit(messageId)}
                       resolveThreadParticipant={replyThread.resolveThreadParticipant}
                     />
                   ) : null}
 
                   {visibleActiveTab === 'conversations' && conversationsTab ? (
-                    <AgentConversationBrowser
-                      {...conversationsTab}
-                      key={conversationsTab.agent.id}
-                      layout="tab"
-                    />
+                    <Suspense fallback={<Skeleton className="p-4" count={6} variant="list" />}>
+                      <AgentConversationBrowser
+                        {...conversationsTab}
+                        key={conversationsTab.agent.id}
+                        layout="tab"
+                      />
+                    </Suspense>
                   ) : null}
 
                   <ChannelTabPanels
@@ -448,8 +447,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     visibleActiveTab={visibleActiveTab}
                     onCreateAgent={onCreateAgent}
                   />
-                </div>
-              </div>
+              </ConversationScrollPane>
               {visibleActiveTab === 'messages' ? (
                 <div className="browser-pip-slot" ref={props.browserPipSlot} />
               ) : null}

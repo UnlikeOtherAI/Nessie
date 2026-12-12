@@ -7,6 +7,7 @@ import { parseNativeMutation } from '../finance-native-actions/contracts'
 import { nativeCommandHash, sha256Hex } from '../finance-native-actions/gateway'
 import { runInTeamContent, type TeamContentContext } from '../../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
+import { withQueryParams } from '../../lib/url'
 import { NativePreparationArtifactSchema, NativePreparationPageSchema, NativePreparationSchema,
   type NativePreparationArtifact } from './contracts'
 import { samePreparationValue } from './model'
@@ -19,15 +20,16 @@ export type PreparationOrigin = { draftId: string } | { originalInvoiceId: strin
 
 export const listPreparations = async (api: ApiClient, ledgerId: string, kind: NativeActionKind,
   origin?: PreparationOrigin, cursor?: string, limit = 25, state?: 'prepared') =>
-  NativePreparationPageSchema.parse(await api.get(base + '/preparations?' + new URLSearchParams({
-    ledgerId, kind, limit: String(limit), ...origin, ...(state && { state }), ...(cursor ? { cursor } : {}),
+  NativePreparationPageSchema.parse(await api.get(withQueryParams(base + '/preparations', {
+    ledgerId, kind, limit, ...origin, state, cursor,
   })))
 
 export const readPreparation = async (api: ApiClient, { ledgerId, kind, documentId, organizationId, teamId }: {
   ledgerId: string; kind: NativeActionKind; documentId: string; organizationId?: string; teamId?: string;
 }) => {
-  const detail = NativePreparationSchema.parse(await api.get(base + '/preparations/' + encodeURIComponent(documentId)
-    + '?' + new URLSearchParams({ ledgerId, kind })))
+  const detail = NativePreparationSchema.parse(await api.get(
+    withQueryParams(base + '/preparations/' + encodeURIComponent(documentId), { ledgerId, kind }),
+  ))
   const { preparedCommand: command, preparation: { target, operationId }, state } = detail
   if (target.documentId !== documentId || target.documentKind !== kind || command.ledgerId !== ledgerId
     || command.issuer.organizationId !== organizationId || command.issuer.teamId !== teamId
@@ -56,8 +58,9 @@ export async function downloadArtifact({ ledgerId, kind, artifact, filename, tok
   token: string | null; context: TeamContentContext; canUse: () => boolean;
 }) {
   const { documentId, artifactId, format } = artifact
-  const path = base + '/artifacts/download?' + new URLSearchParams({ ledgerId, kind,
-    documentId, artifactId, format, disposition: 'download' })
+  const path = withQueryParams(base + '/artifacts/download', {
+    ledgerId, kind, documentId, artifactId, format, disposition: 'download',
+  })
   const bytes = Uint8Array.from(await readExportBytes(path, token, artifact.byteLength, context))
   if (bytes.length !== artifact.byteLength || await sha256Hex(bytes) !== artifact.sha256 || !canUse())
     throw new Error('Artifact unavailable')

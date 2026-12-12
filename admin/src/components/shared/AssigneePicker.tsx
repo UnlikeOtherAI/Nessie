@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { faChevronDown, faRobot, faUser } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import type { AgentVisibility } from '@nessie/schemas'
+import { Icon } from '../primitives/icons'
 import { Popover } from '../overlays/Popover'
 import { AgentVisibilityPill } from './AgentVisibilityPill'
 
@@ -118,7 +117,7 @@ export const AssigneePicker = ({
             <AgentVisibilityPill visibility={selected.agentVisibility} />
           ) : null}
         </span>
-        <FontAwesomeIcon className="shrink-0 text-[10px] text-[color:var(--tx3)]" icon={faChevronDown} />
+        <Icon className="h-3 w-3 shrink-0 text-[color:var(--tx3)]" name="chevronDown" size="xs" />
       </button>
 
       <Popover
@@ -163,9 +162,10 @@ export const AssigneePicker = ({
                   type="button"
                 >
                   {option.id ? (
-                    <FontAwesomeIcon
-                      className="w-3 shrink-0 text-[10px] text-[color:var(--tx3)]"
-                      icon={option.kind === 'agent' ? faRobot : faUser}
+                    <Icon
+                      className="h-3 w-3 shrink-0 text-[color:var(--tx3)]"
+                      name={option.kind === 'agent' ? 'bot' : 'person'}
+                      size="xs"
                     />
                   ) : (
                     <span className="w-3 shrink-0" />

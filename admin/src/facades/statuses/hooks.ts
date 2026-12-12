@@ -1,133 +1,79 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
-import type {
-  UserStatusRecord,
-  UserStatusScheduleKind,
-} from '../../lib/api-client'
+import type { UserStatusRecord, UserStatusScheduleKind } from '../../lib/api-client'
 import { presenceKeys } from '../presence/keys'
 import { userKeys } from '../users/keys'
 import { statusKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
-const useStatusInvalidation = () => {
-  const queryClient = useQueryClient()
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: statusKeys.all })
-    void queryClient.invalidateQueries({ queryKey: userKeys.all })
-    // Presence carries each user's active-status emoji, so refresh it too.
-    void queryClient.invalidateQueries({ queryKey: presenceKeys.all })
-  }
-}
+const STATUS_INVALIDATIONS = [statusKeys.all, userKeys.all, presenceKeys.all] as const
 
-export const useStatuses = () => {
-  const apiClient = useApiClient()
-
-  return useQuery<UserStatusRecord[]>({
+export const useStatuses = () =>
+  useApiQuery<UserStatusRecord[]>({
+    path: '/api/statuses',
     queryKey: statusKeys.all,
-    queryFn: () => apiClient.get('/api/statuses'),
   })
-}
 
-export const useCreateStatus = () => {
-  const apiClient = useApiClient()
-  const invalidate = useStatusInvalidation()
-
-  return useMutation({
-    mutationFn: (input: {
-      agentEnabled?: boolean
-      agentInstructions?: string | null
-      clearAfterMinutes?: number | null
-      emoji?: string | null
-      label: string
-    }) => apiClient.post<UserStatusRecord>('/api/statuses', input),
-    onSuccess: invalidate,
+export const useCreateStatus = () =>
+  useApiMutation<UserStatusRecord, {
+    agentEnabled?: boolean
+    agentInstructions?: string | null
+    clearAfterMinutes?: number | null
+    emoji?: string | null
+    label: string
+  }>({
+    invalidate: STATUS_INVALIDATIONS,
+    mutationFn: (api, input) => api.post('/api/statuses', input),
   })
-}
 
-export const useUpdateStatus = () => {
-  const apiClient = useApiClient()
-  const invalidate = useStatusInvalidation()
-
-  return useMutation({
-    mutationFn: (input: {
-      agentEnabled?: boolean
-      agentInstructions?: string | null
-      clearAfterMinutes?: number | null
-      emoji?: string | null
-      label?: string
-      statusId: string
-    }) => {
-      const { statusId, ...body } = input
-      return apiClient.patch<UserStatusRecord>(`/api/statuses/${statusId}`, body)
-    },
-    onSuccess: invalidate,
+export const useUpdateStatus = () =>
+  useApiMutation<UserStatusRecord, {
+    agentEnabled?: boolean
+    agentInstructions?: string | null
+    clearAfterMinutes?: number | null
+    emoji?: string | null
+    label?: string
+    statusId: string
+  }>({
+    invalidate: STATUS_INVALIDATIONS,
+    mutationFn: (api, { statusId, ...body }) => api.patch(`/api/statuses/${statusId}`, body),
   })
-}
 
-export const useDeleteStatus = () => {
-  const apiClient = useApiClient()
-  const invalidate = useStatusInvalidation()
-
-  return useMutation({
-    mutationFn: (statusId: string) => apiClient.delete<{ ok: true }>(`/api/statuses/${statusId}`),
-    onSuccess: invalidate,
+export const useDeleteStatus = () =>
+  useApiMutation<{ ok: true }, string>({
+    invalidate: STATUS_INVALIDATIONS,
+    mutationFn: (api, statusId) => api.delete(`/api/statuses/${statusId}`),
   })
-}
 
-export const useActivateStatus = () => {
-  const apiClient = useApiClient()
-  const invalidate = useStatusInvalidation()
-
-  return useMutation({
-    mutationFn: (statusId: string) =>
-      apiClient.post<UserStatusRecord>(`/api/statuses/${statusId}/activate`),
-    onSuccess: invalidate,
+export const useActivateStatus = () =>
+  useApiMutation<UserStatusRecord, string>({
+    invalidate: STATUS_INVALIDATIONS,
+    mutationFn: (api, statusId) => api.post(`/api/statuses/${statusId}/activate`),
   })
-}
 
-export const useClearActiveStatus = () => {
-  const apiClient = useApiClient()
-  const invalidate = useStatusInvalidation()
-
-  return useMutation({
-    mutationFn: () => apiClient.delete<{ ok: true }>('/api/statuses/active'),
-    onSuccess: invalidate,
+export const useClearActiveStatus = () =>
+  useApiMutation<{ ok: true }, void>({
+    invalidate: STATUS_INVALIDATIONS,
+    mutationFn: (api) => api.delete('/api/statuses/active'),
   })
-}
 
-export const useCreateStatusSchedule = () => {
-  const apiClient = useApiClient()
-  const invalidate = useStatusInvalidation()
-
-  return useMutation({
-    mutationFn: (input: {
-      dayOfWeek?: number | null
-      enabled?: boolean
-      endTime?: string | null
-      endsAt?: string | null
-      kind: UserStatusScheduleKind
-      label?: string | null
-      startTime?: string | null
-      startsAt?: string | null
-      statusId: string
-      timezone?: string
-    }) => {
-      const { statusId, ...body } = input
-      return apiClient.post<UserStatusRecord>(`/api/statuses/${statusId}/schedules`, body)
-    },
-    onSuccess: invalidate,
+export const useCreateStatusSchedule = () =>
+  useApiMutation<UserStatusRecord, {
+    dayOfWeek?: number | null
+    enabled?: boolean
+    endTime?: string | null
+    endsAt?: string | null
+    kind: UserStatusScheduleKind
+    label?: string | null
+    startTime?: string | null
+    startsAt?: string | null
+    statusId: string
+    timezone?: string
+  }>({
+    invalidate: STATUS_INVALIDATIONS,
+    mutationFn: (api, { statusId, ...body }) => api.post(`/api/statuses/${statusId}/schedules`, body),
   })
-}
 
-export const useDeleteStatusSchedule = () => {
-  const apiClient = useApiClient()
-  const invalidate = useStatusInvalidation()
-
-  return useMutation({
-    mutationFn: (input: { scheduleId: string; statusId: string }) =>
-      apiClient.delete<UserStatusRecord>(
-        `/api/statuses/${input.statusId}/schedules/${input.scheduleId}`,
-      ),
-    onSuccess: invalidate,
+export const useDeleteStatusSchedule = () =>
+  useApiMutation<UserStatusRecord, { scheduleId: string; statusId: string }>({
+    invalidate: STATUS_INVALIDATIONS,
+    mutationFn: (api, { scheduleId, statusId }) => api.delete(`/api/statuses/${statusId}/schedules/${scheduleId}`),
   })
-}

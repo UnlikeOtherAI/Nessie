@@ -1,3 +1,5 @@
+@import './family-cards.css';
+
 /* The family shell's own layout. Colours, radii and the font come from the
    `:root[data-shell='family']` tokens in admin/src/styles.css; nothing here
    names a colour. Class names start with `family-`. */

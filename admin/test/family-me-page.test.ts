@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { register } from 'node:module'
 import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
@@ -30,8 +29,6 @@ import { initializeTestLocalization } from './support/localization-assertions.js
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
-// The page imports its stylesheet, which Vite handles and node does not.
-register('./support/asset-stub-hooks.mjs', import.meta.url)
 const { FamilyMePage } = await import('../src/family/me/FamilyMePage.js')
 
 /**

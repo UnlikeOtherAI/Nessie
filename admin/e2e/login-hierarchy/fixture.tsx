@@ -2,8 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowRight, faGlobe } from '@fortawesome/free-solid-svg-icons'
+import { Icon } from '../../src/components/primitives/icons'
 import {
   NESSIE_DOCS_URL, NESSIE_DOWNLOAD_URL, SignedInTeamsList, SignInSurface, type LandingTeam,
 } from '@nessie/sign-in-surface'
@@ -52,7 +51,7 @@ function Fixture() {
       <a className="signin-footer-link" href={NESSIE_DOWNLOAD_URL}>{copy.footer.download}</a>
       <a className="signin-footer-link" href={NESSIE_DOCS_URL}>{copy.footer.documentation}</a>
     </>}
-    languageControl={<label className="signin-language"><FontAwesomeIcon icon={faGlobe} />
+    languageControl={<label className="signin-language"><Icon name="globe" size="sm" />
       <select className="signin-language-select" aria-label={copy.login.language} value={language}
         onChange={(event) => {
           const next = event.target.value as Locale
@@ -63,7 +62,7 @@ function Fixture() {
       </select></label>}>
     {state === 'notice' ? <p className="signin-notice" role="status">{copy.login.accessUnverified}</p> : null}
     <button className="signin-cta signin-cta-primary" type="button">
-      {adding ? 'UnlikeOtherAI' : copy.login.getIn}<FontAwesomeIcon icon={faArrowRight} />
+      {adding ? 'UnlikeOtherAI' : copy.login.getIn}<Icon name="arrowRight" size="sm" />
     </button>
     {adding ? <p className="signin-note">
       <a className="signin-link" href="#back">{copy.accounts.backToCurrent.replace('{{email}}', 'ada@example.com')}</a>

@@ -1,8 +1,7 @@
 import { Skeleton } from '../../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faLink, faXmark, faFolder } from '@fortawesome/free-solid-svg-icons'
+import { Icon } from '../../../primitives/icons'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { knowledgeDocumentPath } from '../../../../navigation/knowledge-document-path'
 import { useTaskDocumentLinks, useRemoveTaskDocumentLink } from '../../../../facades/knowledge/task-document-links'
@@ -25,7 +24,7 @@ export const TaskDocumentLinks = ({ taskId, canEdit }: { taskId: string; canEdit
           if (!page) return
           open(knowledgeDocumentPath('/knowledge-base', page.spaceId, [page.id]))
         }} type="button">
-        <FontAwesomeIcon className="shrink-0 text-[color:var(--tx3)]" icon={page?.kind === 'folder' ? faFolder : faLink} />
+        <Icon className="text-[color:var(--tx3)]" name={page?.kind === 'folder' ? 'folder' : 'link'} size="sm" />
         <span className="min-w-0 flex-1 truncate">{page?.title ?? t('taskDocuments.linkUnavailable')}</span>
         {page ? <span className="text-xs text-[color:var(--tx3)]">{t('taskDocuments.linked')}</span> : null}
       </button>
@@ -34,7 +33,7 @@ export const TaskDocumentLinks = ({ taskId, canEdit }: { taskId: string; canEdit
         disabled={remove.isPending} onClick={() => {
           setError(undefined)
           remove.mutate(pageId, { onError: () => setError(t('taskDocuments.linkError')) })
-        }} type="button"><FontAwesomeIcon icon={faXmark} /></button> : null}
+        }} type="button"><Icon name="x" size="sm" /></button> : null}
     </div>)}
     {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
   </div>

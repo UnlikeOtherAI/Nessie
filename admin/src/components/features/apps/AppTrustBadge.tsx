@@ -1,20 +1,13 @@
-import {
-  faBan,
-  faCircleCheck,
-  faCircleQuestion,
-  faShieldHalved,
-  type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon, type IconName } from '../../primitives/icons'
 import { appTrustBadge, type AppTrustIconId, type AppTrustOrigin, type AppTrustState } from './app-trust'
 import { AppIconBadge } from './AppIconBadge'
 import { Pill } from '../../primitives/Pill'
 
-const ICONS: Record<AppTrustIconId, IconDefinition> = {
-  verified: faCircleCheck,
-  shield: faShieldHalved,
-  unknown: faCircleQuestion,
-  blocked: faBan,
+const ICONS: Record<AppTrustIconId, IconName> = {
+  verified: 'circleCheck',
+  shield: 'security',
+  unknown: 'circleHelp',
+  blocked: 'ban',
 }
 
 type AppTrustBadgeProps = {
@@ -45,7 +38,7 @@ export const AppTrustBadge = ({ describe = true, iconOnly = false, origin, state
   }
   return (
     <Pill className="gap-1 shrink-0 font-medium" data-testid={`app-trust-${state}`} tone={badge.tone} uppercase={false}>
-      <FontAwesomeIcon className="h-2.5 w-2.5" icon={ICONS[badge.iconId]} />
+      <Icon className="h-2.5 w-2.5" name={ICONS[badge.iconId]} size="xs" />
       {badge.label}
       {/* The named chip is already readable; its sentence completes the short
           label for assistive technology. */}

@@ -1,35 +1,25 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { TaskEvalsRecordSchema, type EditTaskEvalsBody, type TaskEvalsRecord } from '@nessie/schemas'
-import { useMutation } from '../../providers/useContentMutation'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { taskKeys } from './keys'
 
-/** A ticket's evals (docs/standards/ticket-activity.md → "Ticket evals"), read under the ticket's own entitlement. */
-export const useTaskEvals = (taskId: string) => {
-  const apiClient = useApiClient()
-  return useQuery<TaskEvalsRecord>({
+export const useTaskEvals = (taskId: string) =>
+  useApiQuery<TaskEvalsRecord>({
+    queryFn: async (api) => TaskEvalsRecordSchema.parse(await api.get(`/api/tasks/${taskId}/evals`)),
     queryKey: taskKeys.evals(taskId),
-    queryFn: async () => TaskEvalsRecordSchema.parse(await apiClient.get(`/api/tasks/${taskId}/evals`)),
   })
-}
 
-/**
- * One change at a time through the shared writer. The board's cards, the List
- * view and an epic's rows draw the ticked share, so every ticket list refreshes.
- */
-export const useEditTaskEvals = () => {
-  const apiClient = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ taskId, change }: { taskId: string; projectId: string | null; change: EditTaskEvalsBody }) =>
-      TaskEvalsRecordSchema.parse(await apiClient.patch(`/api/tasks/${taskId}/evals`, change)),
-    onSuccess: (value, { taskId, projectId }) => {
-      client.setQueryData(taskKeys.evals(taskId), value)
-      void client.invalidateQueries({ queryKey: taskKeys.forProject() })
-      if (projectId) void client.invalidateQueries({ queryKey: taskKeys.forProject(projectId) })
-      void client.invalidateQueries({ queryKey: taskKeys.presented(taskId) })
-      void client.invalidateQueries({ queryKey: taskKeys.epicTicketsAll })
-      void client.invalidateQueries({ queryKey: taskKeys.listedAll })
+export const useEditTaskEvals = () =>
+  useApiMutation({
+    mutationFn: async (
+      api,
+      { taskId, change }: { taskId: string; projectId: string | null; change: EditTaskEvalsBody },
+    ) => TaskEvalsRecordSchema.parse(await api.patch(`/api/tasks/${taskId}/evals`, change)),
+    onSuccess: (value, { taskId, projectId }, { queryClient }) => {
+      queryClient.setQueryData(taskKeys.evals(taskId), value)
+      void queryClient.invalidateQueries({ queryKey: taskKeys.forProject() })
+      if (projectId) void queryClient.invalidateQueries({ queryKey: taskKeys.forProject(projectId) })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.presented(taskId) })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.epicTicketsAll })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.listedAll })
     },
   })
-}

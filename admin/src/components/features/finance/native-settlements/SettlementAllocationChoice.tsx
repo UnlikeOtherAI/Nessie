@@ -11,7 +11,7 @@ import { FinanceFieldControl } from '../FinanceFieldControl'
 import { settlementInvoiceChoicePresentation } from '../../../../facades/finance-native-settlements/presentation'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { SettlementActionForm } from './SettlementActionForm'
-import { SettlementState } from './SettlementState'
+import { SettlementState } from './SettlementSections'
 
 export const SettlementAllocationChoice = ({ context, source, current, journal, canUse }: {
   context: SettlementContext; source: FinanceNativeAllocationSource; current: SettlementSourceRead;

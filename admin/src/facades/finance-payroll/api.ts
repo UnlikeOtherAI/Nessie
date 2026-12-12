@@ -1,13 +1,13 @@
 import { z } from 'zod'
 import { ApiClientError } from '@nessie/client-core'
 import {
-  PayrollAccessSchema, PayrollCommandSchema, PayrollDatedTermsImpactSchema, PayrollDetailSchema, PayrollHomeSchema,
-  PAYROLL_REPORTING_TIMEZONE_HEADER, PayrollStaffPayslipSchema, PayrollReceiptSchema, PayrollTermImpactSchema,
+  PAYROLL_REPORTING_TIMEZONE_HEADER, PayrollAccessSchema, PayrollCommandSchema, PayrollDatedTermsImpactSchema,
+  PayrollDetailSchema, PayrollHomeSchema, PayrollReceiptSchema, PayrollStaffPayslipSchema, PayrollTermImpactSchema,
   type PayrollCommand,
 } from '@nessie/schemas/finance-payroll-records'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 import { submitFinanceOperation } from '../finance-cash/api'
+import { useFinanceGetRead, useScopedFinanceRead } from '../finance-shared/read'
 
 export const payrollApi = '/api/finance/payroll'
 export const payrollPath = '/finance/live/payroll'
@@ -15,61 +15,60 @@ export const personPath = (id: string) => payrollPath + '/people/' + encodeURICo
 export const runPath = (id: string) => payrollPath + '/runs/' + encodeURIComponent(id)
 export const payrollId = (value?: string) => z.string().uuid().safeParse(value).success
 
-function usePayrollIndex<Output extends { teamId: string; organizationId: string }>(
-  path: string, parse: (data: unknown) => Output, enabled: boolean,
-) {
-  const api = useApiClient()
-  const team = useFinancePageAdmission()
-  return useFinancePageRead(['payroll', path], async () => {
-    const result = parse(await api.get(payrollApi + path))
-    if (result.teamId !== team.teamId || result.organizationId !== team.organizationId) throw new Error('scope')
-    return result
-  }, enabled)
-}
+export const usePayrollAccess = () => useScopedFinanceRead(
+  ['payroll', '/access'], payrollApi + '/access', PayrollAccessSchema, { scopeError: 'scope' },
+)
 
-export const usePayrollAccess = () => usePayrollIndex('/access', value => PayrollAccessSchema.parse(value), true)
-export const usePayrollHome = (enabled: boolean) => usePayrollIndex('', value => PayrollHomeSchema.parse(value), enabled)
+export const usePayrollHome = (enabled: boolean) => useScopedFinanceRead(
+  ['payroll', ''], payrollApi, PayrollHomeSchema, { enabled, scopeError: 'scope' },
+)
 
-export function usePayrollRun(id: string | undefined, enabled: boolean) {
-  const api = useApiClient()
-  return useFinancePageRead(['payroll-period', id], async () => {
-    const period = await api.get(payrollApi + '/periods/' + encodeURIComponent(id!), PayrollDetailSchema,
-      { [PAYROLL_REPORTING_TIMEZONE_HEADER]: '1' })
-    if (period.id !== id) throw new Error('period')
-    return period
-  }, enabled && payrollId(id))
-}
+export const usePayrollRun = (id: string | undefined, enabled: boolean) => useFinanceGetRead(
+  ['payroll-period', id],
+  `${payrollApi}/periods/${encodeURIComponent(id ?? '')}`,
+  PayrollDetailSchema,
+  {
+    enabled: enabled && payrollId(id),
+    headers: { [PAYROLL_REPORTING_TIMEZONE_HEADER]: '1' },
+    scopeError: 'period',
+    verify: period => period.id === id,
+  },
+)
 
-export function usePayrollDatedTermsImpact(employeeId: string, effectiveOn: string, enabled: boolean) {
-  const api = useApiClient()
-  return useFinancePageRead(['payroll-dated-terms-impact', employeeId, effectiveOn], async () => {
-    const path = '/people/' + encodeURIComponent(employeeId) + '/terms/impact?effectiveOn=' + encodeURIComponent(effectiveOn)
-    const result = PayrollDatedTermsImpactSchema.parse(await api.get(payrollApi + path))
-    if (result.employeeId !== employeeId || result.effectiveOn !== effectiveOn) throw new Error('terms')
-    return result
-  }, enabled && z.string().date().safeParse(effectiveOn).success)
-}
+export const usePayrollDatedTermsImpact = (
+  employeeId: string, effectiveOn: string, enabled: boolean
+) => useFinanceGetRead(
+  ['payroll-dated-terms-impact', employeeId, effectiveOn],
+  `${payrollApi}/people/${encodeURIComponent(employeeId)}/terms/impact`,
+  PayrollDatedTermsImpactSchema,
+  {
+    enabled: enabled && z.string().date().safeParse(effectiveOn).success,
+    params: { effectiveOn },
+    scopeError: 'terms',
+    verify: result => result.employeeId === employeeId && result.effectiveOn === effectiveOn,
+  },
+)
 
-export function usePayrollTermImpact(employeeId: string, termId: string | undefined, enabled: boolean,
-  effectiveOn?: string) {
-  const api = useApiClient()
-  return useFinancePageRead(['payroll-term-impact', employeeId, termId, effectiveOn], async () => {
-    const path = '/people/' + encodeURIComponent(employeeId) + '/terms/' + encodeURIComponent(termId!) + '/impact'
-    const query = effectiveOn ? '?effectiveOn=' + encodeURIComponent(effectiveOn) : ''
-    const result = PayrollTermImpactSchema.parse(await api.get(payrollApi + path + query))
-    if (result.employeeId !== employeeId || result.termId !== termId) throw new Error('terms')
-    return result
-  }, enabled && payrollId(termId))
-}
+export const usePayrollTermImpact = (
+  employeeId: string, termId: string | undefined, enabled: boolean, effectiveOn?: string,
+) => useFinanceGetRead(
+  ['payroll-term-impact', employeeId, termId, effectiveOn],
+  `${payrollApi}/people/${encodeURIComponent(employeeId)}/terms/${encodeURIComponent(termId ?? '')}/impact`,
+  PayrollTermImpactSchema,
+  {
+    enabled: enabled && payrollId(termId),
+    params: { effectiveOn },
+    scopeError: 'terms',
+    verify: result => result.employeeId === employeeId && result.termId === termId,
+  },
+)
 
-export function usePayrollSlip(id: string | undefined, enabled: boolean) {
-  const api = useApiClient()
-  return useFinancePageRead(['payroll-payslip', id], async () => {
-    const slip = PayrollStaffPayslipSchema.parse(await api.get(payrollApi + '/payslips/' + encodeURIComponent(id!)))
-    if (slip.entry.id !== id) throw new Error('payslip')
-    return slip
-  }, enabled && payrollId(id))
-}
+export const usePayrollSlip = (id: string | undefined, enabled: boolean) => useFinanceGetRead(
+  ['payroll-payslip', id],
+  `${payrollApi}/payslips/${encodeURIComponent(id ?? '')}`,
+  PayrollStaffPayslipSchema,
+  { enabled: enabled && payrollId(id), scopeError: 'payslip', verify: slip => slip.entry.id === id },
+)
 
 export function usePayrollWriter() {
   const api = useApiClient()
@@ -82,12 +81,17 @@ export const ownPayrollSlipRefusal = (error: unknown) =>
   error instanceof ApiClientError && (error.code === 'FINANCE_PAYROLL_OWN_PAYSLIP' ? 'own'
     : error.code === 'FINANCE_PAYROLL_RECIPIENT_CHANGED' ? 'changed' : null)
 
-export function payrollError(error: unknown) {
+const PAYROLL_ERROR_CODES: Record<string, string> = {
+  FINANCE_PAYROLL_EXCLUSION_HAS_TIME: 'exclusionHasTime',
+  FINANCE_PAYROLL_INCOMPLETE: 'incomplete',
+  FINANCE_PAYROLL_MEMBER_LINKED: 'memberAlreadyLinked',
+}
+
+export function payrollError(error: unknown): string {
   if (error instanceof ApiClientError) {
     if (error.status === 401 || error.status === 403) return 'denied'
-    if (error.code === 'FINANCE_PAYROLL_EXCLUSION_HAS_TIME') return 'exclusionHasTime'
-    if (error.code === 'FINANCE_PAYROLL_INCOMPLETE') return 'incomplete'
-    if (error.code === 'FINANCE_PAYROLL_MEMBER_LINKED') return 'memberAlreadyLinked'
+    const key = error.code ? PAYROLL_ERROR_CODES[error.code] : undefined
+    if (key) return key
     if (error.status === 409) return 'changed'
     if (error.status === 404) return 'notFound'
     if (error.status === 400 || error.status === 422) return 'invalid'

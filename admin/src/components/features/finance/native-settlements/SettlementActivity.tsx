@@ -6,7 +6,7 @@ import type { useSettlementJournal } from '../../../../facades/finance-native-se
 import { useFinancePageRead } from '../../../../facades/finance-page-read'
 import { useSettlementBinding } from '../../../../facades/finance-native-settlements/provider'
 import { readSettlementInvoice, snapshotOfPoint } from '../../../../facades/finance-native-settlements/boundary'
-import { SettlementState } from './SettlementState'
+import { SettlementState } from './SettlementSections'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Section } from '../../../shared/PageBody'
 import { FinanceDataTable } from '../FinanceDataTable'

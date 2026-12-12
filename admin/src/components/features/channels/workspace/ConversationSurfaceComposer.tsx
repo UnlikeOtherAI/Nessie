@@ -5,6 +5,7 @@ import { useViewport } from '../../../../hooks/useViewport'
 import { useResearchComposerButton } from '../../deep-water/useResearchComposerButton'
 import { AgentPersonalPlanUsage } from '../../local-inference/AgentPersonalPlanUsage'
 import { ChannelComposer } from '../ChannelComposer'
+import { composerCoreProps } from '../ConversationPane'
 import { useComposerPolicy } from '../composer-policy'
 import type { ChannelConversationSurfaceProps } from './ChannelConversationSurface'
 
@@ -87,35 +88,20 @@ export const ConversationSurfaceComposer = ({
           if (rootMessageId) surface.replyThread.openThread(rootMessageId, { messageId })
           else surface.search.jumpToMessage(messageId)
         }} /> : null}
-      <ChannelComposer canSetGoal={!packageEditor && !plain && Boolean(conversationAgent)}
+      <ChannelComposer
+        {...composerCoreProps(composer, { isSendPending: composer.isSendPending || Boolean(home?.busy) })}
+        canSetGoal={!packageEditor && !plain && Boolean(conversationAgent)}
         allowAttachments={!packageEditor}
         alwaysOpen={inline}
-        attachments={composer.attachments}
-        inviteErrors={composer.inviteErrors}
-        invitingAgentId={composer.invitingAgentId}
-        isSendPending={composer.isSendPending || Boolean(home?.busy)}
-        hasUnresolvedAttempt={composer.hasUnresolvedAttempt}
-        sendError={composer.sendError}
         mentionEntities={surface.mentionEntities}
-        mentionRef={composer.mentionRef}
-        message={composer.message}
-        pendingAgentInvites={composer.pendingAgentInvites}
         pendingLabel={home ? homeT('starting') : undefined}
         placeholder={placeholder}
-        onChangeMessage={composer.setMessage}
-        onDismissPendingAgent={composer.dismissPendingAgent}
         onDismissSecretCapture={composer.dismissSecretCapture}
-        mentionInvite={composer.mentionInvite}
-        onInsertAtSign={() => composer.mentionRef.current?.insertAtSign()}
-        onInsertEmoji={composer.insertEmoji}
-        onInsertHashSign={() => composer.mentionRef.current?.insertHashSign()}
-        onInvitePendingAgent={(agentId) => void composer.invitePendingAgent(agentId)}
         onConfirmSecretCapture={composer.confirmSecretCapture}
         researchButton={conversationTools ? researchButton : undefined}
         onOpenExecutorRun={conversationTools ? executorLauncher.open : undefined}
         executorLeaseIndicator={home || plain ? undefined : executorLauncher.leaseIndicator}
         kelpieControl={conversationTools ? surface.kelpieControl : undefined}
-        onOversizePaste={composer.setOversizePaste}
         onSubmitForm={(event) => {
           sent()
           void composer.sendMessageSubmit(event)

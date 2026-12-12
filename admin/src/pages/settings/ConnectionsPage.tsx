@@ -1,18 +1,14 @@
-import { GmailTransferRequests } from '../../components/features/mailbox-connections/GmailTransferRequests'
-import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+import { useClientPagination } from '../../facades/pagination/useClientPagination'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
 import { RedirectRoute } from '../../navigation/RedirectRoute'
 import type { AccountRecord } from '@nessie/schemas'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
-import { CalendarSharingPanel } from '../../components/features/calendar-sharing/CalendarSharingPanel'
-import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
-import { KelpiePanel } from '../../components/features/kelpie/KelpiePanel'
-import { MyBrowserLoginsPanel } from '../../components/features/browser-cloud/MyBrowserLoginsPanel'
 import { MailboxConnectionForm } from '../../components/features/mailbox-connections/MailboxConnectionForm'
 import { TabBar } from '../../components/primitives/TabBar'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -30,11 +26,44 @@ import {
   DEFAULT_CONNECTION_TAB,
   type ConnectionTab,
 } from '../../facades/connections/connection-tabs'
-import { LocalOllamaSection } from '../../components/features/local-inference/LocalOllamaSection'
-import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
-import { PersonalChatgptSection } from '../../components/features/local-inference/PersonalChatgptSection'
-import { ProjectToolConnections } from './connections/ProjectToolConnections'
 import { useConnectionLanding } from './connections/useConnectionLanding'
+
+const GmailTransferRequests = lazyDoorway(
+  () => import('../../components/features/mailbox-connections/GmailTransferRequests')
+    .then((module) => module.GmailTransferRequests),
+)
+const CalendarSharingPanel = lazyDoorway(
+  () => import('../../components/features/calendar-sharing/CalendarSharingPanel')
+    .then((module) => module.CalendarSharingPanel),
+)
+const CloudBrowserPanel = lazyDoorway(
+  () => import('../../components/features/browser-cloud/CloudBrowserPanel')
+    .then((module) => module.CloudBrowserPanel),
+)
+const KelpiePanel = lazyDoorway(
+  () => import('../../components/features/kelpie/KelpiePanel')
+    .then((module) => module.KelpiePanel),
+)
+const MyBrowserLoginsPanel = lazyDoorway(
+  () => import('../../components/features/browser-cloud/MyBrowserLoginsPanel')
+    .then((module) => module.MyBrowserLoginsPanel),
+)
+const LocalOllamaSection = lazyDoorway(
+  () => import('../../components/features/local-inference/LocalOllamaSection')
+    .then((module) => module.LocalOllamaSection),
+)
+const ModelSubscriptionSection = lazyDoorway(
+  () => import('./connections/ModelSubscriptionSection')
+    .then((module) => module.ModelSubscriptionSection),
+)
+const PersonalChatgptSection = lazyDoorway(
+  () => import('../../components/features/local-inference/PersonalChatgptSection')
+    .then((module) => module.PersonalChatgptSection),
+)
+const ProjectToolConnections = lazyDoorway(
+  () => import('./connections/ProjectToolConnections')
+    .then((module) => module.ProjectToolConnections),
+)
 
 const accountsListStore = createListPageStore()
 
@@ -95,18 +124,7 @@ const ConnectedAccounts = () => {
     }
   }
 
-  const [initialState] = useState(accountsListStore.load)
-  const [pageSize, setPageSize] = usePageSizePreference('connections')
-  const [requestedPage, setRequestedPage] = useState(initialState.page)
-  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
-  const page = Math.min(requestedPage, totalPages - 1)
-  const pageRows = rows.slice(page * pageSize, page * pageSize + pageSize)
-  const rangeStart = rows.length === 0 ? 0 : page * pageSize + 1
-  const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
-
-  useEffect(() => {
-    accountsListStore.save({ page })
-  }, [page])
+  const pagination = useClientPagination(rows, 'connections', accountsListStore)
 
   // Each lane brings its own ways in, so the header's actions are the ones
   // that belong to what is on screen rather than a row of every connect button.
@@ -142,7 +160,7 @@ const ConnectedAccounts = () => {
 
   const list = (label: string, empty: string) => (
     <QueryState errorLabel={t('page.accountListError')} loadingLabel={t('page.accountListLoading')} query={accounts}>
-      {() => <AccountsList accounts={pageRows} empty={<EmptyState>{empty}</EmptyState>} label={label} />}
+      {() => <AccountsList accounts={pagination.pageRows} empty={<EmptyState>{empty}</EmptyState>} label={label} />}
     </QueryState>
   )
 
@@ -152,17 +170,14 @@ const ConnectedAccounts = () => {
       eyebrow={settingsT('security.yourSettings')}
       footer={rows.length > 0 && (tab === 'mail' || tab === 'chat' || tab === 'apps') ? (
         <PaginationFooter
-          canNext={page < totalPages - 1}
-          canPrevious={page > 0}
-          label={t('page.rangeLabel', { start: rangeStart, end: rangeEnd, total: rows.length })}
-          onPageChange={setRequestedPage}
-          onPageSizeChange={(next) => {
-            setPageSize(next)
-            setRequestedPage(0)
-          }}
-          page={page}
-          pageCount={totalPages}
-          pageSize={pageSize}
+          canNext={pagination.canNext}
+          canPrevious={pagination.canPrevious}
+          label={t('page.rangeLabel', { start: pagination.rangeStart, end: pagination.rangeEnd, total: pagination.total })}
+          onPageChange={pagination.setPage}
+          onPageSizeChange={pagination.setPageSize}
+          page={pagination.page}
+          pageCount={pagination.pageCount}
+          pageSize={pagination.pageSize}
         />
       ) : null}
       subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t(`page.${TAB_COPY[tab].description}`)}</p>}
@@ -172,7 +187,7 @@ const ConnectedAccounts = () => {
           items={CONNECTION_TABS.map((value) => ({ label: t(`page.${TAB_COPY[value].label}`), value }))}
           onChange={(next) => {
             setTab(next)
-            setRequestedPage(0)
+            pagination.resetPage()
           }}
           value={tab}
         />

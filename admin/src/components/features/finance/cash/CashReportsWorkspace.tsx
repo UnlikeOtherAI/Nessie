@@ -1,27 +1,29 @@
-import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
-import { FinanceCashReportQuerySchema, FinanceReportPeriodSchema,
-  type FinanceCashReport, type FinanceReportPeriod } from '@nessie/schemas/finance-cash-reports'
+import {
+  FinanceCashReportQuerySchema, FinanceReportPeriodSchema,
+  type FinanceCashReport, type FinanceReportPeriod,
+} from '@nessie/schemas/finance-cash-reports'
 import { FINANCE_CASH_PAGE_SIZE } from '@nessie/schemas/finance-cash'
-import { useApiClient } from '../../../../providers/ApiClientProvider'
-import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
-import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useTabParam } from '../../../../navigation/useTabParam'
-import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { cashAreaLabel, cashPagePath } from '../../../../facades/finance-cash/presentation'
 import { downloadCashReport, freezeCashReport, useCashOverview, useCashReport } from '../../../../facades/finance-cash-reports/api'
 import {
   cashBalancesModel, cashReportCurrencyOptions, cashReportFormModel, cashReportModel, reportFlows,
 } from '../../../../facades/finance-cash-reports/model'
-import { FinanceListLayout, FinanceListFooter } from '../FinanceListLayout'
-import { FinanceViewTabs } from '../FinanceViewTabs'
-import { FinanceFilterHeader } from '../FinanceFilterHeader'
-import { FormField } from '../../../shared/FormField'
+import { useSearchParamPatch } from '../../../../hooks/useUrlParams'
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useTabParam } from '../../../../navigation/useTabParam'
+import { useApiClient } from '../../../../providers/ApiClientProvider'
+import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { Select } from '../../../shared/FormControls'
-import { PaginationFooter } from '../../../shared/PaginationFooter'
+import { FormField } from '../../../shared/FormField'
 import { FinanceDataTable } from '../FinanceDataTable'
+import { FinanceFilterHeader } from '../FinanceFilterHeader'
+import { FinancePagedFooter } from '../FinanceInventoryScreen'
+import { FinanceListLayout } from '../FinanceListLayout'
+import { FinanceReadState } from '../FinanceReadState'
+import { FinanceViewTabs } from '../FinanceViewTabs'
 import { CashFacts } from './CashFacts'
 import { LedgerReportFilters, LedgerStatementsWorkspace } from './LedgerStatementsWorkspace'
 import { ReportingForm } from './ReportingForm'
@@ -54,8 +56,9 @@ export function CashOverview() {
 }
 
 type ReportQuery = ReturnType<typeof FinanceCashReportQuerySchema.parse>
-function CashReportResults({ period, selection, onFilter }: { period: FinanceReportPeriod; selection: ReportQuery;
-  onFilter: (key: string, value: string) => void }) {
+function CashReportResults({ period, selection, onFilter }: {
+  period: FinanceReportPeriod; selection: ReportQuery; onFilter: (key: string, value: string) => void
+}) {
   const { t, i18n } = useTranslation('finance')
   const api = useApiClient()
   const readToken = useOptionalAuthSession()?.readCurrentToken
@@ -67,19 +70,16 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const report = query.data
-  if (query.isError) return <div><p role="alert">{t('cash.' + cashErrorKey(query.error))}</p>
-    <button type="button" className={secondary} onClick={query.refetch}>{t('cash.retry')}</button></div>
-  if (!report) return <p role="status">{t('cash.loading')}</p>
+  if (query.isError || !report) return <FinanceReadState
+    error={query.isError ? query.error : undefined} retry={query.isError ? query.refetch : undefined} minHeight
+  />
   const model = cashReportModel(report, i18n.language, t)
   const canExport = () => query.canUse() && report.canExport
   const freeze = async () => {
     if (!canExport() || busy) return
     setBusy(true); setStatus('')
-    try {
-      await freezeCashReport(api, period, canExport)
-      setStatus('exportSaved')
-    } catch { setStatus('exportFailed') }
-    // The list also shows a snapshot whose confirmation was lost on the way back.
+    try { await freezeCashReport(api, period, canExport); setStatus('exportSaved') }
+    catch { setStatus('exportFailed') }
     finally { setBusy(false); query.refetch() }
   }
   const download = async (id: string, format: 'csv' | 'json') => {
@@ -89,7 +89,6 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
     catch { setStatus('exportFailed') }
     finally { setBusy(false) }
   }
-  const pageCount = Math.ceil(report.total / FINANCE_CASH_PAGE_SIZE)
   return <>
     <CashBalances balances={report.balances} through={period.until} />
     <section className="grid gap-3">
@@ -113,10 +112,8 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
     <section className="grid gap-3">
       <h2 className="text-base font-semibold">{model.sources.title}</h2>
       <FinanceDataTable model={model.sources} onOpen={path => { if (query.canUse()) void open(path) }} />
-      {pageCount > 1 || report.page > 1 ? <FinanceListFooter><PaginationFooter page={report.page - 1}
-        pageSize={FINANCE_CASH_PAGE_SIZE} pageCount={pageCount} label="" showPageSize={false}
-        canNext={report.page < pageCount} canPrevious={report.page > 1}
-        onPageSizeChange={() => undefined} onPageChange={page => onFilter('page', String(page + 1))} /></FinanceListFooter> : null}
+      <FinancePagedFooter hideWhenSingle inListLayout page={report.page} pageSize={FINANCE_CASH_PAGE_SIZE}
+        total={report.total} onPageChange={page => onFilter('page', String(page))} />
     </section>
     <section className="grid gap-3">
       <h2 className="text-base font-semibold">{t('cashReports.accountantExport')}</h2>
@@ -145,7 +142,6 @@ function CashPeriodForm({ selection, periodKey, onApply }: {
   const { t } = useTranslation('finance')
   const initial = { periodKey, since: selection.since, until: selection.until, currency: selection.currency ?? '', invalid: false }
   const [editor, setEditor] = useState(initial)
-  // Reset the draft on period changes without remounting the focused control.
   if (editor.periodKey !== periodKey) setEditor(initial)
   return <ReportingForm model={cashReportFormModel(editor, t)} blank={t('cashReports.originalCurrencies')} busy={false}
     onChange={(id, value) => setEditor(previous => ({ ...previous, [id]: value, invalid: false }))}
@@ -165,10 +161,8 @@ export function CashReportsWorkspace() {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
   const overview = useCashOverview()
-  const [params, setParams] = useSearchParams()
+  const [params, patchParams] = useSearchParamPatch(['page'])
   const [view, setView] = useTabParam('view', reportViews, 'cash', { clears: filterParams })
-  // The team's business date only seeds the period. Keeping the last one read leaves the period form, and an export
-  // in progress, in place while the page re-reads; the report itself is still shown only from a current read.
   const [lastThrough, setLastThrough] = useState<string>()
   if (overview.data && overview.data.through !== lastThrough) setLastThrough(overview.data.through)
   const through = overview.data?.through ?? lastThrough
@@ -181,33 +175,19 @@ export function CashReportsWorkspace() {
   const period = active && {
     since: active.since, until: active.until, ...(active.currency && { currency: active.currency }),
   }
-  const onFilter = (key: string, value: string) => {
-    const next = new URLSearchParams(params)
-    if (key !== 'page') next.delete('page')
-    if (value) next.set(key, value)
-    else next.delete(key)
-    setParams(next, { replace: true })
-  }
+  const onFilter = (key: string, value: string) => patchParams({ [key]: value || null })
   const periodKey = JSON.stringify(period)
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <FinanceFilterHeader count={[params.has(view === 'cash' ? 'since' : 'from') || params.has('until'),
-      params.has('currency'), params.has('sourceCurrency'), params.has('flow'), params.has('account')].filter(Boolean).length}
-      onClear={() => {
-        const next = new URLSearchParams(params)
-        for (const key of filterParams) if (key !== 'statement') next.delete(key)
-        setParams(next, { replace: true })
-      }} filters={<>
+    <FinanceFilterHeader
+      count={[params.has(view === 'cash' ? 'since' : 'from') || params.has('until'),
+        params.has('currency'), params.has('sourceCurrency'), params.has('flow'), params.has('account')].filter(Boolean).length}
+      onClear={() => patchParams(Object.fromEntries(filterParams.filter(k => k !== 'statement').map(k => [k, null])))}
+      filters={<>
         {view === 'accounting' && through && <LedgerReportFilters through={through} />}
         {view === 'cash' && active && <>
-          <CashPeriodForm periodKey={periodKey} selection={active} onApply={value => {
-            const next = new URLSearchParams(params)
-            next.set('since', value.since)
-            next.set('until', value.until)
-            if (value.currency) next.set('currency', value.currency)
-            else next.delete('currency')
-            for (const key of ['sourceCurrency', 'flow', 'page']) next.delete(key)
-            setParams(next, { replace: true })
-          }} />
+          <CashPeriodForm periodKey={periodKey} selection={active} onApply={value =>
+            patchParams({ since: value.since, until: value.until, currency: value.currency ?? null },
+              { clear: ['sourceCurrency', 'flow', 'page'] })} />
           <div className="flex flex-wrap gap-3">
             <FormField label={t('cashReports.flow')}><Select value={active.flow ?? ''} onChange={e => onFilter('flow', e.target.value)}>
               <option value="">{t('cashReports.allEntries')}</option>
@@ -219,17 +199,18 @@ export function CashReportsWorkspace() {
             </Select></FormField>
           </div>
         </>}
-    </>} title={t('menu.reports')} onBack={() => { void open('/finance') }} />
+      </>}
+      title={t('menu.reports')} onBack={() => { void open('/finance') }}
+    />
     <FinanceListLayout>
       <FinanceViewTabs label={t('menu.reports')} value={view} onChange={setView} items={[
         { value: 'cash', label: t('ledgerStatements.cash') }, { value: 'accounting', label: t('ledgerStatements.title') },
       ]}>
-      {overview.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(overview.error))}</p>
-        <button type="button" className={secondary} onClick={overview.refetch}>{t('cash.retry')}</button></div>
-        : view === 'accounting' && through ? <LedgerStatementsWorkspace through={through} />
-          : view === 'cash' && active && period
-            ? <CashReportResults key={periodKey} period={period} selection={active} onFilter={onFilter} />
-            : <p role="status">{t('cash.loading')}</p>}
+        {overview.isError ? <FinanceReadState error={overview.error} retry={overview.refetch} minHeight />
+          : view === 'accounting' && through ? <LedgerStatementsWorkspace through={through} />
+            : view === 'cash' && active && period
+              ? <CashReportResults key={periodKey} period={period} selection={active} onFilter={onFilter} />
+              : <p role="status">{t('cash.loading')}</p>}
       </FinanceViewTabs>
     </FinanceListLayout>
   </div>

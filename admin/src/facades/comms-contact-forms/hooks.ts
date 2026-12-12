@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import {
   CONTACT_FORM_ROUTES,
   ContactFormSchema,
@@ -10,135 +10,92 @@ import {
   type ContactFormSubmissionPage,
   type ContactFormUpdate,
 } from '@nessie/schemas'
-
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { contactFormKeys } from './keys'
 
-/**
- * Clients › Contacts › Contact forms (docs/plans/2026-10-16-contact-forms.md).
- * The server answers the team the reader is in; nothing here names one. The
- * CRM properties a field may write to are the signup forms' own read
- * (`useSignupProperties`), because both write the same records.
- */
-
-/** Messages arrive while the page is open; a half-minute is soon enough to see them. */
 const LIST_POLL_MS = 30_000
-
 const submissionPath = (formId: string, submissionId: string) =>
   CONTACT_FORM_ROUTES.submission(encodeURIComponent(formId), encodeURIComponent(submissionId))
-
-// Each screen names a refusal beside the control that caused it, so the app-wide toast is kept off these.
 const quiet = () => undefined
 
-export const useContactForms = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery<ContactForm[]>({
+export const useContactForms = (enabled = true) =>
+  useApiQuery<ContactForm[]>({
     enabled,
-    placeholderData: keepPreviousData,
-    queryFn: async () => ContactFormsResponseSchema.parse(await api.get(CONTACT_FORM_ROUTES.forms)).forms,
+    keepPrevious: true,
+    queryFn: async (api) => ContactFormsResponseSchema.parse(await api.get(CONTACT_FORM_ROUTES.forms)).forms,
     queryKey: contactFormKeys.forms(),
     refetchInterval: LIST_POLL_MS,
   })
-}
 
-export const useContactForm = (id: string | null) => {
-  const api = useApiClient()
-  return useQuery<ContactForm>({
+export const useContactForm = (id: string | null) =>
+  useApiQuery<ContactForm>({
     enabled: Boolean(id),
-    queryFn: async () => ContactFormSchema.parse(await api.get(CONTACT_FORM_ROUTES.form(encodeURIComponent(id ?? '')))),
+    path: CONTACT_FORM_ROUTES.form(encodeURIComponent(id ?? '')),
     queryKey: contactFormKeys.form(id ?? ''),
     refetchInterval: LIST_POLL_MS,
+    schema: ContactFormSchema,
   })
-}
 
-/** A form's messages, a page at a time. */
 export const useContactSubmissions = (formId: string, filter: ContactFormSubmissionFilter, query: string) => {
   const api = useApiClient()
   return useInfiniteQuery({
     getNextPageParam: (page: ContactFormSubmissionPage) => page.meta.nextCursor ?? null,
     initialPageParam: null as string | null,
     placeholderData: keepPreviousData,
-    queryFn: async ({ pageParam }): Promise<ContactFormSubmissionPage> => {
-      const params = new URLSearchParams({ filter })
-      if (query.trim()) params.set('q', query.trim())
-      if (pageParam) params.set('cursor', pageParam)
-      const path = `${CONTACT_FORM_ROUTES.submissions(encodeURIComponent(formId))}?${params.toString()}`
-      return ContactFormSubmissionPageSchema.parse(await api.get(path))
-    },
+    queryFn: async ({ pageParam }): Promise<ContactFormSubmissionPage> =>
+      ContactFormSubmissionPageSchema.parse(await api.get(withQueryParams(
+        CONTACT_FORM_ROUTES.submissions(encodeURIComponent(formId)),
+        { cursor: pageParam, filter, q: query.trim() },
+      ))),
     queryKey: contactFormKeys.submissions(formId, filter, query),
     refetchInterval: LIST_POLL_MS,
   })
 }
 
-const useRefresh = () => {
-  const client = useQueryClient()
-  return () => client.invalidateQueries({ queryKey: contactFormKeys.all })
-}
-
-/** A write that answers the form puts that answer on screen at once, before the refresh after it. */
-const useKeepForm = () => {
-  const client = useQueryClient()
-  return (form: ContactForm) => client.setQueryData(contactFormKeys.form(form.id), form)
-}
-
-export const useCreateContactForm = () => {
-  const api = useApiClient()
-  const refresh = useRefresh()
-  const keep = useKeepForm()
-  return useMutation({
-    mutationFn: async (input: ContactFormCreate) =>
-      ContactFormSchema.parse(await api.post(CONTACT_FORM_ROUTES.forms, input)),
+const useContactFormMutation = <TData, TVariables>(
+  mutationFn: Parameters<typeof useApiMutation<TData, TVariables>>[0]['mutationFn'],
+  options?: { keepForm?: boolean; scope?: { id: string } },
+) =>
+  useApiMutation<TData, TVariables>({
+    mutationFn,
     onError: quiet,
-    onSettled: refresh,
-    onSuccess: keep,
+    onSettled: (_data, _error, _vars, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: contactFormKeys.all }),
+    onSuccess: options?.keepForm
+      ? (form, _vars, { queryClient }) => {
+          const record = form as ContactForm
+          queryClient.setQueryData(contactFormKeys.form(record.id), record)
+        }
+      : undefined,
+    scope: options?.scope,
   })
-}
 
-export const useUpdateContactForm = () => {
-  const api = useApiClient()
-  const refresh = useRefresh()
-  const keep = useKeepForm()
-  return useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: ContactFormUpdate }) =>
+export const useCreateContactForm = () =>
+  useContactFormMutation<ContactForm, ContactFormCreate>(
+    async (api, input) => ContactFormSchema.parse(await api.post(CONTACT_FORM_ROUTES.forms, input)),
+    { keepForm: true },
+  )
+
+export const useUpdateContactForm = () =>
+  useContactFormMutation<ContactForm, { id: string; patch: ContactFormUpdate }>(
+    async (api, { id, patch }) =>
       ContactFormSchema.parse(await api.patch(CONTACT_FORM_ROUTES.form(encodeURIComponent(id)), patch)),
-    onError: quiet,
-    onSettled: refresh,
-    onSuccess: keep,
-    // All field patches share one write lane, including callers in different rows.
-    scope: { id: 'contact-form-update' },
-  })
-}
+    { keepForm: true, scope: { id: 'contact-form-update' } },
+  )
 
-export const useDeleteContactForm = () => {
-  const api = useApiClient()
-  const refresh = useRefresh()
-  return useMutation({
-    mutationFn: (id: string) => api.delete(CONTACT_FORM_ROUTES.form(encodeURIComponent(id)), { delete: true }),
-    onError: quiet,
-    onSettled: refresh,
-  })
-}
+export const useDeleteContactForm = () =>
+  useContactFormMutation<unknown, string>(
+    (api, id) => api.delete(CONTACT_FORM_ROUTES.form(encodeURIComponent(id)), { delete: true }),
+  )
 
-/** Opening a message marks it read for the whole team. */
-export const useMarkSubmissionRead = () => {
-  const api = useApiClient()
-  const refresh = useRefresh()
-  return useMutation({
-    mutationFn: ({ formId, submissionId }: { formId: string; submissionId: string }) =>
-      api.patch(submissionPath(formId, submissionId), { read: true }),
-    onError: quiet,
-    onSettled: refresh,
-  })
-}
+export const useMarkSubmissionRead = () =>
+  useContactFormMutation<unknown, { formId: string; submissionId: string }>(
+    (api, { formId, submissionId }) => api.patch(submissionPath(formId, submissionId), { read: true }),
+  )
 
-export const useDeleteSubmission = () => {
-  const api = useApiClient()
-  const refresh = useRefresh()
-  return useMutation({
-    mutationFn: ({ formId, submissionId }: { formId: string; submissionId: string }) =>
-      api.delete(submissionPath(formId, submissionId), { delete: true }),
-    onError: quiet,
-    onSettled: refresh,
-  })
-}
+export const useDeleteSubmission = () =>
+  useContactFormMutation<unknown, { formId: string; submissionId: string }>(
+    (api, { formId, submissionId }) => api.delete(submissionPath(formId, submissionId), { delete: true }),
+  )

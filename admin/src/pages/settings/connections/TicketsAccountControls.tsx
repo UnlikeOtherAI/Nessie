@@ -7,7 +7,8 @@ import {
   useDeleteConnection,
   useStartConnection,
 } from '../../../facades/board-sources/hooks'
-import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
+import { Button } from '../../../components/primitives/Button'
+import { ConfirmMutationDialog } from '../../../components/shared/ConfirmMutationDialog'
 import { FormError } from '../../../components/shared/FormActions'
 
 /**
@@ -38,8 +39,8 @@ export const TicketsAccountControls = ({
     <div className="grid gap-2">
       <div className="flex flex-wrap gap-2">
         {connection.authMethod === 'oauth' ? (
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
+          <Button
+            compact
             disabled={start.isPending}
             onClick={() => {
               setError(null)
@@ -50,34 +51,25 @@ export const TicketsAccountControls = ({
                 },
               )
             }}
-            type="button"
           >
             {t('projectTools.reconnect')}
-          </button>
+          </Button>
         ) : null}
-        <button
-          className="admin-button admin-button-danger admin-button-compact"
-          onClick={() => setConfirming(true)}
-          type="button"
-        >
+        <Button compact onClick={() => setConfirming(true)} variant="danger">
           {t('projectTools.remove')}
-        </button>
+        </Button>
       </div>
       <FormError>{error}</FormError>
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={t('projectTools.removeBody')}
         confirmLabel={t('projectTools.remove')}
-        destructive
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => {
-          setConfirming(false)
-          remove.mutate(connection.id, {
-            onError: (cause) => setError(cause instanceof Error ? cause.message : t('projectTools.removeError')),
-            onSuccess: onRemoved,
-          })
-        }}
+        errorFallback={t('projectTools.removeError')}
+        mutation={remove}
+        onClose={() => setConfirming(false)}
+        onSuccess={onRemoved}
         open={confirming}
         title={t('projectTools.removeTitle', { provider: name })}
+        variables={confirming ? connection.id : null}
       />
     </div>
   )

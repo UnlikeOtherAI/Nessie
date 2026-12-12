@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
 import {
   ClientRecordReferenceSchema,
   type CrmCatalog,
@@ -14,6 +13,7 @@ import {
   useCrmRelationRecovery,
 } from '../../../../facades/comms-crm/profiles'
 import { crmRecordPath, useCrmAction } from '../../../../facades/comms-crm/records'
+import { useSearchParamPatch } from '../../../../hooks/useUrlParams'
 import { Row, RowList } from '../../../shared/RowList'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { QueryState } from '../../../shared/QueryState'
@@ -45,7 +45,7 @@ export const CrmRelatedRecords = ({
   relationRoles?: ClientRelationRole[]
 }) => {
   const { t } = useTranslation('commsCrm')
-  const [params, setParams] = useSearchParams()
+  const [params, patchParams] = useSearchParamPatch()
   const relations = relationshipChoices(catalog, schema, relationRoles)
   const selected =
     relations.find(
@@ -210,14 +210,7 @@ export const CrmRelatedRecords = ({
               setTarget(null)
               setPicker(null)
               if (action.result?.state === 'done') action.dismiss()
-              setParams(
-                (previous) => {
-                  const next = new URLSearchParams(previous)
-                  next.set('relationship', value)
-                  return next
-                },
-                { replace: true },
-              )
+              patchParams({ relationship: value })
             }}
           />
           {selected.targetObjectId !== null && selected.objectLabel === null ? (

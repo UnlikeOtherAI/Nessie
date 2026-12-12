@@ -3,7 +3,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { DEEP_CRM_PRODUCT_SLUG, IntegrationProductUpdatedEventSchema, type IntegrationProductUpdatedEvent } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from '../realtime/event-stream'
-import { DEEP_CRM_DEPENDENT_KEY_PREFIXES } from './deep-crm-hooks'
+import { DEEP_CRM_DEPENDENT_KEY_PREFIXES } from './keys'
 
 /**
  * `integration.product.updated` — a team's DeepCRM changed since the page

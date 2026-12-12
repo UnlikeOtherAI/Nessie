@@ -6,7 +6,7 @@ import { getAgentScope } from '../agent-scope'
 import { AgentVisibilityPill } from '../AgentVisibilityPill'
 import { Pill } from '../../primitives/Pill'
 import { AgentAvatar } from '../AgentAvatar'
-import { CloneIcon, CloseIcon, ViewIcon } from './icons'
+import { Icon } from '../../primitives/icons'
 import { actionBtnClass, rowClass } from './styles'
 
 const agentActionBtnClass = [
@@ -92,7 +92,7 @@ export const CurrentAgentRow = ({
             title={t('members.cloneAgent')}
             type="button"
           >
-            <CloneIcon />
+            <Icon className="h-3.5 w-3.5" name="copy" size="sm" />
           </ChannelActionButton>
         )}
         <ChannelActionButton nativeLabel={t('members.viewAgent')} nativeIcon="inspect"
@@ -101,7 +101,7 @@ export const CurrentAgentRow = ({
           title={t('members.viewAgent')}
           type="button"
         >
-          <ViewIcon />
+          <Icon className="h-3.5 w-3.5" name="eye" size="sm" />
         </ChannelActionButton>
         <ChannelActionButton nativeLabel={t('overhaul.removeAgentFromChannel', { name: agent.name })} nativeIcon="remove"
           aria-label={t('overhaul.removeAgentFromChannel', { name: agent.name })}
@@ -112,7 +112,7 @@ export const CurrentAgentRow = ({
           title={canUnbind ? t('overhaul.removeFromChannel') : t('overhaul.agentManagePermission')}
           type="button"
         >
-          <CloseIcon className="h-3.5 w-3.5" />
+          <Icon className="h-3.5 w-3.5" name="x" size="sm" />
         </ChannelActionButton>
       </div>
     </div>
@@ -228,7 +228,7 @@ export const AvailableAgentRow = ({
             title={t('members.cloneAgent')}
             type="button"
           >
-            <CloneIcon />
+            <Icon className="h-3.5 w-3.5" name="copy" size="sm" />
           </ChannelActionButton>
         )}
         <ChannelActionButton nativeLabel={t('overhaul.addAgentToChannel', { name: agent.name })} nativeIcon="add"

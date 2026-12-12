@@ -1,8 +1,7 @@
 import type { MouseEvent } from 'react'
-import { faGlobe } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { NESSIE_DOCS_URL, NESSIE_DOWNLOAD_URL } from '@nessie/sign-in-surface'
+import { Icon } from '../../components/primitives/icons'
 
 import { LANGUAGES, type Language } from '../../i18n/languages'
 import { isDesktopApp } from '../../lib/desktop'
@@ -56,7 +55,7 @@ export const LoginLanguageControl = ({ languages = LANGUAGES }: {
   const offered = languages.some((option) => option.code === language) ? language : languages[0]?.code
   return (
     <label className="signin-language">
-      <FontAwesomeIcon aria-hidden="true" icon={faGlobe} />
+      <Icon name="globe" size="sm" />
       <select
         aria-label={t('login.language')}
         className="signin-language-select"

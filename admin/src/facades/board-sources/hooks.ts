@@ -1,36 +1,36 @@
 import { useEffect, useRef } from 'react'
-import { openExternalAuthorizationUrl, usesExternalUrlShell } from '../../lib/open-external-url'
-import { subscribeToAppForeground } from '../../lib/native-app-foreground'
-import { assertCurrentTeamContent, isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import { useQueryClient } from '@tanstack/react-query'
 import type {
-  BoardSourceProviderMethods,
-  CredentialForm,
   BoardSourceConnectionRecord,
   BoardSourceDetailRecord,
   BoardSourceFieldMapping,
   BoardSourceProvider,
+  BoardSourceProviderMethods,
   BoardSourceRecord,
   BoardSourceStateMapping,
   BoardSourceWriteMode,
+  CredentialForm,
 } from '@nessie/schemas'
+import { subscribeToAppForeground } from '../../lib/native-app-foreground'
+import { openExternalAuthorizationUrl, usesExternalUrlShell } from '../../lib/open-external-url'
+import { assertCurrentTeamContent, isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { withQueryParams } from '../../lib/url'
+import { accountKeys } from '../accounts/keys'
 import { projectKeys } from '../projects/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { taskKeys } from '../tasks/keys'
 import { boardSourceKeys } from './keys'
-import { accountKeys } from '../accounts/keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type {
-  BoardSourceProviderMethods,
-  CredentialForm,
   BoardSourceConnectionRecord,
   BoardSourceDetailRecord,
   BoardSourceFieldMapping,
   BoardSourceProvider,
+  BoardSourceProviderMethods,
   BoardSourceRecord,
   BoardSourceStateMapping,
   BoardSourceWriteMode,
+  CredentialForm,
 }
 
 export type ContainerDescriptor = {
@@ -47,67 +47,41 @@ export const PROVIDER_LABEL: Record<BoardSourceProvider, string> = {
   github: 'GitHub',
 }
 
-/**
- * Every provider that can be connected here, and how. A provider whose OAuth
- * app this deployment never registered still appears when it offers a pasted
- * key — with `methods: ['api_key']` and the form to render.
- */
-export const useBoardSourceProviders = () => {
-  const apiClient = useApiClient()
-  return useQuery<BoardSourceProviderMethods[]>({
+const CONNECTION_INVALIDATE = [boardSourceKeys.connections, accountKeys.all] as const
+const sourceInvalidation = (projectId: string) =>
+  [projectKeys.sources(projectId), projectKeys.boards(projectId), taskKeys.all] as const
+
+export const useBoardSourceProviders = () =>
+  useApiQuery<BoardSourceProviderMethods[]>({
+    path: '/api/board-sources/providers',
     queryKey: boardSourceKeys.providers,
-    queryFn: () => apiClient.get('/api/board-sources/providers'),
     staleTime: 5 * 60 * 1000,
   })
-}
 
-/**
- * Connect by pasting a credential. The values are the form's own field keys;
- * nothing is kept on this side once the request is made.
- */
-export const useConnectWithApiKey = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      provider: BoardSourceProvider
-      values: Record<string, string>
-    }) =>
-      apiClient.post<{ connectionId: string }>(
-        `/api/board-sources/connections/${input.provider}/api-key`,
-        { values: input.values },
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections })
-      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
-    },
+export const useConnectWithApiKey = () =>
+  useApiMutation({
+    invalidate: CONNECTION_INVALIDATE,
+    mutationFn: (api, input: { provider: BoardSourceProvider; values: Record<string, string> }) =>
+      api.post<{ connectionId: string }>(`/api/board-sources/connections/${input.provider}/api-key`, {
+        values: input.values,
+      }),
   })
-}
 
-export const useBoardSourceConnections = () => {
-  const apiClient = useApiClient()
-  return useQuery<BoardSourceConnectionRecord[]>({
+export const useBoardSourceConnections = () =>
+  useApiQuery<BoardSourceConnectionRecord[]>({
+    path: '/api/board-sources/connections',
     queryKey: boardSourceKeys.connections,
-    queryFn: () => apiClient.get('/api/board-sources/connections'),
   })
-}
 
-export const useConnectionContainers = (connectionId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<ContainerDescriptor[]>({
-    // Both connections are the viewer's own accounts, and the picker clears its
-    // choice when the connection changes, so replaying the previous list is a
-    // smoother wait rather than another account's data on screen.
-    placeholderData: keepPreviousData,
-    queryKey: boardSourceKeys.containers(connectionId),
-    queryFn: () =>
-      apiClient.get(`/api/board-sources/connections/${connectionId}/containers`),
+export const useConnectionContainers = (connectionId?: string) =>
+  useApiQuery<ContainerDescriptor[]>({
     enabled: Boolean(connectionId),
+    keepPrevious: true,
+    path: `/api/board-sources/connections/${connectionId}/containers`,
+    queryKey: boardSourceKeys.containers(connectionId),
   })
-}
 
 export const useStartConnection = () => {
-  const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const externalGrant = useRef<ReturnType<typeof readTeamContentContext> | null>(null)
   useEffect(() => subscribeToAppForeground(() => {
@@ -116,22 +90,25 @@ export const useStartConnection = () => {
     void queryClient.invalidateQueries({ queryKey: accountKeys.all })
   }), [queryClient])
 
-  return useMutation({
-    mutationFn: async (input: {
-      provider: BoardSourceProvider
-      reauthorizeConnectionId?: string
-      resumeState?: string
-      resumeBoardPicker?: boolean
-    }) => {
+  return useApiMutation({
+    mutationFn: async (
+      api,
+      input: {
+        provider: BoardSourceProvider
+        reauthorizeConnectionId?: string
+        resumeState?: string
+        resumeBoardPicker?: boolean
+      },
+    ) => {
       const context = readTeamContentContext()
       const externalBrowser = usesExternalUrlShell()
       let state = input.resumeState
       if (!state) {
         const tab = new URLSearchParams(window.location.search).get('tab')
-        const search = input.resumeBoardPicker ? '?tab=sources&connect=' + input.provider
-          : tab && /^[a-z-]+$/.test(tab) ? '?tab=' + tab : ''
+        const search = input.resumeBoardPicker ? `?tab=sources&connect=${input.provider}`
+          : tab && /^[a-z-]+$/.test(tab) ? `?tab=${tab}` : ''
         const returnPath = window.location.pathname + search
-        const start = await apiClient.post<{ authorizeUrl: string; confirmationState?: string }>(
+        const start = await api.post<{ authorizeUrl: string; confirmationState?: string }>(
           `/api/board-sources/connections/${input.provider}/start`,
           { reauthorizeConnectionId: input.reauthorizeConnectionId, externalBrowser, returnPath },
         )
@@ -147,12 +124,14 @@ export const useStartConnection = () => {
       }
 
       // Only this signed-in browser can bind its own proof to the pending grant.
-      const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+      const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
       const proof = hex(crypto.getRandomValues(new Uint8Array(32)))
       const challenge = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof))))
       assertCurrentTeamContent(context)
-      const { callbackOrigin } = await apiClient.post<{ callbackOrigin: string }>('/api/board-sources/connections/trello/confirm',
-        { state, challenge })
+      const { callbackOrigin } = await api.post<{ callbackOrigin: string }>(
+        '/api/board-sources/connections/trello/confirm',
+        { state, challenge },
+      )
       assertCurrentTeamContent(context)
       const form = document.createElement('form')
       form.method = 'POST'
@@ -171,150 +150,90 @@ export const useStartConnection = () => {
   })
 }
 
-export const useDeleteConnection = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (connectionId: string) =>
-      apiClient.delete<{ ok: true }>(`/api/board-sources/connections/${connectionId}`),
-    onSuccess: () => Promise.all([
-      queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections }),
-      queryClient.invalidateQueries({ queryKey: accountKeys.all }),
-    ]),
+export const useDeleteConnection = () =>
+  useApiMutation({
+    waitForInvalidation: true,
+    invalidate: CONNECTION_INVALIDATE,
+    mutationFn: (api, connectionId: string) =>
+      api.delete<{ ok: true }>(`/api/board-sources/connections/${connectionId}`),
   })
-}
 
-export const useProjectSources = (projectId?: string, boardId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<BoardSourceRecord[]>({
-    // Settings keeps the project list in place while it refreshes. A board
-    // switch must not paint the previous board's source health in its header.
-    ...(boardId ? {} : { placeholderData: keepPreviousData }),
-    queryKey: projectKeys.sources(projectId ?? '', boardId),
-    queryFn: () =>
-      apiClient.get(
-        `/api/projects/${projectId}/sources${boardId ? `?boardId=${boardId}` : ''}`,
-      ),
-    enabled: Boolean(projectId),
-    // A sync is claimed by a sweep up to half a minute after the press and then
-    // runs for as long as the provider takes, so "Sync now" has nothing to
-    // report unless this asks again. Only while one is actually in flight —
-    // an idle board makes no extra request, which is what the connected-mail
-    // e2e (and the battery) require.
-    refetchInterval: (query) =>
-      (query.state.data ?? []).some(isSourceSyncing) ? 5000 : false,
-  })
-}
-
-/**
- * A run claimed but not finished. Exported because the strip renders it and the
- * refetch decides on it, and two spellings of "is it syncing" would drift into
- * a spinner that never stops.
- */
 export const isSourceSyncing = (source: BoardSourceRecord): boolean =>
-  source.lastSyncStartedAt !== null &&
-  (source.lastSyncCompletedAt === null ||
-    Date.parse(source.lastSyncStartedAt) > Date.parse(source.lastSyncCompletedAt))
+  source.lastSyncStartedAt !== null
+  && (source.lastSyncCompletedAt === null
+    || Date.parse(source.lastSyncStartedAt) > Date.parse(source.lastSyncCompletedAt))
 
-export const useProjectSource = (projectId?: string, sourceId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<BoardSourceDetailRecord>({
-    placeholderData: keepPreviousData,
-    queryKey: projectKeys.source(projectId ?? '', sourceId),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/sources/${sourceId}`),
+export const useProjectSources = (projectId?: string, boardId?: string) =>
+  useApiQuery<BoardSourceRecord[]>({
+    enabled: Boolean(projectId),
+    keepPrevious: !boardId,
+    path: withQueryParams(`/api/projects/${projectId}/sources`, { boardId }),
+    queryKey: projectKeys.sources(projectId ?? '', boardId),
+    refetchInterval: (query) => ((query.state.data ?? []).some(isSourceSyncing) ? 5000 : false),
+  })
+
+export const useProjectSource = (projectId?: string, sourceId?: string) =>
+  useApiQuery<BoardSourceDetailRecord>({
     enabled: Boolean(projectId && sourceId),
+    keepPrevious: true,
+    path: `/api/projects/${projectId}/sources/${sourceId}`,
+    queryKey: projectKeys.source(projectId ?? '', sourceId),
   })
-}
 
-const invalidateSources = (
-  queryClient: ReturnType<typeof useQueryClient>,
-  projectId: string,
-) => {
-  void queryClient.invalidateQueries({ queryKey: projectKeys.sources(projectId) })
-  void queryClient.invalidateQueries({ queryKey: projectKeys.boards(projectId) })
-  void queryClient.invalidateQueries({ queryKey: taskKeys.all })
-}
-
-export const useCreateProjectSource = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      boardId?: string
-      connectionId: string
-      container: Record<string, unknown>
-      name?: string
-    }) => apiClient.post<BoardSourceRecord>(`/api/projects/${projectId}/sources`, input),
-    onSuccess: () => invalidateSources(queryClient, projectId),
+export const useCreateProjectSource = (projectId: string) =>
+  useApiMutation({
+    invalidate: sourceInvalidation(projectId),
+    mutationFn: (
+      api,
+      input: { boardId?: string; connectionId: string; container: Record<string, unknown>; name?: string },
+    ) => api.post<BoardSourceRecord>(`/api/projects/${projectId}/sources`, input),
   })
-}
 
-export const useUpdateProjectSource = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      id: string
-      name?: string
-      writeMode?: BoardSourceWriteMode
-      syncWindowDays?: number
-      connectionId?: string
-    }) => {
-      const { id, ...body } = input
-      return apiClient.patch<BoardSourceRecord>(
-        `/api/projects/${projectId}/sources/${id}`,
-        body,
-      )
-    },
-    onSuccess: () => invalidateSources(queryClient, projectId),
+export const useUpdateProjectSource = (projectId: string) =>
+  useApiMutation({
+    invalidate: sourceInvalidation(projectId),
+    mutationFn: (
+      api,
+      { id, ...body }: {
+        id: string
+        name?: string
+        writeMode?: BoardSourceWriteMode
+        syncWindowDays?: number
+        connectionId?: string
+      },
+    ) => api.patch<BoardSourceRecord>(`/api/projects/${projectId}/sources/${id}`, body),
   })
-}
 
-export const usePutSourceMappings = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      id: string
-      stateMapping: BoardSourceStateMapping[]
-      fieldMappings: BoardSourceFieldMapping[]
-      identityLinks: {
-        externalUserId: string
-        externalDisplayName?: string | null
-        userId?: string | null
-        agentId?: string | null
-      }[]
-    }) => {
-      const { id, ...body } = input
-      return apiClient.put<BoardSourceRecord>(
-        `/api/projects/${projectId}/sources/${id}/mappings`,
-        body,
-      )
-    },
-    onSuccess: () => invalidateSources(queryClient, projectId),
+export const usePutSourceMappings = (projectId: string) =>
+  useApiMutation({
+    invalidate: sourceInvalidation(projectId),
+    mutationFn: (
+      api,
+      { id, ...body }: {
+        id: string
+        stateMapping: BoardSourceStateMapping[]
+        fieldMappings: BoardSourceFieldMapping[]
+        identityLinks: {
+          externalUserId: string
+          externalDisplayName?: string | null
+          userId?: string | null
+          agentId?: string | null
+        }[]
+      },
+    ) => api.put<BoardSourceRecord>(`/api/projects/${projectId}/sources/${id}/mappings`, body),
   })
-}
 
 /** The explicit health actions: sync now, pause, resume, retry. */
-export const useSourceAction = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { id: string; action: 'sync' | 'pause' | 'resume' | 'retry'; sourceProjectId?: string }) =>
-      apiClient.post<{ ok: true }>(
-        `/api/projects/${input.sourceProjectId ?? projectId}/sources/${input.id}/${input.action}`,
-        {},
-      ),
-    onSuccess: () => invalidateSources(queryClient, projectId),
+export const useSourceAction = (projectId: string) =>
+  useApiMutation({
+    invalidate: sourceInvalidation(projectId),
+    mutationFn: (api, input: { id: string; action: 'sync' | 'pause' | 'resume' | 'retry'; sourceProjectId?: string }) =>
+      api.post<{ ok: true }>(`/api/projects/${input.sourceProjectId ?? projectId}/sources/${input.id}/${input.action}`, {}),
   })
-}
 
-export const useDeleteProjectSource = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { sourceId: string; sourceProjectId: string }) =>
-      apiClient.delete<{ ok: true }>(`/api/projects/${input.sourceProjectId}/sources/${input.sourceId}`),
-    onSuccess: () => invalidateSources(queryClient, projectId),
+export const useDeleteProjectSource = (projectId: string) =>
+  useApiMutation({
+    invalidate: sourceInvalidation(projectId),
+    mutationFn: (api, input: { sourceId: string; sourceProjectId: string }) =>
+      api.delete<{ ok: true }>(`/api/projects/${input.sourceProjectId}/sources/${input.sourceId}`),
   })
-}

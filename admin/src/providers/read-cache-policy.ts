@@ -208,8 +208,9 @@ export const retireSessionReadSnapshot = (
     const parts = expectedToken.split('.')
     if (parts.length !== 3 || parts.some((part) => !part)) return
     const payload = parts[1]!.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = payload.padEnd(payload.length + ((4 - (payload.length % 4)) % 4), '=')
     const parsed = SessionReadHintsSchema.safeParse(JSON.parse(new TextDecoder().decode(
-      Uint8Array.from(atob(payload), (character) => character.charCodeAt(0)),
+      Uint8Array.from(atob(padded), (character) => character.charCodeAt(0)),
     )))
     if (!parsed.success) return
     const key = scopedContentStorageKey(READ_CACHE_KEY, { key: teamContentKey({

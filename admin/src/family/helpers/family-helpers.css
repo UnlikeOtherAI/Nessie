@@ -121,8 +121,6 @@
 
 .family-helper-rename-input:focus-visible { border-color: var(--family-blue); outline: none; }
 
-.family-helper-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; }
-
 /* On a phone a helper is a row: portrait beside its name, actions below. */
 .family-frame[data-navigation='single'] .family-helper-grid { grid-template-columns: 1fr; gap: 12px; }
 .family-frame[data-navigation='single'] .family-helper-card { padding: 14px 16px; gap: 8px; }
