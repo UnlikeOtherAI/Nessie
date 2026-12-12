@@ -2,6 +2,7 @@ import type { FastifyCorsOptions } from '@fastify/cors'
 import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RequestTiming } from '@nessie/runtime'
+import type { AuthenticatedRequestState } from '../services/request-admission.js'
 
 declare module 'fastify' {
   interface FastifyContextConfig {
@@ -53,6 +54,8 @@ declare module 'fastify' {
 
   interface FastifyRequest {
     actorContext: AuthorizedActionContext | null
+    /** Populated by `registerGlobalAuthHook` for session-authenticated routes so handlers never re-run admission. */
+    authenticatedState?: AuthenticatedRequestState | null
     /**
      * Set only when the request authenticated with a voice device credential.
      * A route that must behave differently for the phone reads this; a route

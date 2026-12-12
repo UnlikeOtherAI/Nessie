@@ -161,7 +161,11 @@ export class RateLimiter {
       // nothing extra, and reporting it as a store outage would put a
       // FAIL-OPEN line and a `storeErrors` bump against a request that was
       // counted correctly. The worker's pacer keeps the same discipline.
-      await this.sweepExpired(bucket, rule)
+      if (this.cleanupProbability >= 1) {
+        await this.sweepExpired(bucket, rule)
+      } else {
+        void this.sweepExpired(bucket, rule)
+      }
       if (hit.limited) {
         this.stats.limited += 1
         this.stats.limitedByBucket.set(
@@ -233,19 +237,22 @@ export class RateLimiter {
     session?: { userId: string; organizationId: string } | null
     userAgent?: string | null
   }): Promise<RateLimitResult> {
-    const ipDecision = input.rules.ip ? await this.check(
-      input.rules.ip.bucket,
-      input.rules.ip.rule,
-      `ip:${canonicalizeIpIdentity(input.ip)}`,
-    ) : null
-    let accountDecision: RateLimitDecision | null = null
-    if (input.rules.account && input.accountIdentity) {
-      accountDecision = await this.check(
-        input.rules.account.bucket,
-        input.rules.account.rule,
-        `account:${input.accountIdentity}`,
-      )
-    }
+    const [ipDecision, accountDecision] = await Promise.all([
+      input.rules.ip
+        ? this.check(
+            input.rules.ip.bucket,
+            input.rules.ip.rule,
+            `ip:${canonicalizeIpIdentity(input.ip)}`,
+          )
+        : Promise.resolve(null),
+      input.rules.account && input.accountIdentity
+        ? this.check(
+            input.rules.account.bucket,
+            input.rules.account.rule,
+            `account:${input.accountIdentity}`,
+          )
+        : Promise.resolve(null),
+    ])
 
     const decisions = [ipDecision, accountDecision].filter(
       (decision): decision is RateLimitDecision => decision !== null,

@@ -7,8 +7,9 @@ import {
   listProjectsForUser,
   mapProjectRecord,
   projectCountsInclude,
-  resolveProjectAccess,
+  projectInTeamWhere,
 } from '@nessie/team-admin'
+import { projectContentReadLevel } from '@nessie/runtime'
 import {
   isAdminActor,
   PaginationParamsSchema,
@@ -129,18 +130,13 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     }
-    const access = await resolveProjectAccess(prisma, viewer, projectId)
-    if (access === 'none') {
-      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-      return reply
-    }
-
     const project = await prisma.project.findFirst({
       where: {
         channelRoot: false,
         deletedAt: null,
         id: projectId,
-        organizationId: actorContext.tenant.organizationId,
+        organizationId: viewer.organizationId,
+        AND: [projectInTeamWhere(viewer.teamId)],
       },
       include: {
         ...projectCountsInclude,
@@ -148,13 +144,21 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
           select: {
             role: true,
             userId: true,
-
           },
           orderBy: { createdAt: 'asc' },
         },
       },
     })
     if (!project) {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return reply
+    }
+    const access = projectContentReadLevel({
+      visibility: project.visibility,
+      isMember: project.members.some((member) => member.userId === viewer.userId),
+      isOrganizationAdmin: viewer.isOrganizationAdmin,
+    })
+    if (access === 'none') {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }

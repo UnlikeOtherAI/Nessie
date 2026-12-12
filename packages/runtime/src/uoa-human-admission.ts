@@ -24,6 +24,12 @@ export type HumanAuthorityDecision =
 declare const receiptBrand: unique symbol
 export type HumanAuthorityReceipt = { readonly [receiptBrand]: true }
 export type PreparedHumanAuthorityAdmission = { decision: HumanAuthorityDecision; receipt?: HumanAuthorityReceipt }
+export type HumanAuthorityPrefetched = {
+  organization: { externalOrgId: string | null } | null
+  principal: { uoaSub: string | null } | null
+  team: { externalOrgId: string | null; externalTeamId: string | null; systemManaged: boolean } | null
+  localActiveMember?: boolean
+}
 export type HumanAuthorityPrepareOptions = {
   /** Ask UOA again even inside a reusable decision's deadline: writes, upgrades and grants. */
   fresh?: boolean
@@ -35,6 +41,8 @@ export type HumanAuthorityPrepareOptions = {
    * cut from a nearly spent decision expired mid-call.
    */
   minRemainingMs?: number
+  /** Same-request rows already loaded during request admission; never used by `consume()`. */
+  prefetched?: HumanAuthorityPrefetched
 }
 export type HumanAuthorityAdmission = {
   readonly assuranceResolver?: UoaAssuranceResolver
@@ -98,19 +106,30 @@ export const createUoaHumanAdmission = (
     scope.uoaIdentity?.tokenVersion, scope.uoaIdentity?.assuranceCredentialId])
   const check = async (scope: HumanAuthorityScope, options: HumanAuthorityPrepareOptions = {}):
     Promise<HumanAuthorityDecision> => {
-    const [organization, principal, team] = await Promise.all([
-      prisma.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
-      prisma.user.findUnique({ where: { id: scope.userId }, select: { uoaSub: true } }),
-      prisma.team.findFirst({ where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
-        select: { externalOrgId: true, externalTeamId: true, systemManaged: true } }),
-    ])
+    const [organization, principal, team] = options.prefetched
+      ? [options.prefetched.organization, options.prefetched.principal, options.prefetched.team]
+      : await Promise.all([
+          prisma.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
+          prisma.user.findUnique({ where: { id: scope.userId }, select: { uoaSub: true } }),
+          prisma.team.findFirst({ where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
+            select: { externalOrgId: true, externalTeamId: true, systemManaged: true } }),
+        ])
     if (!organization || !principal || !team || team.systemManaged) return { status: 'denied', interactionRequired: false }
     const identity = scope.uoaIdentity
     if (!organization.externalOrgId) {
       if (principal.uoaSub !== null || identity || team.externalOrgId || team.externalTeamId) {
         return { status: 'denied', interactionRequired: false }
       }
-      const local = await resolveLiveEntitlementDecision(prisma, scope, deps)
+      const local = await resolveLiveEntitlementDecision(prisma, {
+        ...scope,
+        prefetched: {
+          organization,
+          principal,
+          ...(options.prefetched?.localActiveMember !== undefined
+            ? { localActiveMember: options.prefetched.localActiveMember }
+            : {}),
+        },
+      }, deps)
       return local.status === 'allowed' ? { ...local, recheckBy: null }
         : local.status === 'unavailable' ? local : { status: 'denied', interactionRequired: false }
     }
@@ -157,8 +176,11 @@ export const createUoaHumanAdmission = (
       // also reports what it validated has answered both questions in one read; one that does
       // not is asked the second question separately.
       let orgMe: unknown
-      const live = await resolveLiveEntitlementDecision(prisma, { ...scope, uoaReadScope: options.uoaReadScope },
-        { ...deps, settings }, (payload) => { orgMe = payload })
+      const live = await resolveLiveEntitlementDecision(prisma, {
+        ...scope,
+        uoaReadScope: options.uoaReadScope,
+        prefetched: { organization, principal },
+      }, { ...deps, settings }, (payload) => { orgMe = payload })
       // A read UOA refused or could not answer has decided this admission: nothing is admitted on
       // the proof alone, so a session UOA no longer accepts costs one call, not two.
       if (live.status !== 'allowed') return live.status === 'unavailable'
@@ -237,17 +259,31 @@ export const createUoaHumanAdmission = (
     const prepared = receipts.get(receipt)
     if (!prepared || prepared.key !== scopeKey(scope)
       || (prepared.deadline !== null && prepared.deadline <= clock())) return { status: 'expired' }
-    const [organization, principal, team] = await Promise.all([
+    const isLocalReceipt = prepared.result.entitlements.kind === 'local'
+    const [organization, principal, team, localMembership] = await Promise.all([
       db.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
       db.user.findUnique({ where: { id: scope.userId }, select: { uoaSub: true } }),
       db.team.findFirst({ where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
         select: { externalOrgId: true, externalTeamId: true, systemManaged: true } }),
+      isLocalReceipt
+        ? db.organizationMember.findFirst({
+            where: { deactivatedAt: null, organizationId: scope.organizationId, userId: scope.userId },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
     ])
     if (!organization || !principal || !team || team.systemManaged) return { status: 'denied', interactionRequired: false }
-    if (prepared.result.entitlements.kind === 'local') {
+    if (isLocalReceipt) {
       if (organization.externalOrgId || principal.uoaSub !== null || scope.uoaIdentity
         || team.externalOrgId || team.externalTeamId) return { status: 'denied', interactionRequired: false }
-      const local = await resolveLiveEntitlementDecision(db, scope, deps)
+      const local = await resolveLiveEntitlementDecision(db, {
+        ...scope,
+        prefetched: {
+          organization,
+          principal,
+          localActiveMember: Boolean(localMembership),
+        },
+      }, deps)
       return local.status === 'allowed' ? { ...local, recheckBy: null }
         : local.status === 'unavailable' ? local : { status: 'denied', interactionRequired: false }
     }

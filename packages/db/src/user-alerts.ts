@@ -1,5 +1,10 @@
 import type { Prisma } from '@prisma/client'
-import { alertReaderWhere, alertAdministratorWhere, type UserAlertVisibilityInput } from './user-alert-authority.js'
+import {
+  alertReaderWhere,
+  alertAdministratorWhere,
+  filterAlertArmsByKinds,
+  type UserAlertVisibilityInput,
+} from './user-alert-authority.js'
 import { readerAlertsWhere } from './user-alert-bounds.js'
 import { visibleTriggerWhere } from './trigger-visibility.js'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
@@ -26,12 +31,8 @@ const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
  * organisation, or the reader's own alerts where it has none
  * (`readerAlertsWhere`) — so no arm asks about another organisation's rows.
  */
-export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput => ({
-  organizationId: input.organizationId,
-  userId: input.userId,
-  ...alertReaderWhere(input),
-  ...(input.teamId ? { AND: [userAlertTeamWhere(input.teamId, input)] } : {}),
-  OR: [
+export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput => {
+  const kindArms = filterAlertArmsByKinds([
     {
       kind: 'task_set_health',
       taskSet: { is: {
@@ -485,5 +486,13 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
     },
     ...connectionHealthAlertVisibility(input),
     ...billingAlertVisibility(input),
-  ],
-})
+  ], input.onlyKinds)
+  const andClauses: Prisma.UserAlertWhereInput[] = [kindArms]
+  if (input.teamId) andClauses.push(userAlertTeamWhere(input.teamId, input))
+  return {
+    organizationId: input.organizationId,
+    userId: input.userId,
+    ...alertReaderWhere(input),
+    AND: andClauses,
+  }
+}

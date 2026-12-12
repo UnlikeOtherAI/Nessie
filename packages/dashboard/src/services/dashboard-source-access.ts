@@ -90,53 +90,52 @@ export const assertDashboardSourcesFitAudience = async (
     projectId: string
   },
   sourceIds: string[],
-) => {
+): Promise<Array<{ id: string; kind: string; material: { id: string; accessBasis: unknown } | null }>> => {
   if (dashboard.organizationId !== context.actor.organizationId
     || !await context.membership.isProjectInSelectedTeam(dashboard.projectId)) {
     throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
   }
+  const uniqueSourceIds = [...new Set(sourceIds)]
+  if (uniqueSourceIds.length === 0) return []
   const tx = context.prisma
-  for (const sourceId of sourceIds) {
-    const source = await tx.dashboardDataSource.findFirst({
-      where: { ...dashboardSourceWhere(context), id: sourceId },
-      select: { kind: true, material: { select: { id: true } } },
-    })
-    if (!source || (source.kind === 'static' && !source.material)) {
-      throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
-    }
-  }
-  const materials = await tx.dashboardSourceMaterial.findMany({
-    where: { sourceId: { in: sourceIds }, organizationId: dashboard.organizationId },
-    select: { accessBasis: true, sourceId: true },
+  const sources = await tx.dashboardDataSource.findMany({
+    where: { ...dashboardSourceWhere(context), id: { in: uniqueSourceIds } },
+    select: { id: true, kind: true, material: { select: { id: true, accessBasis: true } } },
   })
+  if (sources.length !== uniqueSourceIds.length || sources.some((source) => source.kind === 'static' && !source.material)) {
+    throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
+  }
+  const materials = sources.flatMap((source) =>
+    source.material ? [{ sourceId: source.id, accessBasis: source.material.accessBasis }] : [],
+  )
   const expectedId = dashboard.projectId
   const expectedScopeType = 'project'
   const integratedScopeIds = new Set<string>()
+  const candidatePublicProjectIds = new Set<string>()
   for (const material of materials) {
     if (!Array.isArray(material.accessBasis)) continue
     for (const scope of material.accessBasis) {
-      if (scope && typeof scope === 'object' && 'scopeType' in scope && 'scopeId' in scope
-        && scope.scopeType === 'channel' && typeof scope.scopeId === 'string') {
-        integratedScopeIds.add(scope.scopeId)
+      if (!scope || typeof scope !== 'object' || !('scopeType' in scope) || !('scopeId' in scope)
+        || typeof scope.scopeId !== 'string') continue
+      if (scope.scopeType === 'channel') integratedScopeIds.add(scope.scopeId)
+      if (scope.scopeType === 'project' && scope.scopeId !== expectedId) {
+        candidatePublicProjectIds.add(scope.scopeId)
       }
     }
   }
-  const integratedChannels = integratedScopeIds.size === 0 ? [] : await tx.channel.findMany({
-    where: { id: { in: [...integratedScopeIds] }, dashboardId: dashboard.id, deletedAt: null },
-    select: { id: true },
-  })
+  const [integratedChannels, publicProjectChecks] = await Promise.all([
+    integratedScopeIds.size === 0 ? Promise.resolve([]) : tx.channel.findMany({
+      where: { id: { in: [...integratedScopeIds] }, dashboardId: dashboard.id, deletedAt: null },
+      select: { id: true },
+    }),
+    candidatePublicProjectIds.size === 0 ? Promise.resolve([]) : Promise.all(
+      [...candidatePublicProjectIds].map(async (projectId) =>
+        (await publicProjectInSelectedTeam(context, projectId)) ? projectId : null,
+      ),
+    ),
+  ])
   const sameAudience = new Set(integratedChannels.map((row) => row.id))
-  const publicProjects = new Set<string>()
-  for (const material of materials) {
-    if (!Array.isArray(material.accessBasis)) continue
-    for (const scope of material.accessBasis) {
-      if (scope && typeof scope === 'object' && 'scopeType' in scope && 'scopeId' in scope
-        && scope.scopeType === 'project' && typeof scope.scopeId === 'string'
-        && scope.scopeId !== expectedId && await publicProjectInSelectedTeam(context, scope.scopeId)) {
-        publicProjects.add(scope.scopeId)
-      }
-    }
-  }
+  const publicProjects = new Set(publicProjectChecks.filter((id): id is string => id !== null))
   for (const material of materials) {
     const basis = Array.isArray(material.accessBasis) ? material.accessBasis : null
     if (!basis || basis.length === 0) {
@@ -169,6 +168,7 @@ export const assertDashboardSourcesFitAudience = async (
       )
     }
   }
+  return sources
 }
 
 /** Read all source-backed text and data together, including dashboard titles and insights. */
@@ -177,16 +177,14 @@ export const assertDashboardSourcesReadableForViewer = async (
   dashboard: { id: string; projectId: string; organizationId: string },
   sourceIds: string[],
 ): Promise<void> => {
-  await assertDashboardSourcesFitAudience(context, dashboard, sourceIds)
-  for (const sourceId of sourceIds) {
-    const source = await context.prisma.dashboardDataSource.findFirst({
-      where: { ...dashboardSourceWhere(context), id: sourceId },
-      select: { kind: true, material: { select: { accessBasis: true } } },
-    })
-    if (!source || (source.kind === 'static'
-      && !await canReadDashboardSourceBasis(context, source.material?.accessBasis, dashboard.id))) {
-      throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
-    }
+  const sources = await assertDashboardSourcesFitAudience(context, dashboard, sourceIds)
+  const staticSources = sources.filter((source) => source.kind === 'static')
+  if (staticSources.length === 0) return
+  const results = await Promise.all(
+    staticSources.map((source) => canReadDashboardSourceBasis(context, source.material?.accessBasis, dashboard.id)),
+  )
+  if (results.some((readable) => !readable)) {
+    throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   }
 }
 
@@ -198,13 +196,16 @@ export const assertDashboardContentReadable = async (
     where: { dashboardId: dashboard.id, organizationId: dashboard.organizationId }, select: { sourceId: true },
   })
   const presentation = DashboardPresentationSchema.parse(dashboard.presentation)
-  await assertDashboardSourcesReadableForViewer(context, dashboard, [...new Set([
+  const verifiedSourceIds = new Set<string>()
+  const currentSourceIds = [...new Set([
     ...widgets.map((row) => row.sourceId), ...presentation.filters.map((row) => row.sourceId),
     ...presentation.attributions.map((row) => row.sourceId),
-  ])])
+  ])]
+  await assertDashboardSourcesReadableForViewer(context, dashboard, currentSourceIds)
+  for (const id of currentSourceIds) verifiedSourceIds.add(id)
   // The permanent shared conversation retains earlier derived data even when
   // its widget is removed. Scan its entire source floor without retaining the
-  // growing history or a growing source-id set in memory.
+  // growing history, skipping sources already verified in earlier batches.
   const batchSize = 100
   let beforeVersion: number | undefined
   for (;;) {
@@ -214,7 +215,7 @@ export const assertDashboardContentReadable = async (
       select: { widgets: true, presentation: true, versionNumber: true },
       orderBy: { versionNumber: 'desc' }, take: batchSize,
     })
-    const sourceIds = new Set<string>()
+    const uncheckedSourceIds = new Set<string>()
     for (const version of versions) {
       const previous = DashboardPresentationSchema.safeParse(version.presentation)
       if (!Array.isArray(version.widgets) || !previous.success) {
@@ -227,12 +228,19 @@ export const assertDashboardContentReadable = async (
         if (!definition.success) {
           throw new DashboardServiceError(409, 'DASHBOARD_HISTORY_INVALID', 'dashboard history needs review')
         }
-        sourceIds.add(definition.data.sourceId)
+        if (!verifiedSourceIds.has(definition.data.sourceId)) uncheckedSourceIds.add(definition.data.sourceId)
       }
-      for (const filter of previous.data.filters) sourceIds.add(filter.sourceId)
-      for (const attribution of previous.data.attributions) sourceIds.add(attribution.sourceId)
+      for (const filter of previous.data.filters) {
+        if (!verifiedSourceIds.has(filter.sourceId)) uncheckedSourceIds.add(filter.sourceId)
+      }
+      for (const attribution of previous.data.attributions) {
+        if (!verifiedSourceIds.has(attribution.sourceId)) uncheckedSourceIds.add(attribution.sourceId)
+      }
     }
-    await assertDashboardSourcesReadableForViewer(context, dashboard, [...sourceIds])
+    if (uncheckedSourceIds.size > 0) {
+      await assertDashboardSourcesReadableForViewer(context, dashboard, [...uncheckedSourceIds])
+      for (const id of uncheckedSourceIds) verifiedSourceIds.add(id)
+    }
     if (versions.length < batchSize) break
     beforeVersion = versions[versions.length - 1]!.versionNumber
   }

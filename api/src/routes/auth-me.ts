@@ -30,14 +30,16 @@ export const registerAuthMeRoute = (app: FastifyInstance, deps: AuthMeDeps): voi
     if (authenticatedState.authority === 'organization' && !authenticatedState.selectedTeamAdmitted) {
       return sendApiError(reply, 401, 'REFRESH_REAUTH_REQUIRED', 'Renew your session to verify your current team access.')
     }
-    const me = await buildMeResponse(
-      prisma, authenticatedState.user, authenticatedState.claims, config,
-      { assuranceResolver: deps.uoaAssuranceResolver,
-        admittedActor: authenticatedState.actorContext },
-    )
     // Where this read comes from, for prefilling a choice such as a new organisation's billing region. Read
     // afresh on every call and never stored.
-    const detectedCountry = await visitorCountry(request.ip)
+    const [me, detectedCountry] = await Promise.all([
+      buildMeResponse(
+        prisma, authenticatedState.user, authenticatedState.claims, config,
+        { assuranceResolver: deps.uoaAssuranceResolver,
+          admittedActor: authenticatedState.actorContext },
+      ),
+      visitorCountry(request.ip),
+    ])
     return createApiResponse(MeResponseSchema.parse({ ...me, detectedCountry }))
   })
 }

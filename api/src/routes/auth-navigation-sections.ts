@@ -9,7 +9,7 @@ import type { RouteDeps } from './types.js'
 
 export const registerNavigationSectionRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   app.patch('/api/auth/me/navigation-sections', async (request, reply) => {
-    const state = await deps.authenticateRequest(request, reply)
+    const state = request.authenticatedState ?? await deps.authenticateRequest(request, reply)
     if (!state) return reply
     const body = parseInput(UpdateNavigationSectionsSchema, request.body, reply)
     if (!body) return reply

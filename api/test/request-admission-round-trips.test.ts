@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
+import { createUoaHumanAdmission } from '@nessie/runtime'
 import { issueSessionToken } from '../src/auth/session.js'
 import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
 
@@ -30,20 +31,28 @@ const roundTripCounter = () => {
 type World = { user: boolean; revoked: boolean; session: boolean; organization: 'local' | 'uoa' | null;
   team: boolean; member: boolean }
 
-const harness = (world: World, counter = roundTripCounter()) => {
+const harness = (world: World, options: { withHumanAuthority?: boolean } = {}, counter = roundTripCounter()) => {
   const prisma = {
     user: { findUnique: () => counter.read(world.user ? { id, tokenVersion: 0,
       uoaSub: world.organization === 'uoa' ? 'uoa-user' : null } : null) },
     refreshToken: { findFirst: () => counter.read(world.session ? { id: 'session-row' } : null) },
     organization: { findUnique: () => counter.read(world.organization === null ? null
       : { externalOrgId: world.organization === 'uoa' ? 'uoa-org' : null }) },
-    team: { findFirst: () => counter.read(world.team ? { id } : null) },
+    team: { findFirst: () => counter.read(world.team
+      ? { id, externalOrgId: world.organization === 'uoa' ? 'uoa-org' : null,
+          externalTeamId: world.organization === 'uoa' ? 'uoa-team' : null, systemManaged: false }
+      : null) },
     organizationMember: {
       findUnique: () => counter.read(world.member ? { role: 'owner', deactivatedAt: null } : null),
+      findFirst: () => counter.read(world.member ? { id } : null),
     },
   } as unknown as PrismaClient
+  const humanAuthority = options.withHumanAuthority
+    ? createUoaHumanAdmission(prisma, { uoaConfigured: false })
+    : undefined
   const admit = createRequestAdmission({ authSecret: secret, getAuthorizationToken, prisma,
-    isSessionRevokedById: () => counter.read(world.revoked) })
+    isSessionRevokedById: () => counter.read(world.revoked),
+    ...(humanAuthority ? { humanAuthority } : {}) })
   return { admit, counter }
 }
 
@@ -54,8 +63,8 @@ const tokenFor = async (uoa: boolean): Promise<string> => (await issueSessionTok
     : { providerId: 'local-bootstrap', providerType: 'local-bootstrap' }),
 }, secret, 60)).token
 
-const admitOnce = async (world: World, uoa: boolean) => {
-  const { admit, counter } = harness(world)
+const admitOnce = async (world: World, uoa: boolean, options: { withHumanAuthority?: boolean } = {}) => {
+  const { admit, counter } = harness(world, options)
   const app = Fastify()
   app.get('/probe', async (request, reply) => {
     const state = await admit(request, reply)
@@ -73,8 +82,12 @@ const admitted: World = { user: true, revoked: false, session: true, organizatio
 test('the local session checks share one database round trip', async () => {
   const local = await admitOnce(admitted, false)
   assert.equal(local.status, 200)
-  // Person, session revocation, session row and organisation together; then the local membership.
-  assert.equal(local.roundTrips, 2)
+  // Person, session revocation, session row, organisation and local membership all share one round trip.
+  assert.equal(local.roundTrips, 1)
+  // Even with human-authority preparation enabled, local admission reuses its prefetched rows in one round trip.
+  const localWithAuthority = await admitOnce(admitted, false, { withHumanAuthority: true })
+  assert.equal(localWithAuthority.status, 200)
+  assert.equal(localWithAuthority.roundTrips, 1)
   // A UOA-bound session also reads its selected team in that one round trip, before any UOA call.
   const bound = await admitOnce({ ...admitted, organization: 'uoa' }, true)
   assert.equal(bound.code, 'UOA_AUTHORIZATION_UNAVAILABLE', 'no human authority is configured in this harness')

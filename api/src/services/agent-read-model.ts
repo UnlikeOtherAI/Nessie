@@ -14,6 +14,7 @@ import {
   buildAccessibleChannelWhere,
   buildDisclosureReadableThreadWhere,
   isSystemManagedAgent,
+  resolveReadableMailboxIds,
 } from '@nessie/team-admin'
 
 import {
@@ -26,7 +27,7 @@ import {
   toTimestamp,
 } from './agent-read-primitives.js'
 import { ACTIVE_RUN_STATUSES } from './run-access.js'
-import { canUserReadRunDerivedRecord } from './run-derived-read.js'
+import { filterReadableRunDerivedIds } from './run-derived-read.js'
 import { loadToolCallAttachments } from './tool-call-attachments.js'
 
 type ToolCallRow = {
@@ -77,12 +78,22 @@ export const loadAgentStatus = async (
   agentId: string,
   options?: { includeSystemManaged?: boolean; visibility?: DisclosureAgentVisibilityScope },
 ): Promise<AgentStatusResponse | null> => {
-  const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
-  const taskVisibilityWhere = options?.visibility
+  const readableMailboxIds = options?.visibility
+    ? await resolveReadableMailboxIds(prisma, {
+        ...options.visibility,
+        includeAllOrgChannels: false,
+        isOrganizationAdmin: options.visibility.includeAllOrgChannels,
+      })
+    : undefined
+  const visibilityWithMailboxes = options?.visibility
+    ? { ...options.visibility, readableMailboxIds }
+    : undefined
+  const runVisibilityWhere = buildAccessibleRunWhere(visibilityWithMailboxes)
+  const taskVisibilityWhere = visibilityWithMailboxes
     ? { run: runVisibilityWhere }
     : {}
-  const messageVisibilityWhere = options?.visibility
-    ? { thread: buildDisclosureReadableThreadWhere(options.visibility) }
+  const messageVisibilityWhere = visibilityWithMailboxes
+    ? { thread: buildDisclosureReadableThreadWhere(visibilityWithMailboxes) }
     : {}
 
   const agent = await prisma.agent.findFirst({
@@ -141,23 +152,34 @@ export const loadAgentStatus = async (
   if (!agent) return null
   if (!options?.includeSystemManaged && isSystemManagedAgent(agent)) return null
 
-  const readableRuns = await filterReadableAgentRuns(prisma, agent.runs, options?.visibility)
+  const childTaskRunIds = options?.visibility
+    ? [...new Set(agent.childAgents.flatMap((child) => child.tasks[0]?.runId ? [child.tasks[0].runId] : []))]
+    : []
+  const [readableRuns, messageChecks, allowedChildRunIds] = await Promise.all([
+    filterReadableAgentRuns(prisma, agent.runs, options?.visibility),
+    Promise.all(agent.messages.map(async (message) => ({
+      message,
+      readable: await canReadAgentMessage(prisma, message, options?.visibility),
+    }))),
+    options?.visibility && childTaskRunIds.length > 0
+      ? filterReadableRunDerivedIds(prisma, {
+          organizationId: options.visibility.organizationId,
+          sourceActor: options.visibility.sourceActor,
+          runIds: childTaskRunIds,
+          uoaIdentity: options.visibility.uoaIdentity,
+          userId: options.visibility.userId,
+        })
+      : Promise.resolve(new Set<string>()),
+  ])
   const latestRun = readableRuns[0]
   const latestToolCall = latestRun?.toolCalls[0]
-  const readableMessages = (await Promise.all(agent.messages.map(async (message) => ({
-    message,
-    readable: await canReadAgentMessage(prisma, message, options?.visibility),
-  })))).filter(({ readable }) => readable).map(({ message }) => message)
-  const readableActiveSubAgents = await Promise.all(agent.childAgents.map(async (childAgent) => {
+  const readableMessages = messageChecks.filter(({ readable }) => readable).map(({ message }) => message)
+  const readableActiveSubAgents = agent.childAgents.map((childAgent) => {
     const childTask = childAgent.tasks[0]
-    if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
-      organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
-      runId: childTask.runId,
-      uoaIdentity: options.visibility.uoaIdentity,
-      userId: options.visibility.userId,
-    }))) return null
+    if (!childTask || !options?.visibility) return null
+    if (childTask.runId && !allowedChildRunIds.has(childTask.runId)) return null
     return { childAgent, childTask }
-  }))
+  })
   const latestMessage = readableMessages[0]
   const isActiveRun =
     latestRun !== undefined
@@ -206,8 +228,18 @@ export const loadAgentActivity = async (
   agentId: string,
   options?: { includeSystemManaged?: boolean; visibility?: DisclosureAgentVisibilityScope },
 ): Promise<AgentActivityResponse | null> => {
-  const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
-  const taskVisibilityWhere = options?.visibility
+  const readableMailboxIds = options?.visibility
+    ? await resolveReadableMailboxIds(prisma, {
+        ...options.visibility,
+        includeAllOrgChannels: false,
+        isOrganizationAdmin: options.visibility.includeAllOrgChannels,
+      })
+    : undefined
+  const visibilityWithMailboxes = options?.visibility
+    ? { ...options.visibility, readableMailboxIds }
+    : undefined
+  const runVisibilityWhere = buildAccessibleRunWhere(visibilityWithMailboxes)
+  const taskVisibilityWhere = visibilityWithMailboxes
     ? { run: runVisibilityWhere }
     : {}
 
@@ -250,20 +282,30 @@ export const loadAgentActivity = async (
   if (!agent) return null
   if (!options?.includeSystemManaged && isSystemManagedAgent(agent)) return null
 
-  const readableRuns = await filterReadableAgentRuns(prisma, agent.runs, options?.visibility)
+  const childTaskRunIds = options?.visibility
+    ? [...new Set(agent.childAgents.flatMap((child) => child.tasks[0]?.runId ? [child.tasks[0].runId] : []))]
+    : []
+  const [readableRuns, allowedChildRunIds] = await Promise.all([
+    filterReadableAgentRuns(prisma, agent.runs, options?.visibility),
+    options?.visibility && childTaskRunIds.length > 0
+      ? filterReadableRunDerivedIds(prisma, {
+          organizationId: options.visibility.organizationId,
+          sourceActor: options.visibility.sourceActor,
+          runIds: childTaskRunIds,
+          uoaIdentity: options.visibility.uoaIdentity,
+          userId: options.visibility.userId,
+        })
+      : Promise.resolve(new Set<string>()),
+  ])
   const currentRun = readableRuns.find(
     (run) => run.status === 'running' || run.status === 'pending',
   )
-  const readableChildTasks = await Promise.all(agent.childAgents.map(async (childAgent) => {
+  const readableChildTasks = agent.childAgents.map((childAgent) => {
     const childTask = childAgent.tasks[0]
-    if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
-      organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
-      runId: childTask.runId,
-      uoaIdentity: options.visibility.uoaIdentity,
-      userId: options.visibility.userId,
-    }))) return null
+    if (!childTask || !options?.visibility) return null
+    if (childTask.runId && !allowedChildRunIds.has(childTask.runId)) return null
     return { childAgent, childTask }
-  }))
+  })
   const recentToolCalls = readableRuns
     .flatMap((run) => run.toolCalls)
     .sort(
@@ -322,7 +364,16 @@ export const loadAgentRunFailures = async (
     visibility?: DisclosureAgentVisibilityScope
   },
 ): Promise<AgentRunFailureRecord[]> => {
-  const runVisibilityWhere = buildAccessibleRunWhere(options?.visibility)
+  const readableMailboxIds = options?.visibility
+    ? await resolveReadableMailboxIds(prisma, {
+        ...options.visibility,
+        includeAllOrgChannels: false,
+        isOrganizationAdmin: options.visibility.includeAllOrgChannels,
+      })
+    : undefined
+  const runVisibilityWhere = buildAccessibleRunWhere(
+    options?.visibility ? { ...options.visibility, readableMailboxIds } : undefined,
+  )
   const runs = await prisma.run.findMany({
     orderBy: { finishedAt: 'desc' },
     select: { finishedAt: true, id: true },

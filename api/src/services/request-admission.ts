@@ -6,6 +6,7 @@ import {
   prepareActorHumanAuthority,
   retireUoaOrgMeRequestScope,
   type HumanAuthorityAdmission,
+  type HumanAuthorityPrefetched,
 } from '@nessie/runtime'
 
 import {
@@ -83,11 +84,16 @@ export const getAuthorizationToken = (request: FastifyRequest): string | null =>
  */
 const admitUoaSelectedTeam = async (
   humanAuthority: HumanAuthorityAdmission, actor: AuthorizedActionContext, reusable: boolean,
+  prefetched?: HumanAuthorityPrefetched,
 ): Promise<{ ok: true; actorContext: AuthorizedActionContext } | Refusal> => {
   const uoaReadScope = reusable ? createUoaOrgMeRequestScope() : undefined
   let attached = false
   try {
-    const prepared = await prepareActorHumanAuthority(humanAuthority, actor, { fresh: !reusable, uoaReadScope })
+    const prepared = await prepareActorHumanAuthority(humanAuthority, actor, {
+      fresh: !reusable,
+      uoaReadScope,
+      ...(prefetched ? { prefetched } : {}),
+    })
     if (prepared.decision.status === 'unavailable') return UOA_UNAVAILABLE
     const entitlements = prepared.decision.status === 'allowed' ? prepared.decision.entitlements : undefined
     const role = entitlements?.kind === 'uoa' ? mapUoaMemberRole(entitlements.organizationRole) : null
@@ -140,14 +146,25 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     // Their refusals are still decided in this order: person, token version, session, organisation, team.
     const { claims } = verification
     const identity = claims.uoaIdentity
-    const [user, sessionRevoked, sessionActive, organization, selected] = await Promise.all([
+    const [user, sessionRevoked, sessionActive, organization, selected, localMembership] = await Promise.all([
       deps.prisma.user.findUnique({ where: { id: claims.sub } }),
       deps.isSessionRevokedById(claims.sid),
       hasActiveUserSession(deps.prisma, claims.sub, claims.sid),
       deps.prisma.organization.findUnique({ where: { id: claims.org }, select: { externalOrgId: true } }),
-      identity ? deps.prisma.team.findFirst({ where: { id: claims.team,
-        project: { organizationId: claims.org }, externalOrgId: identity.organizationId,
-        externalTeamId: identity.teamId, systemManaged: false }, select: { id: true } }) : null,
+      identity
+        ? deps.prisma.team.findFirst({ where: { id: claims.team,
+            project: { organizationId: claims.org }, externalOrgId: identity.organizationId,
+            externalTeamId: identity.teamId, systemManaged: false },
+            select: { id: true, externalOrgId: true, externalTeamId: true, systemManaged: true } })
+        : (deps.humanAuthority && claims.team
+            ? deps.prisma.team.findFirst({ where: { id: claims.team, project: { organizationId: claims.org } },
+                select: { externalOrgId: true, externalTeamId: true, systemManaged: true } })
+            : null),
+      !identity
+        ? deps.prisma.organizationMember.findUnique({ where: { organizationId_userId: {
+            organizationId: claims.org, userId: claims.sub,
+          } }, select: { role: true, deactivatedAt: true } })
+        : null,
     ])
     if (!user) return reject(401, 'USER_NOT_FOUND', 'User no longer exists')
 
@@ -176,9 +193,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       if (user.uoaSub || verification.claims.uoaIdentity || verification.claims.providerType === 'uoa') {
         return reject(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
       }
-      const membership = await deps.prisma.organizationMember.findUnique({ where: { organizationId_userId: {
-        organizationId: verification.claims.org, userId: verification.claims.sub,
-      } }, select: { role: true, deactivatedAt: true } })
+      const membership = localMembership
       if (!membership?.role) return reject(403, 'NOT_A_MEMBER', 'Your access to this organisation is not active.')
       if (membership.deactivatedAt) return reject(403, 'ACCOUNT_DEACTIVATED',
         'Your access to this organisation has been deactivated')
@@ -217,13 +232,31 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       actorContext.actionContext.uoaTeamRoles = authorization.teamRoles ?? {}
     } else if (organization.externalOrgId) {
       if (!deps.humanAuthority) return reject(UOA_UNAVAILABLE.status, UOA_UNAVAILABLE.code, UOA_UNAVAILABLE.message)
-      const admitted = await admitUoaSelectedTeam(deps.humanAuthority, actorContext, reusableRequest(request))
+      const prefetchedTeam = selected && identity
+        ? {
+            externalOrgId: selected.externalOrgId ?? identity.organizationId,
+            externalTeamId: selected.externalTeamId ?? identity.teamId,
+            systemManaged: selected.systemManaged ?? false,
+          }
+        : null
+      const admitted = await admitUoaSelectedTeam(deps.humanAuthority, actorContext, reusableRequest(request), {
+        organization,
+        principal: { uoaSub: user.uoaSub },
+        team: prefetchedTeam,
+      })
       if (!admitted.ok) return reject(admitted.status, admitted.code, admitted.message)
       actorContext = admitted.actorContext
     } else if (deps.humanAuthority && actorContext.tenant.teamId) {
       // Local handlers consume the same request-owned receipt as UOA handlers.
       // Membership is checked again when a handler uses it under its write lock.
-      const prepared = await prepareActorHumanAuthority(deps.humanAuthority, actorContext)
+      const prepared = await prepareActorHumanAuthority(deps.humanAuthority, actorContext, {
+        prefetched: {
+          organization,
+          principal: { uoaSub: user.uoaSub },
+          team: selected,
+          localActiveMember: true,
+        },
+      })
       if (prepared.decision.status === 'unavailable') return reject(503, 'AUTHORIZATION_UNAVAILABLE',
         'Your team access could not be verified. Please retry.')
       if (!prepared.actorContext && request.routeOptions.config.sessionAuthority !== 'organization') {

@@ -141,54 +141,45 @@ export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: Huma
     teamId: string,
     sourceActor?: AuthorizedActionContext,
   ): Promise<WsScope[]> => {
-    const authorizedScopes: WsScope[] = []
-
-    for (const scope of withSessionTeamScope(scopes, teamId)) {
-      if (scope.kind === 'organization' || scope.kind === 'executor_inventory' || scope.kind === 'team') {
-        if (scope.organizationId === parseOrganizationId(tenantOrganizationId)) {
-          authorizedScopes.push(scope)
+    const parsedOrgId = parseOrganizationId(tenantOrganizationId)
+    const parsedUserId = parseUserId(userId)
+    const normalized = withSessionTeamScope(scopes, teamId)
+    const results = await Promise.all(
+      normalized.map(async (scope): Promise<WsScope | null> => {
+        if (scope.kind === 'organization' || scope.kind === 'executor_inventory' || scope.kind === 'team') {
+          return scope.organizationId === parsedOrgId ? scope : null
         }
-        continue
-      }
-
-      if (scope.kind === 'channel') {
-        if (await getVisibleChannel(userId, tenantOrganizationId, scope.channelId, teamId, sourceActor)) {
-          authorizedScopes.push(scope)
+        if (scope.kind === 'channel') {
+          return (await getVisibleChannel(userId, tenantOrganizationId, scope.channelId, teamId, sourceActor))
+            ? scope
+            : null
         }
-        continue
-      }
-
-      if (scope.kind === 'user') {
-        if (
-          scope.userId === parseUserId(userId)
-          && scope.organizationId === parseOrganizationId(tenantOrganizationId)
-        ) {
-          authorizedScopes.push(scope)
+        if (scope.kind === 'user') {
+          return scope.userId === parsedUserId && scope.organizationId === parsedOrgId ? scope : null
         }
-        continue
-      }
-
-      if (scope.kind === 'dashboard') {
-        if (await canAccessDashboardRealtimeEvent({
-          dashboardId: scope.dashboardId,
-          sourceActor,
-          organizationId: tenantOrganizationId,
-          teamId,
-          userId,
-        })) {
-          authorizedScopes.push(scope)
+        if (scope.kind === 'dashboard') {
+          return (await canAccessDashboardRealtimeEvent({
+            dashboardId: scope.dashboardId,
+            sourceActor,
+            organizationId: tenantOrganizationId,
+            teamId,
+            userId,
+          }))
+            ? scope
+            : null
         }
-        continue
-      }
+        // A connection carries its session's team: an agent's events reach only
+        // a viewer who sees that agent inside it (docs/standards/team-model.md).
+        if (scope.kind === 'agent') {
+          return (await isAgentVisibleToUser(userId, tenantOrganizationId, teamId, scope.agentId, sourceActor))
+            ? scope
+            : null
+        }
+        return null
+      }),
+    )
 
-      // A connection carries its session's team: an agent's events reach only
-      // a viewer who sees that agent inside it (docs/standards/team-model.md).
-      if (scope.kind === 'agent' && await isAgentVisibleToUser(userId, tenantOrganizationId, teamId, scope.agentId, sourceActor)) {
-        authorizedScopes.push(scope)
-      }
-    }
-
-    return authorizedScopes
+    return results.filter((scope): scope is WsScope => scope !== null)
   }
 
   // Project access, inside the session's selected team: an org owner or admin

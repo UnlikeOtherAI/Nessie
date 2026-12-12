@@ -108,17 +108,19 @@ export const buildKnowledgeRoot = async (
   // Everything here is the selected team's; a viewer without one has no root.
   const team = viewer.team
   if (!team) throw new Error('The Documents root requires a selected team')
-  const myDocs = await ensureMyDocsSpace(prisma, {
-    organizationId: input.organizationId,
-    projectId: input.projectId,
-    teamId: team.teamId,
-    userId: input.userId,
-  })
-  const myDocsSpace = await provider.getSpace(input.organizationId, myDocs.spaceId)
-  if (!myDocsSpace) throw new Error('My Documents space could not be loaded after provisioning')
-
   const accessible = input.accessibleProjectIds
-  const [projects, agentPage, sharedPage, sharedWithMeCount] = await Promise.all([
+  const [myDocsResult, projects, agentPage, sharedPage, sharedWithMeCount] = await Promise.all([
+    (async () => {
+      const myDocs = await ensureMyDocsSpace(prisma, {
+        organizationId: input.organizationId,
+        projectId: input.projectId,
+        teamId: team.teamId,
+        userId: input.userId,
+      })
+      const myDocsSpace = await provider.getSpace(input.organizationId, myDocs.spaceId)
+      if (!myDocsSpace) throw new Error('My Documents space could not be loaded after provisioning')
+      return { myDocs, myDocsSpace }
+    })(),
     accessible !== 'all' && accessible.length === 0 ? [] : prisma.project.findMany({
       where: {
         organizationId: input.organizationId,
@@ -155,6 +157,7 @@ export const buildKnowledgeRoot = async (
       },
     }),
   ])
+  const { myDocs, myDocsSpace } = myDocsResult
 
   // Existing folders are a single read, including membership facts. Only a
   // missing folder enters the advisory-locked ensure: concurrent first reads
@@ -206,13 +209,18 @@ export const buildKnowledgeRoot = async (
   const missingProjectSpaceIds = Array.from(projectSpaceIdByProjectId.values()).filter(
     (id) => !readableById.has(id),
   )
-  const loadedProjectSpaces = await mapInBatches(
-    missingProjectSpaceIds,
-    ROOT_PROVISION_BATCH,
-    (id) => provider.getSpace(input.organizationId, id),
-  )
+  const loadedProjectSpaces = missingProjectSpaceIds.length === 0
+    ? []
+    : (await prisma.knowledgeSpace.findMany({
+        where: {
+          id: { in: missingProjectSpaceIds },
+          organizationId: input.organizationId,
+          deletedAt: null,
+        },
+        include: spaceInclude,
+      })).map(mapSpace)
   for (const space of loadedProjectSpaces) {
-    if (space) readableById.set(space.id, space)
+    readableById.set(space.id, space)
   }
 
   const projectRows = projects

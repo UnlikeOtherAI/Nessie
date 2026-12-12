@@ -98,6 +98,7 @@ export const canUserReadRunDerivedRecord = async (
     select: {
       agentId: true,
       id: true,
+      basisScopes: { select: { scopeType: true, scopeId: true } },
       thread: { select: { channelId: true, channel: { select: {
         systemChannelType: true, agentMailbox: { select: { id: true, teamId: true } },
       } }, emailConversation: { select: { id: true } } } },
@@ -133,13 +134,116 @@ export const canUserReadRunDerivedRecord = async (
     userId: input.userId,
   }))) return false
 
-  return canUserReadRunBasis(prisma, {
+  if (run.basisScopes.length === 0) return true
+  return canUserReadDisclosureBasis(prisma, {
+    agentId: run.agentId,
+    basis: run.basisScopes,
+    channelId: run.thread.channelId,
+    messageId: null,
     organizationId: input.organizationId,
-    runId: run.id,
     sourceActor: input.sourceActor, liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })
+}
+
+/**
+ * Batched equivalent of `canUserReadRunDerivedRecord`: evaluates a whole page
+ * of distinct `runId`s in one `run.findMany` query instead of N×2–3 queries.
+ */
+export const filterReadableRunDerivedIds = async (
+  prisma: RunDisclosurePrisma,
+  input: {
+    organizationId: string
+    runIds: readonly string[]
+    sourceActor?: AuthorizedActionContext
+    liveEntitlements?: LiveEntitlements
+    uoaIdentity: UoaSessionIdentity | undefined
+    userId: string
+  },
+): Promise<Set<string>> => {
+  const uniqueRunIds = [...new Set(input.runIds)]
+  if (uniqueRunIds.length === 0) return new Set()
+  if (input.liveEntitlements
+    && !liveEntitlementsMatchReader(input.liveEntitlements, input.organizationId, input.userId)) return new Set()
+  const source = input.sourceActor
+  const teamId = source?.tenant.teamId ?? source?.actionContext.teamId
+  if (source && (!teamId || source.tenant.organizationId !== input.organizationId
+    || (source.actor.actorType === 'user' ? source.actor.actorId : source.actionContext.effectiveUserId) !== input.userId
+    || source.tenant.teamId && source.actionContext.teamId
+      && source.tenant.teamId !== source.actionContext.teamId)) return new Set()
+
+  const runs = await prisma.run.findMany({
+    where: {
+      id: { in: uniqueRunIds },
+      thread: {
+        channel: {
+          organizationId: input.organizationId,
+          ...(teamId ? channelInTeamWhere(teamId) : {}),
+          OR: [
+            { visibility: 'public' },
+            { members: { some: { userId: input.userId } } },
+            { systemChannelType: 'agent_email', agentMailbox: { isNot: null } },
+          ],
+        },
+      },
+    },
+    select: {
+      agentId: true,
+      id: true,
+      basisScopes: { select: { scopeType: true, scopeId: true } },
+      thread: { select: { channelId: true, channel: { select: {
+        systemChannelType: true, agentMailbox: { select: { id: true, teamId: true } },
+      } }, emailConversation: { select: { id: true } } } },
+      triggerMessage: {
+        select: {
+          basisScopes: { select: { scopeId: true, scopeType: true } },
+          disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+          id: true,
+        },
+      },
+    },
+  })
+
+  const allowed = new Set<string>()
+  const checks = await Promise.all(runs.map(async (run) => {
+    const mailbox = run.thread.channel?.agentMailbox
+    const mailThread = run.thread.channel?.systemChannelType === 'agent_email' || run.thread.emailConversation
+    if (mailbox && mailThread && !await canReadAgentMailbox(prisma as PrismaClient, {
+      mailboxId: mailbox.id, teamId: mailbox.teamId, organizationId: input.organizationId,
+      userId: input.userId, uoaIdentity: input.uoaIdentity,
+    }, { liveEntitlements: input.liveEntitlements })) return null
+
+    const trigger = run.triggerMessage
+    if (trigger && trigger.basisScopes.length > 0 && !(await canUserReadDisclosureBasis(prisma, {
+      agentId: run.agentId,
+      basis: trigger.basisScopes,
+      channelId: run.thread.channelId,
+      disclosureSources: trigger.disclosureSources,
+      messageId: trigger.id,
+      organizationId: input.organizationId,
+      sourceActor: input.sourceActor, liveEntitlements: input.liveEntitlements,
+      uoaIdentity: input.uoaIdentity,
+      userId: input.userId,
+    }))) return null
+
+    if (run.basisScopes.length > 0 && !(await canUserReadDisclosureBasis(prisma, {
+      agentId: run.agentId,
+      basis: run.basisScopes,
+      channelId: run.thread.channelId,
+      messageId: null,
+      organizationId: input.organizationId,
+      sourceActor: input.sourceActor, liveEntitlements: input.liveEntitlements,
+      uoaIdentity: input.uoaIdentity,
+      userId: input.userId,
+    }))) return null
+
+    return run.id
+  }))
+  for (const id of checks) {
+    if (id) allowed.add(id)
+  }
+  return allowed
 }
 
 /**

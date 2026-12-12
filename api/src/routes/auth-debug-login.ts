@@ -43,7 +43,7 @@ export const registerAuthDebugLoginRoutes = (
   }
   const issue = async (request: FastifyRequest, reply: FastifyReply) => {
     if (!(await guard(request, reply))) return reply
-    const source = await deps.authenticateRequest(request, reply)
+    const source = request.authenticatedState ?? await deps.authenticateRequest(request, reply)
     if (!source) return reply
     const body = parseInput(issueSchema, request.body, reply)
     if (!body) return reply
