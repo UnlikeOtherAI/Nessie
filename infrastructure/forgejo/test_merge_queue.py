@@ -502,6 +502,39 @@ class Journey(unittest.TestCase):
         self.tick()
         self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/main"))
 
+    def test_priority_primary_does_not_restart_unchanged_secondary(self):
+        self.forgejo = FakeForgejo([pull(1, labels=["priority"]), pull(2)])
+        self.repository = FakeRepository()
+        self.state["verified"] = "main0"
+        self.tick()
+        self.finish(6)
+        original = self.state["secondary"]
+        for _ in range(3):
+            self.tick()
+        self.assertIs(self.state["secondary"], original)
+        self.assertEqual(self.repository.composed, 2)
+        self.forgejo.pulls[1] = pull(2, "new-head")
+        self.tick()
+        self.assertEqual(self.state["secondary"]["prs"][0]["head"], "new-head")
+        self.assertEqual(self.repository.composed, 3)
+
+    def test_failed_speculation_is_judged_once_after_promotion(self):
+        self.forgejo = FakeForgejo([pull(1, labels=["priority"]), pull(2)])
+        self.repository = FakeRepository()
+        self.state["verified"] = "main0"
+        self.tick()
+        self.runs += 1
+        self.db.execute("INSERT INTO action_run VALUES (?, 1, ?, 'ci.yml', 'push', ?, ?, 2)",
+                        (self.runs, self.runs, "refs/heads/queue/lane-2", self.state["secondary"]["sha"]))
+        self.tick()
+        self.tick()
+        self.assertEqual(self.repository.composed, 2)
+        self.assertNotIn(("label", 2, "queue-failed"), self.forgejo.events)
+        self.finish(1)
+        self.tick()
+        self.tick()
+        self.assertIn(("label", 2, "queue-failed"), self.forgejo.events)
+
     def test_two_prs_verify_side_by_side_and_speculative_lane_promotes_on_merge(self):
         self.forgejo = FakeForgejo([pull(1)])
         self.repository = FakeRepository()

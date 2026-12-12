@@ -8,8 +8,7 @@ on:
   # Build-1's merge queue pushes candidate branches under `queue/**` (up to two
   # lanes side by side: `queue/main` / `queue/full` and `queue/lane-2`).
   # Production Docker images are built post-merge by `.github/workflows/publish-images.yml`
-  # (and uncached on the nightly schedule below), keeping PR CI fast (<= 30 min
-  # even with two PRs running side by side on build-1).
+  # and on the nightly schedule below.
   # See docs/standards/forgejo.md → "The merge queue".
   push:
     branches: ["queue/**"]
@@ -58,6 +57,7 @@ jobs:
     outputs:
       full: ${{ steps.scope.outputs.full }}
       is_pr_ci: ${{ steps.scope.outputs.is_pr_ci }}
+      pr_diff: ${{ steps.scope.outputs.pr_diff }}
       code: ${{ steps.scope.outputs.code }}
       admin_e2e: ${{ steps.scope.outputs.admin_e2e }}
       image_app: ${{ steps.scope.outputs.image_app }}
@@ -394,10 +394,7 @@ jobs:
         if: needs.scope.outputs.admin_e2e == '1'
         run: pnpm --filter @nessie/admin run typecheck:e2e
 
-  # Lightweight API test preparation (runs in parallel with `build`, ZERO
-  # workspace compilation, ZERO 2 GB node_modules tarball!). Computes cached
-  # component pass keys, builds a packed shard matrix (max 3 shards), and
-  # snapshots ONLY the ~300 KB pre-migrated SQL schema.
+  # Prepare the API test matrix and schema in parallel with the build.
   prepare-api-tests:
     name: Prepare API tests
     needs: scope
@@ -443,6 +440,7 @@ jobs:
       - name: Compute per-component API pass keys
         id: keys
         env:
+          CI_BYPASS_API_CACHE: ${{ needs.scope.outputs.pr_diff != '' && '1' || '' }}
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
         run: node scripts/ci-tests.mjs --api-pass-keys
 
@@ -533,7 +531,7 @@ jobs:
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           COMPONENT_PASS_KEYS: ${{ steps.keys.outputs.component_keys }}
           BYPASS_CACHE: ${{ steps.keys.outputs.bypass_cache }}
-          CI_MAX_API_SHARDS: '12'
+          CI_MAX_API_SHARDS: ${{ needs.scope.outputs.pr_diff != '' && '1' || '12' }}
           CI_API_MODE: ${{ needs.scope.outputs.is_pr_ci == '1' && 'db' || 'all' }}
           CACHE_HIT_FOUNDATION: ${{ steps.pass_foundation.outputs.cache-hit }}
           CACHE_HIT_AGENTS: ${{ steps.pass_agents.outputs.cache-hit }}
@@ -635,6 +633,7 @@ jobs:
       - name: Run worker unit tests
         if: needs.scope.outputs.test_worker_unit == '1'
         env:
+          CI_PR_DIFF: ${{ needs.scope.outputs.pr_diff }}
           CI_TEST_GROUP: worker-unit
           AFFECTED_WORKER_COMPONENTS: ${{ needs.scope.outputs.affected_worker_components }}
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
@@ -643,6 +642,7 @@ jobs:
       - name: Run API pure unit tests (DB-free)
         if: needs.scope.outputs.is_pr_ci == '1' && needs.prepare-api-tests.outputs.has_shards == 'true' && needs.prepare-api-tests.outputs.split_api_unit != 'true'
         env:
+          CI_PR_DIFF: ${{ needs.scope.outputs.pr_diff }}
           UNCACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.uncached_components }}
         run: node scripts/ci-tests.mjs --api-unit-tests
 
@@ -690,11 +690,11 @@ jobs:
 
       - name: Run API pure unit tests (DB-free)
         env:
+          CI_PR_DIFF: ${{ needs.scope.outputs.pr_diff }}
           UNCACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.uncached_components }}
         run: node scripts/ci-tests.mjs --api-unit-tests
 
-  # Dynamic packed API DB shards (max 3 shards instead of 20!). Uses warm
-  # `actions/cache` node_modules + localhost Turbo `dist/` + 300 KB SQL schema.
+  # One focused DB job per PR. Full audits use up to twelve shards.
   api-shards:
     name: Test api ${{ matrix.shard_label }}
     needs: [scope, build, prepare-api-tests]
@@ -782,6 +782,7 @@ jobs:
 
       - name: Run API tests
         env:
+          CI_PR_DIFF: ${{ needs.scope.outputs.pr_diff }}
           CI_API_COMPONENT: ${{ matrix.component }}
           CI_TEST_SHARD: ${{ matrix.shard }}
           CI_API_MODE: ${{ matrix.mode }}
@@ -804,7 +805,7 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
-  # @nessie/team-admin DB-free unit tests (160 files, ~45s, NO Postgres!)
+  # Team administration unit tests run without Postgres.
   team-admin-unit:
     name: Test team-admin (unit)
     needs: [scope, build]
@@ -838,11 +839,11 @@ jobs:
           pnpm --filter @nessie/api prisma:generate
           pnpm exec turbo run build --filter=@nessie/team-admin^... --concurrency="$COMPILERS"
       - name: Run team-admin unit tests
+        env:
+          CI_PR_DIFF: ${{ needs.scope.outputs.pr_diff }}
         run: pnpm --filter @nessie/team-admin run test:unit
 
-  # @nessie/team-admin DB integration tests (178 files, sharded 2x with
-  # --test-concurrency=3 -> ~4.5 min/shard instead of 15.6 min serial!).
-  # Triggered ONLY when packages/team-admin/ or api/prisma/ changed (or nightly).
+  # Run the DB suite when team administration or Prisma changes.
   team-admin-db:
     name: Test team-admin db (${{ matrix.shard }})
     needs: [scope, build]
@@ -900,6 +901,7 @@ jobs:
           vacuumdb --dbname="$DATABASE_URL" --analyze
       - name: Run team-admin DB shard
         env:
+          CI_PR_DIFF: ${{ needs.scope.outputs.pr_diff }}
           CI_TEST_SHARD: ${{ matrix.shard }}
         run: pnpm --filter @nessie/team-admin run test:db
 
@@ -954,7 +956,7 @@ jobs:
           scripts/turbo-scoped.test.mjs scripts/lint-repo-gates.test.mjs scripts/local-scope.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/api-components.test.mjs
           scripts/worker-components.test.mjs scripts/admin-components.test.mjs admin/scripts/run-tests.test.mjs scripts/lint-migrations.test.mjs scripts/migrate-deploy.test.mjs
           scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
-          scripts/admin-size.test.mjs
+          scripts/admin-size.test.mjs scripts/ci-pr-tests.test.mjs
           scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs scripts/dictation-catalogue.test.mjs
           scripts/apple-dictation-profile.test.mjs
 
@@ -1102,7 +1104,8 @@ jobs:
           EXPECT_EXECUTOR_TESTS: ${{ needs.scope.outputs.test_executors }}
           HAS_SHARDS: ${{ needs.prepare-api-tests.outputs.has_shards }}
           CI_API_SHARDS_PER_COMPONENT: '1'
-          CI_SPLIT_SERIAL_API_SHARDS: '1'
+          CI_SPLIT_SERIAL_API_SHARDS: ${{ needs.scope.outputs.pr_diff != '' && '0' || '1' }}
+          CI_PR_DIFF: ${{ needs.scope.outputs.pr_diff }}
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           CACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.cached_components }}
           COMPONENT_PASS_KEYS: ${{ needs.prepare-api-tests.outputs.component_keys }}

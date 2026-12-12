@@ -4,6 +4,7 @@ import { readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createDbTestClassifier } from '../../../api/scripts/run-api-component.mjs'
+import { focusedTests } from '../../../scripts/ci-pr-tests.mjs'
 
 const defaultPackageRoot = fileURLToPath(new URL('../', import.meta.url))
 const VALID_MODES = new Set(['all', 'unit', 'db'])
@@ -64,7 +65,8 @@ export function buildTeamAdminTestPlan(rawArgs, env = process.env, packageRoot =
   }
   const normalizedShard = validateShard(shard ?? env.CI_TEST_SHARD)
   const resolvedRoot = resolve(packageRoot)
-  const allFiles = walkTestFiles(resolve(resolvedRoot, 'test'), resolvedRoot)
+  const allFiles = focusedTests(walkTestFiles(resolve(resolvedRoot, 'test'), resolvedRoot),
+    'team-admin', resolvedRoot, env.CI_PR_DIFF)
   const isDb = createDbTestClassifier(resolvedRoot)
   const files = mode === 'all'
     ? allFiles
