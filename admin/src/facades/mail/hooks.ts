@@ -54,29 +54,31 @@ export const mailFolderSearch = (address: MailAddress): string =>
 
 export const mailPathWithFolder = (address: MailAddress): string => `${mailPath(address)}${mailFolderSearch(address)}`
 
+const mailComposePath = (
+  address: MailAddress,
+  threadId: string,
+  action: 'reply' | 'forward',
+  messageId: string,
+  replyAll = false,
+) => {
+  const thread = encodeURIComponent(threadId)
+  const message = encodeURIComponent(messageId)
+  const folder = address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''
+  return `${mailPath(address)}/compose?threadId=${thread}&${action}=${message}${replyAll ? '&replyAll=1' : ''}${folder}`
+}
+
 export const mailReplyPath = (
   address: MailAddress,
   message: ConnectedMailMessage,
   mode: MailReplyMode = 'sender',
   threadIdOverride?: string,
-) =>
-  withQueryParams(`${mailPath(address)}/compose`, {
-    threadId: threadIdOverride ?? message.threadId,
-    reply: message.id,
-    replyAll: mode === 'all' ? '1' : undefined,
-    folder: address.folder,
-  })
+) => mailComposePath(address, threadIdOverride ?? message.threadId, 'reply', message.id, mode === 'all')
 
 export const mailForwardPath = (
   address: MailAddress,
   message: ConnectedMailMessage,
   threadIdOverride?: string,
-) =>
-  withQueryParams(`${mailPath(address)}/compose`, {
-    threadId: threadIdOverride ?? message.threadId,
-    forward: message.id,
-    folder: address.folder,
-  })
+) => mailComposePath(address, threadIdOverride ?? message.threadId, 'forward', message.id)
 
 const parseMailFrame = <T>(
   frame: { data?: string },

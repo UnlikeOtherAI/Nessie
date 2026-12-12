@@ -39,6 +39,10 @@ test('both private mail-send approvals use one frozen-draft preview contract', (
   // An email is sent by the button that says so; anything else is approved.
   assert.match(gate, /t\(isMailSend \? 'child\.approvalGate\.send' : 'child\.approvalGate\.approve'\)/)
   assert.match(hooks, /active: boolean/)
-  assert.match(hooks, /removeQueries\(\{ queryKey: approvalKeys\.mailSendDraft\('gmail_draft_send', input\.id\) \}\)/)
+  const mailTools = hooks.match(/const MAIL_SEND_TOOLS[^=]*= \[([^\]]+)\]/)?.[1] ?? ''
+  assert.match(mailTools, /'gmail_draft_send'/)
+  assert.match(mailTools, /'mailbox_send'/)
+  assert.match(hooks, /for \(const tool of MAIL_SEND_TOOLS\) \{\s+queryClient\.removeQueries\(/)
+  assert.match(hooks, /queryKey: approvalKeys\.mailSendDraft\(tool, input\.id\)/)
   assert.doesNotMatch(gate, /inputSummary.*gmail_draft_send/)
 })
