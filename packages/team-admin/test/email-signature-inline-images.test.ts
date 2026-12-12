@@ -98,12 +98,14 @@ test('a person\'s SMTP send carries the signature picture as an inline MIME part
     mailboxConnection: { findFirst: async () => connection },
     mailboxSignatureSetting: { findUnique: async () => ({ enabled: true, agentIdentity: 'agent',
       agentSubtitle: null, contactUserId: null }) },
-    emailSignatureChoice: { findFirst: async () => ({ signature: {
+    operationReceipt: { findUnique: async ({ where }: { where: { scopeKind_scopeId_operationKey: { scopeKind: string } } }) =>
+      where.scopeKind_scopeId_operationKey.scopeKind === 'email_signature_choice' ? { status: 'sig-1' } : null },
+    namedEmailSignature: { findFirst: async () => ({
       bodyMarkdown: `![Logo](/api/attachments/${LOGO})\n**{FULL_NAME}**`, design: null,
-    } }) },
+    }) },
+    emailSignatureTemplate: { findUnique: async () => ({ fields: [] }) },
     organizationMember: { findFirst: async () => ({ organization: { externalOrgId: null },
       user: { displayName: 'Ada' } }) },
-    emailSignatureValue: { findMany: async () => [] },
     emailSignatureImage: { findMany: async () => [{ id: 'pub', attachmentId: LOGO,
       attachment: { mime: 'image/png', sizeBytes: BigInt(PNG.length) } }] },
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({

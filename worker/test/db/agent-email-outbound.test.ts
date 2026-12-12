@@ -275,8 +275,8 @@ runDatabaseTest('a suppressed recipient is refused by the write itself', async (
   const seed = await seedMailbox(prisma)
   const address = `gone-${randomUUID().slice(0, 8)}@example.com`
   try {
-    await prisma.emailSuppression.create({
-      data: { address, occurredAt: new Date(), reason: 'permanent_bounce' },
+    await prisma.operationReceipt.create({
+      data: { scopeKind: 'email_suppression', scopeId: 'global', operationKey: address, expiresAt: new Date(), status: 'permanent_bounce' },
     })
 
     // Deliberately calling the write directly, with no gate in front of it:
@@ -301,7 +301,7 @@ runDatabaseTest('a suppressed recipient is refused by the write itself', async (
       'a refused send leaves no queued row behind',
     )
   } finally {
-    await prisma.emailSuppression.deleteMany({ where: { address } })
+    await prisma.operationReceipt.deleteMany({ where: { scopeKind: 'email_suppression', scopeId: 'global', operationKey: address } })
     await cleanup(prisma, seed.organizationId)
     await prisma.$disconnect()
   }

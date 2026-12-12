@@ -1,5 +1,6 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { executorHumanOrganizationRole } from './executor-human-authority.js'
 import { isOrganizationManager, requireHumanActor } from './executor-access.js'
@@ -185,17 +186,27 @@ export const createExecutor = async (
         )),
       })
     }
-    const enrollment = await tx.executorEnrollment.create({
+    const enrollmentId = randomUUID()
+    await tx.ephemeralAuthToken.create({
       data: {
-        executorId: executor.id,
-        challengeVerifier: challengeVerifier(challenge),
+        kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_ENROLLMENT,
+        lookupKey: enrollmentId,
+        subjectId: executor.id,
+        payload: {
+          id: enrollmentId,
+          executorId: executor.id,
+          challengeVerifier: challengeVerifier(challenge),
+          pendingPublicKey: null,
+          pendingFingerprint: null,
+          descriptorDigest: null,
+        },
         expiresAt,
       },
     })
     return {
       executor: recordFromRow(executor),
       invitation: {
-        enrollmentId: enrollment.id,
+        enrollmentId,
         challenge,
         expiresAt: expiresAt.toISOString(),
       },

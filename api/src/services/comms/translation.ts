@@ -22,6 +22,7 @@ import {
 import { z } from 'zod'
 
 import { organisationChatJson } from '../organisation-model-call.js'
+import { parseCommsTranslationPolicy } from './translation-settings.js'
 
 const detectedLanguage = (value: string): string => value === 'root' ? 'und' : value
 
@@ -59,10 +60,11 @@ export const resolveTranslationModel = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: { config: ModelConfig; teamId: string },
 ): Promise<TranslationModel | 'disabled' | 'unavailable'> => {
-  const [policy, team] = await Promise.all([
-    prisma.commsTranslationPolicy.findUnique({ where: { teamId: input.teamId } }),
-    prisma.team.findUnique({ where: { id: input.teamId }, select: { project: { select: { organizationId: true } } } }),
-  ])
+  const team = await prisma.team.findUnique({
+    where: { id: input.teamId },
+    select: { commsTranslationPolicy: true, project: { select: { organizationId: true } } },
+  })
+  const policy = parseCommsTranslationPolicy(team?.commsTranslationPolicy)
   if (!policy?.enabled || !policy.modelTier || !team) return 'disabled'
   const resolution = await resolveOrganisationModel(prisma, {
     // A team's translation is the team's own choice of level, not an agent's.
@@ -105,7 +107,7 @@ export const conversationTranslationState = async (
   prisma: PrismaClient,
   input: { conversationId: string; teamId: string; userId: string },
 ): Promise<CommsConversationTranslationState> => {
-  const [preference, policy, user] = await Promise.all([
+  const [preference, teamRow, user] = await Promise.all([
     prisma.operationReceipt.findUnique({
       where: { scopeKind_scopeId_operationKey: {
         scopeKind: OPERATION_RECEIPT_SCOPE.COMMS_CONV_TRANSLATION_PREF,
@@ -113,9 +115,10 @@ export const conversationTranslationState = async (
         operationKey: input.userId,
       } },
     }),
-    prisma.commsTranslationPolicy.findUnique({ where: { teamId: input.teamId } }),
+    prisma.team.findUnique({ where: { id: input.teamId }, select: { commsTranslationPolicy: true } }),
     prisma.user.findUnique({ where: { id: input.userId }, select: { preferences: true } }),
   ])
+  const policy = parseCommsTranslationPolicy(teamRow?.commsTranslationPolicy)
   const preferences = UserPreferencesSchema.safeParse(user?.preferences).data
   const mode = preference?.status === 'translate' || preference?.status === 'original'
     ? preference.status

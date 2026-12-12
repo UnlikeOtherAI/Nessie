@@ -4,7 +4,7 @@ import type { SiteAgentPilotConfig } from './site-agent-pilot-config.js'
 
 type Installation = { id: string; publicId: string; frontendOrigin: string; name?: string
   conversationEnabled?: boolean; agent?: { name: string }
-  hostAuthorization?: { enabled: boolean } | null }
+  hostAuthorization?: unknown }
 export type SiteAgentSurfacePolicy = {
   config: { mode: 'local' | 'hosted' | 'selfHosted' }
   siteAgentPilot?: SiteAgentPilotConfig | null
@@ -18,7 +18,7 @@ export const findSiteAgentInstallation = (prisma: PrismaClient, selector: { id: 
     ...selector, deletedAt: null, state: 'draft', agent: { deletedAt: null },
   }, select: { id: true, publicId: true, frontendOrigin: true, name: true, conversationEnabled: true,
     agent: { select: { name: true } },
-    hostAuthorization: { select: { enabled: true } } } })
+    hostAuthorization: true } })
 
 /** Only the deployment-selected helper follows Nessie's own configured browser origins. */
 export const resolveSiteAgentHostOrigin = (

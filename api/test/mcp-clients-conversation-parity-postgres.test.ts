@@ -53,8 +53,8 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       firstSeenAt: message.occurredAt, lastSeenAt: message.occurredAt,
     } })
     await prisma.commsStream.update({ where: { id: streamId }, data: { identityId: identity.id, subject: 'Printer' } })
-    await prisma.commsContactLanguagePolicy.create({ data: {
-      contactId: contact.id, languages: ['en'], preferredLanguage: 'en',
+    await prisma.commsContact.update({ where: { id: contact.id }, data: {
+      languagePolicy: { languages: ['en'], preferredLanguage: 'en', handling: 'translation_allowed', revision: 1 },
     } })
     const bytes = Buffer.from('Printer report')
     const attachment = await prisma.attachment.create({ data: {

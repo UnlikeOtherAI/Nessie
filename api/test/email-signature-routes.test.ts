@@ -70,8 +70,12 @@ databaseTest('signature template, fields, values and published pictures', async 
   assert.equal((await call('POST', '/api/email-signature/fields', { label: 'Mobilní telefon' })).json().data.key,
     'MOBILNI_TELEFON_2')
   assert.equal((await call('POST', '/api/email-signature/fields', { label: 'Full name' })).statusCode, 400)
-  const foreignField = await prisma.emailSignatureField.create({ data: { organizationId: foreign.id, key: 'X',
-    label: 'X' } })
+  const foreignField = { id: randomUUID() }
+  await prisma.emailSignatureTemplate.upsert({
+    where: { organizationId: foreign.id },
+    create: { organizationId: foreign.id, fields: [{ id: foreignField.id, key: 'X', label: 'X', position: 0, createdAt: new Date().toISOString() }] },
+    update: { fields: [{ id: foreignField.id, key: 'X', label: 'X', position: 0, createdAt: new Date().toISOString() }] },
+  })
   assert.equal((await call('PATCH', `/api/email-signature/fields/${foreignField.id}`, { label: 'Y' })).statusCode, 404)
   assert.equal((await call('DELETE', `/api/email-signature/fields/${foreignField.id}`)).statusCode, 404)
 

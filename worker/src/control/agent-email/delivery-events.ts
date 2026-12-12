@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { bounceIsPermanent, type SesDeliveryEvent } from '@nessie/agent-mail'
 
 /**
@@ -32,12 +34,15 @@ export const applySesDeliveryEvent = async (
   if (shouldSuppress) {
     for (const address of event.recipients) {
       try {
-        await prisma.emailSuppression.create({
+        await prisma.operationReceipt.create({
           data: {
-            address: address.toLowerCase(),
-            detail: event.bounceSubType ?? event.complaintType ?? null,
-            occurredAt: new Date(event.occurredAt),
-            reason: event.kind === 'complaint' ? 'complaint' : 'permanent_bounce',
+            id: randomUUID(),
+            scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SUPPRESSION,
+            scopeId: 'global',
+            operationKey: address.toLowerCase(),
+            inputHash: event.bounceSubType ?? event.complaintType ?? null,
+            expiresAt: new Date(event.occurredAt),
+            status: event.kind === 'complaint' ? 'complaint' : 'permanent_bounce',
           },
         })
         suppressed += 1

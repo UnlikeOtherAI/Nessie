@@ -49,6 +49,21 @@ const inProgressWhere = (input: { requestId?: string; userId: string }) => ({
   status: 'pending' as const,
 })
 
+export type StoredAuthorizationTeam = {
+  teamId: string
+  projectId: string
+  uoaIdentity?: unknown
+  createdAt: string
+}
+
+export const readAuthorizationTeams = (value: unknown): StoredAuthorizationTeam[] =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is StoredAuthorizationTeam =>
+      Boolean(entry) && typeof entry === 'object'
+      && typeof (entry as Record<string, unknown>).teamId === 'string'
+      && typeof (entry as Record<string, unknown>).projectId === 'string')
+    : []
+
 /** Where an approval in progress stands, for the person who started it. */
 export const authorizationTeamsProgress = async (
   prisma: PrismaClient,
@@ -61,12 +76,14 @@ export const authorizationTeamsProgress = async (
       approvedTeamId: true,
       approvedUoaIdentity: true,
       pendingTeams: true,
-      teams: { orderBy: { createdAt: 'asc' }, select: { teamId: true } },
+      teams: true,
     },
     where: inProgressWhere(input),
   })
   if (!request?.approvedTeamId) return null
-  const ids = [request.approvedTeamId, ...request.teams.map(({ teamId }) => teamId)]
+  const teams = readAuthorizationTeams(request.teams)
+    .sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))
+  const ids = [request.approvedTeamId, ...teams.map(({ teamId }) => teamId)]
   const names = new Map((await prisma.team.findMany({
     select: { id: true, name: true },
     where: { id: { in: ids } },
@@ -135,7 +152,7 @@ export const recordAuthorizationTeam = async (
       SELECT id FROM agent_authorization_requests WHERE id = ${input.requestId}::uuid FOR UPDATE
     `)
     const request = await tx.agentAuthorizationRequest.findFirst({
-      select: { approvedScopes: true, approvedTeamId: true, pendingTeams: true },
+      select: { approvedScopes: true, approvedTeamId: true, pendingTeams: true, teams: true },
       where: {
         approvedByUserId: actorContext.actor.actorId,
         expiresAt: { gt: new Date() },
@@ -152,18 +169,20 @@ export const recordAuthorizationTeam = async (
     if (!match || request.approvedTeamId === teamId) return { kind: 'not_chosen' as const }
 
     const remaining = pending.filter((team) => team !== match)
-    await tx.agentAuthorizationTeam.upsert({
-      create: {
-        projectId,
-        requestId: input.requestId,
-        teamId,
-        ...(actorContext.actionContext.uoaIdentity
-          ? { uoaIdentity: actorContext.actionContext.uoaIdentity as never }
-          : {}),
-      },
-      update: {},
-      where: { requestId_teamId: { requestId: input.requestId, teamId } },
-    })
+    const existingTeams = readAuthorizationTeams(request.teams)
+    const nextTeams = existingTeams.some((entry) => entry.teamId === teamId)
+      ? existingTeams
+      : [
+          ...existingTeams,
+          {
+            teamId,
+            projectId,
+            ...(actorContext.actionContext.uoaIdentity
+              ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
+              : {}),
+            createdAt: new Date().toISOString(),
+          },
+        ]
     const mailboxes = hasAnyMailAccessScope(request.approvedScopes)
       ? (input.mailboxes ?? []).filter((mailbox) => mailbox.teamId === teamId)
       : []
@@ -174,7 +193,7 @@ export const recordAuthorizationTeam = async (
       })
     }
     await tx.agentAuthorizationRequest.update({
-      data: { pendingTeams: remaining as never },
+      data: { pendingTeams: remaining as never, teams: nextTeams as never },
       where: { id: input.requestId },
     })
     return { kind: 'recorded' as const, remaining }

@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { isExplicitToolGranted } from '@nessie/runtime'
 import type { AgentEmailSubscriptionState, AgentEmailSubscriptionUnavailable } from '@nessie/schemas'
 
@@ -28,9 +30,15 @@ export const readAgentEmailSubscription = async (db: Db, input: {
   userId: string
   unavailable: AgentEmailSubscriptionUnavailable | null
 }): Promise<AgentEmailSubscriptionState> => {
-  const own = await db.agentEmailSubscription.findUnique({ select: { teamId: true },
-    where: { agentId_userId: { agentId: input.agentId, userId: input.userId } } })
-  return { subscribed: own?.teamId === input.teamId, unavailable: input.unavailable }
+  const own = await db.operationReceipt.findUnique({
+    select: { status: true },
+    where: { scopeKind_scopeId_operationKey: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_EMAIL_SUBSCRIPTION,
+      scopeId: input.agentId,
+      operationKey: input.userId,
+    } },
+  })
+  return { subscribed: own?.status === input.teamId, unavailable: input.unavailable }
 }
 
 /** The person's own switch, saved on press. Off removes the row; on is idempotent. */
@@ -41,24 +49,43 @@ export const setAgentEmailSubscription = async (db: Db, input: {
   userId: string
   subscribed: boolean
 }): Promise<void> => {
-  const key = { agentId_userId: { agentId: input.agentId, userId: input.userId } }
+  const key = {
+    scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_EMAIL_SUBSCRIPTION,
+    scopeId: input.agentId,
+    operationKey: input.userId,
+  }
   if (!input.subscribed) {
-    await db.agentEmailSubscription.deleteMany({ where: { agentId: input.agentId, userId: input.userId } })
+    await db.operationReceipt.deleteMany({ where: key })
     return
   }
-  await db.agentEmailSubscription.upsert({
-    create: { agentId: input.agentId, organizationId: input.organizationId, teamId: input.teamId,
-      userId: input.userId },
-    update: { organizationId: input.organizationId, teamId: input.teamId },
-    where: key,
+  await db.operationReceipt.upsert({
+    create: { ...key, id: randomUUID(), organizationId: input.organizationId, status: input.teamId },
+    update: { organizationId: input.organizationId, status: input.teamId },
+    where: { scopeKind_scopeId_operationKey: key },
   })
 }
 
 /** Everyone in the team who has the agent's emails on, oldest first. */
-export const listAgentEmailSubscriptions = (db: Db, input: { agentId: string; teamId: string }) =>
-  db.agentEmailSubscription.findMany({
+export const listAgentEmailSubscriptions = async (db: Db, input: { agentId: string; teamId: string }) => {
+  const rows = await db.operationReceipt.findMany({
     orderBy: { createdAt: 'asc' },
-    select: { id: true, userId: true, user: { select: { email: true, uoaSub: true } } },
-    where: { agentId: input.agentId, teamId: input.teamId },
+    select: { id: true, operationKey: true },
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.AGENT_EMAIL_SUBSCRIPTION,
+      scopeId: input.agentId,
+      status: input.teamId,
+    },
   })
+  if (rows.length === 0) return []
+  const users = await db.user.findMany({
+    where: { id: { in: rows.map((row) => row.operationKey) } },
+    select: { id: true, email: true, uoaSub: true },
+  })
+  const userById = new Map(users.map((u) => [u.id, { email: u.email, uoaSub: u.uoaSub }]))
+  return rows.flatMap((row) => {
+    const user = userById.get(row.operationKey)
+    if (!user) return []
+    return [{ id: row.id ?? row.operationKey, userId: row.operationKey, user }]
+  })
+}
 export type AgentEmailSubscriptionRow = Awaited<ReturnType<typeof listAgentEmailSubscriptions>>[number]

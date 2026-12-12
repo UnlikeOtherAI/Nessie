@@ -104,14 +104,38 @@ const setOrganizationLock = async (
   locked: boolean,
 ): Promise<void> => {
   const organizationId = actorContext.tenant.organizationId
-  if (locked) {
-    await prisma.mcpCatalogOrganizationLock.createMany({
-      data: [{ catalogEntryId, lockedBy: actorContext.actor.actorId, organizationId }],
-      skipDuplicates: true,
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM mcp_catalog_entries WHERE id = ${catalogEntryId}::uuid FOR UPDATE`
+    const entry = await tx.mcpCatalogEntry.findUnique({
+      where: { id: catalogEntryId },
+      select: { lockedOrganizationIds: true, organizationLockMeta: true },
     })
-    return
-  }
-  await prisma.mcpCatalogOrganizationLock.deleteMany({ where: { catalogEntryId, organizationId } })
+    if (!entry) return
+    const meta = (entry.organizationLockMeta && typeof entry.organizationLockMeta === 'object' && !Array.isArray(entry.organizationLockMeta))
+      ? { ...(entry.organizationLockMeta as Record<string, { lockedAt: string; lockedBy: string }>) }
+      : {}
+    if (locked) {
+      if (entry.lockedOrganizationIds.includes(organizationId)) return
+      meta[organizationId] = { lockedAt: new Date().toISOString(), lockedBy: actorContext.actor.actorId }
+      await tx.mcpCatalogEntry.update({
+        where: { id: catalogEntryId },
+        data: {
+          lockedOrganizationIds: [...entry.lockedOrganizationIds, organizationId],
+          organizationLockMeta: meta,
+        },
+      })
+      return
+    }
+    if (!entry.lockedOrganizationIds.includes(organizationId)) return
+    delete meta[organizationId]
+    await tx.mcpCatalogEntry.update({
+      where: { id: catalogEntryId },
+      data: {
+        lockedOrganizationIds: entry.lockedOrganizationIds.filter((id) => id !== organizationId),
+        organizationLockMeta: meta,
+      },
+    })
+  })
 }
 
 /**

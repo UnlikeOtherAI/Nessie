@@ -19,13 +19,15 @@ const prismaFor = (input: {
   commsContactIdentity: {
     findMany: async () => [{ contactId: 'contact-1' }],
   },
-  commsContactLanguagePolicy: {
-    findUnique: async () => ({ languages: ['vi'], handling: input.handling }),
+  commsContact: {
+    findUnique: async () => ({ languagePolicy: { languages: ['vi'], handling: input.handling, revision: 1 } }),
   },
-  commsTranslationPolicy: {
-    findUnique: async () => input.translationEnabled
-      ? { enabled: true, modelTier: 'low' }
-      : { enabled: false, modelTier: null },
+  team: {
+    findUnique: async () => ({
+      commsTranslationPolicy: input.translationEnabled
+        ? { enabled: true, modelTier: 'low', revision: 1 }
+        : { enabled: false, modelTier: null, revision: 1 },
+    }),
   },
   user: {
     findMany: async () => Object.entries(input.preferences).map(([id, preferences]) => ({ id, preferences })),
@@ -74,10 +76,9 @@ test('a second exact message translation is served from the durable cache', asyn
     },
   }
   const prisma = {
-    commsTranslationPolicy: { findUnique: async () => ({ enabled: true, modelTier: 'low', revision: 3 }) },
     // No saved plan and no place chosen: the built-in plan's Anywhere has no
     // ladder, so the translation tier runs on the deployment's model.
-    team: { findUnique: async () => ({ project: { organizationId: 'org-1' } }) },
+    team: { findUnique: async () => ({ commsTranslationPolicy: { enabled: true, modelTier: 'low', revision: 3 }, project: { organizationId: 'org-1' } }) },
     installationSetting: { findUnique: async () => null },
     scopedSetting: { findMany: async () => [] },
     commsMessage: commsMessageMock,
@@ -122,8 +123,7 @@ test('a second exact message translation is served from the durable cache', asyn
 
 test('a team whose place has no model is refused translation, never re-routed', async () => {
   const prisma = {
-    commsTranslationPolicy: { findUnique: async () => ({ enabled: true, modelTier: 'low', revision: 1 }) },
-    team: { findUnique: async () => ({ project: { organizationId: 'org-1' } }) },
+    team: { findUnique: async () => ({ commsTranslationPolicy: { enabled: true, modelTier: 'low', revision: 1 }, project: { organizationId: 'org-1' } }) },
     // A saved plan with no European ladder, and an organisation in European Union only.
     installationSetting: { findUnique: async () => ({ value: {
       creditsPerUsd: null, referenceCredits: 1000, ladders: { eu: [], global: [], us: [] },

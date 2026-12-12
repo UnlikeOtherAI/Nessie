@@ -46,8 +46,12 @@ dbTest('a signed v2 upload resumes by sequence, survives viewer absence and enfo
     await prisma.executor.update({ where: { id: target.executorId }, data: {
       machinePublicKey, activeConnectionEpoch: 1, lastSeenAt: now,
     } })
-    await prisma.executorEnrollment.create({ data: { executorId: target.executorId, challengeVerifier: randomUUID(),
-      pendingPublicKey: machinePublicKey, expiresAt: now, consumedAt: now } })
+    const enrollmentId = randomUUID()
+    await prisma.ephemeralAuthToken.create({ data: {
+      kind: 'executor_enrollment', lookupKey: enrollmentId, subjectId: target.executorId,
+      payload: { id: enrollmentId, executorId: target.executorId, challengeVerifier: randomUUID(), pendingPublicKey: machinePublicKey },
+      expiresAt: now, consumedAt: now,
+    } })
     const probe = await exchange({ sessions: [{ sessionId: target.sessionId, ownerKey,
       agent: 'codex', title: 'Transcript', root: 'work', status: 'working', updatedAt: now.toISOString() }] })
     assert.equal(probe.transcriptVersion, 2)

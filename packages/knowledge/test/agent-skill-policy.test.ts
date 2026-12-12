@@ -174,7 +174,7 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     assert.equal((await resolveAgentSkillPolicy(prisma, agentId)).unavailableSelections.length, 1)
     await assert.rejects(loadAgentAlwaysSkills(prisma, agentId, 1000), /no longer available/)
     // A formerly published inherited default cannot disappear from authority after withdrawal.
-    await prisma.agentSkillPolicy.update({ where: { agentId }, data: { mode: 'all_published', unavailableSelections: [] } })
+    await prisma.agent.update({ where: { id: agentId }, data: { skillPolicy: { mode: 'all_published', revision: 1, unavailableSelections: [] } } })
     await prisma.platformSkill.update({ where: { id: skills[0]! }, data: { defaultLoadMode: 'always' } })
     await unpublishPlatformSkill(prisma, userId, skills[0]!, (await getPlatformSkill(prisma, skills[0]!)).revision)
     const withdrawn = await resolveAgentSkillPolicy(prisma, agentId)
@@ -213,8 +213,9 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     // A previously unresolved negative slug must also deny a later available default on direct reads.
     const excludedSlug = (await getPlatformSkill(prisma, skills[0]!)).slug
     await prisma.agentSkillSelection.deleteMany({ where: { agentId } })
-    await prisma.agentSkillPolicy.update({ where: { agentId }, data: {
-      unavailableSelections: [{ slug: excludedSlug, loadMode: 'excluded' }] } })
+    await prisma.agent.update({ where: { id: agentId }, data: {
+      skillPolicy: { mode: 'all_published', revision: 1, unavailableSelections: [{ slug: excludedSlug, loadMode: 'excluded' }] },
+    } })
     assert.equal((await loadAgentAlwaysSkills(prisma, agentId, 1000)).documents.length, 0)
     await assert.rejects(readAgentPublishedSkill(prisma, agentId, { skillId: skills[0]! }), /cannot use/)
     const resolvedExclusion = await getAgentSkillPolicy(prisma, actor, agentId)

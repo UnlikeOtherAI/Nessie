@@ -11,6 +11,7 @@ import {
 import { buildSupervisedConversationThreadWhere } from './agent-record.js'
 import { listLiveTeamAdministrators, type LiveTeamPerson } from './live-team-people.js'
 import { readMemberSupervision } from './member-supervision.js'
+import { appendSafeguardingCaseEvent } from './safeguarding-review.js'
 import { conversationIsWithheld, lockSupervisedConversation } from './supervision-judgements.js'
 import type { UoaRosterDeps } from './uoa-org-roster.js'
 
@@ -72,9 +73,9 @@ export const deliverSupervisorConcern = async (
         where: { threadId: concern.threadId, withheld: true }, orderBy: { openedAt: 'desc' }, select: { id: true },
       })
       if (withholding) {
-        await tx.safeguardingCaseEvent.create({ data: {
+        await appendSafeguardingCaseEvent(tx, {
           caseId: withholding.id, action: 'concern_withheld', note: concern.reason, runId: concern.runId,
-        } })
+        })
       }
       await settle()
       return { outcome: 'withheld' as const }

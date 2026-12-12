@@ -224,14 +224,16 @@ dbTest('folder sync reclaims a document drawer even without a version attachment
       operationKey: randomUUID(), pageId: page.id, baseRevision: page.revision, descendantCount: 0,
       heldDeleteBatchId: null,
     }) as never)
-    const receipt = await prisma.knowledgeArchiveFileCleanup.findFirstOrThrow({ where: { pageId: page.id } })
+    const receipt = await prisma.operationReceipt.findFirstOrThrow({
+      where: { scopeKind: 'knowledge_archive_file_cleanup', scopeId: page.id },
+    })
     // The previous writer committed this exact archive and journal, without a cleanup row.
-    await prisma.knowledgeArchiveFileCleanup.deleteMany({
-      where: { pageId: page.id, operationId: receipt.operationId },
+    await prisma.operationReceipt.deleteMany({
+      where: { scopeKind: 'knowledge_archive_file_cleanup', scopeId: page.id, operationKey: receipt.operationKey },
     })
     assert.equal(await purgeArchivedFolderSyncBytes(prisma, world.fileService), 0)
-    assert.equal(await prisma.knowledgeArchiveFileCleanup.count({
-      where: { pageId: page.id, operationId: receipt.operationId },
+    assert.equal(await prisma.operationReceipt.count({
+      where: { scopeKind: 'knowledge_archive_file_cleanup', scopeId: page.id, operationKey: receipt.operationKey },
     }), 1)
     await prisma.knowledgeChangeJournal.deleteMany({ where: { organizationId: world.organizationId, pageId: page.id } })
     assert.equal(await purgeArchivedFolderSyncBytes(prisma, world.fileService), 0)

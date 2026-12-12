@@ -1,9 +1,44 @@
 import { randomUUID } from 'node:crypto'
-import type { Prisma, PrismaClient, SiteAgentHostAuthorization } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import { captureHumanAuthorityReference, consumeActorHumanAuthority, prepareActorHumanAuthority,
   type HumanAuthorityAdmission } from '@nessie/runtime'
 import { SiteAgentError } from './site-agent-error.js'
+
+export type SiteAgentHostAuthorizationRecord = {
+  id: string
+  installationId: string
+  revision: number
+  enabled: boolean
+  issuer: string
+  externalTenantRef: string
+  publicKey: Prisma.JsonValue
+  sponsorOrigin: Prisma.JsonValue
+  createdAt: Date
+  updatedAt: Date
+}
+
+export const parseSiteAgentHostAuthorization = (
+  value: unknown,
+): SiteAgentHostAuthorizationRecord | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const r = value as Record<string, unknown>
+  if (typeof r.id !== 'string' || typeof r.installationId !== 'string'
+    || typeof r.revision !== 'number' || typeof r.enabled !== 'boolean'
+    || typeof r.issuer !== 'string' || typeof r.externalTenantRef !== 'string') return null
+  return {
+    id: r.id,
+    installationId: r.installationId,
+    revision: r.revision,
+    enabled: r.enabled,
+    issuer: r.issuer,
+    externalTenantRef: r.externalTenantRef,
+    publicKey: (r.publicKey ?? null) as Prisma.JsonValue,
+    sponsorOrigin: (r.sponsorOrigin ?? null) as Prisma.JsonValue,
+    createdAt: r.createdAt instanceof Date ? r.createdAt : new Date(String(r.createdAt ?? new Date().toISOString())),
+    updatedAt: r.updatedAt instanceof Date ? r.updatedAt : new Date(String(r.updatedAt ?? new Date().toISOString())),
+  }
+}
 
 export const hostIdentityDenied = (): never => {
   throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'Site assistance could not verify this session.')
@@ -24,7 +59,7 @@ export const prepareSiteAgentSponsor = async (admission: HumanAuthorityAdmission
 }
 
 export const lockSiteAgentHostAuthorization = async (tx: Prisma.TransactionClient, id: string) => {
-  await tx.$queryRaw`SELECT id FROM site_agent_host_authorizations WHERE id = ${id}::uuid FOR UPDATE`
+  await tx.$queryRaw`SELECT id FROM site_agent_installations WHERE host_authorization_id = ${id}::uuid FOR UPDATE`
 }
 export const consumeSiteAgentSponsor = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext) => {
   if ((await consumeActorHumanAuthority(tx, actor)).status !== 'allowed') return hostIdentityDenied()
@@ -41,16 +76,35 @@ export const configureSiteAgentHostIdentity = async (prisma: PrismaClient,
       deletedAt: null, state: 'draft', agent: { deletedAt: null } } })
     if (!installation) return hostIdentityDenied()
     await consumeSiteAgentSponsor(tx, sponsor)
-    const data = { issuer: installation.frontendOrigin, externalTenantRef: input.externalTenantRef,
-      publicKey: input.publicKey, enabled: input.enabled, sponsorOrigin: captureHumanAuthorityReference(sponsor) }
-    const grant = await tx.siteAgentHostAuthorization.upsert({ where: { installationId },
-      create: { id: randomUUID(), installationId, ...data }, update: { ...data, revision: { increment: 1 } } })
-    return { enabled: grant.enabled, revision: grant.revision }
+    const existing = parseSiteAgentHostAuthorization(installation.hostAuthorization)
+    const nowIso = new Date().toISOString()
+    const id = existing?.id ?? randomUUID()
+    const revision = existing ? existing.revision + 1 : 1
+    const stored = {
+      id,
+      installationId,
+      revision,
+      enabled: input.enabled,
+      issuer: installation.frontendOrigin,
+      externalTenantRef: input.externalTenantRef,
+      publicKey: input.publicKey,
+      sponsorOrigin: captureHumanAuthorityReference(sponsor),
+      createdAt: existing ? existing.createdAt.toISOString() : nowIso,
+      updatedAt: nowIso,
+    }
+    await tx.siteAgentInstallation.update({
+      where: { id: installationId },
+      data: {
+        hostAuthorizationId: id,
+        hostAuthorization: stored as unknown as Prisma.InputJsonValue,
+      },
+    })
+    return { enabled: stored.enabled, revision: stored.revision }
   })
 }
 
 export const prepareSiteAgentHostAuthorization = async (prisma: PrismaClient,
-  admission: HumanAuthorityAdmission | undefined, grant: SiteAgentHostAuthorization) => {
+  admission: HumanAuthorityAdmission | undefined, grant: SiteAgentHostAuthorizationRecord) => {
   if (!grant.enabled) return hostIdentityDenied()
   const parsed = AuthorizedActionContextSchema.safeParse(grant.sponsorOrigin)
   if (!parsed.success) return hostIdentityDenied()
@@ -67,7 +121,11 @@ export const loadSiteAgentHostAuthority = async (input: { prisma: PrismaClient;
 }) => {
   const marker = input.actor.actionContext.siteAgentHost
   if (!marker) return hostIdentityDenied()
-  const grant = await input.prisma.siteAgentHostAuthorization.findUnique({ where: { id: marker.authorizationId } })
+  const inst = await input.prisma.siteAgentInstallation.findUnique({
+    where: { hostAuthorizationId: marker.authorizationId },
+    select: { hostAuthorization: true },
+  })
+  const grant = parseSiteAgentHostAuthorization(inst?.hostAuthorization)
   if (!grant || grant.revision !== marker.revision || grant.installationId !== input.installationId
     || grant.issuer !== input.origin) return hostIdentityDenied()
   const prepared = await prepareSiteAgentHostAuthorization(input.prisma, input.humanAuthority, grant)
@@ -83,7 +141,11 @@ export const loadSiteAgentHostAuthority = async (input: { prisma: PrismaClient;
   }
   await input.prisma.$transaction(async (tx) => {
     await lockSiteAgentHostAuthorization(tx, grant.id)
-    const current = await tx.siteAgentHostAuthorization.findUnique({ where: { id: grant.id } })
+    const row = await tx.siteAgentInstallation.findUnique({
+      where: { hostAuthorizationId: grant.id },
+      select: { hostAuthorization: true },
+    })
+    const current = parseSiteAgentHostAuthorization(row?.hostAuthorization)
     if (!current?.enabled || current.revision !== grant.revision) return hostIdentityDenied()
     await consumeSiteAgentSponsor(tx, sponsor)
   })

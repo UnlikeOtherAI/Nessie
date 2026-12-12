@@ -8,6 +8,7 @@ import { answerSiteAgent, type SiteAgentModelRefusal } from '../services/site-ag
 import { loadSiteAgentAuthority } from '../services/site-agent-authority.js'
 import { recordSiteAgentPage } from '../services/site-agent-observations.js'
 import { findSiteAgentInstallation, siteAgentSurface } from '../services/site-agent-surface.js'
+import { parseSiteAgentHostAuthorization } from '../services/site-agent-host-authority.js'
 import { sendSiteAgentFailure, siteAgentServiceFor, type SiteAgentRouteDeps } from './site-agent-conversation.js'
 import { registerSiteAgentHostHistoryRoutes } from './site-agent-host-history.js'
 import type { RouteDeps } from './types.js'
@@ -48,7 +49,7 @@ export const registerSiteAgentHostRoutes = (app: FastifyInstance, deps: Deps): v
     const host = request.headers['x-nessie-site-origin'], token = request.headers['x-nessie-site-handoff']
     const installation = await findSiteAgentInstallation(deps.prisma, { publicId: params.publicId })
     const surface = installation && typeof host === 'string' ? siteAgentSurface(deps, installation, host) : null
-    if (!surface || typeof token !== 'string' || !installation?.hostAuthorization?.enabled) {
+    if (!surface || typeof token !== 'string' || !parseSiteAgentHostAuthorization(installation?.hostAuthorization)?.enabled) {
       sendApiError(reply, 403, 'SITE_AGENT_SCOPE_REQUIRED', 'Site assistance could not verify this session.')
       return null
     }

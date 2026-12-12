@@ -91,6 +91,8 @@ const makePrisma = (options: {
   const sameRow = (row: LockRow, where: { catalogEntryId: string; organizationId: string }) =>
     row.catalogEntryId === where.catalogEntryId && row.organizationId === where.organizationId
   const prisma = {
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>) => fn(prisma),
+    $queryRaw: async () => [],
     // An unbound local organisation: personal scopes are checked against the local member resolver.
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     teamMember: { findMany: async () => [] },
@@ -98,38 +100,49 @@ const makePrisma = (options: {
     projectMember: { findMany: async () => [] },
     mcpCatalogEntry: {
       findFirst: async () => options.entry ?? lockedEntry,
+      findUnique: async ({ where }: { where: { id: string } }) => {
+        const matched = rows.filter((row) => row.catalogEntryId === where.id)
+        return {
+          ...(options.entry ?? lockedEntry),
+          id: where.id,
+          lockedOrganizationIds: matched.map((row) => row.organizationId),
+          organizationLockMeta: Object.fromEntries(
+            matched.map((row) => [row.organizationId, { lockedAt: row.lockedAt.toISOString(), lockedBy: row.lockedBy }]),
+          ),
+        }
+      },
       findMany: async (args: { where: unknown }) => {
         lockQueries.push(args.where)
         return options.lockedEntries ?? [lockedEntry]
       },
-      update: async (args: { data: Record<string, unknown> }) => {
+      update: async (args: { where: { id: string }; data: Record<string, unknown> }) => {
+        if ('lockedOrganizationIds' in args.data && 'organizationLockMeta' in args.data) {
+          const ids = args.data.lockedOrganizationIds as string[]
+          const meta = args.data.organizationLockMeta as Record<string, { lockedAt: string; lockedBy: string }>
+          for (let index = rows.length - 1; index >= 0; index -= 1) {
+            if (rows[index]!.catalogEntryId === args.where.id && !ids.includes(rows[index]!.organizationId)) {
+              rows.splice(index, 1)
+            }
+          }
+          for (const orgId of ids) {
+            if (!rows.some((row) => sameRow(row, { catalogEntryId: args.where.id, organizationId: orgId }))) {
+              const info = meta[orgId]
+              rows.push({
+                catalogEntryId: args.where.id,
+                organizationId: orgId,
+                lockedBy: info?.lockedBy ?? ADMIN,
+                lockedAt: info?.lockedAt ? new Date(info.lockedAt) : new Date(),
+              })
+            }
+          }
+          return { ...(options.entry ?? lockedEntry), ...args.data }
+        }
         updates.push(args.data)
         return { ...(options.entry ?? lockedEntry), ...args.data }
       },
       create: async (args: { data: Record<string, unknown> }) => {
         created.push(args.data)
         return { id: 'new-entry', ...args.data }
-      },
-    },
-    mcpCatalogOrganizationLock: {
-      createMany: async (args: { data: Array<Omit<LockRow, 'lockedAt'>>; skipDuplicates?: boolean }) => {
-        let count = 0
-        for (const data of args.data) {
-          if (rows.some((row) => sameRow(row, data))) {
-            assert.equal(args.skipDuplicates, true, 'a second lock must not fail on the unique key')
-            continue
-          }
-          rows.push({ ...data, lockedAt: new Date() })
-          count += 1
-        }
-        return { count }
-      },
-      deleteMany: async (args: { where: { catalogEntryId: string; organizationId: string } }) => {
-        const before = rows.length
-        for (let index = rows.length - 1; index >= 0; index -= 1) {
-          if (sameRow(rows[index]!, args.where)) rows.splice(index, 1)
-        }
-        return { count: before - rows.length }
       },
     },
     organizationMember: {

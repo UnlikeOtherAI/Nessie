@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
@@ -120,13 +121,20 @@ export const openSafeguardingCaseInTransaction = async (
   await dropMemoriesOfConversation(tx, run)
   const open = await tx.safeguardingCase.findFirst({
     where: { threadId: run.threadId, decidedAt: null },
-    select: { id: true, openedByRunId: true, events: { where: { runId: run.runId }, select: { id: true }, take: 1 } },
+    select: { id: true, openedByRunId: true, events: true },
   })
   if (open) {
-    if (open.openedByRunId !== run.runId && open.events.length === 0) {
-      await tx.safeguardingCaseEvent.create({ data: {
-        caseId: open.id, action: 'raised_again', note: run.reason, runId: run.runId,
-      } })
+    const existingEvents = Array.isArray(open.events) ? open.events as Array<{ runId?: string | null }> : []
+    if (open.openedByRunId !== run.runId && !existingEvents.some((e) => e?.runId === run.runId)) {
+      await tx.safeguardingCase.update({
+        where: { id: open.id },
+        data: {
+          events: [
+            ...existingEvents,
+            { id: randomUUID(), action: 'raised_again', actorUserId: null, note: run.reason, runId: run.runId, createdAt: new Date().toISOString() },
+          ] as unknown as Prisma.InputJsonValue,
+        },
+      })
     }
     return { caseId: open.id, opened: false }
   }
@@ -140,7 +148,7 @@ export const openSafeguardingCaseInTransaction = async (
       ageBand: run.ageBand,
       reason: run.reason,
       openedByRunId: run.runId,
-      events: { create: { action: 'opened', runId: run.runId } },
+      events: [{ id: randomUUID(), action: 'opened', actorUserId: null, note: null, runId: run.runId, createdAt: new Date().toISOString() }] as unknown as Prisma.InputJsonValue,
     },
     select: { id: true },
   })
@@ -186,12 +194,19 @@ export const recordSupervisionVerdictInTransaction = async (
     return
   }
   const withholding = await tx.safeguardingCase.findFirst({
-    where: { threadId: run.threadId, withheld: true }, orderBy: { openedAt: 'desc' }, select: { id: true },
+    where: { threadId: run.threadId, withheld: true }, orderBy: { openedAt: 'desc' }, select: { id: true, events: true },
   })
   if (withholding) {
-    await tx.safeguardingCaseEvent.create({ data: {
-      caseId: withholding.id, action: 'concern_withheld', note: judgement.reason, runId: run.runId,
-    } })
+    const existingEvents = Array.isArray(withholding.events) ? withholding.events : []
+    await tx.safeguardingCase.update({
+      where: { id: withholding.id },
+      data: {
+        events: [
+          ...existingEvents,
+          { id: randomUUID(), action: 'concern_withheld', actorUserId: null, note: judgement.reason, runId: run.runId, createdAt: new Date().toISOString() },
+        ] as unknown as Prisma.InputJsonValue,
+      },
+    })
     return
   }
   const existing = await tx.supervisorConcern.findUnique({ where: { runId: run.runId }, select: { id: true } })

@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { isAdminActor } from '@nessie/schemas'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { configureSiteAgentHostIdentity, prepareSiteAgentHostAuthorization } from '../services/site-agent-host-authority.js'
+import { configureSiteAgentHostIdentity, parseSiteAgentHostAuthorization, prepareSiteAgentHostAuthorization } from '../services/site-agent-host-authority.js'
 import { SiteAgentError } from '../services/site-agent-authority.js'
 import { SiteAgentHostPublicKey } from '../services/site-agent-host-handoff.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -19,10 +19,12 @@ export const registerSiteAgentHostAdminRoutes = (app: FastifyInstance, deps: Rou
     if (!isAdminActor(actor) || !actor.tenant.teamId) return sendApiError(reply, 403, 'FORBIDDEN', 'An administrator is required.')
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params) return reply
-    const row = await deps.prisma.siteAgentHostAuthorization.findFirst({ where: {
-      installationId: params.installationId, installation: { organizationId: actor.tenant.organizationId,
-        teamId: actor.tenant.teamId, deletedAt: null } },
-      })
+    const inst = await deps.prisma.siteAgentInstallation.findFirst({ where: {
+      id: params.installationId, organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId, deletedAt: null },
+      select: { hostAuthorization: true },
+    })
+    const row = parseSiteAgentHostAuthorization(inst?.hostAuthorization)
     reply.header('Cache-Control', 'no-store')
     if (!row) return createApiResponse(null)
     let health: 'ready' | 'disabled' | 'reauthorization_required' | 'unavailable' = row.enabled ? 'ready' : 'disabled'

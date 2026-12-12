@@ -18,7 +18,7 @@ export const skillIndexFixture = (count = 1) => {
   type Where = { id?: { gt?: string }; defaultLoadMode?: unknown; publishedReleaseId?: { not: null };
     AND?: { id: { in: string[] } }[] }
   const prisma = {
-    agentSkillPolicy: { findUnique: async () => ({ mode: 'all_published' }) },
+    agent: { findUnique: async () => ({ skillPolicy: { mode: 'all_published', revision: 0, unavailableSelections: [] } }) },
     agentSkillSelection: {
       findMany: async () => [...excluded].map(skillId => ({ skillId, loadMode: 'excluded',
         skill: { ...skills.find(skill => skill.id === skillId)!, releases: [] } })),

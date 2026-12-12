@@ -1,6 +1,24 @@
-import type { PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { TwilioCallStatusCallback, nextPhoneCallStatus, terminalPhoneCallStatus,
   type PhoneCallProgress } from './twilio-call-status.js'
+
+type StoredPhoneCallEvent = {
+  id: string
+  sequenceNumber: number
+  status: string
+  errorCode: string | null
+  durationSeconds: number | null
+  receivedAt: string
+}
+
+const readCallEvents = (value: unknown): StoredPhoneCallEvent[] =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is StoredPhoneCallEvent =>
+      Boolean(entry) && typeof entry === 'object'
+      && typeof (entry as Record<string, unknown>).sequenceNumber === 'number'
+      && typeof (entry as Record<string, unknown>).status === 'string')
+    : []
 
 /** Serialize callbacks on the durable call row; Twilio fires in order but delivery is unordered. */
 export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
@@ -20,31 +38,43 @@ export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
     if (duration !== undefined && call.durationSeconds !== null && call.durationSeconds !== duration) {
       throw new Error('Telephone duration receipt changed')
     }
-    const inserted = await tx.phoneCallEvent.createMany({ data: [{
-      callId: call.id, sequenceNumber: callback.SequenceNumber,
-      status: callback.CallStatus, errorCode: callback.ErrorCode,
-      durationSeconds: duration ?? null,
-    }], skipDuplicates: true })
-    if (inserted.count === 0) {
+    const events = readCallEvents(call.events)
+    const existingIndex = events.findIndex((entry) => entry.sequenceNumber === callback.SequenceNumber)
+    if (existingIndex >= 0) {
       if (duration !== undefined) {
-        const event = await tx.phoneCallEvent.findUniqueOrThrow({ where: { callId_sequenceNumber: {
-          callId: call.id, sequenceNumber: callback.SequenceNumber,
-        } } })
+        const event = events[existingIndex]!
         if (event.status !== callback.CallStatus
           || (event.durationSeconds !== null && event.durationSeconds !== duration)) {
           throw new Error('Telephone duration event changed')
         }
-        if (event.durationSeconds === null) await tx.phoneCallEvent.update({ where: { id: event.id },
-          data: { durationSeconds: duration } })
-        if (call.durationSeconds === null) await tx.phoneCall.update({ where: { id: call.id },
-          data: { durationSeconds: duration } })
+        const nextEvents = event.durationSeconds === null
+          ? events.map((entry, idx) => idx === existingIndex ? { ...entry, durationSeconds: duration } : entry)
+          : events
+        if (event.durationSeconds === null || call.durationSeconds === null) {
+          await tx.phoneCall.update({
+            where: { id: call.id },
+            data: {
+              ...(event.durationSeconds === null ? { events: nextEvents as unknown as Prisma.InputJsonValue } : {}),
+              ...(call.durationSeconds === null ? { durationSeconds: duration } : {}),
+            },
+          })
+        }
       }
       return 'recorded'
+    }
+    const newEvent: StoredPhoneCallEvent = {
+      id: randomUUID(),
+      sequenceNumber: callback.SequenceNumber,
+      status: callback.CallStatus,
+      errorCode: callback.ErrorCode ?? null,
+      durationSeconds: duration ?? null,
+      receivedAt: new Date().toISOString(),
     }
     const next = nextPhoneCallStatus({ status: call.status as PhoneCallProgress,
       sequence: call.lastProviderSequence },
     { status: callback.CallStatus, sequence: callback.SequenceNumber })
     await tx.phoneCall.update({ where: { id: call.id }, data: {
+      events: [...events, newEvent] as unknown as Prisma.InputJsonValue,
       providerCallSid: call.providerCallSid ?? callback.CallSid,
       status: next.status, lastProviderSequence: next.sequence,
       ...(call.direction === 'outbound' ? { dispatchState: 'accepted' } : {}),

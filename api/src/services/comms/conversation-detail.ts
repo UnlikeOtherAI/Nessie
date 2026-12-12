@@ -5,6 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { loadCommsConversationAccess } from './access.js'
 import { commsConversationAutomation, loadCommsAutomationContext } from './automation.js'
 import type { ContactServiceDeps } from './contacts/deps.js'
+import { parseContactLanguagePolicy } from './contacts/language-policy.js'
 import { loadContactSummaries } from './contacts/read.js'
 import { evaluateSuggestionsForContact } from './contacts/suggestions.js'
 import { loadConversationContacts } from './conversation-contacts.js'
@@ -85,9 +86,7 @@ export const loadCommsConversationDetail = async ({
   }
   const contact = contactRow && scope
     ? (await loadContactSummaries(contacts, actor, [contactRow], scope)).get(contactRow.id) ?? null : null
-  const clientLanguagePolicy = contactRow
-    ? await prisma.commsContactLanguagePolicy.findUnique({ where: { contactId: contactRow.id } })
-    : null
+  const clientLanguagePolicy = parseContactLanguagePolicy(contactRow?.languagePolicy)
   const salesStages = scope && await readInboxSalesStages(prisma, scope)
   const salesBadges = scope && salesStages && await inboxSalesBadges(prisma, scope, salesStages, [conversation.id])
   const stageNames = !salesStages && contactRef?.stage

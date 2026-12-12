@@ -1,14 +1,18 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { PortableAgentSkillPolicySchema, UnavailableAgentSkillSelectionSchema } from '@nessie/schemas'
 import { z } from 'zod'
+import { parseAgentSkillPolicy } from './agent-skill-policy.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
 const PortableSchema = PortableAgentSkillPolicySchema
 export type PortableAgentSkillPolicy = z.infer<typeof PortableSchema>
 
 export const readPortableAgentSkillPolicy = async (db: Db, agentId: string): Promise<PortableAgentSkillPolicy> => {
-  const [policy, choices] = await Promise.all([db.agentSkillPolicy.findUnique({ where: { agentId } }),
-    db.agentSkillSelection.findMany({ where: { agentId }, include: { skill: { select: { slug: true } } } })])
+  const [agentRow, choices] = await Promise.all([
+    db.agent.findUnique({ where: { id: agentId }, select: { skillPolicy: true } }),
+    db.agentSkillSelection.findMany({ where: { agentId }, include: { skill: { select: { slug: true } } } }),
+  ])
+  const policy = parseAgentSkillPolicy(agentRow?.skillPolicy)
   return PortableSchema.parse({ mode: policy?.mode ?? 'all_published', selections: [
     ...choices.map(row => ({ slug: row.skill.slug, loadMode: row.loadMode })),
     ...UnavailableAgentSkillSelectionSchema.array().parse(policy?.unavailableSelections ?? []),
@@ -23,9 +27,20 @@ export const importPortableAgentSkillPolicy = async (tx: Prisma.TransactionClien
   const skills = await tx.platformSkill.findMany({ where: { slug: { in: portable.selections.map(row => row.slug) } },
     select: { id: true, slug: true } })
   const unavailableSelections = portable.selections.filter(row => !skills.some(skill => skill.slug === row.slug))
-  await tx.agentSkillPolicy.upsert({ where: { agentId }, create: { agentId, mode: portable.mode,
-    unavailableSelections },
-    update: { mode: portable.mode, unavailableSelections, revision: { increment: 1 } } })
+  const current = parseAgentSkillPolicy(
+    (await tx.agent.findUnique({ where: { id: agentId }, select: { skillPolicy: true } }))?.skillPolicy,
+  )
+  await tx.agent.update({
+    where: { id: agentId },
+    data: {
+      skillPolicy: {
+        mode: portable.mode,
+        revision: (current?.revision ?? 0) + 1,
+        unavailableSelections,
+        updatedAt: new Date().toISOString(),
+      } as unknown as Prisma.InputJsonValue,
+    },
+  })
   await tx.agentSkillSelection.deleteMany({ where: { agentId } })
   const data = portable.selections.flatMap(row => {
     const skill = skills.find(skill => skill.slug === row.slug)

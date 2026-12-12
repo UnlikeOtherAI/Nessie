@@ -2,6 +2,7 @@ import { assertExternalReplyDelivery, queuedSignatureInlineImages } from './exte
 import { assertQueuedEmailReceiptAdmission } from './send-admission.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import {
   buildOutboundMime,
   replySubject,
@@ -93,12 +94,16 @@ export const assertRecipientsSendable = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   recipients: string[],
 ): Promise<void> => {
-  const suppressed = await prisma.emailSuppression.findMany({
-    select: { address: true },
-    where: { address: { in: recipients.map((address) => address.toLowerCase()) } },
+  const suppressed = await prisma.operationReceipt.findMany({
+    select: { operationKey: true },
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SUPPRESSION,
+      scopeId: 'global',
+      operationKey: { in: recipients.map((address) => address.toLowerCase()) },
+    },
   })
   if (suppressed.length > 0) {
-    throw new SuppressedRecipientError(suppressed.map((row) => row.address))
+    throw new SuppressedRecipientError(suppressed.map((row) => row.operationKey))
   }
 }
 

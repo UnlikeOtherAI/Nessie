@@ -87,12 +87,16 @@ type Row = { catalogEntryId: string; lockedAt: Date; lockedBy: string; organizat
 const prismaWithRows = (rows: Row[]) => {
   const reads: unknown[] = []
   const prisma = {
-    mcpCatalogOrganizationLock: {
-      findMany: async (args: { where: { organizationId: string; catalogEntryId: { in: string[] } } }) => {
-        reads.push(args.where)
-        return rows.filter((candidate) =>
-          candidate.organizationId === args.where.organizationId
-          && args.where.catalogEntryId.in.includes(candidate.catalogEntryId))
+    mcpCatalogEntry: {
+      findMany: async (args: { where: { id: { in: string[] }; lockedOrganizationIds: { has: string } } }) => {
+        const orgId = args.where.lockedOrganizationIds.has
+        reads.push({ organizationId: orgId, ids: args.where.id.in })
+        return rows
+          .filter((candidate) => candidate.organizationId === orgId && args.where.id.in.includes(candidate.catalogEntryId))
+          .map((candidate) => ({
+            id: candidate.catalogEntryId,
+            organizationLockMeta: { [orgId]: { lockedAt: candidate.lockedAt.toISOString(), lockedBy: candidate.lockedBy } },
+          }))
       },
     },
   } as unknown as PrismaClient
@@ -143,12 +147,12 @@ test('the database clauses say the same rule, the tenancy floor included', () =>
   assert.deepEqual(catalogLockedForOrganizationWhere(ORG_A), {
     AND: [
       { OR: [{ organizationId: null }, { organizationId: ORG_A }] },
-      { OR: [{ locked: true }, { organizationLocks: { some: { organizationId: ORG_A } } }] },
+      { OR: [{ locked: true }, { lockedOrganizationIds: { has: ORG_A } }] },
     ],
   })
   assert.deepEqual(catalogOpenForOrganizationWhere(ORG_A), {
     locked: false,
-    organizationLocks: { none: { organizationId: ORG_A } },
+    NOT: { lockedOrganizationIds: { has: ORG_A } },
   })
 })
 

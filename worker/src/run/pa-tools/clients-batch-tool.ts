@@ -89,8 +89,11 @@ const chooseChannel = (context: BuiltinToolRuntimeContext, endpointId: string | 
     'You were not added to an SMS or email channel, so you cannot propose a batch.')
 
 const translationOn = async (context: BuiltinToolRuntimeContext, teamId: string): Promise<boolean> => {
-  const policy = await context.prisma.commsTranslationPolicy.findUnique({ where: { teamId },
-    select: { enabled: true, modelTier: true } })
+  const team = await context.prisma.team.findUnique({ where: { id: teamId },
+    select: { commsTranslationPolicy: true } })
+  const policy = (team?.commsTranslationPolicy && typeof team.commsTranslationPolicy === 'object' && !Array.isArray(team.commsTranslationPolicy))
+    ? team.commsTranslationPolicy as { enabled?: boolean; modelTier?: string | null }
+    : null
   return Boolean(policy?.enabled && policy.modelTier)
 }
 

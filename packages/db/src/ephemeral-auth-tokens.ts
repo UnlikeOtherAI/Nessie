@@ -20,6 +20,7 @@ export const EPHEMERAL_TOKEN_KIND = {
   SECRET_REVEAL_VERIFICATION: 'secret_reveal_verification',
   SITE_AGENT_HOST_HANDOFF: 'site_agent_host_handoff',
   SITE_AGENT_HOST_ASSERTION: 'site_agent_host_assertion',
+  EXECUTOR_ENROLLMENT: 'executor_enrollment',
 } as const
 
 export type EphemeralTokenKind =

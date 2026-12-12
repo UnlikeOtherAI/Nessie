@@ -6,6 +6,7 @@ import {
 } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
 import type {
   AuthorizedActionContext,
   ExecutorEnrollmentRequest,
@@ -91,6 +92,31 @@ export type PendingExecutorEnrollment = {
  * 256-bit invitation challenge and a valid key proof are both mandatory, and
  * the verifier is consumed only after the human confirmation transaction.
  */
+type StoredExecutorEnrollment = {
+  id: string
+  executorId: string
+  challengeVerifier: string
+  pendingPublicKey: string | null
+  pendingFingerprint: string | null
+  descriptorDigest: string | null
+}
+
+const parseExecutorEnrollmentPayload = (value: unknown): StoredExecutorEnrollment | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const r = value as Record<string, unknown>
+  if (typeof r.id !== 'string' || typeof r.executorId !== 'string' || typeof r.challengeVerifier !== 'string') {
+    return null
+  }
+  return {
+    id: r.id,
+    executorId: r.executorId,
+    challengeVerifier: r.challengeVerifier,
+    pendingPublicKey: typeof r.pendingPublicKey === 'string' ? r.pendingPublicKey : null,
+    pendingFingerprint: typeof r.pendingFingerprint === 'string' ? r.pendingFingerprint : null,
+    descriptorDigest: typeof r.descriptorDigest === 'string' ? r.descriptorDigest : null,
+  }
+}
+
 export const submitExecutorEnrollment = async (
   prisma: PrismaClient,
   input: z.input<typeof ExecutorEnrollmentRequestSchema>,
@@ -100,30 +126,32 @@ export const submitExecutorEnrollment = async (
   assertValidExecutorEnrollmentProof(parsed)
   const descriptorDigest = digest(canonicalExecutorJson(parsed.descriptor.descriptor))
   const publicKeyFingerprint = fingerprint(parsed.machinePublicKey)
-  const enrollmentReference = await prisma.executorEnrollment.findUnique({
-    where: { id: parsed.enrollmentId },
-    select: { executorId: true },
+  const enrollmentRefRow = await prisma.ephemeralAuthToken.findUnique({
+    where: { kind_lookupKey: { kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_ENROLLMENT, lookupKey: parsed.enrollmentId } },
+    select: { subjectId: true },
   })
-  if (!enrollmentReference) {
+  if (!enrollmentRefRow?.subjectId) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.ENROLLMENT_USED, 'Enrollment is unavailable.')
   }
+  const refExecutorId = enrollmentRefRow.subjectId
 
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
-      SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${enrollmentReference.executorId}`}, 0))
+      SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${refExecutorId}`}, 0))
     `)
-    const enrollment = await tx.executorEnrollment.findUnique({
-      where: { id: parsed.enrollmentId },
-      include: { executor: true },
+    const tokenRow = await tx.ephemeralAuthToken.findUnique({
+      where: { kind_lookupKey: { kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_ENROLLMENT, lookupKey: parsed.enrollmentId } },
     })
-    if (!enrollment || enrollment.executorId !== enrollment.executor.id) {
+    const payload = parseExecutorEnrollmentPayload(tokenRow?.payload)
+    const executor = payload ? await tx.executor.findUnique({ where: { id: payload.executorId } }) : null
+    if (!tokenRow || !payload || !executor || payload.executorId !== executor.id) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.ENROLLMENT_USED, 'Enrollment is unavailable.')
     }
-    if (enrollment.expiresAt <= now) {
+    if (tokenRow.expiresAt <= now) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.ENROLLMENT_EXPIRED, 'Enrollment has expired.')
     }
     const expectedVerifier = verifierFor(parsed.challenge)
-    const actualVerifier = Buffer.from(enrollment.challengeVerifier, 'utf8')
+    const actualVerifier = Buffer.from(payload.challengeVerifier, 'utf8')
     const challengeMatches = expectedVerifier.length === actualVerifier.length
       && timingSafeEqual(expectedVerifier, actualVerifier)
     if (!challengeMatches) {
@@ -132,39 +160,42 @@ export const submitExecutorEnrollment = async (
         'Executor enrollment proof is invalid.',
       )
     }
-    if (enrollment.consumedAt) {
+    if (tokenRow.consumedAt) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.ENROLLMENT_USED, 'Enrollment was already used.')
     }
-    if (enrollment.executor.status !== 'pending_pairing') {
+    if (executor.status !== 'pending_pairing') {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.ENROLLMENT_USED, 'Executor is no longer pairable.')
     }
-    if (enrollment.pendingPublicKey) {
+    if (payload.pendingPublicKey) {
       if (
-        enrollment.pendingPublicKey === parsed.machinePublicKey
-        && enrollment.pendingFingerprint === publicKeyFingerprint
-        && enrollment.descriptorDigest === descriptorDigest
+        payload.pendingPublicKey === parsed.machinePublicKey
+        && payload.pendingFingerprint === publicKeyFingerprint
+        && payload.descriptorDigest === descriptorDigest
       ) {
         return {
-          executorId: enrollment.executorId,
+          executorId: payload.executorId,
           fingerprint: publicKeyFingerprint,
           descriptorDigest,
-          expiresAt: enrollment.expiresAt.toISOString(),
+          expiresAt: tokenRow.expiresAt.toISOString(),
         }
       }
       throw new ExecutorError(EXECUTOR_ERROR_CODES.ENROLLMENT_USED, 'Enrollment was already used.')
     }
 
-    await tx.executorEnrollment.update({
-      where: { id: enrollment.id },
+    await tx.ephemeralAuthToken.update({
+      where: { kind_lookupKey: { kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_ENROLLMENT, lookupKey: payload.id } },
       data: {
-        descriptorDigest,
-        pendingFingerprint: publicKeyFingerprint,
-        pendingPublicKey: parsed.machinePublicKey,
+        payload: {
+          ...payload,
+          descriptorDigest,
+          pendingFingerprint: publicKeyFingerprint,
+          pendingPublicKey: parsed.machinePublicKey,
+        } as unknown as Prisma.InputJsonValue,
       },
     })
     await tx.executorCapabilityRevision.create({
       data: {
-        executorId: enrollment.executorId,
+        executorId: payload.executorId,
         revision: parsed.descriptor.descriptor.revision,
         descriptor: parsed.descriptor.descriptor as Prisma.InputJsonValue,
         localPolicyDigest: parsed.descriptor.descriptor.localPolicyDigest,
@@ -172,10 +203,10 @@ export const submitExecutorEnrollment = async (
       },
     })
     return {
-      executorId: enrollment.executorId,
+      executorId: payload.executorId,
       fingerprint: publicKeyFingerprint,
       descriptorDigest,
-      expiresAt: enrollment.expiresAt.toISOString(),
+      expiresAt: tokenRow.expiresAt.toISOString(),
     }
   })
 }
@@ -187,21 +218,26 @@ export const getPendingExecutorEnrollment = async (
 ): Promise<PendingExecutorEnrollment | null> => {
   const managed = await getExecutorForManagement(prisma, actorContext, executorId)
   if (!managed) return null
-  const enrollment = await prisma.executorEnrollment.findFirst({
+  const rows = await prisma.ephemeralAuthToken.findMany({
     where: {
-      executorId,
+      kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_ENROLLMENT,
+      subjectId: executorId,
       consumedAt: null,
-      pendingFingerprint: { not: null },
     },
     orderBy: { createdAt: 'desc' },
   })
-  if (!enrollment?.pendingFingerprint || !enrollment.descriptorDigest) return null
-  return {
-    executorId,
-    fingerprint: enrollment.pendingFingerprint,
-    descriptorDigest: enrollment.descriptorDigest,
-    expiresAt: enrollment.expiresAt.toISOString(),
+  for (const row of rows) {
+    const payload = parseExecutorEnrollmentPayload(row.payload)
+    if (payload?.pendingFingerprint && payload.descriptorDigest) {
+      return {
+        executorId,
+        fingerprint: payload.pendingFingerprint,
+        descriptorDigest: payload.descriptorDigest,
+        expiresAt: row.expiresAt.toISOString(),
+      }
+    }
   }
+  return null
 }
 
 export const confirmExecutorEnrollment = async (
@@ -248,21 +284,24 @@ export const confirmExecutorEnrollment = async (
       throw new ExecutorError(EXECUTOR_ERROR_CODES.FRESH_VERIFICATION_REQUIRED,
         'Original computer ownership cannot be verified. Pair a new connection to continue.')
     }
-    const enrollment = await tx.executorEnrollment.findFirst({
+    const candidateRows = await tx.ephemeralAuthToken.findMany({
       where: {
-        executorId: input.executorId,
+        kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_ENROLLMENT,
+        subjectId: input.executorId,
         consumedAt: null,
-        pendingFingerprint: { not: null },
-        pendingPublicKey: { not: null },
       },
       orderBy: { createdAt: 'desc' },
     })
-    if (!enrollment || enrollment.expiresAt <= now) {
+    const matched = candidateRows
+      .map((row) => ({ row, payload: parseExecutorEnrollmentPayload(row.payload) }))
+      .find(({ payload }) => Boolean(payload?.pendingFingerprint && payload?.pendingPublicKey))
+    if (!matched?.payload || matched.row.expiresAt <= now) {
       throw new ExecutorError(
-        enrollment ? EXECUTOR_ERROR_CODES.ENROLLMENT_EXPIRED : EXECUTOR_ERROR_CODES.FINGERPRINT_NOT_CONFIRMED,
+        matched ? EXECUTOR_ERROR_CODES.ENROLLMENT_EXPIRED : EXECUTOR_ERROR_CODES.FINGERPRINT_NOT_CONFIRMED,
         'No active executor enrollment is ready to confirm.',
       )
     }
+    const enrollment = matched.payload
     if (enrollment.pendingFingerprint !== input.fingerprint || !enrollment.pendingPublicKey) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.FINGERPRINT_NOT_CONFIRMED,
@@ -294,8 +333,8 @@ export const confirmExecutorEnrollment = async (
         statusDetail: 'Awaiting authenticated executor connection.',
       },
     })
-    await tx.executorEnrollment.update({
-      where: { id: enrollment.id },
+    await tx.ephemeralAuthToken.update({
+      where: { kind_lookupKey: { kind: EPHEMERAL_TOKEN_KIND.EXECUTOR_ENROLLMENT, lookupKey: enrollment.id } },
       data: { consumedAt: now },
     })
   })

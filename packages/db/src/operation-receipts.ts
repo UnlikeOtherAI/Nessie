@@ -25,6 +25,11 @@ export const OPERATION_RECEIPT_SCOPE = {
   AGENT_CONVERSATION_SUGGESTIONS: 'agent_conversation_suggestions',
   MCP_CREDENTIAL_FAILURE: 'mcp_credential_failure',
   UOA_REVOCATION_RECEIPT: 'uoa_revocation_receipt',
+  KNOWLEDGE_ARCHIVE_FILE_CLEANUP: 'knowledge_archive_file_cleanup',
+  AGENT_EMAIL_SUBSCRIPTION: 'agent_email_subscription',
+  EMAIL_SIGNATURE_CHOICE: 'email_signature_choice',
+  EMAIL_SIGNATURE_VALUES: 'email_signature_values',
+  EMAIL_SUPPRESSION: 'email_suppression',
 } as const
 
 export type OperationReceiptScope =

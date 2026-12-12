@@ -98,13 +98,20 @@ const queued = { approvalId: null, bccAddresses: [], ccAddresses: [], mailboxId:
 const binding = { agentId: AGENT, approvalId: null, sendId: '00000000-0000-4000-8000-00000000b001',
   subscriptionId: '00000000-0000-4000-8000-00000000b002', userId: OTHER_PARENT, version: 1 as const }
 // An unbound install: the team's roster is its own membership, read live at each check.
-const deliveryDb = (subscription: object | null, members: readonly { id: string; email: string }[] = [
+const deliveryDb = (subscription: { agentId: string; teamId: string; userId: string } | null, members: readonly { id: string; email: string }[] = [
   { email: 'parent@example.com', id: OTHER_PARENT },
 ]) => ({
-  agentEmailSubscription: {
-    findMany: async () => (subscription ? [{ id: binding.subscriptionId, user: { email: null, uoaSub: null },
-      userId: OTHER_PARENT }] : []),
-    findUnique: async () => subscription,
+  operationReceipt: {
+    findMany: async () => (subscription ? [{ id: binding.subscriptionId, operationKey: OTHER_PARENT }] : []),
+    findUnique: async () => (subscription ? {
+      scopeKind: 'agent_email_subscription',
+      scopeId: subscription.agentId,
+      status: subscription.teamId,
+      operationKey: subscription.userId,
+    } : null),
+  },
+  user: {
+    findMany: async () => (subscription ? [{ id: OTHER_PARENT, email: null, uoaSub: null }] : []),
   },
   agentMailbox: { findUnique: async () => ({ agentId: AGENT, createdByUserId: PARENT, id: 'mailbox',
     inferenceOrigin: null, organizationId: ORG, principalUserId: null, teamId: TEAM }) },

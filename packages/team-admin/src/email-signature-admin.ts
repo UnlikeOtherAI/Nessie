@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, writeAuditEntryInTransaction } from '@nessie/db'
 import { QuotaExceededError, type FileService, type LedgerAttribution } from '@nessie/runtime'
 import {
   SIGNATURE_BUILTIN_FIELD_KEYS,
@@ -58,12 +58,33 @@ const signatureAudit = (tx: Prisma.TransactionClient, writer: Writer, action: st
 const lockSignatureWrites = (tx: Prisma.TransactionClient, organizationId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`email-signature:${organizationId}`}, 0))`
 
+type StoredSignatureField = {
+  id: string
+  key: string
+  label: string
+  position: number
+  createdAt: string
+}
+
+const readStoredFields = (value: unknown): StoredSignatureField[] =>
+  Array.isArray(value)
+    ? value
+      .filter((entry): entry is StoredSignatureField =>
+        Boolean(entry) && typeof entry === 'object'
+        && typeof (entry as Record<string, unknown>).id === 'string'
+        && typeof (entry as Record<string, unknown>).key === 'string'
+        && typeof (entry as Record<string, unknown>).label === 'string'
+        && typeof (entry as Record<string, unknown>).position === 'number')
+      .sort((a, b) => a.position - b.position || (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))
+    : []
+
 const toField = (row: { id: string; key: string; label: string; position: number }): SignatureField =>
   ({ id: row.id, key: row.key, label: row.label, position: row.position })
 
-const listFields = async (db: Db, organizationId: string): Promise<SignatureField[]> =>
-  (await db.emailSignatureField.findMany({ where: { organizationId },
-    orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] })).map(toField)
+const listFields = async (db: Db, organizationId: string): Promise<SignatureField[]> => {
+  const tpl = await db.emailSignatureTemplate.findUnique({ where: { organizationId }, select: { fields: true } })
+  return readStoredFields(tpl?.fields).map(toField)
+}
 
 /**
  * The template row and the default fields arrive together on the first read,
@@ -76,9 +97,15 @@ const ensureSignatureSeed = async (prisma: PrismaClient, organizationId: string)
     await lockSignatureWrites(tx, organizationId)
     const raced = await tx.emailSignatureTemplate.findUnique({ where: { organizationId } })
     if (raced) return raced
-    await tx.emailSignatureField.createMany({ skipDuplicates: true,
-      data: DEFAULT_SIGNATURE_FIELDS.map((field) => ({ ...field, organizationId })) })
-    return tx.emailSignatureTemplate.create({ data: { organizationId } })
+    const nowIso = new Date().toISOString()
+    const defaultFields: StoredSignatureField[] = DEFAULT_SIGNATURE_FIELDS.map((field) => ({
+      id: randomUUID(),
+      ...field,
+      createdAt: nowIso,
+    }))
+    return tx.emailSignatureTemplate.create({
+      data: { organizationId, fields: defaultFields as unknown as Prisma.InputJsonValue },
+    })
   })
 }
 
@@ -193,13 +220,19 @@ export const readSignatureCatalog = async (prisma: PrismaClient, writer: Writer,
   const [rows, choice] = await Promise.all([
     prisma.namedEmailSignature.findMany({ where: availableNamedSignatures(writer.organizationId, writer.teamId),
       orderBy: [{ name: 'asc' }, { id: 'asc' }] }),
-    writer.teamId ? prisma.emailSignatureChoice.findUnique({
-      where: { teamId_userId: { teamId: writer.teamId, userId: writer.userId } }, select: { signatureId: true },
+    writer.teamId ? prisma.operationReceipt.findUnique({
+      where: { scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_CHOICE,
+        scopeId: writer.teamId,
+        operationKey: writer.userId,
+      } },
+      select: { status: true },
     }) : null,
   ])
+  const chosenId = choice?.status ?? null
   return {
     templates: rows.map(toNamedSignature),
-    signatureId: choice && rows.some(({ id }) => id === choice.signatureId) ? choice.signatureId : null,
+    signatureId: chosenId && rows.some(({ id }) => id === chosenId) ? chosenId : null,
     images: await readSignatureImages(prisma, writer.organizationId,
       rows.flatMap(row => row.attachmentIds), publicAssetUrl),
   }
@@ -253,6 +286,9 @@ export const deleteNamedSignature = (prisma: PrismaClient, writer: Writer, id: s
       where: { id, teamId, organizationId: writer.organizationId },
     })
     if (!count) throw new EmailSignatureError('SIGNATURE_NOT_FOUND')
+    await tx.operationReceipt.deleteMany({
+      where: { scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_CHOICE, status: id },
+    })
     await syncSignatureImages(tx, writer.organizationId, await defaultSignaturePictures(tx, writer.organizationId))
     await signatureAudit(tx, writer, 'email.signature.named.deleted', 'named_email_signature', id, { teamId })
   })
@@ -262,16 +298,23 @@ export const chooseEmailSignature = (prisma: PrismaClient, writer: Writer & { te
   prisma.$transaction(async tx => {
     await lockSignatureWrites(tx, writer.organizationId)
     const { teamId, userId } = writer
+    const choiceKey = {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_CHOICE,
+      scopeId: teamId,
+      operationKey: userId,
+    }
     if (signatureId) {
       const template = await tx.namedEmailSignature.findFirst({
         where: { id: signatureId, ...availableNamedSignatures(writer.organizationId, teamId) }, select: { id: true },
       })
       if (!template) throw new EmailSignatureError('SIGNATURE_NOT_FOUND')
-      await tx.emailSignatureChoice.upsert({
-        where: { teamId_userId: { teamId, userId } }, create: { teamId, userId, signatureId }, update: { signatureId },
+      await tx.operationReceipt.upsert({
+        where: { scopeKind_scopeId_operationKey: choiceKey },
+        create: { ...choiceKey, status: signatureId },
+        update: { status: signatureId },
       })
     } else {
-      await tx.emailSignatureChoice.deleteMany({ where: { teamId, userId } })
+      await tx.operationReceipt.deleteMany({ where: choiceKey })
     }
     await signatureAudit(tx, writer, 'email.signature.choice.updated', 'user', userId, { signatureId })
     return { signatureId }
@@ -294,17 +337,29 @@ export const createSignatureField = async (
   assertUsableKey(base)
   return prisma.$transaction(async (tx) => {
     await lockSignatureWrites(tx, writer.organizationId)
-    const taken = new Set((await tx.emailSignatureField.findMany({ where: { organizationId: writer.organizationId },
-      select: { key: true } })).map((row) => row.key))
+    const tpl = await tx.emailSignatureTemplate.findUniqueOrThrow({
+      where: { organizationId: writer.organizationId },
+      select: { fields: true },
+    })
+    const existing = readStoredFields(tpl.fields)
+    const taken = new Set(existing.map((row) => row.key))
     let key = base
     if (taken.has(key)) {
       if (input.key) throw new EmailSignatureError('FIELD_KEY_TAKEN')
       for (let n = 2; taken.has(key); n += 1) key = `${base.slice(0, 64 - `_${n}`.length)}_${n}`
     }
-    const last = await tx.emailSignatureField.aggregate({ where: { organizationId: writer.organizationId },
-      _max: { position: true } })
-    const created = await tx.emailSignatureField.create({ data: { organizationId: writer.organizationId, key, label,
-      position: (last._max.position ?? -1) + 1 } })
+    const maxPos = existing.reduce((acc, row) => Math.max(acc, row.position), -1)
+    const created: StoredSignatureField = {
+      id: randomUUID(),
+      key,
+      label,
+      position: maxPos + 1,
+      createdAt: new Date().toISOString(),
+    }
+    await tx.emailSignatureTemplate.update({
+      where: { organizationId: writer.organizationId },
+      data: { fields: [...existing, created] as unknown as Prisma.InputJsonValue },
+    })
     await signatureAudit(tx, writer, 'email.signature.field.created', 'email_signature_field', created.id, { key, label })
     return toField(created)
   })
@@ -313,23 +368,49 @@ export const createSignatureField = async (
 export const updateSignatureField = async (
   prisma: PrismaClient, writer: Writer, fieldId: string, input: { label?: string; position?: number },
 ): Promise<SignatureField> => prisma.$transaction(async (tx) => {
+  await lockSignatureWrites(tx, writer.organizationId)
+  const tpl = await tx.emailSignatureTemplate.findUnique({
+    where: { organizationId: writer.organizationId },
+    select: { fields: true },
+  })
+  const existing = readStoredFields(tpl?.fields)
+  const index = existing.findIndex((row) => row.id === fieldId)
+  if (index < 0) throw new EmailSignatureError('FIELD_NOT_FOUND')
   const data = { ...(input.label !== undefined ? { label: input.label.trim() } : {}),
     ...(input.position !== undefined ? { position: input.position } : {}) }
-  const updated = await tx.emailSignatureField.updateMany({ where: { id: fieldId,
-    organizationId: writer.organizationId }, data })
-  if (updated.count !== 1) throw new EmailSignatureError('FIELD_NOT_FOUND')
+  const updatedField: StoredSignatureField = { ...existing[index]!, ...data }
+  existing[index] = updatedField
+  await tx.emailSignatureTemplate.update({
+    where: { organizationId: writer.organizationId },
+    data: { fields: existing as unknown as Prisma.InputJsonValue },
+  })
   await signatureAudit(tx, writer, 'email.signature.field.updated', 'email_signature_field', fieldId, data)
-  return toField(await tx.emailSignatureField.findUniqueOrThrow({ where: { id: fieldId } }))
+  return toField(updatedField)
 })
 
-/** Deleting a field deletes everybody's value for it (the foreign key cascades). */
+/** Deleting a field deletes everybody's value for it. */
 export const deleteSignatureField = async (
   prisma: PrismaClient, writer: Writer, fieldId: string,
 ): Promise<void> => prisma.$transaction(async (tx) => {
-  const field = await tx.emailSignatureField.findFirst({ where: { id: fieldId,
-    organizationId: writer.organizationId }, select: { key: true } })
+  await lockSignatureWrites(tx, writer.organizationId)
+  const tpl = await tx.emailSignatureTemplate.findUnique({
+    where: { organizationId: writer.organizationId },
+    select: { fields: true },
+  })
+  const existing = readStoredFields(tpl?.fields)
+  const field = existing.find((row) => row.id === fieldId)
   if (!field) throw new EmailSignatureError('FIELD_NOT_FOUND')
-  await tx.emailSignatureField.delete({ where: { id: fieldId } })
+  await tx.emailSignatureTemplate.update({
+    where: { organizationId: writer.organizationId },
+    data: { fields: existing.filter((row) => row.id !== fieldId) as unknown as Prisma.InputJsonValue },
+  })
+  // Strip the deleted field id from every user's stored values in this organization.
+  await tx.$executeRaw`
+    UPDATE operation_receipts
+    SET payload = payload - ${fieldId}, updated_at = now()
+    WHERE scope_kind = 'email_signature_values' AND scope_id = ${writer.organizationId}
+      AND payload ? ${fieldId}
+  `
   await signatureAudit(tx, writer, 'email.signature.field.deleted', 'email_signature_field', fieldId, { key: field.key })
 })
 
@@ -343,9 +424,28 @@ export const readSignatureValues = async (
   prisma: PrismaClient, input: { organizationId: string; userId: string },
 ): Promise<SignatureValues> => {
   await assertMember(prisma, input.organizationId, input.userId)
-  const rows = await prisma.emailSignatureValue.findMany({ where: input,
-    select: { value: true, field: { select: { key: true } } } })
-  return { userId: input.userId, values: Object.fromEntries(rows.map((row) => [row.field.key, row.value])) }
+  const [tpl, receipt] = await Promise.all([
+    prisma.emailSignatureTemplate.findUnique({ where: { organizationId: input.organizationId }, select: { fields: true } }),
+    prisma.operationReceipt.findUnique({
+      where: { scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_VALUES,
+        scopeId: input.organizationId,
+        operationKey: input.userId,
+      } },
+      select: { payload: true },
+    }),
+  ])
+  const fields = readStoredFields(tpl?.fields)
+  const byId = new Map(fields.map((field) => [field.id, field.key]))
+  const raw = (receipt?.payload && typeof receipt.payload === 'object' && !Array.isArray(receipt.payload))
+    ? receipt.payload as Record<string, unknown>
+    : {}
+  const values: Record<string, string> = {}
+  for (const [fieldId, val] of Object.entries(raw)) {
+    const key = byId.get(fieldId)
+    if (key && typeof val === 'string') values[key] = val
+  }
+  return { userId: input.userId, values }
 }
 
 /** Replaces the person's values: a key left out or written empty is cleared. */
@@ -354,17 +454,38 @@ export const writeSignatureValues = async (
 ): Promise<SignatureValues> => {
   await prisma.$transaction(async (tx) => {
     await assertMember(tx, writer.organizationId, input.userId)
-    const fields = await tx.emailSignatureField.findMany({ where: { organizationId: writer.organizationId },
-      select: { id: true, key: true } })
+    const tpl = await tx.emailSignatureTemplate.findUnique({
+      where: { organizationId: writer.organizationId },
+      select: { fields: true },
+    })
+    const fields = readStoredFields(tpl?.fields)
     const byKey = new Map(fields.map((field) => [field.key, field.id]))
     if (Object.keys(input.values).some((key) => !byKey.has(key))) throw new EmailSignatureError('UNKNOWN_FIELD')
-    await tx.emailSignatureValue.deleteMany({ where: { organizationId: writer.organizationId, userId: input.userId } })
-    const data = Object.entries(input.values).filter(([, value]) => value.trim())
-      .map(([key, value]) => ({ fieldId: byKey.get(key)!, organizationId: writer.organizationId,
-        userId: input.userId, value: value.trim() }))
-    if (data.length) await tx.emailSignatureValue.createMany({ data })
+    const nextPayload: Record<string, string> = {}
+    const writtenKeys: string[] = []
+    for (const [key, value] of Object.entries(input.values)) {
+      const trimmed = value.trim()
+      if (trimmed) {
+        nextPayload[byKey.get(key)!] = trimmed
+        writtenKeys.push(key)
+      }
+    }
+    const valKey = {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_VALUES,
+      scopeId: writer.organizationId,
+      operationKey: input.userId,
+    }
+    if (writtenKeys.length) {
+      await tx.operationReceipt.upsert({
+        where: { scopeKind_scopeId_operationKey: valKey },
+        create: { ...valKey, organizationId: writer.organizationId, payload: nextPayload },
+        update: { payload: nextPayload },
+      })
+    } else {
+      await tx.operationReceipt.deleteMany({ where: valKey })
+    }
     await signatureAudit(tx, writer, 'email.signature.values.updated', 'user', input.userId,
-      { keys: data.map((row) => fields.find((field) => field.id === row.fieldId)!.key) })
+      { keys: writtenKeys })
   })
   return readSignatureValues(prisma, { organizationId: writer.organizationId, userId: input.userId })
 }

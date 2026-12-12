@@ -202,9 +202,8 @@ test('concurrent transcript replay is one immutable row and a parent admits one 
       assert.equal(await recordPhoneCallStatus(f.prisma, { callId: call.id,
         accountSid: f.number.accountSid, fields: { ...fields, CallDuration: '61' } }), 'recorded')
       assert.equal((await f.prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } })).durationSeconds, 61)
-      assert.equal((await f.prisma.phoneCallEvent.findUniqueOrThrow({ where: { callId_sequenceNumber: {
-        callId: call.id, sequenceNumber: 1,
-      } } })).durationSeconds, 61)
+      const eventsList = ((await f.prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } })).events ?? []) as Array<{ sequenceNumber: number; durationSeconds: number | null }>
+      assert.equal(eventsList.find((e) => e.sequenceNumber === 1)?.durationSeconds, 61)
       // Reassignment cannot relabel the historical personal call as shared.
       await f.prisma.smsAllocation.update({ where: { id: allocation.id }, data: { personalOwnerSub: 'previous-owner' } })
       await f.prisma.smsAllocation.update({ where: { id: allocation.id }, data: { personalOwnerSub: null } })
@@ -238,7 +237,6 @@ test('concurrent transcript replay is one immutable row and a parent admits one 
       })
       assert.equal(usage.people.find(row => row.subject === 'teammate')?.unsettledCalls, 1)
     } finally {
-      await f.prisma.phoneCallEvent.deleteMany({ where: { callId: call.id } })
       await f.prisma.phoneCallTransfer.deleteMany({ where: { callId: call.id } })
       await f.prisma.phoneCall.deleteMany({ where: { id: { in: [call.id, historicalPrivate.id, shared.id] } } })
     }

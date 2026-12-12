@@ -178,8 +178,8 @@ databaseTest('safeguarding review: withheld at once, nothing for the team, only 
     const first = conversation.items.find((item) => item.content.startsWith('What is seven times eight?'))
     assert.deepEqual(first?.speaker, { kind: 'member' })
     assert.ok(conversation.items.some((item) => item.speaker.kind === 'agent'))
-    const events = await prisma.safeguardingCaseEvent.findMany({ where: { caseId: listed.id },
-      select: { action: true, actorUserId: true } })
+    const cRow = await prisma.safeguardingCase.findUniqueOrThrow({ where: { id: listed.id }, select: { events: true } })
+    const events = (Array.isArray(cRow.events) ? cRow.events : []) as Array<{ action: string; actorUserId: string | null }>
     assert.deepEqual(events.filter((event) => event.actorUserId === reviewer).map((event) => event.action).sort(),
       ['read_conversation', 'viewed'])
     // The reviewer's bell has the case; it is in the reviewer's organisation.

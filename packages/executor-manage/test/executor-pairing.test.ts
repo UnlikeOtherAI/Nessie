@@ -97,14 +97,30 @@ const enrollmentPrisma = (request: ReturnType<typeof enrollmentRequest>) => {
   const prisma = {
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
     $executeRaw: async () => undefined,
-    executorEnrollment: {
-      findUnique: async ({ include }: { include?: { executor: true } }) => include
-        ? state
-        : { executorId: state.executorId },
-      update: async ({ data }: { data: Record<string, unknown> }) => {
-        Object.assign(state, data)
+    ephemeralAuthToken: {
+      findUnique: async () => ({
+        kind: 'executor_enrollment',
+        lookupKey: state.id,
+        subjectId: state.executorId,
+        expiresAt: state.expiresAt,
+        consumedAt: state.consumedAt,
+        payload: {
+          id: state.id,
+          executorId: state.executorId,
+          challengeVerifier: state.challengeVerifier,
+          pendingPublicKey: state.pendingPublicKey,
+          pendingFingerprint: state.pendingFingerprint,
+          descriptorDigest: state.descriptorDigest,
+        },
+      }),
+      update: async ({ data }: { data: { payload?: Record<string, unknown>; consumedAt?: Date | null } }) => {
+        if (data.payload) Object.assign(state, data.payload)
+        if ('consumedAt' in data) state.consumedAt = data.consumedAt ?? null
         return state
       },
+    },
+    executor: {
+      findUnique: async () => state.executor,
     },
     executorCapabilityRevision: {
       create: async () => {

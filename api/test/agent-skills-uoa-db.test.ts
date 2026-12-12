@@ -161,7 +161,7 @@ databaseTest('the Skills routes of a UOA team answer from the request’s origin
   const refusedWrite = await app.inject({ method: 'PUT', url: `/api/agents/${agent.id}/skills`,
     payload: { mode: 'all_published', revision: 1, selections: [] } })
   assert.equal(refusedWrite.statusCode, 503, refusedWrite.body)
-  assert.equal((await prisma.agentSkillPolicy.findUniqueOrThrow({ where: { agentId: agent.id } })).mode,
+  assert.equal(((await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).skillPolicy as { mode?: string } | null)?.mode,
     'selected_only', 'an unverifiable write changes nothing')
   assert.equal((await app.inject({ url: `/api/agents/${randomUUID()}/skills` })).statusCode, 404,
     'an agent that does not exist is still not found')

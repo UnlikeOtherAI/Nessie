@@ -102,11 +102,13 @@ export const purgeArchivedFolderSyncBytes = async (
   // Old writers left only a journal entry. Recover its exact archive while
   // the root still has that entry's revision and the operation owns files.
   await prisma.$executeRaw(Prisma.sql`
-    INSERT INTO knowledge_archive_file_cleanups (page_id, operation_id, organization_id, attribution, folder_sync, due_at)
-    SELECT p.id, p.archive_operation_id, p.organization_id,
+    INSERT INTO operation_receipts (scope_kind, scope_id, operation_key, organization_id, status, expires_at, payload, created_at, updated_at)
+    SELECT 'knowledge_archive_file_cleanup', p.id::text, p.archive_operation_id::text, p.organization_id,
+      'folder_sync',
+      p.archived_at + ${FOLDER_SYNC_RETENTION_DAYS.archivedBytes} * interval '1 day',
       jsonb_build_object('organizationId', p.organization_id, 'actorId', 'system', 'actorType', 'system',
-        'systemComponent', 'executor.folder_sync.retention'), true,
-      p.archived_at + ${FOLDER_SYNC_RETENTION_DAYS.archivedBytes} * interval '1 day'
+        'systemComponent', 'executor.folder_sync.retention'),
+      now(), now()
     FROM knowledge_change_journal j
     JOIN knowledge_pages root ON root.id = j.page_id AND root.organization_id = j.organization_id
       AND root.revision = j.revision AND root.status = 'archived'
@@ -116,7 +118,7 @@ export const purgeArchivedFolderSyncBytes = async (
       AND (EXISTS (SELECT 1 FROM attachments a WHERE a.knowledge_page_id = p.id AND a.organization_id = p.organization_id)
         OR EXISTS (SELECT 1 FROM knowledge_page_versions v JOIN attachments a ON a.id = v.attachment_id
           WHERE v.page_id = p.id AND a.organization_id = p.organization_id))
-    ON CONFLICT DO NOTHING
+    ON CONFLICT (scope_kind, scope_id, operation_key) DO NOTHING
   `)
   return purgeArchiveFileCleanups(prisma, files, { folderSync: true, now })
 }

@@ -147,18 +147,27 @@ test('the appended message carries a -- delimiter in text and escaped body HTML'
 
 // A minimal stand-in for the four reads `resolveEmailSignature` makes.
 const fakeDb = (input: { template: string; members?: Record<string, string>; externalOrgId?: string | null;
-  values?: Array<{ userId: string; key: string; value: string }> }) => ({
-  emailSignatureTemplate: { findUnique: async () => ({ bodyMarkdown: input.template }) },
-  emailSignatureImage: { findMany: async () => [] },
-  organizationMember: { findFirst: async ({ where }: { where: { userId: string } }) => {
-    const name = input.members?.[where.userId]
-    return name ? { organization: { externalOrgId: input.externalOrgId ?? null },
-      user: { displayName: name } } : null
-  } },
-  emailSignatureValue: { findMany: async ({ where }: { where: { userId: string } }) =>
-    (input.values ?? []).filter((row) => row.userId === where.userId)
-      .map((row) => ({ value: row.value, field: { key: row.key } })) },
-}) as unknown as Parameters<typeof resolveEmailSignature>[0]
+  values?: Array<{ userId: string; key: string; value: string }> }) => {
+  const fields = [...new Set((input.values ?? []).map((row) => row.key))].map((key, idx) => ({
+    id: `field-${idx}`, key, label: key, position: idx,
+  }))
+  const idByKey = new Map(fields.map((f) => [f.key, f.id]))
+  return {
+    emailSignatureTemplate: { findUnique: async () => ({ bodyMarkdown: input.template, fields }) },
+    emailSignatureImage: { findMany: async () => [] },
+    organizationMember: { findFirst: async ({ where }: { where: { userId: string } }) => {
+      const name = input.members?.[where.userId]
+      return name ? { organization: { externalOrgId: input.externalOrgId ?? null },
+        user: { displayName: name } } : null
+    } },
+    operationReceipt: { findUnique: async ({ where }: { where: { scopeKind_scopeId_operationKey: { scopeKind: string; operationKey: string } } }) => {
+      if (where.scopeKind_scopeId_operationKey.scopeKind !== 'email_signature_values') return null
+      const userId = where.scopeKind_scopeId_operationKey.operationKey
+      const entries = (input.values ?? []).filter((row) => row.userId === userId)
+      return { payload: Object.fromEntries(entries.map((row) => [idByKey.get(row.key)!, row.value])) }
+    } },
+  } as unknown as Parameters<typeof resolveEmailSignature>[0]
+}
 
 const TEMPLATE = '{FULL_NAME}\n{POSITION}\n{PHONE}\n{EMAIL}'
 

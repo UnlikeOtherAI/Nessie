@@ -20,11 +20,6 @@ export const projectedPolicyKey = '00000000-0000-4000-8000-000000000020'
 export const marker = deepWaterBundleMarkerKey(teamId)
 
 type AgentRow = ReturnType<typeof makeAgent>
-type SkillPolicyRow = {
-  agentId: string
-  mode: 'all_published' | 'selected_only'
-  unavailableSelections: unknown[]
-}
 
 export const makeAgent = (
   id: string,
@@ -49,6 +44,7 @@ export const makeAgent = (
   provider: 'openai',
   role: 'assistant',
   runs: [],
+  skillPolicy: null as unknown,
   status: 'idle' as const,
   surfacePolicy: 'shared' as const,
   systemManaged: false,
@@ -79,26 +75,11 @@ export const makeApp = (
     organizationId: agent.organizationId, projectId: agent.projectId,
     deletedAt: null, name: `${agent.name} — Documents` })
   const agentHomes = new Map(initialAgents.map(agent => [agent.id, homeFor(agent)]))
-  const skillPolicies = new Map<string, SkillPolicyRow>()
   let createCalls = 0
   let pausedPrivateCountReads = 0
   let updateCalls = 0
   const db = {
     $executeRaw: async () => 0,
-    agentSkillPolicy: {
-      findUnique: async ({ where }: { where: { agentId: string } }) =>
-        skillPolicies.get(where.agentId) ?? null,
-      upsert: async ({ where, create, update }: {
-        where: { agentId: string }
-        create: SkillPolicyRow
-        update: Partial<SkillPolicyRow>
-      }) => {
-        const current = skillPolicies.get(where.agentId)
-        const row = current ? { ...current, ...update } : create
-        skillPolicies.set(where.agentId, row)
-        return row
-      },
-    },
     // This fixture has an empty catalogue and no explicit skill selections.
     agentSkillSelection: {
       findMany: async () => [],

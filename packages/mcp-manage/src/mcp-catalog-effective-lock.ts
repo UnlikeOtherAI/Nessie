@@ -64,7 +64,7 @@ export const catalogLockedForOrganizationWhere = (
     {
       OR: [
         { locked: true },
-        { organizationLocks: { some: { organizationId } } },
+        { lockedOrganizationIds: { has: organizationId } },
       ],
     },
   ],
@@ -79,7 +79,7 @@ export const catalogOpenForOrganizationWhere = (
   organizationId: string,
 ): Prisma.McpCatalogEntryWhereInput => ({
   locked: false,
-  organizationLocks: { none: { organizationId } },
+  NOT: { lockedOrganizationIds: { has: organizationId } },
 })
 
 /** How far an entry's own flag reaches: everyone the entry reaches. */
@@ -136,14 +136,22 @@ export const loadCatalogLocks = async (
   entries: readonly CatalogLockFlag[],
 ): Promise<Map<string, CatalogLock[]>> => {
   if (entries.length === 0) return new Map()
-  const rows = await prisma.mcpCatalogOrganizationLock.findMany({
+  const rows = await prisma.mcpCatalogEntry.findMany({
     where: {
-      organizationId,
-      catalogEntryId: { in: [...new Set(entries.map((entry) => entry.id))] },
+      id: { in: [...new Set(entries.map((entry) => entry.id))] },
+      lockedOrganizationIds: { has: organizationId },
     },
-    select: { catalogEntryId: true, lockedAt: true, lockedBy: true },
+    select: { id: true, organizationLockMeta: true },
   })
-  const rowByEntry = new Map(rows.map((row) => [row.catalogEntryId, row]))
+  const rowByEntry = new Map<string, CatalogOrganizationLockStamp>()
+  for (const row of rows) {
+    const meta = (row.organizationLockMeta && typeof row.organizationLockMeta === 'object' && !Array.isArray(row.organizationLockMeta))
+      ? (row.organizationLockMeta as Record<string, { lockedAt?: string; lockedBy?: string }>)[organizationId]
+      : undefined
+    if (meta && typeof meta.lockedAt === 'string' && typeof meta.lockedBy === 'string') {
+      rowByEntry.set(row.id, { lockedAt: new Date(meta.lockedAt), lockedBy: meta.lockedBy })
+    }
+  }
   return new Map(
     entries.map((entry) => [entry.id, effectiveCatalogLocks(entry, rowByEntry.get(entry.id) ?? null)]),
   )

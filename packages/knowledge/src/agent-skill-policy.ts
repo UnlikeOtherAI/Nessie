@@ -45,13 +45,30 @@ export const composeAgentSkillPolicy = (input: {
     unavailableSelections: unresolved.filter(row => !resolvedExclusions.some(choice => choice.slug === row.slug)) })
 }
 
+type StoredAgentSkillPolicy = {
+  mode: string
+  revision: number
+  unavailableSelections: unknown
+}
+
+export const parseAgentSkillPolicy = (value: unknown): StoredAgentSkillPolicy | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const r = value as Record<string, unknown>
+  return {
+    mode: typeof r.mode === 'string' ? r.mode : 'all_published',
+    revision: typeof r.revision === 'number' ? r.revision : 0,
+    unavailableSelections: Array.isArray(r.unavailableSelections) ? r.unavailableSelections : [],
+  }
+}
+
 export const resolveAgentSkillPolicy = async (prisma: PrismaClient,
   agentId: string): Promise<AgentSkillPolicyRecord> => {
-  const [policy, selections] = await Promise.all([
-    prisma.agentSkillPolicy.findUnique({ where: { agentId } }),
+  const [agentRow, selections] = await Promise.all([
+    prisma.agent.findUnique({ where: { id: agentId }, select: { skillPolicy: true } }),
     prisma.agentSkillSelection.findMany({ where: { agentId }, include: { skill: { select: { id: true,
       slug: true, releases: { orderBy: { createdAt: 'desc' }, take: 1, select: { name: true } } } } } }),
   ])
+  const policy = parseAgentSkillPolicy(agentRow?.skillPolicy)
   const catalogue: PublishedSkillSummary[] = []
   let cursor: string | undefined
   do {
@@ -123,8 +140,8 @@ export const saveAgentSkillPolicy = async (
   const input = AgentSkillPolicyWriteSchema.parse(raw)
   await prisma.$transaction(async tx => {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM agents WHERE id = ${agentId}::uuid FOR UPDATE`)
-    await authorizeAgentSkillPolicy(tx, actor, agentId, true)
-    const current = await tx.agentSkillPolicy.findUnique({ where: { agentId } })
+    const { agent } = await authorizeAgentSkillPolicy(tx, actor, agentId, true)
+    const current = parseAgentSkillPolicy(agent.skillPolicy)
     if ((current?.revision ?? 0) !== input.revision) {
       throw new PlatformSkillError(409, 'Someone changed this since you opened it')
     }
@@ -154,9 +171,17 @@ export const saveAgentSkillPolicy = async (
     }
     const unavailableSelections = input.unavailableSelections.filter(row =>
       !skills.some(skill => skill.slug === row.slug))
-    await tx.agentSkillPolicy.upsert({ where: { agentId }, create: { agentId, mode: input.mode, revision: 1,
-      unavailableSelections },
-    update: { mode: input.mode, revision: { increment: 1 }, unavailableSelections } })
+    await tx.agent.update({
+      where: { id: agentId },
+      data: {
+        skillPolicy: {
+          mode: input.mode,
+          revision: (current?.revision ?? 0) + 1,
+          unavailableSelections,
+          updatedAt: new Date().toISOString(),
+        } as unknown as Prisma.InputJsonValue,
+      },
+    })
     await tx.agentSkillSelection.deleteMany({ where: { agentId } })
     // All-published needs no redundant available rows, except a default override.
     const selections = input.selections.filter(row => input.mode === 'selected_only' || row.loadMode !== 'available'
@@ -173,11 +198,12 @@ export const assertAgentSkillAllowed = async (
 ) => {
   if (admittedSkillIds && !admittedSkillIds.includes(skillId)) throw new PlatformSkillError(403,
     'Skill was not admitted to this run')
-  const [policy, selection, skill] = await Promise.all([
-    prisma.agentSkillPolicy.findUnique({ where: { agentId } }),
+  const [agentRow, selection, skill] = await Promise.all([
+    prisma.agent.findUnique({ where: { id: agentId }, select: { skillPolicy: true } }),
     prisma.agentSkillSelection.findUnique({ where: { agentId_skillId: { agentId, skillId } } }),
     prisma.platformSkill.findUnique({ where: { id: skillId } }),
   ])
+  const policy = parseAgentSkillPolicy(agentRow?.skillPolicy)
   const excludedBySlug = UnavailableAgentSkillSelectionSchema.array().parse(policy?.unavailableSelections ?? [])
     .some(row => row.slug === skill?.slug && row.loadMode === 'excluded')
   const allowed = selection ? selection.loadMode !== 'excluded'

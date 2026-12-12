@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { UserPreferencesSchema } from '@nessie/schemas'
+import { parseContactLanguagePolicy } from './contacts/language-policy.js'
+import { parseCommsTranslationPolicy } from './translation-settings.js'
 
 const languageMatches = (left: string, right: string): boolean => {
   const a = left.toLowerCase()
@@ -28,14 +30,16 @@ export const routeCommsRespondersByLanguage = async <T extends { id: string }>(
   })
   const contactIds = [...new Set(identities.map(({ contactId }) => contactId))]
   if (contactIds.length !== 1) return input.users
-  const [client, policy, operators] = await Promise.all([
-    prisma.commsContactLanguagePolicy.findUnique({ where: { contactId: contactIds[0] } }),
-    prisma.commsTranslationPolicy.findUnique({ where: { teamId: input.teamId } }),
+  const [contactRow, teamRow, operators] = await Promise.all([
+    prisma.commsContact.findUnique({ where: { id: contactIds[0] }, select: { languagePolicy: true } }),
+    prisma.team.findUnique({ where: { id: input.teamId }, select: { commsTranslationPolicy: true } }),
     prisma.user.findMany({
       where: { id: { in: input.users.map(({ id }) => id) } },
       select: { id: true, preferences: true },
     }),
   ])
+  const client = parseContactLanguagePolicy(contactRow?.languagePolicy)
+  const policy = parseCommsTranslationPolicy(teamRow?.commsTranslationPolicy)
   if (!client || client.languages.length === 0) return input.users
   const spoken = new Map(operators.map((operator) => {
     const parsed = UserPreferencesSchema.safeParse(operator.preferences)

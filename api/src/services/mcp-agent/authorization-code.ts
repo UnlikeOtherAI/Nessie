@@ -12,6 +12,7 @@ import { DelegatedCredentialAuthorityError } from '../uoa-delegated-credential-a
 import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { endAgentCredentialGrants, issueAgentConnectionGrant, type AgentGrantDeps } from './agent-connection-grant.js'
 import { hashAuthorizationCode } from './authorization-decision.js'
+import { readAuthorizationTeams } from './authorization-teams.js'
 import { mintMailboxGrants } from './mailbox-grants.js'
 
 /**
@@ -369,7 +370,11 @@ export const exchangeAuthorizationCode = async (
 export const copyAuthorizationTeams = async (
   tx: Prisma.TransactionClient, requestId: string, credentialId: string, grantDeps?: AgentGrantDeps,
 ) => {
-  const teams = await tx.agentAuthorizationTeam.findMany({ where: { requestId } })
+  const row = await tx.agentAuthorizationRequest.findUnique({
+    where: { id: requestId },
+    select: { teams: true },
+  })
+  const teams = readAuthorizationTeams(row?.teams)
   // Each further team holds its own grant, issued from the session recorded in that team.
   const teamIdentities = await Promise.all(teams.map(async (team) => {
     const identity = UoaSessionIdentitySchema.safeParse(team.uoaIdentity)

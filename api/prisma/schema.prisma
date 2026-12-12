@@ -109,15 +109,6 @@ model PlatformSkillCategory {
   @@map("platform_skill_categories")
 }
 
-model AgentSkillPolicy {
-  unavailableSelections Json @default("[]") @map("unavailable_selections")
-  agentId   String   @id @map("agent_id") @db.Uuid
-  mode      String   @default("all_published")
-  revision  Int      @default(0)
-  updatedAt DateTime @updatedAt @map("updated_at")
-  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  @@map("agent_skill_policies")
-}
 
 model AgentSkillSelection {
   agentId  String @map("agent_id") @db.Uuid
@@ -1403,8 +1394,6 @@ enum ProductIntegrationRunStatus {
 model User {
   reviewedT3LaunchGrants T3PairedLaunchGrant[]
   mcpAccessInheritanceEnabled Boolean @default(false) @map("mcp_access_inheritance_enabled")
-  emailSignatureChoices EmailSignatureChoice[]
-  agentEmailSubscriptions AgentEmailSubscription[]
   personalClientsChannels CommsEndpoint[] @relation("PersonalClientsChannelOwner")
   nessieCalendars NessieCalendar[]
   personalAssistantPortraits PersonalAssistantPortrait[]
@@ -1413,7 +1402,6 @@ model User {
   retainedImportGrants ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
   crmRecordWatches CommsCrmRecordWatch[]
-  emailSignatureValues EmailSignatureValue[]
   kelpieJobs KelpieJob[]
   platformNewsLastSeenVersion           Int                                    @default(0) @map("platform_news_last_seen_version")
   platformNewsNotificationsMuted        Boolean                                @default(false) @map("platform_news_notifications_muted")
@@ -1776,8 +1764,6 @@ model Organization {
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
   namedEmailSignatures NamedEmailSignature[]
-  emailSignatureFields EmailSignatureField[]
-  emailSignatureValues EmailSignatureValue[]
   emailSignatureImages EmailSignatureImage[]
   emailBodyImages EmailBodyImage[]
   documentPublicLinks DocumentPublicLink[]
@@ -1904,7 +1890,6 @@ model Organization {
   inferenceCredentialBindings      InferenceCredentialBinding[]
   inferenceRoutingProfiles         InferenceRoutingProfile[]
   mcpCatalogEntries                McpCatalogEntry[]
-  mcpCatalogOrganizationLocks      McpCatalogOrganizationLock[]
   agentListings                    AgentListing[]
   agentListingInstalls             AgentListingInstall[]
   mcpOAuthClients                  McpOAuthClient[]
@@ -3074,7 +3059,6 @@ model Team {
   customDomainActiveChallenge String? @map("custom_domain_active_challenge")
   outreachSettings            Json?   @map("outreach_settings") @db.JsonB
   namedEmailSignatures NamedEmailSignature[]
-  emailSignatureChoices EmailSignatureChoice[]
   financeCashBooks FinanceCashBook[]
   payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
@@ -3125,7 +3109,7 @@ model Team {
   contactForms ContactForm[]
   contactFormSubmissions ContactFormSubmission[]
   commsContactIdentities CommsContactIdentity[]
-  commsTranslationPolicy CommsTranslationPolicy?
+  commsTranslationPolicy Json? @map("comms_translation_policy")
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
   name                     String?
@@ -3732,7 +3716,7 @@ model SafeguardingCase {
   releasedAt      DateTime?               @map("released_at")
   openedAt        DateTime                @default(now()) @map("opened_at")
   thread          Thread                  @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  events          SafeguardingCaseEvent[]
+  events          Json                    @default("[]")
   alerts          UserAlert[]
 
   @@index([threadId, withheld])
@@ -3749,34 +3733,7 @@ enum SafeguardingDecision {
   closed_no_action
 }
 
-/// Who did what to a case, and when: the case's own audit. Never written to the
-/// organisation's audit log, which the member's admins can read.
-model SafeguardingCaseEvent {
-  id          String                      @id @default(uuid()) @db.Uuid
-  caseId      String                      @map("case_id") @db.Uuid
-  action      SafeguardingCaseEventAction
-  /// The reviewer; null for the platform (opening, judging again).
-  actorUserId String?                     @map("actor_user_id") @db.Uuid
-  /// A later judgement's reason line, or the decision's note.
-  note        String?
-  runId       String?                     @map("run_id") @db.Uuid
-  createdAt   DateTime                    @default(now()) @map("created_at")
-  case        SafeguardingCase            @relation(fields: [caseId], references: [id], onDelete: Cascade)
 
-  @@index([caseId, createdAt])
-  @@map("safeguarding_case_events")
-}
-
-enum SafeguardingCaseEventAction {
-  opened
-  /// A later run in the same conversation was judged the same while the case was open.
-  raised_again
-  /// A later run judged "a supervisor should know" while the conversation was withheld.
-  concern_withheld
-  viewed
-  read_conversation
-  decided
-}
 
 /// A run for a supervised member whose judgement could not be made: no review
 /// carried it, its answer did not parse, or the run failed. Never read as
@@ -4311,7 +4268,7 @@ model Agent {
   crmRecordWatches CommsCrmRecordWatch[]
   telephoneVoice                 Json?                           @map("telephone_voice") @db.JsonB
   siteAgentInstallation SiteAgentInstallation?
-  skillPolicy AgentSkillPolicy?
+  skillPolicy Json? @map("skill_policy")
   skillSelections AgentSkillSelection[]
   kelpieJobs KelpieJob[]
   id                             String                          @id @default(uuid()) @db.Uuid
@@ -4496,7 +4453,6 @@ model Agent {
 
   agentCards AgentCard[]
   mailboxes  AgentMailbox[]
-  emailSubscriptions AgentEmailSubscription[]
 
   cloudBrowserSessions        CloudBrowserSession[]
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwner")
@@ -4560,7 +4516,8 @@ model SiteAgentInstallation {
   agent        Agent        @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
   procedures   SiteAgentProcedure[]
   observations SiteAgentPageObservation[]
-  hostAuthorization SiteAgentHostAuthorization?
+  hostAuthorizationId String? @unique @map("host_authorization_id") @db.Uuid
+  hostAuthorization   Json?   @map("host_authorization")
 
   @@unique([organizationId, agentId])
   @@index([organizationId, teamId, state])
@@ -7095,7 +7052,8 @@ model McpCatalogEntry {
   healthReachable       Boolean?                    @map("health_reachable")
   healthCheckedAt       DateTime?                   @map("health_checked_at")
   appConnectionRequests AgentAppConnectionRequest[]
-  organizationLocks     McpCatalogOrganizationLock[]
+  lockedOrganizationIds String[]                  @default([]) @map("locked_organization_ids")
+  organizationLockMeta  Json                      @default("{}") @map("organization_lock_meta")
 
   // Uniqueness is enforced by partial indexes (see migration): public
   // instance-global entries are unique on `name`, public tenant entries on
@@ -7119,31 +7077,6 @@ model McpCatalogEntry {
   @@map("mcp_catalog_entries")
 }
 
-/// One organisation's own lock on an app every organisation shares.
-///
-/// The entry's `locked` flag reaches everyone the entry reaches, so on an
-/// instance-wide entry it stays the instance administrator's; this row is how
-/// an organisation's owners and admins stop their own members connecting a
-/// shared app, and it reaches that organisation alone. An organisation's own
-/// entries keep using the flag, which already reaches only them. Like the
-/// flag it is an install-time gate: accounts already connected keep working.
-///
-/// `lockedBy` is the acting person's user id and nothing else — a bare
-/// provenance reference like the entry's own `lockedBy`, resolved to a name
-/// through the people read when shown, never a copied name or email.
-model McpCatalogOrganizationLock {
-  id             String          @id @default(uuid()) @db.Uuid
-  organizationId String          @map("organization_id") @db.Uuid
-  catalogEntryId String          @map("catalog_entry_id") @db.Uuid
-  lockedAt       DateTime        @default(now()) @map("locked_at")
-  lockedBy       String          @map("locked_by") @db.Uuid
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  catalogEntry   McpCatalogEntry @relation(fields: [catalogEntryId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, catalogEntryId], map: "mcp_catalog_organization_locks_org_entry_key")
-  @@index([catalogEntryId])
-  @@map("mcp_catalog_organization_locks")
-}
 
 /// One row per registry import attempt. Kept so a failed or partial sync is
 /// visible and diagnosable rather than silent; `serversFailed` > 0 with a
@@ -8019,7 +7952,6 @@ model Executor {
   organization           Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   project                Project?                        @relation(fields: [projectId], references: [id], onDelete: Restrict)
   pairingOwner           User                            @relation("ExecutorPairingOwner", fields: [pairingOwnerUserId], references: [id], onDelete: Restrict)
-  enrollments            ExecutorEnrollment[]
   pairingCodes           ExecutorPairingCode[] @relation("CreatedPairingConnection")
   reusedPairingCodes     ExecutorPairingCode[] @relation("RetainedPairingConnection")
   capabilityRevisions    ExecutorCapabilityRevision[]
@@ -9028,21 +8960,6 @@ model ExecutorPairingCode {
   @@map("executor_pairing_codes")
 }
 
-model ExecutorEnrollment {
-  id                 String    @id @default(uuid()) @db.Uuid
-  executorId         String    @map("executor_id") @db.Uuid
-  challengeVerifier  String    @unique @map("challenge_verifier")
-  pendingPublicKey   String?   @map("pending_public_key")
-  pendingFingerprint String?   @map("pending_fingerprint")
-  descriptorDigest   String?   @map("descriptor_digest")
-  expiresAt          DateTime  @map("expires_at")
-  consumedAt         DateTime? @map("consumed_at")
-  createdAt          DateTime  @default(now()) @map("created_at")
-  executor           Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade)
-
-  @@index([executorId, expiresAt])
-  @@map("executor_enrollments")
-}
 
 model ExecutorCapabilityRevision {
   id                     String                          @id @default(uuid()) @db.Uuid
@@ -12271,25 +12188,6 @@ model AgentMailbox {
   @@map("agent_mailboxes")
 }
 
-/// A person who asked an agent to email them (docs/standards/agent-email-subscribers.md).
-/// Only the person themselves switches it on or off. Their address is never
-/// stored: each send reads it live from the team's directory, so a person who
-/// left the team or changed address is mailed nowhere old.
-model AgentEmailSubscription {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  teamId         String   @map("team_id") @db.Uuid
-  agentId        String   @map("agent_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([agentId, userId])
-  @@index([teamId, agentId])
-  @@map("agent_email_subscriptions")
-}
 
 /// Custom sending domains verified in the deployment's own SES account (P2,
 /// behind NESSIE_EMAIL_CUSTOM_DOMAINS). Stores the SES-returned DKIM tokens as
@@ -12418,19 +12316,6 @@ model EmailMessage {
   @@map("email_messages")
 }
 
-/// Deployment-wide suppression list. Reputation is per SES account, so this is
-/// deliberately org-agnostic: a recipient that hard-bounced or complained for
-/// one organisation must not be re-mailed by another on the same account.
-model EmailSuppression {
-  id         String   @id @default(uuid()) @db.Uuid
-  address    String   @unique
-  reason     String
-  detail     String?
-  occurredAt DateTime @map("occurred_at")
-  createdAt  DateTime @default(now()) @map("created_at")
-
-  @@map("email_suppressions")
-}
 
 // ─── Calling the Personal Assistant with live voice ─────────────────────────
 // The API brokers a one-use Gemini Live credential from Ledger; audio then
@@ -14115,7 +14000,7 @@ model AgentAuthorizationRequest {
 
   approvedByUser User?             @relation("AgentAuthorizationApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
   oauthClient    AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: Cascade)
-  teams          AgentAuthorizationTeam[]
+  teams          Json              @default("[]")
   /// Mailboxes the approver selected, staged per team until the credential is minted.
   mailboxes      AgentAuthorizationMailbox[]
 
@@ -14129,26 +14014,6 @@ model AgentAuthorizationRequest {
   @@map("agent_authorization_requests")
 }
 
-/// A further team an approval in progress has recorded, beyond the one it was
-/// approved in.
-///
-/// Recorded only by the approver, from a session in that very team, because a
-/// team's UOA identity is "immutable external proof captured at the
-/// originating UOA login" (`LedgerAttribution.uoaIdentity`): it bills that
-/// team and signs its model calls, so it is never derived from another team's.
-/// Copied onto the credential as `AgentAccessCredentialTeam` when it is minted.
-model AgentAuthorizationTeam {
-  requestId   String   @map("request_id") @db.Uuid
-  teamId      String   @map("team_id") @db.Uuid
-  projectId   String   @map("project_id") @db.Uuid
-  uoaIdentity Json?    @map("uoa_identity")
-  createdAt   DateTime @default(now()) @map("created_at")
-
-  request AgentAuthorizationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-
-  @@id([requestId, teamId])
-  @@map("agent_authorization_teams")
-}
 
 /// A refresh token an agent credential has rotated away from. Kept until the credential ends so a
 /// copied token is recognised however late it is replayed (RFC 9700 §4.14.2): within 120 seconds it
@@ -15058,7 +14923,7 @@ model PhoneCall {
   team Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
   allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
   agent Agent? @relation(fields: [agentId], references: [id], onDelete: Restrict)
-  events PhoneCallEvent[]
+  events Json @default("[]")
   initiatedBySubject String? @map("initiated_by_subject")
   transcriptItems Json @default("[]") @map("transcript_items")
   transfer PhoneCallTransfer?
@@ -15067,21 +14932,6 @@ model PhoneCall {
   @@map("phone_calls")
 }
 
-/// Provider callbacks can retry or arrive out of order; retain each sequence
-/// once and derive the visible state by transition order.
-model PhoneCallEvent {
-  id String @id @default(uuid()) @db.Uuid
-  callId String @map("call_id") @db.Uuid
-  sequenceNumber Int @map("sequence_number")
-  status String
-  errorCode String? @map("error_code")
-  durationSeconds Int? @map("duration_seconds")
-  receivedAt DateTime @default(now()) @map("received_at")
-  call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
-  @@unique([callId, sequenceNumber])
-  @@index([callId, receivedAt])
-  @@map("phone_call_events")
-}
 
 /// Every mutation is claimed before its provider call. Uncertain calls are read/reconciled, never repeated.
 model SmsOperation {
@@ -15975,7 +15825,7 @@ model CommsContact {
   mergesAsSurvivor CommsContactMerge[]      @relation("CommsContactMergeSurvivor")
   mergesAsMerged   CommsContactMerge[]      @relation("CommsContactMergeMerged")
   activities       CommsActivity[]
-  languagePolicy   CommsContactLanguagePolicy?
+  languagePolicy   Json?                    @map("language_policy")
   crmMessageSuggestions CommsCrmMessageSuggestion[]
 
   @@index([organizationId, teamId, mergedIntoId])
@@ -16026,41 +15876,7 @@ model CommsCrmMessageSuggestion {
   @@map("comms_crm_message_suggestions")
 }
 
-/// The team's explicit opt-in and exact model for AI translation. There is no
-/// fallback: a disabled or incomplete row means the capability is unavailable.
-model CommsTranslationPolicy {
-  teamId           String   @id @map("team_id") @db.Uuid
-  enabled          Boolean  @default(false)
-  /// The tier translations run on, through the installation's model tier plan.
-  modelTier        AgentModelTier? @map("model_tier")
-  provider         String?
-  model            String?
-  revision         Int      @default(1)
-  updatedByActorId String?  @map("updated_by_actor_id")
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
 
-  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
-
-  @@map("comms_translation_policies")
-}
-
-/// Product-specific communication facts for a client. CRM remains the profile
-/// authority; these fields only control Clients routing and translation.
-model CommsContactLanguagePolicy {
-  contactId         String   @id @map("contact_id") @db.Uuid
-  languages         String[]
-  preferredLanguage String?  @map("preferred_language")
-  handling          String   @default("translation_allowed")
-  revision          Int      @default(1)
-  updatedByUserId   String?  @map("updated_by_user_id") @db.Uuid
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
-
-  contact CommsContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
-
-  @@map("comms_contact_language_policies")
-}
 
 // One provider-stable way a person reached a team's endpoint, with the sender
 // name the provider attached (latest seen). Transport facts only.
@@ -17803,28 +17619,12 @@ model NamedEmailSignature {
 
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team?                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  choices      EmailSignatureChoice[]
 
   @@index([organizationId, teamId])
   @@index([teamId])
   @@map("named_email_signatures")
 }
 
-/// A person's template choice in a team. Deleting the template restores the company default.
-model EmailSignatureChoice {
-  teamId      String @map("team_id") @db.Uuid
-  userId      String @map("user_id") @db.Uuid
-  signatureId String @map("signature_id") @db.Uuid
-
-  team      Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  signature NamedEmailSignature @relation(fields: [signatureId], references: [id], onDelete: Cascade)
-
-  @@id([teamId, userId])
-  @@index([signatureId])
-  @@index([userId])
-  @@map("email_signature_choices")
-}
 
 /// The organisation default and the signature setting inherited by its email addresses.
 model EmailSignatureTemplate {
@@ -17833,6 +17633,7 @@ model EmailSignatureTemplate {
   /// Null uses the default signature design.
   design         Json?    @db.JsonB
   applyToAll     Boolean  @default(true) @map("apply_to_all")
+  fields         Json     @default("[]")
   updatedById    String?  @map("updated_by_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
@@ -17842,40 +17643,7 @@ model EmailSignatureTemplate {
   @@map("email_signature_templates")
 }
 
-/// An admin-defined merge field. The key is what templates carry, so it never changes.
-model EmailSignatureField {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  key            String
-  label          String
-  position       Int      @default(0)
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
 
-  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  values       EmailSignatureValue[]
-
-  @@unique([organizationId, key])
-  @@index([organizationId, position])
-  @@map("email_signature_fields")
-}
-
-/// One person's value for one field: signature-only extension data, never a profile mirror.
-model EmailSignatureValue {
-  organizationId String   @map("organization_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  fieldId        String   @map("field_id") @db.Uuid
-  value          String
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  field        EmailSignatureField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
-
-  @@id([organizationId, userId, fieldId])
-  @@index([fieldId])
-  @@map("email_signature_values")
-}
 
 /// A picture the saved template shows, published under an unguessable id so a
 /// recipient's mail app can load it without a session. Rows follow the template.
@@ -17975,21 +17743,6 @@ model MailboxSignatureSetting {
   @@map("mailbox_signature_settings")
 }
 
-/// Product authorization metadata only. The sponsor remains a UOA-backed human; visitors are not Nessie users.
-model SiteAgentHostAuthorization {
-  id String @id @default(uuid()) @db.Uuid
-  installationId String @unique @map("installation_id") @db.Uuid
-  revision Int @default(1)
-  enabled Boolean @default(true)
-  issuer String
-  externalTenantRef String @map("external_tenant_ref")
-  publicKey Json @map("public_key")
-  sponsorOrigin Json @map("sponsor_origin")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  @@map("site_agent_host_authorizations")
-}
 
 /// Visitor conversations belong to an installation and opaque product subject, never a Nessie human.
 model SiteAgentHostConversation {
@@ -18148,18 +17901,6 @@ model TeamDatabase {
   @@map("team_databases")
 }
 
-model KnowledgeArchiveFileCleanup {
-  pageId         String   @map("page_id") @db.Uuid
-  operationId    String   @map("operation_id") @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  attribution    Json
-  folderSync     Boolean  @map("folder_sync")
-  dueAt          DateTime @map("due_at") @db.Timestamptz(6)
-
-  @@id([pageId, operationId])
-  @@index([folderSync, dueAt], map: "knowledge_archive_file_cleanups_due")
-  @@map("knowledge_archive_file_cleanups")
-}
 
 model SalesRelationshipSource {
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)

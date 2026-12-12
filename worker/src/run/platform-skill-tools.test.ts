@@ -64,7 +64,7 @@ test('skill dispatch paginates summaries and stamps immutable public sources wit
     platformSkillVersion: { findFirst: async (input: { where: unknown }) => {
       assert.deepEqual(input.where, { id: versionId, pageId }); return { id: versionId, versionNumber: 1, body }
     } },
-    agentSkillPolicy: { findUnique: async () => null },
+    agent: { findUnique: async () => ({ skillPolicy: null }) },
     agentSkillSelection: { findMany: async () => [], findUnique: async () => null },
     $transaction: async (operation: (tx: unknown) => Promise<unknown>) => operation(prisma),
   } as unknown as PrismaClient
@@ -105,7 +105,7 @@ test('catalogue byte budget resumes after the last returned skill without skippi
     publishedReleaseId: randomUUID(),
   }))
   const prisma = {
-    agentSkillPolicy: { findUnique: async () => null },
+    agent: { findUnique: async () => ({ skillPolicy: null }) },
     agentSkillSelection: { findMany: async () => [] },
     platformSkill: { findMany: async (input: { take: number;
       where: { id?: { gt: string }; defaultLoadMode?: unknown } }) => input.where.defaultLoadMode ? []

@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { htmlToText, sanitizeEmailHtml } from '@nessie/agent-mail'
 import { SignatureDesignSchema, type SignatureDesign,
   type MailboxSignatureSettings, type SignatureInlineImage } from '@nessie/schemas'
@@ -217,13 +218,33 @@ const userSignatureValues = async (
       user: { select: { displayName: true } } },
   })
   if (!member) return null
-  const rows = await db.emailSignatureValue.findMany({
-    where: { organizationId, userId }, select: { value: true, field: { select: { key: true } } },
-  })
+  const [tpl, receipt] = await Promise.all([
+    db.emailSignatureTemplate.findUnique({ where: { organizationId }, select: { fields: true } }),
+    db.operationReceipt.findUnique({
+      where: { scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_VALUES,
+        scopeId: organizationId,
+        operationKey: userId,
+      } },
+      select: { payload: true },
+    }),
+  ])
+  const fields = Array.isArray(tpl?.fields)
+    ? (tpl.fields as Array<{ id?: string; key?: string }>)
+    : []
+  const byId = new Map(fields.flatMap((f) => typeof f?.id === 'string' && typeof f?.key === 'string' ? [[f.id, f.key] as const] : []))
+  const raw = (receipt?.payload && typeof receipt.payload === 'object' && !Array.isArray(receipt.payload))
+    ? receipt.payload as Record<string, unknown>
+    : {}
+  const values: Record<string, string> = {}
+  for (const [fieldId, val] of Object.entries(raw)) {
+    const key = byId.get(fieldId)
+    if (key && typeof val === 'string') values[key] = val
+  }
   return {
     // Hosted profile fields belong to UOA. Never read a legacy local mirror for a signature.
     fullName: member.organization.externalOrgId ? '' : member.user.displayName ?? '',
-    values: Object.fromEntries(rows.map((row) => [row.field.key, row.value])),
+    values,
   }
 }
 
@@ -268,12 +289,19 @@ export const resolveEmailSignature = async (
   },
 ): Promise<RenderedEmailSignature | null> => {
   const person = typeof input.sender === 'function' || input.sender.kind !== 'user' ? null : input.sender
-  const choice = input.teamId && person ? await db.emailSignatureChoice.findFirst({
-    where: { teamId: input.teamId, userId: person.userId,
-      signature: availableNamedSignatures(input.organizationId, input.teamId) },
-    select: { signature: { select: { bodyMarkdown: true, design: true } } },
+  const choiceRow = input.teamId && person ? await db.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_CHOICE,
+      scopeId: input.teamId,
+      operationKey: person.userId,
+    } },
+    select: { status: true },
   }) : null
-  const template = choice?.signature ?? await db.emailSignatureTemplate.findUnique({
+  const chosenSignature = choiceRow?.status ? await db.namedEmailSignature.findFirst({
+    where: { id: choiceRow.status, ...availableNamedSignatures(input.organizationId, input.teamId) },
+    select: { bodyMarkdown: true, design: true },
+  }) : null
+  const template = chosenSignature ?? await db.emailSignatureTemplate.findUnique({
     where: { organizationId: input.organizationId }, select: { bodyMarkdown: true, design: true },
   })
   if (!template) return null

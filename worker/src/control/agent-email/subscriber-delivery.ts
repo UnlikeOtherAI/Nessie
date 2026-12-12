@@ -27,14 +27,17 @@ deps: { humanAuthorityAdmission?: HumanAuthorityAdmission } = {}): Promise<void>
   const [mailbox, subscription, run] = await Promise.all([
     prisma.agentMailbox.findUnique({ select: { agentId: true, createdByUserId: true, id: true, inferenceOrigin: true,
       organizationId: true, principalUserId: true, teamId: true }, where: { id: message.mailboxId } }),
-    prisma.agentEmailSubscription.findUnique({ select: { agentId: true, teamId: true, userId: true },
-      where: { id: binding.subscriptionId } }),
+    prisma.operationReceipt.findUnique({
+      select: { scopeKind: true, scopeId: true, status: true, operationKey: true },
+      where: { id: binding.subscriptionId },
+    }),
     prisma.run.findUnique({ select: { agentId: true }, where: { id: message.sentByRunId } }),
   ])
   if (!mailbox || mailbox.principalUserId !== null || mailbox.agentId !== binding.agentId
     || run?.agentId !== binding.agentId) throw new Error('A subscriber email is not this agent\'s.')
-  if (!subscription || subscription.agentId !== binding.agentId || subscription.userId !== binding.userId
-    || subscription.teamId !== mailbox.teamId) throw new Error('Its recipient switched these emails off.')
+  if (!subscription || subscription.scopeKind !== 'agent_email_subscription'
+    || subscription.scopeId !== binding.agentId || subscription.operationKey !== binding.userId
+    || subscription.status !== mailbox.teamId) throw new Error('Its recipient switched these emails off.')
   if (binding.approvalId && !await prisma.approvalRequest.count({ where: { id: binding.approvalId,
     proofConsumedAt: { not: null }, status: 'approved', toolName: EMAIL_SUBSCRIBERS_SEND_TOOL_ID } })) {
     throw new Error('The approval of this subscriber email is gone.')

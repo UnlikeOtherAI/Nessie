@@ -20,8 +20,8 @@ const modelConfig: ModelConfig = {
 }
 
 const policy = async (f: Awaited<ReturnType<typeof websiteChatWorld>>) =>
-  f.prisma.commsTranslationPolicy.create({ data: {
-    teamId: f.teamId, enabled: true, modelTier: 'low', revision: 1,
+  f.prisma.team.update({ where: { id: f.teamId }, data: {
+    commsTranslationPolicy: { enabled: true, modelTier: 'low', revision: 1 },
   } })
 
 dbTest('welcome translations use the primary locale and persist across requests until welcome changes', async (t) => {
@@ -113,8 +113,8 @@ dbTest('welcome cache is isolated by widget and policy revision', async (t) => {
   assert.equal((await firstWorld.call('GET', '/config?language=de-CH')).json().appearance.welcome, 'Translation 1')
   assert.equal(calls, 2)
 
-  await firstWorld.prisma.commsTranslationPolicy.update({
-    where: { teamId: firstWorld.teamId }, data: { revision: 2 },
+  await firstWorld.prisma.team.update({
+    where: { id: firstWorld.teamId }, data: { commsTranslationPolicy: { enabled: true, modelTier: 'low', revision: 2 } },
   })
   const changedPolicy = await firstWorld.call('GET', '/config?language=de-CH')
   assert.equal(changedPolicy.json().appearance.welcome, 'Translation 3')
@@ -141,9 +141,9 @@ dbTest('blank, invalid-locale, disabled-policy and refused-origin requests do no
   assert.equal(invalid.statusCode, 200)
   assert.equal(invalid.json().appearance.welcome, 'Hello there.')
 
-  await world.prisma.commsTranslationPolicy.update({ where: { teamId: world.teamId }, data: { enabled: false } })
+  await world.prisma.team.update({ where: { id: world.teamId }, data: { commsTranslationPolicy: { enabled: false, modelTier: 'low', revision: 1 } } })
   assert.equal((await world.call('GET', '/config?language=fr')).json().appearance.welcome, 'Hello there.')
-  await world.prisma.commsTranslationPolicy.update({ where: { teamId: world.teamId }, data: { enabled: true } })
+  await world.prisma.team.update({ where: { id: world.teamId }, data: { commsTranslationPolicy: { enabled: true, modelTier: 'low', revision: 1 } } })
   assert.equal((await world.call('GET', '/config?language=fr', { origin: 'https://elsewhere.test' })).statusCode, 403)
   assert.equal(calls, 0)
   assert.equal(world.published.length, 0)

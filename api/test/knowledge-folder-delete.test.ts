@@ -84,8 +84,10 @@ dbTest('a folder made inside a folder, deleted, takes its contents and their fil
   assert.equal(removed.statusCode, 200, removed.body)
 
   assert.deepEqual(new Set(purged), new Set([outer.id, inner.id]))
-  const intent = await prisma.knowledgeArchiveFileCleanup.findFirstOrThrow({ where: { pageId: lease.id } })
-  assert.equal((intent.attribution as { actorId: string }).actorId, ownerId)
+  const intent = await prisma.operationReceipt.findFirstOrThrow({
+    where: { scopeKind: 'knowledge_archive_file_cleanup', scopeId: lease.id },
+  })
+  assert.equal((intent.payload as { actorId: string }).actorId, ownerId)
   failPage = ''
   await purgeArchiveFileCleanups(prisma, fileService, {
     folderSync: false, operationId: intent.operationId, now: new Date(intent.dueAt.getTime() + 1),

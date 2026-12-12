@@ -11,8 +11,13 @@ export const executorSessionPairingSource = async (
     privateSessionOwner: true,
   } })
   if (!executor?.machinePublicKey || executor.scopeKind !== 'private') return undefined
-  const enrollment = await tx.executorEnrollment.findFirst({ where: { executorId,
-    consumedAt: { not: null }, pendingPublicKey: executor.machinePublicKey }, orderBy: { createdAt: 'asc' } })
+  const enrollmentTokens = await tx.ephemeralAuthToken.findMany({
+    where: { kind: 'executor_enrollment', subjectId: executorId, consumedAt: { not: null } },
+    orderBy: { createdAt: 'asc' },
+  })
+  const enrollment = enrollmentTokens.find((token) =>
+    token.payload && typeof token.payload === 'object' && !Array.isArray(token.payload)
+    && (token.payload as { pendingPublicKey?: string | null }).pendingPublicKey === executor.machinePublicKey) ?? null
   const code = enrollment ? null : await tx.executorPairingCode.findFirst({ where: { executorId,
     confirmedAt: { not: null }, rejectedAt: null, machinePublicKey: executor.machinePublicKey },
   orderBy: { createdAt: 'asc' } })

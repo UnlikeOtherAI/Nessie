@@ -20,22 +20,12 @@ type Row = { enabled: boolean; model: string | null; modelTier: AgentModelTier |
 const storeWith = (row: Row | null) => {
   let current = row
   const writes: Array<Record<string, unknown>> = []
-  const prisma = { commsTranslationPolicy: {
-    findUnique: async () => current,
-    createManyAndReturn: async ({ data: [data] }: { data: [Row] }) => {
-      if (current) return []
-      writes.push(data)
-      current = data
-      return [current]
-    },
-    updateManyAndReturn: async ({ data, where }: {
-      data: Omit<Row, 'revision'> & { revision: { increment: number } }
-      where: { teamId: string; revision: number }
-    }) => {
-      if (!current || current.teamId !== where.teamId || current.revision !== where.revision) return []
-      writes.push(data)
-      current = { ...current, ...data, revision: current.revision + data.revision.increment }
-      return [current]
+  const prisma = { team: {
+    findUnique: async () => ({ commsTranslationPolicy: current }),
+    update: async ({ data }: { data: { commsTranslationPolicy: Row } }) => {
+      writes.push(data.commsTranslationPolicy)
+      current = { ...data.commsTranslationPolicy, teamId }
+      return { commsTranslationPolicy: current }
     },
   } } as never
   return { prisma, writes, row: () => current }

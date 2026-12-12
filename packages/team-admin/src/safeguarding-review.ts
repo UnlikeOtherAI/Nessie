@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   SupervisionAgeBandSchema,
   type SafeguardingCaseConversation,
   type SafeguardingCaseDetail,
+  type SafeguardingCaseEventAction,
   type SafeguardingCaseList,
   type SafeguardingCaseStatus,
   type SafeguardingCaseSummary,
@@ -10,6 +12,52 @@ import {
 } from '@nessie/schemas'
 
 import { lockSupervisedConversation } from './supervision-judgements.js'
+
+export type StoredSafeguardingEvent = {
+  id: string
+  action: SafeguardingCaseEventAction
+  actorUserId: string | null
+  note: string | null
+  runId: string | null
+  createdAt: string
+}
+
+export const readSafeguardingEvents = (value: unknown): StoredSafeguardingEvent[] =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is StoredSafeguardingEvent =>
+      Boolean(entry) && typeof entry === 'object'
+      && typeof (entry as Record<string, unknown>).id === 'string'
+      && typeof (entry as Record<string, unknown>).action === 'string'
+      && typeof (entry as Record<string, unknown>).createdAt === 'string')
+    : []
+
+export const appendSafeguardingCaseEvent = async (
+  db: Pick<PrismaClient, 'safeguardingCase'>,
+  input: {
+    caseId: string
+    action: SafeguardingCaseEventAction
+    actorUserId?: string | null
+    note?: string | null
+    runId?: string | null
+  },
+): Promise<void> => {
+  const row = await db.safeguardingCase.findUniqueOrThrow({
+    where: { id: input.caseId },
+    select: { events: true },
+  })
+  const next: StoredSafeguardingEvent = {
+    id: randomUUID(),
+    action: input.action,
+    actorUserId: input.actorUserId ?? null,
+    note: input.note ?? null,
+    runId: input.runId ?? null,
+    createdAt: new Date().toISOString(),
+  }
+  await db.safeguardingCase.update({
+    where: { id: input.caseId },
+    data: { events: [...readSafeguardingEvents(row.events), next] as unknown as Prisma.InputJsonValue },
+  })
+}
 
 /*
  * Super users › Safeguarding (docs/standards/safeguarding-review.md → "The
@@ -38,7 +86,7 @@ export class SafeguardingCaseDecidedError extends Error {
 }
 
 type ReviewDb = Pick<PrismaClient,
-  'user' | 'organizationMember' | 'safeguardingCase' | 'safeguardingCaseEvent' | 'team' | 'message' | 'agent'
+  'user' | 'organizationMember' | 'safeguardingCase' | 'team' | 'message' | 'agent'
   | 'supervisionCheckFailure' | '$transaction'>
 
 /** The reviewer now: a human super user who holds the flag, with the organisations they may not review. */
@@ -61,7 +109,7 @@ type Reviewer = Awaited<ReturnType<typeof requireSafeguardingReviewer>>
 const caseSelect = {
   id: true, organizationId: true, teamId: true, threadId: true, memberUserId: true, ageBand: true, reason: true,
   openedAt: true, decision: true, decidedAt: true, decisionNote: true, withheld: true, releasedAt: true,
-  _count: { select: { events: { where: { action: { in: ['raised_again', 'concern_withheld'] } } } } },
+  events: true,
 } satisfies Prisma.SafeguardingCaseSelect
 
 type CaseRow = Prisma.SafeguardingCaseGetPayload<{ select: typeof caseSelect }>
@@ -76,7 +124,9 @@ const summaryOf = (row: CaseRow, teamNames: ReadonlyMap<string, string | null>):
   decision: row.decision,
   decidedAt: row.decidedAt?.toISOString() ?? null,
   withheld: row.withheld,
-  laterJudgements: row._count.events,
+  laterJudgements: readSafeguardingEvents(row.events).filter(
+    (event) => event.action === 'raised_again' || event.action === 'concern_withheld',
+  ).length,
 })
 
 const teamNamesOf = async (db: ReviewDb, teamIds: string[]): Promise<Map<string, string | null>> =>
@@ -127,10 +177,8 @@ const caseDetail = async (
   caseId: string,
 ): Promise<SafeguardingCaseDetail> => {
   const row = await reviewableCase(db, reviewer, caseId)
-  const events = await db.safeguardingCaseEvent.findMany({
-    where: { caseId: row.id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    select: { id: true, action: true, actorUserId: true, note: true, createdAt: true },
-  })
+  const events = readSafeguardingEvents(row.events)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
   const names = await teamNamesOf(db, [row.teamId])
   return {
     ...summaryOf(row, names),
@@ -142,7 +190,7 @@ const caseDetail = async (
       actorUserId: event.actorUserId,
       actorIsYou: event.actorUserId === reviewer.userId,
       note: event.note,
-      createdAt: event.createdAt.toISOString(),
+      createdAt: event.createdAt,
     })),
   }
 }
@@ -154,7 +202,7 @@ export const getSafeguardingCase = async (
   caseId: string,
 ): Promise<SafeguardingCaseDetail> => {
   const row = await reviewableCase(db, reviewer, caseId)
-  await db.safeguardingCaseEvent.create({ data: { caseId: row.id, action: 'viewed', actorUserId: reviewer.userId } })
+  await appendSafeguardingCaseEvent(db, { caseId: row.id, action: 'viewed', actorUserId: reviewer.userId })
   return caseDetail(db, reviewer, row.id)
 }
 
@@ -173,9 +221,7 @@ export const readSafeguardingCaseConversation = async (
   caseId: string,
 ): Promise<SafeguardingCaseConversation> => {
   const row = await reviewableCase(db, reviewer, caseId)
-  await db.safeguardingCaseEvent.create({
-    data: { caseId: row.id, action: 'read_conversation', actorUserId: reviewer.userId },
-  })
+  await appendSafeguardingCaseEvent(db, { caseId: row.id, action: 'read_conversation', actorUserId: reviewer.userId })
   const messages = await db.message.findMany({
     where: { threadId: row.threadId, role: { not: 'system' } },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -229,9 +275,9 @@ export const decideSafeguardingCase = async (
       },
     })
     if (updated.count === 0) throw new SafeguardingCaseDecidedError()
-    await tx.safeguardingCaseEvent.create({ data: {
+    await appendSafeguardingCaseEvent(tx, {
       caseId: row.id, action: 'decided', actorUserId: reviewer.userId, note: body.note,
-    } })
+    })
   })
   return caseDetail(db, reviewer, row.id)
 }

@@ -156,8 +156,9 @@ databaseTest('translating is refused while the team has no translation, and prop
     assert.equal(await refusal(propose(fixture, fixture.managerId, { translate: true })), BATCH_TRANSLATION_OFF)
     assert.equal(await fixture.prisma.outreachBatch.count({ where: { organizationId: fixture.organizationId } }),
       before, 'nothing is left behind')
-    await fixture.prisma.commsTranslationPolicy.create({ data: { enabled: true, modelTier: 'low',
-      teamId: fixture.teamId } })
+    await fixture.prisma.team.update({ where: { id: fixture.teamId }, data: {
+      commsTranslationPolicy: { enabled: true, modelTier: 'low', revision: 1 },
+    } })
     const { output } = await propose(fixture, fixture.managerId, { translate: true })
     const { batchId } = JSON.parse(output.split('\n')[0]!) as { batchId: string }
     assert.equal((await fixture.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batchId } })).translate, true)

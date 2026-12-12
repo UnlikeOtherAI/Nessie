@@ -21,8 +21,8 @@ const modelConfig: ModelConfig = {
 const delay = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds))
 
 const enabledPolicy = async (world: Awaited<ReturnType<typeof websiteChatWorld>>) =>
-  world.prisma.commsTranslationPolicy.create({ data: {
-    teamId: world.teamId, enabled: true, modelTier: 'low', revision: 1,
+  world.prisma.team.update({ where: { id: world.teamId }, data: {
+    commsTranslationPolicy: { enabled: true, modelTier: 'low', revision: 1 },
   } })
 
 dbTest('simultaneous replicas share one model call and an expired claim can be recovered', async (t) => {

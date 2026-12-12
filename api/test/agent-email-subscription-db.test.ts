@@ -131,7 +131,7 @@ dbTest('a parent allows Atlas\'s emails and each person switches them for themse
     assert.equal(refused.json().error?.code, 'AGENT_EMAIL_UNAVAILABLE')
     state.actor = parentActor
     assert.equal((await press(false)).statusCode, 200)
-    assert.equal(await prisma.agentEmailSubscription.count({ where: { agentId: atlas.id } }), 0)
+    assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'agent_email_subscription', scopeId: atlas.id } }), 0)
     await app.close()
 
     // An email that waits for the parent's Send: the parent reads the email that would go, the child nothing.

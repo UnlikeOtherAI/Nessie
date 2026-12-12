@@ -424,8 +424,10 @@ dbTest('the avatar service follows the same rule as the rest of the configuratio
 dbTest('cloning a private agent preserves privacy and provisions the clone home atomically', async () => {
   await withDb(async (prisma) => {
     const source = await createPrivateAgent(prisma)
-    await prisma.agentSkillPolicy.create({ data: { agentId: source.id, mode: 'selected_only',
-      unavailableSelections: [{ slug: 'portable-missing-guide', loadMode: 'available' }] } })
+    await prisma.agent.update({ where: { id: source.id }, data: { skillPolicy: {
+      mode: 'selected_only', revision: 0,
+      unavailableSelections: [{ slug: 'portable-missing-guide', loadMode: 'available' }],
+    } } })
     await prisma.agent.update({
       where: { id: source.id },
       data: { speakingStyle: 'Dry, candid, and concise.' },
@@ -436,7 +438,7 @@ dbTest('cloning a private agent preserves privacy and provisions the clone home 
     assert.equal(clone.visibility, 'private')
     assert.equal(clone.ownerUserId, otherMemberUserId)
     assert.equal(clone.speakingStyle, 'Dry, candid, and concise.')
-    const policy = await prisma.agentSkillPolicy.findUniqueOrThrow({ where: { agentId: clone.id } })
+    const policy = (await prisma.agent.findUniqueOrThrow({ where: { id: clone.id } })).skillPolicy as { mode: string; unavailableSelections: unknown }
     assert.equal(policy.mode, 'selected_only')
     assert.deepEqual(policy.unavailableSelections, [{ slug: 'portable-missing-guide', loadMode: 'available' }])
 

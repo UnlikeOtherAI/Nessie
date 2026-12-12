@@ -6,7 +6,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { z } from 'zod'
 import { consumeSiteAgentSponsor, hostIdentityDenied, lockSiteAgentHostAuthorization,
-  prepareSiteAgentHostAuthorization } from './site-agent-host-authority.js'
+  parseSiteAgentHostAuthorization, prepareSiteAgentHostAuthorization } from './site-agent-host-authority.js'
 
 export const SiteAgentHostPublicKey = z.object({ kty: z.literal('RSA'), n: z.string().min(342).max(1400),
   e: z.literal('AQAB'), kid: z.string().min(1).max(80), alg: z.literal('RS256'), use: z.literal('sig') }).strict()
@@ -19,9 +19,8 @@ export const siteAgentHostAudience = (publicId: string) => `nessie:site-agent:${
 
 export const issueSiteAgentHostHandoff = async (prisma: PrismaClient,
   admission: HumanAuthorityAdmission | undefined, publicId: string, assertion: string) => {
-  const installation = await prisma.siteAgentInstallation.findUnique({ where: { publicId },
-    include: { hostAuthorization: true } })
-  const grant = installation?.hostAuthorization
+  const installation = await prisma.siteAgentInstallation.findUnique({ where: { publicId } })
+  const grant = parseSiteAgentHostAuthorization(installation?.hostAuthorization)
   if (!installation || !grant) return hostIdentityDenied()
   const key = SiteAgentHostPublicKey.safeParse(grant.publicKey)
   if (!key.success) return hostIdentityDenied()
@@ -43,7 +42,11 @@ export const issueSiteAgentHostHandoff = async (prisma: PrismaClient,
   const token = randomBytes(32).toString('base64url')
   await prisma.$transaction(async (tx) => {
     await lockSiteAgentHostAuthorization(tx, grant.id)
-    const current = await tx.siteAgentHostAuthorization.findUnique({ where: { id: grant.id } })
+    const row = await tx.siteAgentInstallation.findUnique({
+      where: { hostAuthorizationId: grant.id },
+      select: { hostAuthorization: true },
+    })
+    const current = parseSiteAgentHostAuthorization(row?.hostAuthorization)
     if (!current?.enabled || current.revision !== grant.revision) return hostIdentityDenied()
     await consumeSiteAgentSponsor(tx, sponsor)
     await tx.ephemeralAuthToken.deleteMany({
@@ -100,14 +103,17 @@ export const redeemSiteAgentHostHandoff = async (prisma: PrismaClient, publicId:
     || typeof rawPayload.externalSubjectRef !== 'string'
     || typeof rawPayload.hostSessionRef !== 'string'
     || typeof rawPayload.redeemBefore !== 'string') return hostIdentityDenied()
-  const grant = await tx.siteAgentHostAuthorization.findUnique({
-    where: { id: rawPayload.authorizationId },
-    include: { installation: true },
+  const installation = await tx.siteAgentInstallation.findUnique({
+    where: { hostAuthorizationId: rawPayload.authorizationId },
   })
-  if (!grant) return hostIdentityDenied()
-  const installation = grant.installation
+  const grant = parseSiteAgentHostAuthorization(installation?.hostAuthorization)
+  if (!installation || !grant) return hostIdentityDenied()
   await lockSiteAgentHostAuthorization(tx, grant.id)
-  const current = await tx.siteAgentHostAuthorization.findUnique({ where: { id: grant.id } })
+  const latestRow = await tx.siteAgentInstallation.findUnique({
+    where: { hostAuthorizationId: grant.id },
+    select: { hostAuthorization: true },
+  })
+  const current = parseSiteAgentHostAuthorization(latestRow?.hostAuthorization)
   if (!current?.enabled || current.revision !== rawPayload.authorizationRevision
     || installation.publicId !== publicId || installation.frontendOrigin !== hostOrigin
     || grant.issuer !== hostOrigin || installation.deletedAt) return hostIdentityDenied()
