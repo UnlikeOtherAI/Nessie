@@ -19,7 +19,7 @@ export function isDbTestFile(relPath, source) {
   if (/from\s+['"](?:pg|@nessie\/db|[^'"]*(?:postgres|test-db|db-harness|real-db|support\/db|fixtures\/db|prisma-test))['"]/.test(runtimeOnly)) {
     return true
   }
-  if (/\b(?:getPrismaClient|createTestDatabase|new\s+(?:Pool|Client)|ensureTestDb|connectTestDb|withTestDb|seedTestOrg|createPgPool)\b/.test(runtimeOnly)) {
+  if (/\b(?:getPrismaClient|createPrismaClient|new\s+(?:PrismaClient|Pool|Client)|createTestDatabase|ensureTestDb|connectTestDb|withTestDb|seedTestOrg|createPgPool)\b/.test(runtimeOnly)) {
     return true
   }
   return false
