@@ -213,6 +213,7 @@ const makeSweepPrisma = (opts: {
       update: async () => ({}),
     },
     agentTrigger: { update: async () => ({}), count: async () => 1 },
+    weeklyProjectionGrant: { findFirst: async () => null },
     message: { create: async () => ({ id: MESSAGE_ID }) },
     run: {
       create: async ({ data }: { data: Prisma.RunUncheckedCreateInput }) => {
