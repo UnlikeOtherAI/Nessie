@@ -7,9 +7,10 @@ import {
   type NewsletterSignupProperty,
 } from '@nessie/schemas'
 
-import { Icon } from '../../../../primitives/icons'
 import { Switch } from '../../../../primitives/Switch'
 import { Input, Select } from '../../../../shared/FormControls'
+import { FieldOrderActions } from '../../public-forms/PublicFormGroups'
+import { moveListItem } from '../../public-forms/public-form-model'
 import { signupTagFor } from './signup-model'
 
 const ADD = '__add__'
@@ -41,12 +42,8 @@ export const SignupFieldsEditor = ({ disabled = false, fields, onChange, propert
   const replace = (index: number, patch: Partial<NewsletterSignupField>) =>
     write(fields.map((field, at) => (at === index ? { ...field, ...patch } : field)))
   const move = (index: number, by: -1 | 1) => {
-    const target = index + by
-    if (target < 0 || target >= fields.length) return
-    const next = [...fields]
-    const [moved] = next.splice(index, 1)
-    if (moved) next.splice(target, 0, moved)
-    write(next)
+    const next = moveListItem(fields, index, by)
+    if (next) write(next)
   }
   const add = (key: string) => {
     const property = propertyOf(key)
@@ -124,23 +121,21 @@ export const SignupFieldsEditor = ({ disabled = false, fields, onChange, propert
                     onChange={(checked) => replace(index, { required: checked })}
                   />
                 </span>
-                <span className="flex items-center">
-                  <button aria-label={t('forms.fields.moveUp', { label: field.label })}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)] disabled:opacity-40"
-                    disabled={disabled || index === 0} onClick={() => move(index, -1)} type="button">
-                    <Icon name="arrowUp" size="sm" />
-                  </button>
-                  <button aria-label={t('forms.fields.moveDown', { label: field.label })}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)] disabled:opacity-40"
-                    disabled={disabled || index === fields.length - 1} onClick={() => move(index, 1)} type="button">
-                    <Icon name="arrowDown" size="sm" />
-                  </button>
-                  <button aria-label={t('forms.fields.remove', { label: field.label })}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--danger-text)] disabled:opacity-40"
-                    disabled={disabled || email} onClick={() => write(fields.filter((_field, at) => at !== index))} type="button">
-                    <Icon name="x" size="sm" />
-                  </button>
-                </span>
+                <FieldOrderActions
+                  canMoveDown={index < fields.length - 1}
+                  canMoveUp={index > 0}
+                  canRemove={!email}
+                  dangerRemove
+                  disabled={disabled}
+                  labels={{
+                    moveDown: t('forms.fields.moveDown', { label: field.label }),
+                    moveUp: t('forms.fields.moveUp', { label: field.label }),
+                    remove: t('forms.fields.remove', { label: field.label }),
+                  }}
+                  onMoveDown={() => move(index, 1)}
+                  onMoveUp={() => move(index, -1)}
+                  onRemove={() => write(fields.filter((_field, at) => at !== index))}
+                />
               </div>
             </li>
           )

@@ -5,10 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { CrmObjectDefinitionSchema, type CrmCatalog } from '@nessie/schemas'
 import { useCrmAction } from '../../../../facades/comms-crm/records'
 import { crmObjectsPath, crmProfilesBase } from '../../../../facades/comms-crm/profiles'
-import { Dialog } from '../../../shared/Dialog'
+import { FormDialog } from '../../../shared/FormDialog'
 import { FormField } from '../../../shared/FormField'
 import { Input, Textarea } from '../../../shared/FormControls'
-import { Notice } from '../../../primitives/Notice'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
 
 export const CrmObjectDefinitionDialog = ({
@@ -64,52 +63,37 @@ export const CrmObjectDefinitionDialog = ({
     })
   }
   return (
-    <Dialog dismissDisabled={action.pending} onClose={onClose} open title={t('profiles.newObject')}>
-      <form className="grid gap-4" noValidate onSubmit={submit}>
-        <CrmMutationFeedback action={action} />
-        {invalid ? (
-          <Notice tone="danger" role="alert">
-            {t('fields.invalid')}
-          </Notice>
-        ) : null}
-        {(['singular', 'plural', 'key', 'description'] as const).map((member) => (
+    <FormDialog
+      cancelLabel={commonT('cancel')}
+      error={invalid ? t('fields.invalid') : null}
+      onClose={onClose}
+      onSubmit={submit}
+      open
+      pending={action.pending}
+      submitDisabled={action.result?.state === 'confirmation'}
+      submitLabel={t('profiles.newObject')}
+      title={t('profiles.newObject')}
+    >
+      <CrmMutationFeedback action={action} />
+      {(['singular', 'plural', 'key', 'description'] as const).map((member) => {
+        const disabled = action.pending || action.result?.state === 'confirmation'
+        const onChange = (value: string) => {
+          setFieldErrors((current) => ({ ...current, [member]: undefined }))
+          setDefinition({ ...definition, [member]: value })
+        }
+        return (
           <FormField error={fieldErrors[member]} key={member} label={t(`profiles.objectDefinition.${member}`)} required>
             {member === 'description' ? (
-              <Textarea
-                disabled={action.pending || action.result?.state === 'confirmation'}
-                maxLength={500}
-                name={member}
-                required
-                value={definition[member]}
-                onChange={(event) => {
-                  setFieldErrors((current) => ({ ...current, [member]: undefined }))
-                  setDefinition({ ...definition, [member]: event.target.value })
-                }}
-              />
+              <Textarea disabled={disabled} maxLength={500} name={member} required value={definition[member]}
+                onChange={(event) => onChange(event.target.value)} />
             ) : (
-              <Input
-                disabled={action.pending || action.result?.state === 'confirmation'}
-                maxLength={member === 'key' ? 63 : 80}
-                name={member}
-                required
-                value={definition[member]}
-                onChange={(event) => {
-                  setFieldErrors((current) => ({ ...current, [member]: undefined }))
-                  setDefinition({ ...definition, [member]: event.target.value })
-                }}
-                pattern={member === 'key' ? '[a-z][a-z0-9_]+' : undefined}
-              />
+              <Input disabled={disabled} maxLength={member === 'key' ? 63 : 80} name={member} required
+                value={definition[member]} onChange={(event) => onChange(event.target.value)}
+                pattern={member === 'key' ? '[a-z][a-z0-9_]+' : undefined} />
             )}
           </FormField>
-        ))}
-        <button
-          className="admin-button admin-button-primary justify-self-end"
-          disabled={action.pending || action.result?.state === 'confirmation'}
-          type="submit"
-        >
-          {t('profiles.newObject')}
-        </button>
-      </form>
-    </Dialog>
+        )
+      })}
+    </FormDialog>
   )
 }

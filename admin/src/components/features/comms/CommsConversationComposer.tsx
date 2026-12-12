@@ -15,7 +15,10 @@ import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hook
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { textareaCaretRect } from '../../../lib/textarea-caret'
 import { CommsComposerSender } from './CommsComposerSender'
-import { CommsAttachButton, useCommsReplyFiles } from './CommsComposerFiles'
+import {
+  ComposerAttachButton as CommsAttachButton,
+  useDraftComposerAttachments as useCommsReplyFiles,
+} from '../channels/DraftComposerAttachments'
 import { providerSendsFiles } from './reply-files'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { ComposerSignature } from '../email-signatures/ComposerSignature'
@@ -36,15 +39,8 @@ import { contactLanguageOf, outreachChannelOf, unresolvedTemplateFields } from '
 import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { activeSlashToken, replaceSlashToken, slashTokenAt, type SlashToken } from './slash-token'
 import {
-  beginReply,
-  emptyReplyDraft,
-  replyRequest,
-  resetRejectedReply,
-  retryFailedReply,
-  reviveReplyDraft,
-  settleReply,
-  type ReplyDelivery,
-  type ReplyDraft,
+  beginReply, emptyReplyDraft, replyRequest, resetRejectedReply, retryFailedReply,
+  reviveReplyDraft, settleReply, type ReplyDelivery, type ReplyDraft,
 } from './reply-draft-state'
 
 type ComposerMode = 'reply' | 'note'
@@ -62,10 +58,7 @@ const EDITOR_MAX_LINES = 8
  * out (`useReplyTranslation`).
  */
 export const CommsConversationComposer = ({
-  clientLanguagePolicy,
-  conversation,
-  messages,
-  translation,
+  clientLanguagePolicy, conversation, messages, translation,
 }: {
   clientLanguagePolicy: CommsContactLanguagePolicy | null
   conversation: CommsConversationDetail['conversation']
@@ -129,11 +122,9 @@ export const CommsConversationComposer = ({
     : expiredWhatsApp ?? (replyStreams.length === 0 ? answerable[0] : undefined)
   const attempt = replyDraft.draft.outboxAttempt
   const selectedStream = replyStreams.find((stream) => stream.id === intendedStreamId)
-    ?? [...replyStreams].sort((left, right) => {
-      const leftDate = latestStreamInbound(messages, left.id)?.occurredAt ?? ''
-      const rightDate = latestStreamInbound(messages, right.id)?.occurredAt ?? ''
-      return rightDate.localeCompare(leftDate)
-    })[0]
+    ?? [...replyStreams].sort((left, right) =>
+      (latestStreamInbound(messages, right.id)?.occurredAt ?? '')
+        .localeCompare(latestStreamInbound(messages, left.id)?.occurredAt ?? ''))[0]
   const displayStream = replyDraft.draft.submitted
     ? conversation.streams.find((stream) => stream.id === replyDraft.draft.submitted?.streamId)
     : closedStream?.provider === 'whatsapp' ? closedStream : selectedStream
@@ -199,8 +190,7 @@ export const CommsConversationComposer = ({
   }
   const closePicker = () => {
     if (picker === 'slash' && slash) setDismissedSlash(slash.token.start)
-    setPicker(null)
-    setSlash(null)
+    setPicker(null); setSlash(null)
   }
   const insertReply = (reply: string, unresolvedFields: string[] = []) => {
     const current = replyDraft.draft
@@ -217,15 +207,12 @@ export const CommsConversationComposer = ({
       replyDraft.setDraft({ ...current, body: [current.body.trim(), reply].filter(Boolean).join('\n\n'), templateFields })
       window.requestAnimationFrame(() => editor.current?.focus())
     }
-    setPicker(null)
-    setSlash(null)
+    setPicker(null); setSlash(null)
   }
 
   const replyOutcome = (result: { deliveryState: string }) => {
     if (result.deliveryState === 'sent') {
-      replyDraft.clear(emptyReplyDraft())
-      files.clearStaged()
-      setNotice(t('reader.replySent'))
+      replyDraft.clear(emptyReplyDraft()); files.clearStaged(); setNotice(t('reader.replySent'))
     } else {
       replyDraft.setDraft((current) =>
         settleReply({ ...current, aiEmail: undefined }, result.deliveryState as ReplyDelivery))
@@ -258,28 +245,21 @@ export const CommsConversationComposer = ({
     let outgoing: OutgoingReply = { body: written }
     if (translatesReplies && !aiEmail) {
       closePicker()
-      try {
-        outgoing = await replyTranslation.outgoing(written)
-      } catch {
-        setError({ message: t('translation.sendFailed'), endpointId: null })
-        return
-      }
+      try { outgoing = await replyTranslation.outgoing(written) }
+      catch { setError({ message: t('translation.sendFailed'), endpointId: null }); return }
     }
     if (measureReply(outgoing.body.trim(), selectedStream.replyLimit, i18n.language)?.over) {
-      setError({ message: t('composer.tooLong'), endpointId: null })
-      return
+      setError({ message: t('composer.tooLong'), endpointId: null }); return
     }
     const started = beginReply({ ...replyDraft.draft, body: written, aiEmail }, {
-      body: outgoing.body,
-      attachmentIds: replyFiles,
+      body: outgoing.body, attachmentIds: replyFiles,
       expectedRevision: aiEmail?.expectedRevision ?? conversation.revision,
       expectedSendFenceRevision: aiEmail?.expectedSendFenceRevision ?? conversation.sendFenceRevision,
       streamId: aiEmail?.streamId ?? selectedStream.id,
       inReplyToMessageId: aiEmail?.inReplyToMessageId ?? replyToId,
       ...(outgoing.translationSource ? { translationSource: outgoing.translationSource } : {}),
     })
-    replyDraft.setDraft(started)
-    typing.stop()
+    replyDraft.setDraft(started); typing.stop()
     try {
       await replyDraft.flush()
       replyOutcome(await mutation.reply.mutateAsync(replyRequest(started.submitted!)))
@@ -313,27 +293,23 @@ export const CommsConversationComposer = ({
   const prepareEmail = () => {
     if (!selectedStream || selectedStream.provider !== 'email' || !replyToId || submitted
       || emailDraft.isPending || mutation.reply.isPending || filesNotReady) return
-    setError(null)
-    setNotice('')
-    closePicker()
-    emailDraft.prepare({ body: replyDraft.draft.body,
-      expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
-      streamId: selectedStream.id, inReplyToMessageId: replyToId })
+    setError(null); setNotice(''); closePicker()
+    emailDraft.prepare({ body: replyDraft.draft.body, expectedRevision: conversation.revision,
+      expectedSendFenceRevision: conversation.sendFenceRevision, streamId: selectedStream.id,
+      inReplyToMessageId: replyToId })
   }
 
   const checkDelivery = async () => {
     const pending = replyDraft.draft.submitted
     if (!pending) return
-    setError(null)
-    setNotice('')
+    setError(null); setNotice('')
     try {
       replyOutcome(await mutation.reply.mutateAsync(replyRequest(pending)))
     } catch (cause) {
       // A replay reports what it finds; only a definite refusal ends the send.
       const failure = classifyReplyFailure(cause)
       if (failure.draft === 'failed') {
-        replyDraft.setDraft(settleReply(replyDraft.draft, 'failed'))
-        fail(failure)
+        replyDraft.setDraft(settleReply(replyDraft.draft, 'failed')); fail(failure)
       } else {
         replyDraft.setDraft(settleReply(replyDraft.draft, 'delivery_unknown'))
         setError({ message: t('reader.deliveryUnknown'), endpointId: null })
@@ -343,14 +319,9 @@ export const CommsConversationComposer = ({
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (picker === 'slash' && pickerKeys.current?.handleKey(event.key)) {
-      event.preventDefault()
-      event.stopPropagation()
-      return
+      event.preventDefault(); event.stopPropagation(); return
     }
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault()
-      void submit()
-    }
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); void submit() }
   }
 
   if (!canNote && !showReply) return null
@@ -392,18 +363,13 @@ export const CommsConversationComposer = ({
             {activeMode === 'reply' ? t('reader.reply') : t('reader.internalNote')}
           </span>}
           {activeMode === 'reply' ? (
-            <CommsComposerSender
-              displayStream={displayStream}
-              endpoints={allEndpoints}
+            <CommsComposerSender displayStream={displayStream} endpoints={allEndpoints}
               locked={preparing || submitted || emailDraft.isPending}
               onChoose={(next) => {
                 setStreamChoice(next)
                 replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined, streamId: next }))
               }}
-              selectedStream={selectedStream}
-              streams={replyStreams}
-              topic={conversation.topic}
-            />
+              selectedStream={selectedStream} streams={replyStreams} topic={conversation.topic} />
           ) : null}
         </div>
         <textarea
@@ -436,36 +402,23 @@ export const CommsConversationComposer = ({
               {sendsFiles ? <CommsAttachButton
                 disabled={preparing || submitted || mutation.reply.isPending} files={files} /> : null}
               {savedReplies ? (
-                <button
-                  aria-expanded={picker === 'button'}
-                  aria-label={t('composer.savedReplies')}
-                  className="comms-icon-button"
-                  disabled={preparing || submitted || mutation.reply.isPending}
+                <button aria-expanded={picker === 'button'} aria-label={t('composer.savedReplies')}
+                  className="comms-icon-button" disabled={preparing || submitted || mutation.reply.isPending}
                   onClick={() => setPicker((current) => current === 'button' ? null : 'button')}
-                  ref={pickerButton}
-                  title={t('composer.savedReplies')}
-                  type="button"
-                >
+                  ref={pickerButton} title={t('composer.savedReplies')} type="button">
                   <Icon name="savedReplies" />
                 </button>
               ) : null}
               {templateChannel ? (
-                <InsertTemplate channel={templateChannel}
-                  contactLanguage={contactLanguageOf(clientLanguagePolicy)}
+                <InsertTemplate channel={templateChannel} contactLanguage={contactLanguageOf(clientLanguagePolicy)}
                   contactName={selectedStream?.customerDisplayName ?? null}
                   disabled={preparing || submitted || mutation.reply.isPending} onInsert={insertReply} />
               ) : null}
               {!replyDraft.draft.aiEmail || attempt ? prepareButton() : null}
               {emailStream ? (
-                <button
-                  aria-busy={emailDraft.isPending || undefined}
-                  aria-label={t('composer.draftWithAi')}
-                  className="comms-icon-button"
-                  disabled={replyBusy || !replyToId || filesNotReady}
-                  onClick={() => void prepareEmail()}
-                  title={t('composer.draftWithAi')}
-                  type="button"
-                >
+                <button aria-busy={emailDraft.isPending || undefined} aria-label={t('composer.draftWithAi')}
+                  className="comms-icon-button" disabled={replyBusy || !replyToId || filesNotReady}
+                  onClick={() => void prepareEmail()} title={t('composer.draftWithAi')} type="button">
                   <Icon name="sparkles" />
                 </button>
               ) : null}

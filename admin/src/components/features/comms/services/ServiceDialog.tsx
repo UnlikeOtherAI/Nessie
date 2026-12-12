@@ -14,6 +14,7 @@ import { TabBar } from '../../../primitives/TabBar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { Dialog } from '../../../shared/Dialog'
 import { Disclosure } from '../../../shared/Disclosure'
+import { FormDialog } from '../../../shared/FormDialog'
 import { FormField } from '../../../shared/FormField'
 import { Input, Textarea } from '../../../shared/FormControls'
 import { SaveStatus } from '../../../shared/SaveStatus'
@@ -144,19 +145,22 @@ const AddServiceDialog = ({ canRunAutomatically, endpoint, onClose }: Authority 
     } catch (cause) { setError(refusal(cause)) }
   }
   return (
-    <Dialog dismissDisabled={save.isPending} onClose={onClose} open size="lg" title={t('services.dialog.addTitle')}
-      footer={(
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-3">
-          {error ? <p className="mr-auto text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-          <button className="admin-button admin-button-secondary" disabled={save.isPending} onClick={onClose}
-            type="button">{t('services.dialog.cancel')}</button>
-          <button className="admin-button admin-button-primary" disabled={save.isPending} onClick={() => void add()}
-            type="button">{save.isPending ? t('services.dialog.creating') : t('services.dialog.create')}</button>
-        </div>
-      )}>
+    <FormDialog
+      cancelLabel={t('services.dialog.cancel')}
+      error={error || null}
+      largeClose={false}
+      onClose={onClose}
+      onSubmit={(event) => { event.preventDefault(); void add() }}
+      open
+      pending={save.isPending}
+      pendingLabel={t('services.dialog.creating')}
+      size="lg"
+      submitLabel={t('services.dialog.create')}
+      title={t('services.dialog.addTitle')}
+    >
       <ServiceForm canRunAutomatically={canRunAutomatically} draft={draft} issues={issues} onDraft={onDraft}
-          provider={endpoint.provider} />
-    </Dialog>
+        provider={endpoint.provider} />
+    </FormDialog>
   )
 }
 

@@ -1,10 +1,8 @@
-import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsContactList, NewsletterCampaignStatus, NewsletterCampaignSummary } from '@nessie/schemas'
 
-import { ContextMenu } from '../../../overlays/ContextMenu'
-import { Icon } from '../../../primitives/icons'
 import { Pill, type PillTone } from '../../../primitives/Pill'
+import { ActionMenuButton } from '../../../shared/ActionMenuButton'
 import { DataTable } from '../../../shared/DataTable'
 import { formatCount, formatPercent, statusSentence } from './newsletter-format'
 import { clickRate, openRate, settledCounts, unsubscribedCount } from './newsletter-model'
@@ -27,35 +25,20 @@ const RowMenu = ({ campaign, onDelete, onDuplicate }: {
   onDuplicate: (id: string) => void
 }) => {
   const { t } = useTranslation('commsNewsletter')
-  const button = useRef<HTMLButtonElement | null>(null)
-  const [open, setOpen] = useState(false)
   return (
-    <>
-      <button
-        aria-haspopup="menu"
-        aria-label={t('table.actionsFor', { name: campaign.name })}
+    <div onClick={(event) => event.stopPropagation()}>
+      <ActionMenuButton
         className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
-        onClick={(event) => { event.stopPropagation(); setOpen(true) }}
-        ref={button}
-        type="button"
-      >
-        <Icon name="ellipsis" size="sm" />
-      </button>
-      <ContextMenu
-        anchor={open ? { kind: 'element', ref: button } : null}
         items={[
           { id: 'duplicate', iconName: 'copy', kind: 'item', label: t('actions.duplicate'), onSelect: () => onDuplicate(campaign.id) },
-          // A sent campaign is a record of what went out; only something that has not gone can be thrown away.
           ...(campaign.status === 'draft'
             ? [{ destructive: true, id: 'delete', iconName: 'trash' as const, kind: 'item' as const, label: t('actions.delete'),
                 onSelect: () => onDelete(campaign.id) }]
             : []),
         ]}
         label={t('table.actionsFor', { name: campaign.name })}
-        onClose={() => setOpen(false)}
-        returnFocusRef={button}
       />
-    </>
+    </div>
   )
 }
 

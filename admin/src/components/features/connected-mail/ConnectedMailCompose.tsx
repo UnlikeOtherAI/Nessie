@@ -1,11 +1,14 @@
-import { GmailDraftReadState } from './GmailDraftReadState'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type {
   ConnectedMailAccountRecord,
   ConnectedMailMessage,
   MailReplyMode,
   MailComposeCardRecord,
 } from '@nessie/schemas'
+
+import { Button } from '../../primitives/Button'
+import { Skeleton } from '../../primitives/Skeleton'
 
 import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { useEmailMediaCheck } from '../../shared/email-composer/use-email-media-check'
@@ -315,13 +318,11 @@ export const ConnectedMailCompose = ({
     )
   }
 
-  if (address.source === 'gmail' && existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) {
-    return <GmailDraftReadState failed={providerDraft.isError} onOpenSettings={onOpenSettings}
-      onRetry={() => void providerDraft.refetch()} />
-  }
-  if (address.source === 'microsoft' && existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) {
-    return <GmailDraftReadState failed={microsoftDraft.isError} onOpenSettings={onOpenSettings}
-      onRetry={() => void microsoftDraft.refetch()} />
+  if ((address.source === 'gmail' || address.source === 'microsoft')
+    && existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) {
+    const activeDraft = address.source === 'gmail' ? providerDraft : microsoftDraft
+    return <DraftReadState failed={activeDraft.isError} onOpenSettings={onOpenSettings}
+      onRetry={() => void activeDraft.refetch()} />
   }
   if (unsupportedProviderDraft && providerDraft.data) return <GmailUnsupportedDraftPanel
     attachments={providerDraft.data.attachments} reason={providerDraft.data.unsupportedReason}
@@ -388,5 +389,21 @@ export const ConnectedMailCompose = ({
         toastPortal={toastPortal}
       />
     </form>
+  )
+}
+
+const DraftReadState = ({ failed, onOpenSettings, onRetry }: {
+  failed: boolean; onOpenSettings?: () => void; onRetry: () => void
+}) => {
+  const { t } = useTranslation('mailConnections')
+  if (!failed) return <Skeleton className="px-[var(--page-gutter)] py-6" label={t('compose.loadingGmailDraft')} variant="detail" />
+  return (
+    <section className="px-[var(--page-gutter)] py-6">
+      <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('compose.gmailDraftLoadFailed')}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button onClick={onRetry}>{t('compose.retry')}</Button>
+        {onOpenSettings ? <Button onClick={onOpenSettings}>{t('mail.openSettings')}</Button> : null}
+      </div>
+    </section>
   )
 }

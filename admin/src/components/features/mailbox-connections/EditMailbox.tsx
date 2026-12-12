@@ -1,8 +1,12 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EditableMailboxConnection } from '@nessie/schemas'
 
 import { useEditableMailbox, useUpdateMailbox } from '../../../facades/mailbox-connections/hooks'
+import { useSiteAgentCapabilities } from '../../../hooks/useSiteAgentCapabilities'
+import { isCurrentTeamContent, readTeamContentContext } from '../../../lib/team-content-context'
+import { useApiClient } from '../../../providers/ApiClientProvider'
+import { Button } from '../../primitives/Button'
 import { Skeleton } from '../../primitives/Skeleton'
 import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
@@ -11,8 +15,8 @@ import {
   mailboxEditChanges, mailboxEditFailureMessage, mailboxEditLockNote, mailboxEditNeedsPassword, mailboxEditProblem,
   mailboxEditValues, type MailboxEditValues,
 } from './mailbox-edit'
+import { mailboxEditPageTools } from './mailbox-edit-page-tools'
 import { mailboxConnectionDiagnosis } from './mailbox-onboarding'
-import { useMailboxEditPageTools } from './useMailboxEditPageTools'
 
 /**
  * Edit a connected mailbox in place: its name, its password and its mail
@@ -22,21 +26,25 @@ import { useMailboxEditPageTools } from './useMailboxEditPageTools'
  */
 export const EditMailbox = ({ connectionId }: { connectionId: string }) => {
   const { t } = useTranslation('mailConnections')
+  const apiClient = useApiClient()
+  const update = useUpdateMailbox()
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
+  const save = useRef(update.mutateAsync)
+  save.current = update.mutateAsync
+  const admitted = useRef(readTeamContentContext()).current
   // A program on this page reaches what the button reaches: the same read and the same save.
-  useMailboxEditPageTools(button, connectionId)
+  const definitions = useMemo(() => mailboxEditPageTools({
+    available: () => isCurrentTeamContent(admitted) && !!button.current?.isConnected,
+    read: () => apiClient.get<EditableMailboxConnection>(`/api/mailbox-connections/${connectionId}`),
+    save: (changes) => save.current({ connectionId, ...changes }),
+  }), [admitted, apiClient, connectionId])
+  useSiteAgentCapabilities(button, definitions, connectionId)
   return (
     <>
-      <button
-        className="admin-button admin-button-secondary admin-button-compact"
-        data-testid="mailbox-edit"
-        onClick={() => setOpen(true)}
-        ref={button}
-        type="button"
-      >
+      <Button compact data-testid="mailbox-edit" onClick={() => setOpen(true)} ref={button} variant="secondary">
         {t('edit.button')}
-      </button>
+      </Button>
       {open ? <EditMailboxDialog connectionId={connectionId} onClose={() => setOpen(false)} /> : null}
     </>
   )
@@ -68,7 +76,7 @@ const EditMailboxForm = ({ initialConnection, onClose }: {
   const [connection] = useState(initialConnection)
   const [values, setValues] = useState<MailboxEditValues>(() => mailboxEditValues(connection))
   const [error, setError] = useState<string | null>(null)
-  const set = <K extends keyof MailboxEditValues>(key: K) => (value: MailboxEditValues[K]) => {
+  const set = <K extends keyof MailboxEditValues>(key: K, value: MailboxEditValues[K]) => {
     setError(null)
     setValues((current) => ({ ...current, [key]: value }))
   }
@@ -100,33 +108,16 @@ const EditMailboxForm = ({ initialConnection, onClose }: {
       address={connection.address}
       edit
       error={error}
-      imapHost={values.imapHost}
-      imapPort={values.imapPort}
-      imapSecurity={values.imapSecurity}
-      label={values.label}
       lockNote={lockNote}
       lockServers={!connection.canChangeServers}
       lockUsername={!connection.canChangeUsername}
-      onAddressChange={() => undefined}
       onBack={onClose}
+      onChange={(key, value) => set(key, value as MailboxEditValues[typeof key])}
       onConnect={save}
-      onImapHostChange={set('imapHost')}
-      onImapPortChange={set('imapPort')}
-      onImapSecurityChange={set('imapSecurity')}
-      onLabelChange={set('label')}
-      onPasswordChange={set('password')}
-      onSmtpHostChange={set('smtpHost')}
-      onSmtpPortChange={set('smtpPort')}
-      onSmtpSecurityChange={set('smtpSecurity')}
-      onUsernameChange={set('username')}
-      password={values.password}
       pending={update.isPending}
       scope={connection.scope}
-      smtpHost={values.smtpHost}
-      smtpPort={values.smtpPort}
-      smtpSecurity={values.smtpSecurity}
       teamId={connection.teamId ?? ''}
-      username={values.username}
+      values={values}
     />
   )
 }

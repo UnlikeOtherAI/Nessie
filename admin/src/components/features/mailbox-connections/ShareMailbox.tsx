@@ -5,8 +5,9 @@ import { useAuthorizeCommsConnection } from '../../../facades/connections/author
 import { useChangeMailboxShare, useMailboxShareReview, useMailboxShares,
   type PrivateMailSource } from '../../../facades/mailbox-connections/sharing'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { Dialog } from '../../shared/Dialog'
-import { FormActions, FormError } from '../../shared/FormActions'
+import { Button } from '../../primitives/Button'
+import { FormError } from '../../shared/FormActions'
+import { FormDialog } from '../../shared/FormDialog'
 
 const failureKey: Record<string, string> = {
   MESSAGE_NOT_RECEIVED: 'delivery', ADDRESS_IN_USE: 'existing', CHALLENGE_UNAVAILABLE: 'unavailable',
@@ -82,12 +83,21 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
   const needsPassword = checked && !checked.endpointId && source.kind === 'mailbox' && !pending
   const action = checked?.endpointId ? 'openChannel' : source.kind === 'gmail' && !checked?.canShare ? (checked?.consent?.length ? 'googleConsent' : 'permissions')
     : needsPassword ? 'verifyStart' : pending && !pending.verified ? 'check' : 'enable'
-  return <>
-    <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setOpen(true)}
-      type="button">{t('mailShare.start', { team })}</button>
-    <Dialog dismissDisabled={busy} onClose={() => void cancel()} open={open}
-      title={checked ? t('mailShare.title', { address: checked.address, team }) : t('mailShare.start', { team })}>
-      <form className="grid gap-4" onSubmit={event => void confirm(event)}>
+  return (
+    <>
+      <Button compact onClick={() => setOpen(true)}>{t('mailShare.start', { team })}</Button>
+      <FormDialog
+        cancelLabel={t('mailboxTransfer.cancel')}
+        error={failed ? t(`mailShare.${failed}`) : null}
+        largeClose={false}
+        onClose={() => void cancel()}
+        onSubmit={(event) => void confirm(event)}
+        open={open}
+        pending={busy}
+        submitDisabled={!checked || review.isError || Boolean(needsPassword && !password)}
+        submitLabel={t(`mailShare.${action}`, { team })}
+        title={checked ? t('mailShare.title', { address: checked.address, team }) : t('mailShare.start', { team })}
+      >
         {review.isError ? <FormError>{t('mailShare.failed')}</FormError> : !checked ? <p role="status">{t('page.accountListLoading')}</p>
           : checked.endpointId ? <p>{t('mailShare.alreadyShared', { address: checked.address, team })}</p>
             : <>
@@ -97,17 +107,10 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
               {pending && !pending.verified && <p role="status">{t('mailShare.sent', { address: checked.address })}</p>}
               {needsPassword && <label className="grid gap-1">{t('mailShare.password')}
                 <input autoComplete="new-password" className="admin-input" maxLength={1024}
-                  onChange={event => setPassword(event.target.value)} required type="password" value={password} />
+                  onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
               </label>}
             </>}
-        {failed && <FormError>{t(`mailShare.${failed}`)}</FormError>}
-        <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => void cancel()}
-            type="button">{t('mailboxTransfer.cancel')}</button>
-          <button className="admin-button admin-button-primary" disabled={busy || !checked || review.isError || Boolean(needsPassword && !password)}
-            type="submit">{t(`mailShare.${action}`, { team })}</button>
-        </FormActions>
-      </form>
-    </Dialog>
-  </>
+      </FormDialog>
+    </>
+  )
 }

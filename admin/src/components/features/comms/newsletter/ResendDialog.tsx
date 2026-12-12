@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NEWSLETTER_LIMITS, type NewsletterResendAudience } from '@nessie/schemas'
 
@@ -7,12 +7,10 @@ import {
   useSendNewsletterCampaign,
 } from '../../../../facades/comms-newsletter/hooks'
 import { Checkbox } from '../../../primitives/Checkbox'
-import { Dialog } from '../../../shared/Dialog'
-import { FormActions, FormError } from '../../../shared/FormActions'
 import { Input } from '../../../shared/FormControls'
+import { FormDialog } from '../../../shared/FormDialog'
 import { FormField } from '../../../shared/FormField'
 import { AudiencePanel, SkippedList, readyAudience } from './AudiencePanel'
-import { DialogButtons } from './CampaignDialogs'
 import { newsletterErrorCode, useNewsletterRefusal } from './newsletter-errors'
 import { resendCount, skippedTotal } from './newsletter-model'
 import { useAudience } from './useAudience'
@@ -23,11 +21,9 @@ import { useSendLanguage } from './useSendLanguage'
  * campaign's, and then it is sent. Leaving here sends nothing — the resend is
  * an ordinary draft in the list, and the dialog says so.
  */
-const SendResend = ({ draft, onClose, onPending, onSent }: {
+const SendResend = ({ draft, onClose, onSent }: {
   draft: { id: string; subject: string }
   onClose: () => void
-  /** Holds the dialog open while the send is on its way: closing then would not stop it. */
-  onPending: (pending: boolean) => void
   onSent: (id: string) => void
 }) => {
   const { t } = useTranslation('commsNewsletter')
@@ -38,8 +34,6 @@ const SendResend = ({ draft, onClose, onPending, onSent }: {
   const [error, setError] = useState('')
   const audience = readyAudience(state)
   const count = audience?.recipients ?? 0
-  const sending = send.isPending
-  useEffect(() => onPending(sending), [onPending, sending])
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (count === 0) return
@@ -50,7 +44,19 @@ const SendResend = ({ draft, onClose, onPending, onSent }: {
     })
   }
   return (
-    <form className="grid gap-4 pt-3" onSubmit={submit}>
+    <FormDialog
+      cancelLabel={t('resend.keepDraft')}
+      description={t('resend.lead')}
+      error={error || null}
+      onClose={onClose}
+      onSubmit={submit}
+      open
+      pending={send.isPending}
+      size="lg"
+      submitDisabled={count === 0}
+      submitLabel={count > 0 ? t('resend.confirm', { count }) : t('resend.send')}
+      title={t('resend.title')}
+    >
       <AudiencePanel changed={changed} onRetry={retry} state={state} />
       {audience && count > 0 ? (
         <p className="text-sm text-[color:var(--tx)]">{t('send.bodyResend', { count, subject: draft.subject })}</p>
@@ -61,16 +67,7 @@ const SendResend = ({ draft, onClose, onPending, onSent }: {
       <p className="text-sm text-[color:var(--tx2)]">
         {audience && count > 0 ? `${t('send.irreversible')} ` : ''}{t('resend.keptAsDraft')}
       </p>
-      <FormError>{error}</FormError>
-      <FormActions>
-        <button className="admin-button admin-button-secondary" disabled={send.isPending} onClick={onClose} type="button">
-          {t('resend.keepDraft')}
-        </button>
-        <button className="admin-button admin-button-primary" disabled={count === 0 || send.isPending} type="submit">
-          {count > 0 ? t('resend.confirm', { count }) : t('resend.send')}
-        </button>
-      </FormActions>
-    </form>
+    </FormDialog>
   )
 }
 
@@ -97,7 +94,6 @@ export const ResendDialog = ({ audience, campaign, listName, onClose, onSent }: 
   const [subject, setSubject] = useState(() =>
     t('resend.subjectPrefill', { subject: campaign.subject }).slice(0, NEWSLETTER_LIMITS.subjectCharacters))
   const [draft, setDraft] = useState<{ id: string; subject: string } | null>(null)
-  const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const count = resendCount(audience, choice)
   const submit = (event: FormEvent) => {
@@ -108,37 +104,43 @@ export const ResendDialog = ({ audience, campaign, listName, onClose, onSent }: 
       .then((made) => setDraft({ id: made.id, subject: made.subject }))
       .catch((failure: unknown) => setError(refusal(failure, t('resend.failed'))))
   }
+  if (draft) return <SendResend draft={draft} onClose={onClose} onSent={onSent} />
   return (
-    <Dialog description={t('resend.lead')} dismissDisabled={resend.isPending || sending} onClose={onClose} open
-      size="lg" title={t('resend.title')}>
-      {draft ? <SendResend draft={draft} onClose={onClose} onPending={setSending} onSent={onSent} /> : (
-        <form className="grid gap-4 pt-3" onSubmit={submit}>
-          <div className="grid gap-2">
-            <Checkbox
-              checked={choice.newPeople}
-              description={t('resend.newPeopleHelp')}
-              disabled={audience.newPeople === 0}
-              label={t('resend.newPeople', { count: audience.newPeople, list: listName })}
-              onChange={(newPeople) => setChoice((previous) => ({ ...previous, newPeople }))}
-              target="row"
-            />
-            <Checkbox
-              checked={choice.unopened}
-              description={t('resend.unopenedHelp')}
-              disabled={audience.unopened === 0}
-              label={t('resend.unopened', { count: audience.unopened })}
-              onChange={(unopened) => setChoice((previous) => ({ ...previous, unopened }))}
-              target="row"
-            />
-          </div>
-          <FormField help={t('resend.subjectHelp')} label={t('resend.subject')}>
-            <Input maxLength={NEWSLETTER_LIMITS.subjectCharacters} onChange={(event) => setSubject(event.target.value)}
-              value={subject} />
-          </FormField>
-          <FormError>{error}</FormError>
-          <DialogButtons disabled={count === 0} label={t('resend.continue')} onClose={onClose} pending={resend.isPending} />
-        </form>
-      )}
-    </Dialog>
+    <FormDialog
+      cancelLabel={t('actions.cancel')}
+      description={t('resend.lead')}
+      error={error || null}
+      onClose={onClose}
+      onSubmit={submit}
+      open
+      pending={resend.isPending}
+      size="lg"
+      submitDisabled={count === 0}
+      submitLabel={t('resend.continue')}
+      title={t('resend.title')}
+    >
+      <div className="grid gap-2">
+        <Checkbox
+          checked={choice.newPeople}
+          description={t('resend.newPeopleHelp')}
+          disabled={audience.newPeople === 0}
+          label={t('resend.newPeople', { count: audience.newPeople, list: listName })}
+          onChange={(newPeople) => setChoice((previous) => ({ ...previous, newPeople }))}
+          target="row"
+        />
+        <Checkbox
+          checked={choice.unopened}
+          description={t('resend.unopenedHelp')}
+          disabled={audience.unopened === 0}
+          label={t('resend.unopened', { count: audience.unopened })}
+          onChange={(unopened) => setChoice((previous) => ({ ...previous, unopened }))}
+          target="row"
+        />
+      </div>
+      <FormField help={t('resend.subjectHelp')} label={t('resend.subject')}>
+        <Input maxLength={NEWSLETTER_LIMITS.subjectCharacters} onChange={(event) => setSubject(event.target.value)}
+          value={subject} />
+      </FormField>
+    </FormDialog>
   )
 }

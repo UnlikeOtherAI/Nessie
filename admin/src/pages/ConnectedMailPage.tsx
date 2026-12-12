@@ -3,7 +3,7 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useRedirect } from '../navigation/redirect'
 import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import {
   type ConnectedMailThreadFilter,
   type MailReplyMode,
@@ -76,6 +76,7 @@ import { useOpenPrograms } from '../components/features/paired-agents/MailAiApps
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
+import { useSearchParamPatch } from '../hooks/useUrlParams'
 import { usePageSizePreference } from '../facades/pagination/usePageSizePreference'
 
 export const ConnectedMailPage = () => {
@@ -93,7 +94,7 @@ export const ConnectedMailPage = () => {
   const routeLocation = useLocation()
   const layout = useNavigationLayout()
   const help = useHelpRail('connected-mail')
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams, patchParams] = useSearchParamPatch()
 
   const isLegacyMailRoute = routeLocation.pathname === '/mail' || routeLocation.pathname.startsWith('/mail/')
   useEffect(() => {
@@ -160,13 +161,7 @@ export const ConnectedMailPage = () => {
     ? 'all-inboxes'
     : `${source ?? ''}:${accountId ?? ''}:${folder ?? 'INBOX'}`
 
-  const completeNewCompose = useCallback(() => {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current)
-      next.delete('new')
-      return next
-    }, { replace: true })
-  }, [setSearchParams])
+  const completeNewCompose = useCallback(() => patchParams({ new: null }), [patchParams])
 
   const state = useConnectedMailPageState({
     account,
@@ -262,19 +257,12 @@ export const ConnectedMailPage = () => {
   ]
 
   const hasStructuredFilter = Boolean(
-    state.structuredApplied.from
-    || state.structuredApplied.to
-    || state.structuredApplied.subject
-    || state.structuredApplied.since,
+    state.structuredApplied.from || state.structuredApplied.to || state.structuredApplied.subject || state.structuredApplied.since,
   )
-  const emptyLabel = (state.query || hasStructuredFilter)
-    ? t('mail.emptySearch')
-    : filter === 'unread'
-      ? t('mail.emptyUnread')
-      : filter === 'flagged'
-        ? t('mail.filters.emptyFlagged')
-        : filter === 'files'
-          ? t('mail.filters.emptyFiles')
+  const emptyLabel = (state.query || hasStructuredFilter) ? t('mail.emptySearch')
+    : filter === 'unread' ? t('mail.emptyUnread')
+      : filter === 'flagged' ? t('mail.filters.emptyFlagged')
+        : filter === 'files' ? t('mail.filters.emptyFiles')
           : t('mail.emptyAll')
 
   const degradedAccounts = isAllInboxes ? (state.unifiedQuery.data?.degraded ?? []) : []
@@ -440,13 +428,9 @@ export const ConnectedMailPage = () => {
       </div>
 
       {state.saveToDocsTarget ? (
-        <SaveMailAttachmentToDocsDialog
-          address={state.effectiveAddress}
-          onClose={() => state.setSaveToDocsTarget(null)}
-          target={state.saveToDocsTarget}
-        />
+        <SaveMailAttachmentToDocsDialog address={state.effectiveAddress}
+          onClose={() => state.setSaveToDocsTarget(null)} target={state.saveToDocsTarget} />
       ) : null}
-
       {state.createTicketOpen ? (
         <CreateTicketFromMailDialog
           address={state.effectiveAddress}
@@ -458,15 +442,10 @@ export const ConnectedMailPage = () => {
           threadId={state.activeThreadId ?? null}
         />
       ) : null}
-
       {state.financeTarget ? (
-        <SendMailToFinanceDialog
-          address={state.effectiveAddress}
-          onClose={() => state.setFinanceTarget(null)}
-          target={state.financeTarget}
-        />
+        <SendMailToFinanceDialog address={state.effectiveAddress}
+          onClose={() => state.setFinanceTarget(null)} target={state.financeTarget} />
       ) : null}
-
       {state.shareChannelOpen ? (
         <ShareMailInChannelDialog
           address={state.effectiveAddress}
@@ -476,7 +455,6 @@ export const ConnectedMailPage = () => {
           threadId={state.activeThreadId ?? null}
         />
       ) : null}
-
       {state.moveDialogOpen ? (
         <MoveMailToFolderDialog
           error={state.organise.error}
@@ -484,20 +462,15 @@ export const ConnectedMailPage = () => {
           isError={state.organise.isError}
           isPending={state.organise.isPending}
           moveFolderId={state.moveFolderId}
-          onClose={() => {
-            state.organise.reset()
-            state.setMoveDialogOpen(false)
-          }}
+          onClose={() => { state.organise.reset(); state.setMoveDialogOpen(false) }}
           onConfirm={() => {
             if (!state.effectiveAddress || state.moveTargetIds.length === 0 || !state.moveFolderId) return
             state.organise.mutate(
               {
                 address: state.effectiveAddress,
                 input: {
-                  action: 'move',
-                  folder: state.effectiveAddress.folder,
-                  targetFolder: state.moveFolderId,
-                  threadIds: state.moveTargetIds,
+                  action: 'move', folder: state.effectiveAddress.folder,
+                  targetFolder: state.moveFolderId, threadIds: state.moveTargetIds,
                 },
               },
               {

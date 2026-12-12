@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 
 import type { MailboxLegDiagnosis } from '../../../lib/api-client'
+import { Button } from '../../primitives/Button'
 import { FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
@@ -117,15 +118,11 @@ export const MailboxLegStep = ({
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        <button className="admin-button admin-button-primary" disabled={pending} type="submit">
+        <Button disabled={pending} type="submit" variant="primary">
           {pending ? t('setup.connecting') : t('setup.connect')}
-        </button>
-        <button className="admin-button admin-button-secondary" onClick={onAdvanced} type="button">
-          {t('setup.advanced')}
-        </button>
-        <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
-          {t('setup.back')}
-        </button>
+        </Button>
+        <Button onClick={onAdvanced}>{t('setup.advanced')}</Button>
+        <Button onClick={onBack}>{t('setup.back')}</Button>
       </div>
     </form>
   )
