@@ -2,5 +2,9 @@
   {
     "migration": "20261212210000_reduce_counters_and_sender_rules",
     "reason": "Drain API and worker replicas before replacing the push and journal counters and both mailbox sender lists. Old clients still read and update those tables."
+  },
+  {
+    "migration": "20261212211000_use_push_registration_sequence",
+    "reason": "Replace the intermediate counters with a native push sequence and a transactional journal floor while old writers remain drained."
   }
 ]

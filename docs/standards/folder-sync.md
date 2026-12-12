@@ -303,7 +303,7 @@ canonical write, inserted in the writer's own transaction by
   missed notification costs latency only.
 - Rows older than 31 days are pruned: the archived bytes' 30 days plus a
   day (`FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS`), see Retention. One global floor
-  (`knowledge_floor` in `system_counters`) records the highest pruned `seq`. A
+  (`knowledge_change_journal_floor`) records the highest pruned `seq`; a
   cursor below it is expired and comes back in `cursorExpired`, and the client
   snapshots that space.
 
