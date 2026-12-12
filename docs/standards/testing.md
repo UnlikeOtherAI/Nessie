@@ -169,7 +169,8 @@ The shared `prepare-api-tests` job checks out the tested revision and its pinned
 Builderella component submissions compare the captured `builderella.toml` with
 the file used to select recipes. Keep it out of `capture.exclude`. The CI
 recipe test also reads that file inside the worker's snapshot. Recipes that
-capture `executor/packages` must include `executor/scripts/compile.mjs`.
+capture `executor/packages` must include `executor/scripts/compile.mjs` and
+`executor/tsconfig.base.json`.
 The protocol, support and local inference packages all invoke that compiler
 during dependency builds.
 

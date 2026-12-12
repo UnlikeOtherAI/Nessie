@@ -166,7 +166,10 @@ if let projEncoded = ChatAvatarSpec.attachment("proj-att"),
   precondition(decoded.paths == ["/api/attachments/proj-att"])
 } else { preconditionFailure("project attachment avatar spec should encode") }
 
-print("channels home checks passed")
-
 precondition(ChatAvatarSpec(decoding: "/api/auth/me") == nil)
 precondition(ChatAvatarSpec(decoding: "/api/attachments/%2E%2E") == nil)
+precondition(ChatAvatarSpec(decoding: "/api/v1/messaging/users/user-1/avatar") == nil)
+precondition(ChatAvatarSpec(decoding: "/api/v1/identity/team/members/%2F/avatar") == nil)
+precondition(ChatAvatarSpec(decoding: "/api/v1/identity/users/user-1/avatar?other=1") == nil)
+
+print("channels home checks passed")
