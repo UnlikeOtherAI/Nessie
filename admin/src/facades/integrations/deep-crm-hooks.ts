@@ -1,6 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   DEEP_CRM_PRODUCT_SLUG,
   DeepCrmAgentToolsResponseSchema,
@@ -11,10 +10,11 @@ import {
   type DeepCrmToolGroupsResponse,
   type IntegratedProductResponse,
 } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { withQueryParams } from '../../lib/url'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { approvalKeys } from '../approvals/keys'
 import { useSessionTeam } from '../projects/hooks'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { useIntegratedProducts } from './hooks'
 import {
   DEEP_CRM_APP_PATH,
@@ -24,17 +24,6 @@ import {
   deepCrmToolGroupsKey,
   deepCrmToolGroupsKeyPrefix,
 } from './keys'
-
-/**
- * The admin's reads and writes about DeepCRM as a source of agent tools
- * (docs/plans/2026-09-28-deepcrm-agent-tools): which of a team's DeepCRM tools
- * an agent holds, where the team's DeepCRM stands, reading its tool list again,
- * and answering a DeepCRM approval.
- *
- * Every verdict here is the server's. The picker draws `enabled` as sent — the
- * worker's own answer for the agent — and every DeepCRM surface reads the
- * products list's `crm` block rather than re-deriving it from enablement rows.
- */
 
 export {
   DEEP_CRM_APP_PATH,
@@ -55,44 +44,33 @@ export const DEEP_CRM_TOOLS_ANCHOR = 'agent-tool-deep-crm'
 export const agentDeepCrmToolsPath = (agentId: string): string =>
   `/admin/agents/${encodeURIComponent(agentId)}?tab=access#${DEEP_CRM_TOOLS_ANCHOR}`
 
+const useDeepCrmViewer = () => {
+  const { me } = useAuthSession()
+  return me ? { organizationId: me.context.organizationId, teamId: me.context.teamId, userId: me.user.id } : null
+}
+
 /** Which DeepCRM tools this agent holds, per team the viewer can see — member-safe. */
 export const useDeepCrmAgentTools = (agentId: string | null, enabled = true) => {
-  const apiClient = useApiClient()
-  const { me } = useAuthSession()
-  const viewer = me
-    ? { organizationId: me.context.organizationId, teamId: me.context.teamId, userId: me.user.id }
-    : null
-
-  return useQuery<DeepCrmAgentToolsResponse>({
+  const viewer = useDeepCrmViewer()
+  return useApiQuery<DeepCrmAgentToolsResponse>({
     enabled: enabled && viewer !== null && agentId !== null,
-    queryFn: () => apiClient.get(
-      `${DEEP_CRM_AGENT_TOOLS_PATH}?agentId=${encodeURIComponent(agentId ?? '')}`,
-      DeepCrmAgentToolsResponseSchema,
-    ),
-    queryKey: viewer && agentId
-      ? deepCrmAgentToolsKey(viewer, agentId)
-      : [...deepCrmAgentToolsKeyPrefix, 'none'],
+    path: withQueryParams(DEEP_CRM_AGENT_TOOLS_PATH, { agentId: agentId ?? '' }),
+    queryKey: viewer && agentId ? deepCrmAgentToolsKey(viewer, agentId) : [...deepCrmAgentToolsKeyPrefix, 'none'],
+    schema: DeepCrmAgentToolsResponseSchema,
   })
 }
 
 /** What the session team's DeepCRM offers agents, group by group (the About tab). */
 export const useDeepCrmToolGroups = (enabled = true) => {
-  const apiClient = useApiClient()
-  const { me } = useAuthSession()
-  const viewer = me
-    ? { organizationId: me.context.organizationId, teamId: me.context.teamId, userId: me.user.id }
-    : null
-  return useQuery<DeepCrmToolGroupsResponse>({
+  const viewer = useDeepCrmViewer()
+  return useApiQuery<DeepCrmToolGroupsResponse>({
     enabled: enabled && viewer !== null,
-    queryFn: () => apiClient.get(DEEP_CRM_TOOL_GROUPS_PATH, DeepCrmToolGroupsResponseSchema),
+    path: DEEP_CRM_TOOL_GROUPS_PATH,
     queryKey: viewer ? deepCrmToolGroupsKey(viewer) : [...deepCrmToolGroupsKeyPrefix, 'none'],
+    schema: DeepCrmToolGroupsResponseSchema,
   })
 }
 
-/**
- * Read every agent's DeepCRM verdicts again, resolving once the mounted ones
- * are back — a standard row moved by the generic agent PUT changes them too.
- */
 export const useRefreshDeepCrmAgentTools = () => {
   const queryClient = useQueryClient()
   return useCallback(
@@ -102,24 +80,12 @@ export const useRefreshDeepCrmAgentTools = () => {
 }
 
 export type DeepCrmReadinessRead = {
-  /** The `deep-crm` products entry; null while loading, or when this Nessie lists no DeepCRM. */
   product: IntegratedProductResponse | null
-  /**
-   * The team's DeepCRM verdict for this viewer. Null while it loads, when the
-   * products entry is absent, or outside a team context (the server sends no
-   * block there) — never guessed from the enablement fields.
-   */
   readiness: DeepCrmReadiness | null
-  /** The products list could not be read, or its `crm` block broke the contract. */
   isError: boolean
   isLoading: boolean
 }
 
-/**
- * The verdict as read from one state of the products query. Pure, so every
- * case is tested without a query. A block that does not match the contract (an
- * admin and an API deployed at different versions) is an error, not a state.
- */
 export const readDeepCrmReadiness = (products: {
   data: IntegratedProductResponse[] | undefined
   isError: boolean
@@ -137,58 +103,26 @@ export const readDeepCrmReadiness = (products: {
   }
 }
 
-/** The team's DeepCRM verdict (`readDeepCrmReadiness`), with a way to read it again. */
 export const useDeepCrmReadiness = () => {
-  const products = useIntegratedProducts()
-  const { data, isError, isPending, refetch } = products
-  const read = useMemo(
-    () => readDeepCrmReadiness({ data, isError, isPending }),
-    [data, isError, isPending],
-  )
+  const { data, isError, isPending, refetch } = useIntegratedProducts()
+  const read = useMemo(() => readDeepCrmReadiness({ data, isError, isPending }), [data, isError, isPending])
   return useMemo(() => ({ ...read, retry: () => void refetch() }), [read, refetch])
 }
 
-/**
- * The name of the team this session acts in — the team every `crm` verdict,
- * Refresh and Sync as me are about. Null until the team list is read.
- */
 export const useSessionTeamName = (): string | null => useSessionTeam()?.name ?? null
 
-/**
- * Refresh tools, or Sync as me (`adoptIdentity: true`): read DeepCRM's tool
- * list again as the presser. Sync as me also makes the presser the identity the
- * six-hourly sweep signs as. The answer is the fresh products entry, so every
- * DeepCRM read — the products list, each agent's picker, the registry — is
- * read again, refused or not (a refusal can itself have moved the health).
- */
-export const useSyncDeepCrm = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { adoptIdentity: boolean }) =>
-      apiClient.post<IntegratedProductResponse>(DEEP_CRM_SYNC_PATH, input),
-    onSettled: () => {
-      for (const queryKey of DEEP_CRM_DEPENDENT_KEY_PREFIXES) void queryClient.invalidateQueries({ queryKey })
-    },
+export const useSyncDeepCrm = () =>
+  useApiMutation<IntegratedProductResponse, { adoptIdentity: boolean }>({
+    invalidateOnSettled: DEEP_CRM_DEPENDENT_KEY_PREFIXES,
+    mutationFn: (apiClient, input) => apiClient.post<IntegratedProductResponse>(DEEP_CRM_SYNC_PATH, input),
   })
-}
 
-/**
- * Answer a DeepCRM approval card. The shared resolve route takes an optional
- * note (`ResolveApprovalBodySchema`) and DeepCRM records it with the decision,
- * so this card sends it; the generic card has no note to send.
- */
-export const useResolveDeepCrmApproval = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { id: string; note: string; resolution: 'approved' | 'rejected' }) =>
+export const useResolveDeepCrmApproval = () =>
+  useApiMutation<unknown, { id: string; note: string; resolution: 'approved' | 'rejected' }>({
+    invalidateOnSettled: [approvalKeys.all],
+    mutationFn: (apiClient, input) =>
       apiClient.post(`/api/approvals/${input.id}/resolve`, {
         resolution: input.resolution,
         ...(input.note.trim() ? { note: input.note.trim() } : {}),
       }),
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: approvalKeys.all })
-    },
   })
-}
