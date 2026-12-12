@@ -1035,7 +1035,9 @@ test('builderella.toml defines portable component recipes with valid literal exi
 
     const runs = recipe.steps.map((step) => step.run).filter(Boolean)
     if (recipe.inputs.includes('executor/packages')) {
-      assert.ok(recipe.inputs.includes('executor/scripts/compile.mjs'), `${name} needs the shared executor compiler`)
+      for (const required of ['executor/scripts/compile.mjs', 'executor/tsconfig.base.json']) {
+        assert.ok(recipe.inputs.includes(required), `${name} needs ${required} to build the executor packages`)
+      }
     }
     assert.ok(runs.length > 0, `${name} must define runnable steps`)
     for (const cmd of runs) {
