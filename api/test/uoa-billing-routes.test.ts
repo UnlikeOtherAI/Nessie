@@ -25,7 +25,7 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
   const app = Fastify({ logger: false })
   registerBillingRoutes(app, {
     prisma: {
-      billingAttentionReconciliation: {
+      billingOrganizationAttentionReconciliation: {
         upsert: async () => ({ generation: 1n }),
       },
     },
