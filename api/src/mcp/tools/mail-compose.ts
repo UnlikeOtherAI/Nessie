@@ -117,7 +117,8 @@ export const mailComposeTools = (): McpToolDefinition[] => [
           const grant = (await mail.grants()).find(row => row.grantId === input.mailboxId)
           if (!grant) return MAIL_UNAVAILABLE
           try {
-            const result = await mail.run(grant, signal => mail.actions!.getDraft(grant, input.draftId as string, signal))
+            const result = await mail.run(grant, signal =>
+              mail.actions!.getDraft(grant, input.draftId as string, signal))
             const remaining = await mail.releaseGrants()
             if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
             return result

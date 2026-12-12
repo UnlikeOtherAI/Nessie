@@ -47,6 +47,7 @@ const challengeSettingsUrl = (adminOrigin: string) => adminOrigin
 
 const TemplateAction = z.enum(['save', 'delete'])
 const RecordUpdateAction = z.enum(['consent', 'remove_suppression'])
+const SettingsReadMode = z.enum(['settings', 'senders', 'agents'])
 
 export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
   {
@@ -87,22 +88,28 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_newsletter_settings_get', title: 'Read newsletter settings, senders and agents', effect: 'read',
-    description: 'Read the team’s newsletter settings (follow-up choices, pictures folder, postal address, brand, '
-      + 'form challenge settings), plus eligible `senders` mailboxes and follow-up `agents`.',
-    inputSchema: {},
-    run: (context) => withNewsletterRuntime(context, 'clients_read', async (scope, runtime) => {
-      const [settings, senders, agents] = await Promise.all([
-        readNewsletterSettings(context.prisma, scope),
-        listNewsletterSenders(context.prisma, scope),
-        listNewsletterAgents(context.prisma, scope),
-      ])
-      return {
-        ...settings,
-        senders,
-        agents,
-        challengeSettingsUrl: challengeSettingsUrl(runtime.adminOrigin()),
+    description: 'Read team newsletter settings with eligible senders and follow-up agents (`mode: settings`, default). '
+      + 'Choose `senders` or `agents` to read only that list.',
+    inputSchema: { mode: SettingsReadMode.optional() },
+    run: async (context, input) => {
+      const mode = SettingsReadMode.parse(input.mode ?? 'settings')
+      if (mode === 'senders') {
+        return withNewsletter(context, 'clients_read', async (scope) =>
+          ({ senders: await listNewsletterSenders(context.prisma, scope) }))
       }
-    }),
+      if (mode === 'agents') {
+        return withNewsletter(context, 'clients_read', async (scope) =>
+          ({ agents: await listNewsletterAgents(context.prisma, scope) }))
+      }
+      return withNewsletterRuntime(context, 'clients_read', async (scope, runtime) => {
+        const [settings, senders, agents] = await Promise.all([
+          readNewsletterSettings(context.prisma, scope),
+          listNewsletterSenders(context.prisma, scope),
+          listNewsletterAgents(context.prisma, scope),
+        ])
+        return { ...settings, senders, agents, challengeSettingsUrl: challengeSettingsUrl(runtime.adminOrigin()) }
+      })
+    },
   },
   {
     name: 'nessie_newsletter_settings_update', title: 'Update newsletter settings', effect: 'write',
@@ -173,7 +180,7 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       action: RecordUpdateAction,
       recordId: RecordId.optional(),
       suppressionId: Id.optional(),
-      ...Object.fromEntries(Object.entries(NewsletterConsentUpdateSchema.innerType().shape).map(([k, v]) => [k, v.optional()])),
+      ...NewsletterConsentUpdateSchema.innerType().partial().shape,
     },
     run: (context, { action: rawAction, recordId, suppressionId, ...args }) => {
       const action = RecordUpdateAction.safeParse(rawAction)

@@ -205,15 +205,11 @@ export const clientsMailAccountTools = (): McpToolDefinition[] => [
     run: (context, input) => withAccounts(context, 'clients_write', async ({ deps }, actor) => {
       const mode = MailAccountModeSchema.parse(input.mode)
       if (mode === 'settings') {
-        const {
-          mode: _m, mailboxConnectionId: id, accountId: _a, pollIntervalMinutes: _p,
-          defaultAction: _d, folderActions: _f, ...fields
-        } = input
-        const changes = UpdateMailboxConnectionProgramInputSchema.parse(fields)
+        const changes = UpdateMailboxConnectionProgramInputSchema.strip().parse(input)
         if (Object.keys(changes).length === 0) {
           throw new CommsChannelError(400, 'NOTHING_TO_CHANGE', 'Send at least one field to change')
         }
-        const { actor: member, connectionId } = target(actor, id)
+        const { actor: member, connectionId } = target(actor, input.mailboxConnectionId)
         await requireSelectedMailbox(context, connectionId)
         return mailboxAnswer(() => editMailboxConnection(deps, actor, member, connectionId, changes))
       }

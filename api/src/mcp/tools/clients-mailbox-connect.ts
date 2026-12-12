@@ -54,7 +54,8 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
       const selectedProvider = resultProvider.parse(input.provider)
       if (selectedProvider === 'meta') {
         return withChannelManagement(context, 'clients_read', ({ deps }) =>
-          readMetaConnect(context.prisma, context.actorContext, sessionId.parse(input.sessionId), deps.encryptionKeyRing))
+          readMetaConnect(context.prisma, context.actorContext,
+            sessionId.parse(input.sessionId), deps.encryptionKeyRing))
       }
       const actor = context.actorContext
       const credentialId = actor.actionContext.agentCredentialId

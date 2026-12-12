@@ -356,6 +356,7 @@ test('customer messages, calls, SMS purchases and paid settlement require client
       'nessie_clients_phone_call_place',
       'nessie_clients_reply_send', 'nessie_clients_sms_number_prepaid_write',
       'nessie_clients_sms_number_purchase',
+      'nessie_clients_sms_payment_action',
       'nessie_newsletter_campaign_send'])
   // Action-scoped tools that require clients_send for their sending/billing actions.
   for (const [name, args] of [

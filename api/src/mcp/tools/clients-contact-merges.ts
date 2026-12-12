@@ -36,7 +36,8 @@ export const clientsContactMergeTools = (): McpToolDefinition[] => [
       if (action === 'merge') {
         const survivor = await loadVisibleContact(context.prisma, actor, contactId.parse(input.contactId))
         if (!survivor) throw contactNotFound()
-        const { result } = await mergeContacts(contacts, actor, survivor, CommsContactMergeInputSchema.parse(input.merge))
+        const command = CommsContactMergeInputSchema.parse(input.merge)
+        const { result } = await mergeContacts(contacts, actor, survivor, command)
         await contactPublisher(context)(survivor.organizationId, survivor.teamId)
         return CommsContactMergeResultSchema.parse(result)
       }

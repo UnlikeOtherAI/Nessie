@@ -85,7 +85,7 @@ export const clientsChannelTools = (): McpToolDefinition[] => [
       endpointId,
       label: CommsEndpointRenameInputSchema.shape.label.optional(),
       enabled: CommsEndpointRepliesInputSchema.shape.enabled.optional(),
-      history: SyncInputSchema.shape.history,
+      history: SyncInputSchema.shape.history.optional(),
       confirm: CommsEndpointDisconnectInputSchema.shape.confirm.optional(),
     },
     run: async (context, input) => {
@@ -102,7 +102,7 @@ export const clientsChannelTools = (): McpToolDefinition[] => [
       if (action === 'sync') {
         return withChannelManagement(context, 'clients_write', ({ sync }, actor) =>
           sync(actor, endpointId.parse(input.endpointId),
-            SyncInputSchema.parse({ history: input.history })))
+            SyncInputSchema.parse({ history: input.history ?? false })))
       }
       return withChannelManagement(context, 'clients_write', ({ deps, meta }, actor) => {
         CommsEndpointDisconnectInputSchema.parse({ confirm: input.confirm })

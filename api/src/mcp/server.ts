@@ -327,7 +327,9 @@ export const buildNessieMcpServer = (
     }
     const section = findSection(String(sectionId))
     if (!section) return toolResult(sectionNotFound(String(sectionId)), true)
-    return toolResult({ section: section.id, domain: section.domain, title: section.title, tools: toolIndex(section.tools) })
+    return toolResult({
+      section: section.id, domain: section.domain, title: section.title, tools: toolIndex(section.tools),
+    })
   })
   listTool({
     name: 'nessie_tool_section_get', title: 'Read a tool section', effect: 'read',

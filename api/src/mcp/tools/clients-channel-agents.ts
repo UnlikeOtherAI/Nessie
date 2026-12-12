@@ -119,8 +119,7 @@ export const clientsChannelAgentTools = (): McpToolDefinition[] => [
       const channel = endpointId.parse(input.endpointId)
       const agent = agentId.parse(input.agentId)
       if (action === 'remove') return access.remove(actor, channel, agent)
-      const { action: _action, endpointId: _c, agentId: _a, ...settings } = input
-      return access.set(actor, channel, agent, CommsEndpointAgentInputSchema.parse(settings))
+      return access.set(actor, channel, agent, CommsEndpointAgentInputSchema.strip().parse(input))
     }),
   },
 ]

@@ -125,7 +125,8 @@ export const clientsImportTools = (): McpToolDefinition[] => [
     const afterOrdinal = AfterOrdinal.parse(input.afterOrdinal)
     if (view === 'people') {
       const limit = z.number().int().min(1).max(PeopleLimit).default(PeopleLimit).parse(input.limit)
-      return CommsCustomerImportPeopleSchema.parse(await listCustomerImportPeople(service, actor, importId, afterOrdinal, limit))
+      const page = await listCustomerImportPeople(service, actor, importId, afterOrdinal, limit)
+      return CommsCustomerImportPeopleSchema.parse(page)
     }
     const limit = z.number().int().min(1).max(200).default(200).parse(input.limit)
     return readCustomerImport(service, actor, importId, afterOrdinal, limit)
@@ -148,7 +149,8 @@ export const clientsImportTools = (): McpToolDefinition[] => [
     const importId = ImportId.parse(input.importId)
     if (action === 'prepare') return prepareCustomerImport(service, actor, importId)
     if (action === 'preview') {
-      return previewCustomerImport(service, actor, importId, CommsCustomerImportSelectionSchema.optional().parse(input.selection))
+      const selection = CommsCustomerImportSelectionSchema.optional().parse(input.selection)
+      return previewCustomerImport(service, actor, importId, selection)
     }
     if (action === 'map') {
       return mapCustomerImport(service, actor, importId,

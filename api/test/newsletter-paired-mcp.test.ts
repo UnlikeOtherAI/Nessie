@@ -236,16 +236,17 @@ dbTest('paired newsletter tools refuse missing grants and preserve personal subs
   }
   const agent = await f.agent('Alert agent')
   const alerts = { agentId: agent.id, cadence: 'immediate', channel: 'off', timezone: 'Europe/London' }
-  assert.ok((await call('subscriber_alerts_get', { includeAgents: true })).agents.some((entry: { id: string }) => entry.id === agent.id))
+  const subscriberAlerts = await call('subscriber_alerts_get')
+  assert.ok(subscriberAlerts.availableAgents.some((entry: { id: string }) => entry.id === agent.id))
   assert.equal((await call('subscriber_alerts_update', alerts)).agentId, agent.id)
   assert.equal((await call('subscriber_alerts_get')).agentId, agent.id)
-  const consent = { action: 'consent_set', recordId: 'r1', state: 'declined' }
+  const consent = { action: 'consent', recordId: 'r1', state: 'declined' }
   assert.equal((await call('record_update', consent)).consent.state, 'declined')
   const standing = await f.get(`${ROOT}/records/r1`)
   assert.equal(standing.json().data.consent.state, 'declined')
   assert.equal((await call('record_get', { recordId: 'r1' })).consent.state, 'declined')
   const suppression = await f.prisma.newsletterSuppression.create({ data: { organizationId: f.seed.organizationId,
     teamId: f.seed.teamA, scopeKey: 'all', kind: 'bounced', email: 'r1@example.test' } })
-  assert.equal((await call('record_update', { action: 'suppression_remove', suppressionId: suppression.id })).deleted, true)
+  assert.equal((await call('record_update', { action: 'remove_suppression', suppressionId: suppression.id })).deleted, true)
   assert.equal(await f.prisma.newsletterSuppression.findUnique({ where: { id: suppression.id } }), null)
 })

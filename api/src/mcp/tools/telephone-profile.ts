@@ -57,7 +57,7 @@ export const telephoneProfileTools = (): McpToolDefinition[] => [
       number: TelephoneProfileNumber.describe('The telephone number in international format, such as +447700900123.').optional(),
       visibility: TelephoneProfileVisibility.optional(),
     },
-    run: (context, input) => {
+    run: async (context, input) => {
       requireScope(context.scopes, input.action === 'verification_start' ? 'clients_send' : 'clients_write')
       const action = TelephoneProfileActionSchema.parse(input.action)
       if (action === 'verification_start') {

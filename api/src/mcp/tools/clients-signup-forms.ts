@@ -65,8 +65,8 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
         if (!publicForm) throw newsletterSignupFormNotFound()
         const origins = publicFormOrigins(context)
         const view = newsletterSignupFormPublicView(publicForm)
-        const properties = input.includeProperties === true
-          ? (context.clients ? await listSignupProperties(context.clients.contacts, scope.actorContext, scope) : undefined)
+        const properties = input.includeProperties === true && context.clients
+          ? await listSignupProperties(context.clients.contacts, scope.actorContext, scope)
           : undefined
         return {
           ...form,
