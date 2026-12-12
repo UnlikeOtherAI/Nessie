@@ -58,33 +58,34 @@ export const EXECUTOR_DAEMON_SOCKET_REPLACED = 4409
  * waits that long.
  */
 export const createExecutorDaemonWakeHub = (input: { listener: PgListener }): ExecutorDaemonWakeHub => {
-  const sockets = new Set<ExecutorDaemonSocketConnection>()
+  const socketsById = new Map<string, ExecutorDaemonSocketConnection>()
   const unsubscribe = input.listener.subscribe(EXECUTOR_DAEMON_WAKE_CHANNEL, (payload) => {
     const wake = parseExecutorDaemonWake(payload)
     if (!wake) return
-    for (const socket of sockets) {
-      if (socket.executorId === wake.executorId) socket.wake(wake.topics, wake.viewer)
-    }
+    socketsById.get(wake.executorId)?.wake(wake.topics, wake.viewer)
   }, {
     // A notification sent while the listener was down never arrived.
-    onReconnect: () => { for (const socket of sockets) socket.wake(ALL_EXECUTOR_DAEMON_WAKE_TOPICS, false) },
+    onReconnect: () => {
+      for (const socket of socketsById.values()) socket.wake(ALL_EXECUTOR_DAEMON_WAKE_TOPICS, false)
+    },
   })
 
   return {
     add(connection) {
-      for (const existing of [...sockets]) {
-        if (existing.executorId === connection.executorId) {
-          sockets.delete(existing)
-          existing.close(EXECUTOR_DAEMON_SOCKET_REPLACED, 'Replaced.')
-        }
+      const existing = socketsById.get(connection.executorId)
+      if (existing) {
+        socketsById.delete(connection.executorId)
+        existing.close(EXECUTOR_DAEMON_SOCKET_REPLACED, 'Replaced.')
       }
-      sockets.add(connection)
-      return () => { sockets.delete(connection) }
+      socketsById.set(connection.executorId, connection)
+      return () => {
+        if (socketsById.get(connection.executorId) === connection) socketsById.delete(connection.executorId)
+      }
     },
     close() {
       unsubscribe()
-      for (const socket of [...sockets]) socket.close(1001, 'Server restarting.')
-      sockets.clear()
+      for (const socket of [...socketsById.values()]) socket.close(1001, 'Server restarting.')
+      socketsById.clear()
     },
   }
 }
