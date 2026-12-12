@@ -1,28 +1,28 @@
-import { useVirtualizer } from '@tanstack/react-virtual'
-import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableRow } from '@nessie/schemas'
 import { useOpenRoute } from '../../../../../navigation/useOpenRoute'
 import { Icon } from '../../../../primitives/icons'
+import { SkeletonBlock } from '../../../../primitives/Skeleton'
 import type { TableGridSlotProps } from '../../page/slot-props'
 import { useTablesPaths } from '../../paths'
+import { cellKey } from '../../query/live/live-changes'
+import { useCellFlash, type TableLive } from '../../query/live/useTableLiveChanges'
 import { formatCell } from '../cell-format'
-import { liveColumns, type GridColumn } from '../column-types'
-import { LOAD_AHEAD_ROWS, SKELETON_ROWS } from '../grid-geometry'
-import { GridFullLine, GridLoadFailed, GridNoMatch, GridNoRows } from '../GridStates'
+import type { GridColumn } from '../column-types'
+import { SKELETON_ROWS } from '../grid-geometry'
+import { GridFullLine } from '../GridStates'
+import { TableRowsStateFrame } from '../TableRowsStateFrame'
 import { useAddRowRequest, type GridRows } from '../useGridRows'
 import { useRowWrites } from '../useRowWrites'
-import { useCellFlash, type TableLive } from '../../query/live/useTableLiveChanges'
-import { cellKey } from '../../query/live/live-changes'
-import { SkeletonBlock } from '../../../../primitives/Skeleton'
+import { useVirtualizedTableRows, useVisibleColumns } from '../useVirtualizedTableRows'
 
 const ITEM_HEIGHT = 64
 
 type TableRowListProps = TableGridSlotProps & {
-  data: GridRows; locale: string; yesNo: { yes: string; no: string }
-  /** Live changes from other people and agents: a row whose cells changed flashes, as the grid's cells do. */
+  data: GridRows
+  locale: string
+  yesNo: { yes: string; no: string }
   live?: TableLive
-  /** The last Add row press already answered (see `useAddRowRequest`). */
   addRowHandled: number
 }
 
@@ -38,11 +38,6 @@ export const rowSummary = (
   }
 }
 
-/**
- * A table on a phone: its rows as a list, each with its first column as the
- * title and the next two under it, opening the row's own page.
- * docs/plans/2026-11-17-team-databases/interface.md → "Phones"
- */
 export const TableRowList = ({
   addRowHandled, addRowRequest, data, detail, live, locale, onImportRows, state, yesNo,
 }: TableRowListProps) => {
@@ -50,24 +45,16 @@ export const TableRowList = ({
   const openRoute = useOpenRoute()
   const paths = useTablesPaths()
   const writes = useRowWrites(detail)
-  const columns = useMemo(() => {
-    const hidden = new Set(state.parts.hidden)
-    return liveColumns(detail.columns).filter((column) => !hidden.has(column.key))
-  }, [detail.columns, state.parts.hidden])
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const { columns } = useVisibleColumns(detail.columns, state.parts.hidden)
   const { rows } = data
   const flashing = useCellFlash(rows, live)
-  // Any changed cell lights its row: the list shows three columns, and the change may be in another.
   const lit = (row: TableRow) => [...flashing].some((cell) => cell.startsWith(cellKey(row.id, '')))
-  const virtualizer = useVirtualizer({
-    count: rows.length, getScrollElement: () => scrollRef.current, estimateSize: () => ITEM_HEIGHT, overscan: 8,
+  const { items, scrollRef, virtualizer } = useVirtualizedTableRows({
+    estimateSize: ITEM_HEIGHT,
+    loadMore: data.loadMore,
+    overscan: 8,
+    rowCount: rows.length,
   })
-  const items = virtualizer.getVirtualItems()
-  const lastIndex = items[items.length - 1]?.index ?? 0
-  const { loadMore } = data
-  useEffect(() => {
-    if (rows.length > 0 && lastIndex >= rows.length - LOAD_AHEAD_ROWS) loadMore()
-  }, [lastIndex, loadMore, rows.length])
 
   const open = (rowId: string) => void openRoute(paths.row(detail.table.id, rowId))
   const addRow = async () => {
@@ -80,11 +67,15 @@ export const TableRowList = ({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2" data-testid="table-row-list">
       <GridFullLine detail={detail} />
-      {data.error ? <GridLoadFailed error={data.error} narrowed={state.narrowed} onRetry={data.refetch} /> : null}
-      {empty ? (state.narrowed
-        ? <GridNoMatch onClear={() => { state.clearFilter(); state.setSearch('') }} />
-        : <GridNoRows canEdit={detail.access.canEdit} onAddRow={() => void addRow()} onImportRows={onImportRows} />)
-        : null}
+      <TableRowsStateFrame
+        canEdit={detail.access.canEdit}
+        empty={empty}
+        error={data.error}
+        onAddRow={() => void addRow()}
+        onImportRows={onImportRows}
+        onRetry={data.refetch}
+        state={state}
+      />
       {data.loading ? (
         <ul aria-busy className="grid divide-y divide-[color:var(--sep)]">
           {Array.from({ length: SKELETON_ROWS }, (_, index) => (
