@@ -1,4 +1,5 @@
 import {
+  Suspense,
   useCallback,
   useEffect,
   useReducer,
@@ -10,7 +11,8 @@ import { useLocation } from 'react-router-dom'
 import { useConsumedIntents } from '../navigation/intent'
 import { parseChannelId, parseUserId, type CallIncomingEvent } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
-import { IncomingCallDialog, type IncomingCallPresentation } from '../components/shared/IncomingCallDialog'
+import type { IncomingCallPresentation } from '../components/shared/IncomingCallDialog'
+import { lazyDoorway } from '../hooks/lazy-doorway'
 import { mapAcceptResponse, isWithinCallQuietHours } from '../facades/calls/call-presentation'
 import {
   initialIncomingCallState,
@@ -126,6 +128,9 @@ const useRingtone = (enabled: boolean): void => {
   }, [enabled, ready])
 }
 
+const IncomingCallDialog = lazyDoorway(() =>
+  import('../components/shared/IncomingCallDialog').then((module) => module.IncomingCallDialog))
+
 const CALL_INTENTS = ['incomingCall', 'acceptCall'] as const
 
 /**
@@ -149,10 +154,14 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const [pending, setPending] = useState(false)
   const [verifiedSoundCallId, setVerifiedSoundCallId] = useState<string | null>(null)
 
+  const hasTrackedCalls = state.calls.size > 0 || deepLinkedCall !== null || presentedCall !== null
+
   useEffect(() => {
+    if (!hasTrackedCalls) return undefined
+    setNow(Date.now())
     const interval = window.setInterval(() => setNow(Date.now()), 1_000)
     return () => window.clearInterval(interval)
-  }, [])
+  }, [hasTrackedCalls])
 
   useEffect(() => {
     dispatch({ type: 'reset' })
@@ -296,15 +305,19 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   return (
     <>
       {children}
-      <IncomingCallDialog
-        call={displayedCall}
-        onAccept={acceptCall}
-        onClose={closeDialog}
-        onDecline={declineCall}
-        onJoin={joinExternally}
-        pending={pending}
-        presentation={presentation}
-      />
+      {displayedCall ? (
+        <Suspense fallback={null}>
+          <IncomingCallDialog
+            call={displayedCall}
+            onAccept={acceptCall}
+            onClose={closeDialog}
+            onDecline={declineCall}
+            onJoin={joinExternally}
+            pending={pending}
+            presentation={presentation}
+          />
+        </Suspense>
+      ) : null}
     </>
   )
 }

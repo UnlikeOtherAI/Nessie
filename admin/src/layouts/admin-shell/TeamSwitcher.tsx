@@ -1,8 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNativeTabletSidebarApp, usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../components/primitives/icons'
 import { isAdminRole, type UoaPendingTeamInvite } from '@nessie/schemas'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useSignedInAccounts } from '../../facades/auth/accounts'
@@ -314,12 +313,13 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
                 'text-[5px] text-[color:var(--tx)]',
               ].join(' ')}
             >
-              <FontAwesomeIcon
+              <Icon
                 className={[
                   'transition-transform duration-150 motion-reduce:transition-none',
                   open ? 'rotate-180' : 'rotate-0',
                 ].join(' ')}
-                icon={faChevronDown}
+                name="chevronDown"
+                size="xs"
               />
             </span>
           </span>
@@ -344,9 +344,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
             token={token}
           />
           <MobileTeamName name={active?.label ?? t('teams.team')} />
-          <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" width="22">
-            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Icon name="chevronDown" size="lg" />
         </button>
       ) : (
         <div

@@ -1,5 +1,5 @@
 import type { SiteAgentHostHandle } from '@nessie/site-agent-browser'
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApiClient } from './ApiClientProvider'
@@ -54,12 +54,12 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const [chatOpen, setChatOpen] = useState(false)
   const [overlayRequest, setOverlayRequest] = useState<{ owner: symbol | null } | null>(null)
   const [actionHidden, setActionHidden] = useState(false)
-  const setMode = (next: SiteAgentMode) => {
+  const setMode = useCallback((next: SiteAgentMode) => {
     rememberMode(next)
     selectMode(next)
     setActionHidden(false)
     if (next === 'chat') setChatOpen(true)
-  }
+  }, [rememberMode, selectMode])
   const pageAddress = siteAgentPageAddress({ ...location, origin: window.location.origin })
   const { open: fallbackOpen, setOpen: setFallbackOpen } = useHelpRailPreference()
   const [mount] = useState(() => {
@@ -139,19 +139,27 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     return () => { content.signal.removeEventListener('abort', dispose); dispose() }
   }, [admitted, config?.apiOrigin, config?.installationPublicId, content, currentRail, mount, sdk, show])
   useLayoutEffect(() => { handle.current?.notifyRoute() }, [pageAddress])
-  const suspend = () => {
+  const suspend = useCallback(() => {
     // Dismissal belongs to the host even when admission has not created an SDK handle.
     setChatOpen(false)
     setActionHidden(false)
     setOverlayRequest(null)
     handle.current?.close()
-  }
-  const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
+  }, [])
+  const closeFallback = useCallback(() => setFallbackOpen(false), [setFallbackOpen])
+  const retryPilot = useCallback(() => { void pilot.refetch() }, [pilot])
+  const value = useMemo(() => ({
+    enabled, mode, setMode, show, fallbackOpen, closeFallback,
     registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, overlayRequest, globalRail: true,
     railStore: store,
     // Admission, then the SDK: Chat shows one wait until both have arrived, and Retry asks for whichever failed.
-    connection: !admitted ? { loading: pilot.isFetching, retry: () => { void pilot.refetch() } }
-      : sdk ? undefined : { loading: !host.failed, retry: host.retry } }
+    connection: !admitted ? { loading: pilot.isFetching, retry: retryPilot }
+      : sdk ? undefined : { loading: !host.failed, retry: host.retry },
+  }), [
+    actionHidden, admitted, chatOpen, closeFallback, enabled, fallbackOpen, host.failed, host.retry,
+    mode, mount, overlayRequest, pilot.isFetching, registerRail, retryPilot, sdk, setChatVisible,
+    setMode, show, store, suspend,
+  ])
   return <SiteAgentDrawerContext.Provider value={value}>
     {children}
   </SiteAgentDrawerContext.Provider>

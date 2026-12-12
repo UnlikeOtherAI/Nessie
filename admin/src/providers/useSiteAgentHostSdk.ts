@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { reportError } from '../lib/error-reporting'
+import { reportError } from '../lib/error-reporting-client'
 
 export type SiteAgentHostSdk = typeof import('./site-agent-host-sdk')
 

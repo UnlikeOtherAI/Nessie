@@ -1,5 +1,4 @@
-import { faGoogle } from '@fortawesome/free-brands-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { GoogleGMark } from '../../components/shared/GoogleProductIcon';
 import type { SidebarMenuRow } from '../../components/shared/sidebar-menu';
 
 /** What the Your settings list needs to know about the person reading it. */
@@ -44,7 +43,7 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
   { path: '/settings/notifications', labelKey: 'notifications', leading: { icon: 'notifications' } },
   { path: '/settings/appearance', labelKey: 'appearance', leading: { icon: 'appearance' } },
   { path: '/settings/status', labelKey: 'status', leading: { icon: 'smile' } },
-  { path: '/settings/google', labelKey: 'google', leading: <FontAwesomeIcon icon={faGoogle} /> },
+  { path: '/settings/google', labelKey: 'google', leading: <GoogleGMark /> },
   { path: '/settings/accounts', labelKey: 'accounts', leading: { icon: 'connections' } },
   { path: '/settings/computers', labelKey: 'computers', leading: { icon: 'computer' } },
   { path: '/settings/security', labelKey: 'security', leading: { icon: 'security' } },

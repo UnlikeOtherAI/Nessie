@@ -1,8 +1,7 @@
 import { SkeletonBlock } from '../components/primitives/Skeleton'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../components/primitives/icons'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
@@ -346,7 +345,7 @@ export const LoginPage = () => {
               {isSubmitting ? t('login.signingIn')
                 : ssoProviders.length === 1 && provider.type === 'uoa' && !enterpriseEntry && !addingAccount
                   ? t('login.getIn') : provider.label}
-              <FontAwesomeIcon aria-hidden="true" className="signin-cta-icon" icon={faArrowRight} />
+              <Icon className="signin-cta-icon" name="arrowRight" size="sm" />
             </button>
           ))
         ) : providersError ? (

@@ -6,11 +6,12 @@ import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
 import { buildChannelMessagePath, buildEntityPath, supervisedConversationPath } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
 import { alertKeys } from './keys'
+import { ATTENTION_REFRESH_MS, useAttentionSummary, type AttentionSummary } from './summary'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useEventStream } from '../realtime/event-stream'
 import { triggerUrl } from './trigger-url'
-import { DEEP_CRM_APP_PATH } from '../integrations/deep-crm-hooks'
+import { DEEP_CRM_APP_PATH } from '../integrations/keys'
 import { devTaskPath } from '../../lib/dev-session-path'
 
 // The server-enforced shape (`UserAlertRecordSchema`, parsed on every
@@ -19,17 +20,8 @@ import { devTaskPath } from '../../lib/dev-session-path'
 // instead of silently drifting out of the hand-written copy.
 export type UserAlertRecord = SharedUserAlertRecord
 
-export type AttentionSummary = {
-  assignedWork: AttentionSummarySection
-  knowledge: AttentionSummarySection
-  unreadCount: number
-}
-
-type AttentionSummarySection = {
-  projects: Record<string, number>
-  total: number
-  versions?: Record<string, string>
-}
+export type { AttentionSummary }
+export { useAttentionSummary }
 
 /**
  * A page of alerts. The endpoint answers the shared paged-list contract, so
@@ -42,8 +34,6 @@ type MarkAlertsReadResponse = {
   read: number
   unreadCount: number
 }
-
-const ATTENTION_REFRESH_MS = 15_000
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -83,15 +73,6 @@ export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) =>
       }
       return apiClient.get(`/api/alerts?${params.toString()}`)
     },
-    refetchInterval: ATTENTION_REFRESH_MS,
-  })
-}
-
-export const useAttentionSummary = () => {
-  const apiClient = useApiClient()
-  return useQuery<AttentionSummary>({
-    queryKey: alertKeys.summary,
-    queryFn: () => apiClient.get('/api/alerts/summary'),
     refetchInterval: ATTENTION_REFRESH_MS,
   })
 }

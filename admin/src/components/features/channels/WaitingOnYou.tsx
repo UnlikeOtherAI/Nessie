@@ -1,9 +1,13 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgentCard, useWaitingCard, type WaitingCardRef } from '../../../facades/agent-cards/hooks'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
-import { AgentCardMessage } from './AgentCardMessage'
 import { clientsQuestionCardLabels } from './clients-question-card'
+import { CompactCardFallback } from './message-card-fallbacks'
+
+const AgentCardMessage = lazyDoorway(() =>
+  import('./AgentCardMessage').then((module) => module.AgentCardMessage))
 
 type Props = {
   channelId: string
@@ -34,16 +38,27 @@ const WaitingCardPrompt = ({ card, onJump }: { card: WaitingCardRef; onJump: Pro
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
         <strong>{t('waitingCard.label')}</strong>
         <span className="min-w-0 truncate">{clientsQuestionCardLabels(presenter.data, t).title}</span>
-        <button aria-expanded={expanded} className={actionClass} onClick={() => setExpanded(!expanded)} type="button">
+        <button
+          aria-expanded={expanded}
+          className={actionClass}
+          onClick={() => setExpanded(!expanded)}
+          onFocus={AgentCardMessage.preload}
+          onPointerEnter={AgentCardMessage.preload}
+          type="button"
+        >
           {t(expanded ? 'waitingCard.collapse' : 'waitingCard.answer')}
         </button>
         <button className={actionClass} onClick={() => { setExpanded(false); onJump(card) }} type="button">
           {t('waitingCard.jump')}
         </button>
       </div>
-      {expanded ? <div className="mt-2 max-h-[40dvh] overflow-y-auto">
-        <AgentCardMessage metadata={{ agentCard: { cardId: card.cardId, schemaVersion: 1 } }} />
-      </div> : null}
+      {expanded ? (
+        <div className="mt-2 max-h-[40dvh] overflow-y-auto">
+          <Suspense fallback={<CompactCardFallback />}>
+            <AgentCardMessage metadata={{ agentCard: { cardId: card.cardId, schemaVersion: 1 } }} />
+          </Suspense>
+        </div>
+      ) : null}
     </section>
   )
 }

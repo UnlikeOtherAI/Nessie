@@ -3,8 +3,7 @@ import { useQueryClient, type QueryClient, type QueryFilters } from '@tanstack/r
 import { IntegrationRunUpdatedEventSchema } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from '../realtime/event-stream'
-import { DEEP_WATER_PRODUCT_SLUG } from './hooks'
-import { deepWaterKeys } from './keys'
+import { DEEP_WATER_PRODUCT_SLUG, deepWaterKeys } from './keys'
 
 /**
  * `integration.run.updated` — a DeepWater research changed: its planner

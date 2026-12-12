@@ -1,4 +1,4 @@
-import { AGENT_CONVERSATIONS_COLUMN_WIDTH } from '../../agents/conversations/AgentConversationBrowser'
+import { AGENT_CONVERSATIONS_COLUMN_WIDTH } from '../../agents/conversations/column-width'
 import type { NavigationLayout } from '../../../../navigation/layout'
 import { decideOptionalColumnFit, useOptionalColumnFit } from '../../../../navigation/useOptionalColumnFit'
 

@@ -1,5 +1,4 @@
-import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../primitives/icons'
 import i18n from '../../i18n/i18n'
 import { useTranslation } from 'react-i18next'
 
@@ -56,7 +55,7 @@ export const DropZoneOverlay = ({
   return (
     <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-[color:var(--scrim-strong)] backdrop-blur-[1px]">
       <div className="flex aspect-square w-56 max-w-[70%] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-[color:var(--accent)] bg-[color:var(--main)]/80 p-6 text-center">
-        <FontAwesomeIcon className="h-8 w-8 text-[color:var(--accent)]" icon={faCloudArrowUp} />
+        <Icon className="h-8 w-8 text-[color:var(--accent)]" name="cloudUpload" size="lg" />
         {uploading ? (
           <>
             <span className="text-sm font-medium text-[color:var(--tx)]">

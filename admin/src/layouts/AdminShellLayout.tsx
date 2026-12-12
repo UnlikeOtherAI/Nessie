@@ -43,7 +43,6 @@ import {
   useNativePhoneApp,
   useNavigationLayout,
 } from '../navigation/mobile-shell';
-import { MessageNotificationBridge } from '../bridges/MessageNotificationBridge';
 import { AgentIdentityProvider } from '../providers/AgentIdentityProvider';
 import { PresenceProvider } from '../providers/PresenceProvider';
 import { PushSurfacePresenceHeartbeat } from '../bridges/PushSurfacePresenceHeartbeat';
@@ -87,7 +86,7 @@ import { usePhoneNavigation } from '../navigation/PhoneNavigationContext';
 import { useScreenBar } from '../navigation/useScreenBar';
 import { SHELL_LAYER_KEY } from '@nessie/screen-bar';
 import { TeamSwitcher } from './admin-shell/TeamSwitcher';
-import { useAttentionSummary } from '../facades/alerts/hooks';
+import { useAttentionSummary } from '../facades/alerts/summary';
 import { useThreadActivity, useThreadActivityEvents } from '../facades/threads/activity-hooks';
 import { useRealtimeGapRecovery } from '../facades/realtime/realtime-gap';
 import { useCommsRealtime } from '../facades/comms/realtime';
@@ -110,6 +109,8 @@ export type { ShellActions } from './admin-shell/types';
 // and the three bridges render nothing.
 const AgentDetailDrawer = lazyDoorway(() =>
   import('../components/features/agents/AgentDetailDrawer').then((module) => module.AgentDetailDrawer));
+const MessageNotificationBridge = lazyDoorway(() =>
+  import('../bridges/MessageNotificationBridge').then((module) => module.MessageNotificationBridge));
 const NewsNotificationBridge = lazyDoorway(() =>
   import('../components/features/announcements/NewsNotificationBridge').then((module) => module.NewsNotificationBridge));
 const DevSessionNotificationBridge = lazyDoorway(() =>
@@ -492,9 +493,9 @@ const AuthenticatedAdminShellLayout = () => {
       <PushSurfacePresenceHeartbeat />
       <ToastProvider>
         <Suspense fallback={null}><NewsNotificationBridge /></Suspense>
+        <Suspense fallback={null}><MessageNotificationBridge /></Suspense>
         {sectionFeatures.enabled('dev') ? <Suspense fallback={null}><DevSessionNotificationBridge /></Suspense> : null}
-        <MessageNotificationBridge>
-          <TransientMenuProvider>
+        <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
                 {(phoneLayout || padStack) && nativeChannelsHome &&
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
@@ -587,7 +588,6 @@ const AuthenticatedAdminShellLayout = () => {
                 ) : null}
             </ShellStateProvider>
           </TransientMenuProvider>
-        </MessageNotificationBridge>
       </ToastProvider>
     </PresenceProvider>
     </AgentIdentityProvider>

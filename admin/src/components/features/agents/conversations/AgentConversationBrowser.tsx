@@ -9,18 +9,9 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import { agentDisplayName } from '../../../../facades/agents/agent-display-name'
 import { AgentConversationList, openListCadence } from './AgentConversationList'
 import { AgentConversationStartButton, useAgentConversationStart } from './AgentConversationStart'
+import { AGENT_CONVERSATION_BROWSER_PAGE_SIZE, AGENT_CONVERSATIONS_COLUMN_WIDTH } from './column-width'
 
-/**
- * How many conversations each "Show more" adds — a screenful and then some,
- * so paging back through a long history is a handful of presses, not dozens.
- */
-export const AGENT_CONVERSATION_BROWSER_PAGE_SIZE = 30
-
-/**
- * The column's width. `useConversationsColumnFit` reads the same number to
- * decide whether it fits, so the two can never disagree about how wide it is.
- */
-export const AGENT_CONVERSATIONS_COLUMN_WIDTH = 256
+export { AGENT_CONVERSATION_BROWSER_PAGE_SIZE, AGENT_CONVERSATIONS_COLUMN_WIDTH }
 
 /** How long typing rests before the list asks the server again. */
 const SEARCH_DEBOUNCE_MS = 250

@@ -6,7 +6,6 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 
 import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAvatar'
 import { Dialog } from '../../components/shared/Dialog'
-import { SessionDebugCode } from '../../components/shared/SessionDebugCode'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import { useNews } from '../../facades/announcements/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
@@ -27,6 +26,8 @@ import { useTranslation } from 'react-i18next'
 // (docs/standards/admin/first-load.md).
 const NewsContent = lazyDoorway(() =>
   import('../../components/features/announcements/NewsContent').then((module) => module.NewsContent))
+const SessionDebugCode = lazyDoorway(() =>
+  import('../../components/shared/SessionDebugCode').then((module) => module.SessionDebugCode))
 
 type UserMenuTriggerProps = {
   className?: string
@@ -197,7 +198,11 @@ export const UserMenuTrigger = ({
         token={token}
         user={me.user}
       />}
-      {me.user.superAdmin ? <SessionDebugCode open={debugOpen} onClose={() => setDebugOpen(false)} /> : null}
+      {me.user.superAdmin && debugOpen ? (
+        <Suspense fallback={null}>
+          <SessionDebugCode open={debugOpen} onClose={() => setDebugOpen(false)} />
+        </Suspense>
+      ) : null}
       {newsOpen ? (
         <Dialog onClose={() => setNewsOpen(false)} open size="lg" title={t('overhaul.news', { ns: 'accountMenu' })}>
           {/* The shape NewsContent itself waits in, so the dialog does not change size. */}

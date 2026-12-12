@@ -17,8 +17,6 @@ import type {
 } from '../../../../lib/api-client'
 import type { MentionEntity } from '../../../shared/MentionInput'
 import { dashboardCloseTarget } from './dashboard-close-target'
-import { OversizePasteDialog } from '../../../shared/OversizePasteDialog'
-import { DashboardWorkspacePanel } from '../../dashboards/DashboardWorkspacePanel'
 import type { VoiceCallOverlay } from './ChannelCallDialogs'
 import { LazyThreadReplyPanel, preloadThreadReplyPanel } from '../thread-panel/LazyThreadReplyPanel'
 import type { ChannelAgentParticipant, MessageUserIdentity } from '../channel-participants'
@@ -33,6 +31,10 @@ const ChannelCallDialogs = lazyDoorway(() =>
   import('./ChannelCallDialogs').then((module) => module.ChannelCallDialogs))
 const ChannelInfoDrawers = lazyDoorway(() =>
   import('./ChannelInfoDrawers').then((module) => module.ChannelInfoDrawers))
+const DashboardWorkspacePanel = lazyDoorway(() =>
+  import('../../dashboards/DashboardWorkspacePanel').then((module) => module.DashboardWorkspacePanel))
+const OversizePasteDialog = lazyDoorway(() =>
+  import('../../../shared/OversizePasteDialog').then((module) => module.OversizePasteDialog))
 
 interface ChannelOverlaysProps {
   chatToolDock?: ChatToolDockProps | null
@@ -201,17 +203,23 @@ export const ChannelOverlays = ({
     ) : null}
 
     {dashboardId && activeChannel ? (
-      <DashboardWorkspacePanel dashboardId={dashboardId} onClose={closeDashboard} />
+      <Suspense fallback={null}>
+        <DashboardWorkspacePanel dashboardId={dashboardId} onClose={closeDashboard} />
+      </Suspense>
     ) : null}
 
-    <OversizePasteDialog
-      limit={CHAT_MESSAGE_MAX_CHARS}
-      onCancel={onCancelOversizePaste}
-      onInsertTrimmed={onInsertTrimmed}
-      onSendAsFile={onSendAsFile}
-      open={oversizePaste !== null}
-      pastedText={oversizePaste ?? ''}
-    />
+    {oversizePaste !== null ? (
+      <Suspense fallback={null}>
+        <OversizePasteDialog
+          limit={CHAT_MESSAGE_MAX_CHARS}
+          onCancel={onCancelOversizePaste}
+          onInsertTrimmed={onInsertTrimmed}
+          onSendAsFile={onSendAsFile}
+          open
+          pastedText={oversizePaste}
+        />
+      </Suspense>
+    ) : null}
 
     {callDialogsOpened ? (
       <Suspense fallback={null}>

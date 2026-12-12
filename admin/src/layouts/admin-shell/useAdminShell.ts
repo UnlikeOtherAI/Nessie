@@ -2,7 +2,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useExecutorRealtime } from '../../facades/executors/realtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useAgentRealtime } from '../../facades/agents/hooks';
+import { useAgentRealtime } from '../../facades/agents/realtime';
 import { countUnreadChannelMessages } from '../../facades/channels/unread-count';
 import { useNavigateToDm } from '../../providers/useDirectConversationNavigation';
 import { useSetFavorite } from '../../facades/favorites/hooks';

@@ -1,8 +1,6 @@
-import { faLock } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { AgentVisibility } from '@nessie/schemas'
 import i18n from '../../i18n/i18n'
-
+import { Icon } from '../primitives/icons'
 import { Pill } from '../primitives/Pill'
 
 type Props = {
@@ -22,7 +20,7 @@ export const agentSelectionLabel = (name: string, visibility: AgentVisibility): 
 export const AgentVisibilityPill = ({ visibility }: Props) => (
   <Pill radius="chip" size="sm" uppercase={false}>
     {visibility === 'private' ? (
-      <FontAwesomeIcon className="mr-1" icon={faLock} />
+      <Icon className="mr-1" name="lock" size="xs" />
     ) : null}
     {agentVisibilityLabel(visibility)}
   </Pill>

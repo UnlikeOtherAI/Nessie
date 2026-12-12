@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useRouteError } from 'react-router-dom'
-import { reportError } from '../lib/error-reporting'
+import { reportError } from '../lib/error-reporting-client'
 
 import {
   isStaleBuildError, isStaleBuildReloadPending, reloadForStaleBuild,

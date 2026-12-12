@@ -10,19 +10,23 @@ import type { AttachmentRecord } from '../../../lib/uploads'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
 import { ChannelMessageActions, type MessageThoughtProcessAction } from './ChannelMessageActions'
-import { MarkdownEditInput } from './MarkdownEditInput'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CollapsibleMessageText } from './CollapsibleMessageText'
 import type { ResolveReactorName } from './ReactionPills'
-import { RestrictedMessageCard, type DisclosureDuration } from './RestrictedMessageCard'
+import type { DisclosureDuration } from './RestrictedMessageCard'
 import { ReplySummaryBar } from './thread-panel/ReplySummaryBar'
-import { AnnouncementConfirmationControl } from './AnnouncementConfirmationControl'
 import { getReplyBroadcastRootId, type ThreadParticipant } from './thread-panel/thread-replies'
 
 // The out-of-credits notice, and the billing reads behind it, load with the
 // first message an agent could not answer for lack of credits.
 const BillingRecoveryNotice = lazyDoorway(() => import('../billing/BillingRecoveryNotice')
   .then((module) => module.BillingRecoveryNotice))
+const MarkdownEditInput = lazyDoorway(() => import('./MarkdownEditInput')
+  .then((module) => module.MarkdownEditInput))
+const RestrictedMessageCard = lazyDoorway(() => import('./RestrictedMessageCard')
+  .then((module) => module.RestrictedMessageCard))
+const AnnouncementConfirmationControl = lazyDoorway(() => import('./AnnouncementConfirmationControl')
+  .then((module) => module.AnnouncementConfirmationControl))
 /** The notice's first shape: one sentence in its banner. What it offers appears below once billing has been read. */
 const billingNoticeFallback = <SkeletonBlock className="h-10 w-full rounded-md" />
 
@@ -124,12 +128,14 @@ export const ChannelMessageBody = ({
     >
       {isEditingMessage ? (
         <div className="flex flex-col gap-2">
-          <MarkdownEditInput
-            value={editingContent}
-            onCancel={onCancelEdit}
-            onChange={onChangeEditingContent}
-            onSubmit={() => onSubmitEdit(message.id)}
-          />
+          <Suspense fallback={<SkeletonBlock className="h-24 w-full rounded-md" />}>
+            <MarkdownEditInput
+              value={editingContent}
+              onCancel={onCancelEdit}
+              onChange={onChangeEditingContent}
+              onSubmit={() => onSubmitEdit(message.id)}
+            />
+          </Suspense>
           <div className="flex items-center gap-2">
             <button
               className="admin-button admin-button-primary"
@@ -149,13 +155,15 @@ export const ChannelMessageBody = ({
           </div>
         </div>
       ) : message.restricted ? (
-        <RestrictedMessageCard
-          allowStanding={false}
-          expectedContent={message.content}
-          messageId={message.id}
-          mode="withheld"
-          onShare={async () => undefined}
-        />
+        <Suspense fallback={<SkeletonBlock className="h-14 w-full rounded-md" />}>
+          <RestrictedMessageCard
+            allowStanding={false}
+            expectedContent={message.content}
+            messageId={message.id}
+            mode="withheld"
+            onShare={async () => undefined}
+          />
+        </Suspense>
       ) : (
         <>
           {creditRefusal ? <Suspense fallback={billingNoticeFallback}><BillingRecoveryNotice /></Suspense> : null}
@@ -184,13 +192,15 @@ export const ChannelMessageBody = ({
           />
           {!projectedReceipt && message.restrictedSources && shareRestrictedMessage ? (
             <div className="mt-2">
-              <RestrictedMessageCard
-                allowStanding={message.canShareStanding ?? false}
-                expectedContent={message.content}
-                messageId={message.id}
-                mode="shareable"
-                onShare={(input) => shareRestrictedMessage(message.id, input)}
-              />
+              <Suspense fallback={<SkeletonBlock className="h-14 w-full rounded-md" />}>
+                <RestrictedMessageCard
+                  allowStanding={message.canShareStanding ?? false}
+                  expectedContent={message.content}
+                  messageId={message.id}
+                  mode="shareable"
+                  onShare={(input) => shareRestrictedMessage(message.id, input)}
+                />
+              </Suspense>
             </div>
           ) : null}
         </>
@@ -239,9 +249,11 @@ export const ChannelMessageBody = ({
         />
       ) : null}
       {!projectedReceipt && message.requiresConfirmation && !message.deletedAt ? (
-        <AnnouncementConfirmationControl messageId={message.id}
-          isAuthor={message.userId === meUserId}
-          canViewStatus={message.userId === meUserId || viewerCanConfigureAnnouncements === true} />
+        <Suspense fallback={null}>
+          <AnnouncementConfirmationControl messageId={message.id}
+            isAuthor={message.userId === meUserId}
+            canViewStatus={message.userId === meUserId || viewerCanConfigureAnnouncements === true} />
+        </Suspense>
       ) : null}
       {!message.requiresConfirmation && !message.rootMessageId && (message.replyCount ?? 0) > 0 && onOpenThread ? (
         <ReplySummaryBar
