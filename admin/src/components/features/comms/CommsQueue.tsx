@@ -6,10 +6,10 @@ import { useTranslation } from 'react-i18next'
 import type { CommsConversationSort } from '@nessie/schemas'
 
 import { useSearchParamPatch } from '../../../hooks/useUrlParams'
-import { lazyDoorway } from '../../../lib/lazy-doorway'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 
 const AddChannelDialog = lazyDoorway(
-  () => import('./AddChannelDialog').then((module) => ({ default: module.AddChannelDialog })),
+  () => import('./AddChannelDialog').then((module) => module.AddChannelDialog),
 )
 import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../shared/ColumnEdgeResizer'
 import { EmptyState } from '../../shared/EmptyState'

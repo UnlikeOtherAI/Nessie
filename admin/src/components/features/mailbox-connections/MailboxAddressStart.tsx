@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useState, type FormEvent, type RefObject } from 'react'
 
 import type { MailboxDiscoveryResult } from '../../../lib/api-client'
+import { Icon } from '../../primitives/icons'
+import { BrandGlyph } from '../brand-marks'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import {
@@ -57,6 +58,7 @@ const ProviderRow = ({
   unavailable?: boolean
 }) => {
   const { t } = useTranslation('mailConnections')
+  const glyph = providerIcon(icon)
   return (
   <button
     className={[
@@ -75,7 +77,9 @@ const ProviderRow = ({
         'border-[color:var(--sep)] text-base text-[color:var(--tx2)]',
       ].join(' ')}
     >
-      <FontAwesomeIcon icon={providerIcon(icon)} />
+      {glyph.kind === 'brand'
+        ? <BrandGlyph className="h-4 w-4" name={glyph.iconName} />
+        : <Icon name="mail" size="md" />}
     </span>
     <span className="font-medium text-[color:var(--tx)]">{label}</span>
     {unavailable ? (

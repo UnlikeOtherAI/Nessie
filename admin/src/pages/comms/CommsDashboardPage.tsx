@@ -25,10 +25,10 @@ import { formatRelativeTime } from '../../i18n/formatters'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useNow } from '../../hooks/useNow'
-import { lazyDoorway } from '../../lib/lazy-doorway'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 
 const AddChannelDialog = lazyDoorway(
-  () => import('../../components/features/comms/AddChannelDialog').then((module) => ({ default: module.AddChannelDialog })),
+  () => import('../../components/features/comms/AddChannelDialog').then((module) => module.AddChannelDialog),
 )
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone

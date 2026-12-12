@@ -19,6 +19,7 @@ export type BrandMarkName =
   | 'trello'
   | 'windows'
   | 'x'
+  | 'yahoo'
 
 export const BRAND_MARKS: Record<BrandMarkName, { d: string; viewBox: string }> = {
   apple: {
@@ -68,5 +69,9 @@ export const BRAND_MARKS: Record<BrandMarkName, { d: string; viewBox: string }> 
   x: {
     viewBox: '0 0 448 512',
     d: 'M357.2 48L427.8 48 273.6 224.2 455 464 313 464 201.7 318.6 74.5 464 3.8 464 168.7 275.5-5.2 48 140.4 48 240.9 180.9 357.2 48zM332.4 421.8l39.1 0-252.4-333.8-42 0 255.3 333.8z',
+  },
+  yahoo: {
+    viewBox: '0 0 512 512',
+    d: 'M223.8 141.1l-56.7 143.2-56-143.2-96.1 0 105.8 249.1-38.6 89.8 94.2 0 140.9-338.9-93.6 0zM329.2 276.9a58.2 58.2 0 1 0 0 116.4 58.2 58.2 0 1 0 0-116.4zM394.7 32l-93 223.5 104.8 0 92.6-223.5-104.4 0z',
   },
 }

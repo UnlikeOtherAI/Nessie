@@ -1,12 +1,11 @@
 import { LifecycleStagePill } from './LifecycleStagePill'
-import { faRobot } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ArrowDownLeft, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import type { CommsConversation } from '../../../facades/comms/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Icon } from '../../primitives/icons'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { CommsDeliveryTicks } from './CommsDeliveryTicks'
 import { CommsProviderMark } from '../../shared/CommsProviderMark'
@@ -129,7 +128,7 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
                 owner.kind === 'agent_needs_help' ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}
               data-testid="queue-row-agent"
             >
-              <FontAwesomeIcon aria-hidden className="shrink-0 text-[11px]" icon={faRobot} />
+              <Icon className="shrink-0" name="bot" size="xs" />
               <span className="truncate">
                 {owner.kind === 'agent_needs_help' ? t('queue.agentNeedsHelp', { agent: owner.name }) : owner.name}
               </span>

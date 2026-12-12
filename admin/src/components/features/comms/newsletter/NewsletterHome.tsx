@@ -15,34 +15,34 @@ import { PageBody } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { QueryState } from '../../../shared/QueryState'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { lazyDoorway } from '../../../../lib/lazy-doorway'
+import { lazyDoorway } from '../../../../hooks/lazy-doorway'
 import { CampaignsTable } from './CampaignsTable'
 import { NewsletterHelpRail } from './NewsletterHelpRail'
 import { CAMPAIGN_FILTERS, matchesFilter, matchesSearch, sortCampaigns, type CampaignFilter } from './newsletter-model'
 
 const DeleteCampaignDialog = lazyDoorway(
-  () => import('./CampaignDialogs').then((module) => ({ default: module.DeleteCampaignDialog })),
+  () => import('./CampaignDialogs').then((module) => module.DeleteCampaignDialog),
 )
 const DuplicateCampaignDialog = lazyDoorway(
-  () => import('./CampaignDialogs').then((module) => ({ default: module.DuplicateCampaignDialog })),
+  () => import('./CampaignDialogs').then((module) => module.DuplicateCampaignDialog),
 )
 const NewCampaignDialog = lazyDoorway(
-  () => import('./NewCampaignDialog').then((module) => ({ default: module.NewCampaignDialog })),
+  () => import('./NewCampaignDialog').then((module) => module.NewCampaignDialog),
 )
 const NewsletterSettingsTab = lazyDoorway(
-  () => import('./NewsletterSettingsTab').then((module) => ({ default: module.NewsletterSettingsTab })),
+  () => import('./NewsletterSettingsTab').then((module) => module.NewsletterSettingsTab),
 )
 const PerformanceTab = lazyDoorway(
-  () => import('./PerformanceTab').then((module) => ({ default: module.PerformanceTab })),
+  () => import('./PerformanceTab').then((module) => module.PerformanceTab),
 )
 const NewSignupFormDialog = lazyDoorway(
-  () => import('./signup/SignupFormDialogs').then((module) => ({ default: module.NewSignupFormDialog })),
+  () => import('./signup/SignupFormDialogs').then((module) => module.NewSignupFormDialog),
 )
 const DeleteSignupFormDialog = lazyDoorway(
-  () => import('./signup/SignupFormDialogs').then((module) => ({ default: module.DeleteSignupFormDialog })),
+  () => import('./signup/SignupFormDialogs').then((module) => module.DeleteSignupFormDialog),
 )
 const SignupFormsTab = lazyDoorway(
-  () => import('./signup/SignupFormsTable').then((module) => ({ default: module.SignupFormsTab })),
+  () => import('./signup/SignupFormsTable').then((module) => module.SignupFormsTab),
 )
 
 const TABS = ['campaigns', 'performance', 'forms', 'settings'] as const

@@ -10,7 +10,7 @@ import { useCommsEndpoints } from '../facades/comms/hooks'
 import { useSessionTeam } from '../facades/projects/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useAuthSession } from '../providers/AuthSessionProvider'
-import { lazyDoorway } from '../lib/lazy-doorway'
+import { lazyDoorway } from '../hooks/lazy-doorway'
 import { useWebsiteChannels } from '../components/features/comms/newsletter/signup/WebsiteChannels'
 import { SharePhoneChannel } from '../components/features/comms/SharePhoneChannel'
 import { isWebsiteChatProvider } from '../facades/comms/provider-names'
@@ -19,10 +19,10 @@ import { ChannelDetail } from './comms/ChannelDetail'
 import { ChannelList } from './comms/ChannelList'
 
 const AddChannelDialog = lazyDoorway(
-  () => import('../components/features/comms/AddChannelDialog').then((module) => ({ default: module.AddChannelDialog })),
+  () => import('../components/features/comms/AddChannelDialog').then((module) => module.AddChannelDialog),
 )
 const WebsiteChatPage = lazyDoorway(
-  () => import('./comms/WebsiteChatPage').then((module) => ({ default: module.WebsiteChatPage })),
+  () => import('./comms/WebsiteChatPage').then((module) => module.WebsiteChatPage),
 )
 
 const PersonalSmsThreads = ({ number }: { number: { id: string; address: string; endpointId: string; revision: number } }) => {
