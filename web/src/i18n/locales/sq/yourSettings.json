@@ -1,6 +1,12 @@
 {
   "intro": "Hapni Cilësimet tuaja për të ndryshuar profilin, për të rregulluar aplikacionin dhe për të zgjedhur si ju njofton Nessie.",
   "sections": {
+    "news": {
+      "title": "Lajmet dhe shënimet e versioneve të Nessie",
+      "text": [
+        "Hap menunë e llogarisë dhe zgjidh <strong>Lajmet</strong>. Nëse ke lajme të palexuara, ato shfaqen të parat. Përndryshe, hapen <strong>Shënimet e versioneve</strong>. Zgjero një version për të parë çfarë ka ndryshuar. Zgjidh <strong>Ngarko më shumë</strong> për të parë versionet më të vjetra."
+      ]
+    },
     "where": {
       "title": "Ku t’i gjeni",
       "text": [

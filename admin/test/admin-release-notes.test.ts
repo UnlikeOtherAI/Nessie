@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHash } from 'node:crypto'
-import { createReleaseNotesReader } from '../src/lib/admin-release-notes'
+import { createReleaseNotesReader, readAdminReleaseHistory } from '../src/lib/admin-release-notes'
 
 const current = 'a'.repeat(64)
 const target = 'b'.repeat(64)
@@ -22,6 +22,28 @@ const fixture = () => {
   }
   return { files, note, month, catalog }
 }
+test('release history preserves archive order and rejects invalid or duplicate versions', async () => {
+  const saved = globalThis.fetch
+  const published = { schema: 1, version: target, releaseVersion: '2.10.0' }
+  const earlier = { schema: 1, version: current, releaseVersion: '2.9.0' }
+  const releases = [published, earlier]
+  let status = 200
+  globalThis.fetch = async (input) => {
+    assert.equal(input, prefix + 'release-history.json')
+    return new Response(JSON.stringify({ schema: 1, releases }), { status })
+  }
+  try {
+    const signal = new AbortController().signal
+    assert.deepEqual(await readAdminReleaseHistory(signal), [published, earlier])
+    releases.push({ ...earlier, releaseVersion: '1.2.3' })
+    await assert.rejects(readAdminReleaseHistory(signal), /Invalid release notes/)
+    releases[2] = { schema: 1, version: 'c'.repeat(64), releaseVersion: '02.0.0' }
+    await assert.rejects(readAdminReleaseHistory(signal), /Invalid release notes/)
+    status = 404
+    assert.deepEqual(await readAdminReleaseHistory(signal), [])
+  } finally { globalThis.fetch = saved }
+})
+
 test('compares PR entries across versions and loads ten bodies at a time', async () => {
   const f = fixture()
   const old = f.note('2026-11-01-already-installed')

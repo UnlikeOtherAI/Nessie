@@ -34,6 +34,7 @@ test('deployment allocates SemVer once per bundle across replicas, restarts, rol
       result.releaseVersion)
     return result.releaseVersion
   }
+  const history = async () => JSON.parse(await readFile(join(archive, 'release-history.json'), 'utf8'))
   try {
     const a = await seed('a')
     assert.equal(await deploy(a), '1.0.0')
@@ -45,8 +46,17 @@ test('deployment allocates SemVer once per bundle across replicas, restarts, rol
     const e = await seed('e', '2.0.0')
     assert.equal(await deploy(e), '2.0.0')
     await unlink(join(archive, 'releases', `${'e'.repeat(64)}.json`))
-    assert.equal(await deploy(e), '2.0.0', 'a crash after ledger commit repairs metadata without consuming a number')
     assert.equal(await deploy(await seed('f')), '2.0.1')
+    assert.deepEqual((await history()).releases.map((release) => release.releaseVersion),
+      ['2.0.1', '1.1.1', '1.1.0', '1.0.1', '1.0.0'], 'an unfinished allocation is omitted from the history')
+    assert.equal(await deploy(e), '2.0.0', 'a crash after ledger commit repairs metadata without consuming a number')
+    assert.equal(await deploy(a), '1.0.0')
+    assert.deepEqual(await history(), {
+      schema: 1,
+      releases: [
+        ['f', '2.0.1'], ['e', '2.0.0'], ['d', '1.1.1'], ['c', '1.1.0'], ['b', '1.0.1'], ['a', '1.0.0'],
+      ].map(([id, releaseVersion]) => ({ schema: 1, version: id.repeat(64), releaseVersion })),
+    }, 'repair and rollback keep each release in its original position')
     const ledger = await readFile(join(archive, '.release-ledger'), 'utf8')
     await unlink(join(archive, '.release-ledger'))
     await assert.rejects(deploy(b), /without their ledger/)

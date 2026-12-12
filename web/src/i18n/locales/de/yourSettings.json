@@ -1,6 +1,12 @@
 {
   "intro": "Öffnen Sie „Ihre Einstellungen“, um Ihr Profil zu ändern, die App anzuordnen und festzulegen, wie Nessie Sie benachrichtigt.",
   "sections": {
+    "news": {
+      "title": "Neuigkeiten und Versionshinweise zu Nessie",
+      "text": [
+        "Öffnen Sie das Kontomenü und wählen Sie <strong>Neuigkeiten</strong>. Ungelesene Neuigkeiten werden zuerst angezeigt. Ansonsten öffnen sich die <strong>Versionshinweise</strong>. Klappen Sie eine Version auf, um die Änderungen zu sehen. Mit <strong>Mehr laden</strong> sehen Sie ältere Versionen."
+      ]
+    },
     "where": {
       "title": "Wo Sie es finden",
       "text": [

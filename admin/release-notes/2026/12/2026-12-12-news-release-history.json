@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Browse past releases from News",
+  "changes": [
+    "Open News from your account menu to see unread announcements or browse release notes by version.",
+    "Expand a version to see what changed and choose Load more to see older releases."
+  ]
+}

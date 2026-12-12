@@ -1,6 +1,12 @@
 {
   "intro": "Atidarykite Jūsų nustatymus, kad pakeistumėte profilį, sutvarkytumėte programą ir pasirinktumėte, kaip Nessie jums praneša.",
   "sections": {
+    "news": {
+      "title": "„Nessie“ naujienos ir leidimų pastabos",
+      "text": [
+        "Atidarykite paskyros meniu ir pasirinkite <strong>Naujienos</strong>. Neskaitytos naujienos rodomos pirmiausia. Jei jų nėra, atidaromos <strong>Leidimų pastabos</strong>. Išskleiskite versiją, kad pamatytumėte pakeitimus. Senesnėms versijoms peržiūrėti pasirinkite <strong>Įkelti daugiau</strong>."
+      ]
+    },
     "where": {
       "title": "Kur tai rasti",
       "text": [

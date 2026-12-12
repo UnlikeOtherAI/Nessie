@@ -1,6 +1,12 @@
 {
   "intro": "Iftaħ Settings tiegħek biex tibdel il-profil tiegħek, torganizza l-app u tagħżel kif Nessie tinnotifikak.",
   "sections": {
+    "news": {
+      "title": "Aħbarijiet u noti tal-verżjonijiet ta’ Nessie",
+      "text": [
+        "Iftaħ il-menu tal-kont u agħżel <strong>Aħbarijiet</strong>. Jekk hemm aħbarijiet li għadek ma qrajtx, jidhru l-ewwel. Inkella jinfetħu <strong>Noti tal-verżjonijiet</strong>. Iftaħ verżjoni biex tara x’inbidel. Agħżel <strong>Uri aktar</strong> biex tara verżjonijiet eqdem."
+      ]
+    },
     "where": {
       "title": "Fejn issibhom",
       "text": [

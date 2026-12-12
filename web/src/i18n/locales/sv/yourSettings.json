@@ -1,6 +1,12 @@
 {
   "intro": "Öppna Dina inställningar för att ändra din profil, ordna appen och välja hur Nessie meddelar dig.",
   "sections": {
+    "news": {
+      "title": "Nyheter och versionsinformation för Nessie",
+      "text": [
+        "Öppna kontomenyn och välj <strong>Nyheter</strong>. Olästa nyheter visas först. Annars öppnas <strong>Versionsinformation</strong>. Fäll ut en version för att se ändringarna. Välj <strong>Läs in fler</strong> för att se äldre versioner."
+      ]
+    },
     "where": {
       "title": "Var du hittar det",
       "text": [

@@ -5,6 +5,7 @@
     "retry": "Erneut versuchen"
   },
   "adminUpdate": {
+    "historyEmpty": "Es sind noch keine veröffentlichten Versionen verfügbar.",
     "currentVersion": "Aktuelle Version",
     "newVersion": "Neue Version",
     "earlierVersion": "Frühere Version",

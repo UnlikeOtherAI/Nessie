@@ -61,6 +61,25 @@ else
   chmod 644 "$temporary"
   mv "$temporary" "$destination"
 fi
+
+# Rebuild the public index from the existing ledger, omitting reservations
+# whose numbered descriptors were never finished. Ledger order is allocation
+# order, so starting an older image keeps its original place in the history.
+temporary="$(mktemp "$archive/.numbering.XXXXXX")"
+awk -v archive="$archive" '
+  {
+    descriptor=archive "/releases/" $1 ".json"
+    if ((getline line < descriptor) > 0) releases[++count]=line
+    close(descriptor)
+  }
+  END {
+    printf "{\"schema\":1,\"releases\":["
+    for (i=count;i>0;i--) printf "%s%s", (i==count ? "" : ","), releases[i]
+    print "]}"
+  }' "$ledger" > "$temporary"
+chmod 644 "$temporary"
+mv "$temporary" "$archive/release-history.json"
+
 temporary="$(mktemp "$(dirname "$pointer")/.version.XXXXXX")"
 sed "s/\"schema\":1,/\"schema\":1,\"releaseVersion\":\"$label\",/" "$seed/current.json" > "$temporary"
 chmod 644 "$temporary"
