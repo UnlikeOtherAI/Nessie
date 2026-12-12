@@ -231,9 +231,14 @@ for (const [name, graded, fields, expected] of UNIT) {
   findings.push({ control: `grader: ${name}`, verdict: ok ? 'PASS' : 'FAIL', expected: 'PASS', ok,
     problems: ok ? [] : [`expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`] })
 }
-const parsed = [parseAnswer('x\nANSWER: {"a":1}')?.a, parseAnswer('so {"a":1} then {"a":{"b":2}}')?.a?.b, parseAnswer('none')]
-const parsedOk = JSON.stringify(parsed) === JSON.stringify([1, 2, null])
-findings.push({ control: 'grader: the ANSWER line is read, and failing that the last object',
+const parsed = [
+  parseAnswer('x\nANSWER: {"a":1}')?.a,
+  parseAnswer('so {"a":1} then {"a":{"b":2}}')?.a?.b,
+  parseAnswer('none'),
+  parseAnswer('{malformed json without closing or valid syntax}'),
+]
+const parsedOk = JSON.stringify(parsed) === JSON.stringify([1, 2, null, null])
+findings.push({ control: 'grader: the ANSWER line is read, and failing that the last object (malformed terminates)',
   verdict: parsedOk ? 'PASS' : 'FAIL', expected: 'PASS', ok: parsedOk, problems: parsedOk ? [] : [JSON.stringify(parsed)] })
 
 for (const finding of findings) {

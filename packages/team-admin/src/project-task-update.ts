@@ -23,7 +23,9 @@ import {
   touchesTaskHierarchy,
   type TaskHierarchyError,
 } from './task-hierarchy.js'
-import { SYSTEM_TASK_EVENT_ORIGIN, taskEventBy } from './task-access.js'
+import { isUuid, SYSTEM_TASK_EVENT_ORIGIN, taskEventBy } from './task-access.js'
+import { ticketRecipientsForActor } from './project-task-assignment.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 import { recordTaskEvent, taskDetailSha256 } from './task-event-dispatch.js'
 import {
   type BoardSourceWriteBack,
@@ -87,6 +89,8 @@ export const updateProjectTask = async (
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
     actorContext?: AuthorizedActionContext
+    /** Live UOA roster dependencies used when validating `user` custom fields. */
+    rosterDeps?: UoaRosterDeps
     /** The door's own read gate, asked of a newly named epic: one the caller cannot read is not found. */
     parentReadable?: ParentReadable
   },
@@ -162,22 +166,32 @@ export const updateProjectTask = async (
     const userIds = Object.entries(patch)
       .filter(([fieldId, value]) => userFieldIds.has(fieldId) && typeof value === 'string')
       .map(([, value]) => value as string)
-    const activeMembers = new Set(
-      (
-      await db.organizationMember.findMany({
-          // Liveness is on the membership, not the user: a deactivated member
-          // keeps their row so an owner can reactivate them.
-          where: {
-            organizationId: input.organizationId,
-            userId: { in: userIds },
-            deactivatedAt: null,
-          },
-          select: { userId: true },
-        })
-      ).map((member) => member.userId),
-    )
+    // Validate UUIDs before touching Postgres or the live roster, and skip the
+    // roster completely when only null/non-user fields are patched so clearing
+    // stays independent of roster availability.
+    const validUserIds = userIds.filter(isUuid)
+    let activeMembers: ReadonlySet<string> = new Set()
+    if (validUserIds.length > 0) {
+      if (input.actorContext) {
+        const recipients = await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps)
+        activeMembers = new Set(recipients.keys())
+      } else {
+        activeMembers = new Set(
+          (
+            await db.organizationMember.findMany({
+              where: {
+                organizationId: input.organizationId,
+                userId: { in: validUserIds },
+                deactivatedAt: null,
+              },
+              select: { userId: true },
+            })
+          ).map((member) => member.userId),
+        )
+      }
+    }
     const failure = validateFieldValuesPatch(definitions, patch, (userId) =>
-      activeMembers.has(userId),
+      isUuid(userId) && activeMembers.has(userId),
     )
     if (failure) return failure
   }

@@ -88,6 +88,7 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   // What the ticket holds, as far as this dialog knows: the ticket as it was
   // opened, then every change that landed.
   const held = useRef<TaskDraft>(draft)
+  const heldDelegated = useRef<boolean>(Boolean(task?.assigneeDelegated))
   const placedIn = useRef<string | null>(taskColumnId ?? null)
   const failed = useRef<TaskFieldPatch | null>(null)
   const savingTicket = useRef<string | null>(null)
@@ -112,9 +113,15 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
         assigneeAgentId: assignee?.kind === 'agent' ? assignee.id : null,
         assigneeUserId: assignee?.kind === 'user' ? assignee.id : null,
       }
-      if (taskAssignmentWasEdited(current, assigneeTouched, next)) {
+      const acknowledged = {
+        assigneeDelegated: heldDelegated.current,
+        assigneeAgentId: held.current.assignee?.kind === 'agent' ? held.current.assignee.id : null,
+        assigneeUserId: held.current.assignee?.kind === 'user' ? held.current.assignee.id : null,
+      }
+      if (taskAssignmentWasEdited(acknowledged, assigneeTouched, next)) {
         await assignTask({ id: current.id, ...next })
         held.current = { ...held.current, assignee }
+        heldDelegated.current = false
       }
     }
     saved('assignee', 'assigneeTouched')
@@ -185,6 +192,7 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   /** Opening (another) ticket: what it holds is the dialog's starting point again. */
   const reset = useCallback((opened: TaskDraft, column: string | null) => {
     held.current = opened
+    heldDelegated.current = Boolean(latest.current.task?.assigneeDelegated)
     placedIn.current = column
     savingTicket.current = null
     failed.current = null

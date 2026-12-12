@@ -1,6 +1,7 @@
 import { listTaskDocumentLinks, TaskDocumentLinkError } from '@nessie/team-admin'
 
 import { taskActorFromContext } from '../../services/task-labels.js'
+import { taskReadableBy, taskViewerOf } from '../../services/tasks.js'
 import type { McpToolContext } from '../tool-context.js'
 import { documentViewer } from './document-access.js'
 
@@ -33,7 +34,8 @@ export const readTaskDocuments = async (
   if (actor.userId === null) return { documentsNotRead: 'Linked documents are read for a person.' }
   try {
     const links = await listTaskDocumentLinks({ prisma: context.prisma, provider: access.provider,
-      viewer: admitted.viewer, actor, actorContext: admitted.actor }, taskId)
+      viewer: admitted.viewer, actor, actorContext: admitted.actor,
+      isTicketReadable: taskReadableBy(context.prisma, taskViewerOf(admitted.actor)) }, taskId)
     return { documents: links.flatMap(({ page }) => page ? [{ id: page.id, title: page.title, kind: page.kind }] : []) }
   } catch (error) {
     if (!(error instanceof TaskDocumentLinkError)) throw error

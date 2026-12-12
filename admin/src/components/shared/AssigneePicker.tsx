@@ -27,6 +27,7 @@ type AssigneePickerProps = {
 }
 
 const sameValue = (a: AssigneeValue, b: AssigneeOption) => a?.id === b.id && a?.kind === b.kind
+const optionKey = (option: Pick<AssigneeOption, 'kind' | 'id'>) => `${option.kind}:${option.id || 'none'}`
 
 // A searchable assignee combobox: type to filter people and agents, arrow keys
 // to move, Enter to pick, Escape to close. Selecting "Unassigned" clears it.
@@ -42,7 +43,7 @@ export const AssigneePicker = ({
   const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [highlight, setHighlight] = useState(0)
+  const [highlightKey, setHighlightKey] = useState<string>('user:none')
   const triggerRef = useRef<HTMLButtonElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -55,10 +56,15 @@ export const AssigneePicker = ({
     return [{ id: '', name: t('assignee.unassigned'), kind: 'user' as AssigneeKind }, ...matches]
   }, [options, query, t])
 
+  const highlightIndex = useMemo(() => {
+    const found = filtered.findIndex((option) => optionKey(option) === highlightKey)
+    return found >= 0 ? found : 0
+  }, [filtered, highlightKey])
+
   useEffect(() => {
     if (!open) return
     setQuery('')
-    setHighlight(0)
+    setHighlightKey('user:none')
     const focus = window.setTimeout(() => inputRef.current?.focus(), 0)
     return () => window.clearTimeout(focus)
   }, [open])
@@ -76,13 +82,15 @@ export const AssigneePicker = ({
     }
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      setHighlight((index) => Math.min(index + 1, filtered.length - 1))
+      const next = filtered[Math.min(highlightIndex + 1, filtered.length - 1)]
+      if (next) setHighlightKey(optionKey(next))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
-      setHighlight((index) => Math.max(index - 1, 0))
+      const next = filtered[Math.max(highlightIndex - 1, 0)]
+      if (next) setHighlightKey(optionKey(next))
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      const option = filtered[highlight]
+      const option = filtered[highlightIndex]
       if (option) pick(option)
     }
   }
@@ -94,11 +102,11 @@ export const AssigneePicker = ({
         aria-haspopup="listbox"
         className="admin-input flex items-center justify-between gap-2 text-left"
         id={id}
-        onClick={() => setOpen((current) => {
-          const next = !current
+        onClick={() => {
+          const next = !open
           if (next) onOpen?.()
-          return next
-        })}
+          setOpen(next)
+        }}
         ref={triggerRef}
         type="button"
       >
@@ -130,7 +138,7 @@ export const AssigneePicker = ({
             className="admin-input"
             onChange={(event) => {
               setQuery(event.target.value)
-              setHighlight(0)
+              setHighlightKey('user:none')
             }}
             onKeyDown={onKeyDown}
             placeholder={t('assignee.search')}
@@ -143,15 +151,15 @@ export const AssigneePicker = ({
               ? sameValue(value, option)
               : value === null
             return (
-              <li key={`${option.kind}:${option.id || 'none'}`}>
+              <li key={optionKey(option)}>
                 <button
                   className={[
                     'flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm',
-                    index === highlight ? 'bg-[color:var(--overlay)]' : '',
+                    index === highlightIndex ? 'bg-[color:var(--overlay)]' : '',
                     isSelected ? 'text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
                   ].join(' ')}
                   onClick={() => pick(option)}
-                  onMouseEnter={() => setHighlight(index)}
+                  onMouseEnter={() => setHighlightKey(optionKey(option))}
                   type="button"
                 >
                   {option.id ? (

@@ -8,6 +8,7 @@ import {
   UpdateTicketFieldsInputSchema,
   renderCategorySkillGuide,
   updateTicketFieldsFor,
+  updateTicketInputSchemaFor,
 } from '../index.js'
 
 const ID_A = '00000000-0000-4000-8000-000000000010'
@@ -63,6 +64,15 @@ test('updateTicketFieldsFor enforces surface differences across route, builtin, 
   assert.ok(mcpKeys.includes('fieldValues'))
   assert.ok(mcpKeys.includes('parentTicketId'))
   assert.throws(() => updateTicketFieldsFor('mcp', { archivedAt: 'not allowed' }))
+
+  const builtinParser = updateTicketInputSchemaFor('builtin')
+  const mcpParser = updateTicketInputSchemaFor('mcp')
+  for (const parser of [builtinParser, mcpParser]) {
+    assert.throws(() => parser.parse({ archivedAt: '2026-12-20' }))
+    assert.throws(() => parser.parse({ attachmentIds: [ID_A] }))
+    assert.throws(() => parser.parse({ parentTaskId: ID_A, parentTicketId: ID_B }), /same epic/u)
+    assert.equal(parser.parse({ parentTicketId: ID_A }).parentTaskId, ID_A)
+  }
 })
 
 test('TOOL_CATEGORIES enforces mutually exclusive operatingGuide vs skillGuide (MCP P9)', () => {

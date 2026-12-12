@@ -109,6 +109,7 @@ const openContinuation = (input: SearchEntitiesInput, text: string, now: number)
     !isContinuation(opened)
     || opened.expiresAt < now
     || kinds?.length !== 1 || opened.kind !== kinds[0]
+    || (input.request.limit !== undefined && input.request.limit !== opened.perKind)
     || opened.mode !== mode || opened.text !== text
     || opened.organizationId !== input.viewer.organizationId
     || opened.teamId !== input.viewer.teamId || opened.userId !== input.viewer.userId

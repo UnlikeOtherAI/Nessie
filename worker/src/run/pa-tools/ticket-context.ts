@@ -344,6 +344,12 @@ export const assertProjectWriteDestination = async (
   }
 }
 
+/** Every person who gains independent read access from a ticket's assignment or ownership. */
+export const ticketAudienceUserIds = (ticket: {
+  assigneeUserId?: string | null
+  ownerUserId?: string | null
+}): (string | null)[] => [ticket.assigneeUserId ?? null, ticket.ownerUserId ?? null]
+
 /**
  * One ticket as every list an agent reads draws it. The type leads the title
  * (`[Bug] Login fails`), so a list says what each ticket is without a read

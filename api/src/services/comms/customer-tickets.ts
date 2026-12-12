@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { personReadableTaskWhere } from '@nessie/team-admin'
 
+import { taskReadableBy, taskViewerOf } from '../tasks.js'
 import { visibleCommsTeamIds } from './access.js'
 import { commsConversationWhere, resolveCommsConversationScope } from './conversation-query.js'
 import { listVisibleCustomerAuthorities } from './customer-authority-access.js'
@@ -77,20 +78,42 @@ export const readCustomerTicketRows = async (
     },
     select: { contactId: true },
   })
-  if (contacts.length === 0) return []
+  if (contacts.length === 0 || query.take <= 0) return []
   const readable = await personReadableTaskWhere(prisma, {
     organizationId, teamId, userId: actor.actor.actorId, isOrganizationAdmin: isAdminActor(actor),
   })
-  const rows = await prisma.commsConversationTicket.findMany({
-    where: { AND: [
-      { organizationId },
-      { conversation: commsConversationWhere(scope, { contactIds: contacts.map((link) => link.contactId) }, 'history') },
-      { task: readable },
-      cursor,
-    ] },
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    take: query.take,
-    select: { id: true, createdAt: true, taskId: true },
-  })
-  return rows.map((row) => ({ taskId: row.taskId, position: positionOf(row) }))
+  const isTicketReadable = taskReadableBy(prisma, taskViewerOf(actor))
+  const conversationFilter = commsConversationWhere(
+    scope,
+    { contactIds: contacts.map((link) => link.contactId) },
+    'history',
+  )
+  const batchSize = Math.min(Math.max(query.take * 2, 20), 200)
+  const result: CustomerTicketRow[] = []
+  let nextCursor: Prisma.CommsConversationTicketWhereInput = cursor
+  for (;;) {
+    const batch = await prisma.commsConversationTicket.findMany({
+      where: { AND: [
+        { organizationId },
+        { conversation: conversationFilter },
+        { task: readable },
+        nextCursor,
+      ] },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: batchSize,
+      select: { id: true, createdAt: true, taskId: true, task: { select: { id: true, runId: true } } },
+    })
+    if (batch.length === 0) break
+    for (const row of batch) {
+      if (await isTicketReadable(row.task)) {
+        result.push({ taskId: row.taskId, position: positionOf(row) })
+        if (result.length >= query.take) return result
+      }
+    }
+    if (batch.length < batchSize) break
+    const last = afterPosition(positionOf(batch[batch.length - 1]!))
+    if (!last) break
+    nextCursor = last
+  }
+  return result
 }

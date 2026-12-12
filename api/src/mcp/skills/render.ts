@@ -100,7 +100,7 @@ export const renderSkillResource = (
   registry: readonly SkillRegistrySection[],
 ): string => [
   '---',
-  `name: ${skill.id}`,
+  `name: ${JSON.stringify(skill.id)}`,
   `description: ${JSON.stringify(skill.when)}`,
   '---',
   '',

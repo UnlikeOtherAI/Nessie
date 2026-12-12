@@ -334,7 +334,11 @@ export const updateTask = (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
 ) =>
-  updateProjectTask(prisma, input, createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }))
+  updateProjectTask(
+    prisma,
+    { rosterDeps: { assuranceResolver: humanAuthority?.assuranceResolver }, ...input },
+    createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }),
+  )
 
 export const createHumanTask = async (
   prisma: PrismaClient,

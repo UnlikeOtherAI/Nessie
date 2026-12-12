@@ -67,29 +67,33 @@ export type UpdateTicketFieldsInput = {
   parentTaskId?: string | null
 }
 
+const normalizeUpdateTicketAliases = <T extends Record<string, unknown>>(schema: z.ZodType<T>) =>
+  schema
+    .superRefine((value, context) => {
+      const parentTaskId = value.parentTaskId
+      const parentTicketId = value.parentTicketId
+      if (parentTaskId !== undefined && parentTicketId !== undefined && parentTaskId !== parentTicketId) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['parentTicketId'],
+          message: 'parentTicketId and parentTaskId name the same epic. Send one, or the same value for both.',
+        })
+      }
+    })
+    .transform((value): UpdateTicketFieldsInput => {
+      const { parentTicketId, ...rest } = value
+      const normalized: UpdateTicketFieldsInput = { ...(rest as UpdateTicketFieldsInput) }
+      if (normalized.parentTaskId === undefined && parentTicketId !== undefined) {
+        normalized.parentTaskId = parentTicketId as string | null
+      }
+      return normalized
+    })
+
 /**
  * Normalises wire aliases (`parentTicketId` → `parentTaskId`) and rejects
  * conflicting values when both are supplied.
  */
-export const UpdateTicketFieldsInputSchema = z.object(updateTicketWireFields)
-  .superRefine((value, context) => {
-    const { parentTaskId, parentTicketId } = value
-    if (parentTaskId !== undefined && parentTicketId !== undefined && parentTaskId !== parentTicketId) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['parentTicketId'],
-        message: 'parentTicketId and parentTaskId name the same epic. Send one, or the same value for both.',
-      })
-    }
-  })
-  .transform((value): UpdateTicketFieldsInput => {
-    const { parentTicketId, ...rest } = value
-    const normalized: UpdateTicketFieldsInput = { ...rest }
-    if (normalized.parentTaskId === undefined && parentTicketId !== undefined) {
-      normalized.parentTaskId = parentTicketId
-    }
-    return normalized
-  })
+export const UpdateTicketFieldsInputSchema = normalizeUpdateTicketAliases(z.object(updateTicketWireFields))
 
 export type UpdateTicketSurface = 'route' | 'builtin' | 'mcp'
 
@@ -130,3 +134,11 @@ export const updateTicketFieldsFor = (
       return [name, description === undefined ? type : type.describe(description)]
     }))
 }
+
+/**
+ * Strict execution parser for one surface: rejects fields omitted from that
+ * surface's wire contract (such as `archivedAt` / `attachmentIds` on `builtin`
+ * and `mcp`) and applies shared alias conflict rejection + normalisation.
+ */
+export const updateTicketInputSchemaFor = (surface: UpdateTicketSurface) =>
+  normalizeUpdateTicketAliases(z.object(updateTicketFieldsFor(surface)).strict())

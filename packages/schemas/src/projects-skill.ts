@@ -17,10 +17,9 @@ export type CategorySkillGuide = {
 
 /** Rules shared verbatim across both the built-in Projects guide and the MCP Projects skill. */
 export const PROJECTS_SHARED_RULES = [
-  'Evals describe how to verify the work. Read them before editing, tick only what you verified, '
-    + 'and link supporting documents. Unchecked evals do not block moving a ticket to Done.',
-  'Labels and ticket types belong to one board: always use the ticket’s own board’s ids. '
-    + 'Updating labelIds replaces the whole label set.',
+  'Labels and ticket types belong to one board: always use the ticket’s own board’s ids (updating labelIds replaces '
+    + 'the whole set). Evals describe how to verify work: read them first, tick only what you verified, and note '
+    + 'unchecked evals do not block Done.',
   'Mirrored tickets (Linear, Jira, GitHub, Trello): updates and moves push to the external system '
     + 'or are refused if read-only; a newly created ticket on a mirrored board exists in Nessie only.',
 ] as const

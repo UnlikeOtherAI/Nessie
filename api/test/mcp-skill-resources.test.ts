@@ -23,13 +23,29 @@ test('MCP resources/list exposes skill:// URIs and resources/read returns frontm
     assert.equal(content.mimeType, 'text/markdown')
     assert.ok('text' in content)
     assert.equal(content.text, renderSkillResource(projects.skill, sections))
-    assert.ok(content.text.startsWith('---\nname: projects\n'))
+    assert.ok(content.text.startsWith('---\nname: "projects"\n'))
     assert.ok(content.text.endsWith(renderSkill(projects.skill, sections)))
     assert.match(content.text, /nessie_task_evals_read/)
     assert.match(content.text, /nessie_task_evals_write/)
 
-    await assert.rejects(() => client.readResource({ uri: 'skill://does-not-exist' }))
-    await assert.rejects(() => client.readResource({ uri: 'https://example.invalid/not-a-skill' }))
+    // Valid canonical missing skill URI returns MCP ResourceNotFound (-32002).
+    await assert.rejects(
+      () => client.readResource({ uri: 'skill://does-not-exist' }),
+      (error: { code?: number }) => error?.code === -32002,
+    )
+    // Non-skill scheme and non-canonical skill IDs return InvalidParams (-32602).
+    await assert.rejects(
+      () => client.readResource({ uri: 'https://example.invalid/not-a-skill' }),
+      (error: { code?: number }) => error?.code === -32602,
+    )
+    await assert.rejects(
+      () => client.readResource({ uri: 'skill://../etc/passwd' }),
+      (error: { code?: number }) => error?.code === -32602,
+    )
+    await assert.rejects(
+      () => client.readResource({ uri: 'skill://Projects?arm=a1' }),
+      (error: { code?: number }) => error?.code === -32602,
+    )
   } finally {
     await close()
   }
