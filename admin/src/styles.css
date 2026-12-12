@@ -4369,104 +4369,6 @@ html[data-desktop-platform='linux'] #root {
 /* The dictation control shares the composer’s bottom line. Recording replaces
    only the microphone affordance, keeping the draft and Send exactly where a
    person left them. The wave is decorative; the live label carries the state. */
-.voice-dictation-control,
-.voice-dictation-active {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.voice-dictation-control {
-  position: relative;
-}
-
-.voice-dictation-button {
-  display: inline-flex;
-  width: 30px;
-  height: 30px;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 999px;
-  background: var(--overlay);
-  color: var(--tx);
-}
-
-.voice-dictation-button:hover:not(:disabled) {
-  background: var(--overlay-strong);
-}
-
-.voice-dictation-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.voice-dictation-button svg {
-  width: 17px;
-  height: 17px;
-}
-
-.voice-dictation-wave {
-  display: flex;
-  width: min(21vw, 168px);
-  align-items: center;
-  gap: 2px;
-}
-
-.voice-dictation-wave span {
-  width: 2px;
-  height: calc(7px + (var(--voice-level, 0) * 17px));
-  border-radius: 999px;
-  background: var(--tx2);
-  /* Silence must still read as an active recording; live amplitude expands
-     this baseline rather than collapsing the waveform to an empty strip. */
-  transform: scaleY(calc(0.6 + (var(--voice-level, 0) * 0.4)));
-  transform-origin: center;
-  transition: transform 80ms linear, height 80ms linear;
-}
-
-.voice-dictation-wave span:nth-child(3n) { height: 25px; }
-.voice-dictation-wave span:nth-child(4n) { height: 12px; }
-
-.voice-dictation-stop {
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.voice-dictation-spinner {
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--tx3);
-  border-top-color: var(--tx);
-  border-radius: 999px;
-  animation: voice-dictation-spin 720ms linear infinite;
-}
-
-.voice-dictation-error {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 6px);
-  width: max-content;
-  max-width: min(22rem, 80vw);
-  border: 1px solid var(--danger-text);
-  border-radius: 6px;
-  background: var(--panel);
-  padding: 6px 8px;
-  color: var(--danger-text);
-  font-size: 0.75rem;
-  z-index: 2;
-}
-
-@keyframes voice-dictation-spin { to { transform: rotate(360deg); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .voice-dictation-wave span,
-  .voice-dictation-spinner { animation: none; transition: none; }
-}
-
 /* The emoji button sits at the left of the toolbar, but its popover is
    anchored to the composer itself so it stays inside narrow hosts instead of
    overflowing like the right-aligned message-reaction picker. Those narrow
@@ -6097,34 +5999,6 @@ select.admin-input.admin-input-compact {
   margin-bottom: 20px;
 }
 
-.code-input-large {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(44px, 56px));
-  gap: 8px;
-  justify-content: center;
-}
-
-.code-input-large .code-input-character {
-  width: 100%;
-  height: 56px;
-  padding: 0;
-  font-size: 1.5rem;
-  font-weight: var(--font-weight-medium);
-}
-
-.code-input-separator {
-  display: none;
-  align-self: center;
-  color: var(--tx3);
-}
-
-@media (min-width: 640px) {
-  .code-input-large {
-    grid-template-columns: repeat(4, minmax(44px, 56px)) 12px repeat(4, minmax(44px, 56px));
-  }
-  .code-input-separator { display: block; }
-}
-
 /* Windows High Contrast (docs/navigation/overview.md §12): every colour token is
    still respected in a forced-colors palette (browsers only replace
    background/border/text colours with the OS-chosen system colours, on
@@ -7311,113 +7185,6 @@ select.admin-input:disabled {
   height: 6px;
 }
 
-/* The portrait styles are the same control at portrait size: each choice is
-   two example portraits side by side on two tile colours, its name and what
-   it draws. The seven choices never leave a house style alone on a row: on a
-   phone the six house styles fill three rows of two and Custom, the odd one
-   out, starts the row below at the same size; four across on a wider screen
-   (four and three); all seven across where there is room. */
-.portrait-style-choices {
-  display: grid;
-  width: 100%;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 12px;
-}
-
-.portrait-style-choice[data-portrait-style='custom'] {
-  grid-column: 1 / -1;
-  width: calc(50% - 6px);
-}
-
-@media (min-width: 640px) {
-  .portrait-style-choices {
-    max-width: 960px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .portrait-style-choice[data-portrait-style='custom'] {
-    grid-column: auto;
-    width: auto;
-  }
-}
-
-@media (min-width: 1500px) {
-  .portrait-style-choices {
-    max-width: none;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
-}
-
-.portrait-style-choice {
-  display: grid;
-  min-width: 0;
-  align-content: start;
-  gap: 2px;
-  border-radius: 16px;
-  padding: 4px;
-  text-align: left;
-}
-
-.portrait-style-examples {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 6px;
-  border-radius: 24px;
-  padding: 4px;
-  transition: box-shadow 120ms ease;
-}
-
-.portrait-style-choice:hover .portrait-style-examples {
-  box-shadow: 0 0 0 2px var(--border-strong);
-}
-
-.portrait-style-choice[aria-checked='true'] .portrait-style-examples {
-  box-shadow: 0 0 0 2px var(--accent);
-}
-
-.portrait-style-choice:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Custom's second tile: the portrait nobody has described yet. */
-.portrait-style-blank {
-  display: flex;
-  aspect-ratio: 1;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px dashed var(--border-strong);
-  border-radius: 20px;
-  color: var(--tx3);
-}
-
-.portrait-style-name {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 6px;
-  padding-inline: 4px;
-  color: var(--tx);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-
-.portrait-style-choice[aria-checked='true'] .portrait-style-name {
-  font-weight: var(--font-weight-semibold);
-}
-
-.portrait-style-check {
-  color: var(--accent);
-}
-
-.portrait-style-hint {
-  padding-inline: 4px;
-  color: var(--tx3);
-  font-size: 0.75rem;
-  line-height: 1rem;
-}
-
 .settings-row-control input.admin-input:not([type='color']):not([type='checkbox']):not([type='radio']) {
   min-width: min(16rem, 100%);
 }
@@ -7596,55 +7363,10 @@ select.admin-input:disabled {
   padding-top: 12px;
 }
 
-/* --- New agent ---------------------------------------------------------- */
-/* Advanced says what a field is in its label; the longer explanation stays
-   for assistive tech and leaves the page. */
-.agent-form-terse .form-field-help {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* A settings row followed by an inset block shares the group's rule. */
 .settings-group-rows > .settings-row + .settings-group-inset,
 .settings-group-rows > .settings-group-inset + .settings-group-inset {
   border-top: 1px solid var(--sep);
-}
-
-.agent-create-chat:not([hidden]) {
-  display: flex;
-  min-height: 0;
-}
-
-.agent-create-chat-conversation {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.agent-draft-summary {
-  display: none;
-  width: 18rem;
-  flex: 0 0 auto;
-  align-content: start;
-  gap: 16px;
-  border-left: 1px solid var(--sep);
-  background: var(--panel);
-  padding: 20px;
-}
-
-@media (min-width: 64rem) {
-  .agent-draft-summary {
-    display: grid;
-  }
-}
-
-.agent-draft-summary-label {
-  color: var(--tx3);
-  font-size: 0.75rem;
-  font-weight: var(--font-weight-semibold);
 }
 
 /* Inside a settings group the tool sections are that frame's own rows, not
@@ -7653,51 +7375,6 @@ select.admin-input:disabled {
   border: 0;
   border-top: 1px solid var(--sep);
   border-radius: 0;
-}
-
-/* --- To-do step editor --------------------------------------------------- */
-.todo-step-editor {
-  min-width: 0;
-  overflow: hidden;
-}
-
-.todo-step-editor-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--sep);
-  background: var(--panel);
-  padding: 6px 8px 6px 16px;
-}
-
-.todo-step-editor-title {
-  color: var(--tx);
-  font-size: 0.8125rem;
-  font-weight: var(--font-weight-semibold);
-}
-
-.todo-step-editor-action {
-  display: inline-flex;
-  width: 32px;
-  height: 32px;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--control-radius);
-  color: var(--tx2);
-}
-
-.todo-step-editor-action:hover:not(:disabled) {
-  background: var(--overlay-weak);
-  color: var(--tx);
-}
-
-.todo-step-editor-action:disabled {
-  opacity: 0.35;
-}
-
-.todo-step-editor-remove:hover:not(:disabled) {
-  color: var(--danger-text);
 }
 
 /* ── Nessie Family ──────────────────────────────────────────────────────────

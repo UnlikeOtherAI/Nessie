@@ -1,3 +1,4 @@
+import '../setup/agent-create.css'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
