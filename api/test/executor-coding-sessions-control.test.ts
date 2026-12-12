@@ -17,9 +17,9 @@ import {
   type ExecutorCodingSessionsFacts,
 } from '@nessie/schemas'
 
-import { ExecutorAccessViewSchema } from '../src/contracts/executors.js'
-import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import { ExecutorAccessViewSchema } from '../src/sections/executors/contracts/executors.js'
+import { registerExecutorDaemonRoutes } from '../src/sections/executors/routes/executor-daemon-routes.js'
+import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
 
 /**
  * The control plane's coding-sessions surfaces over real rows: the bridge's
@@ -116,7 +116,9 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
       { createdAt: new Date(Date.now() - 1_000), executorId, ownerKey, reason: 'person', sessionId },
     ] })
     const app = Fastify()
-    registerExecutorDaemonRoutes(app, { prisma } as unknown as RouteDeps)
+    await app.register(async (scoped) => {
+      registerExecutorDaemonRoutes(scoped, { prisma } as unknown as ExecutorsSectionDeps)
+    }, { prefix: '/api/v1/executors' })
     await app.ready()
     try {
       const signed = { connectionEpoch: '1', executorId, observedAt: new Date().toISOString() }
@@ -124,7 +126,7 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
         null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', signed)), keys.privateKey,
       ).toString('base64url')
       const response = await app.inject({
-        method: 'POST', payload: { ...signed, signature }, url: '/api/executor-daemon/heartbeat',
+        method: 'POST', payload: { ...signed, signature }, url: '/api/v1/executors/daemon/heartbeat',
       })
       assert.equal(response.statusCode, 200, response.body)
       assert.deepEqual((response.json() as { data: unknown }).data, {
@@ -138,7 +140,7 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
       })
       await prisma.executor.update({ where: { id: executorId }, data: { scopeKind: 'organization' } })
       const shared = await app.inject({
-        method: 'POST', payload: { ...signed, signature }, url: '/api/executor-daemon/heartbeat',
+        method: 'POST', payload: { ...signed, signature }, url: '/api/v1/executors/daemon/heartbeat',
       })
       assert.equal(shared.statusCode, 200, shared.body)
       assert.equal(shared.json().data.existingSessionsAllowed, false)

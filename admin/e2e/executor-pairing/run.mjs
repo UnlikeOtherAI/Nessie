@@ -49,7 +49,7 @@ try {
         claims.push(data)
         return respond({ executorId, pairingId, status: 'awaiting_confirmation' })
       }
-      if (path === `/api/executors/${executorId}`) return respond({
+      if (path === `/api/v1/executors/${executorId}`) return respond({
         authorizationRevision: 1, createdAt: '2026-09-21T00:00:00.000Z', id: executorId,
         label: 'MINIS', profiles: [], scope: { kind: 'private', organizationId }, status,
         updatedAt: '2026-09-21T00:00:00.000Z',

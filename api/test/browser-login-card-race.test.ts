@@ -8,7 +8,7 @@ import {
   AgentCardResponseError,
   respondToAgentCard,
 } from "../src/services/agent-card-response.js";
-import { findBrowserLoginCardForViewer } from "../src/services/browser-login-card-selection.js";
+import { findBrowserLoginCardForViewer } from "../src/sections/executors/services/browser-login-card-selection.js";
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip;
 

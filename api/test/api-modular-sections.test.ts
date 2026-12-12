@@ -14,6 +14,7 @@ import {
   registerApiSection,
 } from '../src/platform/section.js'
 import { buildSectionApp } from '../src/platform/server-shell.js'
+import { executorsSection, type ExecutorsSectionDeps } from '../src/sections/executors/index.js'
 import { inferenceSection, type InferenceSectionDeps } from '../src/sections/inference/index.js'
 
 const actorContext = {
@@ -213,4 +214,51 @@ test('registerApiSection isolates a section under its canonical prefix', async (
   const res = await app.inject({ method: 'GET', url: '/api/v1/inference/providers' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual(res.json(), { data: [] })
+})
+
+test('executorsSection boots standalone via buildSectionApp with canonical /api/v1/executors paths', async (t) => {
+  const prisma = {
+    $queryRaw: async () => [{ '?column?': 1 }],
+    cloudBrowserConnection: { findMany: async () => [] },
+    executionEnvironmentTemplate: { findMany: async () => [] },
+    executor: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    executorPairingCode: { updateMany: async () => ({ count: 0 }) },
+  }
+  const serverContext = makeFakeServerContext(prisma)
+  const deps: ExecutorsSectionDeps = {
+    authSecret: 'test-auth-secret',
+    authenticateRequest: serverContext.authenticateRequest,
+    buildChannelRealtimeScopes: (() => []) as never,
+    config: serverContext.config,
+    dashboardCredentials: { delete: async () => undefined, put: async () => 'ref', resolve: async () => null },
+    encryptionKeyRing: serverContext.encryptionKeyRing,
+    fileService: {} as never,
+    isAgentAccessibleToActor: serverContext.isAgentAccessibleToActor,
+    mcpSecretStore: {} as never,
+    messageMemoryCaptureConfig: null,
+    prisma: prisma as never,
+    rateLimiter: serverContext.rateLimiter,
+    realtimeHub: { publishWs: async () => undefined } as never,
+    requireActorContext: serverContext.requireActorContext,
+    requireOwner: serverContext.requireOwner,
+    requireUserActor: serverContext.requireUserActor,
+  }
+
+  const { app } = await buildSectionApp(executorsSection, { deps, serverContext })
+  t.after(() => app.close())
+
+  const health = await app.inject({ method: 'GET', url: '/api/v1/health' })
+  assert.equal(health.statusCode, 200)
+  assert.deepEqual(health.json(), { data: { service: 'api-executors', status: 'ok' } })
+
+  const templates = await app.inject({ method: 'GET', url: '/api/v1/executors/environments/templates' })
+  assert.equal(templates.statusCode, 200)
+  assert.deepEqual(templates.json(), { data: [] })
+
+  const legacyTemplates = await app.inject({ method: 'GET', url: '/api/execution-environment-templates' })
+  assert.equal(legacyTemplates.statusCode, 404)
+  assert.equal(legacyTemplates.json().error.code, 'NOT_FOUND')
+
+  const legacyExecutors = await app.inject({ method: 'GET', url: '/api/executors' })
+  assert.equal(legacyExecutors.statusCode, 404)
 })

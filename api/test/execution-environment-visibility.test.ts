@@ -10,7 +10,7 @@ import {
   ExecutionEnvironmentError,
   listExecutionEnvironmentInstances,
   requestExecutionEnvironmentLaunch,
-} from '../src/services/execution-environments.js'
+} from '../src/sections/executors/services/execution-environments.js'
 
 /**
  * Execution environments carry references to agents and runs. They are not an

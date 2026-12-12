@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
 
-import { loadFreshPrivateImportTarget } from '../src/routes/browser-cookie-imports.js'
+import { loadFreshPrivateImportTarget } from '../src/sections/executors/routes/browser-cookie-imports.js'
 
 type AccessState = {
   agentKind: 'personal_assistant' | 'shared'

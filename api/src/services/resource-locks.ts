@@ -4,7 +4,7 @@ import {
   parseOrganizationId,
   parseRunId,
 } from '@nessie/schemas'
-import type { ResourceLockRecord } from '../contracts/execution.js'
+import type { ResourceLockRecord } from '../sections/executors/public.js'
 import { parseOptional } from './contract-helpers.js'
 
 const DEFAULT_LOCK_TTL_MS = 60_000

@@ -10,8 +10,8 @@ import Fastify from 'fastify'
 
 import { hashPassword } from '../src/auth/password.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerExecutorRoutes } from '../src/routes/executors.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import { registerExecutorRoutes } from '../src/sections/executors/routes/executors.js'
+import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
 
 /**
  * Confirming a workspace promotion from its review card, through the real
@@ -248,31 +248,33 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
 
   const published: Published[] = []
   const app = Fastify()
-  registerExecutorRoutes(app, {
-    buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
-    config: { api: { rateLimit: {} } },
-    encryptionKeyRing: secret,
-    prisma,
-    rateLimiter: { guard: async () => ({ allowed: true }) },
-    realtimeHub: {
-      publishWs: async (scopes: unknown[], input: { data: Record<string, unknown>; event: string }) => {
-        published.push({ data: input.data, event: input.event, scopes })
-        return { ...input, ts: new Date().toISOString(), type: 'event' }
+  await app.register(async (scoped) => {
+    registerExecutorRoutes(scoped, {
+      buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
+      config: { api: { rateLimit: {} } },
+      encryptionKeyRing: secret,
+      prisma,
+      rateLimiter: { guard: async () => ({ allowed: true }) },
+      realtimeHub: {
+        publishWs: async (scopes: unknown[], input: { data: Record<string, unknown>; event: string }) => {
+          published.push({ data: input.data, event: input.event, scopes })
+          return { ...input, ts: new Date().toISOString(), type: 'event' }
+        },
       },
-    },
-    requireActorContext: () => AuthorizedActionContextSchema.parse({
-      actionContext: { requestId: randomUUID() },
-      actor: { actorId: world.userId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId: world.organizationId },
-    }),
-    requireUserActor: () => true,
-  } as unknown as RouteDeps)
+      requireActorContext: () => AuthorizedActionContextSchema.parse({
+        actionContext: { requestId: randomUUID() },
+        actor: { actorId: world.userId, actorType: 'user', roles: ['member'] },
+        tenant: { organizationId: world.organizationId },
+      }),
+      requireUserActor: () => true,
+    } as unknown as ExecutorsSectionDeps)
+  }, { prefix: '/api/v1/executors' })
   t.after(() => app.close())
 
   const response = await app.inject({
     method: 'POST',
     payload: { confirmationToken: world.confirmationToken, currentPassword: PASSWORD },
-    url: `/api/executor-workspace-promotions/${world.promotionId}/confirm`,
+    url: `/api/v1/executors/workspace-promotions/${world.promotionId}/confirm`,
   })
   assert.equal(response.statusCode, 200, response.body)
   const body = JSON.parse(response.body) as { data: Record<string, unknown> }

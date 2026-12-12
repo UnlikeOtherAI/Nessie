@@ -9,7 +9,8 @@ import Fastify from 'fastify'
 import { sendApiError } from '../src/lib/api.js'
 import { createGrant, deleteGrant } from '../src/services/tool-grants.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerExecutorRoutes } from '../src/routes/executors.js'
+import { registerExecutorRoutes } from '../src/sections/executors/routes/executors.js'
+import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
 import { registerTriggerMachineAccessRoutes } from '../src/routes/trigger-machine-access.js'
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -81,7 +82,9 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
   const app = Fastify()
   registerTriggerRoutes(app, deps)
   registerTriggerMachineAccessRoutes(app, deps)
-  registerExecutorRoutes(app, deps)
+  await app.register(async (scoped) => {
+    registerExecutorRoutes(scoped, deps as unknown as ExecutorsSectionDeps)
+  }, { prefix: '/api/v1/executors' })
   t.after(() => app.close())
   const trigger = `/api/triggers/${s.triggerId}`
 
@@ -92,7 +95,7 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
   const confirmed = await app.inject({
     method: 'POST',
     payload: { confirmationToken: prepared.data.confirmationToken, currentPassword: PASSWORD },
-    url: `/api/executor-access-changes/${prepared.data.accessChangeId}/confirm`,
+    url: `/api/v1/executors/access-changes/${prepared.data.accessChangeId}/confirm`,
   })
   assert.equal(confirmed.statusCode, 200, confirmed.body)
   const policyStatus = async () =>
@@ -155,7 +158,7 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
     const done = await app.inject({
       method: 'POST',
       payload: { confirmationToken: again.data.confirmationToken, currentPassword: PASSWORD },
-      url: `/api/executor-access-changes/${again.data.accessChangeId}/confirm`,
+      url: `/api/v1/executors/access-changes/${again.data.accessChangeId}/confirm`,
     })
     assert.equal(done.statusCode, 200, done.body)
     return again.data.policyId

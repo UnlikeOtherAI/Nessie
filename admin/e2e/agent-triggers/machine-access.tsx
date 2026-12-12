@@ -187,7 +187,7 @@ const card: PreparedStandingPolicyResponse['card'] = {
 export const machineAccessGet = (url: URL): unknown => {
   if (url.pathname === `/api/triggers/${TRIGGER}/machine-access`) return (VIEWS[current] ?? VIEWS.live!)()
   if (url.pathname === `/api/triggers/${TRIGGER}/machine-access/machines`) return { machines }
-  if (url.pathname === `/api/executor-access-changes/${ACCESS_CHANGE}`) {
+  if (url.pathname === `/api/v1/executors/access-changes/${ACCESS_CHANGE}`) {
     return {
       accessChangeId: ACCESS_CHANGE,
       change: {

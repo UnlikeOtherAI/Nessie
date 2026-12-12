@@ -638,7 +638,7 @@ that acts as the machine's own user, and these rules follow from that:
 - **The executor page lists them, and only the pairing owner closes one.**
   Under the bridge's status in Local apps (`ExecutorCodingSessions`), the
   people who manage the machine see each open session from that report,
-  through `GET /api/executors/:executorId/coding-sessions`, which adds what
+  through `GET /api/v1/executors/:executorId/coding-sessions`, which adds what
   the report cannot say: the agent driving it — the owner key derived again
   for the pairing owner's own bindings, and the agent named only when the
   reader could see it — and whether a close is already on its way. Close is

@@ -3,7 +3,7 @@ import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { PinnedFetch, UoaDelegatedIdentitySettings } from '@nessie/runtime'
-import { executorPairingAuthority } from '../src/services/executor-pairing-identity.js'
+import { executorPairingAuthority } from '../src/sections/executors/services/executor-pairing-identity.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'

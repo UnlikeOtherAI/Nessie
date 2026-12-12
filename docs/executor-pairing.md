@@ -15,7 +15,7 @@ private key and must stay owned by the account that runs the executor.
 
 Pair as the person whose OS account owns the programs. Pairing uses the current
 team and starts with personal access; share it afterwards from Sharing.
-API clients must use `/api/executor-pairing/options` for the selectable team
+API clients must use `/api/v1/executors/pairing/options` for the selectable team
 IDs; these are UOA team identifiers, not Nessie's internal team-row IDs.
 
 ## Find your machines
@@ -180,7 +180,7 @@ server record and uninstalling the program are different operations:
 
 To unpair from the computer, use **Remove** on the executor's Teams tab or
 `nessie-executor unpair --executor <id>`. Before deleting the key, the
-computer signs `POST /api/executor-pairing/sign-off` with it (domain
+computer signs `POST /api/v1/executors/pairing/sign-off` with it (domain
 `nessie.executor.pairing.sign-off.v1`). Nessie then revokes the executor with
 the same fence as a replacement — sessions stop, leases and standing policies
 end — records `executor.pairing.signed_off`, sets the status detail to "This

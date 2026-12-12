@@ -42,8 +42,60 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
   [
-    'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
-    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
+    'api/src/sections/executors/routes/browser-cloud-access.ts -> api/src/services/message-read-state',
+    'Moves to sections/messaging/public.ts when the messaging section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/browser-cloud-agent-session.ts -> api/src/services/agent-card-response',
+    'Moves to sections/agents/public.ts when the agents section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/browser-cloud-session-operations.ts -> api/src/services/message-read-state',
+    'Moves to sections/messaging/public.ts when the messaging section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/browser-cloud-viewer.ts -> api/src/services/message-read-state',
+    'Moves to sections/messaging/public.ts when the messaging section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/browser-personal-access.ts -> api/src/services/runs',
+    'Moves to sections/agents/public.ts when the agents section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/executor-daemon-routes.ts -> api/src/routes/uploads',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/executor-sharing.ts -> api/src/services/agent-tool-policy',
+    'Moves to sections/agents/public.ts when the agents section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/executor-workspace-promotions.ts -> api/src/services/agent-card-executor-review',
+    'Moves to sections/agents/public.ts when the agents section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/executors.ts -> api/src/services/agent-card-executor-review',
+    'Moves to sections/agents/public.ts when the agents section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/executors.ts -> api/src/services/agent-tool-policy',
+    'Moves to sections/agents/public.ts when the agents section migrates.',
+  ],
+  [
+    'api/src/sections/executors/routes/executors.ts -> api/src/services/message-delivery',
+    'Moves to sections/messaging/public.ts when the messaging section migrates.',
+  ],
+  [
+    'api/src/sections/executors/services/browser-login-card-selection.ts -> api/src/services/agent-cards',
+    'Moves to sections/agents/public.ts when the agents section migrates.',
+  ],
+  [
+    'api/src/sections/executors/services/executor-pairing-identity.ts -> api/src/services/uoa-team-directory',
+    'Moves to sections/identity/public.ts when the identity section migrates.',
+  ],
+  [
+    'api/src/sections/executors/services/executor-run-launch.ts -> api/src/services/message-read-model',
+    'Moves to sections/messaging/public.ts when the messaging section migrates.',
   ],
 ])
 

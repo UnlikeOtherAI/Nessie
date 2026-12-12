@@ -176,15 +176,18 @@ export const guardMcpSecretWrite = async (
 const AGENT_WRITE_METHODS = new Set(['DELETE', 'PATCH', 'POST', 'PUT'])
 
 const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
-  '/api/executor-daemon/claim',
-  '/api/executor-daemon/heartbeat',
-  '/api/executor-daemon/descriptor',
-  '/api/executor-daemon/commands/poll',
-  '/api/executor-daemon/session-views',
-  '/api/executor-daemon/commands/receipt',
-  '/api/executor-daemon/browser-cookie-imports/pending',
-  '/api/executor-daemon/browser-cookie-imports/upload',
-  '/api/executor-enrollments/submit',
+  // Executor daemon and enrollment routes also declare `config.rateLimitBucket`
+  // directly inside `sections/executors/routes/`; these canonical paths stay
+  // mirrored here so `resolveGlobalRateLimitBucket` unit tests stay exact.
+  '/api/v1/executors/daemon/claim',
+  '/api/v1/executors/daemon/heartbeat',
+  '/api/v1/executors/daemon/descriptor',
+  '/api/v1/executors/daemon/commands/poll',
+  '/api/v1/executors/daemon/session-views',
+  '/api/v1/executors/daemon/commands/receipt',
+  '/api/v1/executors/daemon/browser-cookie-imports/pending',
+  '/api/v1/executors/daemon/browser-cookie-imports/upload',
+  '/api/v1/executors/enrollments/submit',
   // Local inference daemon routes also declare `config.rateLimitBucket`
   // directly inside `sections/inference/routes/`; these canonical paths stay
   // mirrored here so `resolveGlobalRateLimitBucket` unit tests stay exact.
@@ -202,7 +205,7 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   // The daemon pairing challenge. It used to guard itself in its handler, the
   // one of the seven daemon routes that did, so the pairing surface was split
   // between this table and a hand-written call (2026-09-05 review, FO3-3).
-  ['/api/executor-daemon/challenge', 'executorDaemonIp'],
+  ['/api/v1/executors/daemon/challenge', 'executorDaemonIp'],
   // Like the executor pairing challenge, this is deliberately much tighter
   // than its signed follow-up requests: it is public before the host key has
   // been proved and must not become a host-id probing or storage-flood path.
@@ -212,7 +215,7 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   // the daemon-session flood ceiling. Its per-executor attempt rate is the
   // handler's, after the signature (`@nessie/executor-manage`
   // executor-command-attachments.ts).
-  ['/api/executor-daemon/commands/attachment', 'executorAttachmentIp'],
+  ['/api/v1/executors/daemon/commands/attachment', 'executorAttachmentIp'],
   ['/api/threads/:threadId/messages', 'threadMessageIp'],
   ['/api/mailbox-connections/discover', 'mailboxDiscoverIp'],
   ['/api/triggers/webhook', 'triggerWebhookIp'],

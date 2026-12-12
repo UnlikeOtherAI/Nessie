@@ -192,7 +192,7 @@ where it and the code differ, the code and this file win.
   [agent cards](agent-cards.md) → "A standing policy's card is the one
   composite review", with what changed since the policy it replaces.
 - **One confirmation applies everything, or nothing.** The card's Review, or
-  the section, confirms through `POST /api/executor-access-changes/:id/confirm`
+  the section, confirms through `POST /api/v1/executors/access-changes/:id/confirm`
   with the author's password; its `applyPolicy` is
   `applyExecutorAccessChangeEffects` (`packages/team-admin/src/executor-access-change-effects.ts`),
   which runs `confirmStandingPolicyInTransaction`

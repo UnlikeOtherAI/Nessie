@@ -8,7 +8,8 @@ import { AuthorizedActionContextSchema, ticketWorkCodingSessionContext } from '@
 import Fastify from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerExecutorRoutes } from '../src/routes/executors.js'
+import { registerExecutorRoutes } from '../src/sections/executors/routes/executors.js'
+import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
 import { registerStandingPolicyViewRoutes } from '../src/routes/standing-policy-views.js'
 import { registerTriggerMachineAccessRoutes } from '../src/routes/trigger-machine-access.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -58,7 +59,9 @@ runDatabaseTest('the author prepares machine access from the trigger and confirm
   } as unknown as RouteDeps
   const app = Fastify()
   registerTriggerMachineAccessRoutes(app, deps)
-  registerExecutorRoutes(app, deps)
+  await app.register(async (scoped) => {
+    registerExecutorRoutes(scoped, deps as unknown as ExecutorsSectionDeps)
+  }, { prefix: '/api/v1/executors' })
   t.after(() => app.close())
   const prepare = (payload: Record<string, unknown>) => app.inject({
     method: 'POST', payload, url: `/api/triggers/${s.triggerId}/machine-access`,
@@ -87,7 +90,7 @@ runDatabaseTest('the author prepares machine access from the trigger and confirm
     data: { accessChangeId: string; card: { title: string }; confirmationToken: string; policyId: string }
   }
   assert.equal(body.data.card.title, 'Let CTO use Minis')
-  const review = await app.inject({ method: 'GET', url: `/api/executor-access-changes/${body.data.accessChangeId}` })
+  const review = await app.inject({ method: 'GET', url: `/api/v1/executors/access-changes/${body.data.accessChangeId}` })
   assert.equal(review.statusCode, 200, review.body)
   const change = JSON.parse(review.body) as {
     data: { change: { kind: string; summary: unknown }; requiresFreshVerification: boolean; verificationMethod: string }
@@ -100,7 +103,7 @@ runDatabaseTest('the author prepares machine access from the trigger and confirm
   const confirm = (currentPassword: string) => app.inject({
     method: 'POST',
     payload: { confirmationToken: body.data.confirmationToken, currentPassword },
-    url: `/api/executor-access-changes/${body.data.accessChangeId}/confirm`,
+    url: `/api/v1/executors/access-changes/${body.data.accessChangeId}/confirm`,
   })
   const wrong = await confirm('not the password')
   assert.equal(wrong.statusCode, 401, wrong.body)
@@ -156,7 +159,9 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
   const app = Fastify()
   registerTriggerMachineAccessRoutes(app, deps)
   registerStandingPolicyViewRoutes(app, deps)
-  registerExecutorRoutes(app, deps)
+  await app.register(async (scoped) => {
+    registerExecutorRoutes(scoped, deps as unknown as ExecutorsSectionDeps)
+  }, { prefix: '/api/v1/executors' })
   t.after(() => app.close())
   const as = (userId: string, asRoles: string[] = ['member']) => {
     actorId = userId
@@ -197,7 +202,7 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
   const confirmed = await app.inject({
     method: 'POST',
     payload: { confirmationToken: prepared.data.confirmationToken, currentPassword: PASSWORD },
-    url: `/api/executor-access-changes/${prepared.data.accessChangeId}/confirm`,
+    url: `/api/v1/executors/access-changes/${prepared.data.accessChangeId}/confirm`,
   })
   assert.equal(confirmed.statusCode, 200, confirmed.body)
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({
@@ -262,7 +267,7 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
     },
   })
   const sessions = await get<{ sessions: Array<{ ownerAgentName: string | null; ticketWork?: unknown }> }>(
-    `/api/executors/${s.minis}/coding-sessions`)
+    `/api/v1/executors/${s.minis}/coding-sessions`)
   assert.deepEqual(sessions.body.data.sessions.map((session) => [session.ownerAgentName, session.ticketWork]), [[
     'CTO',
     { authorName: 'Ondrej', ticket: { projectId: trigger.scopeProjectId, taskId: task.id, title: 'Fix login redirect' } },

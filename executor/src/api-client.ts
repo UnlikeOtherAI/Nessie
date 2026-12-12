@@ -168,30 +168,30 @@ export const createExecutorApi = (options: {
   }
 
   return {
-    exchangeSessionViews: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/session-views', input),
-    pairing: (baseUrl, action, input) => post(baseUrl, `/api/executor-pairing/${action}`, input),
+    exchangeSessionViews: (baseUrl, input) => post(baseUrl, '/api/v1/executors/daemon/session-views', input),
+    pairing: (baseUrl, action, input) => post(baseUrl, `/api/v1/executors/pairing/${action}`, input),
     cancelPending: () => {
       for (const controller of pending) controller.abort('cancelled')
     },
-    claim: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/claim', input),
-    heartbeat: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/heartbeat', input),
-    pollCommand: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/commands/poll', input),
+    claim: (baseUrl, input) => post(baseUrl, '/api/v1/executors/daemon/claim', input),
+    heartbeat: (baseUrl, input) => post(baseUrl, '/api/v1/executors/daemon/heartbeat', input),
+    pollCommand: (baseUrl, input) => post(baseUrl, '/api/v1/executors/daemon/commands/poll', input),
     recordCommandReceipt: (baseUrl, input) =>
-      post(baseUrl, '/api/executor-daemon/commands/receipt', input),
+      post(baseUrl, '/api/v1/executors/daemon/commands/receipt', input),
     uploadCommandAttachment: (baseUrl, input, options) =>
-      post(baseUrl, '/api/executor-daemon/commands/attachment', input, options.timeoutMs),
+      post(baseUrl, '/api/v1/executors/daemon/commands/attachment', input, options.timeoutMs),
     issueChallenge: (baseUrl, executorId) =>
-      post(baseUrl, '/api/executor-daemon/challenge', { executorId }),
+      post(baseUrl, '/api/v1/executors/daemon/challenge', { executorId }),
     localInferenceHost: (baseUrl, input) =>
       post(baseUrl, '/api/v1/inference/local/daemon/executor-host', input),
     confirmLocalInference: (baseUrl, hostId, input) =>
       post(baseUrl, `/api/v1/inference/local/hosts/${hostId}/confirm`, input),
     pollBrowserCookieImport: (baseUrl, input) =>
-      post(baseUrl, '/api/executor-daemon/browser-cookie-imports/pending', input),
-    submitDescriptor: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/descriptor', input),
-    submitEnrollment: (baseUrl, input) => post(baseUrl, '/api/executor-enrollments/submit', input),
+      post(baseUrl, '/api/v1/executors/daemon/browser-cookie-imports/pending', input),
+    submitDescriptor: (baseUrl, input) => post(baseUrl, '/api/v1/executors/daemon/descriptor', input),
+    submitEnrollment: (baseUrl, input) => post(baseUrl, '/api/v1/executors/enrollments/submit', input),
     uploadBrowserCookieImport: (baseUrl, input) =>
-      post(baseUrl, '/api/executor-daemon/browser-cookie-imports/upload', input),
+      post(baseUrl, '/api/v1/executors/daemon/browser-cookie-imports/upload', input),
   }
 }
 

@@ -30,7 +30,7 @@ export const useExecutorSessionView = (executorId: string, sessionId: string) =>
   return useQuery({
     queryKey: executorKeys.sessionView(executorId, sessionId),
     queryFn: () => apiClient.get(
-      `/api/executors/${executorId}/coding-sessions/${sessionId}/view`, ExecutorSessionViewResponseSchema,
+      `/api/v1/executors/${executorId}/coding-sessions/${sessionId}/view`, ExecutorSessionViewResponseSchema,
     ),
     enabled: Boolean(executorId && sessionId),
     placeholderData: undefined,
@@ -47,7 +47,7 @@ export const useExecutorCodingSessions = (executorId: string) => {
     placeholderData: undefined,
     queryKey: executorKeys.codingSessions(executorId),
     queryFn: (): Promise<ExecutorCodingSessionListResponse> => apiClient.get(
-      `/api/executors/${executorId}/coding-sessions`,
+      `/api/v1/executors/${executorId}/coding-sessions`,
       ExecutorCodingSessionListResponseSchema,
     ),
     refetchInterval: EXECUTOR_CODING_SESSIONS_RECHECK_MS,
@@ -65,7 +65,7 @@ export const useCloseExecutorCodingSession = (executorId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (session: ExecutorCodingSessionCloseBody) => apiClient.post(
-      `/api/executors/${executorId}/coding-sessions/close`,
+      `/api/v1/executors/${executorId}/coding-sessions/close`,
       session,
       undefined,
       ExecutorCodingSessionCloseAcceptedSchema,
