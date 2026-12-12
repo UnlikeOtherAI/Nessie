@@ -28,8 +28,10 @@ runDatabaseTest('a picture saved from the web restricts nobody; the person\'s ow
     const file = (filename: string) => prisma.attachment.create({ data: { filename, kind: 'image', mime: 'image/jpeg',
       organizationId: organization.id, sizeBytes: 1n, storageKey: `web-picture/${randomUUID()}`, uploaderId: user.id } })
     const saved = await file('alicante.jpg')
-    await prisma.webPicture.create({ data: { attachmentId: saved.id, organizationId: organization.id,
-      sourceUrl: 'https://images.kiwi.com/photos/600x600/alicante_es.jpg' } })
+    await prisma.attachment.update({
+      where: { id: saved.id },
+      data: { webPictureSourceUrl: 'https://images.kiwi.com/photos/600x600/alicante_es.jpg' },
+    })
     const own = await file('passport.jpg')
 
     const actorContext = await admitLocalActor(prisma, {

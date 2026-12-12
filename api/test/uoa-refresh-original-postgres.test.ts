@@ -202,11 +202,13 @@ databaseTest('resumed interaction preserves the source while target authorizatio
         sourceUserId: f.user.id, target: { organizationId: f.identity.organizationId, teamId: targetTeamId } },
       refreshUoaSession: async () => { throw new Error('temporary upstream outage') },
     }), /temporary upstream outage/)
-    assert.equal(await f.db.uoaTeamSwitchIntent.count({ where: { familyId: f.issued.familyId } }), 1)
+    const withIntent = await f.db.uoaSessionCredential.findUnique({ where: { familyId: f.issued.familyId }, select: { pendingTeamSwitch: true } })
+    assert.ok(withIntent?.pendingTeamSwitch)
     await assert.rejects(consumeRefreshToken(f.db, { ...base, refreshUoaSession: async () => {
       throw new UoaTeamSwitchError('INTERACTION_REQUIRED', 'Fresh target authorization required', true)
     } }), error => error instanceof UoaTeamSwitchError && error.code === 'INTERACTION_REQUIRED')
-    assert.equal(await f.db.uoaTeamSwitchIntent.count({ where: { familyId: f.issued.familyId } }), 0)
+    const afterRefusal = await f.db.uoaSessionCredential.findUnique({ where: { familyId: f.issued.familyId }, select: { pendingTeamSwitch: true } })
+    assert.equal(afterRefusal?.pendingTeamSwitch, null)
     const source = await f.db.refreshToken.findFirstOrThrow({ where: { familyId: f.issued.familyId } })
     assert.equal(source.revokedAt, null)
     assert.equal(source.replacedById, null)

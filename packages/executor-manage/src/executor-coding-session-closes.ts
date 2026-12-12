@@ -21,7 +21,7 @@ import {
 } from './executor-coding-session-owner.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { EXECUTOR_HEARTBEAT_FRESHNESS_MS } from './executor-liveness.js'
-import { recordOpenCodingCloseTargets, withdrawalCommandBoundaries } from './executor-coding-close-inventory.js'
+import { parseCodingCloseInventory, recordOpenCodingCloseTargets, withdrawalCommandBoundaries } from './executor-coding-close-inventory.js'
 import { getExecutorForManagement } from './executor-records.js'
 import { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 import { requireHostSession } from './executor-session-access.js'
@@ -388,8 +388,9 @@ export const takeExecutorCodingSessionClosesInTransaction = async (
       lastOfferedAt: true, confirmingAt: true, lastObservedOpenAt: true },
   })
   const withdrawn = open.filter(request => request.reason === 'access_revoked')
-  const inventory = withdrawn.length && input.connectionEpoch
-    ? await tx.executorCodingCloseInventory.findUnique({ where: { executorId: input.executorId } }) : null
+  const inventoryRow = withdrawn.length && input.connectionEpoch
+    ? await tx.executor.findUnique({ where: { id: input.executorId }, select: { codingCloseInventory: true } }) : null
+  const inventory = parseCodingCloseInventory(inventoryRow?.codingCloseInventory)
   const proof = inventory && inventory.connectionEpoch.toString() === input.connectionEpoch
     ? inventory.confirmedAfter : null
   const boundaries = await withdrawalCommandBoundaries(tx, input.executorId, withdrawn)

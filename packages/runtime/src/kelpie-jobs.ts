@@ -140,19 +140,19 @@ export const readKelpieImageReference = async (
   prisma: PrismaClient,
   jobId: string,
 ): Promise<KelpieImageReference | null> => {
-  const rows = await prisma.$queryRaw<Array<{ attachment_id: string; mime_type: string; byte_length: bigint | null;
-    size_bytes: bigint | null }>>(Prisma.sql`SELECT i.attachment_id, i.mime_type, i.byte_length, a.size_bytes
-      FROM kelpie_job_images i LEFT JOIN attachments a ON a.id = i.attachment_id
-      WHERE i.job_id = ${jobId}::uuid`)
+  const rows = await prisma.$queryRaw<Array<{ image_attachment_id: string | null; image_mime_type: string | null; image_byte_length: bigint | null;
+    size_bytes: bigint | null }>>(Prisma.sql`SELECT j.image_attachment_id, j.image_mime_type, j.image_byte_length, a.size_bytes
+      FROM kelpie_jobs j LEFT JOIN attachments a ON a.id = j.image_attachment_id
+      WHERE j.id = ${jobId}::uuid AND j.image_attachment_id IS NOT NULL`)
   const row = rows[0]
-  if (!row) return null
-  const size = row.byte_length ?? row.size_bytes
+  if (!row || !row.image_attachment_id || !row.image_mime_type) return null
+  const size = row.image_byte_length ?? row.size_bytes
   if (size === null || size === undefined || size < 1n || size > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new Error('The Kelpie screenshot attachment is unavailable.')
   }
-  if (row.byte_length === null) await prisma.$executeRaw(Prisma.sql`UPDATE kelpie_job_images
-    SET byte_length = ${size} WHERE job_id = ${jobId}::uuid AND byte_length IS NULL`)
-  return { attachmentId: row.attachment_id, byteLength: Number(size), mimeType: row.mime_type }
+  if (row.image_byte_length === null) await prisma.$executeRaw(Prisma.sql`UPDATE kelpie_jobs
+    SET image_byte_length = ${size} WHERE id = ${jobId}::uuid AND image_byte_length IS NULL`)
+  return { attachmentId: row.image_attachment_id, byteLength: Number(size), mimeType: row.image_mime_type }
 }
 /** A receipt's reference is presentation-only until it matches this job's persisted attachment link. */
 export const trustedKelpieImageReference = async (prisma: PrismaClient, jobId: string,
@@ -165,19 +165,20 @@ export const trustedKelpieImageReference = async (prisma: PrismaClient, jobId: s
 export const cacheKelpieImageReference = async (prisma: PrismaClient, ring: EncryptionKeyRingInput,
   jobId: string): Promise<KelpieImageReference> => prisma.$transaction(async tx => {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${jobId}`}, 0))`)
-    const refs = await tx.$queryRaw<Array<{ attachment_id: string; mime_type: string; byte_length: bigint | null;
+    const refs = await tx.$queryRaw<Array<{ image_attachment_id: string | null; image_mime_type: string | null; image_byte_length: bigint | null;
       size_bytes: bigint | null; result_ciphertext: string | null }>>(Prisma.sql`
-      SELECT i.attachment_id, i.mime_type, i.byte_length, a.size_bytes, j.result_ciphertext
-      FROM kelpie_job_images i JOIN kelpie_jobs j ON j.id = i.job_id
-      LEFT JOIN attachments a ON a.id = i.attachment_id WHERE i.job_id = ${jobId}::uuid FOR UPDATE OF j`)
+      SELECT j.image_attachment_id, j.image_mime_type, j.image_byte_length, a.size_bytes, j.result_ciphertext
+      FROM kelpie_jobs j
+      LEFT JOIN attachments a ON a.id = j.image_attachment_id
+      WHERE j.id = ${jobId}::uuid AND j.image_attachment_id IS NOT NULL FOR UPDATE OF j`)
     const row = refs[0]
-    if (!row) return kelpieNotFound()
+    if (!row || !row.image_attachment_id || !row.image_mime_type) return kelpieNotFound()
     if (!row.result_ciphertext) return kelpieNotFound()
-    const size = row.byte_length ?? row.size_bytes
+    const size = row.image_byte_length ?? row.size_bytes
     if (size === null || size === undefined || size < 1n || size > BigInt(Number.MAX_SAFE_INTEGER)) {
       throw new Error('The Kelpie screenshot attachment is unavailable.')
     }
-    const imageRef = { attachmentId: row.attachment_id, byteLength: Number(size), mimeType: row.mime_type }
+    const imageRef = { attachmentId: row.image_attachment_id, byteLength: Number(size), mimeType: row.image_mime_type }
     const result = openKelpie<{ output?: Record<string, unknown>; error?: string }>(ring, row.result_ciphertext)
     const output = result.output
     const response = output?.response
@@ -190,15 +191,19 @@ export const cacheKelpieImageReference = async (prisma: PrismaClient, ring: Encr
       await tx.$executeRaw(Prisma.sql`UPDATE kelpie_jobs SET result_ciphertext = ${sealKelpie(ring, result)}
         WHERE id = ${jobId}::uuid`)
     }
-    if (row.byte_length === null) await tx.$executeRaw(Prisma.sql`UPDATE kelpie_job_images
-      SET byte_length = ${size} WHERE job_id = ${jobId}::uuid AND byte_length IS NULL`)
+    if (row.image_byte_length === null) await tx.$executeRaw(Prisma.sql`UPDATE kelpie_jobs
+      SET image_byte_length = ${size} WHERE id = ${jobId}::uuid AND image_byte_length IS NULL`)
     return imageRef
   })
 /** Worker-side claim used by FileService's upload transaction to make presentation idempotent. */
 export const reserveKelpieImageAttachment = async (tx: Prisma.TransactionClient, jobId: string,
   attachmentId: string, mimeType: string): Promise<void> => {
-  await tx.$executeRaw(Prisma.sql`INSERT INTO kelpie_job_images (job_id, attachment_id, mime_type)
-    VALUES (${jobId}::uuid, ${attachmentId}::uuid, ${mimeType})`)
+  const updated = await tx.$executeRaw(Prisma.sql`UPDATE kelpie_jobs
+    SET image_attachment_id = ${attachmentId}::uuid, image_mime_type = ${mimeType}
+    WHERE id = ${jobId}::uuid AND image_attachment_id IS NULL`)
+  if (updated !== 1) {
+    throw Object.assign(new Error('Kelpie job image already reserved.'), { code: 'P2002' })
+  }
 }
 export const cancelKelpieJob = async (db: KelpieStore, scope: KelpieJobScope): Promise<void> => {
   const row = await readKelpieJobRecord(db, scope)

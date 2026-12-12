@@ -191,10 +191,10 @@ export const enqueueConversationSuggestionReviews = async (
     kind: { in: ['inbound', 'outbound'] },
     importedAt: null, providerDeletedAt: null,
     AND: [{ OR: [{ kind: 'inbound' }, { deliveryState: 'sent' }] },
-      ...(force ? [] : [{ OR: [{ crmReview: null }, { crmReview: { status: { not: 'done' } } },
-      { crmReview: { status: 'done', contextReviewedAt: null },
+      ...(force ? [] : [{ OR: [{ crmReviewStatus: null }, { crmReviewStatus: { not: 'done' } },
+      { crmReviewStatus: 'done', crmContextReviewedAt: null,
         crmSuggestions: { some: { kind: 'person', sourceKind: 'message', companyName: null } } }] }])],
-  }, include: { stream: { select: { identityId: true } }, crmReview: true },
+  }, include: { stream: { select: { identityId: true } } },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], take: onlyMessageId ? 1 : 100 })
   if (pending.length === 0) return 'done'
   const origin = viewerOrigin(actor)
@@ -205,23 +205,27 @@ export const enqueueConversationSuggestionReviews = async (
   })
   let runnable = 0
   for (const message of pending) {
-    if (message.crmReview?.status === 'unavailable' && !force) continue
+    if (message.crmReviewStatus === 'unavailable' && !force) continue
     let card: Awaited<ReturnType<typeof reviewContext>> = {}
     if (authority) {
       try { card = await reviewContext(prisma, actor, crm, message, profile, authority, teamId) }
       catch {
-        await prisma.commsCrmMessageReview.upsert({ where: { messageId: message.id },
-          create: { messageId: message.id, status: 'unavailable',
-            lastError: 'crm_context_unavailable', reviewGeneration: randomUUID() },
-          update: { status: 'unavailable', lastError: 'crm_context_unavailable',
-            reviewGeneration: randomUUID() } })
+        await prisma.commsMessage.update({
+          where: { id: message.id },
+          data: {
+            crmReviewStatus: 'unavailable',
+            crmReviewLastError: 'crm_context_unavailable',
+            crmReviewGeneration: randomUUID(),
+            crmReviewUpdatedAt: new Date(),
+          },
+        })
         continue
       }
     }
-    if (!force && message.crmReview?.status === 'pending' && message.crmReview.reviewGeneration) {
+    if (!force && message.crmReviewStatus === 'pending' && message.crmReviewGeneration) {
       const job = await prisma.queueJob.findUnique({ where: {
         idempotencyKey: `comms-crm-suggestion-review:${message.id}:viewer:${
-          message.crmReview.reviewGeneration}` }, select: { status: true } })
+          message.crmReviewGeneration}` }, select: { status: true } })
       if (job?.status === 'pending' || job?.status === 'processing') runnable += 1
       // Exhausted work needs an explicit Retry, never a fresh job each poll.
       if (job) continue
@@ -229,9 +233,15 @@ export const enqueueConversationSuggestionReviews = async (
     const reviewGeneration = randomUUID()
     const idempotencyKey = `comms-crm-suggestion-review:${message.id}:viewer:${reviewGeneration}`
     await prisma.$transaction(async (tx) => {
-      await tx.commsCrmMessageReview.upsert({ where: { messageId: message.id },
-        create: { messageId: message.id, status: 'pending', reviewGeneration },
-        update: { status: 'pending', reviewGeneration, lastError: null } })
+      await tx.commsMessage.update({
+        where: { id: message.id },
+        data: {
+          crmReviewStatus: 'pending',
+          crmReviewGeneration: reviewGeneration,
+          crmReviewLastError: null,
+          crmReviewUpdatedAt: new Date(),
+        },
+      })
       await enqueueQueueJob(tx, { topic: COMMS_CRM_SUGGESTION_REVIEW_TOPIC, idempotencyKey,
         payload: { messageId: message.id, origin, contextProvided: true,
           reviewGeneration, force, ...card }, maxAttempts: 12 })

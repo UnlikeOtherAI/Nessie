@@ -33,16 +33,19 @@ const makeStubPrisma = (
   const healthUpserts: HealthUpsert[] = []
   const catalogUpdates: CatalogUpdate[] = []
   const prisma = {
-    mcpServerHealth: {
-      upsert: async (args: HealthUpsert) => {
-        healthUpserts.push(args)
-        return {}
-      },
-    },
     mcpCatalogEntry: {
       findUnique: async () => reads.catalogEntry ?? null,
       findFirst: async () => reads.catalogEntry ?? null,
       update: async (args: CatalogUpdate) => {
+        if ('health' in args.data) {
+          const health = args.data.health as Record<string, unknown>
+          healthUpserts.push({
+            where: { catalogEntryId: args.where.id },
+            create: { ...health, checkedAt: args.data.healthCheckedAt },
+            update: { ...health, checkedAt: args.data.healthCheckedAt },
+          })
+          return {}
+        }
         catalogUpdates.push(args)
         return {}
       },

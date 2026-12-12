@@ -90,14 +90,14 @@ const effectiveAgent = async (
 ): Promise<string | null> => {
   const [forList, settings] = await Promise.all([
     campaign.listId
-      ? tx.newsletterListAgent.findFirst({
-        where: { listId: campaign.listId, teamId: campaign.teamId }, select: { agentId: true },
+      ? tx.commsContactList.findFirst({
+        where: { id: campaign.listId, teamId: campaign.teamId }, select: { defaultAgentId: true },
       })
       : null,
     tx.newsletterSettings.findUnique({ where: { teamId: campaign.teamId }, select: { defaultAgentId: true } }),
   ])
   const chosen = newsletterEffectiveAgent(campaign, {
-    byList: campaign.listId && forList ? { [campaign.listId]: forList.agentId } : {},
+    byList: campaign.listId && forList?.defaultAgentId ? { [campaign.listId]: forList.defaultAgentId } : {},
     defaultAgentId: settings?.defaultAgentId ?? null,
   })
   if (!chosen) return null

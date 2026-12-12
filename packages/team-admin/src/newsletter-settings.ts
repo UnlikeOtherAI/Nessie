@@ -129,13 +129,18 @@ export const readNewsletterFollowUp = async (
       where: { organizationId: scope.organizationId, teamId: scope.teamId },
       select: { defaultAgentId: true },
     }),
-    listId === null ? [] : db.newsletterListAgent.findMany({
-      where: { organizationId: scope.organizationId, teamId: scope.teamId, ...(listId ? { listId } : {}) },
-      select: { agentId: true, listId: true },
+    listId === null ? [] : db.commsContactList.findMany({
+      where: {
+        organizationId: scope.organizationId,
+        teamId: scope.teamId,
+        defaultAgentId: { not: null },
+        ...(listId ? { id: listId } : {}),
+      },
+      select: { id: true, defaultAgentId: true },
     }),
   ])
   return {
-    byList: Object.fromEntries(lists.map((row) => [row.listId, row.agentId])),
+    byList: Object.fromEntries(lists.flatMap((row) => row.defaultAgentId ? [[row.id, row.defaultAgentId]] : [])),
     defaultAgentId: settings?.defaultAgentId ?? null,
   }
 }
@@ -251,19 +256,15 @@ export const setNewsletterListAgent = async (
   await prisma.$transaction(async (tx) => {
     const list = await tx.commsContactList.findFirst({
       where: { id: listId, organizationId: scope.organizationId, teamId: scope.teamId },
-      select: { id: true, newsletterAgent: { select: { agentId: true } } },
+      select: { id: true, defaultAgentId: true },
     })
     if (!list) throw new NewsletterError('NEWSLETTER_LIST_NOT_FOUND', 'Contact list not found')
     if (!agentId) {
-      await tx.newsletterListAgent.deleteMany({ where: { listId: list.id } })
+      await tx.commsContactList.update({ where: { id: list.id }, data: { defaultAgentId: null } })
       return
     }
-    if (agentId !== list.newsletterAgent?.agentId) await chooseNewsletterFollowUpAgent(tx, scope, agentId)
-    await tx.newsletterListAgent.upsert({
-      where: { listId: list.id },
-      create: { agentId, listId: list.id, organizationId: scope.organizationId, teamId: scope.teamId },
-      update: { agentId },
-    })
+    if (agentId !== list.defaultAgentId) await chooseNewsletterFollowUpAgent(tx, scope, agentId)
+    await tx.commsContactList.update({ where: { id: list.id }, data: { defaultAgentId: agentId } })
   })
   return readNewsletterSettings(prisma, scope)
 }

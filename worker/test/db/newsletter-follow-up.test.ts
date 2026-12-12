@@ -234,8 +234,9 @@ runDatabaseTest('the campaign\'s own agent wins, then its list\'s, then the team
   await prisma.newsletterSettings.create({
     data: { teamId: s.teamId, organizationId: s.organizationId, defaultAgentId: byDefault! },
   })
-  await prisma.newsletterListAgent.create({
-    data: { listId: listWithAgent!, organizationId: s.organizationId, teamId: s.teamId, agentId: byList! },
+  await prisma.commsContactList.update({
+    where: { id: listWithAgent! },
+    data: { defaultAgentId: byList! },
   })
   const expectations: Array<[string, string]> = [
     [await s.campaign({ listId: plainList }), byDefault!],

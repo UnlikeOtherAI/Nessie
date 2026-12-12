@@ -14,6 +14,7 @@ export const SYSTEM_CURSOR_NAMESPACE = {
   UOA_REVOCATION_FEED: 'uoa_revocation_feed',
   LOCAL_INFERENCE_HOST_SEQUENCE: 'local_inference_host_sequence',
   LOCAL_INFERENCE_POLICY_VERSION: 'local_inference_policy_version',
+  PLATFORM_BANNER: 'platform_banner',
 } as const
 
 export type SystemCursorNamespace =

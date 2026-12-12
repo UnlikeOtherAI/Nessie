@@ -120,7 +120,7 @@ const recordReadFor = async (
   }
   // A picture saved from a public web address (`web_picture_save`): its bytes are the public internet's, so
   // reading it restricts nobody. It is still read only by whom the predicate above let through.
-  if (await context.prisma.webPicture.count({ where: { attachmentId: attachment.id } })) return
+  if (attachment.webPictureSourceUrl) return
   if (attachment.uploaderId === member.userId) {
     // The person's own file: a read of their private material.
     context.consumedSources?.add({ scopeId: member.userId, scopeType: 'user' })

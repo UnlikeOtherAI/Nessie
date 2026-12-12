@@ -398,11 +398,11 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
       relations: { list: async () => { throw new Error('unexpected') } } } as never
     assert.equal(await enqueueConversationSuggestionReviews(prisma, actor, failedContextCrm,
       noProfile, conversation.id, team.id, false, contextMessage.id), 'deferred')
-    const failedReview = await prisma.commsCrmMessageReview.findUniqueOrThrow({
-      where: { messageId: contextMessage.id } })
-    assert.equal(failedReview.status, 'unavailable')
-    assert.equal(failedReview.reviewedAt, null)
-    assert.equal(failedReview.contextReviewedAt, null)
+    const failedReview = await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: contextMessage.id } })
+    assert.equal(failedReview.crmReviewStatus, 'unavailable')
+    assert.equal(failedReview.crmReviewedAt, null)
+    assert.equal(failedReview.crmContextReviewedAt, null)
     assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: {
       startsWith: `comms-crm-suggestion-review:${contextMessage.id}:viewer:` } } }), 0)
     assert.equal(await enqueueConversationSuggestionReviews(prisma, actor, crm,

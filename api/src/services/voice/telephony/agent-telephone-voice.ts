@@ -29,9 +29,24 @@ const selectedTeam = (actor: AuthorizedActionContext) => {
   return actor.tenant.teamId
 }
 
+const parseStoredTelephoneVoice = (value: unknown): {
+  enabled: boolean; provider: string; model: string; voice: string
+} | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const row = value as Record<string, unknown>
+  if (typeof row.provider !== 'string' || typeof row.model !== 'string' || typeof row.voice !== 'string') return null
+  return {
+    enabled: row.enabled !== false,
+    provider: row.provider,
+    model: row.model,
+    voice: row.voice,
+  }
+}
+
 const agentSelect = {
   id: true, organizationId: true, teamId: true, ownerUserId: true,
   visibility: true, systemManaged: true, agentKind: true, todosEnabled: true,
+  telephoneVoice: true,
 } satisfies Prisma.AgentSelect
 type VoiceAgent = Prisma.AgentGetPayload<{ select: typeof agentSelect }>
 
@@ -87,8 +102,8 @@ export const createAgentTelephoneVoice = (deps: VoiceDependencies) => {
       catch { throw new AgentTelephoneVoiceError(503, 'VOICE_MODELS_UNAVAILABLE', 'Telephone models are unavailable') }
     },
     get: async (actor: AuthorizedActionContext, agentId: string) => {
-      await accessibleAgent(actor, agentId)
-      const choice = await prisma.agentTelephoneVoice.findUnique({ where: { agentId } })
+      const { agent } = await accessibleAgent(actor, agentId)
+      const choice = parseStoredTelephoneVoice(agent.telephoneVoice)
       return { enabled: choice?.enabled ?? false, provider: choice?.provider ?? null,
         model: choice?.model ?? null, voice: choice?.voice ?? null }
     },
@@ -112,10 +127,18 @@ export const createAgentTelephoneVoice = (deps: VoiceDependencies) => {
           if (!current) throw notFound()
           await assertCanChooseVoice(tx, actor, teamId, current)
           if (choice) {
-            await tx.agentTelephoneVoice.upsert({ where: { agentId },
-              create: { agentId, ...choice }, update: choice })
+            await tx.agent.update({
+              where: { id: agentId },
+              data: { telephoneVoice: { ...choice, updatedAt: new Date().toISOString() } },
+            })
           } else {
-            await tx.agentTelephoneVoice.updateMany({ where: { agentId }, data: { enabled: false } })
+            const existing = parseStoredTelephoneVoice(current.telephoneVoice)
+            if (existing) {
+              await tx.agent.update({
+                where: { id: agentId },
+                data: { telephoneVoice: { ...existing, enabled: false, updatedAt: new Date().toISOString() } },
+              })
+            }
           }
         })
         return body

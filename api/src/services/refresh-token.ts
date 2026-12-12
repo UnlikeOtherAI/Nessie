@@ -104,7 +104,7 @@ type RefreshPreflight =
 
 type RefreshCredentialStore = Pick<
   Prisma.TransactionClient,
-  'uoaSessionCredential' | 'uoaTeamSwitchIntent'
+  'uoaSessionCredential'
 >
 
 const successResult = async (

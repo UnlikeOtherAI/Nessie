@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import type { RefreshTokenRecord } from './refresh-token-family.js'
@@ -24,22 +24,42 @@ export type UoaTeamSwitchIntentRecord = {
   targetTeamId: string
 }
 
-type IntentStore = Pick<Prisma.TransactionClient, 'uoaTeamSwitchIntent'>
+type IntentStore = Pick<Prisma.TransactionClient, 'uoaSessionCredential'>
 
-const intentSelect = {
-  familyId: true,
-  userId: true,
-  providerId: true,
-  subject: true,
-  sourceOrganizationId: true,
-  sourceTeamId: true,
-  sourceTokenVersion: true,
-  sourceGeneration: true,
-  sourceLocalTokenId: true,
-  sourceUpstreamTokenHash: true,
-  targetOrganizationId: true,
-  targetTeamId: true,
-} as const
+const parseIntentRecord = (value: unknown): UoaTeamSwitchIntentRecord | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const row = value as Record<string, unknown>
+  if (
+    typeof row.familyId !== 'string'
+    || typeof row.userId !== 'string'
+    || typeof row.providerId !== 'string'
+    || typeof row.subject !== 'string'
+    || typeof row.sourceOrganizationId !== 'string'
+    || typeof row.sourceTeamId !== 'string'
+    || typeof row.sourceTokenVersion !== 'number'
+    || typeof row.sourceGeneration !== 'number'
+    || typeof row.sourceLocalTokenId !== 'string'
+    || typeof row.sourceUpstreamTokenHash !== 'string'
+    || typeof row.targetOrganizationId !== 'string'
+    || typeof row.targetTeamId !== 'string'
+  ) {
+    return null
+  }
+  return {
+    familyId: row.familyId,
+    userId: row.userId,
+    providerId: row.providerId,
+    subject: row.subject,
+    sourceOrganizationId: row.sourceOrganizationId,
+    sourceTeamId: row.sourceTeamId,
+    sourceTokenVersion: row.sourceTokenVersion,
+    sourceGeneration: row.sourceGeneration,
+    sourceLocalTokenId: row.sourceLocalTokenId,
+    sourceUpstreamTokenHash: row.sourceUpstreamTokenHash,
+    targetOrganizationId: row.targetOrganizationId,
+    targetTeamId: row.targetTeamId,
+  }
+}
 
 export class UoaTeamSwitchError extends Error {
   constructor(
@@ -118,10 +138,11 @@ export const loadUoaTeamSwitchIntent = async (
     presented: RefreshTokenRecord
   },
 ): Promise<UoaTeamSwitchIntentRecord | null> => {
-  const intent = await transaction.uoaTeamSwitchIntent.findUnique({
+  const row = await transaction.uoaSessionCredential.findUnique({
     where: { familyId: input.presented.familyId },
-    select: intentSelect,
-  }) as UoaTeamSwitchIntentRecord | null
+    select: { pendingTeamSwitch: true },
+  })
+  const intent = parseIntentRecord(row?.pendingTeamSwitch)
   if (intent) requireExactSource(intent, input.credential, input.presented)
   return intent
 }
@@ -142,10 +163,11 @@ export const ensureUoaTeamSwitchIntent = async (
       false,
     )
   }
-  const existing = await transaction.uoaTeamSwitchIntent.findUnique({
+  const row = await transaction.uoaSessionCredential.findUnique({
     where: { familyId: input.presented.familyId },
-    select: intentSelect,
-  }) as UoaTeamSwitchIntentRecord | null
+    select: { pendingTeamSwitch: true },
+  })
+  const existing = parseIntentRecord(row?.pendingTeamSwitch)
   if (existing) {
     requireExactSource(existing, input.credential, input.presented)
     if (!targetMatches(existing, input.target)) {
@@ -158,44 +180,52 @@ export const ensureUoaTeamSwitchIntent = async (
     return existing
   }
 
-  return transaction.uoaTeamSwitchIntent.create({
-    data: {
-      familyId: input.credential.familyId,
-      providerId: input.credential.providerId,
-      sourceGeneration: input.credential.generation,
-      sourceLocalTokenId: input.credential.lastLocalTokenId,
-      sourceOrganizationId: sourceIdentity.organizationId,
-      sourceTeamId: sourceIdentity.teamId,
-      sourceTokenVersion: sourceIdentity.tokenVersion!,
-      sourceUpstreamTokenHash: input.credential.refreshTokenHash,
-      subject: sourceIdentity.subject,
-      targetOrganizationId: input.target.organizationId,
-      targetTeamId: input.target.teamId,
-      userId: input.credential.userId,
-    },
-    select: intentSelect,
-  }) as Promise<UoaTeamSwitchIntentRecord>
+  const created: UoaTeamSwitchIntentRecord = {
+    familyId: input.credential.familyId,
+    providerId: input.credential.providerId,
+    sourceGeneration: input.credential.generation,
+    sourceLocalTokenId: input.credential.lastLocalTokenId,
+    sourceOrganizationId: sourceIdentity.organizationId,
+    sourceTeamId: sourceIdentity.teamId,
+    sourceTokenVersion: sourceIdentity.tokenVersion!,
+    sourceUpstreamTokenHash: input.credential.refreshTokenHash,
+    subject: sourceIdentity.subject,
+    targetOrganizationId: input.target.organizationId,
+    targetTeamId: input.target.teamId,
+    userId: input.credential.userId,
+  }
+  await transaction.uoaSessionCredential.update({
+    where: { familyId: input.credential.familyId },
+    data: { pendingTeamSwitch: created },
+  })
+  return created
 }
 
 export const deleteExactUoaTeamSwitchIntent = async (
   transaction: IntentStore,
   intent: UoaTeamSwitchIntentRecord,
 ): Promise<void> => {
-  const deleted = await transaction.uoaTeamSwitchIntent.deleteMany({
-    where: {
-      familyId: intent.familyId,
-      sourceGeneration: intent.sourceGeneration,
-      sourceLocalTokenId: intent.sourceLocalTokenId,
-      sourceUpstreamTokenHash: intent.sourceUpstreamTokenHash,
-      targetOrganizationId: intent.targetOrganizationId,
-      targetTeamId: intent.targetTeamId,
-    },
+  const row = await transaction.uoaSessionCredential.findUnique({
+    where: { familyId: intent.familyId },
+    select: { pendingTeamSwitch: true },
   })
-  if (deleted.count !== 1) {
+  const stored = parseIntentRecord(row?.pendingTeamSwitch)
+  if (
+    !stored
+    || stored.sourceGeneration !== intent.sourceGeneration
+    || stored.sourceLocalTokenId !== intent.sourceLocalTokenId
+    || stored.sourceUpstreamTokenHash !== intent.sourceUpstreamTokenHash
+    || stored.targetOrganizationId !== intent.targetOrganizationId
+    || stored.targetTeamId !== intent.targetTeamId
+  ) {
     throw new UoaRefreshBindingError(
       'The pending UnlikeOtherAI team switch changed during commit.',
     )
   }
+  await transaction.uoaSessionCredential.update({
+    where: { familyId: intent.familyId },
+    data: { pendingTeamSwitch: Prisma.DbNull },
+  })
 }
 
 export const targetFromIntent = (

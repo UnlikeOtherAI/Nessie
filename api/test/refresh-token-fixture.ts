@@ -195,7 +195,29 @@ export class FakeRefreshTokenPrisma {
     },
     findUnique: async (input: { where: { familyId: string } }) => {
       const record = this.uoaCredentials.get(input.where.familyId)
-      return record ? cloneCredential(record) : null
+      if (!record) return null
+      const intent = this.uoaTeamSwitchIntents.get(input.where.familyId) ?? null
+      return { ...cloneCredential(record), pendingTeamSwitch: intent ? cloneIntent(intent) : null }
+    },
+    update: async (input: { where: { familyId: string }; data: { pendingTeamSwitch?: unknown } }) => {
+      const record = this.uoaCredentials.get(input.where.familyId)
+      if (!record) throw new Error('missing UOA credential')
+      if ('pendingTeamSwitch' in input.data) {
+        const value = input.data.pendingTeamSwitch
+        if (value && typeof value === 'object' && 'familyId' in value) {
+          const now = new Date()
+          this.uoaTeamSwitchIntents.set(input.where.familyId, {
+            ...(value as Omit<StoredUoaTeamSwitchIntent, 'createdAt' | 'updatedAt'>),
+            createdAt: now,
+            updatedAt: now,
+          })
+        } else {
+          this.uoaTeamSwitchIntents.delete(input.where.familyId)
+        }
+      }
+      record.updatedAt = new Date()
+      const intent = this.uoaTeamSwitchIntents.get(input.where.familyId) ?? null
+      return { ...cloneCredential(record), pendingTeamSwitch: intent ? cloneIntent(intent) : null }
     },
     updateMany: async (input: UoaUpdateManyInput) => {
       const record = this.uoaCredentials.get(input.where.familyId)

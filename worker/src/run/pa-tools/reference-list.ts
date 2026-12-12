@@ -19,16 +19,16 @@ export const postReferenceList = async (context: BuiltinToolRuntimeContext, inpu
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${clientMessageId}, 0))`
       const existing = await tx.message.findUnique({
         where: { threadId_clientMessageId: { threadId: context.run.threadId, clientMessageId } },
-        select: { referenceList: { select: { messageId: true } } },
+        select: { referenceSources: true },
       })
-      if (existing?.referenceList) return null
+      if (existing?.referenceSources !== null && existing?.referenceSources !== undefined) return null
     }
     const row = await createAgentMessage(tx, run, {
       role: 'assistant', agentId: context.agentId, threadId: context.run.threadId, clientMessageId,
       content: fallback[sources.kind], metadata: { referenceList: { schemaVersion: 1, kind: sources.kind } },
       ...(run.replyRootMessageId ? { rootMessageId: run.replyRootMessageId } : {}),
     })
-    await tx.messageReferenceList.create({ data: { messageId: row.id, sources } })
+    await tx.message.update({ where: { id: row.id }, data: { referenceSources: sources } })
     const reply = await applyRunReplyBookkeeping(tx, run, row.createdAt)
     return { row, reply }
   })

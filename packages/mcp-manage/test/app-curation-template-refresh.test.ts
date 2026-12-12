@@ -20,7 +20,7 @@ const fixture = (reviewed: boolean) => {
     findFirst: async () => entry,
     updateMany: async (write: Record<string, unknown>) => { writes.push(write); return { count: 1 } },
     update: async () => entry,
-  }, mcpServerHealth: { upsert: async () => ({}) },
+  },
   mcpServerInstance: { findUnique: async () => instance },
   mcpServerCredentialOverride: { findUnique: async () => null },
   } as unknown as PrismaClient

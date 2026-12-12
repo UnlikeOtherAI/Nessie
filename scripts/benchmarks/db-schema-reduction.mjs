@@ -64,6 +64,7 @@ DECLARE
   v_has_tokens boolean;
   v_has_receipts boolean;
   v_has_fin_mail boolean;
+  v_has_inlined_satellites boolean;
   v_org uuid := gen_random_uuid();
   v_user uuid := gen_random_uuid();
   v_team uuid := gen_random_uuid();
@@ -71,6 +72,7 @@ DECLARE
   v_task uuid := gen_random_uuid();
   v_exec uuid := gen_random_uuid();
   v_host uuid := gen_random_uuid();
+  v_agent uuid := gen_random_uuid();
   v_warmup int := 100;
   v_iters int := 500;
   v_samples double precision[];
@@ -83,12 +85,16 @@ BEGIN
   SELECT EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='ephemeral_auth_tokens') INTO v_has_tokens;
   SELECT EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='operation_receipts') INTO v_has_receipts;
   SELECT EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='finance_native_mail_deliveries') INTO v_has_fin_mail;
+  SELECT NOT EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='team_custom_domains') INTO v_has_inlined_satellites;
 
   INSERT INTO organizations (id, name, updated_at) VALUES (v_org, 'Bench Org', now());
   INSERT INTO users (id, email, display_name, updated_at) VALUES (v_user, 'bench@example.com', 'Bench', now());
+  INSERT INTO organization_members (id, organization_id, user_id, role) VALUES (gen_random_uuid(), v_org, v_user, 'owner');
   INSERT INTO projects (id, name, organization_id, updated_at) VALUES (v_proj, 'Bench Proj', v_org, now());
   INSERT INTO teams (id, name, project_id, updated_at) VALUES (v_team, 'Bench Team', v_proj, now());
   UPDATE projects SET team_id = v_team WHERE id = v_proj;
+  INSERT INTO agents (id, organization_id, team_id, project_id, owner_user_id, name, updated_at)
+    VALUES (v_agent, v_org, v_team, v_proj, v_user, 'Bench Agent', now());
   INSERT INTO tasks (id, organization_id, project_id, team_id, title, updated_at) VALUES (v_task, v_org, v_proj, v_team, 'Bench Task', now());
   INSERT INTO executors (id, organization_id, scope_kind, pairing_owner_user_id, label, machine_public_key, machine_key_fingerprint, updated_at)
     VALUES (v_exec, v_org, 'organization', v_user, 'bench-exec', 'pk', 'fp', now());
@@ -368,6 +374,82 @@ BEGIN
       IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
     END LOOP;
     PERFORM pg_temp.record_bench('receipt_dedupe_insert', 'legacy', v_samples);
+  END IF;
+
+  -- ========================================================================
+  -- 4. WAVE 2B INLINED 1:1 SATELLITES (agent voice + team custom domain + banner)
+  -- ========================================================================
+  IF v_has_inlined_satellites THEN
+    UPDATE teams SET custom_domain_hostname = 'app.bench.example', custom_domain_challenge = 'c1',
+      custom_domain_active_hostname = 'app.bench.example', custom_domain_active_challenge = 'c1'
+    WHERE id = v_team;
+    UPDATE agents SET telephone_voice = '{"enabled":true,"provider":"openai","model":"gpt-realtime","voice":"alloy"}'::jsonb
+    WHERE id = v_agent;
+    INSERT INTO system_cursors (namespace, scope_key, metadata, updated_at)
+    VALUES ('platform_banner', 'current', '{"text":"Hi","linkUrl":null,"active":true,"revision":"r1"}'::jsonb, now())
+    ON CONFLICT (namespace, scope_key) DO UPDATE SET metadata = EXCLUDED.metadata, updated_at = now();
+
+    v_samples := ARRAY[]::double precision[];
+    FOR i IN 1..(v_warmup + v_iters) LOOP
+      v_t0 := clock_timestamp();
+      PERFORM id, telephone_voice FROM agents WHERE id = v_agent;
+      v_dt := extract(epoch FROM (clock_timestamp() - v_t0)) * 1000.0;
+      IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
+    END LOOP;
+    PERFORM pg_temp.record_bench('satellite_agent_voice_read', 'unified', v_samples);
+
+    v_samples := ARRAY[]::double precision[];
+    FOR i IN 1..(v_warmup + v_iters) LOOP
+      v_t0 := clock_timestamp();
+      PERFORM id, external_team_id, custom_domain_active_challenge FROM teams WHERE custom_domain_active_hostname = 'app.bench.example';
+      v_dt := extract(epoch FROM (clock_timestamp() - v_t0)) * 1000.0;
+      IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
+    END LOOP;
+    PERFORM pg_temp.record_bench('satellite_team_domain_lookup', 'unified', v_samples);
+
+    v_samples := ARRAY[]::double precision[];
+    FOR i IN 1..(v_warmup + v_iters) LOOP
+      v_t0 := clock_timestamp();
+      PERFORM metadata FROM system_cursors WHERE namespace = 'platform_banner' AND scope_key = 'current';
+      v_dt := extract(epoch FROM (clock_timestamp() - v_t0)) * 1000.0;
+      IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
+    END LOOP;
+    PERFORM pg_temp.record_bench('satellite_banner_read', 'unified', v_samples);
+  ELSE
+    INSERT INTO team_custom_domains (team_id, hostname, challenge, active_hostname, active_challenge)
+    VALUES (v_team, 'app.bench.example', 'c1', 'app.bench.example', 'c1');
+    INSERT INTO agent_telephone_voice (agent_id, provider, model, voice, enabled, updated_at)
+    VALUES (v_agent, 'openai', 'gpt-realtime', 'alloy', true, now());
+    INSERT INTO platform_banners (id, text, link_url, active, revision, updated_at)
+    VALUES ('current', 'Hi', NULL, true, gen_random_uuid(), now())
+    ON CONFLICT (id) DO NOTHING;
+
+    v_samples := ARRAY[]::double precision[];
+    FOR i IN 1..(v_warmup + v_iters) LOOP
+      v_t0 := clock_timestamp();
+      PERFORM a.id, v.provider, v.model, v.voice, v.enabled FROM agents a LEFT JOIN agent_telephone_voice v ON v.agent_id = a.id WHERE a.id = v_agent;
+      v_dt := extract(epoch FROM (clock_timestamp() - v_t0)) * 1000.0;
+      IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
+    END LOOP;
+    PERFORM pg_temp.record_bench('satellite_agent_voice_read', 'legacy', v_samples);
+
+    v_samples := ARRAY[]::double precision[];
+    FOR i IN 1..(v_warmup + v_iters) LOOP
+      v_t0 := clock_timestamp();
+      PERFORM t.id, t.external_team_id, d.active_challenge FROM team_custom_domains d JOIN teams t ON t.id = d.team_id WHERE d.active_hostname = 'app.bench.example';
+      v_dt := extract(epoch FROM (clock_timestamp() - v_t0)) * 1000.0;
+      IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
+    END LOOP;
+    PERFORM pg_temp.record_bench('satellite_team_domain_lookup', 'legacy', v_samples);
+
+    v_samples := ARRAY[]::double precision[];
+    FOR i IN 1..(v_warmup + v_iters) LOOP
+      v_t0 := clock_timestamp();
+      PERFORM text, link_url, active, revision FROM platform_banners WHERE id = 'current';
+      v_dt := extract(epoch FROM (clock_timestamp() - v_t0)) * 1000.0;
+      IF i > v_warmup THEN v_samples := array_append(v_samples, v_dt); END IF;
+    END LOOP;
+    PERFORM pg_temp.record_bench('satellite_banner_read', 'legacy', v_samples);
   END IF;
 END $$;
 

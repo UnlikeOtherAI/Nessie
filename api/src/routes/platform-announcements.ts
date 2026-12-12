@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { SYSTEM_CURSOR_NAMESPACE } from '@nessie/db'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -118,28 +119,58 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return version
   }
 
+  const readBanner = async () => {
+    const row = await prisma.systemCursor.findUnique({
+      where: {
+        namespace_scopeKey: {
+          namespace: SYSTEM_CURSOR_NAMESPACE.PLATFORM_BANNER,
+          scopeKey: 'current',
+        },
+      },
+    })
+    const meta = row?.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+      ? row.metadata as Record<string, unknown>
+      : null
+    if (!row || !meta || typeof meta.text !== 'string') return null
+    return {
+      id: 'current',
+      text: meta.text,
+      linkUrl: typeof meta.linkUrl === 'string' ? meta.linkUrl : null,
+      active: Boolean(meta.active),
+      revision: typeof meta.revision === 'string' ? meta.revision : randomUUID(),
+      updatedAt: row.updatedAt,
+    }
+  }
+
   app.get('/api/announcements/banner', async (request, reply) => {
     if (!reader(request, reply)) return reply
-    const banner = await prisma.platformBanner.findUnique({ where: { id: 'current' } })
+    const banner = await readBanner()
     return createApiResponse(banner?.active ? banner : null)
   })
 
   app.get('/api/news', async (request, reply) => {
     const userId = reader(request, reply)
     if (!userId) return reply
-    const [articles, state] = await Promise.all([
+    const [articles, user] = await Promise.all([
       prisma.platformNewsArticle.findMany({
         where: { publicationVersion: { not: null } },
         orderBy: { publicationVersion: 'desc' },
+        select: {
+          id: true, title: true, body: true, imageUrl: true, youtubeUrl: true,
+          publishedAt: true, publicationVersion: true, createdAt: true, updatedAt: true,
+        },
       }),
-      prisma.platformNewsReadState.findUnique({ where: { userId } }),
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { platformNewsLastSeenVersion: true, platformNewsNotificationsMuted: true },
+      }),
     ])
     const unreadCount = articles.filter((article) =>
-      (article.publicationVersion ?? 0) > (state?.lastSeenPublicationVersion ?? 0)).length
+      (article.publicationVersion ?? 0) > (user?.platformNewsLastSeenVersion ?? 0)).length
     return createApiResponse({
       articles: articles.map(articleForWire),
       unreadCount,
-      notificationsMuted: state?.notificationsMuted ?? false,
+      notificationsMuted: user?.platformNewsNotificationsMuted ?? false,
     })
   })
 
@@ -149,16 +180,16 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     if (!params) return reply
     const article = await prisma.platformNewsArticle.findUnique({
       where: { id: params.id },
-      select: { publishedAt: true, image: { select: { mime: true, bytes: true } } },
+      select: { publishedAt: true, imageMime: true, imageBytes: true },
     })
-    if (!article?.publishedAt || !article.image) {
+    if (!article?.publishedAt || !article.imageMime || !article.imageBytes) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'News image not found')
     }
-    reply.header('content-type', article.image.mime)
-    reply.header('content-length', article.image.bytes.length)
+    reply.header('content-type', article.imageMime)
+    reply.header('content-length', article.imageBytes.length)
     reply.header('cache-control', 'private, max-age=60')
     reply.header('x-content-type-options', 'nosniff')
-    return reply.send(Buffer.from(article.image.bytes))
+    return reply.send(Buffer.from(article.imageBytes))
   })
 
   app.post('/api/news/read', async (request, reply) => {
@@ -173,13 +204,9 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     })
     const readThrough = Math.min(body.throughVersion, latest?.publicationVersion ?? 0)
     await prisma.$executeRaw`
-      INSERT INTO platform_news_read_states (user_id, last_seen_publication_version)
-      VALUES (${userId}::uuid, ${readThrough})
-      ON CONFLICT (user_id) DO UPDATE
-      SET last_seen_publication_version = GREATEST(
-        platform_news_read_states.last_seen_publication_version,
-        EXCLUDED.last_seen_publication_version
-      )
+      UPDATE users
+      SET platform_news_last_seen_version = GREATEST(platform_news_last_seen_version, ${readThrough})
+      WHERE id = ${userId}::uuid
     `
     return createApiResponse({ readThrough })
   })
@@ -189,20 +216,24 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     if (!userId) return reply
     const body = parseInput(PreferencesInput, request.body, reply)
     if (!body) return reply
-    const state = await prisma.platformNewsReadState.upsert({
-      where: { userId },
-      create: { userId, notificationsMuted: body.notificationsMuted },
-      update: { notificationsMuted: body.notificationsMuted },
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data: { platformNewsNotificationsMuted: body.notificationsMuted },
+      select: { platformNewsNotificationsMuted: true },
     })
-    return createApiResponse({ notificationsMuted: state.notificationsMuted })
+    return createApiResponse({ notificationsMuted: updated.platformNewsNotificationsMuted })
   })
 
   app.get('/api/platform/announcements', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const [banner, articles] = await Promise.all([
-      prisma.platformBanner.findUnique({ where: { id: 'current' } }),
+      readBanner(),
       prisma.platformNewsArticle.findMany({
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        select: {
+          id: true, title: true, body: true, imageUrl: true, youtubeUrl: true,
+          publishedAt: true, publicationVersion: true, createdAt: true, updatedAt: true,
+        },
       }),
     ])
     return createApiResponse({ banner, articles: articles.map(articleForWire) })
@@ -212,12 +243,23 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     if (!(await operator(request, reply))) return reply
     const body = parseInput(BannerInput, request.body, reply)
     if (!body) return reply
-    const banner = await prisma.platformBanner.upsert({
-      where: { id: 'current' },
-      create: { id: 'current', ...body, revision: randomUUID() },
-      update: { ...body, revision: randomUUID() },
+    const revision = randomUUID()
+    const metadata = { text: body.text, linkUrl: body.linkUrl, active: body.active, revision }
+    const saved = await prisma.systemCursor.upsert({
+      where: {
+        namespace_scopeKey: {
+          namespace: SYSTEM_CURSOR_NAMESPACE.PLATFORM_BANNER,
+          scopeKey: 'current',
+        },
+      },
+      create: {
+        namespace: SYSTEM_CURSOR_NAMESPACE.PLATFORM_BANNER,
+        scopeKey: 'current',
+        metadata,
+      },
+      update: { metadata },
     })
-    return createApiResponse(banner)
+    return createApiResponse({ id: 'current', ...metadata, updatedAt: saved.updatedAt })
   })
 
   app.post('/api/platform/announcements/news', async (request, reply) => {
@@ -255,14 +297,10 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     }
     const imageUrl = `/api/news/${article.id}/image`
     const imageBytes = Uint8Array.from(bytes)
-    await prisma.$transaction([
-      prisma.platformNewsImage.upsert({
-        where: { articleId: article.id },
-        create: { articleId: article.id, mime, bytes: imageBytes },
-        update: { mime, bytes: imageBytes },
-      }),
-      prisma.platformNewsArticle.update({ where: { id: article.id }, data: { imageUrl } }),
-    ])
+    await prisma.platformNewsArticle.update({
+      where: { id: article.id },
+      data: { imageUrl, imageMime: mime, imageBytes },
+    })
     return createApiResponse({ imageUrl })
   })
 

@@ -76,11 +76,11 @@ export const registerTenantHostRoutes = (
         const host = teamHostBaseDomain && customHostname(query.data.domain, teamHostBaseDomain)
         const target = process.env.NESSIE_CUSTOM_DOMAIN_TARGET?.trim().toLowerCase()
         if (!host || !target) return refuse()
-        const binding = await prisma.teamCustomDomain.findUnique({ where: { activeHostname: host },
-          select: { activeChallenge: true, team: { select: { externalTeamId: true } } } })
-        const id = binding?.team.externalTeamId
-        if (!binding?.activeChallenge || !id) return refuse()
-        const dns = await checkCustomDomainDns(host, target, binding.activeChallenge)
+        const binding = await prisma.team.findUnique({ where: { customDomainActiveHostname: host },
+          select: { customDomainActiveChallenge: true, externalTeamId: true } })
+        const id = binding?.externalTeamId
+        if (!binding?.customDomainActiveChallenge || !id) return refuse()
+        const dns = await checkCustomDomainDns(host, target, binding.customDomainActiveChallenge)
         if (!dns.ownership || !dns.routing || !await teamHasTenantHost(prisma, id)) return refuse()
         return await resolveUoaTeamAddress({ teamId: id }, rosterDeps) ? reply.code(204).send() : refuse()
       }

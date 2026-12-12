@@ -16,6 +16,7 @@ export const OPERATION_RECEIPT_SCOPE = {
   BOARD_WATCH_NOTIFICATION: 'board_watch_notification',
   CRM_WATCH_DELIVERY: 'crm_watch_delivery',
   WEBSITE_CHAT_WELCOME_CLAIM: 'website_chat_welcome_claim',
+  EMAIL_TRIGGER_REPLY_OWNER: 'email_trigger_reply_owner',
 } as const
 
 export type OperationReceiptScope =

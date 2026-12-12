@@ -11,6 +11,31 @@ import type { RouteDeps } from './types.js'
 const endpoint = '/api/team/custom-domain'
 const input = z.object({ hostname: z.string().min(1).max(254) }).strict()
 
+const domainSelect = {
+  id: true,
+  customDomainHostname: true,
+  customDomainChallenge: true,
+  customDomainActiveHostname: true,
+  customDomainActiveChallenge: true,
+} as const
+
+const toTeamCustomDomain = (row: {
+  id: string
+  customDomainHostname: string | null
+  customDomainChallenge: string | null
+  customDomainActiveHostname: string | null
+  customDomainActiveChallenge: string | null
+} | null) =>
+  row?.customDomainHostname && row.customDomainChallenge
+    ? {
+        teamId: row.id,
+        hostname: row.customDomainHostname,
+        challenge: row.customDomainChallenge,
+        activeHostname: row.customDomainActiveHostname,
+        activeChallenge: row.customDomainActiveChallenge,
+      }
+    : null
+
 export function registerCustomDomainRoutes(app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps) {
   const { prisma, teamHostBaseDomain } = deps
   const address = (externalTeamId: string) =>
@@ -43,7 +68,7 @@ export function registerCustomDomainRoutes(app: FastifyInstance, deps: RouteDeps
   app.get(endpoint, async (request, reply) => {
     const team = await context(request, reply)
     if (!team) return reply
-    const domain = await prisma.teamCustomDomain.findUnique({ where: { teamId: team.teamId } })
+    const domain = toTeamCustomDomain(await prisma.team.findUnique({ where: { id: team.teamId }, select: domainSelect }))
     return createApiResponse({ domain, target: team.target, canonical: team.canonical })
   })
 
@@ -58,12 +83,14 @@ export function registerCustomDomainRoutes(app: FastifyInstance, deps: RouteDeps
     // A repeated save keeps the proof. Keep serving the old name while its replacement is pending.
     const domain = await prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM teams WHERE id = ${team.teamId}::uuid FOR UPDATE`
-      const where = { teamId: team.teamId }
-      const current = await tx.teamCustomDomain.findUnique({ where })
+      const current = toTeamCustomDomain(await tx.team.findUnique({ where: { id: team.teamId }, select: domainSelect }))
       if (current?.hostname === hostname) return current
-      return tx.teamCustomDomain.upsert({
-        where, create: { ...where, hostname, challenge }, update: { hostname, challenge },
+      const updated = await tx.team.update({
+        where: { id: team.teamId },
+        data: { customDomainHostname: hostname, customDomainChallenge: challenge },
+        select: domainSelect,
       })
+      return toTeamCustomDomain(updated)
     })
     return createApiResponse({ domain, target: team.target, canonical: team.canonical })
   })
@@ -71,16 +98,16 @@ export function registerCustomDomainRoutes(app: FastifyInstance, deps: RouteDeps
   app.post(endpoint + '/test', async (request, reply) => {
     const team = await context(request, reply)
     if (!team) return reply
-    const saved = await prisma.teamCustomDomain.findUnique({ where: { teamId: team.teamId } })
+    const saved = toTeamCustomDomain(await prisma.team.findUnique({ where: { id: team.teamId }, select: domainSelect }))
     if (!saved) return sendApiError(reply, 404, 'DOMAIN_NOT_CONFIGURED', 'Save a domain before testing its DNS.')
     let result
     try { result = await checkCustomDomainDns(saved.hostname, team.target, saved.challenge) }
     catch { return sendApiError(reply, 503, 'DNS_UNAVAILABLE', 'DNS could not answer. Try again shortly.') }
     if (result.ownership && result.routing) {
       try {
-        const updated = await prisma.teamCustomDomain.updateMany({
-          where: { teamId: team.teamId, hostname: saved.hostname, challenge: saved.challenge },
-          data: { activeHostname: saved.hostname, activeChallenge: saved.challenge },
+        const updated = await prisma.team.updateMany({
+          where: { id: team.teamId, customDomainHostname: saved.hostname, customDomainChallenge: saved.challenge },
+          data: { customDomainActiveHostname: saved.hostname, customDomainActiveChallenge: saved.challenge },
         })
         if (!updated.count) return sendApiError(reply, 409, 'DOMAIN_CHANGED', 'The saved domain changed. Test it again.')
       } catch (error) {
@@ -95,7 +122,15 @@ export function registerCustomDomainRoutes(app: FastifyInstance, deps: RouteDeps
   app.delete(endpoint, async (request, reply) => {
     const team = await context(request, reply)
     if (!team) return reply
-    await prisma.teamCustomDomain.deleteMany({ where: { teamId: team.teamId } })
+    await prisma.team.updateMany({
+      where: { id: team.teamId },
+      data: {
+        customDomainHostname: null,
+        customDomainChallenge: null,
+        customDomainActiveHostname: null,
+        customDomainActiveChallenge: null,
+      },
+    })
     return createApiResponse({ domain: null, target: team.target, canonical: team.canonical })
   })
 
@@ -104,9 +139,9 @@ export function registerCustomDomainRoutes(app: FastifyInstance, deps: RouteDeps
     const query = z.object({ host: z.string().max(254) }).safeParse(request.query)
     const host = query.success && teamHostBaseDomain && customHostname(query.data.host, teamHostBaseDomain)
     if (!host) return reply.code(404).send()
-    const binding = await prisma.teamCustomDomain.findUnique({ where: { activeHostname: host },
-      select: { team: { select: { externalTeamId: true } } } })
-    const id = binding?.team.externalTeamId
+    const binding = await prisma.team.findUnique({ where: { customDomainActiveHostname: host },
+      select: { externalTeamId: true } })
+    const id = binding?.externalTeamId
     const url = id && await teamHasTenantHost(prisma, id) && await address(id)
     if (!url) return reply.code(404).send()
     return reply.header('Cache-Control', 'no-store').header('Referrer-Policy', 'no-referrer')

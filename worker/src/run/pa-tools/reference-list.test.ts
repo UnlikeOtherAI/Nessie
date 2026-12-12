@@ -17,13 +17,16 @@ test('posting stores private locators separately, publishes a generic twin, and 
   const tx = {
     $executeRaw: async () => 1,
     message: {
-      findUnique: async () => stored.length ? { referenceList: { messageId } } : null,
+      findUnique: async () => stored.length ? { referenceSources: stored[0] } : null,
       create: async ({ data }: { data: (typeof messages)[number] }) => {
         messages.push(data)
         return { id: messageId, ...data, createdAt: new Date() }
       },
+      update: async ({ where, data }: { where: { id: string }; data: { referenceSources: unknown } }) => {
+        stored.push({ messageId: where.id, sources: data.referenceSources })
+        return { id: where.id }
+      },
     },
-    messageReferenceList: { create: async ({ data }: { data: unknown }) => { stored.push(data) } },
   }
   const context = { agentId, run, channel, toolCallId: 'search-result',
     runContext: { run, channel, agent: { id: agentId },

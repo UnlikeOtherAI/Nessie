@@ -1433,7 +1433,8 @@ model User {
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureValues EmailSignatureValue[]
   kelpieJobs KelpieJob[]
-  newsReadState                         PlatformNewsReadState?
+  platformNewsLastSeenVersion           Int                                    @default(0) @map("platform_news_last_seen_version")
+  platformNewsNotificationsMuted        Boolean                                @default(false) @map("platform_news_notifications_muted")
   conversationSuggestions AgentConversationSuggestions[]
   executorSessionShares ExecutorHostSessionShare[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
@@ -1524,7 +1525,6 @@ model User {
   agentAccessCredentials                AgentAccessCredential[]                @relation("AgentAccessCredentialUser")
   agentAuthorizationApprovals           AgentAuthorizationRequest[]            @relation("AgentAuthorizationApprover")
   uoaSessionCredentials                 UoaSessionCredential[]
-  uoaTeamSwitchIntents                  UoaTeamSwitchIntent[]
   productAccountLinks                   ProductAccountLink[]
   productTeamEnablements                ProductTeamEnablement[]
   productIntegrationRuns                ProductIntegrationRun[]
@@ -1570,52 +1570,21 @@ model User {
   websiteChatWelcomePublishedFor CommsWebsiteChatWidget[] @relation("WebsiteChatWelcomePublisher")
 }
 
-// Instance-wide operator content. Neither row carries an organisation id:
-// every signed-in account on this installation sees the same publication.
-model PlatformBanner {
-  id        String   @id @default("current")
-  text      String
-  linkUrl   String?  @map("link_url")
-  active    Boolean  @default(false)
-  revision  String   @default(uuid()) @db.Uuid
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@map("platform_banners")
-}
-
 model PlatformNewsArticle {
   id                 String    @id @default(uuid()) @db.Uuid
   title              String
   body               String
   imageUrl           String?   @map("image_url")
+  imageMime          String?   @map("image_mime")
+  imageBytes         Bytes?    @map("image_bytes") @db.ByteA
   youtubeUrl         String?   @map("youtube_url")
   publishedAt        DateTime? @map("published_at")
   publicationVersion Int?      @map("publication_version")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
-  image              PlatformNewsImage?
 
   @@index([publicationVersion])
   @@map("platform_news_articles")
-}
-
-model PlatformNewsImage {
-  articleId String              @id @map("article_id") @db.Uuid
-  mime      String
-  bytes     Bytes               @db.ByteA
-  article   PlatformNewsArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
-
-  @@map("platform_news_images")
-}
-
-// One marker per account across all of its organisations and devices.
-model PlatformNewsReadState {
-  userId                     String  @id @map("user_id") @db.Uuid
-  lastSeenPublicationVersion Int     @default(0) @map("last_seen_publication_version")
-  notificationsMuted         Boolean @default(false) @map("notifications_muted")
-  user                       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("platform_news_read_states")
 }
 
 /// Unified operational cursor, watermark, monotonic counter, and sequence fence
@@ -1764,7 +1733,7 @@ model UoaSessionCredential {
   updatedAt              DateTime             @updatedAt @map("updated_at")
   user                   User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   lastLocalToken         RefreshToken         @relation("UoaSessionLocalToken", fields: [lastLocalTokenId], references: [id], onDelete: Cascade)
-  teamSwitchIntent       UoaTeamSwitchIntent?
+  pendingTeamSwitch      Json?                @map("pending_team_switch") @db.JsonB
 
   @@index([userId])
   @@map("uoa_session_credentials")
@@ -1818,32 +1787,6 @@ model UoaRevocationReceipt {
   @@map("uoa_revocation_receipts")
 }
 
-/// One crash-recoverable team rescope request for a UOA refresh family.
-/// Its source fields bind the requested target to the exact encrypted upstream
-/// credential and local cookie that authorized it. The row is deleted only by
-/// the atomic rescope commit, an explicit safe upstream refusal, or family revocation.
-model UoaTeamSwitchIntent {
-  familyId                String               @id @map("family_id") @db.Uuid
-  userId                  String               @map("user_id") @db.Uuid
-  providerId              String               @map("provider_id")
-  subject                 String
-  sourceOrganizationId    String               @map("source_organization_id")
-  sourceTeamId            String               @map("source_team_id")
-  sourceTokenVersion      Int                  @map("source_token_version")
-  sourceGeneration        Int                  @map("source_generation")
-  sourceLocalTokenId      String               @map("source_local_token_id") @db.Uuid
-  sourceUpstreamTokenHash String               @map("source_upstream_token_hash")
-  targetOrganizationId    String               @map("target_organization_id")
-  targetTeamId            String               @map("target_team_id")
-  createdAt               DateTime             @default(now()) @map("created_at")
-  updatedAt               DateTime             @updatedAt @map("updated_at")
-  user                    User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  credential              UoaSessionCredential @relation(fields: [familyId], references: [familyId], onDelete: Cascade)
-
-  @@index([userId])
-  @@map("uoa_team_switch_intents")
-}
-
 model Organization {
   operationReceipts OperationReceipt[]
   financeCashBooks FinanceCashBook[]
@@ -1895,7 +1838,6 @@ model Organization {
   newsletterSettings NewsletterSettings[]
   messageTemplates MessageTemplate[]
   outreachBatches OutreachBatch[]
-  outreachSettings OutreachSettings[]
   outboxRequests OutboxRequest[]
   newsletterAssets NewsletterAsset[]
   newsletterSignupForms NewsletterSignupForm[]
@@ -3150,17 +3092,6 @@ model ProjectMember {
   @@map("project_members")
 }
 
-model TeamCustomDomain {
-  teamId         String  @id @map("team_id") @db.Uuid
-  team           Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  hostname       String
-  challenge      String
-  activeHostname String? @unique @map("active_hostname")
-  activeChallenge String? @map("active_challenge")
-
-  @@map("team_custom_domains")
-}
-
 model TeamSectionRule {
   teamId  String  @map("team_id") @db.Uuid
   subject String
@@ -3175,7 +3106,11 @@ model TeamSectionRule {
 model Team {
   pairedT3LaunchGrants T3PairedLaunchGrant[]
   sectionRules TeamSectionRule[]
-  customDomain TeamCustomDomain?
+  customDomainHostname        String? @map("custom_domain_hostname")
+  customDomainChallenge       String? @map("custom_domain_challenge")
+  customDomainActiveHostname  String? @unique @map("custom_domain_active_hostname")
+  customDomainActiveChallenge String? @map("custom_domain_active_challenge")
+  outreachSettings            Json?   @map("outreach_settings") @db.JsonB
   namedEmailSignatures NamedEmailSignature[]
   emailSignatureChoices EmailSignatureChoice[]
   financeCashBooks FinanceCashBook[]
@@ -3219,7 +3154,6 @@ model Team {
   newsletterSettings NewsletterSettings?
   messageTemplates MessageTemplate[]
   outreachBatches OutreachBatch[]
-  outreachSettings OutreachSettings?
   outboxRequests OutboxRequest[]
   newsletterAssets NewsletterAsset[]
   newsletterSignupForms NewsletterSignupForm[]
@@ -4142,7 +4076,7 @@ enum MessageEmbeddingSource {
 }
 
 model Message {
-  referenceList MessageReferenceList?
+  referenceSources Json? @map("reference_sources") @db.JsonB
   /// Server-derived optional embedding provenance; omission never downgrades.
   embeddingSource MessageEmbeddingSource? @map("embedding_source")
   // One validated channel-classification outcome, reused on queue redelivery.
@@ -4214,15 +4148,6 @@ model Message {
   @@index([agentId, createdAt(sort: Desc), id(sort: Desc)], map: "messages_agent_id_created_at_id_keyset_idx")
   @@index([rootMessageId, createdAt])
   @@map("messages")
-}
-
-// Private source locators. Feed and search projections only see the public marker.
-model MessageReferenceList {
-  messageId String  @id @map("message_id") @db.Uuid
-  sources   Json    @db.JsonB
-  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
-
-  @@map("message_reference_lists")
 }
 
 /// A derived semantic projection of the canonical Message.  It intentionally
@@ -4467,7 +4392,7 @@ model Favorite {
 model Agent {
   sponsoredT3LaunchGrants T3PairedLaunchGrant[]
   crmRecordWatches CommsCrmRecordWatch[]
-  telephoneVoice                 AgentTelephoneVoice?
+  telephoneVoice                 Json?                           @map("telephone_voice") @db.JsonB
   siteAgentInstallation SiteAgentInstallation?
   skillPolicy AgentSkillPolicy?
   skillSelections AgentSkillSelection[]
@@ -4679,7 +4604,7 @@ model Agent {
   taskCommentsAuthored TaskComment[] @relation("TaskCommentAgentAuthor")
   newsletterCampaigns NewsletterCampaign[] @relation("NewsletterCampaignAgent")
   newsletterDefaultFor NewsletterSettings[] @relation("NewsletterSettingsAgent")
-  newsletterLists NewsletterListAgent[] @relation("NewsletterListAgent")
+  newsletterLists CommsContactList[] @relation("CommsContactListDefaultAgent")
   outreachBatchesProposed OutreachBatch[] @relation("OutreachBatchProposer")
   outboxRequests OutboxRequest[] @relation("OutboxRequestAgent")
 
@@ -4695,19 +4620,6 @@ model Agent {
   @@index([organizationId, visibility, ownerUserId], map: "agents_org_visibility_owner_idx")
   @@map("agents")
   websiteChatSupportFor CommsWebsiteChatWidget[]
-}
-
-/// A separate live-telephone model choice. The agent's ordinary text model and
-/// existing Gemini device-call voice remain independent of this setting.
-model AgentTelephoneVoice {
-  agentId String @id @map("agent_id") @db.Uuid
-  provider String
-  model String
-  voice String
-  enabled Boolean @default(true)
-  updatedAt DateTime @updatedAt @map("updated_at")
-  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  @@map("agent_telephone_voice")
 }
 
 /// One draft product installation owns exactly one agent. It is deliberately
@@ -6266,7 +6178,6 @@ model AgentTrigger {
   mcpDependencies          AgentTriggerMcpDependency[]
   subjectThreads           AgentTriggerSubjectThread[]
   emailReplyConsents       EmailTriggerReplyConsent[]
-  emailReplyOwners         EmailTriggerReplyOwner[]
 
   @@index([agentId, createdAt])
   @@index([agentId, enabled, status])
@@ -7307,7 +7218,9 @@ model McpCatalogEntry {
   reviewer              User?                       @relation("McpCatalogReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
   instances             McpServerInstance[]
   integratedProducts    IntegratedProduct[]
-  health                McpServerHealth?
+  health                Json?                       @db.JsonB
+  healthReachable       Boolean?                    @map("health_reachable")
+  healthCheckedAt       DateTime?                   @map("health_checked_at")
   appConnectionRequests AgentAppConnectionRequest[]
   organizationLocks     McpCatalogOrganizationLock[]
 
@@ -7388,26 +7301,6 @@ model McpRegistrySyncRun {
   @@index([completedAt])
   @@index([source, successfulAt])
   @@map("mcp_registry_sync_runs")
-}
-
-/// Last known reachability of an app's advertised endpoint. Deliberately a
-/// side table and never awaited by a catalogue read: health must not be able
-/// to slow or fail the store rendering.
-model McpServerHealth {
-  catalogEntryId           String   @id @map("catalog_entry_id") @db.Uuid
-  reachable                Boolean  @default(false)
-  initializationSuccessful Boolean  @default(false) @map("initialization_successful")
-  latencyMs                Int?     @map("latency_ms")
-  toolCount                Int?     @map("tool_count")
-  resourceCount            Int?     @map("resource_count")
-  promptCount              Int?     @map("prompt_count")
-  checkedAt                DateTime @default(now()) @map("checked_at")
-  error                    String?
-
-  catalogEntry McpCatalogEntry @relation(fields: [catalogEntryId], references: [id], onDelete: Cascade)
-
-  @@index([checkedAt])
-  @@map("mcp_server_health")
 }
 
 // ─── The Agent Store ───
@@ -8297,7 +8190,7 @@ model Executor {
   availabilityCandidates ExecutorAvailabilityCandidate[]
   conversationLeases     ExecutorConversationLease[]
   codingSessionCloses    ExecutorCodingSessionCloseRequest[]
-  closeInventory         ExecutorCodingCloseInventory?
+  codingCloseInventory   Json?                           @map("coding_close_inventory") @db.JsonB
   codingSessionSources   ExecutorCodingSessionSource[]
   sessionViews           ExecutorHostSession[]
   browserCookieImports   BrowserCookieImport[]
@@ -9533,20 +9426,6 @@ model ExecutorCodingSessionCloseRequest {
 
   @@index([executorId, resolvedAt, createdAt])
   @@map("executor_coding_session_close_requests")
-}
-
-/// Progress of the signed daemon's acknowledged, serial inventory pages while withdrawals are pending.
-model ExecutorCodingCloseInventory {
-  executorId      String @id @map("executor_id") @db.Uuid
-  executor        Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
-  connectionEpoch BigInt @map("connection_epoch")
-  inventoryId     String @map("inventory_id") @db.Uuid
-  observedAt      DateTime @map("observed_at")
-  previousAt      DateTime? @map("previous_at")
-  receivedRows    Int @map("received_rows")
-  confirmedAfter  DateTime? @map("confirmed_after")
-
-  @@map("executor_coding_close_inventories")
 }
 
 /// Original product-specific native grants survive run and binding retention.
@@ -11333,9 +11212,9 @@ model Attachment {
   agentListingPortraits         AgentListingPortrait[]
   agentTemplatePortraits        AgentTemplatePortrait[]
   commsCustomerPictureFor       CommsStream?          @relation("CommsStreamCustomerPicture")
-  kelpieJobImage                 KelpieJobImage?
+  kelpieJobImage                 KelpieJob?            @relation("KelpieJobImageAttachment")
   toolImageAttachment            ToolImageAttachment?
-  webPicture                     WebPicture?
+  webPictureSourceUrl            String?               @map("web_picture_source_url")
   organization         Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([messageId])
@@ -11933,16 +11812,6 @@ enum GmailDraftActionState {
 enum SendAuthorizationMode {
   always
   judged
-}
-
-/// The automatic reply trigger that holds one provider conversation.
-model EmailTriggerReplyOwner {
-  key       String @id
-  triggerId String @map("trigger_id") @db.Uuid
-  trigger AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
-
-  @@index([triggerId])
-  @@map("email_trigger_reply_owners")
 }
 
 /// Owner-reviewed, exact email-trigger reply permission. This never grants general sending.
@@ -12660,22 +12529,6 @@ model AgentEmailSubscription {
   @@unique([agentId, userId])
   @@index([teamId, agentId])
   @@map("agent_email_subscriptions")
-}
-
-/// A picture an agent saved from a public web address (`web_picture_save`,
-/// docs/standards/travel-search.md). Its bytes came from the public internet
-/// through the pinned egress, so a run that reads it records no disclosure
-/// source: it restricts nobody an email or a message reaches.
-model WebPicture {
-  attachmentId   String   @id @map("attachment_id") @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  sourceUrl      String   @map("source_url")
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId])
-  @@map("web_pictures")
 }
 
 /// Custom sending domains verified in the deployment's own SES account (P2,
@@ -15872,6 +15725,12 @@ model CommsMessage {
   repliedAt          DateTime?         @map("replied_at")
   /// The outreach batch recipient this message opened or carried (docs/standards/outreach.md).
   outreachRecipientId String?          @unique @map("outreach_recipient_id") @db.Uuid
+  crmReviewStatus       String?   @map("crm_review_status")
+  crmReviewGeneration   String?   @map("crm_review_generation") @db.Uuid
+  crmReviewedAt         DateTime? @map("crm_reviewed_at")
+  crmContextReviewedAt  DateTime? @map("crm_context_reviewed_at")
+  crmReviewLastError    String?   @map("crm_review_last_error")
+  crmReviewUpdatedAt    DateTime? @map("crm_review_updated_at")
   createdAt          DateTime          @default(now()) @map("created_at")
 
   conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -15879,7 +15738,6 @@ model CommsMessage {
   outreachRecipient OutreachRecipient? @relation(fields: [outreachRecipientId], references: [id], onDelete: SetNull)
   translations CommsMessageTranslation[]
   crmSuggestions CommsCrmMessageSuggestion[]
-  crmReview CommsCrmMessageReview?
   screening CommsMessageScreening?
   websiteChatEvents CommsWebsiteChatEvent[]
 
@@ -15888,23 +15746,6 @@ model CommsMessage {
   @@index([replyClaimId])
   @@index([replySettlementId])
   @@map("comms_messages")
-}
-
-/// Idempotent model review receipt; absence of candidates is still a result.
-model CommsCrmMessageReview {
-  messageId String @id @map("message_id") @db.Uuid
-  status String @default("pending")
-  /// Fences an older queued viewer review when a later CRM card read fails.
-  reviewGeneration String? @map("review_generation") @db.Uuid
-  reviewedAt DateTime? @map("reviewed_at")
-  contextReviewedAt DateTime? @map("context_reviewed_at")
-  lastError String? @map("last_error")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  message CommsMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
-
-  @@index([status, updatedAt])
-  @@map("comms_crm_message_reviews")
 }
 
 // Append-only record of decisions that change response ownership or authority.
@@ -16945,15 +16786,16 @@ model CommsContactList {
   consentRequired Boolean  @default(false) @map("consent_required")
   createdByUserId String?  @map("created_by_user_id") @db.Uuid
   createdAt       DateTime @default(now()) @map("created_at")
+  defaultAgentId  String?  @map("default_agent_id") @db.Uuid
   updatedAt       DateTime @updatedAt @map("updated_at")
 
   organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team                       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  defaultAgent Agent?                     @relation("CommsContactListDefaultAgent", fields: [defaultAgentId], references: [id], onDelete: SetNull)
   members      CommsContactListMember[]
   imports      CommsCustomerImportBatch[]
   newsletterCampaigns    NewsletterCampaign[]
   newsletterSuppressions NewsletterSuppression[]
-  newsletterAgent        NewsletterListAgent?
   newsletterSignupForms  NewsletterSignupForm[]
   contactForms           ContactForm[]
 
@@ -17210,6 +17052,9 @@ model KelpieJob {
   deadline DateTime @db.Timestamptz(6)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   finishedAt DateTime? @map("finished_at") @db.Timestamptz(6)
+  imageAttachmentId String? @unique @map("image_attachment_id") @db.Uuid
+  imageMimeType String? @map("image_mime_type")
+  imageByteLength BigInt? @map("image_byte_length")
   device KelpieDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
   requester User @relation(fields: [requesterUserId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -17217,24 +17062,13 @@ model KelpieJob {
   agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
   thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
   run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
-  image KelpieJobImage?
+  imageAttachment Attachment? @relation("KelpieJobImageAttachment", fields: [imageAttachmentId], references: [id], onDelete: SetNull)
   @@unique([runId, toolCallId])
   @@index([deviceId, status, createdAt])
   @@index([status, deadline])
   @@index([lastRecoveryAttemptAt, finishedAt, id])
   @@index([teamId, ownerIssuer, ownerSubject, createdAt(sort: Desc)])
   @@map("kelpie_jobs")
-}
-
-/// Account-owned browser screenshots are stored once as accounted attachments; jobs retain only their image ref.
-model KelpieJobImage {
-  jobId String @id @map("job_id") @db.Uuid
-  attachmentId String @unique @map("attachment_id") @db.Uuid
-  mimeType String @map("mime_type")
-  byteLength BigInt? @map("byte_length")
-  job KelpieJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
-  @@map("kelpie_job_images")
 }
 
 /// A screenshot presented by a built-in tool, scoped to its originating run.
@@ -17608,21 +17442,6 @@ model NewsletterSettings {
   defaultAgent Agent?       @relation("NewsletterSettingsAgent", fields: [defaultAgentId], references: [id], onDelete: SetNull)
 
   @@map("newsletter_settings")
-}
-
-/// Who follows up on one list's campaigns, when a campaign names nobody itself.
-model NewsletterListAgent {
-  listId         String   @id @map("list_id") @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  teamId         String   @map("team_id") @db.Uuid
-  agentId        String   @map("agent_id") @db.Uuid
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  list  CommsContactList @relation(fields: [listId], references: [id], onDelete: Cascade)
-  agent Agent            @relation("NewsletterListAgent", fields: [agentId], references: [id], onDelete: Cascade)
-
-  @@index([teamId])
-  @@map("newsletter_list_agents")
 }
 
 /// A picture or logo a sent email shows, copied at send so it stays what was
@@ -18040,22 +17859,6 @@ model OutreachSendAuthorityEpoch {
   @@unique([id, batchId])
   @@index([batchId, createdAt])
   @@map("outreach_send_authority_epochs")
-}
-
-/// What every outreach batch of a team shares.
-model OutreachSettings {
-  teamId                String   @id @map("team_id") @db.Uuid
-  organizationId        String   @map("organization_id") @db.Uuid
-  /// Language tag → the opt-out line a marketing text ends with.
-  smsOptOutLine         Json     @default("{}") @map("sms_opt_out_line") @db.JsonB
-  maxRecipientsPerBatch Int      @default(500) @map("max_recipients_per_batch")
-  createdAt             DateTime @default(now()) @map("created_at")
-  updatedAt             DateTime @updatedAt @map("updated_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
-
-  @@map("outreach_settings")
 }
 
 /// What a person asked an agent to prepare messages for (docs/standards/clients-outbox.md).

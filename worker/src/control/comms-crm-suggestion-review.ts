@@ -148,7 +148,7 @@ const publish = async (deps: ReviewDeps, scope: { organizationId: string; teamId
 export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPayload: unknown): Promise<void> => {
   const payload = CommsCrmSuggestionReviewJobPayloadSchema.parse(rawPayload)
   const message = await deps.prisma.commsMessage.findUnique({ where: { id: payload.messageId },
-    include: { stream: { include: { endpoint: true, identity: true } }, crmReview: true,
+    include: { stream: { include: { endpoint: true, identity: true } },
       conversation: true } })
   if (!message || message.providerDeletedAt || message.importedAt
     || (message.kind !== 'inbound' && (message.kind !== 'outbound' || message.deliveryState !== 'sent'))
@@ -211,25 +211,28 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
   }
   if (!payload.contextProvided) await persistCc(deps.prisma)
   if (payload.contextProvided && (!payload.reviewGeneration
-    || message.crmReview?.reviewGeneration !== payload.reviewGeneration)) {
+    || message.crmReviewGeneration !== payload.reviewGeneration)) {
     if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
     return
   }
-  if (!payload.force && message.crmReview?.status === 'done'
-    && (!payload.contextProvided || message.crmReview.contextReviewedAt)) {
+  if (!payload.force && message.crmReviewStatus === 'done'
+    && (!payload.contextProvided || message.crmContextReviewedAt)) {
     if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
     return
   }
   if (!payload.origin && deps.ledgerSigningConfigured) {
-    await deps.prisma.commsCrmMessageReview.createMany({ data: [{ messageId: message.id,
-      status: 'pending', lastError: 'identity_deferred' }], skipDuplicates: true })
+    await deps.prisma.commsMessage.updateMany({
+      where: { id: message.id, crmReviewStatus: null },
+      data: { crmReviewStatus: 'pending', crmReviewLastError: 'identity_deferred', crmReviewUpdatedAt: new Date() },
+    })
     if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
     return
   }
   if (!deps.decisionClient) {
-    await deps.prisma.commsCrmMessageReview.upsert({ where: { messageId: message.id },
-      create: { messageId: message.id, status: 'unavailable', lastError: 'jev_unavailable' },
-      update: { status: 'unavailable', lastError: 'jev_unavailable' } })
+    await deps.prisma.commsMessage.update({
+      where: { id: message.id },
+      data: { crmReviewStatus: 'unavailable', crmReviewLastError: 'jev_unavailable', crmReviewUpdatedAt: new Date() },
+    })
     if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
     return
   }
@@ -257,19 +260,18 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
       messageId: message.id, origin, knownCard: payload.knownCard,
       knownBusinessCard: payload.knownBusinessCard, companyName }) : []
   const persisted = await deps.prisma.$transaction(async (tx) => {
+    const now = new Date()
     if (payload.contextProvided) {
-      const claimed = await tx.commsCrmMessageReview.updateMany({ where: {
-        messageId: message.id, status: 'pending', reviewGeneration: payload.reviewGeneration,
-      }, data: { status: 'done', reviewedAt: new Date(), contextReviewedAt: new Date(),
-        lastError: null } })
+      const claimed = await tx.commsMessage.updateMany({ where: {
+        id: message.id, crmReviewStatus: 'pending', crmReviewGeneration: payload.reviewGeneration,
+      }, data: { crmReviewStatus: 'done', crmReviewedAt: now, crmContextReviewedAt: now,
+        crmReviewLastError: null, crmReviewUpdatedAt: now } })
       if (claimed.count !== 1) return false
     } else {
-      await tx.commsCrmMessageReview.createMany({ data: [{ messageId: message.id,
-        status: 'pending' }], skipDuplicates: true })
-      const claimed = await tx.commsCrmMessageReview.updateMany({ where: {
-        messageId: message.id, reviewGeneration: null,
-        ...(!payload.force ? { status: { not: 'done' } } : {}),
-      }, data: { status: 'done', reviewedAt: new Date(), lastError: null } })
+      const claimed = await tx.commsMessage.updateMany({ where: {
+        id: message.id, crmReviewGeneration: null,
+        ...(!payload.force ? { OR: [{ crmReviewStatus: null }, { crmReviewStatus: { not: 'done' } }] } : {}),
+      }, data: { crmReviewStatus: 'done', crmReviewedAt: now, crmReviewLastError: null, crmReviewUpdatedAt: now } })
       if (claimed.count !== 1) return false
     }
     if (payload.contextProvided) await persistCc(tx)

@@ -23,13 +23,13 @@ export const registerReferenceListRoutes = (app: FastifyInstance, deps: RouteDep
     const missing = () => sendApiError(reply, 404, 'NOT_FOUND', 'List unavailable')
     const message = await deps.prisma.message.findFirst({
       where: { id: params.messageId, role: 'assistant', deletedAt: null, agentId: { not: null } },
-      select: { metadata: true, threadId: true, agentId: true, referenceList: { select: { sources: true } },
+      select: { metadata: true, threadId: true, agentId: true, referenceSources: true,
         basisScopes: { select: { scopeType: true, scopeId: true } },
         disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } } },
     })
-    if (!message?.referenceList) return missing()
+    if (message?.referenceSources === null || message?.referenceSources === undefined) return missing()
     const marker = readReferenceList(message.metadata)
-    const source = StoredReferenceListSchema.safeParse(message.referenceList.sources)
+    const source = StoredReferenceListSchema.safeParse(message.referenceSources)
     if (!source.success || source.data.kind !== marker?.kind) return missing()
     const { organizationId } = actor.tenant
     const userId = actor.actor.actorId

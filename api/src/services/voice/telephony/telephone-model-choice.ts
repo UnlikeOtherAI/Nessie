@@ -11,8 +11,10 @@ export const resolveTelephoneModel = async (
   const agent = await prisma.agent.findFirst({ where: { id: agentId, deletedAt: null },
     select: { id: true, telephoneVoice: true } })
   if (!agent) return null
-  const choice = agent.telephoneVoice
-  if (!choice) return DEFAULT
-  if (!choice.enabled || choice.provider !== 'openai' || !choice.model || !choice.voice) return null
+  const raw = agent.telephoneVoice
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return DEFAULT
+  const choice = raw as { enabled?: unknown; provider?: unknown; model?: unknown; voice?: unknown }
+  if (!choice.enabled || choice.provider !== 'openai' || typeof choice.model !== 'string' || !choice.model
+    || typeof choice.voice !== 'string' || !choice.voice) return null
   return { provider: 'openai', model: choice.model, voice: choice.voice }
 }

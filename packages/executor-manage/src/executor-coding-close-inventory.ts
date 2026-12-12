@@ -45,6 +45,30 @@ export const recordOpenCodingCloseTargets = async (tx: Prisma.TransactionClient,
   })
 }
 
+export type CodingCloseInventoryState = {
+  connectionEpoch: bigint
+  inventoryId: string
+  observedAt: Date
+  previousAt: Date | null
+  receivedRows: number
+  confirmedAfter: Date | null
+}
+
+export const parseCodingCloseInventory = (value: unknown): CodingCloseInventoryState | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const row = value as Record<string, unknown>
+  if (typeof row.connectionEpoch !== 'string' || typeof row.inventoryId !== 'string'
+    || typeof row.observedAt !== 'string' || typeof row.receivedRows !== 'number') return null
+  return {
+    connectionEpoch: BigInt(row.connectionEpoch),
+    inventoryId: row.inventoryId,
+    observedAt: new Date(row.observedAt),
+    previousAt: typeof row.previousAt === 'string' ? new Date(row.previousAt) : null,
+    receivedRows: row.receivedRows,
+    confirmedAfter: typeof row.confirmedAfter === 'string' ? new Date(row.confirmedAfter) : null,
+  }
+}
+
 /** Called inside the authenticated session-view transaction, under the same connection lock as the heartbeat. */
 export const observeCodingCloseInventory = async (tx: Prisma.TransactionClient, input: ExecutorSessionViewExchange) => {
   const { executorId, inventory, sessions } = input
@@ -59,7 +83,8 @@ export const observeCodingCloseInventory = async (tx: Prisma.TransactionClient, 
     where: { executorId, reason: 'access_revoked', resolvedAt: null }, select: { id: true },
   })
   if (!pending) return
-  const previous = await tx.executorCodingCloseInventory.findUnique({ where: { executorId } })
+  const executor = await tx.executor.findUnique({ where: { id: executorId }, select: { codingCloseInventory: true } })
+  const previous = parseCodingCloseInventory(executor?.codingCloseInventory)
   const connectionEpoch = BigInt(input.connectionEpoch)
   const currentEpoch = previous?.connectionEpoch === connectionEpoch ? previous : null
   const same = currentEpoch !== null && currentEpoch.inventoryId === inventory.id
@@ -74,6 +99,17 @@ export const observeCodingCloseInventory = async (tx: Prisma.TransactionClient, 
   const previousAt = same ? currentEpoch.previousAt : currentEpoch?.observedAt ?? null
   const confirmedAfter = inventory.complete && receivedRows < INVENTORY_LIMIT && previousAt
     ? new Date(previousAt.getTime() - EXECUTOR_HEARTBEAT_FRESHNESS_MS) : currentEpoch?.confirmedAfter ?? null
-  const data = { connectionEpoch, inventoryId: inventory.id, observedAt, previousAt, receivedRows, confirmedAfter }
-  await tx.executorCodingCloseInventory.upsert({ where: { executorId }, create: { executorId, ...data }, update: data })
+  await tx.executor.update({
+    where: { id: executorId },
+    data: {
+      codingCloseInventory: {
+        connectionEpoch: connectionEpoch.toString(),
+        inventoryId: inventory.id,
+        observedAt: observedAt.toISOString(),
+        previousAt: previousAt ? previousAt.toISOString() : null,
+        receivedRows,
+        confirmedAfter: confirmedAfter ? confirmedAfter.toISOString() : null,
+      },
+    },
+  })
 }

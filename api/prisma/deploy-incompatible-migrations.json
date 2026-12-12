@@ -10,5 +10,9 @@
   {
     "migration": "20261212135000_unify_operation_receipts",
     "reason": "Replaces 9 single-purpose idempotency, deduplication, and short-lived operation-claim tables with unified operation_receipts after backfilling all rows; old replicas query the dropped legacy tables."
+  },
+  {
+    "migration": "20261212142000_inline_1to1_satellites_batch1",
+    "reason": "Inlines 13 1:1 satellite tables onto their parent models, moves singleton platform_banners to system_cursors, and moves email_trigger_reply_owners to operation_receipts after backfilling all rows; old replicas query the dropped legacy tables."
   }
 ]

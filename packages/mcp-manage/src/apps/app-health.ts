@@ -11,11 +11,11 @@ export const loadUnreachableAppIds = async (
   catalogEntryIds: readonly string[],
 ): Promise<Set<string>> => {
   if (catalogEntryIds.length === 0) return new Set()
-  const rows = await prisma.mcpServerHealth.findMany({
-    where: { catalogEntryId: { in: [...catalogEntryIds] }, reachable: false },
-    select: { catalogEntryId: true },
+  const rows = await prisma.mcpCatalogEntry.findMany({
+    where: { id: { in: [...catalogEntryIds] }, healthReachable: false },
+    select: { id: true },
   })
-  return new Set(rows.map((row) => row.catalogEntryId))
+  return new Set(rows.map((row) => row.id))
 }
 
 /**
@@ -55,19 +55,21 @@ export const recordAppHealth = async (
   snapshot: AppHealthSnapshot,
   checkedAt: Date = new Date(),
 ): Promise<void> => {
-  const row = {
+  const health = {
     reachable: snapshot.reachable,
     initializationSuccessful: snapshot.initializationSuccessful,
     latencyMs: snapshot.latencyMs,
     toolCount: snapshot.toolCount,
     resourceCount: snapshot.resourceCount,
     promptCount: snapshot.promptCount,
-    checkedAt,
     error: snapshot.error === null ? null : snapshot.error.slice(0, MAX_ERROR_CHARS),
   }
-  await prisma.mcpServerHealth.upsert({
-    where: { catalogEntryId },
-    create: { catalogEntryId, ...row },
-    update: row,
+  await prisma.mcpCatalogEntry.update({
+    where: { id: catalogEntryId },
+    data: {
+      health,
+      healthReachable: snapshot.reachable,
+      healthCheckedAt: checkedAt,
+    },
   })
 }
