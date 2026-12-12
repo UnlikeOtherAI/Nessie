@@ -13,15 +13,29 @@ type Entry = { source?: PreparedBoardResearchLocalAuthority; scope?: BoardResear
   digest: string; reason?: string }
 // eslint-disable-next-line no-restricted-syntax -- Process-owned, freshly consumed admission receipts.
 const preparations = new WeakMap<PreparedBoardResearchAttempts, { hostId: string; entries: Map<string, Entry> }>()
-const fingerprint = (attempt: LocalInferenceAttempt) => hashJsonValue({ id: attempt.id, runId: attempt.runId,
+type AttemptSummary = Pick<
+  LocalInferenceAttempt,
+  'id' | 'runId' | 'bindingId' | 'hostId' | 'hostEpoch' | 'runFence' | 'requestDigest' | 'modelDigest'
+  | 'organizationId' | 'boardResearchInputAuthority'
+> & { run?: { ticketWorkId: string | null } | null }
+
+const ATTEMPT_SELECT = {
+  id: true, runId: true, bindingId: true, hostId: true, hostEpoch: true, runFence: true, requestDigest: true,
+  modelDigest: true, organizationId: true, boardResearchInputAuthority: true,
+  run: { select: { ticketWorkId: true } },
+} as const
+
+const fingerprint = (attempt: AttemptSummary) => hashJsonValue({ id: attempt.id, runId: attempt.runId,
   bindingId: attempt.bindingId, hostId: attempt.hostId, hostEpoch: attempt.hostEpoch, runFence: attempt.runFence,
   requestDigest: attempt.requestDigest, proof: attempt.boardResearchInputAuthority })
 
-const required = async (db: Db, attempt: LocalInferenceAttempt): Promise<boolean> => {
+const required = async (db: Db, attempt: AttemptSummary): Promise<boolean> => {
   if (attempt.boardResearchInputAuthority != null) return true
-  const run = await db.run.findUnique({ where: { id: attempt.runId }, select: { ticketWorkId: true } })
-  if (!run?.ticketWorkId) return false
-  const work = await db.agentTicketWork.findUnique({ where: { id: run.ticketWorkId },
+  const ticketWorkId = attempt.run !== undefined
+    ? attempt.run?.ticketWorkId ?? null
+    : (await db.run.findUnique({ where: { id: attempt.runId }, select: { ticketWorkId: true } }))?.ticketWorkId ?? null
+  if (!ticketWorkId) return false
+  const work = await db.agentTicketWork.findUnique({ where: { id: ticketWorkId },
     select: { boardResearchAuthorization: true } })
   return !work || work.boardResearchAuthorization != null
 }
@@ -33,7 +47,7 @@ export const prepareBoardResearchAttemptCandidates = async (prisma: PrismaClient
   const candidates = await prisma.localInferenceAttempt.findMany({ where: { hostId: input.hostId,
     ...(input.attemptId ? { id: input.attemptId } : { OR: [{ state: { in: ['queued', 'leased'] } },
       ...(input.requestId ? [{ pollRequestId: input.requestId }] : [])] }) },
-  orderBy: { createdAt: 'asc' }, take: 101 })
+  orderBy: { createdAt: 'asc' }, take: 101, select: ATTEMPT_SELECT })
   const entries = new Map<string, Entry>()
   for (const attempt of candidates) {
     if (!await required(prisma, attempt)) continue
@@ -74,7 +88,9 @@ export const prepareBoardResearchAttemptCandidates = async (prisma: PrismaClient
 export const authorizeBoardResearchAttemptDelivery = async (tx: Prisma.TransactionClient, input: {
   hostId: string; attemptId: string; prepared?: PreparedBoardResearchAttempts
 }): Promise<boolean> => {
-  const attempt = await tx.localInferenceAttempt.findFirst({ where: { id: input.attemptId, hostId: input.hostId } })
+  const attempt = await tx.localInferenceAttempt.findFirst({
+    where: { id: input.attemptId, hostId: input.hostId }, select: ATTEMPT_SELECT,
+  })
   if (!attempt) return false
   if (!await required(tx, attempt)) return true
   const held = async (reason: string) => {

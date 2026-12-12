@@ -10,6 +10,8 @@
  */
 
 export const LOCAL_INFERENCE_CHANNEL_PATH = '/api/internal/local-inference/channel'
+export const LOCAL_INFERENCE_CHANNEL_BEAT_HEADER = 'x-nessie-local-inference-channel-beat'
+export const LOCAL_INFERENCE_CHANNEL_BEAT_SECONDS = 15
 
 /** One frame exactly as the host sent it. `data` is the host's base64url frame. */
 export type LocalInferenceRelayFrame = {
@@ -26,7 +28,10 @@ export type LocalInferenceChannelWorkerMessage =
   | { type: 'unwatch'; attemptId: string }
 
 /** API → worker over the internal channel. */
-export type LocalInferenceChannelApiMessage = { type: 'frame' } & LocalInferenceRelayFrame
+export type LocalInferenceChannelApiMessage =
+  | ({ type: 'frame' } & LocalInferenceRelayFrame)
+  | { type: 'ready'; beatSeconds: number }
+  | { type: 'beat' }
 
 export type LocalInferenceFrameHandler = (frame: LocalInferenceRelayFrame) => void
 
@@ -67,10 +72,17 @@ export const parseLocalInferenceChannelWorkerMessage = (raw: string): LocalInfer
   return null
 }
 
-/** Strict parse of an API frame message. */
+/** Strict parse of an API message (`frame`, negotiated `ready`, or `beat`). */
 export const parseLocalInferenceChannelApiMessage = (raw: string): LocalInferenceChannelApiMessage | null => {
   const value = record(raw)
-  if (!value || value.type !== 'frame' || Object.keys(value).length !== 6) return null
+  if (!value) return null
+  if (value.type === 'beat' && Object.keys(value).length === 1) return { type: 'beat' }
+  if (value.type === 'ready' && Object.keys(value).length === 2
+    && Number.isSafeInteger(value.beatSeconds) && (value.beatSeconds as number) >= 5
+    && (value.beatSeconds as number) <= 60) {
+    return { type: 'ready', beatSeconds: value.beatSeconds as number }
+  }
+  if (value.type !== 'frame' || Object.keys(value).length !== 6) return null
   const { attemptId, data, dispatchFence, final, sequence } = value
   if (typeof attemptId !== 'string' || !UUID.test(attemptId) || !isFence(dispatchFence) || !isFence(sequence)
     || typeof final !== 'boolean' || typeof data !== 'string' || data.length > MAX_DATA_CHARS

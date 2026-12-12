@@ -203,3 +203,31 @@ test('an origin is every replica its name resolves to, and a drop resolves it ag
     await second.stop()
   }
 })
+
+test('negotiated beats detect half-open replicas and periodic DNS refresh discovers new replicas', async () => {
+  const first = await startReplica('127.0.0.1')
+  const second = await startReplica('127.0.0.2', first.port)
+  let addresses = ['127.0.0.1']
+  const client = createLocalInferenceChannelClient({
+    origins: [`http://nessie-api:${first.port}`], report: () => undefined, secret,
+    dnsRefreshMs: 80, silenceMs: 100,
+    resolveAddresses: async () => addresses,
+  })
+  try {
+    assert.ok(await waitFor(() => first.connections.length === 1))
+    assert.equal(first.connections[0]!.headers['x-nessie-local-inference-channel-beat'], '1')
+    // Announce beat support; silence without beats triggers a reconnect.
+    first.connections[0]!.send(JSON.stringify({ type: 'ready', beatSeconds: 15 }))
+    assert.ok(await waitFor(() => first.connections.length === 2, 3_000), 'half-open replica reconnected after silence')
+    // Add a second replica behind the same hostname without dropping the first.
+    addresses = ['127.0.0.1', '127.0.0.2']
+    assert.ok(
+      await waitFor(() => second.connections.length === 1, 3_000),
+      'new replica discovered by periodic DNS refresh',
+    )
+  } finally {
+    client.close()
+    await first.stop()
+    await second.stop()
+  }
+})

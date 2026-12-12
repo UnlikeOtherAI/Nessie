@@ -51,30 +51,37 @@ export const createLocalInferenceRelayHub = (input: {
   reconcileIntervalMs?: number
   workerSecret: string | null
 }): LocalInferenceRelayHub => {
-  const hosts = new Set<LocalInferenceHostConnection>()
+  const hostsById = new Map<string, LocalInferenceHostConnection>()
   const workers = new Set<(code: number, reason: string) => void>()
   const frames = createLocalInferenceFrameRelay()
   const expected = input.workerSecret === null ? null : digest(`Bearer ${input.workerSecret}`)
 
   const announce = async (hostId: string, resourceId: string | null, onlyAddressed = false): Promise<void> => {
-    const organizationId = [...hosts].find(host => host.hostId === hostId)?.organizationId
+    const target = hostsById.get(hostId)
+    if (target) target.push({ type: 'attempt_available', hostId, resourceId })
+    if (onlyAddressed || resourceId === null) return
+    const siblings: LocalInferenceHostConnection[] = []
+    for (const host of hostsById.values()) {
+      if (host.hostId !== hostId && host.resourceId() === resourceId) siblings.push(host)
+    }
+    if (siblings.length === 0) return
+    const organizationId = target?.organizationId
       ?? (await input.prisma.localInferenceHost.findUnique({ where: { id: hostId },
         select: { organizationId: true } }))?.organizationId
-    for (const host of hosts) {
-      const addressed = host.hostId === hostId
+    if (!organizationId) return
+    for (const sibling of siblings) {
       // Shared physical scheduling never reveals another organisation's host.
-      if (addressed || !onlyAddressed && organizationId === host.organizationId
-        && resourceId !== null && host.resourceId() === resourceId) {
-        host.push({ type: 'attempt_available', hostId, resourceId })
+      if (sibling.organizationId === organizationId) {
+        sibling.push({ type: 'attempt_available', hostId, resourceId })
       }
     }
   }
 
   const reconcile = async (): Promise<void> => {
-    const hostIds = [...new Set([...hosts].map((host) => host.hostId))]
+    const hostIds = [...hostsById.keys()]
     if (hostIds.length === 0) return
     const revoked = new Set(await reconcilePersonalAutomationAttempts(input.prisma, { hostIds }))
-    for (const host of hosts) {
+    for (const host of hostsById.values()) {
       for (const attemptId of host.trackedAttemptIds()) if (revoked.has(attemptId)) host.stop(attemptId, 'fenced')
     }
     const queued = await input.prisma.localInferenceAttempt.findMany({
@@ -82,7 +89,7 @@ export const createLocalInferenceRelayHub = (input: {
       distinct: ['hostId'], select: { hostId: true },
     })
     for (const row of queued) await announce(row.hostId, null, true)
-    const tracked = [...hosts].flatMap((host) => host.trackedAttemptIds())
+    const tracked = [...hostsById.values()].flatMap((host) => host.trackedAttemptIds())
     if (tracked.length === 0) return
     const rows = await input.prisma.$queryRaw<TrackedRow[]>`
       SELECT a.id, a.host_id, a.state::text AS state, a.deadline_at, r.status::text AS run_status,
@@ -96,7 +103,7 @@ export const createLocalInferenceRelayHub = (input: {
         : row.state === 'expired' || row.deadline_at.getTime() <= now ? 'expired' as const
           : !['leased', 'accepted'].includes(row.state) || row.run_status !== 'running' ? 'fenced' as const : null
       if (!state) continue
-      for (const host of hosts) if (host.hostId === row.host_id) host.stop(row.id, state)
+      hostsById.get(row.host_id)?.stop(row.id, state)
     }
   }
 
@@ -111,7 +118,7 @@ export const createLocalInferenceRelayHub = (input: {
     if (!wake) return
     if (wake.event === 'queued') void announce(wake.hostId, wake.resourceId).catch(() => undefined)
     if (wake.event !== 'cancelled') return
-    for (const host of hosts) if (host.hostId === wake.hostId) host.stop(wake.attemptId, 'cancelled')
+    hostsById.get(wake.hostId)?.stop(wake.attemptId, 'cancelled')
   }, { onReconnect: reconcileQuietly })
   // A reconciliation read, never the pace of a request: it catches only a
   // notification lost while this replica's listener was down.
@@ -121,12 +128,14 @@ export const createLocalInferenceRelayHub = (input: {
   return {
     frames,
     addHost(connection) {
-      for (const existing of hosts) {
+      const existing = hostsById.get(connection.hostId)
+      if (existing) {
         // One host holds one socket: a newer connection of the same epoch replaces it here.
-        if (existing.hostId === connection.hostId) existing.close(LOCAL_INFERENCE_SOCKET_REPLACED, 'Replaced.')
+        hostsById.delete(connection.hostId)
+        existing.close(LOCAL_INFERENCE_SOCKET_REPLACED, 'Replaced.')
       }
-      hosts.add(connection)
-      return () => { hosts.delete(connection) }
+      hostsById.set(connection.hostId, connection)
+      return () => { if (hostsById.get(connection.hostId) === connection) hostsById.delete(connection.hostId) }
     },
     addWorker(close) {
       workers.add(close)
@@ -140,9 +149,9 @@ export const createLocalInferenceRelayHub = (input: {
     async close() {
       clearInterval(timer)
       unsubscribe()
-      for (const host of [...hosts]) host.close(1001, 'Server restarting.')
+      for (const host of [...hostsById.values()]) host.close(1001, 'Server restarting.')
       for (const close of [...workers]) close(1001, 'Server restarting.')
-      hosts.clear()
+      hostsById.clear()
       workers.clear()
       await input.listener.close()
     },

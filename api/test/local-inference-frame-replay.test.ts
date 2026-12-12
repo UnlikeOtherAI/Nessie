@@ -115,3 +115,45 @@ test('the worker channel requires the internal service secret', async (t) => {
   await assert.rejects(connectWorker(unconfigured.app), /401/)
   await connectWorker(f.app)
 })
+
+test('host and worker sockets negotiate application-level beats only when requested on upgrade', async (t) => {
+  const { EventEmitter } = await import('node:events')
+  const { default: WebSocket } = await import('ws')
+  const { LOCAL_INFERENCE_CHANNEL_BEAT_HEADER, createLocalInferenceFrameRelay } = await import('@nessie/runtime')
+  const { LOCAL_INFERENCE_SOCKET_BEAT_HEADER } = await import('@nessie/schemas')
+  const { attachLocalInferenceWorkerChannel } = await import('../src/services/local-inference-worker-channel.js')
+  const f = await fixture(t)
+  // Legacy worker without beat header gets no ready/beat messages.
+  const legacyWorker = await connectWorker(f.app)
+  await new Promise((resolve) => setTimeout(resolve, 40))
+  assert.equal(legacyWorker.box.received.length, 0)
+  // Real TCP WebSocket upgrade with beat header receives `ready` with `beatSeconds`.
+  const baseUrl = await f.app.listen({ host: '127.0.0.1', port: 0 })
+  const wsUrl = baseUrl.replace(/^http/, 'ws')
+  const beatWorkerSocket = new WebSocket(`${wsUrl}/api/internal/local-inference/channel`, {
+    headers: { authorization: `Bearer ${'w'.repeat(40)}`, [LOCAL_INFERENCE_CHANNEL_BEAT_HEADER]: '1' },
+  })
+  const firstMsg = await new Promise<Record<string, unknown>>((resolve, reject) => {
+    beatWorkerSocket.once('message', (raw: Buffer) => resolve(JSON.parse(raw.toString()) as Record<string, unknown>))
+    beatWorkerSocket.once('error', reject)
+  })
+  assert.equal(firstMsg.type, 'ready')
+  assert.equal(typeof firstMsg.beatSeconds, 'number')
+  beatWorkerSocket.terminate()
+  // Direct unit check that beat interval fires on silence.
+  const sent: Array<Record<string, unknown>> = []
+  const fakeSocket = Object.assign(new EventEmitter(), {
+    bufferedAmount: 0, readyState: 1,
+    send: (raw: string) => { sent.push(JSON.parse(raw) as Record<string, unknown>) },
+    ping: () => undefined, close: () => undefined, terminate: () => undefined,
+  })
+  attachLocalInferenceWorkerChannel(fakeSocket as never, {
+    beatEnabled: true, beatIntervalMs: 30, pingIntervalMs: 60_000,
+    frames: createLocalInferenceFrameRelay(), register: () => () => undefined,
+  })
+  await new Promise((resolve) => setTimeout(resolve, 75))
+  fakeSocket.emit('close')
+  assert.equal(sent[0]?.type, 'ready')
+  assert.ok(sent.some((msg) => msg.type === 'beat'), 'worker channel emitted beat on silence')
+  assert.equal(LOCAL_INFERENCE_SOCKET_BEAT_HEADER, 'x-nessie-local-inference-beat')
+})

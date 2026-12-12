@@ -9,7 +9,14 @@ export type LocalInferenceAttemptLifecycle = 'active' | 'completed' | 'cancelled
 export const lockLocalInferenceRun = async (tx: Tx, runId: string): Promise<{
   status: RunStatus; cancelRequestedAt: Date | null
 } | null> => {
-  await tx.$queryRaw`SELECT id FROM runs WHERE id = ${runId}::uuid FOR NO KEY UPDATE`
+  const rows = await tx.$queryRaw<Array<{ status?: RunStatus; cancelRequestedAt?: Date | null }>>`
+    SELECT status::text AS status, cancel_requested_at AS "cancelRequestedAt"
+    FROM runs WHERE id = ${runId}::uuid FOR NO KEY UPDATE
+  `
+  const row = Array.isArray(rows) ? rows[0] : undefined
+  if (row && typeof row.status === 'string') {
+    return { status: row.status, cancelRequestedAt: row.cancelRequestedAt ?? null }
+  }
   return tx.run.findUnique({ where: { id: runId }, select: { status: true, cancelRequestedAt: true } })
 }
 
