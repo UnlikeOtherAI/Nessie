@@ -187,6 +187,10 @@ const makeOwnerBootstrapApp = () => {
   const agentBindings: Array<{ agentId: string; channelId: string }> = []
   const db = {
     $executeRaw: async () => 0,
+    $queryRaw: async (strings: TemplateStringsArray) => {
+      assert.match(strings.join(''), /pg_advisory_xact_lock/)
+      return [{ '?column?': 1 }]
+    },
     // No standing machine access to suspend when the agent's policy changes.
     executorStandingPolicy: { findMany: async () => [] },
     agent: {
@@ -349,7 +353,7 @@ test('owner grant bootstraps the Personal Assistant and grants the exact bundle'
       url: '/api/integrations/products/deep-water/agent-access',
     })
 
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.equal(state.personalAssistantExists, true)
     assert.equal(response.json().data.personalAssistant.enabled, true)
     // Every projected tool, the run updater and the team's bundle marker.
