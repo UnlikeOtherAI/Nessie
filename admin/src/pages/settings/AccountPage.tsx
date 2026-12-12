@@ -5,7 +5,7 @@ import type { AccountDetail, AccountRecord } from '@nessie/schemas'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-import { lazyDoorway } from '../../lib/lazy-doorway'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { AccountStatusPill } from '../../components/features/accounts/AccountStatusPill'
 import { AccountUsedIn } from '../../components/features/accounts/AccountUsedIn'
 import { AllowAgents } from '../../components/features/accounts/AllowAgents'
@@ -23,43 +23,43 @@ import { connectedAccountsPath, type ConnectionTab } from '../../facades/connect
 
 const MailAutomationSettings = lazyDoorway(
   () => import('../../components/features/accounts/MailAutomationSettings')
-    .then((module) => ({ default: module.MailAutomationSettings })),
+    .then((module) => module.MailAutomationSettings),
 )
 const MailSyncSettings = lazyDoorway(
   () => import('../../components/features/accounts/MailSyncSettings')
-    .then((module) => ({ default: module.MailSyncSettings })),
+    .then((module) => module.MailSyncSettings),
 )
 const AccountSignatureSettings = lazyDoorway(
   () => import('../../components/features/email-signatures/AccountSignatureSettings')
-    .then((module) => ({ default: module.AccountSignatureSettings })),
+    .then((module) => module.AccountSignatureSettings),
 )
 const GmailTransferRequests = lazyDoorway(
   () => import('../../components/features/mailbox-connections/GmailTransferRequests')
-    .then((module) => ({ default: module.GmailTransferRequests })),
+    .then((module) => module.GmailTransferRequests),
 )
 const ShareMailbox = lazyDoorway(
   () => import('../../components/features/mailbox-connections/ShareMailbox')
-    .then((module) => ({ default: module.ShareMailbox })),
+    .then((module) => module.ShareMailbox),
 )
 const CloudBrowserPanel = lazyDoorway(
   () => import('../../components/features/browser-cloud/CloudBrowserPanel')
-    .then((module) => ({ default: module.CloudBrowserPanel })),
+    .then((module) => module.CloudBrowserPanel),
 )
 const MailboxAccountControls = lazyDoorway(
   () => import('../../components/features/mailbox-connections/MailboxAccountControls')
-    .then((module) => ({ default: module.MailboxAccountControls })),
+    .then((module) => module.MailboxAccountControls),
 )
 const AiPlanAccountControls = lazyDoorway(
   () => import('./connections/AiPlanAccountControls')
-    .then((module) => ({ default: module.AiPlanAccountControls })),
+    .then((module) => module.AiPlanAccountControls),
 )
 const CommsAccountSections = lazyDoorway(
   () => import('./connections/CommsAccountSections')
-    .then((module) => ({ default: module.CommsAccountSections })),
+    .then((module) => module.CommsAccountSections),
 )
 const TicketsAccountControls = lazyDoorway(
   () => import('./connections/TicketsAccountControls')
-    .then((module) => ({ default: module.TicketsAccountControls })),
+    .then((module) => module.TicketsAccountControls),
 )
 
 /**

@@ -2,7 +2,7 @@ import '../../components/features/finance/finance-controls.css'
 import '../../components/features/finance/finance-date-input.css'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { lazyDoorway } from '../../lib/lazy-doorway'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { ConnectedFinanceNativeProvider } from '../../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { useFinanceNativeIntegration } from '../../components/features/finance/native-summary/integration'
 import { FinanceLiveHelp } from '../../components/features/finance/help/FinanceLiveHelp'
@@ -22,28 +22,31 @@ import { Icon } from '../../components/primitives/icons'
 
 const FinanceNativeIssuerPage = lazyDoorway(
   () => import('../../components/features/finance/native-issuer')
-    .then((module) => ({ default: module.FinanceNativeIssuerPage })),
+    .then((module) => module.FinanceNativeIssuerPage),
 )
 const PayrollAccess = lazyDoorway(
   () => import('../../components/features/finance/payroll-setup/PayrollAccess')
-    .then((module) => ({ default: module.PayrollAccess })),
+    .then((module) => module.PayrollAccess),
 )
-const PayrollSetupPanel = lazyDoorway(() => import('../../components/features/finance/payroll-setup/PayrollSetupPanel'))
+const PayrollSetupPanel = lazyDoorway(
+  () => import('../../components/features/finance/payroll-setup/PayrollSetupPanel')
+    .then((module) => module.default),
+)
 const BankConnections = lazyDoorway(
   () => import('../../components/features/finance/bank/BankConnections')
-    .then((module) => ({ default: module.BankConnections })),
+    .then((module) => module.BankConnections),
 )
 const CashReportingPreferences = lazyDoorway(
   () => import('../../components/features/finance/cash/CashReportingPreferences')
-    .then((module) => ({ default: module.CashReportingPreferences })),
+    .then((module) => module.CashReportingPreferences),
 )
 const CashLabelPreferences = lazyDoorway(
   () => import('../../components/features/finance/cash/CashLabelPreferences')
-    .then((module) => ({ default: module.CashLabelPreferences })),
+    .then((module) => module.CashLabelPreferences),
 )
 const FinanceTeamAccess = lazyDoorway(
   () => import('../../components/features/finance/FinanceTeamAccess')
-    .then((module) => ({ default: module.FinanceTeamAccess })),
+    .then((module) => module.FinanceTeamAccess),
 )
 
 function LedgerSettings() {

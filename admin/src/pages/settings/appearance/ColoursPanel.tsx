@@ -1,3 +1,4 @@
+import './theme-picker.css'
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'

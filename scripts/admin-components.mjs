@@ -480,9 +480,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/pages/finance-payroll/',
       'admin/src/providers/useFinancePageAdmission.ts',
     ],
-    sharedTriggerPaths: [
-      'admin/src/pages/settings/HubSpotSyncPage.tsx',
-    ],
+    sharedTriggerPaths: [],
   },
   {
     id: 'knowledge-projects',

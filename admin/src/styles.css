@@ -3897,10 +3897,6 @@ html[data-desktop-platform='linux'] #root {
   gap: 8px;
 }
 
-.settings-theme-preview {
-  --theme-preview-page: var(--panel);
-}
-
 .settings-row-icon-action,
 .settings-choice-button {
   display: inline-flex;
@@ -3911,49 +3907,6 @@ html[data-desktop-platform='linux'] #root {
   border: 1px solid var(--sep);
   border-radius: 8px;
   color: var(--tx2);
-}
-
-.settings-theme-preview {
-  display: inline-flex;
-  width: 72px;
-  height: 44px;
-  overflow: hidden;
-  border: 1px solid var(--sep);
-  border-radius: 8px;
-  background: var(--theme-preview-page);
-}
-
-.settings-theme-preview-rail {
-  width: 17px;
-  flex: 0 0 auto;
-  background: var(--theme-preview-rail);
-}
-
-.settings-theme-preview-page {
-  display: grid;
-  flex: 1;
-  align-content: center;
-  gap: 4px;
-  padding: 5px;
-  background: var(--theme-preview-page);
-}
-
-.settings-theme-preview-line {
-  width: 100%;
-  height: 4px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--theme-preview-text) 55%, transparent);
-}
-
-.settings-theme-preview-line.short {
-  width: 65%;
-}
-
-.settings-theme-preview-action {
-  width: 18px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--theme-preview-accent);
 }
 
 .settings-group-inset,
@@ -7103,86 +7056,6 @@ select.admin-input:disabled {
 .settings-row-stacked .settings-row-control {
   width: 100%;
   justify-content: flex-start;
-}
-
-.settings-theme-choices {
-  display: grid;
-  width: 100%;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 12px;
-}
-
-.settings-theme-choice {
-  display: grid;
-  min-width: 0;
-  justify-items: start;
-  gap: 6px;
-  border-radius: 10px;
-  padding: 4px;
-  text-align: left;
-}
-
-.settings-theme-choice .settings-theme-preview {
-  width: 100%;
-  height: 60px;
-  border-radius: var(--control-radius);
-  transition: box-shadow 120ms ease;
-}
-
-.settings-theme-choice:hover .settings-theme-preview {
-  box-shadow: 0 0 0 2px var(--border-strong);
-}
-
-.settings-theme-choice[aria-checked='true'] .settings-theme-preview {
-  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
-}
-
-.settings-theme-choice:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.settings-theme-choice-label {
-  max-width: 100%;
-  overflow: hidden;
-  padding-inline: 2px;
-  color: var(--tx2);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.settings-theme-choice[aria-checked='true'] .settings-theme-choice-label {
-  color: var(--tx);
-  font-weight: var(--font-weight-medium);
-}
-
-/* The preview is drawn from the theme's own rail and accent alone: the page is
-   the rail colour, the side strip and the text lines are that colour pulled
-   toward mid-grey, so they stay visible on a light theme and a dark one
-   without knowing which it is. */
-.settings-theme-preview {
-  --theme-preview-page: var(--theme-preview-surface, var(--theme-preview-rail));
-}
-
-.settings-theme-preview-rail {
-  width: 22%;
-  background: color-mix(in srgb, var(--theme-preview-rail), #808080 16%);
-}
-
-.settings-theme-preview-page {
-  gap: 5px;
-  padding: 8px;
-}
-
-.settings-theme-preview-line {
-  background: color-mix(in srgb, var(--theme-preview-page), #808080 42%);
-}
-
-.settings-theme-preview-action {
-  width: 34%;
-  height: 6px;
 }
 
 .settings-row-control input.admin-input:not([type='color']):not([type='checkbox']):not([type='radio']) {

@@ -1,4 +1,4 @@
-import { lazyDoorway } from '../../lib/lazy-doorway'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useClientPagination } from '../../facades/pagination/useClientPagination'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
@@ -30,39 +30,39 @@ import { useConnectionLanding } from './connections/useConnectionLanding'
 
 const GmailTransferRequests = lazyDoorway(
   () => import('../../components/features/mailbox-connections/GmailTransferRequests')
-    .then((module) => ({ default: module.GmailTransferRequests })),
+    .then((module) => module.GmailTransferRequests),
 )
 const CalendarSharingPanel = lazyDoorway(
   () => import('../../components/features/calendar-sharing/CalendarSharingPanel')
-    .then((module) => ({ default: module.CalendarSharingPanel })),
+    .then((module) => module.CalendarSharingPanel),
 )
 const CloudBrowserPanel = lazyDoorway(
   () => import('../../components/features/browser-cloud/CloudBrowserPanel')
-    .then((module) => ({ default: module.CloudBrowserPanel })),
+    .then((module) => module.CloudBrowserPanel),
 )
 const KelpiePanel = lazyDoorway(
   () => import('../../components/features/kelpie/KelpiePanel')
-    .then((module) => ({ default: module.KelpiePanel })),
+    .then((module) => module.KelpiePanel),
 )
 const MyBrowserLoginsPanel = lazyDoorway(
   () => import('../../components/features/browser-cloud/MyBrowserLoginsPanel')
-    .then((module) => ({ default: module.MyBrowserLoginsPanel })),
+    .then((module) => module.MyBrowserLoginsPanel),
 )
 const LocalOllamaSection = lazyDoorway(
   () => import('../../components/features/local-inference/LocalOllamaSection')
-    .then((module) => ({ default: module.LocalOllamaSection })),
+    .then((module) => module.LocalOllamaSection),
 )
 const ModelSubscriptionSection = lazyDoorway(
   () => import('./connections/ModelSubscriptionSection')
-    .then((module) => ({ default: module.ModelSubscriptionSection })),
+    .then((module) => module.ModelSubscriptionSection),
 )
 const PersonalChatgptSection = lazyDoorway(
   () => import('../../components/features/local-inference/PersonalChatgptSection')
-    .then((module) => ({ default: module.PersonalChatgptSection })),
+    .then((module) => module.PersonalChatgptSection),
 )
 const ProjectToolConnections = lazyDoorway(
   () => import('./connections/ProjectToolConnections')
-    .then((module) => ({ default: module.ProjectToolConnections })),
+    .then((module) => module.ProjectToolConnections),
 )
 
 const accountsListStore = createListPageStore()
