@@ -228,7 +228,14 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
     // Advisory locks and the team/org bootstrap probes.
-    $queryRaw: async () => [{ count: 0, slug: 'nessie' }],
+    $queryRaw: async (sql: TemplateStringsArray | { strings: readonly string[] }) => {
+      const strings = 'strings' in sql ? sql.strings : sql
+      if (strings.join('').includes("nextval('push_registration_generation')")) {
+        record('pushRegistrationGeneration.next')
+        return [{ value: 1n }]
+      }
+      return [{ count: 0, slug: 'nessie' }]
+    },
     $executeRaw: async (sql?: { strings?: readonly string[] }) => {
       if (sql?.strings?.join('').includes('INSERT INTO "product_account_links"')) record('productAccountLink.sync')
       return 1
@@ -647,9 +654,6 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         }
         return { count: matches.length }
       },
-    },
-    pushRegistrationGeneration: {
-      upsert: async () => (record('pushRegistrationGeneration.upsert'), { value: 1n }),
     },
     attachment: { findMany: async () => (record('attachment.findMany'), []) },
     // First-login provisioning reconciles the Personal Assistant's default

@@ -72,7 +72,7 @@ for (const mode of ['warn', 'enforce', 'degrade'] as const) {
       const results = await Promise.all(
         f.runIds.map(() => observeBudget(prisma, { organizationId: f.organizationId })))
       assert(results.every(alert => alert?.spentUsd === 0 && alert.spentTokens === 0))
-      assert.equal(await prisma.budgetReservation.count({ where: { organizationId: f.organizationId } }), 0)
+      assert.equal(await prisma.tokenLedgerEvent.count({ where: { organizationId: f.organizationId } }), 0)
     } finally { await cleanup(prisma, f); await prisma.$disconnect() }
   })
 }
