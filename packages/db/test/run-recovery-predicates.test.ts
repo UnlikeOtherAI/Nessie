@@ -5,6 +5,7 @@ import test from 'node:test'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import { recordRunAdmission } from '../src/independent-run-admission.js'
+import { seedExplicitStartDelivery } from './explicit-start-fixture.js'
 import { enqueueQueueJob } from '../src/queue.js'
 import {
   executorLiveSql,
@@ -109,8 +110,7 @@ runDatabaseTest('pending and running runs have a path while a job, an executor o
   assert.deepEqual(await pathOf(prisma, silent), { hasPath: true, orphaned: false })
 
   // The one registered non-queue starter: a task-set attempt still driving the run.
-  const attemptRun = await createRun(prisma, seed, { status: 'pending' })
-  const attemptId = await seedTaskSetAttempt(prisma, seed, attemptRun)
+  const { id: attemptId, runId: attemptRun } = await seedTaskSetAttempt(prisma, seed, t)
   assert.deepEqual(await pathOf(prisma, attemptRun), { hasPath: true, orphaned: false })
   await prisma.$executeRaw(Prisma.sql`UPDATE task_set_attempts SET status = 'interrupted' WHERE id = ${attemptId}::uuid`)
   assert.deepEqual(await pathOf(prisma, attemptRun), { hasPath: false, orphaned: true })
@@ -221,20 +221,41 @@ runDatabaseTest('the first Stop on an active run gets its deadline from the data
   assert.equal(await deadlineIn(ended), null)
 })
 
-const seedTaskSetAttempt = async (prisma: PrismaClient, seed: LivenessSeed, runId: string): Promise<string> => {
+const seedTaskSetAttempt = async (
+  prisma: PrismaClient, seed: LivenessSeed, t: test.TestContext,
+) => {
+  const thread = await prisma.thread.findUniqueOrThrow({ where: { id: seed.threadId }, include: { channel: true } })
+  const teamId = thread.channel.teamId!
+  const owner = await prisma.user.create({ data: { displayName: 'Liveness owner', email: `${randomUUID()}@example.test` } })
+  t.after(async () => {
+    await prisma.user.delete({ where: { id: owner.id } })
+    await prisma.$disconnect()
+  })
+  const launchOrigin = {
+    actor: { actorType: 'user', actorId: owner.id },
+    tenant: { organizationId: seed.organizationId, teamId },
+    actionContext: { requestId: randomUUID() },
+  }
   const set = await prisma.taskSet.create({ data: {
-    organizationId: seed.organizationId, ownerUserId: randomUUID(), executionAgentId: seed.agentId,
+    organizationId: seed.organizationId, ownerUserId: owner.id, executionAgentId: seed.agentId,
     executionThreadId: seed.threadId, name: 'Liveness', objective: 'o', instructions: 'i', processor: {},
-    capacityKey: `liveness-${randomUUID()}`, output: {}, launchOrigin: {}, disclosure: {},
+    capacityKey: `liveness-${randomUUID()}`, output: {}, launchOrigin, disclosure: {},
   } })
   const item = await prisma.taskSetItem.create({ data: {
     taskSetId: set.id, sequence: 1, clientKey: 'one', prompt: 'p', input: {}, disclosure: {},
   } })
-  const attempt = await prisma.$transaction(async tx => {
-    await recordRunAdmission(tx, runId, true, 'task_set_attempt')
+  return prisma.$transaction(async tx => {
+    const delivery = await seedExplicitStartDelivery(tx, {
+      agentId: seed.agentId, userId: owner.id, organizationId: seed.organizationId, teamId,
+      kind: 'task_set_start', subjectId: set.id,
+    })
+    const run = await tx.run.create({ data: {
+      agentId: seed.agentId, threadId: seed.threadId, status: 'pending',
+      taskSetControllerDeliveryId: delivery.triggerDeliveryId,
+    } })
+    await recordRunAdmission(tx, run.id, true, 'task_set_attempt', item.id)
     return tx.taskSetAttempt.create({ data: {
-      itemId: item.id, number: 1, runId, taskId: randomUUID(),
+      itemId: item.id, number: 1, runId: run.id, taskId: randomUUID(),
     } })
   })
-  return attempt.id
 }

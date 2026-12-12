@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { assertRunAdmission, enqueueRunExecution } from '@nessie/db'
 import { AuthorizedActionContextSchema, GoalMetadataSchema, RunExecuteJobPayloadSchema,
   TICKET_WORK_PURPOSE } from '@nessie/schemas'
-import { seedConsumedChatIngress } from '../../db/test/chat-launch-fixture.js'
+import { seedAdmittedChat } from '../../db/test/chat-launch-fixture.js'
 import { createAgentRecord } from '../src/agent-create.js'
 import { createConversationGoal, getGoal, updateGoal } from '../src/goal-service.js'
 import { loadArchivedGoalRevision, loadGoalAssignment, loadInheritedArchivedGoalRevision,
@@ -47,7 +47,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       agentId: agent.id, runId: root.id, purpose: 'Explain eclipses', status: 'inbox' } })
     await prisma.$transaction(async tx => {
       const source = { actorContext: context, agentId: agent.id, threadId: thread.id, messageId: message.id }
-      await seedConsumedChatIngress(tx, { ...source, channelId: agent.homeChannelId! })
+      await seedAdmittedChat(tx, { ...source, runId: root.id, channelId: agent.homeChannelId! })
       await enqueueRunExecution(tx, RunExecuteJobPayloadSchema.parse({
         ...source, runId: root.id, taskId: rootTask.id, interactive: true,
       }), `goal-fixture:${root.id}`)
@@ -77,12 +77,13 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     await prisma.outcomeJob.update({ where: { id: goal.owner.id }, data: {
       goalMetadata: GoalMetadataSchema.parse(frozenOwner.goalMetadata) } })
     const childThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
-    const childMessage = await prisma.message.create({ data: { threadId: childThread.id, userId: user.id,
-      role: 'user', content: 'Use the admitted eclipse assignment.' } })
+    const delegationId = randomUUID()
+    const childMessage = await prisma.message.create({ data: { threadId: childThread.id,
+      role: 'system', clientMessageId: `delegation-brief:${delegationId}`, content: 'Use the admitted eclipse assignment.' } })
     const child = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
       goalBudgetRootRunId: root.id, status: 'running', triggerMessageId: childMessage.id,
       principalUserId: user.id, outcomeModelProvider: 'openai', outcomeModel: 'fixture-model' } })
-    const helper = await prisma.agentDelegation.create({ data: { organizationId: organization.id, rootRunId: root.id,
+    const helper = await prisma.agentDelegation.create({ data: { id: delegationId, organizationId: organization.id, rootRunId: root.id,
       parentRunId: root.id, coordinatorAgentId: agent.id, targetAgentId: agent.id, targetRunId: child.id,
       kind: 'specialist', status: 'working', depth: 1, correlationKey: randomUUID(), brief: 'Explain eclipses',
       actorContext: context, returnThreadId: thread.id } })

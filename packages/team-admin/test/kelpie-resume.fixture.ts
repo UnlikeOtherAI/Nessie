@@ -6,7 +6,7 @@ import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { createUoaHumanAdmission, createUoaAssuranceResolver, encryptWithKeyRing,
   prepareActorHumanAuthority, toEncryptionKeyRing } from '@nessie/runtime'
 import { enqueueRunExecution } from '@nessie/db'
-import { seedConsumedChatIngress } from '../../db/test/chat-launch-fixture.js'
+import { seedAdmittedChat } from '../../db/test/chat-launch-fixture.js'
 import { createKelpieJob, readKelpieJobRecord, recordKelpieEvent } from '@nessie/runtime/kelpie'
 import { kelpieFixture } from '../../runtime/test/kelpie-fixture.js'
 import { createKelpieResumeHook } from '../src/kelpie.js'
@@ -44,7 +44,7 @@ export const kelpieResumeFixture = async (t: TestContext, makeHook = createKelpi
     actorContext: typeof f.input.resumeState.actorContext) => f.prisma.$transaction(async tx => {
     const source = { actorContext, agentId: f.agent.id, channelId: f.thread.channelId,
       threadId: f.thread.id, messageId, principalUserId: f.user.id }
-    await seedConsumedChatIngress(tx, source)
+    await seedAdmittedChat(tx, { ...source, runId })
     await enqueueRunExecution(tx, RunExecuteJobPayloadSchema.parse({
       ...source, runId, taskId, interactive: true,
     }), `kelpie-fixture:${runId}`)

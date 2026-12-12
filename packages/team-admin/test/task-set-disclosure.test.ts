@@ -59,6 +59,7 @@ const reader = (channels = [channelId]) => ({
   // organisation id).
   project: { findMany: async () => [{ id: organizationId }] },
   agent: { findMany: async () => [] },
+  knowledgeSpace: { findMany: async () => [] },
   taskSet: { findFirst: async () => ({ id: setId, disclosure: owner, totalItems: 1, source: null }) },
   taskSetItem: { findFirst: async () => item, findMany: async () => [item] },
 }) as unknown as PrismaClient

@@ -7,6 +7,7 @@ import { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecution
 import { recordRunAdmission } from '../src/independent-run-admission.js'
 import { enqueueRunExecution } from '../src/queue.js'
 import { resolveChannelOwningTeamId } from '../src/team-scope.js'
+import { seedExplicitStartDelivery } from './explicit-start-fixture.js'
 import { seedLiveness } from './run-liveness-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -96,6 +97,20 @@ databaseTest('execution and billing follow the conversation project while origin
   const { prisma, seed, actor } = await setup(t)
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: seed.threadId }, include: { channel: true } })
   const teamId = thread.channel.teamId!
+  const identity = actor.actionContext.uoaIdentity!
+  identity.organizationId = randomUUID()
+  await prisma.organization.update({ where: { id: seed.organizationId }, data: { externalOrgId: identity.organizationId } })
+  const user = await prisma.user.create({ data: {
+    id: actor.actor.actorId, email: `${actor.actor.actorId}@example.test`, displayName: 'Scope owner', uoaSub: identity.subject,
+  } })
+  t.after(async () => {
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  const start = (kind: string, subjectId: string) => seedExplicitStartDelivery(prisma, {
+    agentId: seed.agentId, userId: user.id, organizationId: seed.organizationId, teamId,
+    uoaSubject: identity.subject, kind, subjectId,
+  })
   await prisma.team.update({ where: { id: teamId }, data: {
     externalOrgId: actor.actionContext.uoaIdentity!.organizationId,
     externalTeamId: actor.actionContext.uoaIdentity!.teamId,
@@ -116,6 +131,7 @@ databaseTest('execution and billing follow the conversation project while origin
     } })
     const failed = await prisma.run.create({ data: {
       agentId: seed.agentId, threadId: seed.threadId, status: 'failed',
+      ...await start('fixture_start', seed.threadId),
     } })
     await recordRunAdmission(prisma, failed.id, true)
     await enqueueRunExecution(prisma, { actorContext: source, agentId: seed.agentId,
@@ -124,6 +140,7 @@ databaseTest('execution and billing follow the conversation project while origin
     for (const capped of [false, true]) {
       const run = await prisma.run.create({ data: {
         agentId: seed.agentId, threadId: seed.threadId, restartOfRunId: failed.id, status: 'pending',
+        ...await start('run_restart', failed.id),
       } })
       const key = `run-project-scope:${run.id}`
       const payload: RunExecuteJobPayload = { actorContext: source, agentId: seed.agentId,
