@@ -128,7 +128,7 @@ const useRingtone = (enabled: boolean): void => {
 const CALL_INTENTS = ['incomingCall', 'acceptCall'] as const
 
 /**
- * Rings the phone off the one shared `/api/events/stream` connection
+ * Rings the phone off the one shared `/api/v1/workflows/events/stream` connection
  * (`facades/realtime/event-stream.ts`). A replayed ring is reconciled against
  * the live call route before it can make sound; an event stream proves
  * delivery, never that a stale ring still deserves attention.

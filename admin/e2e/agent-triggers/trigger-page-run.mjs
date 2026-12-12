@@ -60,7 +60,7 @@ const editWarning = async (browser, { name, options }) => {
 
   await dialog.getByRole('button', { name: 'Save changes' }).click()
   await dialog.waitFor({ state: 'detached' })
-  const saves = (await posted(page)).filter((entry) => entry.path === `/api/triggers/${TRIGGER}`)
+  const saves = (await posted(page)).filter((entry) => entry.path === `/api/v1/workflows/triggers/${TRIGGER}`)
   assert.equal(saves.length, 1, `${name}: one PUT`)
   assert.equal(saves[0].body.config.instructions.general, 'Triage every ticket, then comment a plan and a test.')
   assert.equal(saves[0].body.config.limits.wakesPerTicket, 10)

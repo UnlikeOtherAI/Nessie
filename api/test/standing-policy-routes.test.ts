@@ -9,8 +9,8 @@ import Fastify from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerExecutorRoutes } from '../src/routes/executors.js'
-import { registerStandingPolicyViewRoutes } from '../src/routes/standing-policy-views.js'
-import { registerTriggerMachineAccessRoutes } from '../src/routes/trigger-machine-access.js'
+import { registerStandingPolicyViewRoutes } from '../src/sections/workflows/routes/standing-policy-views.js'
+import { registerTriggerMachineAccessRoutes } from '../src/sections/workflows/routes/trigger-machine-access.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { PASSWORD, seedStandingPolicyRoutes as seed } from './standing-policy-routes-fixture.js'
 
@@ -57,11 +57,13 @@ runDatabaseTest('the author prepares machine access from the trigger and confirm
     requireUserActor: () => true,
   } as unknown as RouteDeps
   const app = Fastify()
-  registerTriggerMachineAccessRoutes(app, deps)
+  await app.register(async (scoped) => {
+    registerTriggerMachineAccessRoutes(scoped, deps)
+  }, { prefix: '/api/v1/workflows' })
   registerExecutorRoutes(app, deps)
   t.after(() => app.close())
   const prepare = (payload: Record<string, unknown>) => app.inject({
-    method: 'POST', payload, url: `/api/triggers/${s.triggerId}/machine-access`,
+    method: 'POST', payload, url: `/api/v1/workflows/triggers/${s.triggerId}/machine-access`,
   })
 
   // A colleague on the project is not the author: they learn nothing about the author's machines.
@@ -154,8 +156,10 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
     requireUserActor: () => true,
   } as unknown as RouteDeps
   const app = Fastify()
-  registerTriggerMachineAccessRoutes(app, deps)
-  registerStandingPolicyViewRoutes(app, deps)
+  await app.register(async (scoped) => {
+    registerTriggerMachineAccessRoutes(scoped, deps)
+    registerStandingPolicyViewRoutes(scoped, deps)
+  }, { prefix: '/api/v1/workflows' })
   registerExecutorRoutes(app, deps)
   t.after(() => app.close())
   const as = (userId: string, asRoles: string[] = ['member']) => {
@@ -172,7 +176,7 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
     tickets: Array<{ machineLabel: string | null; status: string; title: string }>
     viewerIsAuthor: boolean
   }
-  const section = `/api/triggers/${s.triggerId}/machine-access`
+  const section = `/api/v1/workflows/triggers/${s.triggerId}/machine-access`
 
   // Before anything: not set up, for the author and an owner alike; a member who is neither sees nothing.
   assert.equal((await get<View>(section)).body.data.state, 'not_set_up')
@@ -234,7 +238,7 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
     policies: Array<{ activeTickets: number; authorName: string; holdingTicket?: unknown; trigger: { name: string } }>
   }
   const panel = await get<Panel>(
-    `/api/executors/${s.minis}/standing-policies`)
+    `/api/v1/workflows/executors/${s.minis}/standing-policies`)
   assert.deepEqual(panel.body.data.policies.map((row) => [row.trigger.name, row.authorName, row.activeTickets]),
     [['Pick up tickets', 'Ondrej', 1]])
   // Which ticket holds the machine (T5), named for a reader who can read its project.
@@ -242,7 +246,7 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
     projectId: trigger.scopeProjectId, status: 'active', taskId: task.id, title: 'Fix login redirect',
   })
   as(s.colleagueId)
-  assert.equal((await get(`/api/executors/${s.minis}/standing-policies`)).status, 404)
+  assert.equal((await get(`/api/v1/workflows/executors/${s.minis}/standing-policies`)).status, 404)
   as(s.authorId)
   const ownerKey = executorCodingSessionOwnerKey(s.minis, {
     actorUserId: s.authorId,
@@ -270,10 +274,10 @@ runDatabaseTest('the Machine access section, the machines, the Standing access p
 
   // End: a stranger is told nothing; the author ends it, and the section says who.
   as(s.colleagueId)
-  const byColleague = await app.inject({ method: 'POST', url: `/api/standing-policies/${prepared.data.policyId}/end` })
+  const byColleague = await app.inject({ method: 'POST', url: `/api/v1/workflows/standing-policies/${prepared.data.policyId}/end` })
   assert.equal(byColleague.statusCode, 404)
   as(s.authorId)
-  const ended = await app.inject({ method: 'POST', url: `/api/standing-policies/${prepared.data.policyId}/end` })
+  const ended = await app.inject({ method: 'POST', url: `/api/v1/workflows/standing-policies/${prepared.data.policyId}/end` })
   assert.deepEqual([ended.statusCode, JSON.parse(ended.body).data], [200, { ended: true }])
   const after = await get<View>(section)
   assert.deepEqual([after.body.data.state, after.body.data.policy?.endedByName, after.body.data.tickets.length],

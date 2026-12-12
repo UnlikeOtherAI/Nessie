@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
+import { dispatchAgentTrigger } from '../src/sections/workflows/services/trigger-dispatch.js'
 
 // Delivery dedupe keys share one namespace per trigger, and the scheduler's are
 // predictable: `scheduled:<triggerId>:<next run ISO>`. `queueTriggerRun` skips a

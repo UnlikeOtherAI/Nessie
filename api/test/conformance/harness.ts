@@ -189,6 +189,7 @@ export const makeApp = (
   register: (app: FastifyInstance, deps: RouteDeps) => void,
   store: TenantStore,
   actor: AuthorizedActionContext,
+  options?: { prefix?: string },
 ): FastifyInstance => {
   const app = Fastify({ logger: false })
   app.decorateRequest('actorContext', null)
@@ -196,6 +197,13 @@ export const makeApp = (
     ;(request as { actorContext: AuthorizedActionContext }).actorContext = actor
     done()
   })
-  register(app, buildDeps(store))
+  const deps = buildDeps(store)
+  if (options?.prefix) {
+    void app.register(async (scoped) => {
+      register(scoped, deps)
+    }, { prefix: options.prefix })
+  } else {
+    register(app, deps)
+  }
   return app
 }

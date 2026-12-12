@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
-import { resolveApprovalRequest, sweepExpiredApprovals } from '../src/services/approvals.js'
+import { resolveApprovalRequest, sweepExpiredApprovals } from '../src/sections/workflows/services/approvals.js'
 import {
   actorFor,
   seedParkedDeepCrmApproval,

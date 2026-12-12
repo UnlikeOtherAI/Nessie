@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { registerAuditLogRoutes } from '../src/routes/audit-log.js'
-import { csvCell } from '../src/services/audit-export.js'
+import { registerAuditLogRoutes } from '../src/sections/workflows/routes/audit-log.js'
+import { csvCell } from '../src/sections/workflows/services/audit-export.js'
 import { IDS, actorContext, localOwner, makeApp, seedTenants } from './conformance/harness.js'
 import { TenantStore } from './conformance/tenant-store.js'
 
@@ -60,9 +60,9 @@ const csvLines = (body: string) => body.split('\r\n').filter((line) => line.leng
 test('the export is the caller organisation’s trail as CSV, with a header row', async () => {
   const store = new TenantStore()
   seed(store)
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+  const app = makeApp(registerAuditLogRoutes, store, localOwner(), { prefix: '/api/v1/workflows' })
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export' })
   assert.equal(res.statusCode, 200)
   assert.match(String(res.headers['content-type']), /^text\/csv; charset=utf-8/)
   assert.match(String(res.headers['content-disposition']), /^attachment; filename="audit-log-\d{4}-\d{2}-\d{2}\.csv"$/)
@@ -86,9 +86,9 @@ test('the export is the caller organisation’s trail as CSV, with a header row'
 test('the export applies the list’s filters', async () => {
   const store = new TenantStore()
   seed(store)
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+  const app = makeApp(registerAuditLogRoutes, store, localOwner(), { prefix: '/api/v1/workflows' })
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export?outcome=denied' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export?outcome=denied' })
   assert.equal(res.statusCode, 200)
   const [, ...rows] = csvLines(res.body)
   assert.equal(rows.length, 1)
@@ -99,9 +99,9 @@ test('the export applies the list’s filters', async () => {
 test('a cell a spreadsheet would run is written as text', async () => {
   const store = new TenantStore()
   seed(store)
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+  const app = makeApp(registerAuditLogRoutes, store, localOwner(), { prefix: '/api/v1/workflows' })
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export?outcome=denied' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export?outcome=denied' })
   assert.ok(res.body.includes('"\'=HYPERLINK(""https://evil.test"",""click"")"'))
   await app.close()
 })
@@ -109,9 +109,9 @@ test('a cell a spreadsheet would run is written as text', async () => {
 test('taking an export is recorded, with the filters it was taken with', async () => {
   const store = new TenantStore()
   seed(store)
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+  const app = makeApp(registerAuditLogRoutes, store, localOwner(), { prefix: '/api/v1/workflows' })
 
-  await app.inject({ method: 'GET', url: '/api/audit-log/export?outcome=denied&action=channel.deleted' })
+  await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export?outcome=denied&action=channel.deleted' })
   const client = store.client as unknown as {
     auditLog: { findMany: (args: unknown) => Promise<Array<Record<string, unknown>>> }
   }
@@ -134,9 +134,9 @@ test('only an owner may export the trail', async () => {
     teamId: IDS.teamA,
     userId: IDS.userA,
   })
-  const app = makeApp(registerAuditLogRoutes, store, admin)
+  const app = makeApp(registerAuditLogRoutes, store, admin, { prefix: '/api/v1/workflows' })
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export' })
   assert.equal(res.statusCode, 403)
   await app.close()
 })
@@ -144,9 +144,9 @@ test('only an owner may export the trail', async () => {
 test('an unreadable date is the caller’s error, not a 500', async () => {
   const store = new TenantStore()
   seed(store)
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+  const app = makeApp(registerAuditLogRoutes, store, localOwner(), { prefix: '/api/v1/workflows' })
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export?from=banana' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export?from=banana' })
   assert.equal(res.statusCode, 400)
   await app.close()
 })
@@ -157,9 +157,9 @@ test('verify counts the entries it could not check, in the caller’s organisati
   store.seed('auditLog', [
     entry({ entryHash: null, id: '10000000-0000-4000-8000-000000000005', organizationId: IDS.orgB }),
   ])
-  const app = makeApp(registerAuditLogRoutes, store, localOwner())
+  const app = makeApp(registerAuditLogRoutes, store, localOwner(), { prefix: '/api/v1/workflows' })
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/verify' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/verify' })
   assert.equal(res.statusCode, 200)
   const body = res.json() as { data: { unchainedCount: number } }
   assert.equal(body.data.unchainedCount, 1)

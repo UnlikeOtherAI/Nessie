@@ -1,7 +1,7 @@
 // What the client does when the server says the replay it just sent was
 // incomplete.
 //
-// `/api/events/stream` caps how many events one replay may carry
+// `/api/v1/workflows/events/stream` caps how many events one replay may carry
 // (`MAX_REPLAY_EVENTS`). The cap used to be silent, which is the worst version
 // of it: this client advances `Last-Event-ID` to the last event it received and
 // carries on believing it is up to date, while the events the cap withheld are

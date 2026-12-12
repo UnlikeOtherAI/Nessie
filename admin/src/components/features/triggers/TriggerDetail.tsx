@@ -118,7 +118,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
             {t('facts.webhookDescription')}
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
-            <CopyField label={t('facts.endpoint')} value={`${webhookBaseUrl}/api/triggers/webhook`} />
+            <CopyField label={t('facts.endpoint')} value={`${webhookBaseUrl}/api/v1/workflows/triggers/webhook`} />
             {trigger.webhookApiKey ? (
               <CopyField label={t('facts.apiKey')} value={trigger.webhookApiKey} />
             ) : (

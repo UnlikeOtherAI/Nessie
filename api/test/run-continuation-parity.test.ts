@@ -10,7 +10,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { resumeRunFromApproval } from '../src/services/approval-resume.js'
+import { resumeRunFromApproval } from '../src/sections/workflows/services/approval-resume.js'
 import { continueRun } from '../src/services/run-continuation.js'
 
 /**

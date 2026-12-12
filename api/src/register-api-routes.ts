@@ -16,10 +16,7 @@ import { registerAppsRegistryRoutes } from './routes/apps-registry.js'
 import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
 import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
 import { registerBrowserPersonalAccessRoutes } from './routes/browser-personal-access.js'
-import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
-import { registerApprovalRoutes } from './routes/approvals.js'
-import { registerAuditLogRoutes } from './routes/audit-log.js'
 import { registerAuthRoutes } from './routes/auth.js'
 import { registerBillingRoutes } from './routes/billing.js'
 import { registerBoardRoutes } from './routes/boards.js'
@@ -64,8 +61,6 @@ import { registerDashboardRoutes } from './routes/dashboards.js'
 import { registerDesignerRoutes } from './routes/designer.js'
 import { registerWebSearchRoutes } from './routes/web-search.js'
 import { registerDeviceRoutes } from './routes/devices.js'
-import { registerDisclosureGrantRoutes } from './routes/disclosure-grants.js'
-import { registerEventRoutes } from './routes/events.js'
 import { registerExecutionEnvironmentRoutes } from './routes/execution-environments.js'
 import { registerExecutorRoutes } from './routes/executors.js'
 import { registerExternalAgentRoutes } from './routes/external-agent.js'
@@ -98,14 +93,11 @@ import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
 import { registerAutomaticMembershipRoutes } from './routes/automatic-membership.js'
 import { registerOrganizationRoutes } from './routes/organizations.js'
 import { registerPlanRoutes } from './routes/plans.js'
-import { registerPolicyRoutes } from './routes/policy.js'
 import { registerPresenceRoutes } from './routes/presence.js'
 import { registerProfileAvatarRoutes } from './routes/profile-avatar.js'
 import { registerProjectRoutes } from './routes/projects.js'
-import { registerResourceLockRoutes } from './routes/resource-locks.js'
 import { registerRunRoutes } from './routes/runs.js'
 import { registerSearchRoutes } from './routes/search.js'
-import { registerSecretRoutes } from './routes/secrets.js'
 import { registerStatusRoutes } from './routes/statuses.js'
 import { registerTaskRoutes } from './routes/tasks.js'
 import { registerTaskChecklistRoutes } from './routes/task-checklists.js'
@@ -117,16 +109,12 @@ import { registerToolRoutes } from './routes/tools.js'
 import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
 import { registerMcpEndpointRoutes } from './routes/mcp-endpoint.js'
 import { registerWellKnownMcpResourceRoutes } from './routes/well-known-mcp-resource.js'
-import { registerTriggerRoutes } from './routes/triggers.js'
-import { registerTriggerMachineAccessRoutes } from './routes/trigger-machine-access.js'
-import { registerStandingPolicyViewRoutes } from './routes/standing-policy-views.js'
 import type { RouteDeps } from './routes/types.js'
 import { registerUploadRoutes } from './routes/uploads.js'
 import { registerUserRoutes } from './routes/users.js'
 import { registerWebPushRoutes } from './routes/web-push.js'
 import { registerVoiceRoutes } from './routes/voice.js'
 import { registerWellKnownOAuthClientRoutes } from './routes/well-known-oauth-client.js'
-import { registerWorkflowRoutes } from './routes/workflows.js'
 import { registerTaskSetRoutes } from './routes/task-sets.js'
 import { registerTeamAvatarRoutes } from './routes/team-avatar.js'
 import { registerTeamInvitationAcceptanceRoute } from './routes/team-invitations.js'
@@ -155,9 +143,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAgentConversationRoutes(app, deps)
   registerAgentConversationSuggestionRoutes(app, deps)
   registerAgentTodoRoutes(app, deps)
-  registerTriggerRoutes(app, deps)
-  registerTriggerMachineAccessRoutes(app, deps)
-  registerStandingPolicyViewRoutes(app, deps)
   registerMcpAgentAuthRoutes(app, deps)
   // One spreadsheet service per process: the model cache and the presence
   // budget are its closure state, and the page routes' restore branch, the
@@ -168,16 +153,13 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerMcpEndpointRoutes(app, deps, spreadsheetContext)
   registerWellKnownMcpResourceRoutes(app, deps)
   registerPlanRoutes(app, deps)
-  registerWorkflowRoutes(app, deps)
   registerTaskSetRoutes(app, deps)
   registerExecutionEnvironmentRoutes(app, deps)
-  registerDisclosureGrantRoutes(app, deps)
   registerExecutorRoutes(app, deps)
   registerBrowserCookieImportRoutes(app, deps)
   registerBrowserPersonalAccessRoutes(app, deps)
   registerMailboxRoutes(app, deps)
   registerMeetingLinkRoutes(app, deps)
-  registerResourceLockRoutes(app, deps)
   registerRunRoutes(app, deps)
   registerToolRoutes(app, deps)
   registerUploadRoutes(app, deps)
@@ -260,21 +242,15 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerBoardSourceWebhookRoutes(app, deps)
   registerIterationRoutes(app, deps)
   registerTeamRoutes(app, deps)
-  registerEventRoutes(app, deps)
   registerThreadRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)
   registerSearchRoutes(app, deps)
-  registerSecretRoutes(app, deps)
   registerActivityRoutes(app, deps)
   registerThoughtRoutes(app, deps)
   registerDesignerRoutes(app, deps)
   registerWebSearchRoutes(app, deps)
-  registerAuditLogRoutes(app, deps)
-  registerPolicyRoutes(app, deps)
-  registerApprovalRoutes(app, deps)
   registerAgentCardRoutes(app, { ...deps, dashboardCredentials })
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
-  registerScopedSettingsRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
   registerKnowledgeBaseFileRoutes(app, deps)
   registerKnowledgeCommentRoutes(app, deps)

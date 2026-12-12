@@ -9,7 +9,7 @@ import { KNOWLEDGE_EXTRACT_TOPIC } from '@nessie/schemas'
 import type { AuthorizedActionContext, KnowledgeIndexingState } from '@nessie/schemas'
 
 import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
 
 /**
  * "Retry indexing" exists for exactly one state — a queue job that exhausted its

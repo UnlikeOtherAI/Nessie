@@ -218,7 +218,7 @@ export const useResolveDeepCrmApproval = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { id: string; note: string; resolution: 'approved' | 'rejected' }) =>
-      apiClient.post(`/api/approvals/${input.id}/resolve`, {
+      apiClient.post(`/api/v1/workflows/approvals/${input.id}/resolve`, {
         resolution: input.resolution,
         ...(input.note.trim() ? { note: input.note.trim() } : {}),
       }),

@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { sweepExpiredApprovals } from '../src/services/approvals.js'
+import { sweepExpiredApprovals } from '../src/sections/workflows/services/approvals.js'
 
 /**
  * Approval expiry has to claim and terminalise in ONE transaction, and it has

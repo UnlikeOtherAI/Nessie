@@ -15,7 +15,7 @@ import {
   teamModelsDisabledInUse,
   workWaitingForComputers,
 } from './admin-overview-counts.js'
-import { listOrganizationTriggers } from './trigger-crud.js'
+import { listOrganizationTriggers } from '../sections/workflows/public.js'
 import {
   listOrganisationMemberInvitations,
   UoaRosterIdentityError,

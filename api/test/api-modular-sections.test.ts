@@ -15,6 +15,7 @@ import {
 } from '../src/platform/section.js'
 import { buildSectionApp } from '../src/platform/server-shell.js'
 import { inferenceSection, type InferenceSectionDeps } from '../src/sections/inference/index.js'
+import { workflowsSection, type WorkflowsSectionDeps } from '../src/sections/workflows/index.js'
 
 const actorContext = {
   actionContext: { requestId: 'req-modular-test' },
@@ -213,4 +214,90 @@ test('registerApiSection isolates a section under its canonical prefix', async (
   const res = await app.inject({ method: 'GET', url: '/api/v1/inference/providers' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual(res.json(), { data: [] })
+})
+
+test('workflowsSection boots standalone via buildSectionApp with canonical /api/v1/workflows paths and rejects legacy paths', async (t) => {
+  const prisma = {
+    $queryRaw: async () => [{ '?column?': 1 }],
+    agentTrigger: { findMany: async () => [] },
+    approvalRequest: { count: async () => 0, findMany: async () => [] },
+    policyRule: { findMany: async () => [] },
+    resourceLock: { findMany: async () => [] },
+    secret: { findMany: async () => [] },
+    workflowInstallation: { findMany: async () => [] },
+    workflowRun: { findMany: async () => [] },
+    workflowTemplate: { findMany: async () => [] },
+  }
+  const serverContext = makeFakeServerContext(prisma)
+  const deps: WorkflowsSectionDeps = {
+    allowedCorsOrigins: serverContext.allowedCorsOrigins,
+    buildChannelRealtimeScopes: () => [],
+    config: serverContext.config,
+    isJsonContentType: () => true,
+    isTriggerAccessibleToActor: async () => true,
+    isTriggerTargetWritableByActor: async () => true,
+    isWorkflowInstallationAccessibleToActor: async () => true,
+    parseHeaderValue: () => undefined,
+    prisma: prisma as never,
+    readFirstHeader: () => undefined,
+    readWebhookApiKey: () => undefined,
+    realtimeHub: {
+      addSseConnection: async () => ({}) as never,
+      publishWs: async () => undefined,
+      removeSseConnection: () => undefined,
+    } as never,
+    requireActorContext: serverContext.requireActorContext,
+    requireOwner: serverContext.requireOwner,
+    requireUserActor: serverContext.requireUserActor,
+    resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
+    teamHostBaseDomain: undefined,
+  }
+
+  const { app } = await buildSectionApp(workflowsSection, { deps, serverContext })
+  t.after(() => app.close())
+
+  const health = await app.inject({ method: 'GET', url: '/api/v1/health' })
+  assert.equal(health.statusCode, 200)
+  assert.deepEqual(health.json(), { data: { service: 'api-workflows', status: 'ok' } })
+
+  // Canonical static sub-routes do not collide with /:workflowTemplateId.
+  const templates = await app.inject({ method: 'GET', url: '/api/v1/workflows' })
+  assert.equal(templates.statusCode, 200)
+  assert.deepEqual(templates.json().data, [])
+
+  const installations = await app.inject({ method: 'GET', url: '/api/v1/workflows/installations' })
+  assert.equal(installations.statusCode, 200)
+  assert.deepEqual(installations.json().data, [])
+
+  const runs = await app.inject({ method: 'GET', url: '/api/v1/workflows/runs' })
+  assert.equal(runs.statusCode, 200)
+  assert.deepEqual(runs.json().data, [])
+
+  const pendingCount = await app.inject({
+    method: 'GET',
+    url: '/api/v1/workflows/approvals/pending/count',
+  })
+  assert.equal(pendingCount.statusCode, 200)
+  assert.deepEqual(pendingCount.json(), { data: { count: 0 } })
+
+  const locks = await app.inject({ method: 'GET', url: '/api/v1/workflows/resource-locks' })
+  assert.equal(locks.statusCode, 200)
+  assert.deepEqual(locks.json(), { data: [] })
+
+  // Greenfield: legacy unversioned paths are gone (no compat aliases).
+  for (const legacyUrl of [
+    '/api/workflows',
+    '/api/workflow-installations',
+    '/api/workflow-runs',
+    '/api/triggers',
+    '/api/approvals',
+    '/api/audit-log',
+    '/api/secrets',
+    '/api/resource-locks',
+    '/api/settings/scoped',
+  ]) {
+    const res = await app.inject({ method: 'GET', url: legacyUrl })
+    assert.equal(res.statusCode, 404, `legacy ${legacyUrl} should be 404`)
+    assert.equal(res.json().error.code, 'NOT_FOUND')
+  }
 })

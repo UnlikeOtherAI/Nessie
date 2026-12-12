@@ -5,12 +5,12 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify, { type FastifyRequest } from 'fastify'
 
-import { registerTriggerIntakeRoutes } from '../src/routes/trigger-intake.js'
-import { mapTriggerDeliveryRecord } from '../src/services/trigger-shared.js'
+import { registerTriggerIntakeRoutes } from '../src/sections/workflows/routes/trigger-intake.js'
+import { mapTriggerDeliveryRecord } from '../src/sections/workflows/services/trigger-shared.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * `POST /api/triggers/webhook` enqueues and acks (audit 9.2,
+ * `POST /api/v1/workflows/triggers/webhook` enqueues and acks (audit 9.2,
  * docs/standards/horizontal-scaling/overview.md § 3).
  *
  * It used to dispatch inline: the sender waited out a launch-origin preflight,
@@ -105,23 +105,25 @@ const parseHeaderValue = (value: string | string[] | undefined): string | undefi
 
 const createIntakeApp = async (prisma: PrismaClient) => {
   const app = Fastify()
-  registerTriggerIntakeRoutes(app, {
-    isJsonContentType: () => true,
-    prisma,
-    readFirstHeader: (request: FastifyRequest, names: string[]) => {
-      for (const name of names) {
-        const value = parseHeaderValue(request.headers[name])
-        if (value) return value
-      }
-      return undefined
-    },
-    readWebhookApiKey: (request: FastifyRequest) => {
-      const authorization = parseHeaderValue(request.headers.authorization)
-      return authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()
-    },
-    requireActorContext: () => null,
-    requireOwner: () => false,
-  } as unknown as RouteDeps)
+  await app.register(async (scoped) => {
+    registerTriggerIntakeRoutes(scoped, {
+      isJsonContentType: () => true,
+      prisma,
+      readFirstHeader: (request: FastifyRequest, names: string[]) => {
+        for (const name of names) {
+          const value = parseHeaderValue(request.headers[name])
+          if (value) return value
+        }
+        return undefined
+      },
+      readWebhookApiKey: (request: FastifyRequest) => {
+        const authorization = parseHeaderValue(request.headers.authorization)
+        return authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()
+      },
+      requireActorContext: () => null,
+      requireOwner: () => false,
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/workflows' })
   await app.ready()
   return app
 }
@@ -143,7 +145,7 @@ runDatabaseTest('a webhook delivery is one queued job, and a redelivery is still
       },
       method: 'POST',
       payload: body,
-      url: '/api/triggers/webhook',
+      url: '/api/v1/workflows/triggers/webhook',
     })
 
     assert.equal(first.statusCode, 202)
@@ -190,7 +192,7 @@ runDatabaseTest('a webhook delivery is one queued job, and a redelivery is still
       },
       method: 'POST',
       payload: body,
-      url: '/api/triggers/webhook',
+      url: '/api/v1/workflows/triggers/webhook',
     })
 
     assert.equal(second.statusCode, 202)
@@ -233,7 +235,7 @@ runDatabaseTest('an unusable trigger is refused synchronously and queues nothing
       },
       method: 'POST',
       payload: { event: 'ping' },
-      url: '/api/triggers/webhook',
+      url: '/api/v1/workflows/triggers/webhook',
     })
 
     assert.equal(unbound.statusCode, 409)
@@ -252,7 +254,7 @@ runDatabaseTest('an unusable trigger is refused synchronously and queues nothing
       },
       method: 'POST',
       payload: { event: 'ping' },
-      url: '/api/triggers/webhook',
+      url: '/api/v1/workflows/triggers/webhook',
     })
     assert.equal(paused.statusCode, 409)
     assert.equal(paused.json().error.code, 'TRIGGER_UNAVAILABLE')
@@ -273,7 +275,7 @@ runDatabaseTest('an unusable trigger is refused synchronously and queues nothing
  * The other end of the handle the 202 hands out.
  *
  * The ack returns a bare `dedupeKey` and calls it the key
- * `GET /api/triggers/:id/deliveries` reports for that fire. The worker stores it
+ * `GET /api/v1/workflows/triggers/:id/deliveries` reports for that fire. The worker stores it
  * namespaced (`webhook:<key>`) so a caller can never occupy the scheduler's
  * predictable key, and a claim-time refusal writes it as a terminal `skipped`
  * row rather than nothing at all. Both halves have to meet: what the endpoint

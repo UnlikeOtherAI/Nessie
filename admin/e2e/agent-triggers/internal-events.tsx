@@ -141,8 +141,8 @@ const supplierHistory = [
 
 /** The stubbed reads of the example triggers' pages, or undefined for any other path. */
 export const internalEventGet = (url: URL): unknown => {
-  if (url.pathname === `/api/triggers/${FINANCE_TRIGGER}/history`) return financeHistory
-  if (url.pathname === `/api/triggers/${SUPPLIER_TRIGGER}/history`) return supplierHistory
+  if (url.pathname === `/api/v1/workflows/triggers/${FINANCE_TRIGGER}/history`) return financeHistory
+  if (url.pathname === `/api/v1/workflows/triggers/${SUPPLIER_TRIGGER}/history`) return supplierHistory
   return undefined
 }
 

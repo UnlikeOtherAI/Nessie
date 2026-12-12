@@ -1178,7 +1178,7 @@ Agent decides to call "acme_create_contact" with { email: "john@acme.com", name:
   ├── 3. Look up connector from endpoint.connector_id
   │
   ├── 4. Resolve credential:
-  │     POST /api/secrets/{connector.credential_ref}/resolve
+  │     POST /api/v1/workflows/secrets/{connector.credential_ref}/resolve
   │     with SecretAccessContext { actor: agent, purpose: "tool_call", toolId: ... }
   │     → Returns plaintext credential (in memory only, never logged)
   │

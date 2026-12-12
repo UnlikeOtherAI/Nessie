@@ -5,7 +5,7 @@ import {
   type DisclosureViewer,
 } from '@nessie/runtime'
 
-import { resolveGrantedScopeKeys } from './disclosure-grants.js'
+import { resolveGrantedScopeKeys } from '../sections/workflows/public.js'
 
 type DisclosureMessage = {
   agentId: string | null

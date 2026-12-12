@@ -5,13 +5,13 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerSecretRoutes } from '../src/routes/secrets.js'
+import { registerSecretRoutes } from '../src/sections/workflows/routes/secrets.js'
 import {
   InfisicalVault,
   InfisicalVaultError,
   infisicalSecretPath,
   type InfisicalSecretNamespace,
-} from '../src/services/infisical-vault.js'
+} from '../src/sections/workflows/services/infisical-vault.js'
 
 const ORGANIZATION_ID = '10000000-0000-4000-8000-000000000001'
 const OTHER_ORGANIZATION_ID = '10000000-0000-4000-8000-000000000002'
@@ -204,10 +204,12 @@ const makeSecretRouteApp = ({ seed }: { seed?: StoredSecret } = {}) => {
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  registerSecretRoutes(app, {
-    prisma,
-    requireActorContext: () => actorContext,
-  } as unknown as Parameters<typeof registerSecretRoutes>[1])
+  void app.register(async (scoped) => {
+    registerSecretRoutes(scoped, {
+      prisma,
+      requireActorContext: () => actorContext,
+    } as unknown as Parameters<typeof registerSecretRoutes>[1])
+  }, { prefix: '/api/v1/workflows' })
 
   return { app, stored: () => stored }
 }
@@ -348,7 +350,7 @@ test('a lock above refuses a narrower write before anything reaches the vault', 
         const response = await app.inject({
           method: 'POST',
           payload: { name: 'API_TOKEN', scopeType: 'personal', value: 'must-not-be-written' },
-          url: '/api/secrets',
+          url: '/api/v1/workflows/secrets',
         })
 
         assert.equal(response.statusCode, 409, response.body)
@@ -373,7 +375,7 @@ test('a lock on a different key does not refuse, and a personal secret cannot ca
         const response = await app.inject({
           method: 'POST',
           payload: { name: 'API_TOKEN', scopeType: 'personal', value: 'a-different-key' },
-          url: '/api/secrets',
+          url: '/api/v1/workflows/secrets',
         })
         assert.equal(response.statusCode, 201, response.body)
         assert.ok(requests.length > 0)
@@ -385,7 +387,7 @@ test('a lock on a different key does not refuse, and a personal secret cannot ca
     const refused = await app.inject({
       method: 'POST',
       payload: { locked: true, name: 'API_TOKEN', scopeType: 'personal', value: 'nothing-below-me' },
-      url: '/api/secrets',
+      url: '/api/v1/workflows/secrets',
     })
     assert.equal(refused.statusCode, 400, refused.body)
     assert.equal(refused.json().error.code, 'SECRET_LOCK_SCOPE_INVALID')
@@ -394,7 +396,7 @@ test('a lock on a different key does not refuse, and a personal secret cannot ca
   }
 })
 
-test('POST /api/secrets translates an Infisical constructor error into SECRETS_NOT_CONFIGURED', async () => {
+test('POST /api/v1/workflows/secrets translates an Infisical constructor error into SECRETS_NOT_CONFIGURED', async () => {
   const { app } = makeSecretRouteApp()
   try {
     await withInfisicalEnvironment({
@@ -408,7 +410,7 @@ test('POST /api/secrets translates an Infisical constructor error into SECRETS_N
       const response = await app.inject({
         method: 'POST',
         payload: { name: 'API_TOKEN', scopeType: 'personal', value: secretValue },
-        url: '/api/secrets',
+        url: '/api/v1/workflows/secrets',
       })
 
       assert.equal(response.statusCode, 503, response.body)
@@ -423,7 +425,7 @@ test('POST /api/secrets translates an Infisical constructor error into SECRETS_N
   }
 })
 
-test('POST /api/secrets translates a vault transport failure without exposing its secret', async () => {
+test('POST /api/v1/workflows/secrets translates a vault transport failure without exposing its secret', async () => {
   const { app } = makeSecretRouteApp()
   try {
     await withInfisicalEnvironment(infisicalEnvironment, async () => {
@@ -432,7 +434,7 @@ test('POST /api/secrets translates a vault transport failure without exposing it
         const response = await app.inject({
           method: 'POST',
           payload: { name: 'API_TOKEN', scopeType: 'personal', value: secretValue },
-          url: '/api/secrets',
+          url: '/api/v1/workflows/secrets',
         })
 
         assert.equal(response.statusCode, 502, response.body)
@@ -459,7 +461,7 @@ test('create, rotate, and revoke use one namespace and persist its exact vault r
         const created = await app.inject({
           method: 'POST',
           payload: { name: 'API_TOKEN', scopeType: 'personal', value: initialValue },
-          url: '/api/secrets',
+          url: '/api/v1/workflows/secrets',
         })
         assert.equal(created.statusCode, 201, created.body)
         assert.equal(created.body.includes(initialValue), false)
@@ -477,7 +479,7 @@ test('create, rotate, and revoke use one namespace and persist its exact vault r
         const rotated = await app.inject({
           method: 'POST',
           payload: { value: rotatedValue },
-          url: `/api/secrets/${reference}/rotate`,
+          url: `/api/v1/workflows/secrets/${reference}/rotate`,
         })
         assert.equal(rotated.statusCode, 200, rotated.body)
         assert.equal(rotated.body.includes(rotatedValue), false)
@@ -485,7 +487,7 @@ test('create, rotate, and revoke use one namespace and persist its exact vault r
         const revoked = await app.inject({
           method: 'POST',
           payload: {},
-          url: `/api/secrets/${reference}/revoke`,
+          url: `/api/v1/workflows/secrets/${reference}/revoke`,
         })
         assert.equal(revoked.statusCode, 200, revoked.body)
 

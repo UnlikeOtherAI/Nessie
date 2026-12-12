@@ -194,7 +194,7 @@ to one Ledger pair and optionally renamed. Plan, contract and surfaces:
   and written through `GET`/`PUT /api/v1/inference/model-tiers/settings`
   (`packages/team-admin/src/model-tiers.ts`), gated like the catalogues: the
   organisation is its owner's, a team is an owner's or admin's for a team of
-  the organisation. The generic `PUT /api/settings/scoped/:key` refuses the key
+  the organisation. The generic `PUT /api/v1/workflows/settings/scoped/:key` refuses the key
   with 400 `SETTING_KEY_RESERVED`, because a ladder is validated against the
   live catalogue and a generic write would skip that; the generic read still
   answers.

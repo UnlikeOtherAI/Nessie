@@ -9,7 +9,7 @@ import { isAdminActor, type AuthorizedActionContext, type KnowledgeRoot } from '
 import { listAccessibleProjectIds } from '@nessie/team-admin'
 
 import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
 
 /**
  * The root column in one read. What it must get right: My Documents is

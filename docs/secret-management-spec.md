@@ -18,7 +18,7 @@ Two independent vault projects gate two surfaces. Configure the one you need:
 
 | Surface | Requires | Without it |
 | --- | --- | --- |
-| **Save a secret** (`/settings/keys`, `POST /api/secrets`) | `INFISICAL_API_URL`, `INFISICAL_PROJECT_ID`, `INFISICAL_SERVICE_TOKEN[_FILE]` | `503 SECRETS_NOT_CONFIGURED` on save, rotate and revoke |
+| **Save a secret** (`/settings/keys`, `POST /api/v1/workflows/secrets`) | `INFISICAL_API_URL`, `INFISICAL_PROJECT_ID`, `INFISICAL_SERVICE_TOKEN[_FILE]` | `503 SECRETS_NOT_CONFIGURED` on save, rotate and revoke |
 | **Personal model subscriptions** (Your AI plans; `/settings/accounts?tab=ai`) | `NESSIE_SUBSCRIPTION_VAULT_API_URL`, `_PROJECT_ID`, `_TOKEN` | Card reads "Not available on this deployment"; linking refused |
 
 These are **two separate Infisical projects on purpose**, never one shared
@@ -30,7 +30,7 @@ Provisioning, the isolation check, and rotation are in
 "Infisical vault". In Compose, Infisical only runs with
 `COMPOSE_PROFILES=secrets`.
 
-Listing secrets keeps working without a vault — `GET /api/secrets` reads
+Listing secrets keeps working without a vault — `GET /api/v1/workflows/secrets` reads
 Nessie's own metadata rows and never touches Infisical. Only writes need it.
 
 ### What does *not* go through the vault
@@ -175,7 +175,7 @@ everyone inherits; a team overrides it; a person overrides both.
 below". It is refused at `personal`, which has nothing beneath it. While a lock
 stands:
 
-- `POST /api/secrets` refuses a narrower write for that name with
+- `POST /api/v1/workflows/secrets` refuses a narrower write for that name with
   `409 SECRET_LOCKED_ABOVE`, and so does an agent card's `vault_secret` press —
   both doors, because one seam cannot accept a row the resolver would then
   never consult.
@@ -278,7 +278,7 @@ credential the project's is therefore the person's choice, never the default.
 The form's value control contains only the
 provider's structural prefix (for example `sk_live_`) plus twelve bullet
 circles; the raw value remains transient React state and is posted only to
-`POST /api/secrets`. An explicit assignment such as `API_KEY=…` stores only
+`POST /api/v1/workflows/secrets`. An explicit assignment such as `API_KEY=…` stores only
 the right-hand credential bytes, not the assignment syntax.
 
 After the vault accepts the secret, the composer sends a new replacement turn:

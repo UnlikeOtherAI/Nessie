@@ -106,7 +106,7 @@ test('a group conversation carrying two agents has no single subject', () => {
   )
 })
 
-// The tab and `GET /api/agents/:id/triggers` agree (Rule zero): the route
+// The tab and `GET /api/v1/workflows/agents/:id/triggers` agree (Rule zero): the route
 // answers an owner on the Personal Assistant with their own triggers on it, and
 // answers "not found" on every other built-in agent, which holds none.
 test('the Personal Assistant conversation offers an owner its Triggers; a global agent\'s does not', () => {

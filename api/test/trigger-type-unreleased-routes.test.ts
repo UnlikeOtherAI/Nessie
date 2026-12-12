@@ -6,8 +6,8 @@ import type { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 import { UNRELEASED_TRIGGER_TYPES, workflowTriggerTypeRefusal } from '@nessie/team-admin'
 
-import { registerTriggerRoutes } from '../src/routes/triggers.js'
-import { registerWorkflowInstallationRoutes } from '../src/routes/workflows/installations.js'
+import { registerTriggerRoutes } from '../src/sections/workflows/routes/triggers.js'
+import { registerWorkflowInstallationRoutes } from '../src/sections/workflows/routes/workflows/installations.js'
 
 // Every agent trigger type is released (`ticket_changed` in T1,
 // `document_changed` in T2), and a workflow can never use either of them: the
@@ -43,8 +43,10 @@ const buildApp = () => {
     requireOwner: () => true,
     requireUserActor: () => true,
   }
-  registerTriggerRoutes(app, deps as unknown as Parameters<typeof registerTriggerRoutes>[1])
-  registerWorkflowInstallationRoutes(app, deps as unknown as Parameters<typeof registerWorkflowInstallationRoutes>[1])
+  void app.register(async (scoped) => {
+    registerTriggerRoutes(scoped, deps as unknown as Parameters<typeof registerTriggerRoutes>[1])
+    registerWorkflowInstallationRoutes(scoped, deps as unknown as Parameters<typeof registerWorkflowInstallationRoutes>[1])
+  }, { prefix: '/api/v1/workflows' })
   return app
 }
 
@@ -58,7 +60,7 @@ test('the workflow trigger route refuses both agent-only types with its sentence
       const response = await app.inject({
         method: 'POST',
         payload: { type },
-        url: `/api/workflow-installations/${INSTALLATION_ID}/triggers`,
+        url: `/api/v1/workflows/installations/${INSTALLATION_ID}/triggers`,
       })
       assert.equal(response.statusCode, 400, type)
       const body = response.json() as { error: { code: string; message: string } }

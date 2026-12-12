@@ -7,7 +7,7 @@ import { auditLogKeys } from './keys'
 
 /**
  * The audit trail behind Admin › Security. Every read here is the owner's
- * (`GET /api/audit-log*` is `requireOwner`), so each hook takes `enabled` and
+ * (`GET /api/v1/workflows/audit-log*` is `requireOwner`), so each hook takes `enabled` and
  * the page passes the same owner flag its gate asks, rather than issuing a
  * request the server is going to refuse.
  */
@@ -31,7 +31,7 @@ export type AuditEntry = {
   userAgent: string | null
 }
 
-/** `GET /api/audit-log/verify`: the chain walk, and what it could not check. */
+/** `GET /api/v1/workflows/audit-log/verify`: the chain walk, and what it could not check. */
 export type AuditVerification = {
   checkedCount: number
   firstBreak?: { id: string; reason: string }
@@ -46,7 +46,7 @@ export const useAuditLog = (params: Record<string, string | undefined>, enabled:
   usePagedList<AuditEntry>({
     enabled,
     params,
-    path: '/api/audit-log',
+    path: '/api/v1/workflows/audit-log',
     queryKey: auditLogKeys.entries,
   })
 
@@ -57,7 +57,7 @@ export const useAuditEntry = (entryId: string | undefined, enabled: boolean) => 
     // Never the previous entry's record: under this entry's address it would
     // be a compliance record describing the wrong event, not a stale one.
     placeholderData: undefined,
-    queryFn: () => api.get(`/api/audit-log/${encodeURIComponent(entryId ?? '')}`),
+    queryFn: () => api.get(`/api/v1/workflows/audit-log/${encodeURIComponent(entryId ?? '')}`),
     queryKey: auditLogKeys.entry(entryId ?? ''),
   })
 }
@@ -71,7 +71,7 @@ export const useAuditSummary = (groupBy: 'action' | 'actorId', enabled: boolean)
   const api = useApiClient()
   return useQuery<AuditSummary>({
     enabled,
-    queryFn: () => api.get(`/api/audit-log/summary?groupBy=${groupBy}`),
+    queryFn: () => api.get(`/api/v1/workflows/audit-log/summary?groupBy=${groupBy}`),
     queryKey: auditLogKeys.summary(groupBy),
   })
 }
@@ -85,14 +85,14 @@ export const useAuditVerification = (requested: boolean) => {
   return useQuery<AuditVerification>({
     enabled: requested,
     gcTime: 0,
-    queryFn: () => api.get('/api/audit-log/verify'),
+    queryFn: () => api.get('/api/v1/workflows/audit-log/verify'),
     queryKey: auditLogKeys.verification,
     staleTime: 0,
   })
 }
 
 /**
- * Downloads every entry the filters match (`GET /api/audit-log/export`). The
+ * Downloads every entry the filters match (`GET /api/v1/workflows/audit-log/export`). The
  * bytes need the session's bearer token, so this is a fetch handed to a
  * transient link rather than a plain `<a href>`.
  */
@@ -112,7 +112,7 @@ export const downloadAuditExport = (
     String(today.getDate()).padStart(2, '0'),
   ].join('-')
   return downloadAuthedPath(
-    `/api/audit-log/export${query ? `?${query}` : ''}`,
+    `/api/v1/workflows/audit-log/export${query ? `?${query}` : ''}`,
     `audit-log-${day}.csv`,
     token,
   )

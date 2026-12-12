@@ -10,7 +10,7 @@ import { createApprovalUserAlerts } from '@nessie/runtime'
 import {
   createApprovalRequestOnce,
   resolveApprovalRequest,
-} from '../src/services/approvals.js'
+} from '../src/sections/workflows/services/approvals.js'
 
 // Two questions this file answers, both about approvals nobody had exercised
 // against a real database.

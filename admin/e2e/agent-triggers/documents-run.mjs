@@ -114,7 +114,7 @@ export const documentForm = async (browser, { name, options }) => {
   const creates = await posted(page)
   assert.equal(creates.length, 2, 'one refused create, one accepted')
   const { body, path } = creates[1]
-  assert.equal(path, `/api/agents/${AGENT_ID}/triggers`)
+  assert.equal(path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
   assert.equal(body.type, 'document_changed')
   assert.equal(body.targetChannelId, CHANNEL_ID, 'the public channel, never the protected one')
   assert.equal(body.nextRunAt, undefined, 'a document trigger has no schedule')

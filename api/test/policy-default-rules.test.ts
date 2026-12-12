@@ -5,18 +5,18 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerPolicyRoutes } from '../src/routes/policy.js'
+import { registerPolicyRoutes } from '../src/sections/workflows/routes/policy.js'
 import {
   defaultPolicyRuleKind,
   NEW_ORGANIZATION_DEFAULT_POLICIES,
   SELF_HEALING_DEFAULT_POLICIES,
-} from '../src/services/policy-defaults.js'
+} from '../src/sections/workflows/services/policy-defaults.js'
 import {
   deletePolicyRule,
   listPolicyRules,
   PolicyRuleError,
   removePolicyBinding,
-} from '../src/services/policy-rules.js'
+} from '../src/sections/workflows/services/policy-rules.js'
 
 // Plan §9: the Access rules page "can break an organisation with two clicks".
 // The defaults every organisation starts with split in two. Reconcile writes
@@ -137,13 +137,15 @@ test('the delete route answers a protected default with 409 and its reason', asy
     tenant: { organizationId: parseOrganizationId(ORG), teamId: parseTeamId('32000000-0000-4000-8000-000000000003') },
   }
   const app = Fastify({ logger: false })
-  registerPolicyRoutes(app, {
-    prisma: rulesPrisma(PROTECTED_KEY).prisma,
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-  } as unknown as Parameters<typeof registerPolicyRoutes>[1])
+  await app.register(async (scoped) => {
+    registerPolicyRoutes(scoped, {
+      prisma: rulesPrisma(PROTECTED_KEY).prisma,
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+    } as unknown as Parameters<typeof registerPolicyRoutes>[1])
+  }, { prefix: '/api/v1/workflows' })
   try {
-    const response = await app.inject({ method: 'DELETE', url: '/api/policy/rules/rule-1' })
+    const response = await app.inject({ method: 'DELETE', url: '/api/v1/workflows/policy/rules/rule-1' })
     assert.equal(response.statusCode, 409)
     assert.equal(JSON.parse(response.body).error.code, 'POLICY_RULE_PROTECTED')
   } finally {

@@ -55,7 +55,7 @@ const main = async (): Promise<void> => {
     import('./pipeline.js'),
     import('@nessie/team-admin'),
     import('@nessie/agent-mail'),
-    import('../../api/src/services/approvals.js'),
+    import('../../api/src/sections/workflows/public.js'),
   ])
   const pipeline = await startMockPipeline({ workers: 1 })
   const scope = await seedScope(pipeline.prisma, 'mail-agent-e2e')

@@ -254,7 +254,7 @@ Root app layout:
   (`POST /api/agents/:agentId/bindings`) requires channel membership, refuses any
   system channel, requires owner, and then passes
   `checkPolicy(…, 'agent', 'bind', …)`. `agent_trigger_create`
-  (`POST /api/agents/:agentId/triggers`) requires owner plus an accessible
+  (`POST /api/v1/workflows/agents/:agentId/triggers`) requires owner plus an accessible
   agent, parses the route's own `CreateAgentTriggerBodySchema`, and stamps
   `launchOrigin` (creator + UOA team) on scheduled and interval triggers;
   a signing deployment refuses a schedule with no UOA identity.
@@ -1011,7 +1011,7 @@ revision the caller edited, as a bare number, a quoted one, or a weak ETag:
 | Route | Version token | Conflict code |
 | --- | --- | --- |
 | `PUT /api/dashboards/{id}/layout` | `Dashboard.revision` | `DASHBOARD_REVISION_CONFLICT` |
-| `PUT /api/workflows/{workflowTemplateId}` | `WorkflowTemplate.version` | `WORKFLOW_TEMPLATE_VERSION_CONFLICT` |
+| `PUT /api/v1/workflows/{workflowTemplateId}` | `WorkflowTemplate.version` | `WORKFLOW_TEMPLATE_VERSION_CONFLICT` |
 | `PATCH /api/knowledge-base/pages/{pageId}` | `KnowledgePage.revision` | `KNOWLEDGE_PAGE_REVISION_CONFLICT` |
 
 - A mismatch answers **409** with `error.details.currentRevision`, so the
@@ -1649,11 +1649,11 @@ Each workflow and agent has exactly one trigger:
 
 Agent-level `webhook` triggers receive inbound calls on the public API:
 
-- **Bearer-key intake** — `POST /api/triggers/webhook`. The request carries the
+- **Bearer-key intake** — `POST /api/v1/workflows/triggers/webhook`. The request carries the
   trigger's `apiKey` via `Authorization: Bearer <key>` or `X-Nessie-Trigger-Key`;
   the server matches it (timing-safe) against active `webhook` triggers. Triggers
   that have a `signingSecret` set are excluded from this path.
-- **HMAC-signed intake** — `POST /api/triggers/{triggerId}/webhook`. Used when the
+- **HMAC-signed intake** — `POST /api/v1/workflows/triggers/{triggerId}/webhook`. Used when the
   trigger has a `signingSecret`. The caller sends `X-Nessie-Signature` containing
   the hex HMAC-SHA256 of the raw request body (a `sha256=` prefix is accepted,
   GitHub-style); the server verifies it timing-safe against the trigger's secret
@@ -1668,7 +1668,7 @@ waits on it and an instance recycled mid-fire cannot lose a delivery it has
 already accepted (docs/standards/horizontal-scaling/overview.md § 3). The delivery record
 and `runId` the response used to carry are gone with it: neither row exists at
 acknowledgement time. `dedupeKey` is the handle instead — it is the key
-`GET /api/triggers/{id}/deliveries` reports for this fire.
+`GET /api/v1/workflows/triggers/{id}/deliveries` reports for this fire.
 
 What did **not** move is the sender's answer to whether the trigger is usable:
 a paused or unavailable trigger is still `409 TRIGGER_UNAVAILABLE`, and an agent

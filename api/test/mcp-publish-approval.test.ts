@@ -9,7 +9,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import {
   PENDING_APPROVALS_PER_REQUESTER,
   resolveApprovalRequest,
-} from '../src/services/approvals.js'
+} from '../src/sections/workflows/services/approvals.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'

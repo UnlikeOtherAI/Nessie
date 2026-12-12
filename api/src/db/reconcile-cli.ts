@@ -12,7 +12,7 @@ import { runRefreshCredentialSweep } from '../services/api-maintenance.js'
 import {
   reconcilePersonalAssistantDefaultToolGrantsAtStartup,
 } from '../services/personal-assistant-default-tool-grants.js'
-import { seedDefaultPolicies } from '../services/policy-seed.js'
+import { seedDefaultPolicies } from '../sections/workflows/public.js'
 
 /**
  * The post-migrate reconcile job. Boot connects and listens — seeding, backfills

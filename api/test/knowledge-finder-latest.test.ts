@@ -8,7 +8,7 @@ import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { AuthorizedActionContext, KnowledgeVirtualRow } from '@nessie/schemas'
 
 import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
 
 /**
  * Latest is viewer-scoped, and that is the only thing about it that must never

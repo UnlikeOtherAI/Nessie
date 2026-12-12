@@ -9,7 +9,7 @@ import {
 import {
   createApprovalRequestOnce,
   TooManyPendingApprovalsError,
-} from '../../services/approvals.js'
+} from '../../sections/workflows/public.js'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'

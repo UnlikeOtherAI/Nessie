@@ -30,7 +30,7 @@ export const useTriggerMachineAccess = (triggerId?: string, enabled = true) => {
     // The same viewer's own read of another trigger or machine: nothing private to replay.
     placeholderData: keepPreviousData,
     enabled: enabled && Boolean(triggerId),
-    queryFn: () => apiClient.get(`/api/triggers/${triggerId}/machine-access`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/triggers/${triggerId}/machine-access`),
     queryKey: standingPolicyKeys.trigger(triggerId),
     refetchInterval: (query) => (query.state.data?.state === 'live' ? LIVE_POLL_MS : false),
   })
@@ -42,7 +42,7 @@ export const useStandingPolicyMachines = (triggerId?: string, enabled = true) =>
     // The same viewer's own read of another trigger or machine: nothing private to replay.
     placeholderData: keepPreviousData,
     enabled: enabled && Boolean(triggerId),
-    queryFn: () => apiClient.get(`/api/triggers/${triggerId}/machine-access/machines`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/triggers/${triggerId}/machine-access/machines`),
     queryKey: standingPolicyKeys.machines(triggerId),
   })
 }
@@ -52,7 +52,7 @@ export const usePrepareStandingPolicy = (triggerId?: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation<PreparedStandingPolicyResponse, Error, PrepareStandingPolicyBody>({
-    mutationFn: (body) => apiClient.post(`/api/triggers/${triggerId}/machine-access`, body),
+    mutationFn: (body) => apiClient.post(`/api/v1/workflows/triggers/${triggerId}/machine-access`, body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: standingPolicyKeys.trigger(triggerId) })
     },
@@ -65,7 +65,7 @@ export const useExecutorStandingPolicies = (executorId?: string, enabled = true)
     // The same viewer's own read of another trigger or machine: nothing private to replay.
     placeholderData: keepPreviousData,
     enabled: enabled && Boolean(executorId),
-    queryFn: () => apiClient.get(`/api/executors/${executorId}/standing-policies`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/executors/${executorId}/standing-policies`),
     queryKey: standingPolicyKeys.executor(executorId),
   })
 }
@@ -75,7 +75,7 @@ export const useEndStandingPolicy = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation<EndStandingPolicyResponse, Error, { policyId: string; executorId?: string }>({
-    mutationFn: ({ policyId }) => apiClient.post(`/api/standing-policies/${policyId}/end`, {}),
+    mutationFn: ({ policyId }) => apiClient.post(`/api/v1/workflows/standing-policies/${policyId}/end`, {}),
     onSuccess: (_result, { executorId }) => {
       void queryClient.invalidateQueries({ queryKey: standingPolicyKeys.all })
       void queryClient.invalidateQueries({ queryKey: triggerKeys.all })

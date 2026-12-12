@@ -9,7 +9,7 @@ import {
 } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
-import { registerApprovalRoutes } from '../src/routes/approvals.js'
+import { registerApprovalRoutes } from '../src/sections/workflows/routes/approvals.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -64,11 +64,13 @@ const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
 
 const createApp = (prisma: PrismaClient, actorContext: AuthorizedActionContext): FastifyInstance => {
   const app = Fastify({ logger: false })
-  registerApprovalRoutes(app, {
-    prisma,
-    realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => actorContext,
-  } as unknown as RouteDeps)
+  void app.register(async (scoped) => {
+    registerApprovalRoutes(scoped, {
+      prisma,
+      realtimeHub: { publishWs: async () => undefined },
+      requireActorContext: () => actorContext,
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/workflows' })
   return app
 }
 
@@ -91,7 +93,7 @@ const createApproval = async (
   })
 
 /**
- * `POST /api/approvals/:approvalId/resolve` now (a) validates its body with
+ * `POST /api/v1/workflows/approvals/:approvalId/resolve` now (a) validates its body with
  * `parseInput(ResolveApprovalBodySchema, ...)` instead of a raw
  * `request.body as {...}` cast (S1-F1-6 / S3-F1), (b) parses its response
  * through `ApprovalRequestRecordSchema` so `continuationToken` cannot leak
@@ -122,7 +124,7 @@ dbTest('resolve rejects a malformed body instead of reaching the service', async
       const response = await app.inject({
         method: 'POST',
         payload: { resolution: 'maybe' },
-        url: `/api/approvals/${approval.id}/resolve`,
+        url: `/api/v1/workflows/approvals/${approval.id}/resolve`,
       })
       assert.equal(response.statusCode, 400)
       assert.equal((response.json() as { error: { code: string } }).error.code, 'VALIDATION_ERROR')
@@ -145,7 +147,7 @@ dbTest('resolve refuses the requester approving their own request (SELF_APPROVAL
       const response = await app.inject({
         method: 'POST',
         payload: { resolution: 'approved' },
-        url: `/api/approvals/${approval.id}/resolve`,
+        url: `/api/v1/workflows/approvals/${approval.id}/resolve`,
       })
       assert.equal(response.statusCode, 403)
       assert.equal(
@@ -171,7 +173,7 @@ dbTest('resolve by an eligible approver returns the parsed record without the co
       const response = await app.inject({
         method: 'POST',
         payload: { resolution: 'approved', note: 'Looks right' },
-        url: `/api/approvals/${approval.id}/resolve`,
+        url: `/api/v1/workflows/approvals/${approval.id}/resolve`,
       })
       assert.equal(response.statusCode, 200, response.body)
       const body = response.json() as { data: Record<string, unknown> }

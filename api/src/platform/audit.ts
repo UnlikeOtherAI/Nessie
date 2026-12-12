@@ -1,5 +1,15 @@
 /**
- * Platform facade for transactional audit writes so sections do not reach into
- * legacy `api/src/services/` internals.
+ * Platform facade for transactional audit writes and queries so sections do
+ * not reach into legacy `api/src/services/` internals.
  */
-export { emitAuditEvent } from '../services/audit.js'
+export {
+  buildAuditLogWhere,
+  emitAuditEvent,
+  getAuditLogEntry,
+  getAuditLogSummary,
+  listAuditLogs,
+  toAuditLogRecord,
+  type AuditEmitInput,
+  type AuditLogFilters,
+  type AuditLogRecord,
+} from '../services/audit.js'

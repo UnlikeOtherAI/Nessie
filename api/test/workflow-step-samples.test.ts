@@ -9,7 +9,7 @@ import {
   WORKFLOW_STEP_SAMPLES_MAX_BYTES,
   getWorkflowTemplateStepSamples,
   recordWorkflowStepSamples,
-} from '../src/services/workflow-step-samples.js'
+} from '../src/sections/workflows/services/workflow-step-samples.js'
 
 // §5 stepSamples: the sensitive-data store behind the designer's field
 // picker. Proves the W0 redaction holds on write AND on read, the quota
