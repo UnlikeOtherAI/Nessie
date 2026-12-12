@@ -10,7 +10,7 @@ import {
 } from '@nessie/runtime'
 
 import type { InferenceModelTestResult } from '../contracts/inference-model-catalog.js'
-import { recordModelUsage } from '../../../services/model-usage-recorder.js'
+import { recordModelUsage } from '../../../platform/model-usage.js'
 
 /**
  * Send one real prompt to one exact provider/model pair and report what came

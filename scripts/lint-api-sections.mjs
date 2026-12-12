@@ -42,24 +42,8 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
   [
-    'api/src/sections/inference/services/inference-model-test.ts -> api/src/services/model-usage-recorder',
-    'Moves to sections/billing-platform/public.ts when billing-platform migrates (Phase 2).',
-  ],
-  [
     'api/src/sections/inference/routes/local-executor-host.ts -> api/src/routes/executor-route-errors',
     'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
-  ],
-  [
-    'api/src/sections/inference/index.ts -> api/src/lib/server-context',
-    'ServerContext moves into platform/ once legacy index.ts composition retires (Phase 6).',
-  ],
-  [
-    'api/src/sections/inference/index.ts -> api/src/routes/types',
-    'Monolith RouteDeps selector retired when legacy register-api-routes.ts is removed (Phase 6).',
-  ],
-  [
-    'api/src/sections/inference/deps.ts -> api/src/lib/server-context',
-    'ServerContext moves into platform/ once legacy index.ts composition retires (Phase 6).',
   ],
 ])
 

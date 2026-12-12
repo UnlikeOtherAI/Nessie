@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { LedgerIdentityService } from '@nessie/runtime'
 
-import type { ServerContext } from '../../lib/server-context.js'
+import type { ServerContext } from '../../platform/server-context.js'
 
 /**
  * Narrow dependency contract for the `inference` API section.
