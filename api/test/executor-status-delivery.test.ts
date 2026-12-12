@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger } from 'fastify'
 import type { RouteDeps } from '../src/routes/types.js'
-import { notifyExecutorStatus } from '../src/routes/executor-status-events.js'
+import { notifyExecutorStatus } from '../src/sections/executors/routes/executor-status-events.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseOrganizationId } from '@nessie/schemas'

@@ -39,7 +39,7 @@ import {
 import { announceAgentCardResponse } from "./agent-card-response-announce.js";
 import { executorReviewOf, pressExecutorReviewCard } from "./agent-card-executor-review.js";
 import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from "./agent-card-executor-access.js";
-import { completeBrowserLoginHandover } from "../../../services/browser-login-handover.js";
+import { completeBrowserLoginHandover } from "../../executors/public.js";
 import { ResumeRollback, resumeSuspendedRun } from "./run-resume-core.js";
 import type { RouteDeps } from "../../../platform/server-context.js";
 type ResponseDeps = Pick<

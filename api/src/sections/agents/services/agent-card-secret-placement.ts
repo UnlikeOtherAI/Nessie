@@ -33,7 +33,7 @@ import {
   type PreparedBrowserbaseCardConnection,
   persistPreparedBrowserbaseCardConnection,
   prepareBrowserbaseCardConnection,
-} from '../../../services/browserbase-card-connection.js'
+} from '../../executors/public.js'
 import {
   createDashboardMembership,
   resolveDashboardActor,
@@ -83,7 +83,7 @@ export type AgentCardSecretPlacements = {
   vault: VaultPlacement[]
 }
 
-export type { BrowserbaseCardSecretDeps } from '../../../services/browserbase-card-connection.js'
+export type { BrowserbaseCardSecretDeps } from '../../executors/public.js'
 
 /**
  * Drop vault material written while resolving a press that then failed to

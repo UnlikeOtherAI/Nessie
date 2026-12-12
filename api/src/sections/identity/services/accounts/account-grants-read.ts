@@ -22,7 +22,7 @@ import {
   registryEntryRequiresExplicitPolicy,
 } from '@nessie/team-admin'
 
-import { listExecutorAgentAccess } from '../../../../services/executor-management-reads.js'
+import { listExecutorAgentAccess } from '../../../executors/public.js'
 import type { AccountViewer } from './account-sources.js'
 
 /**

@@ -9,7 +9,7 @@ export const useExecutorSharing = (executorId: string, teamId?: string) => {
     // Never edit another machine's or team's sharing while this identity loads.
     placeholderData: undefined,
     queryKey: executorKeys.sharing(executorId, teamId), enabled: Boolean(teamId),
-    queryFn: () => client.get(`/api/executors/${executorId}/sharing?teamId=${teamId}`, ExecutorSharingViewSchema),
+    queryFn: () => client.get(`/api/v1/executors/${executorId}/sharing?teamId=${teamId}`, ExecutorSharingViewSchema),
   })
 }
 
@@ -18,7 +18,7 @@ export const useUpdateExecutorSharing = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: ({ executorId, ...body }: { executorId: string; teamId: string; change: ExecutorSharingChange }) =>
-      client.put(`/api/executors/${executorId}/sharing`, body),
+      client.put(`/api/v1/executors/${executorId}/sharing`, body),
     onSuccess: () => cache.invalidateQueries({ queryKey: executorKeys.all }),
   })
 }

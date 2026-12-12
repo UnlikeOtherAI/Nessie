@@ -82,7 +82,7 @@ test('an attachment upload is posted to its route under its own, size-scaled dea
     await recording.uploadCommandAttachment('https://api.example.test/', input, { timeoutMs: 5_000 }),
     { recorded: true },
   )
-  assert.deepEqual(posted, [{ body: input, url: 'https://api.example.test/api/executor-daemon/commands/attachment' }])
+  assert.deepEqual(posted, [{ body: input, url: 'https://api.example.test/api/v1/executors/daemon/commands/attachment' }])
 
   // The upload's deadline is its own, not the client's default for small requests.
   const hanging = createExecutorApi({ fetchImpl: hangingFetch, requestTimeoutMs: 10_000 })

@@ -55,10 +55,35 @@ test('local daemon pairing is tight before proof and flood-limited after proof',
     '/api/v1/inference/local/daemon/attempts/poll',
     '/api/v1/inference/local/daemon/attempts/frame',
     '/api/v1/inference/local/daemon/attempts/result',
+    '/api/v1/executors/daemon/claim',
+    '/api/v1/executors/daemon/heartbeat',
+    '/api/v1/executors/daemon/descriptor',
+    '/api/v1/executors/daemon/commands/poll',
+    '/api/v1/executors/daemon/session-views',
+    '/api/v1/executors/daemon/commands/receipt',
+    '/api/v1/executors/daemon/browser-cookie-imports/pending',
+    '/api/v1/executors/daemon/browser-cookie-imports/upload',
+    '/api/v1/executors/enrollments/submit',
   ]) {
     assert.equal(
       resolveGlobalRateLimitBucket({ isPublic: true, method: 'POST', routePath }),
       'executorDaemonSessionIp',
     )
   }
+  assert.equal(
+    resolveGlobalRateLimitBucket({
+      isPublic: true,
+      method: 'POST',
+      routePath: '/api/v1/executors/daemon/challenge',
+    }),
+    'executorDaemonIp',
+  )
+  assert.equal(
+    resolveGlobalRateLimitBucket({
+      isPublic: true,
+      method: 'POST',
+      routePath: '/api/v1/executors/daemon/commands/attachment',
+    }),
+    'executorAttachmentIp',
+  )
 })

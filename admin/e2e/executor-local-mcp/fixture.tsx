@@ -262,14 +262,14 @@ const unavailable = async () => { throw new Error('unexpected API call') }
 const client = {
   delete: unavailable,
   get: async (path: string) => {
-    if (path === `/api/executors/${EXECUTOR_ID}/access`) {
+    if (path === `/api/v1/executors/${EXECUTOR_ID}/access`) {
       return access(undefined, [suiteRevision])
     }
     if (path.startsWith('/api/v1/agents')) {
       return [{ id: GRANT_AGENT_ID, name: 'Repo Researcher', visibility: 'team' }]
     }
     // The Sessions tab also lists the sessions this reader may open; none here.
-    if (path === `/api/executor-sessions?executorId=${EXECUTOR_ID}`) return []
+    if (path === `/api/v1/executors/sessions?executorId=${EXECUTOR_ID}`) return []
     return unavailable()
   },
   patch: unavailable,

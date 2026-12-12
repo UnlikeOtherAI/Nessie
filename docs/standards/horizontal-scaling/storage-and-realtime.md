@@ -59,7 +59,7 @@ and the difference is not stylistic — only one of the three is configuration:
   daemon; `gcloud` always answers `terminated`, its reference being a global
   address. Unverified leaves the instance `failed` with
   `EXECUTION_TERMINATE_UNVERIFIED`, `terminated_at` null and the container id and
-  runner kept — a row `GET /api/execution-environment-instances` returns, so the
+  runner kept — a row `GET /api/v1/executors/environments/instances` returns, so the
   honesty is in the database, not only in the refusal prose.
 - **The `file_read`/`file_write`/`file_glob` builtins** take their
   `allowedRoots` from a column on `tool_registry_entries`, also

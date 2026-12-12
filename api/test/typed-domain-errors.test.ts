@@ -9,7 +9,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { registerMailboxRoutes } from '../src/sections/comms/routes/mailbox.js'
 import { registerPlanRoutes } from '../src/sections/agents/routes/plans.js'
 import { registerToolRoutes } from '../src/routes/tools.js'
-import { registerExecutionEnvironmentRoutes } from '../src/routes/execution-environments.js'
+import { registerExecutionEnvironmentRoutes } from '../src/sections/executors/routes/execution-environments.js'
 import { registerCapabilityRoutes } from '../src/routes/capabilities.js'
 
 /**
@@ -85,13 +85,21 @@ const buildApp = <T extends (app: FastifyInstance, deps: unknown) => void>(
   register: T,
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
+  prefix?: string,
 ): FastifyInstance => {
   const app = Fastify({ logger: false })
-  register(app, {
+  const deps = {
     prisma,
     requireActorContext: () => actorContext,
     requireOwner,
-  })
+  }
+  if (prefix) {
+    void app.register(async (scoped) => {
+      register(scoped, deps)
+    }, { prefix })
+  } else {
+    register(app, deps)
+  }
   return app
 }
 
@@ -193,7 +201,7 @@ dbTest('tools: an org entry reusing a builtin id maps to 409 BUILTIN_TOOL_ID_RES
 dbTest('execution-environments: a channelId outside the org maps to 404 EXECUTION_ENVIRONMENT_CHANNEL_NOT_FOUND', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerExecutionEnvironmentRoutes, prisma, actorFor(s))
+  const app = buildApp(registerExecutionEnvironmentRoutes, prisma, actorFor(s), '/api/v1/executors')
   try {
     const response = await app.inject({
       method: 'POST',
@@ -203,7 +211,7 @@ dbTest('execution-environments: a channelId outside the org maps to 404 EXECUTIO
         name: 'template',
         provider: 'docker',
       },
-      url: '/api/execution-environment-templates',
+      url: '/api/v1/executors/environments/templates',
     })
     assert.equal(response.statusCode, 404)
     assert.equal(

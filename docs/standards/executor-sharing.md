@@ -86,11 +86,11 @@ are distinct from the removed machine-permission review.
 
 ## Contracts and migration
 
-`GET /api/executors/:executorId/sharing?teamId=` reads the sharing list and its
+`GET /api/v1/executors/:executorId/sharing?teamId=` reads the sharing list and its
 eligible people/projects. `PUT` on the same path takes `{teamId, change}`;
 `change.kind` is `person`, `project` or `team`. `PUT
-/api/executors/:executorId/agents` takes `{agentId, state}` and applies it directly.
-`GET /api/executors?projectId=` is the explicit project inventory filter.
+/api/v1/executors/:executorId/agents` takes `{agentId, state}` and applies it directly.
+`GET /api/v1/executors?projectId=` is the explicit project inventory filter.
 
 The migration converts old project scopes into project shares and resolves old
 organisation sharing through the stored pairing-team reference. An unresolved
