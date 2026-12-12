@@ -8,9 +8,9 @@ import { useProjects } from '../../../../facades/projects/hooks'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useToasts } from '../../../../providers/ToastProvider'
+import { Checkbox } from '../../../primitives/Checkbox'
 import { TaskDialog } from '../../projects/kanban/TaskDialog'
 import type { TaskDialogSource } from '../../projects/kanban/useTaskDialogCreate'
-import { ConversationTicketFiles } from './ConversationTicketFiles'
 import {
   ConversationTicketHeader, type DraftFailure, type DraftRequest, type DraftState,
 } from './ConversationTicketHeader'
@@ -105,19 +105,34 @@ export const ConversationTicketDialog = ({
         view={view}
       />
     ),
-    footer: (view) => (
-      <ConversationTicketFiles
-        files={result?.files ?? []}
-        onToggle={(attachmentId, checked) => setTicked((current) => {
-          const next = new Set(current)
-          if (checked) next.add(attachmentId)
-          else next.delete(attachmentId)
-          return next
-        })}
-        projectName={projects.find((project) => project.id === view.projectId)?.name ?? null}
-        ticked={ticked}
-      />
-    ),
+    footer: (view) => {
+      const files = result?.files ?? []
+      const projectName = projects.find((project) => project.id === view.projectId)?.name ?? null
+      return (
+        <div className="grid gap-2 text-sm">
+          {files.length > 0 ? (
+            <fieldset className="grid gap-1">
+              <legend className="mb-1 text-xs font-semibold uppercase text-[color:var(--tx3)]">{t('tickets.files')}</legend>
+              {files.map((file) => (
+                <Checkbox checked={ticked.has(file.attachmentId)} key={file.attachmentId} label={file.name}
+                  onChange={(checked) => setTicked((current) => {
+                    const next = new Set(current)
+                    if (checked) next.add(file.attachmentId)
+                    else next.delete(file.attachmentId)
+                    return next
+                  })} />
+              ))}
+            </fieldset>
+          ) : null}
+          {projectName ? (
+            <p className="text-xs text-[color:var(--tx3)]">
+              {files.length > 0 ? t('tickets.audienceWithFiles', { project: projectName })
+                : t('tickets.audience', { project: projectName })}
+            </p>
+          ) : null}
+        </div>
+      )
+    },
     submit: async (input) => {
       if (!input.projectId) throw new Error(t('tickets.projectRequired'))
       return create.mutateAsync({

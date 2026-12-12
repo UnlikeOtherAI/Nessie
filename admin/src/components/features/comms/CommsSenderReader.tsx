@@ -1,15 +1,16 @@
 import { VirtualTranscript } from '../../primitives/VirtualTranscript'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsSenderMessage } from '@nessie/schemas'
 import { QueryState } from '../../shared/QueryState'
 import { useCommsSender } from '../../../facades/comms/senders'
 import { useCommsEndpoints, useRetryCommsFiles } from '../../../facades/comms/hooks'
+import { useThreadMessages } from '../../../facades/threads/hooks'
+import type { ThreadMessageRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { CommsAttachmentActionsContext } from './comms-attachment-actions'
-import { CommsSenderActivity, type SenderActivityPage } from './CommsSenderActivity'
 import { useCommsSenderDraft } from './useCommsSenderDraft'
 import { ProjectedThreadMessage } from '../channels/ProjectedThreadMessage'
 import { CommsMessageGroup } from './CommsMessageGroup'
@@ -17,6 +18,25 @@ import { CommsSenderComposer } from './CommsSenderComposer'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { useCommsChatScroll } from './useCommsChatScroll'
 import { fullDateLabel } from './inbox-format'
+
+type SenderActivityPage = {
+  messages: ThreadMessageRecord[]; hasEarlier: boolean; loading: boolean; error: boolean
+  loadEarlier: () => Promise<unknown>
+}
+
+const CommsSenderActivity = ({ threadId, report }: {
+  threadId: string; report: (threadId: string, page: SenderActivityPage | null) => void
+}) => {
+  const { data, hasNextPage, isFetchingNextPage, isError, fetchNextPage }
+    = useThreadMessages(threadId, { refetchInterval: 10_000 })
+  const snapshot = useMemo(() => ({ messages: data, hasEarlier: Boolean(hasNextPage),
+    loading: isFetchingNextPage, error: isError,
+    loadEarlier: () => fetchNextPage({ throwOnError: true }),
+  }), [data, hasNextPage, isFetchingNextPage, isError, fetchNextPage])
+  useEffect(() => { report(threadId, snapshot) }, [report, snapshot, threadId])
+  useEffect(() => () => report(threadId, null), [report, threadId])
+  return null
+}
 
 export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
   anchorId: string; identityId: string; endpointId?: string

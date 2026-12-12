@@ -3,7 +3,7 @@ import { ApiClientError } from '@nessie/client-core'
 import type { CommsContactListRow, CommsContactSummary } from '@nessie/schemas'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { lazyDoorway } from '../../lib/lazy-doorway'
 import { contactPath } from '../../components/features/comms/contacts/contact-presentation'
@@ -60,12 +60,12 @@ import { retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { commsContactsPath, commsContactsView } from '../../layouts/admin-shell/comms-menu'
 import { useTitleRename } from '../../hooks/useTitleRename'
+import { useDebouncedSearchParam, useSearchParamPatch } from '../../hooks/useUrlParams'
 import { useConsumedIntent } from '../../navigation/intent'
 import { useToasts } from '../../providers/ToastProvider'
 
 /** The list's own paging parameters, cleared whenever what it lists changes. */
 const PAGING = ['cursor', 'direction', 'page', 'trail']
-const SEARCH_DELAY_MS = 300
 type Criterion = 'team' | 'stage' | 'endpoint'
 
 const contactOf = (row: CommsContactListRow): CommsContactSummary | null => row.kind === 'contact' ? row : null
@@ -84,7 +84,8 @@ export const CommsContactsPage = () => {
   const { t: tComms } = useTranslation('comms')
   const { t: tNewsletter } = useTranslation('commsNewsletter')
   const { t: tOutreach } = useTranslation('commsOutreach')
-  const [params, setParams] = useSearchParams()
+  const [params, patchParams] = useSearchParamPatch()
+  const [, update] = useSearchParamPatch(PAGING)
   const {
     canAddChannel,
     canConfigureCrm,
@@ -125,16 +126,7 @@ export const CommsContactsPage = () => {
   const [deleting, setDeleting] = useState(false)
   const [listing, setListing] = useState<{ name: string; recordId: string } | null>(null)
   const [creating, setCreating] = useState<CreatePersonFor | null>(null)
-  const writeImportId = useCallback((id: string | null) =>
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        if (id) next.set('importId', id)
-        else next.delete('importId')
-        return next
-      },
-      { replace: true },
-    ), [setParams])
+  const writeImportId = useCallback((id: string | null) => patchParams({ importId: id }), [patchParams])
   const resetImport = useCallback(() => writeImportId(null), [writeImportId])
   const closeAdding = useCallback(() => setAdding(false), [])
   const navigate = useOpenRoute()
@@ -192,34 +184,7 @@ export const CommsContactsPage = () => {
     ? preview.data.rows.flatMap((row) => contactOf(row) ?? []) : []
   const suggested = useOpenLinkSuggestions(
     view === 'unlinked' ? list.items.flatMap((row) => contactOf(row) ?? []) : previewContacts, teamId)
-  const [draft, setDraft] = useState(q)
-  const [syncedQ, setSyncedQ] = useState(q)
-  if (syncedQ !== q) {
-    setSyncedQ(q)
-    setDraft(q)
-  }
-
-  const update = (values: Record<string, string | null>) =>
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        for (const [key, value] of Object.entries(values)) {
-          if (value === null || value === '') next.delete(key)
-          else next.set(key, value)
-        }
-        for (const key of PAGING) next.delete(key)
-        return next
-      },
-      { replace: true },
-    )
-
-  useEffect(() => {
-    if (draft.trim() === q) return undefined
-    const timer = window.setTimeout(() => update({ q: draft.trim() || null }), SEARCH_DELAY_MS)
-    return () => window.clearTimeout(timer)
-    // `update` is rebuilt every render; the search is written when the draft settles.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft, q])
+  const { draft, setDraft } = useDebouncedSearchParam('q', { clear: PAGING })
 
   const chips: Array<FilterChip<Criterion>> = []
   if (teamId && teams.length > 1) {

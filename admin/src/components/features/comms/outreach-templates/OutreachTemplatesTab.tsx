@@ -4,6 +4,7 @@ import type { MessageTemplate } from '@nessie/schemas'
 
 import { useOutreachTemplates } from '../../../../facades/comms-outreach-templates/hooks'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { Button } from '../../../primitives/Button'
 import { DataTable } from '../../../shared/DataTable'
 import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
@@ -73,8 +74,7 @@ export const OutreachTemplatesTab = () => {
     />
   )
   const newButton = (primary: boolean) => canWrite ? (
-    <button className={`admin-button admin-button-compact ${primary ? 'admin-button-primary' : 'admin-button-secondary'}`}
-      onClick={onCreate} type="button">{t('list.new')}</button>
+    <Button compact onClick={onCreate} variant={primary ? 'primary' : 'secondary'}>{t('list.new')}</Button>
   ) : null
   // Rows arriving, in the table's own frame: the tab does not yet know whether there is anything to list.
   const loading = templates.data === undefined && !templates.isError

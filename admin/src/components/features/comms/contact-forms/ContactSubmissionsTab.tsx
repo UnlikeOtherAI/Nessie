@@ -1,7 +1,5 @@
-import { LoadMoreButton } from '../../../shared/LoadMoreButton'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
 import {
   CONTACT_FORM_SUBMISSION_FILTERS,
   type ContactForm,
@@ -11,17 +9,17 @@ import {
 } from '@nessie/schemas'
 
 import { useContactSubmissions } from '../../../../facades/comms-contact-forms/hooks'
+import { useDebouncedSearchParam } from '../../../../hooks/useUrlParams'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { Pill } from '../../../primitives/Pill'
 import { TabBar } from '../../../primitives/TabBar'
 import { DataTable } from '../../../shared/DataTable'
 import { EmptyState } from '../../../shared/EmptyState'
 import { ListToolbar } from '../../../shared/ListToolbar'
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { QueryState } from '../../../shared/QueryState'
 import { formatMoment } from '../newsletter/newsletter-format'
 import { MARKETING_TONE, SubmissionDialog, answerText } from './SubmissionDialog'
-
-const SEARCH_DELAY_MS = 300
 
 /** The first long answer, which is usually the message, in one line. */
 const preview = (form: ContactForm, row: ContactFormSubmission, yes: string): string => {
@@ -40,24 +38,7 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
 }) => {
   const { i18n, t } = useTranslation('contactForms')
   const [show, setShow] = useTabParam<ContactFormSubmissionFilter>('show', CONTACT_FORM_SUBMISSION_FILTERS, 'all')
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
-  const [draft, setDraft] = useState(query)
-  const [synced, setSynced] = useState(query)
-  if (synced !== query) {
-    setSynced(query)
-    setDraft(query)
-  }
-  useEffect(() => {
-    if (draft.trim() === query) return undefined
-    const timer = window.setTimeout(() => setParams((previous) => {
-      const next = new URLSearchParams(previous)
-      if (draft.trim()) next.set('q', draft.trim())
-      else next.delete('q')
-      return next
-    }, { replace: true }), SEARCH_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [draft, query, setParams])
+  const { committed: query, draft, setDraft } = useDebouncedSearchParam('q')
 
   const submissions = useContactSubmissions(form.id, show, query)
   // The message open holds itself: opening one marks it read, and under Unread the list then leaves it out.

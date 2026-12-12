@@ -8,8 +8,9 @@ import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { DataTable } from '../../components/shared/DataTable'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { Button } from '../../components/primitives/Button'
 import { Dialog } from '../../components/shared/Dialog'
-import { FormActions } from '../../components/shared/FormActions'
+import { FormDialog } from '../../components/shared/FormDialog'
 import { FormField } from '../../components/shared/FormField'
 import { Input, Textarea } from '../../components/shared/FormControls'
 import { QueryState } from '../../components/shared/QueryState'
@@ -129,10 +130,12 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
                 </label>
               ) : null}
               <div className="flex flex-wrap items-center gap-2">
-                {selectedSpace?.canWrite ? <button className="admin-button admin-button-primary"
-                  onClick={() => { setNotice(''); setDialog('reply') }} type="button">{t('newReplyAction')}</button> : null}
-                {selectedSpace?.canWrite ? <button className="admin-button admin-button-secondary"
-                  onClick={() => { setNotice(''); setDialog('import') }} type="button">{t('importAction')}</button> : null}
+                {selectedSpace?.canWrite ? <Button onClick={() => { setNotice(''); setDialog('reply') }} variant="primary">
+                  {t('newReplyAction')}
+                </Button> : null}
+                {selectedSpace?.canWrite ? <Button onClick={() => { setNotice(''); setDialog('import') }} variant="secondary">
+                  {t('importAction')}
+                </Button> : null}
                 {selectedSpace ? <Link className="admin-button admin-button-secondary"
                   to={`/knowledge-base/spaces/${encodeURIComponent(selectedSpace.id)}`}>
                   {t('openKnowledge')}
@@ -141,10 +144,9 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
             </> : (
               <EmptyState
                 action={(
-                  <button className="admin-button admin-button-primary admin-button-compact"
-                    onClick={() => { setNotice(''); setDialog('space') }} type="button">
+                  <Button compact onClick={() => { setNotice(''); setDialog('space') }} variant="primary">
                     {t('createSpace')}
-                  </button>
+                  </Button>
                 )}
               >
                 {t('noSpaces')}
@@ -172,25 +174,26 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
         {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
       </div>
 
-    <Dialog description={t('createReplyLead')} dismissDisabled={createReply.isPending || publishReply.isPending}
-      onClose={() => setDialog(null)} open={dialog === 'reply'} size="lg" title={t('createReply')}>
-      <div className="grid gap-4 pt-3">
-        {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
-        <FormField help={t('newReplyHelp')} label={t('newReply')} required>
-          <Input maxLength={240} onChange={(event) => setNewReplyTitle(event.target.value)} value={newReplyTitle} />
-        </FormField>
-        <FormField label={t('save.body')} required>
-          <Textarea onChange={(event) => setNewReplyBody(event.target.value)} rows={6} value={newReplyBody} />
-        </FormField>
-        <FormActions>
-          <button className="admin-button admin-button-secondary" onClick={() => setDialog(null)}
-            type="button">{t('cancel')}</button>
-          <button className="admin-button admin-button-primary"
-            disabled={!newReplyTitle.trim() || !newReplyBody.trim() || createReply.isPending || publishReply.isPending}
-            onClick={() => void addReply()} type="button">{t('createReply')}</button>
-        </FormActions>
-      </div>
-    </Dialog>
+    <FormDialog
+      cancelLabel={t('cancel')}
+      description={t('createReplyLead')}
+      onClose={() => setDialog(null)}
+      onSubmit={(event) => { event.preventDefault(); void addReply() }}
+      open={dialog === 'reply'}
+      pending={createReply.isPending || publishReply.isPending}
+      size="lg"
+      submitDisabled={!newReplyTitle.trim() || !newReplyBody.trim()}
+      submitLabel={t('createReply')}
+      title={t('createReply')}
+    >
+      {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
+      <FormField help={t('newReplyHelp')} label={t('newReply')} required>
+        <Input maxLength={240} onChange={(event) => setNewReplyTitle(event.target.value)} value={newReplyTitle} />
+      </FormField>
+      <FormField label={t('save.body')} required>
+        <Textarea onChange={(event) => setNewReplyBody(event.target.value)} rows={6} value={newReplyBody} />
+      </FormField>
+    </FormDialog>
     <Dialog dismissDisabled={importing} onClose={() => setDialog(null)} open={dialog === 'import'} title={t('importTitle')}>
       <div className="grid gap-4 text-sm">
         {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
@@ -209,20 +212,21 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
         </label>
       </div>
     </Dialog>
-    <Dialog dismissDisabled={createSpace.isPending} onClose={() => setDialog(null)} open={dialog === 'space'} title={t('createSpace')}>
-      <div className="grid gap-4">
-        {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
-        <FormField label={t('newSpace')} required>
-          <Input maxLength={200} onChange={(event) => setNewSpaceName(event.target.value)} value={newSpaceName} />
-        </FormField>
-        <FormActions>
-          <button className="admin-button admin-button-secondary" onClick={() => setDialog(null)}
-            type="button">{t('cancel')}</button>
-          <button className="admin-button admin-button-primary" disabled={!newSpaceName.trim() || createSpace.isPending}
-            onClick={() => void addSpace()} type="button">{t('createSpace')}</button>
-        </FormActions>
-      </div>
-    </Dialog>
+    <FormDialog
+      cancelLabel={t('cancel')}
+      onClose={() => setDialog(null)}
+      onSubmit={(event) => { event.preventDefault(); void addSpace() }}
+      open={dialog === 'space'}
+      pending={createSpace.isPending}
+      submitDisabled={!newSpaceName.trim()}
+      submitLabel={t('createSpace')}
+      title={t('createSpace')}
+    >
+      {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
+      <FormField label={t('newSpace')} required>
+        <Input maxLength={200} onChange={(event) => setNewSpaceName(event.target.value)} value={newSpaceName} />
+      </FormField>
+    </FormDialog>
   </SettingsPanel>
 }
 

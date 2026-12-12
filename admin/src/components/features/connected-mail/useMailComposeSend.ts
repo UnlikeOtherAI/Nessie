@@ -18,9 +18,9 @@ import {
 } from '../../../facades/mail/hooks'
 import { emailMediaProblems } from '../../shared/email-composer/use-email-media-check'
 import {
+  buildMailComposePayload,
   isFutureDate,
   mailComposeReplyHeaders,
-  recipients,
   validateMailComposeRecipients,
   type MailComposeDraft,
   type RecipientErrors,
@@ -105,34 +105,15 @@ export const useMailComposeSend = ({
       return
     }
     const current = draft.draft
-    const documentIds = current.attachedDocuments?.map((doc) => doc.id) ?? []
-    const forwarded = current.forwardedAttachments?.map((item) => ({
-      accountId: item.accountId,
-      attachmentIndex: item.attachmentIndex,
-      ...(item.folder ? { folder: item.folder } : {}),
-      messageId: item.messageId,
-      source: item.source,
-      threadId: item.threadId,
-    })) ?? []
-    const input = {
+    const input = buildMailComposePayload({
       attachmentIds: files.attachmentIds,
-      ...(address.source === 'gmail' ? {
-        retainedAttachmentFingerprints: files.staged
-          .flatMap((file) => file.emailFileFingerprint ? [file.emailFileFingerprint] : []),
-      } : {}),
-      bcc: recipients(draft.draft.bcc),
-      body: draft.draft.body,
-      cc: recipients(draft.draft.cc),
-      ...(documentIds.length > 0 ? { documentIds } : {}),
-      format: 'rich' as const,
-      ...(forwarded.length > 0 ? { forwardedAttachments: forwarded } : {}),
-      ...(typeof current.includeSignature === 'boolean' ? { includeSignature: current.includeSignature } : {}),
+      draft: current,
       // The provider-facing reply header is its RFC Message-ID, not the
       // mailbox-local UID/Gmail message id used by this reader's route.
-      ...mailComposeReplyHeaders(replyTo, replyReference),
-      subject: draft.draft.subject,
-      to: recipients(draft.draft.to),
-    }
+      replyHeaders: mailComposeReplyHeaders(replyTo, replyReference),
+      source: address.source,
+      staged: files.staged,
+    })
     const parsedInput = ConnectedMailComposeInputSchema.safeParse(input)
     const fieldErrors = validateMailComposeRecipients(current)
     setRecipientErrors(fieldErrors)

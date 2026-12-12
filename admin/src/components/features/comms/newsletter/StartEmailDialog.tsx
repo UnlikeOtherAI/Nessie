@@ -4,22 +4,15 @@ import type { NewsletterCampaign, NewsletterCampaignSummary } from '@nessie/sche
 import { designMetaPatch } from '@nessie/newsletter-designs'
 
 import { useStartNewsletterEmail, useUpdateNewsletterCampaign } from '../../../../facades/comms-newsletter/hooks'
-import { Dialog } from '../../../shared/Dialog'
-import { FormActions, FormError } from '../../../shared/FormActions'
-import { DesignStore } from './designs/DesignStore'
+import { FormDialog } from '../../../shared/FormDialog'
 import { useNewsletterRefusal } from './newsletter-errors'
-import { StartingPoints } from './StartingPoints'
+import { DesignStoreDialog, StartingPoints } from './StartingPoints'
 import { useStartingPoint } from './useStartingPoint'
 
-/**
- * Write the email, on a draft with none yet: what to start from comes first,
- * as Mailchimp asks before its builder. The choice is written as the
- * campaign's email and the builder opens on it; Blank opens it empty.
- */
+/** Write the email on a draft with none yet: choose what to start from, then open the builder. */
 export const StartEmailDialog = ({ campaign, onClose, onStarted, pastCampaigns }: {
   campaign: NewsletterCampaign
   onClose: () => void
-  /** The email is in place: the builder opens. */
   onStarted: () => void
   pastCampaigns: readonly NewsletterCampaignSummary[]
 }) => {
@@ -36,7 +29,6 @@ export const StartEmailDialog = ({ campaign, onClose, onStarted, pastCampaigns }
     setError('')
     const design = starting.design
     return write.mutateAsync({ campaign, content })
-      // A design's subject and preview text fill the ones nobody has written; the builder opens either way.
       .then(() => {
         if (!design) return undefined
         const patch = designMetaPatch(campaign, design.email)
@@ -47,38 +39,23 @@ export const StartEmailDialog = ({ campaign, onClose, onStarted, pastCampaigns }
       .catch((failure: unknown) => setError(refusal(failure, t('startEmail.failed'))))
   }
   if (starting.browsing) {
-    return (
-      <Dialog description={t('designs.storeLead')} onClose={starting.stopBrowsing} open size="full" title={t('designs.title')}>
-        <DesignStore
-          initial={starting.design ? { choice: starting.design.choice, id: starting.design.design.id } : null}
-          onLeave={onClose} onUse={starting.useDesign} />
-      </Dialog>
-    )
+    return <DesignStoreDialog design={starting.design} onClose={starting.stopBrowsing} onLeave={onClose} onUse={starting.useDesign} />
   }
   return (
-    <Dialog
+    <FormDialog
+      cancelLabel={t('actions.cancel')}
       description={t('startEmail.lead')}
-      dismissDisabled={write.isPending}
-      footer={(
-        <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={write.isPending} onClick={onClose} type="button">
-            {t('actions.cancel')}
-          </button>
-          <button className="admin-button admin-button-primary" disabled={write.isPending || (!starting.blank && !content)}
-            onClick={() => void open()} type="button">
-            {t('startEmail.open')}
-          </button>
-        </FormActions>
-      )}
+      error={error || null}
       onClose={onClose}
+      onSubmit={(event) => { event.preventDefault(); void open() }}
       open
+      pending={write.isPending}
       size="lg"
+      submitDisabled={!starting.blank && !content}
+      submitLabel={t('startEmail.open')}
       title={t('startEmail.title')}
     >
-      <div className="grid gap-4 pt-3">
-        <StartingPoints {...starting.props} />
-        <FormError>{error}</FormError>
-      </div>
-    </Dialog>
+      <StartingPoints {...starting.props} />
+    </FormDialog>
   )
 }

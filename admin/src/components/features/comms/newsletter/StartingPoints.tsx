@@ -8,12 +8,15 @@ import {
   type NewsletterTemplate,
 } from '@nessie/schemas'
 
+import { Button } from '../../../primitives/Button'
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
 import { CardRadio } from '../../../shared/ChoiceGroup'
+import { Dialog } from '../../../shared/Dialog'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { DeleteTemplateDialog } from './CampaignDialogs'
+import { DesignStore } from './designs/DesignStore'
 import type { ChosenDesign } from './designs/DesignStorePane'
 import { DesignThumbnail } from './designs/DesignThumbnail'
 import { NEWSLETTER_DESIGN_COUNT } from './designs/registry'
@@ -56,6 +59,21 @@ const StartCard = ({ action, name, onSelect, picture, selected, value }: {
 const Grid = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{children}</div>
 
 type Tab = 'designs' | 'layouts' | 'past' | 'saved'
+
+export const DesignStoreDialog = ({ design, onClose, onLeave, onUse }: {
+  design: ChosenDesign | null
+  onClose: () => void
+  onLeave: () => void
+  onUse: (design: ChosenDesign) => void
+}) => {
+  const { t } = useTranslation('commsNewsletter')
+  return (
+    <Dialog description={t('designs.storeLead')} onClose={onClose} open size="full" title={t('designs.title')}>
+      <DesignStore initial={design ? { choice: design.choice, id: design.design.id } : null}
+        onLeave={onLeave} onUse={onUse} />
+    </Dialog>
+  )
+}
 
 export type StartingPointsProps = {
   chosen: string
@@ -128,9 +146,9 @@ export const StartingPoints = ({
                   <DesignThumbnail document={design.email.document} width={150} />)}
               </div>
             ) : null}
-            <button className="admin-button admin-button-secondary justify-self-start" onClick={onBrowse} type="button">
+            <Button className="justify-self-start" onClick={onBrowse}>
               {design ? t('designs.browseAgain') : t('designs.browse', { count: NEWSLETTER_DESIGN_COUNT })}
-            </button>
+            </Button>
           </div>
         ) : shown === 'saved' ? (
           <>

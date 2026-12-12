@@ -1,12 +1,11 @@
-import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import type { ReactNode } from 'react'
-import { PageBody, PageFooter } from '../../../shared/PageBody'
-import { DEFAULT_PAGE_LIMIT, buildPageLabel, type CommsContactSuggestion } from '@nessie/schemas'
-import { usePageSizePreference } from '../../../../facades/pagination/usePageSizePreference'
-import { validPageSize } from '../../../../facades/pagination/page-size-preference'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { DEFAULT_PAGE_LIMIT, buildPageLabel, type CommsContactSuggestion } from '@nessie/schemas'
+import { useSearchParamPatch } from '../../../../hooks/useUrlParams'
+import { validPageSize } from '../../../../facades/pagination/page-size-preference'
+import { usePageSizePreference } from '../../../../facades/pagination/usePageSizePreference'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { PageBody, PageFooter } from '../../../shared/PageBody'
 
 import {
   useAnswerSuggestion,
@@ -33,7 +32,7 @@ const STATUSES = ['open', 'dismissed'] as const
 export const SuggestionsView = ({ teamId, toolbar }: { teamId: string; toolbar?: ReactNode }) => {
   const { t } = useTranslation('commsCrm')
   const navigate = useOpenRoute()
-  const [params, setParams] = useSearchParams()
+  const [params, update] = useSearchParamPatch()
   const [status, setStatus] = useTabParam('status', STATUSES, 'open', { clears: ['page', 'review'] })
   const page = Math.max(0, Number(params.get('page') ?? '0') || 0)
   const [preferredLimit, saveLimit] = usePageSizePreference('merge-suggestions')
@@ -50,15 +49,6 @@ export const SuggestionsView = ({ teamId, toolbar }: { teamId: string; toolbar?:
   const pageCount = suggestions.data?.pageCount ?? 1
   const reviewId = params.get('review')
   const reviewing = reviewId ? rows.find((row) => row.id === reviewId) : undefined
-
-  const update = (values: Record<string, string | null>) => setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    for (const [key, value] of Object.entries(values)) {
-      if (value === null) next.delete(key)
-      else next.set(key, value)
-    }
-    return next
-  }, { replace: true })
 
   const review = (suggestion: CommsContactSuggestion) => {
     if (suggestion.kind === 'merge') update({ review: suggestion.id })

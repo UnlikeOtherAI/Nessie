@@ -15,16 +15,18 @@ import { useImportPeople } from '../../../../facades/comms-customer-imports/useC
 import { useImportSourceOptions } from '../../../../facades/comms-import-sources/hooks'
 import { useAuthSession, useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
+import { Button } from '../../../primitives/Button'
 import { TabBar } from '../../../primitives/TabBar'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
+import { Textarea } from '../../../shared/FormControls'
+import { FormField } from '../../../shared/FormField'
 import { CreateCrmRecordBody, NoCrmNotice } from '../crm-records/CreateCrmRecordBody'
 import { canAdd, newListNameTaken, offeredWays, tickedOrdinals, type AddWay, type ListChoice } from './add-contacts-model'
 import { AddingBody, DoneBody, ImportNotice } from './AddingSteps'
 import { ImportSourcePanel } from './ImportSourcePanel'
 import { ColumnsBody, ReadingBody, ReceiptsBody, readingOf, type Reading } from './ImportWorkSteps'
 import { ListChooser } from './ListChooser'
-import { PasteTextPanel } from './PasteTextPanel'
 import { ReviewPeopleStep } from './ReviewPeopleStep'
 import { useImportChoice } from './useImportChoice'
 
@@ -42,8 +44,6 @@ export type AddContactsDialogProps = {
   open: boolean
 }
 
-const secondary = 'admin-button admin-button-secondary'
-const primary = 'admin-button admin-button-primary'
 const SOURCE_NAMES = { hubspot: 'HubSpot', linkedin: 'LinkedIn', mailchimp: 'Mailchimp' } as const
 
 /**
@@ -195,69 +195,65 @@ const AddContactsFlow = ({
   const footer = (): ReactNode => {
     if (view === 'columns') return null
     if (view === 'choose') {
-      if (waiting || noCrm) return <FormActions><button className={primary} onClick={close} type="button">{t('add.close')}</button></FormActions>
+      if (waiting || noCrm) return <FormActions><Button onClick={close} variant="primary">{t('add.close')}</Button></FormActions>
       return (
         <FormActions>
-          <button className={secondary} disabled={formPending} onClick={close} type="button">{t('add.cancel')}</button>
+          <Button disabled={formPending} onClick={close}>{t('add.cancel')}</Button>
           {way === 'hand' ? (
-            <button className={primary} disabled={formPending || (!formRecovery && (nameTaken || !canAdd(1, list)))} form={formId} type="submit">
+            <Button disabled={formPending || (!formRecovery && (nameTaken || !canAdd(1, list)))} form={formId} type="submit" variant="primary">
               {formRecovery && !formPending ? common('retry') : t(formPending ? 'create.pending' : 'create.submit')}
-            </button>
+            </Button>
           ) : way === 'paste' ? (
-            <button className={primary} disabled={text.trim().length === 0 || busy}
-              onClick={() => void read({ kind: 'text' }, async () => ({ kind: 'text', text }))} type="button">
+            <Button disabled={text.trim().length === 0 || busy}
+              onClick={() => void read({ kind: 'text' }, async () => ({ kind: 'text', text }))} variant="primary">
               {t('add.paste.find')}
-            </button>
+            </Button>
           ) : (
-            <button className={primary} disabled={!choice.request || busy} onClick={() => {
+            <Button disabled={!choice.request || busy} onClick={() => {
               const { request } = choice
               if (request) void read({ kind: request.reading, name: request.name }, request.build)
-            }} type="button">
+            }} variant="primary">
               {t('add.continue')}
-            </button>
+            </Button>
           )}
         </FormActions>
       )
     }
     if (view === 'reading') {
-      return <FormActions><button className={secondary} onClick={back} type="button">{t('add.review.back')}</button></FormActions>
+      return <FormActions><Button onClick={back}>{t('add.review.back')}</Button></FormActions>
     }
     if (view === 'review') {
       return (
         <div className="grid gap-4 border-t border-[color:var(--sep)] pt-4">
           {listChooser}
           <FormActions>
-            <button className={secondary} disabled={listPending} onClick={back} type="button">{t('add.review.back')}</button>
-            <button className={primary} disabled={!found.complete || busy || listPending || nameTaken
-              || !canAdd(ticked.length, list)} onClick={() => void add()} type="button">
+            <Button disabled={listPending} onClick={back}>{t('add.review.back')}</Button>
+            <Button disabled={!found.complete || busy || listPending || nameTaken || !canAdd(ticked.length, list)}
+              onClick={() => void add()} variant="primary">
               {ticked.length === 0 ? t('add.review.addNone')
                 : listName ? t('add.review.addToList', { list: listName, shown: number(ticked.length) })
                   : t('add.review.add', { count: ticked.length, shown: number(ticked.length) })}
-            </button>
+            </Button>
           </FormActions>
         </div>
       )
     }
     if (view === 'adding') {
       return flow.running ? (
-        <FormActions><button className={secondary} onClick={flow.pause} type="button">{t('import.pause')}</button></FormActions>
+        <FormActions><Button onClick={flow.pause}>{t('import.pause')}</Button></FormActions>
       ) : (
         <FormActions>
-          <button className={secondary} disabled={busy} onClick={() => void stop()} type="button">{t('add.adding.discard')}</button>
-          <button className={primary} disabled={busy} onClick={() => void flow.begin()} type="button">{t('import.resume')}</button>
+          <Button disabled={busy} onClick={() => void stop()}>{t('add.adding.discard')}</Button>
+          <Button disabled={busy} onClick={() => void flow.begin()} variant="primary">{t('import.resume')}</Button>
         </FormActions>
       )
     }
     return (
       <FormActions>
-        {seeing ? (
-          <button className={secondary} onClick={() => setSeeing(false)} type="button">{t('add.review.back')}</button>
-        ) : doneList ? (
-          <button className={secondary} onClick={() => onOpenList(doneList.id)} type="button">
-            {t('add.done.openList', { list: doneList.name })}
-          </button>
-        ) : null}
-        <button className={primary} onClick={close} type="button">{t('add.done.close')}</button>
+        {seeing ? <Button onClick={() => setSeeing(false)}>{t('add.review.back')}</Button>
+          : doneList ? <Button onClick={() => onOpenList(doneList.id)}>{t('add.done.openList', { list: doneList.name })}</Button>
+            : null}
+        <Button onClick={close} variant="primary">{t('add.done.close')}</Button>
       </FormActions>
     )
   }
@@ -290,7 +286,13 @@ const AddContactsFlow = ({
             ) : way === 'import' ? (
               <ImportSourcePanel choice={choice} disabled={busy} fileError={error && fileSource ? t(error) : undefined}
                 onLeave={onClose} scope={scope} teamId={teamId} />
-            ) : <PasteTextPanel disabled={busy} onChange={setText} value={text} />}
+            ) : (
+              <FormField help={t('add.paste.text')} label={t('add.paste.label')}>
+                <Textarea autoFocus className="min-h-48" disabled={busy}
+                  onChange={(event) => setText(event.target.value)} placeholder={t('add.paste.placeholder')}
+                  rows={8} value={text} />
+              </FormField>
+            )}
           </div>
         </>
       )
