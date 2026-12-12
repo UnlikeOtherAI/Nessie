@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { withPermissionDatabase } from '../agent-permissions/suite-database.mjs'
 
 // Both databases come from the same populated snapshot in the same disposable
@@ -89,8 +90,8 @@ const probes = {
   sender_list: [
     `PERFORM address FROM email_trusted_senders WHERE mailbox_id=box;
      PERFORM address FROM email_blocked_senders WHERE mailbox_id=box;`,
-    `PERFORM coalesce(array_agg(address) FILTER (WHERE NOT blocked),'{}'),
-             coalesce(array_agg(address) FILTER (WHERE blocked),'{}')
+    `PERFORM string_agg(address,chr(10)) FILTER (WHERE NOT blocked),
+             string_agg(address,chr(10)) FILTER (WHERE blocked)
        FROM email_sender_rules WHERE mailbox_id=box;`,
   ],
   sender_move: [
@@ -142,8 +143,8 @@ function measure(which) {
 // parallel. Report the slower of each pair, excluding any extra contention.
 function listTransfer(query, side) {
   const statements = side ? [
-    `SELECT coalesce(array_agg(address) FILTER (WHERE NOT blocked),'{}'),
-            coalesce(array_agg(address) FILTER (WHERE blocked),'{}')
+    `SELECT string_agg(address,chr(10)) FILTER (WHERE NOT blocked),
+            string_agg(address,chr(10)) FILTER (WHERE blocked)
      FROM email_sender_rules WHERE mailbox_id='${mailbox}';`,
   ] : ['email_trusted_senders', 'email_blocked_senders'].map((table) =>
     `SELECT address FROM ${table} WHERE mailbox_id='${mailbox}';`)
@@ -157,6 +158,42 @@ function listTransfer(query, side) {
   }
   samples.sort((a, b) => a - b)
   return [samples[24], samples[47], samples[49]]
+}
+
+// Run with --prisma after the API client and team-admin package have built.
+// Compare the two parallel legacy reads with the actual route's list function,
+// including Prisma decoding and the same code-point sort on both sides.
+async function clientLists(url) {
+  const { PrismaClient } = createRequire(new URL('../../api/package.json', import.meta.url))('@prisma/client')
+  const { listMailboxSenders } = await import('../../packages/team-admin/dist/index.js')
+  const clients = ['legacy', 'reduced'].map((db) => new PrismaClient({ datasourceUrl: url(db) }))
+  async function read(side) {
+    if (side) return listMailboxSenders(clients[1], mailbox)
+    const [allowed, blocked] = await Promise.all([
+      clients[0].$queryRaw`SELECT address FROM email_trusted_senders WHERE mailbox_id = ${mailbox}::uuid`,
+      clients[0].$queryRaw`SELECT address FROM email_blocked_senders WHERE mailbox_id = ${mailbox}::uuid`,
+    ])
+    return { allowed: allowed.map((r) => r.address).sort(), blocked: blocked.map((r) => r.address).sort() }
+  }
+  try {
+    const expected = await read(0)
+    expected.allowed = expected.allowed.filter((a) => a !== 'person5000@example.test')
+    assert.deepEqual(await read(1), expected)
+    const samples = [[], []]
+    for (let i = 0; i < 120; i++) {
+      for (const side of i % 2 ? [1, 0] : [0, 1]) {
+        const start = performance.now()
+        await read(side)
+        if (i >= 20) samples[side].push((performance.now() - start) * 1000)
+      }
+    }
+    console.log('Prisma sender lists, 100 pairs, p50/p95/p99 in microseconds', samples.map((times) => {
+      times.sort((a, b) => a - b)
+      return [49, 94, 98].map((i) => Math.round(times[i]))
+    }))
+  } finally {
+    await Promise.all(clients.map((client) => client.$disconnect()))
+  }
 }
 
 function verify(query) {
@@ -179,7 +216,7 @@ function verify(query) {
 }
 
 if (process.platform === 'win32') process.env.PERMISSION_SUITE_WSL_DOCKER ??= 'Ubuntu'
-await withPermissionDatabase('legacy', async ({ sql, clone }) => {
+await withPermissionDatabase('legacy', async ({ sql, clone, url }) => {
   const before = (query) => sql('legacy', 'postgres', query)
   const after = (query) => sql('reduced', 'postgres', query)
   const names = readdirSync(migrations).filter((name) => /^\d+_/.test(name)).sort()
@@ -203,6 +240,8 @@ await withPermissionDatabase('legacy', async ({ sql, clone }) => {
   assert.equal(original.enums - reduced.enums, 1)
   assert.equal(original.triggers, reduced.triggers)
 
+  before('VACUUM ANALYZE push_registration_generations, knowledge_change_journal_floor, email_trusted_senders, email_blocked_senders')
+  after('VACUUM ANALYZE knowledge_change_journal_floor, email_sender_rules')
   const rounds = [[], []]
   for (let i = 0; i < 5; i++) {
     for (const side of i % 2 ? [1, 0] : [0, 1]) {
@@ -219,4 +258,5 @@ await withPermissionDatabase('legacy', async ({ sql, clone }) => {
       runs.map((run) => run[name][i]).sort((a, b) => a - b)[2].toFixed(2)))
     console.log(name, values[0].join('/'), '->', values[1].join('/'))
   }
+  if (process.argv.includes('--prisma')) await clientLists(url)
 })

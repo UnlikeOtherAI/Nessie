@@ -15,14 +15,16 @@ export type MailboxSenders = { allowed: string[]; blocked: string[] }
 type Db = PrismaClient | Prisma.TransactionClient
 
 export const listMailboxSenders = async (prisma: Db, mailboxId: string): Promise<MailboxSenders> => {
-  const [lists] = await prisma.$queryRaw<MailboxSenders[]>`
-    SELECT COALESCE(array_agg(address) FILTER (WHERE NOT blocked), '{}') AS allowed,
-           COALESCE(array_agg(address) FILTER (WHERE blocked), '{}') AS blocked
+  // Bare addresses and @domains cannot contain line breaks. Returning two
+  // strings avoids building one Prisma result object per correspondent.
+  const [lists] = await prisma.$queryRaw<Array<{ allowed: string | null; blocked: string | null }>>`
+    SELECT string_agg(address, chr(10)) FILTER (WHERE NOT blocked) AS allowed,
+           string_agg(address, chr(10)) FILTER (WHERE blocked) AS blocked
     FROM email_sender_rules WHERE mailbox_id = ${mailboxId}::uuid
   `
   if (!lists) throw new Error('Sender list aggregation returned no row')
   // Keep code-point ordering independent of the database collation.
-  return { allowed: lists.allowed.sort(), blocked: lists.blocked.sort() }
+  return { allowed: lists.allowed?.split('\n').sort() ?? [], blocked: lists.blocked?.split('\n').sort() ?? [] }
 }
 
 const requireRule = (raw: string): string => {
