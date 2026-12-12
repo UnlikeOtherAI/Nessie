@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Nessie API routes now use versioned paths",
+  "changes": [
+    "Update integrations that call application routes to use /api/v1/ followed by the section name. The API guide lists the new paths. Older installed clients that use the previous routes need an update.",
+    "Operators can choose which of the 13 API sections each server runs. All sections remain enabled by default."
+  ],
+  "pullRequest": 92
+}
