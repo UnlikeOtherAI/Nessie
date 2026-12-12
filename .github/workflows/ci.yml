@@ -404,6 +404,7 @@ jobs:
     outputs:
       has_shards: ${{ steps.matrix.outputs.has_shards || 'false' }}
       split_api_unit: ${{ steps.matrix.outputs.split_api_unit || 'false' }}
+      split_serial: ${{ steps.matrix.outputs.split_serial }}
       matrix: ${{ steps.matrix.outputs.matrix || '{"include":[]}' }}
       cached_components: ${{ steps.matrix.outputs.cached_components || '[]' }}
       uncached_components: ${{ steps.matrix.outputs.uncached_components || '[]' }}
@@ -531,7 +532,8 @@ jobs:
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           COMPONENT_PASS_KEYS: ${{ steps.keys.outputs.component_keys }}
           BYPASS_CACHE: ${{ steps.keys.outputs.bypass_cache }}
-          CI_MAX_API_SHARDS: ${{ needs.scope.outputs.pr_diff != '' && '1' || '12' }}
+          CI_MAX_API_SHARDS: '12'
+          CI_PR_DIFF: ${{ needs.scope.outputs.pr_diff }}
           CI_API_MODE: ${{ needs.scope.outputs.is_pr_ci == '1' && 'db' || 'all' }}
           CACHE_HIT_FOUNDATION: ${{ steps.pass_foundation.outputs.cache-hit }}
           CACHE_HIT_AGENTS: ${{ steps.pass_agents.outputs.cache-hit }}
@@ -694,7 +696,7 @@ jobs:
           UNCACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.uncached_components }}
         run: node scripts/ci-tests.mjs --api-unit-tests
 
-  # One focused DB job per PR. Full audits use up to twelve shards.
+  # Size focused DB jobs from the selected tests. Full audits use up to twelve shards.
   api-shards:
     name: Test api ${{ matrix.shard_label }}
     needs: [scope, build, prepare-api-tests]
@@ -1104,7 +1106,7 @@ jobs:
           EXPECT_EXECUTOR_TESTS: ${{ needs.scope.outputs.test_executors }}
           HAS_SHARDS: ${{ needs.prepare-api-tests.outputs.has_shards }}
           CI_API_SHARDS_PER_COMPONENT: '1'
-          CI_SPLIT_SERIAL_API_SHARDS: ${{ needs.scope.outputs.pr_diff != '' && '0' || '1' }}
+          CI_SPLIT_SERIAL_API_SHARDS: ${{ needs.prepare-api-tests.outputs.split_serial }}
           CI_PR_DIFF: ${{ needs.scope.outputs.pr_diff }}
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           CACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.cached_components }}
