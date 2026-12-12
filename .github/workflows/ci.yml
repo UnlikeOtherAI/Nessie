@@ -85,16 +85,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Submodule is initialized lazily below only when its pointer changed.
-          submodules: false
+          submodules: recursive
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Init executor submodule when pointer changed
-        run: |
-          if git diff --name-only origin/main...HEAD 2>/dev/null | grep -qx 'executor'; then
-            git submodule update --init --depth 50 executor
-          fi
 
       - name: Determine CI scope
         id: scope
