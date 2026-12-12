@@ -82,8 +82,8 @@ export function buildComponentRunnerPlan(rawArgs, env = process.env, apiDir = de
     '--import',
     'tsx',
     // The T3 shard exchanges live, five-second permits with guarded child processes.
-    // Bound sibling test files so discovery and Prisma do not starve those exchanges.
-    ...(componentId === 't3-sessions' ? ['--test-concurrency=2'] : []),
+    // Run its files serially so discovery and Prisma do not starve those exchanges.
+    ...(componentId === 't3-sessions' ? ['--test-concurrency=1'] : []),
     ...(shard ? [`--test-shard=${shard}`] : []),
     ...testFiles,
   ]
