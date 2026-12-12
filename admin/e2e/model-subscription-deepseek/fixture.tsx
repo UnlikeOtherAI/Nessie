@@ -12,7 +12,7 @@ import '../../src/styles.css'
 import { initializeLocalization } from '../../src/i18n/i18n'
 
 /**
- * The verbatim `/api/model-subscriptions/providers` payload, which the route
+ * The verbatim `/api/v1/inference/model-subscriptions/providers` payload, which the route
  * builds from `listSubscriptionAdapters()`. DeepSeek is checked as the fifth
  * entry beside the four that already shipped, not on a page of its own: the
  * failure this fixture guards against is an adapter that registers but never
@@ -81,8 +81,8 @@ const account = (): ModelSubscription => ({
 const client = {
   delete: async () => undefined,
   get: async (path: string) => {
-    if (path === '/api/model-subscriptions/providers') return { available: true, providers }
-    if (path === '/api/model-subscriptions') return [account()]
+    if (path === '/api/v1/inference/model-subscriptions/providers') return { available: true, providers }
+    if (path === '/api/v1/inference/model-subscriptions') return [account()]
     throw new Error(`Unexpected GET ${path}`)
   },
   patch: async () => undefined,

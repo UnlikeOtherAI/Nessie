@@ -6,7 +6,7 @@ export const createDashboardHeaderFixture = ({ deleteAllowed = true } = {}) => {
   return {
     ...fixture, path: dashboardPath,
     respond: async (route, request = route.request()) => {
-      if (!deleteAllowed && new URL(request.url()).pathname === `/api/dashboards/${ids.dashboard}`) {
+      if (!deleteAllowed && new URL(request.url()).pathname === `/api/v1/integrations/dashboards/${ids.dashboard}`) {
         return fixture.respond({ ...route, fulfill: options => route.fulfill({ ...options,
           json: { ...options.json, data: { ...options.json.data, viewerCanDelete: false } } }) })
       }

@@ -20,7 +20,7 @@ import { useApiQuery } from '../shared/api-hooks'
 import { DEEP_WATER_PRODUCT_SLUG, deepWaterKeys, type DeepWaterViewerScope } from './keys'
 
 export { DEEP_WATER_PRODUCT_SLUG }
-export const RESEARCH_RUNS_PATH = '/api/integrations/products/deep-water/research-runs'
+export const RESEARCH_RUNS_PATH = '/api/v1/integrations/products/deep-water/research-runs'
 
 export const researchRunPath = (runId: string): string => `${RESEARCH_RUNS_PATH}/${encodeURIComponent(runId)}`
 
@@ -60,20 +60,19 @@ export const useResearchBrief = (runId: string | null) => {
   })
 }
 
-const listItems = (list: DeepWaterResearchRunList) => list.items
-const listMeta = (list: DeepWaterResearchRunList) => list.meta
+type ResearchPage = Pick<DeepWaterResearchRunList, 'items'>
+const listItems = (list: ResearchPage) => list.items
 
 export const useResearchRunList = () => {
   const scope = useDeepWaterViewerScope()
-  return usePagedList<DeepWaterResearchRunView, DeepWaterResearchRunList>({
+  return usePagedList<DeepWaterResearchRunView, ResearchPage>({
     backward: 'trail',
     enabled: scope !== null,
     items: listItems,
-    meta: listMeta,
     path: RESEARCH_RUNS_PATH,
     preferenceKey: 'research-runs',
     queryKey: scope ? deepWaterKeys.list(scope) : deepWaterKeys.lists,
-    schema: DeepWaterResearchRunListSchema,
+    schema: DeepWaterResearchRunListSchema.pick({ items: true }),
   })
 }
 

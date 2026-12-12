@@ -239,7 +239,7 @@ const withMemories = async (
   } as Parameters<typeof registerAgentMemoryRoutes>[1])
   const forget = (userId: string, revisionId: string, team = f.a) => {
     state.actor = sessionOf(f, userId, team)
-    return app.inject({ method: 'POST', url: `/api/agents/${f.agentId}/memories/${revisionId}/forget` })
+    return app.inject({ method: 'POST', url: `/api/v1/agents/${f.agentId}/memories/${revisionId}/forget` })
   }
   try {
     await run({ app, f, forget, outage, pool, prisma, stub })
@@ -464,7 +464,7 @@ dbTest('linked local Forget finishes a remote outage through its tombstone, neve
     assert.equal((await forget(f.ana, localId)).statusCode, 503)
     assert.ok((await thoughtRow(pool, thought.id))?.deleted_at)
     assert.equal(stub.forgotten.has(memory.recordId), false, 'local retirement is not confirmed remote erasure')
-    assert.equal((await app.inject({ method: 'GET', url: `/api/agents/${f.agentId}/memories/${localId}` })).statusCode, 404)
+    assert.equal((await app.inject({ method: 'GET', url: `/api/v1/agents/${f.agentId}/memories/${localId}` })).statusCode, 404)
     outage.forget = false
     assert.equal((await forget(f.ben, localId)).statusCode, 404)
     assert.equal((await forget(f.ana, localId, f.b)).statusCode, 404)

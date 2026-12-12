@@ -302,7 +302,7 @@ const openCompanion = async (options: CompanionOptions, after: Cleanup,
       uoaIdentity: successor.human.identity }, authorize),
   } : undefined
   const cash = async (command: Record<string, unknown>) => {
-    const answer = await person('POST', '/api/finance/cash', { key: randomUUID(), command })
+    const answer = await person('POST', '/api/v1/finance/cash', { key: randomUUID(), command })
     assert.equal(answer.status, 200, 'The fixture person could not seed the cash book')
     return (answer.body as { data: { resultId: string } }).data.resultId
   }

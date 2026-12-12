@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { requireVoiceThreadWriteAccess } from '../services/voice/voice-record-access.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
@@ -39,10 +40,10 @@ export const registerVoiceCallRecordRoute = (
 ): void => {
   const { prisma, fileService, requireActorContext, requireUserActor } = deps
 
-  app.post('/api/voice/sessions/:sessionId/transcript', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/transcript', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const body = parseInput(SubmitVoiceTranscriptRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
@@ -141,10 +142,10 @@ export const registerVoiceCallRecordRoute = (
     }
   })
 
-  app.post('/api/voice/sessions/:sessionId/end', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/end', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const session = await prisma.voiceSession.findFirst({
       where: {

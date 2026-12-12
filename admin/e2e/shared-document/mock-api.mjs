@@ -204,32 +204,32 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
     if (path === '/api/fixture-logo' && !authenticated) return bytes(route, 'image/png', logo)
     assert.ok(authenticated, `Signed-out recipient called ${path}`)
     assert.equal(request.headers().authorization, 'Bearer shared-document-fixture')
-    if (path === '/api/organizations/current' && method === 'GET') return route.fulfill({ json: { data: {
+    if (path === '/api/v1/identity/organizations/current' && method === 'GET') return route.fulfill({ json: { data: {
       id: PERSON, name: ORGANIZATION, role: administers() ? 'admin' : 'member', logoAttachmentId: null,
       stripImageMetadata: false, nameManagedExternally: false,
       administration: { status: administers() ? 'allowed' : 'forbidden' }, theme: null,
     } } })
     const kind = audience === 'kind' ? 'spreadsheet' : 'document'
-    if (path === `/api/knowledge-base/pages/${PAGE}` && method === 'GET') return reply(route, KnowledgePageSummarySchema, {
+    if (path === `/api/v1/knowledge/pages/${PAGE}` && method === 'GET') return reply(route, KnowledgePageSummarySchema, {
       id: PAGE, spaceId: SPACE, title: TITLE, kind, summary: null, metadata: null, parentPageId: null,
       position: 0, status: 'published', labels: [], latestVersion: null, publishedVersion: null, publishedVersionId: null,
       childPageIds: [], revision: 0, organizationId: PERSON, projectId: SPACE, teamId: TEAM, taskId: null,
       visibility: 'team', sensitivityTier: 'normal', createdBy: PERSON, deletedAt: null, createdAt: NOW, updatedAt: NOW,
       sourceRef: 'kb://fixture', visibilityReason: 'Team', policyChainTrace: [], sharedByLink: link !== null,
     })
-    if (path === `/api/knowledge-base/pages/${PAGE}/info` && method === 'GET') return reply(route, KnowledgeItemInfoSchema, {
+    if (path === `/api/v1/knowledge/pages/${PAGE}/info` && method === 'GET') return reply(route, KnowledgeItemInfoSchema, {
       id: PAGE, kind, target: 'page', title: TITLE, mime: null, sizeBytes: '50', storageBytes: '50', retainedVersions: 0,
       counts: { folders: 0, documents: 1, files: 0, spreadsheets: 0 }, truncated: false,
       indexing: { indexed: 0, pending: 0, notIndexed: 0 }, createdBy: PERSON, createdAt: NOW, updatedAt: NOW,
       home: { spaceId: SPACE, spaceName: TEAM_NAME, rootKind: 'shared', projectId: null, projectName: null,
         ownerAgentId: null, parentPath: [] }, access: teamAccess, taskId: null,
     })
-    if (path === '/api/users' && method === 'GET') return route.fulfill({ json: { data: [
+    if (path === '/api/v1/identity/users' && method === 'GET') return route.fulfill({ json: { data: [
       { id: PERSON, displayName: SHARER, role: 'admin', email: null },
       { id: TEAM, displayName: 'Sam Patel', role: 'owner', email: null },
     ] } })
-    if (path === `/api/knowledge-base/pages/${PAGE}/shares` && method === 'GET') return route.fulfill({ json: { data: [] } })
-    if (path === `/api/users/${PERSON}/avatar` && method === 'GET') return unavailable(route)
+    if (path === `/api/v1/knowledge/pages/${PAGE}/shares` && method === 'GET') return route.fulfill({ json: { data: [] } })
+    if (path === `/api/v1/identity/users/${PERSON}/avatar` && method === 'GET') return unavailable(route)
     if (path === managementPaths.list && method === 'GET') {
       if (!administers()) return forbidden(route)
       return reply(route, z.array(DocumentPublicLinkListItemSchema), [
@@ -246,7 +246,7 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
       assert.equal(request.postDataJSON().createdAt, link.createdAt)
       return route.fulfill({ status: 204 })
     }
-    const management = /^\/api\/knowledge-base\/pages\/([^/]+)\/public-link$/.exec(path)
+    const management = /^\/api\/v1\/knowledge\/pages\/([^/]+)\/public-link$/.exec(path)
     if (management) {
       const pageId = pageIdSchema.safeParse(management[1])
       if (!pageId.success) return missing(route)
@@ -284,7 +284,7 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
         return route.fulfill({ status: 204 })
       }
     }
-    if (path === '/api/settings/scoped' && method === 'GET') {
+    if (path === '/api/v1/workflows/settings/scoped' && method === 'GET') {
       assert.equal(url.searchParams.get('keys'), settingKey)
       const scopeResult = policyScope.safeParse(url.searchParams.get('scope'))
       if (!scopeResult.success) return reject(route, 400, 'VALIDATION_ERROR')
@@ -294,7 +294,7 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
       if (scope === 'team' && teamId !== TEAM) return reject(route, 404, 'NOT_FOUND')
       return route.fulfill({ json: { data: { settings: [makeSetting(scope)] } } })
     }
-    if (path === `/api/settings/scoped/${settingKey}` && method === 'PUT') {
+    if (path === `/api/v1/workflows/settings/scoped/${settingKey}` && method === 'PUT') {
       const setting = writePolicy.safeParse(request.postDataJSON())
       if (!setting.success) return reject(route, 400, 'VALIDATION_ERROR')
       if (!administers()) return settingsForbidden(route)

@@ -32,16 +32,16 @@ import type { RouteDeps } from './types.js'
  * team's admins write for one member — every agent follows them when it works
  * for that member — and the list for every supervised member of the team.
  *
- * - `GET|POST /api/people/:userId/guidance`, `PATCH|DELETE …/guidance/:lineId`:
+ * - `GET|POST /api/v1/identity/people/:userId/guidance`, `PATCH|DELETE …/guidance/:lineId`:
  *   one member's lines. One of the team's admins, for an ordinary member of
  *   the team, never for themselves or another admin; a line left behind on a
  *   member since made an admin can still be removed.
- * - `GET|POST /api/supervision/guidance`, `PATCH|DELETE …/:lineId`: the lines
+ * - `GET|POST /api/v1/identity/supervision/guidance`, `PATCH|DELETE …/:lineId`: the lines
  *   for every supervised member of the selected team; its admins only.
  *
  * Every change is audited with the line's id and agent, never its text. The
  * member never reads any of it: they learn only that guidance exists, from
- * `GET /api/channels/:channelId/supervision`.
+ * `GET /api/v1/identity/channels/:channelId/supervision`.
  */
 
 type GuidanceRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'uoaAssuranceResolver'>
@@ -108,7 +108,7 @@ export const registerMemberGuidanceRoutes = (
     }
   }
 
-  app.get('/api/people/:userId/guidance', async (request, reply) => {
+  app.get('/api/v1/identity/people/:userId/guidance', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(UserParams, request.params, reply)
@@ -125,7 +125,7 @@ export const registerMemberGuidanceRoutes = (
     return createApiResponse(MemberGuidanceSchema.parse({ userId: params.userId, lines: rules.guidance, ...readable }))
   })
 
-  app.post('/api/people/:userId/guidance', async (request, reply) => {
+  app.post('/api/v1/identity/people/:userId/guidance', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(UserParams, request.params, reply)
@@ -142,7 +142,7 @@ export const registerMemberGuidanceRoutes = (
     return reply.code(201).send(createApiResponse(GuidanceLineSchema.parse(line)))
   })
 
-  app.patch('/api/people/:userId/guidance/:lineId', async (request, reply) => {
+  app.patch('/api/v1/identity/people/:userId/guidance/:lineId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(LineParams, request.params, reply)
@@ -159,7 +159,7 @@ export const registerMemberGuidanceRoutes = (
     return createApiResponse(GuidanceLineSchema.parse(line))
   })
 
-  app.delete('/api/people/:userId/guidance/:lineId', async (request, reply) => {
+  app.delete('/api/v1/identity/people/:userId/guidance/:lineId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(LineParams, request.params, reply)
@@ -180,7 +180,7 @@ export const registerMemberGuidanceRoutes = (
     return createApiResponse({ id: line.id })
   })
 
-  app.get('/api/supervision/guidance', async (request, reply) => {
+  app.get('/api/v1/identity/supervision/guidance', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const team = await adminTeam(actorContext, reply)
@@ -190,7 +190,7 @@ export const registerMemberGuidanceRoutes = (
     }))
   })
 
-  app.post('/api/supervision/guidance', async (request, reply) => {
+  app.post('/api/v1/identity/supervision/guidance', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(AddGuidanceLineBodySchema, request.body, reply)
@@ -203,7 +203,7 @@ export const registerMemberGuidanceRoutes = (
     return reply.code(201).send(createApiResponse(GuidanceLineSchema.parse(line)))
   })
 
-  app.patch('/api/supervision/guidance/:lineId', async (request, reply) => {
+  app.patch('/api/v1/identity/supervision/guidance/:lineId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(TeamLineParams, request.params, reply)
@@ -218,7 +218,7 @@ export const registerMemberGuidanceRoutes = (
     return createApiResponse(GuidanceLineSchema.parse(line))
   })
 
-  app.delete('/api/supervision/guidance/:lineId', async (request, reply) => {
+  app.delete('/api/v1/identity/supervision/guidance/:lineId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(TeamLineParams, request.params, reply)

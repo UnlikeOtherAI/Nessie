@@ -14,7 +14,7 @@ import type { RouteDeps } from './types.js'
 const agentPath = z.object({ agentId: z.string().uuid() })
 const pathSchema = z.object({ triggerId: z.string().uuid() })
 const changeSchema = z.object({ authorize: z.boolean(), expectedScope: z.string().min(1) }).strict()
-const route = '/api/triggers/:triggerId/weekly-projection'
+const route = '/api/v1/workflows/triggers/:triggerId/weekly-projection'
 
 export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) {
   const sessionOwner = (request: FastifyRequest, reply: FastifyReply) => {
@@ -29,7 +29,7 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
     return actor
   }
 
-  app.get('/api/agents/:agentId/weekly-projections', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/weekly-projections', async (request, reply) => {
     const actor = sessionOwner(request, reply)
     if (!actor) return reply
     const params = parseInput(agentPath, request.params, reply, 'params')

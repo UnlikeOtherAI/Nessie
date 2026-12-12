@@ -9,8 +9,8 @@ import { buildFamilyChats, familyChatOf } from './chat-list'
 
 /**
  * Everything the Chat section reads, from the reads the work interface already
- * makes: the person's rooms and conversations (`GET /api/channels`), the
- * family's people (`GET /api/users`), its helpers (`GET /api/agents?scope=all`,
+ * makes: the person's rooms and conversations (`GET /api/v1/messaging/channels`), the
+ * family's people (`GET /api/v1/identity/users`), its helpers (`GET /api/v1/agents?scope=all`,
  * which carries each one's own Nessie) and the person's assistant.
  */
 export const useFamilyChats = () => {

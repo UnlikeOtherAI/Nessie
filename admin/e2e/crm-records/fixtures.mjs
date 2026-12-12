@@ -160,15 +160,15 @@ export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
       const url = new URL(request.url())
       const path = url.pathname
       const people = linkedContacts(base, provider, objectIds.contacts, linked)
-      if (path === '/api/comms/contact-assignments' && people.length
+      if (path === '/api/v1/comms/contact-assignments' && people.length
         && url.searchParams.get('kind') === 'person' && url.searchParams.get('recordId') === 'record-1')
         return json(route, { identities: people.map((contact) => ({ id: contact.identities[0].id,
           contactId: contact.id, provider: contact.identities[0].provider,
           senderKey: contact.identities[0].senderKey, senderLabel: contact.identities[0].senderLabel })) })
-      const person = people.find((contact) => path === `/api/comms/contacts/${contact.id}`)
+      const person = people.find((contact) => path === `/api/v1/comms/contacts/${contact.id}`)
       if (person && request.method() === 'GET') return json(route, { status: 'ready', contact: person })
       // A person's page asks what newsletters know about them: nothing, here.
-      if (path.startsWith('/api/comms/newsletter/records/') && request.method() === 'GET')
+      if (path.startsWith('/api/v1/comms/newsletter/records/') && request.method() === 'GET')
         return json(route, { recent: [], skipped: [] })
       if (path === '/api/auth/me')
         return base.respond(
@@ -181,13 +181,13 @@ export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
           },
           request,
         )
-      if (path === '/api/comms/crm-authorities' && authorityFailure)
+      if (path === '/api/v1/comms/crm-authorities' && authorityFailure)
         return route.fulfill({
           status: 503,
           contentType: 'application/json',
           body: JSON.stringify({ error: { code: 'CRM_UNAVAILABLE' } }),
         })
-      if (path === '/api/comms/crm-authorities')
+      if (path === '/api/v1/comms/crm-authorities')
         return json(route, {
           catalogEntryId: base.ids.endpoint,
           teams: [
@@ -228,7 +228,7 @@ export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
               : []),
           ],
         })
-      if (path.endsWith('/catalog') && path.startsWith('/api/comms/crm-profiles/'))
+      if (path.endsWith('/catalog') && path.startsWith('/api/v1/comms/crm-profiles/'))
         return json(route, {
           teamId: base.ids.team,
           provider,
@@ -259,9 +259,9 @@ export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
         })
       if (path.endsWith('/relations/pending')) return json(route, null)
       // A person's record page asks what newsletters know of them: nothing here.
-      if (path.startsWith('/api/comms/newsletter/records/') && request.method() === 'GET')
+      if (path.startsWith('/api/v1/comms/newsletter/records/') && request.method() === 'GET')
         return json(route, { recent: [], skipped: [] })
-      if (!path.startsWith('/api/comms/crm-records/')) return base.respond(route, request)
+      if (!path.startsWith('/api/v1/comms/crm-records/')) return base.respond(route, request)
       const parts = path.split('/')
       const routeKind = parts[4]
       let kind = routeKind

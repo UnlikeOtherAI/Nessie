@@ -41,7 +41,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.route('**/api/knowledge-base/pages/**/download', (route) => {
+  await page.route('**/api/v1/knowledge/pages/**/download', (route) => {
     const css = route.request().url().includes('css-version')
     const image = route.request().url().includes('image-version')
     return route.fulfill({

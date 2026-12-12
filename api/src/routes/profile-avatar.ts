@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { createApiResponse, sendApiError } from '../lib/api.js'
+import { acknowledge, sendApiError } from '../lib/api.js'
 import { invalidateUoaLiveCaches } from '@nessie/runtime'
 import { readAvatarUpload, sendAvatarRelayError } from './avatar-upload.js'
 import {
@@ -25,7 +25,7 @@ import type { RouteDeps } from './types.js'
  * subject from the request would let any signed-in user rewrite any picture in
  * the domain.
  *
- * Reads stay on the existing relay (`GET /api/users/:userId/avatar`), which
+ * Reads stay on the existing relay (`GET /api/v1/identity/users/:userId/avatar`), which
  * every avatar in the admin already resolves through.
  */
 
@@ -83,7 +83,7 @@ export const registerProfileAvatarRoutes = (
     }
 
     invalidateUoaLiveCaches()
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
   app.delete('/api/auth/me/avatar/uoa', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
@@ -104,6 +104,6 @@ export const registerProfileAvatarRoutes = (
     }
 
     invalidateUoaLiveCaches()
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 }

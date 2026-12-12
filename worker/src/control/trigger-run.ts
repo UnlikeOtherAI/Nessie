@@ -62,7 +62,7 @@ export type RetryContext = {
  * caller's acknowledgement and the claim. What is not correct is being *silent*
  * about it, for the one caller that was handed a handle on this fire — the
  * webhook receiver's 202 promises its `dedupeKey` is the key
- * `GET /api/triggers/:id/deliveries` reports, and a skip that writes no row
+ * `GET /api/v1/workflows/triggers/:id/deliveries` reports, and a skip that writes no row
  * leaves that promise unresolvable and indistinguishable from still-in-flight.
  * So the webhook dispatcher passes a recorder and event dispatch passes
  * nothing. Scheduled triggers use the separate fail-closed policy: authority

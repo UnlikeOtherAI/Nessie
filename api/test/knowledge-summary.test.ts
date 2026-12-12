@@ -174,7 +174,7 @@ test('synthesizeSummary returns null when both attempts fail', async () => {
   assert.equal(result, null)
 })
 
-// ─── route: POST /api/knowledge-base/search-summary ─────────────────────────
+// ─── route: POST /api/v1/knowledge/search-summary ─────────────────────────
 
 const makeProvider = (overrides: Partial<KnowledgeProvider> = {}): KnowledgeProvider =>
   ({
@@ -257,7 +257,7 @@ test('search-summary short-circuits on no hits without calling the model', async
 
   const response = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search-summary',
+    url: '/api/v1/knowledge/search-summary',
     payload: { query: 'anything' },
   })
 
@@ -279,7 +279,7 @@ test('search-summary returns 503 MODEL_UNAVAILABLE when there is no shared model
 
   const response = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search-summary',
+    url: '/api/v1/knowledge/search-summary',
     payload: { query: 'anything' },
   })
 

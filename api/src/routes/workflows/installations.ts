@@ -1,3 +1,4 @@
+import { routeParams } from '../../lib/request-input.js'
 import { randomUUID } from 'node:crypto'
 import {
   auditWorkflowMutation,
@@ -70,12 +71,12 @@ const sendWorkflowSecretWriteError = (
 }
 
 const installationIdFrom = (request: { params: unknown }): string =>
-  (request.params as { installationId: string }).installationId
+  routeParams(request.params, 'installationId').installationId
 
 export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, isWorkflowInstallationAccessibleToActor } = deps
 
-  app.post('/api/workflows/:workflowTemplateId/install', async (request, reply) => {
+  app.post('/api/v1/workflows/:workflowTemplateId/install', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -89,7 +90,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const { workflowTemplateId } = request.params as { workflowTemplateId: string }
+    const { workflowTemplateId } = routeParams(request.params, 'workflowTemplateId')
     let installation
     try {
       installation = await installWorkflowTemplate(
@@ -149,7 +150,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       .send(createApiResponse(WorkflowInstallationRecordSchema.parse(installation)))
   })
 
-  app.get('/api/workflow-installations', async (request, reply) => {
+  app.get('/api/v1/workflows/workflow-installations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -179,7 +180,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
 
   // W8: pause / resume / disable / re-target. Status was write-once at
   // install; this is the update endpoint that makes `paused` reachable.
-  app.patch('/api/workflow-installations/:installationId', async (request, reply) => {
+  app.patch('/api/v1/workflows/workflow-installations/:installationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -193,7 +194,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const { installationId } = request.params as { installationId: string }
+    const { installationId } = routeParams(request.params, 'installationId')
     let installation
     try {
       installation = await updateWorkflowInstallation(
@@ -254,7 +255,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(WorkflowInstallationRecordSchema.parse(installation))
   })
 
-  app.post('/api/workflow-installations/:installationId/run', async (request, reply) => {
+  app.post('/api/v1/workflows/workflow-installations/:installationId/run', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -272,7 +273,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const { installationId } = request.params as { installationId: string }
+    const { installationId } = routeParams(request.params, 'installationId')
     let workflowRun
     try {
       const idempotencyKey = request.headers['idempotency-key']
@@ -371,7 +372,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
     return reply.code(202).send(createApiResponse(WorkflowRunRecordSchema.parse(workflowRun)))
   })
 
-  app.get('/api/workflow-installations/:installationId/runs', async (request, reply) => {
+  app.get('/api/v1/workflows/workflow-installations/:installationId/runs', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -386,7 +387,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const { installationId } = request.params as { installationId: string }
+    const { installationId } = routeParams(request.params, 'installationId')
     const page = await listWorkflowRuns(prisma, actorContext.tenant.organizationId, {
       ...query,
       installationId,
@@ -395,13 +396,13 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(WorkflowRunRecordSchema.array().parse(runs), page.meta)
   })
 
-  app.get('/api/workflow-installations/:installationId/triggers', async (request, reply) => {
+  app.get('/api/v1/workflows/workflow-installations/:installationId/triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { installationId } = request.params as { installationId: string }
+    const { installationId } = routeParams(request.params, 'installationId')
     if (!(await canActorReadWorkflowInstallation(prisma, actorContext, installationId))) {
       sendApiError(reply, 404, 'WORKFLOW_INSTALLATION_NOT_FOUND', 'Workflow installation not found')
       return reply
@@ -411,7 +412,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
 
-  app.post('/api/workflow-installations/:installationId/triggers', async (request, reply) => {
+  app.post('/api/v1/workflows/workflow-installations/:installationId/triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -420,7 +421,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const { installationId } = request.params as { installationId: string }
+    const { installationId } = routeParams(request.params, 'installationId')
     if (!(await isWorkflowInstallationAccessibleToActor(actorContext, installationId))) {
       sendApiError(reply, 404, 'WORKFLOW_INSTALLATION_NOT_FOUND', 'Workflow installation not found')
       return reply

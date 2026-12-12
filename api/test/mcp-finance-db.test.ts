@@ -192,7 +192,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
         { action: 'account', name: 'Second', date: '2026-11-01', opening: { currency: 'GBP', amount: '5.00' } },
       ]) await refused('nessie_finance_cash_save', { key: randomUUID(), command: personCommand },
         'FINANCE_PERSON_REQUIRED')
-      const completed = await person('POST', `/api/finance/proposals/${proposal.id}/decision`,
+      const completed = await person('POST', `/api/v1/finance/proposals/${proposal.id}/decision`,
         { decision: 'approved', intentHash: proposal.intentHash })
       assert.equal(completed.status, 200, JSON.stringify(completed.body))
       const after = await ok('nessie_finance_receipt_get', { receiptId })
@@ -212,7 +212,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
 
     await t.test('grouped reconciliation and approved statement effects', async () => {
       const personCash = async (command: Json, key = randomUUID()) => {
-        const answer = await person('POST', '/api/finance/cash', { key, command })
+        const answer = await person('POST', '/api/v1/finance/cash', { key, command })
         assert.equal(answer.status, 200, JSON.stringify(answer.body))
         return (answer.body as Json).data.resultId as string
       }
@@ -237,14 +237,14 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
         return answer
       }
       const decide = (proposal: Json, decision: 'approved' | 'declined') => person('POST',
-        `/api/finance/proposals/${proposal.id}/decision`, { decision, intentHash: proposal.intentHash })
+        `/api/v1/finance/proposals/${proposal.id}/decision`, { decision, intentHash: proposal.intentHash })
       const importKey = randomUUID()
       const importing = await propose({ action: 'statementImport', source }, importKey)
       assert.deepEqual((await propose({ action: 'statementImport', source }, importKey)).proposal, importing.proposal)
       assert.deepEqual([importing.proposal.review.rows.length, importing.proposal.review.closingAmount], [1, '398.00'])
       assert.ok(importing.page.endsWith('/finance/live/cash/reconciliation?proposal=' + importing.proposal.id))
       assert.equal(await prisma.financeCashStatement.count({ where: { accountId: from } }), 0)
-      const pending = await person('GET', '/api/finance/cash/statement-import-proposals')
+      const pending = await person('GET', '/api/v1/finance/cash/statement-import-proposals')
       assert.deepEqual((pending.body as Json).data.map((item: Json) => item.id), [importing.proposal.id])
       const imported = await decide(importing.proposal, 'approved')
       assert.equal(imported.status, 200, JSON.stringify(imported.body))
@@ -262,9 +262,9 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.deepEqual([closing.proposal.review.revision, closing.proposal.review.difference], [1, '0.00'])
       assert.ok(closing.page.endsWith(
         `/finance/live/cash/reconciliation/${statementId}?tab=statements&proposal=${closing.proposal.id}`))
-      const waiting = await person('GET', `/api/finance/cash/statements/${statementId}/proposals`)
+      const waiting = await person('GET', `/api/v1/finance/cash/statements/${statementId}/proposals`)
       assert.deepEqual((waiting.body as Json).data.map((item: Json) => item.id), [closing.proposal.id])
-      const programDecision = await fetch(fixture.origin + `/api/finance/proposals/${closing.proposal.id}/decision`, {
+      const programDecision = await fetch(fixture.origin + `/api/v1/finance/proposals/${closing.proposal.id}/decision`, {
         method: 'POST', headers: { Authorization: 'Bearer ' + fixture.tokens.full, Origin: fixture.adminOrigin,
           'content-type': 'application/json' },
         body: JSON.stringify({ decision: 'approved', intentHash: closing.proposal.intentHash }),
@@ -336,7 +336,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.equal((await ok('nessie_finance_operation_get', { mode: 'change', key })).resultId, exported.resultId)
       const csv = await ok('nessie_finance_report_get', { mode: 'download', exportId: exported.resultId, format: 'csv' })
       assert.match(csv.content, /Toner|Paper and toner/)
-      const bill = await person('POST', '/api/finance/cash/payables', { key: randomUUID(), command: {
+      const bill = await person('POST', '/api/v1/finance/cash/payables', { key: randomUUID(), command: {
         action: 'bill', supplierId, reference: 'INV-7', issuedOn: '2026-11-10', dueOn: '2026-12-10',
         money: { currency: 'GBP', amount: '40.00' } } })
       assert.equal(bill.status, 200, JSON.stringify(bill.body))
@@ -449,7 +449,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const crossed = await call('nessie_finance_overview', {}, full, { teamId: siblingTeamId })
       assert.equal(crossed.isError, true)
 
-      const route = await fetch(fixture.origin + '/api/finance/cash?area=accounts',
+      const route = await fetch(fixture.origin + '/api/v1/finance/cash?area=accounts',
         { headers: { authorization: 'Bearer ' + fixture.tokens.full } })
       assert.equal(route.status, 403)
 

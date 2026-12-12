@@ -18,7 +18,8 @@ controller is not required.
 
 ```mermaid
 flowchart TD
-  Root[Composition root] --> HTTP[HTTP routes and route contexts]
+  Root[Composition root] --> Sections[Selected HTTP sections]
+  Sections --> HTTP[HTTP routes and route contexts]
   Root --> MCP[MCP adapters]
   HTTP --> Services[API application services]
   MCP --> Services
@@ -37,6 +38,7 @@ repository interface for each model without a concrete boundary it serves.
 | --- | --- | --- |
 | `api/src/index.ts`, `register-api-routes.ts` | Construct resources, select adapters and register surfaces | Application wiring; not a home for business rules |
 | `api/src/lifecycle.ts` | Per-app draining and standalone signal handling | The process entry point owns exit and signals |
+| [`api/src/sections/`](sections.md) | Compose each selectable REST family | One entry point per section. Shared dependencies come from the composition root. |
 | `api/src/routes/` | Authentication handoff, request parsing, service calls, HTTP mapping, streams | Fastify request/reply types remain here or in transport-specific `lib` modules |
 | `api/src/mcp/` | MCP protocol adaptation and dispatch | Use the same domain operations and authority as HTTP |
 | `api/src/services/` | API-owned use cases, integrations and read models | No imports from `routes/`, `index.ts` or the route registry, including types |

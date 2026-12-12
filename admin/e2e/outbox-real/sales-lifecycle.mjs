@@ -26,7 +26,7 @@ export async function walkSalesLifecycle({ prisma, person, scope, token, step })
   const endpoint = await prisma.commsEndpoint.create({ data: { organizationId, teamId, address,
     mailboxConnectionId: mailbox.id, externalAccountId: mailbox.id, label: 'Studio', provider: 'email',
     status: 'active', grants: { create: { role: 'manager', userId, grantedByUserId: userId } } } })
-  const agent = await call('/api/agents', { method: 'POST', token,
+  const agent = await call('/api/v1/agents', { method: 'POST', token,
     body: { name: 'Studio sales', modelTier: 'medium', systemPrompt: 'Prepare paper samples for review.' } })
   const prepared = await prisma.$transaction(tx => prepareOutboxItems(tx, { organizationId, teamId,
     agentId: agent.id, requestedByUserId: userId, endpointId: endpoint.id, channel: 'email',
@@ -35,7 +35,7 @@ export async function walkSalesLifecycle({ prisma, person, scope, token, step })
   assert.equal(prepared.created.length, 1)
   const id = prepared.created[0].id
   const open = path => page.goto(ADMIN_URL + path, { waitUntil: 'domcontentloaded' })
-  const read = path => call('/api/comms/outbox/' + path, { token })
+  const read = path => call('/api/v1/comms/outbox/' + path, { token })
   const current = async stage => (await read('items?lifecycle=' + stage)).items.map(row => row.id)
   const envelopes = []
   const deliver = async itemId => {

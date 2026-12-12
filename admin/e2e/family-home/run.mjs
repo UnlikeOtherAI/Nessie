@@ -117,12 +117,12 @@ try {
   {
     // One read failing never blanks Home: the day says so, the lists still draw, and Try again recovers.
     const { context, page } = await open(1280, family.token)
-    await page.route('**/api/calendar/team-week**', (route) => route.abort())
+    await page.route('**/api/v1/comms/calendar/team-week**', (route) => route.abort())
     await home(page)
     await page.getByTestId('fhome-today-retry').waitFor()
     await page.getByTestId('fhome-shopping-empty').waitFor()
     await shot(page, '1280-parent-today-failed')
-    await page.unroute('**/api/calendar/team-week**')
+    await page.unroute('**/api/v1/comms/calendar/team-week**')
     // The read may already be on its way again by itself; Try again is pressed while it is still offered.
     await page.getByTestId('fhome-today-retry').click({ timeout: 2_000 }).catch(() => {})
     await page.getByTestId('fhome-today-empty').waitFor()
@@ -168,7 +168,7 @@ try {
     const added = width === 1280 ? 'Cheese' : 'Yoghurt'
     await shopping.getByRole('textbox', { name: lists.add.label }).fill(added)
     await shopping.getByRole('textbox', { name: lists.add.label }).press('Enter')
-    const board = async () => (await asParent(`/api/projects/${seeded.lists.projectId}/boards/${seeded.lists.shopping.id}/tasks`)).json?.data
+    const board = async () => (await asParent(`/api/v1/tasks/projects/${seeded.lists.projectId}/boards/${seeded.lists.shopping.id}/tasks`)).json?.data
     await until(async () => {
       const tasks = (await board())?.tasks ?? []
       const done = seeded.lists.shopping.columns.filter((column) => column.category === 'done').map((column) => column.id)
@@ -255,7 +255,7 @@ try {
       await shot(page, `${width}-child-rules`)
       await page.getByTestId('fhome-rules-dismiss').click()
       await page.getByTestId('fhome-rules').waitFor({ state: 'detached' })
-      const stored = async () => JSON.stringify((await call('/api/settings/scoped?scope=user&keys=person.dismissedNotices',
+      const stored = async () => JSON.stringify((await call('/api/v1/workflows/settings/scoped?scope=user&keys=person.dismissedNotices',
         { token: tom.token })).json).includes('member-guidance')
       await until(stored, true, 'the dismissal is stored with Tom')
       await page.reload()
@@ -297,7 +297,7 @@ try {
     await page.locator('button[title="Mention person or agent"]').first().waitFor()
     await page.keyboard.type('@')
     const offered = await page.getByRole('listbox').first().innerText().catch(() => '')
-    const work = (await asParent('/api/agents?scope=all')).json.data
+    const work = (await asParent('/api/v1/agents?scope=all')).json.data
       .filter((agent) => agent.systemManaged && agent.agentKind !== 'personal_assistant').map((agent) => agent.name)
     for (const name of work) assert.equal(offered.includes(name), false, `@ does not offer ${name}`)
     await shot(page, '1280-chat-box')
@@ -329,15 +329,15 @@ try {
 
     // Me: Allow calendar on an account whose provider stopped allowing it.
     const started = []
-    await page.route('**/api/comms/connections', (route) => route.fulfill({ json: { data: { connections: [{
+    await page.route('**/api/v1/comms/connections', (route) => route.fulfill({ json: { data: { connections: [{
       id: '7d8f4d0e-5d0a-4a2a-9b1e-2f3c4d5e6f70', provider: 'google', status: 'active', healthReason: 'calendar_not_allowed',
       externalUserId: 'sarah@example.test', grantedScopes: [], disabledCapabilities: [], createdAt: new Date().toISOString(),
     }] } } }))
-    await page.route('**/api/comms/connections/*/start', async (route) => {
+    await page.route('**/api/v1/comms/connections/*/start', async (route) => {
       started.push(JSON.parse(route.request().postData() ?? '{}'))
       await route.fulfill({ status: 503, json: { error: { code: 'PROVIDER_NOT_CONFIGURED', message: 'not here' } } })
     })
-    await page.route('**/api/comms/providers', (route) => route.fulfill({ json: { data: { providers: [
+    await page.route('**/api/v1/comms/providers', (route) => route.fulfill({ json: { data: { providers: [
       { provider: 'google', available: true }, { provider: 'microsoft', available: true }] } } }))
     await goto(page, '/family/me')
     await page.getByTestId('fme-allow-calendar').click()
@@ -351,7 +351,7 @@ try {
     check('Me offers Allow calendar on an account whose calendar is no longer allowed, widening that account')
 
     // Setup's email step asks the consent to come back to itself, and says when it came back refused.
-    await page.unroute('**/api/comms/connections')
+    await page.unroute('**/api/v1/comms/connections')
     await goto(page, '/family/setup/email')
     await page.getByTestId('family-setup-connect-google').click()
     await until(async () => started.length, 2, 'Connect starts the consent')
@@ -366,7 +366,7 @@ try {
 
   {
     // A long title on a phone is cut short and the page keeps its width; People's title reads in full.
-    const long = await asParent(`/api/projects/${seeded.lists.projectId}/boards`, { body: {
+    const long = await asParent(`/api/v1/tasks/projects/${seeded.lists.projectId}/boards`, { body: {
       name: 'Everything we need for the summer holiday at Grandma\'s cottage by the lake' }, method: 'POST' })
     const { context, errors, page } = await open(390, family.token)
     await goto(page, `/family/lists/${long.json.data.id}`)

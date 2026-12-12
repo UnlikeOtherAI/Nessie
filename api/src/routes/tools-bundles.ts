@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { ToolBundleStatusSchema } from '@nessie/schemas'
@@ -65,12 +66,12 @@ export const registerToolBundleRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = helpers
 
-  app.get('/api/tools/bundles', async (request, reply) => {
+  app.get('/api/v1/integrations/tools/bundles', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const query = request.query as { status?: string }
+    const query = scalarQuery.parse(request.query)
     const statusFilter = query.status
       ? ToolBundleStatusSchema.safeParse(query.status)
       : null
@@ -87,7 +88,7 @@ export const registerToolBundleRoutes = (
     return createApiResponse(bundles)
   })
 
-  app.post('/api/tools/bundles', async (request, reply) => {
+  app.post('/api/v1/integrations/tools/bundles', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -107,12 +108,12 @@ export const registerToolBundleRoutes = (
     }
   })
 
-  app.get('/api/tools/bundles/:bundleId', async (request, reply) => {
+  app.get('/api/v1/integrations/tools/bundles/:bundleId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const { bundleId } = request.params as { bundleId: string }
+    const { bundleId } = routeParams(request.params, 'bundleId')
     const bundle = await getBundle(prisma, actorContext.tenant.organizationId, bundleId)
     if (!bundle) {
       sendApiError(reply, 404, TOOL_BUNDLE_ERROR_CODES.NOT_FOUND, 'Bundle not found')
@@ -121,12 +122,12 @@ export const registerToolBundleRoutes = (
     return createApiResponse(bundle)
   })
 
-  app.post('/api/tools/bundles/:bundleId/transition', async (request, reply) => {
+  app.post('/api/v1/integrations/tools/bundles/:bundleId/transition', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const { bundleId } = request.params as { bundleId: string }
+    const { bundleId } = routeParams(request.params, 'bundleId')
     const body = parseInput(TransitionBundleStatusBodySchema, request.body, reply)
     if (!body) return reply
 
@@ -143,12 +144,12 @@ export const registerToolBundleRoutes = (
     return createApiResponse(bundle)
   })
 
-  app.delete('/api/tools/bundles/:bundleId', async (request, reply) => {
+  app.delete('/api/v1/integrations/tools/bundles/:bundleId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const { bundleId } = request.params as { bundleId: string }
+    const { bundleId } = routeParams(request.params, 'bundleId')
     const deleted = await deleteBundle(prisma, actorContext.tenant.organizationId, bundleId)
     if (!deleted) {
       sendApiError(reply, 404, TOOL_BUNDLE_ERROR_CODES.NOT_FOUND, 'Bundle not found')

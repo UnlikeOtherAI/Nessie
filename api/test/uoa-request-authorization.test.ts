@@ -265,7 +265,7 @@ test('financial admission retains only an admitted actor team and never grants p
   })
   const app = Fastify()
   t.after(() => app.close())
-  app.get('/api/billing/overview', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/overview', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const state = await admit(request, reply)
     return state ? { tenant: state.actorContext.tenant, roles: state.actorContext.actor.roles } : reply
   })
@@ -274,11 +274,11 @@ test('financial admission retains only an admitted actor team and never grants p
     return state ? { allowed: true } : reply
   })
   const headers = { authorization: `Bearer ${token}` }
-  const teamManager = await app.inject({ url: '/api/billing/overview', headers })
+  const teamManager = await app.inject({ url: '/api/v1/billing-platform/billing/overview', headers })
   assert.equal(teamManager.statusCode, 200)
   assert.deepEqual(teamManager.json(), { tenant: { organizationId: id, teamId: id }, roles: ['member'] })
   selected = false
-  const orgManager = await app.inject({ url: '/api/billing/overview', headers })
+  const orgManager = await app.inject({ url: '/api/v1/billing-platform/billing/overview', headers })
   assert.equal(orgManager.statusCode, 200)
   assert.deepEqual(orgManager.json(), { tenant: { organizationId: id }, roles: ['admin'] })
   const content = await app.inject({ url: '/api/content-probe', headers })

@@ -22,7 +22,7 @@ runDatabaseTest('board and ticket writes publish what other open boards refresh 
     await h.close()
     await prisma.$disconnect()
   })
-  const boards = `/api/projects/${h.ids.projectId}/boards`
+  const boards = `/api/v1/tasks/projects/${h.ids.projectId}/boards`
   const boardUpdated = { event: 'board.updated', data: { projectId: h.ids.projectId } }
 
   const made = await h.app.inject({ method: 'POST', url: boards, payload: { name: 'Gifts' } })
@@ -42,7 +42,7 @@ runDatabaseTest('board and ticket writes publish what other open boards refresh 
 
   h.published.length = 0
   const created = await h.app.inject({
-    method: 'POST', url: '/api/tasks', payload: { title: 'Socks', projectId: h.ids.projectId, boardId: board.id },
+    method: 'POST', url: '/api/v1/tasks', payload: { title: 'Socks', projectId: h.ids.projectId, boardId: board.id },
   })
   assert.equal(created.statusCode, 201, created.body)
   const ticket = JSON.parse(created.body).data as { id: string; status: string }
@@ -50,18 +50,18 @@ runDatabaseTest('board and ticket writes publish what other open boards refresh 
     'a new ticket reaches every open board, as a move does')
 
   const done = board.columns.find((column) => column.category === 'done')!
-  const moved = await h.app.inject({ method: 'POST', url: `/api/tasks/${ticket.id}/move`, payload: { columnId: done.id } })
+  const moved = await h.app.inject({ method: 'POST', url: `/api/v1/tasks/${ticket.id}/move`, payload: { columnId: done.id } })
   assert.equal(moved.statusCode, 200, moved.body)
 
   h.published.length = 0
   const empty = await h.app.inject({
-    method: 'POST', url: '/api/tasks/archive-done', payload: { projectId: h.ids.projectId, boardId: h.ids.devBoardId },
+    method: 'POST', url: '/api/v1/tasks/archive-done', payload: { projectId: h.ids.projectId, boardId: h.ids.devBoardId },
   })
   assert.equal(JSON.parse(empty.body).data.count, 0)
   assert.deepEqual(h.published, [], 'clearing nothing tells nobody')
 
   const cleared = await h.app.inject({
-    method: 'POST', url: '/api/tasks/archive-done', payload: { projectId: h.ids.projectId, boardId: board.id, olderThanDays: null },
+    method: 'POST', url: '/api/v1/tasks/archive-done', payload: { projectId: h.ids.projectId, boardId: board.id, olderThanDays: null },
   })
   assert.equal(JSON.parse(cleared.body).data.count, 1, cleared.body)
   assert.deepEqual(h.published, [boardUpdated], 'a cleared Done column repaints once')

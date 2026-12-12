@@ -64,7 +64,7 @@ databaseTest('the Parents section\'s reads of a supervised member', async (t) =>
     organizationId: fixture.organizationId, teamId: fixture.teamOneId, userId: users.child, supervised: true,
     ageBand: '8-9', updatedByUserId: users.admin,
   })
-  const base = `/api/people/${users.child}/supervision/conversations`
+  const base = `/api/v1/identity/people/${users.child}/supervision/conversations`
   const contentsOf = async (threadId: string) => {
     const response = await get(prisma, actors.admin, `${base}/${threadId}/messages`)
     assert.equal(response.status, 200)
@@ -154,7 +154,7 @@ databaseTest('the Parents section\'s reads of a supervised member', async (t) =>
     }
     const actor = { ...actors.admin, actionContext: { ...actors.admin.actionContext,
       uoaIdentity: { organizationId: 'org_ext', teamId: 'team_ext', subject: 'usr_admin', tokenVersion: 1 } } } as AuthorizedActionContext
-    const response = await get(prisma, actor, `/api/people/${users.child}/supervision/memories`,
+    const response = await get(prisma, actor, `/api/v1/identity/people/${users.child}/supervision/memories`,
       { memories: { client, connection: {} } })
     assert.equal(response.status, 200)
     const list = SupervisedMemoryListSchema.parse(response.body?.data)

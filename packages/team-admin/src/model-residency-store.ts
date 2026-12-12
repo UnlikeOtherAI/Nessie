@@ -21,7 +21,7 @@ import {
  * Every write of either key goes through this module, inside one transaction
  * holding one advisory lock per organisation, so the switch and the values
  * it governs never interleave across replicas. The generic
- * `PUT /api/settings/scoped/:key` refuses both keys.
+ * `PUT /api/v1/workflows/settings/scoped/:key` refuses both keys.
  *
  * Rule: docs/standards/inference-model-availability.md.
  */

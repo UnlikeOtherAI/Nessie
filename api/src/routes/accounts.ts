@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { mailConnectionSignatureSettings, MailboxSignatureSettingsError } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { buildVisibleAgentWhere } from '@nessie/db'
@@ -37,11 +38,11 @@ import type { RouteDeps } from './types.js'
  * person or the company holds at another service, and the one write that
  * decides which agents may use one.
  *
- * - `GET /api/accounts?scope=me|team:<id>|organisation` — the list.
- * - `GET /api/accounts/:id` — one account and what depends on it (Used in).
- * - `GET /api/accounts/:id/agents` — Agents with access.
- * - `PUT /api/accounts/:id/agents/:agentId` — allow or stop one agent.
- * - `GET /api/accounts/for-agent/:agentId` — the same decisions from the
+ * - `GET /api/v1/identity/accounts?scope=me|team:<id>|organisation` — the list.
+ * - `GET /api/v1/identity/accounts/:id` — one account and what depends on it (Used in).
+ * - `GET /api/v1/identity/accounts/:id/agents` — Agents with access.
+ * - `PUT /api/v1/identity/accounts/:id/agents/:agentId` — allow or stop one agent.
+ * - `GET /api/v1/identity/accounts/for-agent/:agentId` — the same decisions from the
  *   agent's side, which its Access tab mirrors.
  *
  * A person's own accounts are theirs alone. A team's and the company's are
@@ -70,7 +71,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return actor
   }
 
-  app.get('/api/accounts', async (request, reply) => {
+  app.get('/api/v1/identity/accounts', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     const { scope: raw } = (request.query ?? {}) as { scope?: string }
@@ -101,7 +102,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(AccountListResponseSchema.parse({ accounts }))
   })
 
-  app.get('/api/accounts/for-agent/:agentId', async (request, reply) => {
+  app.get('/api/v1/identity/accounts/for-agent/:agentId', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
@@ -159,10 +160,10 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }))
   })
 
-  app.get('/api/accounts/:accountId', async (request, reply) => {
+  app.get('/api/v1/identity/accounts/:accountId', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
-    const target = parseListedAccountId((request.params as { accountId: string }).accountId)
+    const target = parseListedAccountId(routeParams(request.params, 'accountId').accountId)
     if (!target) return notFound(reply)
     const viewer = accountViewer(actor, deps)
     const account = await loadAccount(prisma, viewer, target)
@@ -177,7 +178,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   })
 
   for (const method of ['GET', 'PUT'] as const) {
-    app.route({ method, url: '/api/accounts/:accountId/mail-sync', handler: async (request, reply) => {
+    app.route({ method, url: '/api/v1/identity/accounts/:accountId/mail-sync', handler: async (request, reply) => {
       const actor = requirePerson(request, reply)
       if (!actor) return reply
       const params = parseInput(z.object({ accountId: z.string().max(100) }).strict(), request.params, reply, 'params')
@@ -198,11 +199,11 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
   // Readable by whoever may open the account (the composer defaults its switch from it); written by its manager.
   for (const method of ['GET', 'PUT'] as const) {
-    app.route({ method, url: '/api/accounts/:accountId/signature', handler: async (request, reply) => {
+    app.route({ method, url: '/api/v1/identity/accounts/:accountId/signature', handler: async (request, reply) => {
       const actor = requirePerson(request, reply)
       if (!actor) return reply
       reply.header('Cache-Control', 'private, no-store')
-      const target = parseListedAccountId((request.params as { accountId: string }).accountId)
+      const target = parseListedAccountId(routeParams(request.params, 'accountId').accountId)
       if (!target) return notFound(reply)
       const body = method === 'PUT'
         ? parseInput(UpdateMailboxSignatureSettingsBodySchema, request.body, reply) : undefined
@@ -226,11 +227,11 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   }
 
   for (const method of ['GET', 'PUT'] as const) app.route({
-    method, url: '/api/accounts/:accountId/mail-automation', handler: async (request, reply) => {
+    method, url: '/api/v1/identity/accounts/:accountId/mail-automation', handler: async (request, reply) => {
       const actor = requirePerson(request, reply)
       if (!actor) return reply
       reply.header('Cache-Control', 'private, no-store')
-      const target = parseListedAccountId((request.params as { accountId: string }).accountId)
+      const target = parseListedAccountId(routeParams(request.params, 'accountId').accountId)
       if (!target) return notFound(reply)
       if (method === 'PUT' && (!deps.isJsonContentType(request)
         || !isOriginAllowed({ origin: deps.parseHeaderValue(request.headers.origin) ?? '',
@@ -251,10 +252,10 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     },
   })
 
-  app.get('/api/accounts/:accountId/agents', async (request, reply) => {
+  app.get('/api/v1/identity/accounts/:accountId/agents', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
-    const target = parseAccountId((request.params as { accountId: string }).accountId)
+    const target = parseAccountId(routeParams(request.params, 'accountId').accountId)
     if (!target) return notFound(reply)
     const viewer = accountViewer(actor, deps)
     const grants = await readAccountAgentGrants(prisma, viewer, actor, target, async () =>
@@ -263,10 +264,10 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(AccountAgentGrantsSchema.parse(grants))
   })
 
-  app.put('/api/accounts/:accountId/agents/:agentId', async (request, reply) => {
+  app.put('/api/v1/identity/accounts/:accountId/agents/:agentId', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
-    const { accountId, agentId } = request.params as { accountId: string; agentId: string }
+    const { accountId, agentId } = routeParams(request.params, 'accountId', 'agentId')
     const target = parseAccountId(accountId)
     if (!target) return notFound(reply)
     const agent = parseInput(AgentParams, { agentId }, reply, 'params')

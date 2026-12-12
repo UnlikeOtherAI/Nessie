@@ -6,7 +6,7 @@ import { feedbackKeys } from './keys'
 
 export const useFeedback = () =>
   usePagedList<FeedbackRecord>({
-    path: '/api/feedback',
+    path: '/api/v1/billing-platform/feedback',
     preferenceKey: 'feedback',
     queryKey: feedbackKeys.all,
     schema: FeedbackRecordSchema.array(),
@@ -15,5 +15,5 @@ export const useFeedback = () =>
 export const useCreateFeedback = () =>
   useApiMutation<FeedbackRecord, CreateFeedbackRequest>({
     invalidate: [feedbackKeys.all],
-    mutationFn: (apiClient, input) => apiClient.post<FeedbackRecord>('/api/feedback', input),
+    mutationFn: (apiClient, input) => apiClient.post<FeedbackRecord>('/api/v1/billing-platform/feedback', input),
   })

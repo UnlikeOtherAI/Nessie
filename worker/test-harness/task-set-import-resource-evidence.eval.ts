@@ -69,7 +69,7 @@ test('task-set document import rechecks the owner before reading the pinned atta
       authorType: 'user', createdBy: author.id, kind: 'file', spaceId: space.id, title: attachment.filename })
     const file = await prepareTriggerAttachment(t, { prisma, attachment, bytes, privatePage })
     const source = { kind: 'document', pageId: file.pageId, versionId: file.version.id, format: 'json', selection: {} }
-    const draft = await api.observeSignedResource('POST', '/api/task-sets', {
+    const draft = await api.observeSignedResource('POST', '/api/v1/tasks/task-sets', {
       name: 'Synthetic import', objective: 'Import one fixture', instructions: '', output: { kind: 'journal' },
       processor, source,
     })
@@ -103,7 +103,7 @@ test('task-set document import rechecks the owner before reading the pinned atta
   for (const { state, set, file, marker, contract } of arms) {
     const allowed = state !== 'withdrawn'
     const started = await api.withEvidenceAttempt(contract.attempts.start, () =>
-      api.observeSignedResource('POST', '/api/task-sets/' + set.id + '/actions', { action: 'start' }))
+      api.observeSignedResource('POST', '/api/v1/tasks/task-sets/' + set.id + '/actions', { action: 'start' }))
     assert.equal(started.status, 200, started.body)
     const importing = await prisma.taskSet.findUniqueOrThrow({ where: { id: set.id } })
     assert.equal(importing.status, 'importing')
@@ -169,7 +169,7 @@ test('task-set document import rechecks the owner before reading the pinned atta
     save(state + '.json', { plan, started, http, storage, timing, importing, admission,
       items, result, completed, independentStarts: runs })
     if (allowed) {
-      const pause = await api.observeSignedResource('POST', '/api/task-sets/' + set.id + '/actions', { action: 'pause' })
+      const pause = await api.observeSignedResource('POST', '/api/v1/tasks/task-sets/' + set.id + '/actions', { action: 'pause' })
       assert.equal(pause.status, 200, pause.body)
       paused.add(set.id)
     }

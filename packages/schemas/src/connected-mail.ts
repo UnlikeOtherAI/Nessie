@@ -110,7 +110,7 @@ export const ConnectedMailAttachmentSchema = z.object({
   contentId: z.string().min(1).max(500).optional(),
   inline: z.boolean().optional(),
   /** Entitlement-checked live provider read; never a credential or stored copy. */
-  downloadPath: z.string().startsWith('/api/mail/accounts/').max(3000).optional(),
+  downloadPath: z.string().startsWith('/api/v1/comms/mail/accounts/').max(3000).optional(),
 })
 export type ConnectedMailAttachment = z.infer<typeof ConnectedMailAttachmentSchema>
 
@@ -232,7 +232,7 @@ export const ConnectedMailMessageSchema = z.object({
   /** Provider arrival time (IMAP INTERNALDATE), independent of the sender-controlled Date header. */
   arrivedAt: z.string().datetime().nullable().optional(),
   attachments: z.array(ConnectedMailAttachmentSchema).max(100),
-  downloadZipPath: z.string().startsWith('/api/mail/accounts/').max(3000).optional(),
+  downloadZipPath: z.string().startsWith('/api/v1/comms/mail/accounts/').max(3000).optional(),
   calendarInvite: ConnectedMailCalendarInviteSchema.optional(),
   inReplyTo: z.string().max(1000).nullable(),
   references: z.array(z.string().max(1000)).optional(),

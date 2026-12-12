@@ -1,6 +1,6 @@
 // Multi-instance CI smoke: `smoke.ts`'s scenario driven through TWO API processes
 // behind a round-robin proxy while TWO worker processes claim from one Postgres —
-// POST /api/threads/:id/messages on instance A → run.execute → the worker that
+// POST /api/v1/messaging/threads/:id/messages on instance A → run.execute → the worker that
 // wins the claim → tool call → completion, read back on instance B.
 // Run: pnpm --filter @nessie/worker test:smoke:multi [--chaos] [--verbose]
 // Needs api/dist + worker/dist, a dedicated freshly migrated DATABASE_URL and
@@ -236,7 +236,7 @@ const main = async (): Promise<void> => {
   const seedThread = async (): Promise<Seed> => {
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const content = 'Which channels does this team have?'
-    const posted = await call(PROXY_URL, 'POST', `/api/threads/${thread.id}/messages`, token, { content })
+    const posted = await call(PROXY_URL, 'POST', `/api/v1/messaging/threads/${thread.id}/messages`, token, { content })
     if (posted.status !== 201) throw new Error(`post failed (${posted.status}): ${JSON.stringify(posted.body)}`)
     const message = (posted.body['data'] as { message: { id: string } }).message
     return { content, messageId: message.id, threadId: thread.id }
@@ -350,7 +350,7 @@ const main = async (): Promise<void> => {
       `${stranded.rowCount ?? 0} stranded run(s); lease at kill: ${JSON.stringify(atKill.rows[0] ?? null)}`)
 
     const streamSeed = await seedThread()
-    const path = `/api/threads/${streamSeed.threadId}/stream`
+    const path = `/api/v1/messaging/threads/${streamSeed.threadId}/stream`
     const mark = proxy.routes.length
     const stream = openSse(PROXY_URL, path, token)
     await waitFor('stream to reach an instance', () => proxy.routes.length > mark, 15_000)
@@ -387,7 +387,7 @@ const main = async (): Promise<void> => {
     // row, so the recovery is checkable by id rather than assumed: every one the
     // resume passed over has to come back from the run's REST thought log.
     const thinking = await call(
-      PROXY_URL, 'GET', `/api/threads/${streamSeed.threadId}/runs/${streamRunId}/thinking`, token)
+      PROXY_URL, 'GET', `/api/v1/messaging/threads/${streamSeed.threadId}/runs/${streamRunId}/thinking`, token)
     const logged = new Set(
       ((thinking.body['data'] as { entries?: { id: string }[] } | undefined)?.entries ?? [])
         .map((entry) => entry.id))
@@ -404,7 +404,7 @@ const main = async (): Promise<void> => {
       where: { role: 'assistant', threadId: streamSeed.threadId },
     })
     const listed = await call(PROXY_URL, 'GET',
-      `/api/threads/${streamSeed.threadId}/messages?rootMessageId=${streamSeed.messageId}`, token)
+      `/api/v1/messaging/threads/${streamSeed.threadId}/messages?rootMessageId=${streamSeed.messageId}`, token)
     const terminator = persisted.rows.find((row) =>
       row.event_name === 'stream.done' && delivered.includes(Number(row.id)))
     const answered = terminator !== undefined && answer !== null
@@ -423,10 +423,10 @@ const main = async (): Promise<void> => {
   try {
     const seed = await seedThread()
     const runId = await enqueueRun(seed)
-    const stream = openSse(PROXY_URL, `/api/threads/${seed.threadId}/stream`, token)
+    const stream = openSse(PROXY_URL, `/api/v1/messaging/threads/${seed.threadId}/stream`, token)
     const status = await waitForTerminal(runId)
     stream.close()
-    const replies = `/api/threads/${seed.threadId}/messages?rootMessageId=${seed.messageId}`
+    const replies = `/api/v1/messaging/threads/${seed.threadId}/messages?rootMessageId=${seed.messageId}`
     const listed = await call(PROXY_URL, 'GET', replies, token)
 
     const answer = await prisma.message.findFirst({

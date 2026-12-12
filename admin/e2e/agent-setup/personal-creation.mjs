@@ -28,7 +28,7 @@ export const personalCreationCases = async (harness) => {
   await page.getByText('Using ChatGPT plan', { exact: true }).waitFor()
   await harness.shoot(page, 'private-chatgpt-create')
   await pressHeaderAction(page, 'Create agent')
-  const [created] = await waitForWrites(page, '/api/agents', 1)
+  const [created] = await waitForWrites(page, '/api/v1/agents', 1)
   assert.equal(created.method, 'POST')
   assert.equal(created.body.visibility, 'private')
   assert.deepEqual(created.body.executorModelSelection, {
@@ -63,7 +63,7 @@ export const personalCreationCases = async (harness) => {
   await effort.getByRole('alert').filter({ hasText: 'This ChatGPT model requires reasoning.' }).waitFor()
   await harness.shoot(effort, 'private-chatgpt-effort-repair')
   await reasoning.selectOption('max')
-  const [saved] = await waitForWrites(effort, '/api/agents/71000000-0000-4000-8000-000000000005', 1)
+  const [saved] = await waitForWrites(effort, '/api/v1/agents/71000000-0000-4000-8000-000000000005', 1)
   assert.equal(saved.body.effort, 'max')
   await harness.close(effort)
 }

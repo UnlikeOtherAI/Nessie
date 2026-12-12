@@ -22,7 +22,7 @@ try {
     const rows = page.locator('.comms-queue-row')
     const toggle = page.getByRole('switch', { name: 'Unreplied', exact: true })
     const lastList = () => new URLSearchParams(fixture.calls.filter((call) =>
-      call.pathname === '/api/comms/conversations').at(-1)?.search)
+      call.pathname === '/api/v1/comms/conversations').at(-1)?.search)
     await page.goto(`${adminUrl}/comms/inbox?view=all&state=all`, { waitUntil: 'domcontentloaded' })
     await rows.filter({ hasText: 'Jamie Chen' }).waitFor()
     assert.equal(await rows.count(), 3, 'off includes replied and unreplied')

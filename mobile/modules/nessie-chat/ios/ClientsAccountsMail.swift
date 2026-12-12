@@ -41,7 +41,7 @@ struct AccountsMail: View {
         guard let reviewURL = api.teamGoogleReviewURL else { throw ChatFailure(message: accountsText("mailSetup.setup.publicOriginNotConfigured")) }
         body["returnTo"] = reviewURL.absoluteString
       }
-      let start = try await api.get("/api/comms/connections/google/start", "POST", body)
+      let start = try await api.get("/api/v1/comms/connections/google/start", "POST", body)
       try Task.checkCancellation()
       guard let url = URL(string: start["authorizeUrl"].text), url.scheme == "https",
         url.host?.lowercased() == "accounts.google.com", url.user == nil, url.password == nil else { throw URLError(.badURL) }
@@ -54,7 +54,7 @@ struct AccountsMail: View {
 
   private func discover() {
     action.run {
-      let found = try await api.get("/api/mailbox-connections/discover", "POST", ["email": email, "scope": "user"])
+      let found = try await api.get("/api/v1/comms/mailbox-connections/discover", "POST", ["email": email, "scope": "user"])
       try Task.checkCancellation()
       discovery = found
       let trusted = found["trustedImapSmtp"]
@@ -77,7 +77,7 @@ struct AccountsMail: View {
           body[leg + "Security"] = trusted[leg]["security"].text
         }
       }
-      let record = try await api.get("/api/mailbox-connections", "POST", body)
+      let record = try await api.get("/api/v1/comms/mailbox-connections", "POST", body)
       password = ""
       try Task.checkCancellation()
       guard UUID(uuidString: record.id) != nil else { throw URLError(.cannotParseResponse) }
@@ -108,7 +108,7 @@ struct AccountsMail: View {
 
   @ViewBuilder private var fresh: some View {
     if discovery == .null {
-      AccountsLoad(load: { try await api.get("/api/comms/providers") }) { providers in
+      AccountsLoad(load: { try await api.get("/api/v1/comms/providers") }) { providers in
         if providers["providers"].items.contains(where: { $0["provider"].text == "google" && $0["available"].yes }) {
           Button(accountsText("mailSetup.connect.gmailTitle")) { startGoogle() }
         }

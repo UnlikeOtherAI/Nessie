@@ -5,10 +5,10 @@ import type { ApiClient } from '../../lib/api-client'
 export const fetchProjectBoards = (
   apiClient: ApiClient,
   projectId: string,
-): Promise<BoardRecord[]> => apiClient.get(`/api/projects/${projectId}/boards`)
+): Promise<BoardRecord[]> => apiClient.get(`/api/v1/tasks/projects/${projectId}/boards`)
 
 export const fetchBoardTasks = (
   apiClient: ApiClient,
   projectId: string,
   boardId: string,
-): Promise<BoardTasksResponse> => apiClient.get(`/api/projects/${projectId}/boards/${boardId}/tasks`)
+): Promise<BoardTasksResponse> => apiClient.get(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`)

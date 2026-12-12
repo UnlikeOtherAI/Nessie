@@ -56,7 +56,7 @@ test('a suggestions 404 preserves admitted conversation lists and a list refusal
 })
 
 test('a refused part of an agent leaves its record and its other parts, and asks for the record again', async () => {
-  // Production, 2026-11-10: `/api/agents/:id/skills` answered 404 for an agent
+  // Production, 2026-11-10: `/api/v1/agents/:id/skills` answered 404 for an agent
   // whose record had just loaded. The refusal retired the record with it, so
   // the page said the agent could not be found and every tab went with Skills.
   const parts = [

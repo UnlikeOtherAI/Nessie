@@ -19,7 +19,7 @@ import {
 } from '@nessie/team-admin'
 
 /**
- * `POST /api/team/invitations` with `supervision`, and what the invitation
+ * `POST /api/v1/identity/team/invitations` with `supervision`, and what the invitation
  * list and revoke do with the markers it leaves
  * (docs/standards/member-supervision.md → "Inviting a supervised member").
  * UOA sends and owns the invitation; Nessie keeps the marker keyed by UOA's

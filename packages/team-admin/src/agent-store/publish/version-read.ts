@@ -109,7 +109,7 @@ export const presentVersionDetail = async (
   }
 }
 
-/** `GET /api/agent-store/versions/:versionId` — the listing's managers. */
+/** `GET /api/v1/agents/agent-store/versions/:versionId` — the listing's managers. */
 export const getVersionDetail = async (
   prisma: PrismaClient,
   deps: AgentStoreAuthorityDeps,
@@ -119,7 +119,7 @@ export const getVersionDetail = async (
   presentVersionDetail(prisma, actor, await loadManagedVersion(prisma, deps, actor, versionId))
 
 /**
- * `GET /api/agent-store/versions/:versionId/items/:itemId` — one item for its
+ * `GET /api/v1/agents/agent-store/versions/:versionId/items/:itemId` — one item for its
  * publisher: the prepared text, the original while the version is editable,
  * and every finding with the judge's reason.
  */

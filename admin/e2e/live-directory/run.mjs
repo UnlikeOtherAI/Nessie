@@ -46,9 +46,9 @@ const setup = async (browser, name, state) => {
     const method = request.method()
     reads.push({ path, method })
     const json = (data, meta) => route.fulfill({ json: { data, ...(meta ? { meta } : {}) } })
-    if (path === '/api/agents') return json(state.agents,
+    if (path === '/api/v1/agents') return json(state.agents,
       url.searchParams.has('listTab') ? { hasMore: false, nextCursor: null, prevCursor: null } : null)
-    if (path === `/api/agents/${agent.id}`) {
+    if (path === `/api/v1/agents/${agent.id}`) {
       if (method === 'PUT') {
         state.agents[0] = { ...state.agents[0], ...request.postDataJSON() }
         await json(state.agents[0])
@@ -57,32 +57,32 @@ const setup = async (browser, name, state) => {
       }
       return json(state.agents[0])
     }
-    if (path === `/api/agents/${newAgentId}`) return json(state.agents.find((row) => row.id === newAgentId))
-    if (path === '/api/users') return json(state.users)
-    if (path === '/api/tasks/assignees') return json(state.users.map(row => ({ id: row.id, displayName: row.displayName })))
+    if (path === `/api/v1/agents/${newAgentId}`) return json(state.agents.find((row) => row.id === newAgentId))
+    if (path === '/api/v1/identity/users') return json(state.users)
+    if (path === '/api/v1/tasks/assignees') return json(state.users.map(row => ({ id: row.id, displayName: row.displayName })))
     if (path.endsWith('/tasks') && path.includes('/boards/')) return json({ tasks: [{ ...baseTask,
       title: 'Customer handoff', assigneeUserId: person.id, assigneeName: state.users.find(row => row.id === person.id)?.displayName ?? null,
       ownerUserId: person.id, ownerName: state.users.find(row => row.id === person.id)?.displayName ?? null,
     }, { ...baseTask, id: '83000000-0000-4000-8000-000000000892', title: 'Agent follow-up', position: 1,
       assigneeAgentId: agent.id, assigneeName: state.agents[0].name }], truncated: false, epics: [] })
-    if (path.startsWith('/api/users/by-subject/')) {
+    if (path.startsWith('/api/v1/identity/users/by-subject/')) {
       const row = state.users.find((user) => user.uoaSub === decodeURIComponent(path.split('/').at(-1)))
       return row ? json(row) : route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Person not found' } } })
     }
-    if (path === '/api/projects') return json([state.project, ...state.projects])
-    if (path === '/api/teams') return json([{ id: ids.team, name: 'Team', projectId: ids.project,
+    if (path === '/api/v1/tasks/projects') return json([state.project, ...state.projects])
+    if (path === '/api/v1/identity/teams') return json([{ id: ids.team, name: 'Team', projectId: ids.project,
       projectIds: [ids.project, ...state.projects.map(row => row.id)], memberCount: 1, callProvider: 'jitsi', createdAt: at }])
-    if (path === '/api/projects/directory') return json([state.project, ...state.projects].map(projectEntry),
+    if (path === '/api/v1/tasks/projects/directory') return json([state.project, ...state.projects].map(projectEntry),
       { hasMore: false, nextCursor: null, prevCursor: null })
-    if (path === `/api/projects/${ids.project}`) return json(projectEntry(state.project))
-    if (path === `/api/projects/${newProjectId}`) return state.projects.length
+    if (path === `/api/v1/tasks/projects/${ids.project}`) return json(projectEntry(state.project))
+    if (path === `/api/v1/tasks/projects/${newProjectId}`) return state.projects.length
       ? json(projectEntry(state.projects[0])) : route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
-    if (path === '/api/channels') return json([...state.channels, agentDm])
-    const channel = state.channels.find((row) => path === `/api/channels/${row.id}`)
+    if (path === '/api/v1/messaging/channels') return json([...state.channels, agentDm])
+    const channel = state.channels.find((row) => path === `/api/v1/messaging/channels/${row.id}`)
     if (channel) return json({ access: 'full', channel, viewerIsMember: channel.viewerIsMember })
-    if (path === `/api/channels/${newChannelId}`) return route.fulfill({ status: 404,
+    if (path === `/api/v1/messaging/channels/${newChannelId}`) return route.fulfill({ status: 404,
       json: { error: { code: 'NOT_FOUND' } } })
-    if (path === '/api/favorites') return json([{ targetId: agent.id, targetType: 'agent', createdAt: at }])
+    if (path === '/api/v1/messaging/favorites') return json([{ targetId: agent.id, targetType: 'agent', createdAt: at }])
     if (path.endsWith('/conversation-summaries') || path.endsWith('/conversations')) return json([],
       { hasMore: false, nextCursor: null, prevCursor: null })
     if (path.endsWith('/messages') && path.includes(baseChannels[0].defaultThreadId)) return json([{
@@ -93,9 +93,9 @@ const setup = async (browser, name, state) => {
       role: 'user', userId: person.id, author: { id: person.id, displayName: state.users.find(row => row.id === person.id)?.displayName ?? null },
       content: 'I have the customer notes.', createdAt: at, reactions: [], rootMessageId: null,
     }], { hasMore: false, nextCursor: null, prevCursor: null })
-    if (path === '/api/settings/scoped') return json({ settings: [] })
-    if (path === `/api/agents/${agent.id}/docs`) return json({ coreDocuments: [], documents: [] })
-    if (path === `/api/agents/${agent.id}/store`) return json({ publishable: false,
+    if (path === '/api/v1/workflows/settings/scoped') return json({ settings: [] })
+    if (path === `/api/v1/agents/${agent.id}/docs`) return json({ coreDocuments: [], documents: [] })
+    if (path === `/api/v1/agents/${agent.id}/store`) return json({ publishable: false,
       notPublishableReason: 'not_yours_to_edit', audiences: [], listing: null, openVersion: null, origin: null })
     return base.respond(route)
   }
@@ -107,7 +107,7 @@ const setup = async (browser, name, state) => {
   })
   await opened.page.addInitScript((id) => localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
     JSON.stringify({ [id]: true })), agent.id)
-  await opened.page.routeWebSocket('**/api/activity*', (socket) => {
+  await opened.page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => {
     sockets.add(socket)
     state.sockets.add(socket)
     socket.onMessage((raw) => {
@@ -160,11 +160,11 @@ try {
       await Promise.all([menu, detail.page, list.page, author.page].map(page => page.waitForLoadState('networkidle')))
       await capture(author.page, 'agent-message-initial')
       const messageReads = author.reads.filter(({ path }) => path.endsWith('/messages')).length
-      const collectionReads = observer.reads.filter(({ path }) => path === '/api/agents').length
+      const collectionReads = observer.reads.filter(({ path }) => path === '/api/v1/agents').length
       // A different authenticated view writes through the same REST boundary
       // as the editable field; both already-open views must consume its event.
       await detail.page.evaluate(async ({ id, name }) => {
-        const response = await fetch(`/api/agents/${id}`, {
+        const response = await fetch(`/api/v1/agents/${id}`, {
           method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }),
         })
         if (!response.ok) throw new Error(`rename failed: ${response.status}`)
@@ -173,7 +173,7 @@ try {
       await menu.getByRole('button', { name: `New conversation with ${expectedName}`, exact: true }).waitFor()
       await detail.page.getByRole('heading', { name: expectedName, exact: true }).waitFor()
       if (before) await menu.waitForTimeout(800)
-      assert.equal(observer.reads.filter(({ path }) => path === '/api/agents').length, collectionReads)
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/v1/agents').length, collectionReads)
       await capture(menu, 'channels-renamed')
       await capture(detail.page, 'agent-detail-renamed')
       await list.page.getByText(expectedName, { exact: true }).first().waitFor()
@@ -182,7 +182,7 @@ try {
         .getByText(expectedName, { exact: true }).waitFor()
       await capture(author.page, 'agent-message-renamed')
       assert.equal(author.reads.filter(({ path }) => path.endsWith('/messages')).length, messageReads)
-      if (!before) assert.equal(observer.reads.filter(({ path }) => path === `/api/agents/${agent.id}`).length, 1)
+      if (!before) assert.equal(observer.reads.filter(({ path }) => path === `/api/v1/agents/${agent.id}`).length, 1)
       {
         state.agents.push({ ...agent, id: newAgentId, name: 'New colleague', channelIds: [] })
         observer.publish('directory.updated', { kind: 'agent', id: newAgentId })
@@ -199,12 +199,12 @@ try {
       await menu.goto(`${ADMIN_URL}/projects`, { waitUntil: 'domcontentloaded' })
       await menu.getByText('Delivery', { exact: true }).first().waitFor()
       await menu.waitForLoadState('networkidle')
-      const projectReads = observer.reads.filter(({ path }) => path === '/api/projects').length
+      const projectReads = observer.reads.filter(({ path }) => path === '/api/v1/tasks/projects').length
       state.project = { ...state.project, name: 'Customer delivery' }
       observer.publish('directory.updated', { kind: 'project', id: ids.project })
       await menu.getByText(before ? 'Delivery' : 'Customer delivery', { exact: true }).first().waitFor()
       if (before) await menu.waitForTimeout(800)
-      assert.equal(observer.reads.filter(({ path }) => path === '/api/projects').length, projectReads)
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/v1/tasks/projects').length, projectReads)
       await capture(menu, 'projects-renamed')
       state.projects.push({ ...state.project, id: newProjectId, name: 'Field rollout', teamId: ids.team, channelCount: 0 })
       observer.publish('directory.updated', { kind: 'project', id: newProjectId })
@@ -216,23 +216,23 @@ try {
       await menu.getByText('Field rollout', { exact: true }).first().waitFor()
       await menu.waitForLoadState('networkidle')
       await capture(menu, 'project-delete-initial')
-      const deleteProjectReads = observer.reads.filter(({ path }) => path === '/api/projects').length
+      const deleteProjectReads = observer.reads.filter(({ path }) => path === '/api/v1/tasks/projects').length
       state.projects = []
       observer.publish('directory.updated', { kind: 'project', id: newProjectId })
       if (!before) await menu.getByText('Field rollout', { exact: true }).first().waitFor({ state: 'hidden' })
       else await menu.waitForTimeout(800)
-      assert.equal(observer.reads.filter(({ path }) => path === '/api/projects').length, deleteProjectReads)
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/v1/tasks/projects').length, deleteProjectReads)
       await capture(menu, 'project-removed')
       await menu.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
       await menu.getByRole('heading', { name: 'General', exact: true }).waitFor()
       await menu.getByText('I have the customer notes.', { exact: true }).waitFor()
       await menu.waitForLoadState('networkidle')
-      const channelReads = observer.reads.filter(({ path }) => path === '/api/channels').length
+      const channelReads = observer.reads.filter(({ path }) => path === '/api/v1/messaging/channels').length
       state.channels[0] = { ...state.channels[0], label: 'Customer planning' }
       observer.publish('directory.updated', { kind: 'channel', id: baseChannels[0].id })
       await menu.getByRole('heading', { name: before ? 'General' : 'Customer planning', exact: true }).waitFor()
       if (before) await menu.waitForTimeout(800)
-      assert.equal(observer.reads.filter(({ path }) => path === '/api/channels').length, channelReads)
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/v1/messaging/channels').length, channelReads)
       await capture(menu, 'channel-renamed')
       await author.page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
       await author.page.getByRole('button', { name: 'New conversation with The Sales Guy', exact: true }).waitFor()
@@ -248,12 +248,12 @@ try {
       await author.page.getByText('Field room', { exact: true }).first().waitFor()
       await author.page.waitForLoadState('networkidle')
       await capture(author.page, 'channel-delete-initial')
-      const deleteChannelReads = author.reads.filter(({ path }) => path === '/api/channels').length
+      const deleteChannelReads = author.reads.filter(({ path }) => path === '/api/v1/messaging/channels').length
       state.channels = state.channels.filter(row => row.id !== newChannelId)
       author.publish('directory.updated', { kind: 'channel', id: newChannelId })
       if (!before) await author.page.getByText('Field room', { exact: true }).first().waitFor({ state: 'hidden' })
       else await author.page.waitForTimeout(800)
-      assert.equal(author.reads.filter(({ path }) => path === '/api/channels').length, deleteChannelReads)
+      assert.equal(author.reads.filter(({ path }) => path === '/api/v1/messaging/channels').length, deleteChannelReads)
       await capture(author.page, 'channel-removed')
       await menu.getByText('Jakub Rafaj', { exact: true }).first().waitFor()
       await capture(menu, 'person-message-initial')
@@ -267,12 +267,12 @@ try {
       await list.page.getByText('Agent follow-up', { exact: true }).waitFor()
       await list.page.waitForLoadState('networkidle')
       const boardTaskReads = list.reads.filter(({ path }) => path.endsWith('/tasks') && path.includes('/boards/')).length
-      const assigneeReads = list.reads.filter(({ path }) => path === '/api/tasks/assignees').length
+      const assigneeReads = list.reads.filter(({ path }) => path === '/api/v1/tasks/assignees').length
       await capture(list.page, 'board-assignees-initial')
       await list.page.getByRole('button', { name: 'Filter board by assignee', exact: true }).click()
       await list.page.getByRole('dialog').getByText('Jakub Rafaj', { exact: true }).waitFor()
       await capture(list.page, 'board-filter-initial')
-      const peopleReads = observer.reads.filter(({ path }) => path === '/api/users').length
+      const peopleReads = observer.reads.filter(({ path }) => path === '/api/v1/identity/users').length
       const authorMessageReads = observer.reads.filter(({ path }) => path.endsWith('/messages')).length
       state.users[1] = { ...state.users[1], displayName: 'Jakub Novák' }
       observer.publish('directory.updated', { kind: 'person', id: personSubject })
@@ -294,7 +294,7 @@ try {
       await list.page.getByText(before ? 'The Sales Guy' : 'Field agent', { exact: true }).first().waitFor()
       if (before) await list.page.waitForTimeout(800)
       await capture(list.page, 'board-agent-renamed')
-      assert.equal(observer.reads.filter(({ path }) => path === '/api/users').length, peopleReads)
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/v1/identity/users').length, peopleReads)
       assert.equal(observer.reads.filter(({ path }) => path.endsWith('/messages')).length, authorMessageReads)
       state.users.push({ ...person, id: newPersonId, uoaSub: 'uoa-new-live-person', displayName: 'New teammate' })
       observer.publish('directory.updated', { kind: 'person', id: 'uoa-new-live-person' })
@@ -317,7 +317,7 @@ try {
       if (!before) await list.page.getByRole('dialog').getByText('Jakub Novák', { exact: true }).waitFor({ state: 'hidden' })
       await capture(list.page, 'board-filter-removed')
       assert.equal(list.reads.filter(({ path }) => path.endsWith('/tasks') && path.includes('/boards/')).length, boardTaskReads)
-      assert.equal(list.reads.filter(({ path }) => path === '/api/tasks/assignees').length, assigneeReads)
+      assert.equal(list.reads.filter(({ path }) => path === '/api/v1/tasks/assignees').length, assigneeReads)
       assert.deepEqual(observer.errors, [])
       assert.deepEqual(detail.errors, [])
       assert.deepEqual(list.errors, [])

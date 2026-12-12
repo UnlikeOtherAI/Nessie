@@ -34,10 +34,10 @@ try {
     let holdSpace = spaceId
     let refuse = false
     let empty = false
-    await context.route('**/api/knowledge-base/spaces/*/page-summaries', async route => {
+    await context.route('**/api/v1/knowledge/spaces/*/page-summaries', async route => {
       const path = new URL(route.request().url()).pathname
       reads.push(path)
-      if (path === `/api/knowledge-base/spaces/${holdSpace}/page-summaries`) await held
+      if (path === `/api/v1/knowledge/spaces/${holdSpace}/page-summaries`) await held
       if (refuse) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Temporarily unavailable' } } })
       if (empty) return route.fulfill({ status: 200, json: { data: [] } })
       return route.fallback()

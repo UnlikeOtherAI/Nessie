@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
   applySpreadsheetBatch,
@@ -123,14 +124,14 @@ export const registerKnowledgeSpreadsheetRoutes = (
   })
 
   // ─── Create ───────────────────────────────────────────────────────────────
-  app.post('/api/knowledge-base/spaces/:spaceId/spreadsheets', async (request, reply) => {
+  app.post('/api/v1/knowledge/spaces/:spaceId/spreadsheets', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateSpreadsheetBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await buildViewer(actorContext)
     // Creating at the space root takes the space's write grant and never
     // consults shares; creating *under* a page an `edit` share reaches is
@@ -175,11 +176,11 @@ export const registerKnowledgeSpreadsheetRoutes = (
   })
 
   // ─── Bootstrap and catch-up ───────────────────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/spreadsheet', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const opened = await openPage(actorContext, pageId, 'read', reply)
     if (!opened) return reply
     try {
@@ -198,13 +199,13 @@ export const registerKnowledgeSpreadsheetRoutes = (
     }
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/ops', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/spreadsheet/ops', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
     const query = parseInput(OpsQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     try {
       return createApiResponse(
@@ -221,13 +222,13 @@ export const registerKnowledgeSpreadsheetRoutes = (
   })
 
   // ─── The write door ───────────────────────────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/spreadsheet/ops', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/spreadsheet/ops', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit'))) return reply
     const body = parseInput(SpreadsheetOpBatchInputSchema, request.body, reply)
     if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     // Access is settled here, from the actor context and the page's space.
     // `body.summary` has not been read and never will be on this path.
     if (!(await openPage(actorContext, pageId, 'write', reply))) return reply
@@ -255,13 +256,13 @@ export const registerKnowledgeSpreadsheetRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/spreadsheet/structure', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/spreadsheet/structure', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit'))) return reply
     const body = parseInput(RestructureBodySchema, request.body, reply)
     if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     if (!(await openPage(actorContext, pageId, 'write', reply))) return reply
     try {
       return createApiResponse(
@@ -279,13 +280,13 @@ export const registerKnowledgeSpreadsheetRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/spreadsheet/replace', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/spreadsheet/replace', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit'))) return reply
     const body = parseInput(ReplaceBodySchema, request.body, reply)
     if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     if (!(await openPage(actorContext, pageId, 'write', reply))) return reply
     try {
       return createApiResponse(
@@ -314,13 +315,13 @@ export const registerKnowledgeSpreadsheetRoutes = (
   })
 
   // ─── Reads ────────────────────────────────────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/range', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/spreadsheet/range', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
     const query = parseInput(RangeQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     try {
       return createApiResponse(
@@ -337,13 +338,13 @@ export const registerKnowledgeSpreadsheetRoutes = (
     }
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/find', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/spreadsheet/find', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
     const query = parseInput(FindQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     try {
       return createApiResponse(

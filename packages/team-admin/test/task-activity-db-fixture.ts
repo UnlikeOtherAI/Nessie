@@ -160,7 +160,7 @@ export const seedTaskActivity = async (
   }
 }
 
-/** An unlinked upload, exactly as `POST /api/uploads` leaves it. */
+/** An unlinked upload, exactly as `POST /api/v1/knowledge/uploads` leaves it. */
 export const createUpload = async (
   prisma: PrismaClient,
   seed: Pick<TaskActivitySeed, 'organizationId'>,

@@ -27,7 +27,7 @@ test('malformed team JSON cannot populate a successful query cache', async (t) =
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   try {
     await assert.rejects(client.fetchQuery({ queryKey: ['contract-test'],
-      queryFn: () => api.get('/api/teams', TeamDirectoryRecordSchema.array()) }), { code: 'INVALID_RESPONSE' })
+      queryFn: () => api.get('/api/v1/identity/teams', TeamDirectoryRecordSchema.array()) }), { code: 'INVALID_RESPONSE' })
     assert.equal(client.getQueryData(['contract-test']), undefined)
   } finally { client.clear() }
 })
@@ -54,7 +54,7 @@ test('progress upload uses the same attachment contract and rejects malformed su
     if (previous) Object.defineProperty(globalThis, 'XMLHttpRequest', previous)
     else Reflect.deleteProperty(globalThis, 'XMLHttpRequest')
   })
-  const upload = () => startFileUpload({ file: new File(['x'], 'file.png'), path: '/api/uploads',
+  const upload = () => startFileUpload({ file: new File(['x'], 'file.png'), path: '/api/v1/knowledge/uploads',
     token: null, schema: AttachmentRecordSchema }).result
   assert.deepEqual(await upload(), attachment)
   payload = { data: { ...attachment, hasThumbnail: undefined } }

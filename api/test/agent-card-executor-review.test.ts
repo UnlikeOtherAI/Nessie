@@ -255,7 +255,7 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
     const confirming = await app.inject({
       method: 'POST',
       payload: { confirmationToken: confirmReview.confirmationToken },
-      url: `/api/executor-access-changes/${confirmed.prepared.accessChangeId}/confirm`,
+      url: `/api/v1/executors/executor-access-changes/${confirmed.prepared.accessChangeId}/confirm`,
     })
     assert.equal(confirming.statusCode, 200, confirming.body)
 
@@ -264,7 +264,7 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
     const rejecting = await app.inject({
       method: 'POST',
       payload: { confirmationToken: rejectReview.confirmationToken },
-      url: `/api/executor-access-changes/${rejected.prepared.accessChangeId}/reject`,
+      url: `/api/v1/executors/executor-access-changes/${rejected.prepared.accessChangeId}/reject`,
     })
     assert.equal(rejecting.statusCode, 200, rejecting.body)
 
@@ -273,7 +273,7 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
     const rejectingPromotion = await app.inject({
       method: 'POST',
       payload: { confirmationToken: promotionReview.confirmationToken },
-      url: `/api/executor-workspace-promotions/${promotion.promotionId}/reject`,
+      url: `/api/v1/executors/executor-workspace-promotions/${promotion.promotionId}/reject`,
     })
     assert.equal(rejectingPromotion.statusCode, 200, rejectingPromotion.body)
 

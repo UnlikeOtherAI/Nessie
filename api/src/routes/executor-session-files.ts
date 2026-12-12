@@ -9,7 +9,7 @@ import type { RouteDeps } from './types.js'
 const address = z.object({ executorId: z.string().uuid(), sessionId: z.string().uuid() }).strict()
 const resourceAddress = address.extend({ resourceId: z.string().regex(/^[A-Za-z0-9_-]{32,256}$/u),
   '*': z.string().max(2048).optional() })
-const path = '/api/executors/:executorId/coding-sessions/:sessionId/files'
+const path = '/api/v1/executors/:executorId/coding-sessions/:sessionId/files'
 const responseHeaders = new Set(['content-type', 'content-length', 'content-range', 'content-disposition',
   'accept-ranges', 'content-security-policy', 'etag', 'last-modified'])
 
@@ -68,7 +68,7 @@ export function registerExecutorSessionFileRoutes(app: FastifyInstance, deps: Ro
         if (!actor || !deps.requireUserActor(actor, reply)) return reply
         const params = parseInput(resourceAddress, request.params, reply)
         if (!params) return reply
-        if (Object.keys(request.query as Record<string, unknown>).length !== 0) {
+        if (Object.keys(requestRecord.parse(request.query)).length !== 0) {
           return sendApiError(reply, 400, 'T3_SESSION_FILES_INVALID', 'Resource queries are not supported.')
         }
         const method = request.method as 'PUT' | 'GET' | 'HEAD'

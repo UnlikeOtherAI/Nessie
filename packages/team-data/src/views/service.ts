@@ -11,7 +11,7 @@ import type { TableCatalog, TableViewer, TeamDataDeps, TeamDbSession } from '../
 import { deleteTableView, listTableViews, saveTableView, type ServedTableView } from './store.js'
 
 // Views for a viewer: each opens the viewer's team database, finds a table
-// they may read, and calls the store. What `/api/tables/:tableId/views`, the
+// they may read, and calls the store. What `/api/v1/tables/:tableId/views`, the
 // table's detail and the agent tools call, so none of them opens a session of
 // its own. docs/plans/2026-11-17-team-databases/data-and-queries.md → "Saved views"
 

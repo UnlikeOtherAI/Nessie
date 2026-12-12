@@ -126,19 +126,19 @@ const board = {
 
 const get = async (path: string) => {
   const route = new URL(path, location.origin).pathname
-  if (route === '/api/users' || route === '/api/tasks/assignees') {
+  if (route === '/api/v1/identity/users' || route === '/api/v1/tasks/assignees') {
     return [{ displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON }]
   }
-  if (route === '/api/personal-assistant') return null
-  if (route === '/api/projects') return [{ id: PROJECT, memberCount: 1, name: 'Checkout', organizationId: ORG }]
-  if (route === `/api/projects/${PROJECT}/boards`) return [board]
-  if (route === `/api/projects/${PROJECT}/labels`) return { labels }
-  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
-  if (route === `/api/tasks/${TASK}/comments`) return { comments: [], nextCursor: null, total: 0 }
-  if (route === `/api/tasks/${TASK}/attachments`) return { attachments: [] }
-  if (route === `/api/tasks/${TASK}/checklist`) return { steps: [] }
+  if (route === '/api/v1/messaging/personal-assistant') return null
+  if (route === '/api/v1/tasks/projects') return [{ id: PROJECT, memberCount: 1, name: 'Checkout', organizationId: ORG }]
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return [board]
+  if (route === `/api/v1/tasks/projects/${PROJECT}/labels`) return { labels }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
+  if (route === `/api/v1/tasks/${TASK}/comments`) return { comments: [], nextCursor: null, total: 0 }
+  if (route === `/api/v1/tasks/${TASK}/attachments`) return { attachments: [] }
+  if (route === `/api/v1/tasks/${TASK}/checklist`) return { steps: [] }
   // No agent works this ticket: the dialog's work chip reads this and draws nothing.
-  if (route === `/api/tasks/${TASK}/work`) return { lastSkip: null, records: [] }
+  if (route === `/api/v1/tasks/${TASK}/work`) return { lastSkip: null, records: [] }
   return []
 }
 

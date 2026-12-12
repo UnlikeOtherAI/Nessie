@@ -23,7 +23,7 @@ import { failTable, parseTableInput } from './respond.js'
 // emptying the bin, which only an organisation owner or admin does.
 // docs/plans/2026-11-17-team-databases/access-and-agents.md → "API"
 
-export const TABLES_ROOT = '/api/tables'
+export const TABLES_ROOT = '/api/v1/tables'
 
 const TableParams = z.object({ tableId: z.string().uuid() }).passthrough()
 

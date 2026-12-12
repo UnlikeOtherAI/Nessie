@@ -32,7 +32,7 @@ try {
       let restartedRun = false
       await context.route('**/api/**', (route) => {
         const path = new URL(route.request().url()).pathname
-        if (path === '/api/runs/service-recovery-run/restart' && route.request().method() === 'POST') {
+        if (path === '/api/v1/agents/runs/service-recovery-run/restart' && route.request().method() === 'POST') {
           restartedRun = true
           return route.fulfill({ json: { data: { run: { id: 'recovered-run', taskId: 'recovered-task',
             restartOfRunId: 'service-recovery-run', status: 'pending' } } } })
@@ -43,7 +43,7 @@ try {
           session: { issuedAt: '2026-10-12T00:00:00Z', sessionId: 'session' },
           user: { id: 'viewer', displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
         } } })
-        if (path === '/api/projects') return route.fulfill({ json: { data: [] } })
+        if (path === '/api/v1/tasks/projects') return route.fulfill({ json: { data: [] } })
         errors.push(`Unexpected request ${path}`)
         return route.fulfill({ status: 404, json: {} })
       })

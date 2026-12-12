@@ -11,7 +11,7 @@ export type TaskDocumentCard = { id: string; title: string; kind: string }
 /**
  * The documents linked to a ticket that this person may read, for `nessie_task_get`.
  *
- * The same list read as `GET /api/knowledge-base/tasks/:taskId/links`, behind
+ * The same list read as `GET /api/v1/knowledge/tasks/:taskId/links`, behind
  * the same knowledge policy. That route keeps a withheld link as an
  * unavailable row; here a link the person cannot read is left out entirely and
  * not counted, including one that was readable until access to its page or

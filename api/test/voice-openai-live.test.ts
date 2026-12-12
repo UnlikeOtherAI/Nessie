@@ -287,8 +287,8 @@ test('no number of past calls or reconnects stops a new call or a reconnect', as
 })
 
 test('redactRequestLogUrl strips access_token, token, and key parameters', () => {
-  const cleaned = redactRequestLogUrl('/api/voice/sessions/1/stream?token=nvc1_secret&access_token=auth_secret&key=goog_key&safe=1')
-  assert.equal(cleaned, '/api/voice/sessions/1/stream?token=[REDACTED]&access_token=[REDACTED]&key=[REDACTED]&safe=1')
+  const cleaned = redactRequestLogUrl('/api/v1/messaging/voice/sessions/1/stream?token=nvc1_secret&access_token=auth_secret&key=goog_key&safe=1')
+  assert.equal(cleaned, '/api/v1/messaging/voice/sessions/1/stream?token=[REDACTED]&access_token=[REDACTED]&key=[REDACTED]&safe=1')
 })
 
 test('direct Fish and OpenAI calls can recover transcripts without client usage reports', () => {
@@ -307,7 +307,7 @@ test('direct Fish and OpenAI calls can recover transcripts without client usage 
   )
 })
 
-test('POST /api/voice/sessions/:sessionId/webrtc rejects non-OpenAI sessions with 409', async () => {
+test('POST /api/v1/messaging/voice/sessions/:sessionId/webrtc rejects non-OpenAI sessions with 409', async () => {
   const app = Fastify()
   registerVoiceRoutes(app, {
     prisma: {
@@ -331,7 +331,7 @@ test('POST /api/voice/sessions/:sessionId/webrtc rejects non-OpenAI sessions wit
 
   const response = await app.inject({
     method: 'POST',
-    url: '/api/voice/sessions/00000000-0000-4000-8000-000000000099/webrtc',
+    url: '/api/v1/messaging/voice/sessions/00000000-0000-4000-8000-000000000099/webrtc',
     payload: { sdp: 'v=0\r\n' },
   })
   await app.close()

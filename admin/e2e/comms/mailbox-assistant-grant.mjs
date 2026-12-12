@@ -36,14 +36,14 @@ const run = async () => {
       await h.context.route('**/api/**', (route, request) => {
         const path = decodeURIComponent(new URL(request.url()).pathname)
         const json = (data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
-        if (path === '/api/comms/providers') return h.fixture.shell.respond(route, request)
-        if (path === '/api/accounts') return json({ accounts: [account] })
-        if (path === '/api/accounts/access-check-capability') return json({ allowed: false })
-        if (path === '/api/mailbox-connections') return json({ connections: [] })
-        if (path === `/api/accounts/${accountId}`) return json({ account,
+        if (path === '/api/v1/comms/providers') return h.fixture.shell.respond(route, request)
+        if (path === '/api/v1/identity/accounts') return json({ accounts: [account] })
+        if (path === '/api/v1/identity/accounts/access-check-capability') return json({ allowed: false })
+        if (path === '/api/v1/comms/mailbox-connections') return json({ connections: [] })
+        if (path === `/api/v1/identity/accounts/${accountId}`) return json({ account,
           usedIn: { agents: allowed ? [{ id: assistant, name: 'Personal Assistant', reason: 'may_use' }] : [], automations: [], browsers: [], projects: [], hiddenCount: 0 } })
-        if (path === `/api/accounts/${accountId}/agents`) return json(grants())
-        if (path === `/api/accounts/${accountId}/agents/${assistant}` && request.method() === 'PUT') {
+        if (path === `/api/v1/identity/accounts/${accountId}/agents`) return json(grants())
+        if (path === `/api/v1/identity/accounts/${accountId}/agents/${assistant}` && request.method() === 'PUT') {
           allowed = JSON.parse(request.postData()).allowed
           writes.push(allowed)
           return json({ subjectId: accountId, agent: agent() })

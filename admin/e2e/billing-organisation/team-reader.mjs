@@ -39,17 +39,17 @@ export const verifyTeamReader = async ({ browser, device, width, output }) => {
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         const json = (value) => route.fulfill({ json: { data: value } })
-        if (path === '/api/billing/capability') return json({ canManageBilling: false,
+        if (path === '/api/v1/billing-platform/billing/capability') return json({ canManageBilling: false,
           canReadStatement: false, canReadTeamUsage: allowed,
           scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
-        if (path === '/api/billing/team-overview') {
+        if (path === '/api/v1/billing-platform/billing/team-overview') {
           assert.equal(route.request().method(), 'GET')
           reads++
           if (unavailable) return route.fulfill({ status: 503,
             json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED', message: 'Temporarily unavailable.' } } })
           return json(data)
         }
-        if (path.startsWith('/api/billing/')) {
+        if (path.startsWith('/api/v1/billing-platform/billing/')) {
           forbidden.push(path)
           return route.fulfill({ status: 403, json: { error: { code: 'UOA_BILLING_FORBIDDEN' } } })
         }

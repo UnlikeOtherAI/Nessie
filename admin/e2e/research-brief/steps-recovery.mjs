@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
  * DeepWater needs updating.
  */
 
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 const AGENT_DRAFT = '50000000-0000-4000-8000-000000000002'
 
 const posts = (page, path) => page.evaluate((target) =>

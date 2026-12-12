@@ -126,7 +126,7 @@ const pause = async (prisma: PrismaClient, seed: Seed, runId: string, organizati
   registerRunRoutes(app, {
     prisma, requireActorContext: () => actorFor(seed, organizationId),
   } as unknown as Parameters<typeof registerRunRoutes>[1])
-  const response = await app.inject({ method: 'POST', url: `/api/runs/${runId}/pause` })
+  const response = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${runId}/pause` })
   await app.close()
   return { body: response.json() as Record<string, unknown>, status: response.statusCode }
 }
@@ -294,7 +294,7 @@ runDatabaseTest('stop and pause reach a run waiting for a busy model service at 
   const app = Fastify()
   registerRunRoutes(app, { prisma, requireActorContext: () => actorFor(seed) } as unknown as
     Parameters<typeof registerRunRoutes>[1])
-  const response = await app.inject({ method: 'POST', url: `/api/runs/${stopped.id}/cancel` })
+  const response = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${stopped.id}/cancel` })
   await app.close()
   assert.equal(response.statusCode, 202)
   assert.equal(await due(stopped.id), true, 'Stop makes the waiting job claimable now')

@@ -36,7 +36,7 @@ export const EditMailbox = ({ connectionId }: { connectionId: string }) => {
   // A program on this page reaches what the button reaches: the same read and the same save.
   const definitions = useMemo(() => mailboxEditPageTools({
     available: () => isCurrentTeamContent(admitted) && !!button.current?.isConnected,
-    read: () => apiClient.get<EditableMailboxConnection>(`/api/mailbox-connections/${connectionId}`),
+    read: () => apiClient.get<EditableMailboxConnection>(`/api/v1/comms/mailbox-connections/${connectionId}`),
     save: (changes) => save.current({ connectionId, ...changes }),
   }), [admitted, apiClient, connectionId])
   useSiteAgentCapabilities(button, definitions, connectionId)

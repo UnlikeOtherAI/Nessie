@@ -130,7 +130,7 @@ export const loadPublishSources = async (
   }
 }
 
-/** `GET /api/agents/:agentId/store/inventory` — may publish it. */
+/** `GET /api/v1/agents/:agentId/store/inventory` — may publish it. */
 export const buildPublishInventory = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,

@@ -34,7 +34,7 @@ export const registerCustomerCommsReplyRoutes = (
 ): void => {
   const metaReplies = meta
     ? { client: meta.client, humanAgentTag: meta.config.humanAgentTag } : null
-  app.post('/api/comms/email/conversations', async (request, reply) => {
+  app.post('/api/v1/comms/email/conversations', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -53,7 +53,7 @@ export const registerCustomerCommsReplyRoutes = (
       throw error
     }
   })
-  app.post('/api/comms/conversations/:id/email-draft', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/email-draft', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -70,7 +70,7 @@ export const registerCustomerCommsReplyRoutes = (
       throw error
     }
   })
-  app.get('/api/comms/approvals/:approvalId/draft', async (request, reply) => {
+  app.get('/api/v1/comms/approvals/:approvalId/draft', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -87,7 +87,7 @@ export const registerCustomerCommsReplyRoutes = (
     }
   })
 
-  app.get('/api/comms/conversations/:id/draft-approval', async (request, reply) => {
+  app.get('/api/v1/comms/conversations/:id/draft-approval', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -104,7 +104,7 @@ export const registerCustomerCommsReplyRoutes = (
     }
   })
 
-  app.post('/api/comms/conversations/:id/replies', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/replies', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -133,7 +133,7 @@ export const registerCustomerCommsReplyRoutes = (
   })
 
   // Text a customer first from the selected team's SMS channel: the reply's own send, opening the conversation.
-  app.post('/api/comms/sms/conversations', async (request, reply) => {
+  app.post('/api/v1/comms/sms/conversations', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -153,7 +153,7 @@ export const registerCustomerCommsReplyRoutes = (
   // it was seen is an act on the channel, so it takes the same authority a
   // reply does; anyone else's view, and every agent, tells nobody
   // (docs/standards/clients-meta-channels.md, "Receipts").
-  app.post('/api/comms/conversations/:id/seen', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/seen', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -174,7 +174,7 @@ export const registerCustomerCommsReplyRoutes = (
 
   // The typing bubble a Facebook or Instagram customer sees while the person
   // holding the conversation writes; allowed exactly where their reply is.
-  app.post('/api/comms/conversations/:id/typing', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/typing', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

@@ -11,7 +11,7 @@ export const verifySmsRealtime = async ({ page, origin, artifacts, control }) =>
   let socket, arrived = false
   let connected
   const connectionReady = new Promise((resolve) => { connected = resolve })
-  await page.routeWebSocket('**/api/activity*', (connection) => {
+  await page.routeWebSocket('**/api/v1/messaging/activity*', (connection) => {
     socket = connection
     connected()
     connection.onMessage((raw) => {
@@ -21,7 +21,7 @@ export const verifySmsRealtime = async ({ page, origin, artifacts, control }) =>
       }))
     })
   })
-  const list = '**/api/comms/conversations?**'
+  const list = '**/api/v1/comms/conversations?**'
   await page.route(list, async (route) => {
     const response = await route.fetch()
     const body = await response.json()

@@ -12,7 +12,7 @@ import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const EmptyQuery = z.object({}).strict()
-const BASE = '/api/finance/clients'
+const BASE = '/api/v1/finance/clients'
 
 export const financeClientServiceFor = (deps: RouteDeps) => createFinanceClientService({
   prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,

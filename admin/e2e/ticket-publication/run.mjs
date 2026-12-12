@@ -30,12 +30,12 @@ try {
     page.on('pageerror', error => errors.push(String(error)))
     page.on('request', request => {
       const path = new URL(request.url()).pathname
-      if (/^\/api\/(?:executors|executor-commands|runs|attachments)(?:\/|$)/.test(path)
+      if (/^\/api\/(?:v1\/(?:executors|agents\/runs)|executor-commands|attachments)(?:\/|$)/.test(path)
         || (path.startsWith('/api/') && /unapproved|private-run/.test(path))) leaked.push(request.url())
     })
     let release
     const waiting = new Promise(resolve => { release = resolve })
-    await page.route('**/api/approvals/*/ticket-comment/files/*', async route => {
+    await page.route('**/api/v1/workflows/approvals/*/ticket-comment/files/*', async route => {
       await waiting
       await route.fulfill({ status: 200, contentType: 'image/png', body: png })
     })

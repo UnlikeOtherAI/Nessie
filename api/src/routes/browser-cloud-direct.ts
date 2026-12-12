@@ -1,3 +1,4 @@
+import { requestRecord, routeParams } from '../lib/request-input.js'
 import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
 import { createUoaAssuranceResolver } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -132,11 +133,11 @@ export const registerBrowserCloudDirectRoutes = (
    * start page, and whether they may reset it. A private session keeps
    * nothing, so it has only the start page.
    */
-  app.get('/api/threads/:threadId/browser/direct', async (request, reply) => {
+  app.get('/api/v1/executors/threads/:threadId/browser/direct', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { threadId } = request.params as { threadId: string }
-    const parsed = DirectSessionSchema.safeParse((request.query as { session?: unknown }).session)
+    const { threadId } = routeParams(request.params, 'threadId')
+    const parsed = DirectSessionSchema.safeParse(requestRecord.parse(request.query).session)
     const session = parsed.success ? parsed.data : 'personal'
     const teamId = await directTeam(actorContext, threadId)
     if (!teamId) return notFound(reply)
@@ -171,13 +172,13 @@ export const registerBrowserCloudDirectRoutes = (
    * Sign the chosen session out of everything and start it over. Per-site
    * removal does not exist, so this is how a sign-in saved here is removed.
    */
-  app.post('/api/threads/:threadId/browser/direct/reset', async (request, reply) => {
+  app.post('/api/v1/executors/threads/:threadId/browser/direct/reset', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
     const body = parseInput(ResetDirectBodySchema, request.body, reply)
     if (!body) return reply
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const teamId = await directTeam(actorContext, threadId)
     if (!teamId) return notFound(reply)
     const organizationId = actorContext.tenant.organizationId
@@ -210,13 +211,13 @@ export const registerBrowserCloudDirectRoutes = (
    * tabs there were left — or on the start page — on the idle TTL. A private
    * session has no store and saves nothing.
    */
-  app.post('/api/threads/:threadId/browser/direct/resume', async (request, reply) => {
+  app.post('/api/v1/executors/threads/:threadId/browser/direct/resume', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
     const body = parseInput(ResumeDirectBodySchema, request.body, reply)
     if (!body) return reply
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const teamId = await directTeam(actorContext, threadId)
     if (!teamId) return notFound(reply)
     const organizationId = actorContext.tenant.organizationId

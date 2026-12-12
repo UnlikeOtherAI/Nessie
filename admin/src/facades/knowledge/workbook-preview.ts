@@ -12,7 +12,7 @@ export const useWorkbookPreview = (
     enabled: Boolean(pageId && versionId),
     queryFn: (api) =>
       api.get(
-        withQueryParams(`/api/knowledge-base/pages/${pageId}/versions/${versionId}/workbook`, {
+        withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/workbook`, {
           firstRow: options.firstRow,
           limit: options.limit,
           sheet: options.sheet,

@@ -11,7 +11,7 @@ import { fixtureRows, installGridApi, servedColumn, type GridFixtureSwitches } f
 import { installTransferApi, type TransferFixtureSwitches } from './mock-transfer'
 
 /**
- * `/api/tables` in its own wire shapes, over a stubbed `fetch`, so the real
+ * `/api/v1/tables` in its own wire shapes, over a stubbed `fetch`, so the real
  * pages are drawn and clicked through without a server. Every switch is in
  * the query string (see `fixture.tsx`). A request with no answer here is
  * refused loudly, so a missing stub shows in the picture.
@@ -91,12 +91,12 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     if (moved) {
       return 'ok' in moved ? ok(moved.ok) : refuse(moved.refuse.status, moved.refuse.code, moved.refuse.details)
     }
-    if (path === '/api/projects') return ok(PROJECTS)
+    if (path === '/api/v1/tasks/projects') return ok(PROJECTS)
     // Choose from Documents on the import's first step: a team whose Documents hold no space yet.
-    if (path === '/api/knowledge-base/spaces' && method === 'GET') return ok([])
-    if (path === '/api/teams') return ok([TEAM_RECORD])
-    if (path === '/api/tables' && method === 'GET') return ok(listResponse())
-    if (path === '/api/tables' && method === 'POST') {
+    if (path === '/api/v1/knowledge/spaces' && method === 'GET') return ok([])
+    if (path === '/api/v1/identity/teams') return ok([TEAM_RECORD])
+    if (path === '/api/v1/tables' && method === 'GET') return ok(listResponse())
+    if (path === '/api/v1/tables' && method === 'POST') {
       creates += 1
       if (switches.create === 'unavailable') return refuse(503, 'database_unavailable')
       if (switches.create === 'refused') return refuse(422, 'limit_tables')
@@ -108,17 +108,17 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       tables.set(created.id, created)
       return ok(detail(created.id))
     }
-    if (path === '/api/tables/bin' && method === 'GET') {
+    if (path === '/api/v1/tables/bin' && method === 'GET') {
       // A team that has never made a table has no database, so nothing in its bin, whatever `bin` says.
       const holds = switches.list === 'firstDeleted' || (switches.bin === 'some' && switches.list !== 'first')
       return ok({ deletedTables: holds ? [...tables.values()].filter((table) => table.deletedAt) : [], tables: [] })
     }
-    if (path === '/api/tables/bin/empty' && method === 'POST') {
+    if (path === '/api/v1/tables/bin/empty' && method === 'POST') {
       for (const table of tables.values()) if (table.deletedAt) tables.delete(table.id)
       switches.bin = 'empty'
       return ok({ emptied: true })
     }
-    const match = /^\/api\/tables\/([^/]+)(\/.*)?$/.exec(path)
+    const match = /^\/api\/v1\/tables\/([^/]+)(\/.*)?$/.exec(path)
     if (match) {
       const [, id = '', rest = ''] = match
       if (switches.table === 'missing' && id === TABLE_ID.venues) return refuse(404, 'not_available')

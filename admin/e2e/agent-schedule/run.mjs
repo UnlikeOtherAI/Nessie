@@ -292,7 +292,7 @@ const otherScreens = async (browser, viewport) => {
     await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 4)
     assert.equal(await page.getByText('Morning delivery check', { exact: true }).count(), 0,
       `${label}: the Done filter lists done one-offs only`)
-    assert.ok((await state(page)).reads.some((path) => path.startsWith('/api/triggers?') && path.includes('status=done')),
+    assert.ok((await state(page)).reads.some((path) => path.startsWith('/api/v1/workflows/triggers?') && path.includes('status=done')),
       `${label}: the filter is the server's`)
     await shoot(page, 'automations-done-filter', viewport)
     assert.deepEqual(errors, [], label)

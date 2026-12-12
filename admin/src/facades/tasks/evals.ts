@@ -4,7 +4,7 @@ import { taskKeys } from './keys'
 
 export const useTaskEvals = (taskId: string) =>
   useApiQuery<TaskEvalsRecord>({
-    queryFn: async (api) => TaskEvalsRecordSchema.parse(await api.get(`/api/tasks/${taskId}/evals`)),
+    queryFn: async (api) => TaskEvalsRecordSchema.parse(await api.get(`/api/v1/tasks/${taskId}/evals`)),
     queryKey: taskKeys.evals(taskId),
   })
 
@@ -13,7 +13,7 @@ export const useEditTaskEvals = () =>
     mutationFn: async (
       api,
       { taskId, change }: { taskId: string; projectId: string | null; change: EditTaskEvalsBody },
-    ) => TaskEvalsRecordSchema.parse(await api.patch(`/api/tasks/${taskId}/evals`, change)),
+    ) => TaskEvalsRecordSchema.parse(await api.patch(`/api/v1/tasks/${taskId}/evals`, change)),
     onSuccess: (value, { taskId, projectId }, { queryClient }) => {
       queryClient.setQueryData(taskKeys.evals(taskId), value)
       void queryClient.invalidateQueries({ queryKey: taskKeys.forProject() })

@@ -7,7 +7,7 @@ import {
   createTeamEnvironmentInTransaction,
   saveMemberBoardShare,
 } from '@nessie/team-admin'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readCurrentUoaTeamDirectory } from '../services/uoa-directory-refresh.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import {
@@ -32,7 +32,7 @@ export const registerBoardSharingRoutes = (
   readDirectory = readCurrentUoaTeamDirectory,
 ) => {
   const { prisma } = deps
-  const path = '/api/projects/:projectId/boards/:boardId/sharing'
+  const path = '/api/v1/tasks/projects/:projectId/boards/:boardId/sharing'
   for (const method of ['GET', 'PUT'] as const) {
     app.route({
       method,
@@ -188,7 +188,7 @@ export const registerBoardSharingRoutes = (
         ) {
           return sendApiError(reply, 409, 'BOARD_SHARE_CHANGED', 'Board sharing has changed')
         }
-        return createApiResponse({ ok: true })
+        return acknowledge()
       },
     })
   }

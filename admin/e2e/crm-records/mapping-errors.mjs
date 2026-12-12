@@ -21,7 +21,7 @@ const walk = async (browser, width, code, index, canConfigure) => {
   let failure = true
   const { page, context } = await createCommsPage(browser, { ...fixture, respond: (route, request) => {
     const url = new URL(request.url())
-    if (url.pathname === '/api/comms/crm-records/objects') return route.fulfill({ contentType: 'application/json',
+    if (url.pathname === '/api/v1/comms/crm-records/objects') return route.fulfill({ contentType: 'application/json',
       body: JSON.stringify({ data: { records: [], nextCursor: null, scopes: [{ teamId: fixture.ids.team,
         status: failure ? code : 'ready', nextCursor: null }] } }) })
     return fixture.respond(route, request)

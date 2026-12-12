@@ -35,7 +35,7 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
       authorizeDispatch: jobId => authorizeKelpieDispatch(deps.prisma, jobId, policyAllows, entitlementDeps) })
   })
   app.addHook('onClose', async () => { for (const socket of sockets) socket.close(1001, 'Server restarting.') })
-  app.get('/api/kelpie/devices', async (request, reply) => {
+  app.get('/api/v1/integrations/kelpie/devices', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     try {
@@ -43,7 +43,7 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
       return createApiResponse(KelpieAccountDeviceSchema.array().parse(await listKelpieDevices(deps.prisma, owner)))
     } catch (error) { if (sendKelpieError(reply, error)) return reply; throw error }
   })
-  for (const action of ['revoke', 'allow'] as const) app.post(`/api/kelpie/devices/:deviceId/${action}`,
+  for (const action of ['revoke', 'allow'] as const) app.post(`/api/v1/integrations/kelpie/devices/:deviceId/${action}`,
     async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -55,7 +55,7 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
       return createApiResponse({ revoked: action === 'revoke' })
     } catch (error) { if (sendKelpieError(reply, error)) return reply; throw error }
   })
-  app.get('/api/kelpie/jobs', async (request, reply) => {
+  app.get('/api/v1/integrations/kelpie/jobs', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const query = parseInput(JobListQuerySchema, request.query, reply, 'query')
@@ -82,7 +82,7 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
       return createApiResponse(visible)
     } catch (error) { if (sendKelpieError(reply, error)) return reply; throw error }
   })
-  for (const method of ['get', 'delete'] as const) app[method]('/api/kelpie/jobs/:jobId', async (request, reply) => {
+  for (const method of ['get', 'delete'] as const) app[method]('/api/v1/integrations/kelpie/jobs/:jobId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(JobParamsSchema, request.params, reply, 'params')

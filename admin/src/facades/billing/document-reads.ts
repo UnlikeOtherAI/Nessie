@@ -29,14 +29,14 @@ export const useBillingCycleReads = (cursor: string | null, selectedId: string |
   const list = useQuery<OrganisationCycles>({
     enabled: canRead,
     queryKey: billingKeys.cycles(scopeKey, cursor),
-    queryFn: () => read(billingApiUrl(`/api/billing/cycles?${new URLSearchParams({ ...(cursor ? { cursor } : {}), ...(billingMode ? { billing_mode: billingMode } : {}) })}`, locale)),
+    queryFn: () => read(billingApiUrl(`/api/v1/billing-platform/billing/cycles?${new URLSearchParams({ ...(cursor ? { cursor } : {}), ...(billingMode ? { billing_mode: billingMode } : {}) })}`, locale)),
     retry: false,
     staleTime: 0,
   })
   const detail = useQuery<OrganisationCycle>({
     enabled: canRead && selectedId !== null,
     queryKey: billingKeys.cycle(scopeKey, selectedId),
-    queryFn: () => read(billingApiUrl(`/api/billing/cycles/detail?${new URLSearchParams({ cycle_id: selectedId ?? '', ...(billingMode ? { billing_mode: billingMode } : {}) })}`, locale)),
+    queryFn: () => read(billingApiUrl(`/api/v1/billing-platform/billing/cycles/detail?${new URLSearchParams({ cycle_id: selectedId ?? '', ...(billingMode ? { billing_mode: billingMode } : {}) })}`, locale)),
     retry: false,
     staleTime: 0,
   })
@@ -59,7 +59,7 @@ export const useBillingInvoiceReads = (month: string, cursor: string | null, sel
   const list = useQuery<OrganisationInvoices>({
     enabled: canRead && selectedId === null,
     queryKey: billingKeys.invoices(scopeKey, month, cursor),
-    queryFn: () => read(billingApiUrl(`/api/billing/invoices?${new URLSearchParams({
+    queryFn: () => read(billingApiUrl(`/api/v1/billing-platform/billing/invoices?${new URLSearchParams({
       charge_month: month, ...(billingMode ? { billing_mode: billingMode } : {}), ...(cursor ? { cursor } : {}),
     })}`, locale)),
     retry: false,
@@ -68,7 +68,7 @@ export const useBillingInvoiceReads = (month: string, cursor: string | null, sel
   const detail = useQuery<OrganisationInvoice>({
     enabled: canRead && selectedId !== null,
     queryKey: billingKeys.invoice(scopeKey, month, selectedId),
-    queryFn: () => read(billingApiUrl(`/api/billing/invoices/detail?${new URLSearchParams({
+    queryFn: () => read(billingApiUrl(`/api/v1/billing-platform/billing/invoices/detail?${new URLSearchParams({
       invoice_id: selectedId ?? '', charge_month: month, ...(billingMode ? { billing_mode: billingMode } : {}),
     })}`, locale)),
     retry: false,

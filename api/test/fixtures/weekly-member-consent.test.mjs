@@ -27,9 +27,9 @@ test('an enrolled member discovers, grants, reopens and withdraws only her own w
     t.diagnostic(JSON.stringify(response.receipt))
     return response.data?.data
   }
-  const agent = await request('GET', `/api/agents/${f.publisher}`)
+  const agent = await request('GET', `/api/v1/agents/${f.publisher}`)
   assert.equal(agent.name, 'Weekly reporter')
-  const list = `/api/agents/${agent.id}/weekly-projections`
+  const list = `/api/v1/workflows/agents/${agent.id}/weekly-projections`
   const open = async authorized => {
     const rows = await request('GET', list)
     assert.deepEqual(rows.map(row => row.id), [f.triggerId])
@@ -43,13 +43,13 @@ test('an enrolled member discovers, grants, reopens and withdraws only her own w
     return proposal
   }
   const proposal = await open(false)
-  const task = '/api/triggers/' + proposal.id
+  const task = '/api/v1/workflows/triggers/' + proposal.id
   const change = (authorize, expectedScope) => request('POST', task + '/weekly-projection', { authorize, expectedScope })
   await change(true, proposal.expectedScope)
   const reopened = await open(true)
   assert.deepEqual(await request('GET', list, undefined, 200, f.cy), [])
-  await request('GET', '/api/triggers', undefined, 403)
-  await request('GET', `/api/agents/${agent.id}/triggers?state=live`, undefined, 403)
+  await request('GET', '/api/v1/workflows/triggers', undefined, 403)
+  await request('GET', `/api/v1/workflows/agents/${agent.id}/triggers?state=live`, undefined, 403)
   await request('GET', task, undefined, 404)
   await request('PUT', task, { config: { cron: '0 10 * * 3', timezone: 'Europe/London' } }, 403)
   await change(false, reopened.expectedScope)

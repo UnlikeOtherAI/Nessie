@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Päringupiirangud",
     "window": "Piirangud kehtivad kindlaks aknaks ja neid jõustatakse enne päringu sisu lugemist. Tagasilükatud päring on <code>429</code> koodiga <code>RATE_LIMITED</code> ja päisega <code>Retry-After</code> sekundites.",
-    "buckets": "Enamik ämbreid on seotud kliendi IP-ga; tundlikud volitused — sisselogimine, värskendus, parooli uuesti tõestamine, MCP volituste kirjutamine — hoiavad lisaks konto-põhist loendurit ja lükkavad tagasi, kui <em>kumbki</em> ületatakse, nii et nii üks aadress, mis puistab paljudele kontodele, kui üks konto, mida rünnatakse paljudelt aadressidelt, jooksevad mõlemad vastu seina. Sisselogimisel on vaikimisi 10 katset IP kohta ja 5 e-posti aadressi kohta kümne minuti jooksul; sõnumi postitamine on vaikimisi 60 minutis; kirjutused teel <code>/api/agents</code> on 60 minutis. Iga piirang on seadistatav paigalduse kaupa, seega käsitle neid ettenähtud vaikeväärtustena, mitte lepingu tingimustena. Tervisekontrollid ja reaalajavoogud on vabastatud."
+    "buckets": "Enamik ämbreid on seotud kliendi IP-ga; tundlikud volitused — sisselogimine, värskendus, parooli uuesti tõestamine, MCP volituste kirjutamine — hoiavad lisaks konto-põhist loendurit ja lükkavad tagasi, kui <em>kumbki</em> ületatakse, nii et nii üks aadress, mis puistab paljudele kontodele, kui üks konto, mida rünnatakse paljudelt aadressidelt, jooksevad mõlemad vastu seina. Sisselogimisel on vaikimisi 10 katset IP kohta ja 5 e-posti aadressi kohta kümne minuti jooksul; sõnumi postitamine on vaikimisi 60 minutis; kirjutused teel <code>/api/v1/agents</code> on 60 minutis. Iga piirang on seadistatav paigalduse kaupa, seega käsitle neid ettenähtud vaikeväärtustena, mitte lepingu tingimustena. Tervisekontrollid ja reaalajavoogud on vabastatud."
   },
   "realtime": {
     "heading": "Reaalaeg",
     "intro": "Loendi küsitlemine on vale viis vestluse jälgimiseks. Selle asemel on olemas kolm voogedastuse lõpp-punkti:",
-    "events": "<code>GET /api/events/stream</code> — serverist saadetavad sündmused kõigele, mida sisse logitud inimene näha saab.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — serverist saadetavad sündmused ühele lõimele. See järgib <code>Last-Event-ID</code>, nii et uuesti ühendamine jätkab, mitte ei alusta uuesti.",
-    "activity": "<code>GET /api/activity</code> — WebSocket, mis kannab tegevusvoogu.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — serverist saadetavad sündmused kõigele, mida sisse logitud inimene näha saab.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — serverist saadetavad sündmused ühele lõimele. See järgib <code>Last-Event-ID</code>, nii et uuesti ühendamine jätkab, mitte ei alusta uuesti.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket, mis kannab tegevusvoogu.",
     "token": "Brauserid ei saa WebSocketi kätlemisel päiseid seada, seega aktsepteerib WebSocketi marsruut juurdepääsutokenit ka päringuparameetrina <code>?token=</code>. See on ainus koht, kus token URL-is peab olema; kõik teised marsruudid võtavad päise."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Sõnum vajab kas mõnda <code>content</code> või vähemalt ühte üleslaaditud manust. Saada <code>Idempotency-Key</code> ja korratud päring lahendub sõnumiks, mille esimene katse lõi, selle asemel et postitada teine koopia.",
       "created": "Uus sõnum on <code>201</code>:",
       "replay": "Sama idempotentsusvõtme kordus vastab <code>200</code> koos algse sõnumiga ja tühja <code>pendingAgentInvites</code>-iga, sest esimene katse tegi juba need teavitused ja edastuse, mida massiiv kirjeldab.",
-      "refusals": "Selle marsruudi kaks keeldumist on väärt eraldi käsitlemist. Sisu, mis ületab vestluse pikkuspiiri, on <code>413 MESSAGE_TOO_LARGE</code> ja õige vastus on laadida tekst üles failina. Sisu, mis struktuurselt näeb välja nagu volitusandmed, on <code>422 SECRET_INTERCEPTED</code> — server keeldub enne, kui sõnum salvestatakse, edastatakse või logitakse, ja volitusandmed kuuluvad <code>/api/secrets</code> alla."
+      "refusals": "Selle marsruudi kaks keeldumist on väärt eraldi käsitlemist. Sisu, mis ületab vestluse pikkuspiiri, on <code>413 MESSAGE_TOO_LARGE</code> ja õige vastus on laadida tekst üles failina. Sisu, mis struktuurselt näeb välja nagu volitusandmed, on <code>422 SECRET_INTERCEPTED</code> — server keeldub enne, kui sõnum salvestatakse, edastatakse või logitakse, ja volitusandmed kuuluvad <code>/api/v1/workflows/secrets</code> alla."
     }
   }
 }

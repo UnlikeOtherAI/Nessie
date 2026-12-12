@@ -8,7 +8,7 @@ import { registerTableRoutes } from './tables.js'
 import { registerTableViewRoutes } from './views.js'
 
 /**
- * `/api/tables`: the selected team's tables for a signed-in member. Every
+ * `/api/v1/tables`: the selected team's tables for a signed-in member. Every
  * route calls one `@nessie/team-data` function; the routes hold no rule of
  * their own. The import and export routes are registered beside these by
  * `transfer.ts`. docs/plans/2026-11-17-team-databases/access-and-agents.md → "API"

@@ -72,7 +72,7 @@ export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.goto(adminUrl + fixture.path())
   await unavailable(page).waitFor()
   assert.ok(fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length > reads)
-  assert.equal(fixture.calls.some(call => call.pathname.startsWith('/api/finance/') && call.method !== 'GET'), false)
+  assert.equal(fixture.calls.some(call => call.pathname.startsWith('/api/v1/finance/') && call.method !== 'GET'), false)
   assert.ok(fixture.calls.some(call => call.query.query === 'Live Harbour'))
 }
 
@@ -95,7 +95,7 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.getByText('This page has expired. Start browsing again.', { exact: true }).waitFor()
   await page.getByRole('button', { name: 'Retry', exact: true }).click()
   await page.getByText('one@example.invalid', { exact: false }).first().waitFor()
-  assert.equal(fixture.calls.filter(call => call.pathname === '/api/finance/clients').at(-1)?.query.cursor, undefined)
+  assert.equal(fixture.calls.filter(call => call.pathname === '/api/v1/finance/clients').at(-1)?.query.cursor, undefined)
   await page.goto(adminUrl + '/finance/live/clients')
   await page.getByRole('button', { name: 'Next page', exact: true }).click()
   await page.getByText('two@example.invalid', { exact: false }).first().waitFor()

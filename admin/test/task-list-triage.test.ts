@@ -34,19 +34,19 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
   let workGate: { viewerCanPost: boolean; messageOutcome: string } | null = null
   const client = {
     get: async (path: string) => {
-      if (path === '/api/projects') return []
-      if (path === `/api/threads/${threadId}/ticket-work`) return workGate
-      assert.ok(path.startsWith('/api/tasks?ids='))
+      if (path === '/api/v1/tasks/projects') return []
+      if (path === `/api/v1/tasks/threads/${threadId}/ticket-work`) return workGate
+      assert.ok(path.startsWith('/api/v1/tasks?ids='))
       const ids = new URL(path, dom.window.location.origin).searchParams.get('ids')!.split(',')
       return rows.filter(row => ids.includes(row.id)).map(row => ({ ...row }))
     },
     post: async (path: string, body: SentMessage & { priority: string; expectedRevision: string }) => {
-      if (path === `/api/threads/${threadId}/messages`) {
+      if (path === `/api/v1/messaging/threads/${threadId}/messages`) {
         messages.push(body)
         if (messages.length === 1) throw new Error('Response lost')
         return { message: { id: messageId, threadId } }
       }
-      assert.equal(path, `/api/tasks/${record.id}/priority`)
+      assert.equal(path, `/api/v1/tasks/${record.id}/priority`)
       edits.push(body)
       if (edits.length === 1) throw new Error('Priority save unavailable')
       if (edits.length === 2) {

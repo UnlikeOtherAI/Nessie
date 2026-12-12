@@ -988,6 +988,8 @@ export const GLOBAL_API_TRIGGER_PATHS = [
   'api/src/lifecycle.ts',
   'api/src/server.ts',
   'api/src/register-api-routes.ts',
+  'api/src/sections/',
+  'api/src/contracts/api-sections.ts',
   'api/src/routes/types.ts',
   'api/src/contracts/shared.ts',
   'api/src/auth/',

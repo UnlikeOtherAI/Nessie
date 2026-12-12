@@ -101,7 +101,7 @@ test('Access rules uses the existing dialog for every native pair, translated la
       for (const option of selects[0]!.options) assert.notEqual(option.textContent, option.value)
       await ui.choose(1, action); await ui.choose(2, 'deny'); await ui.choose(3, 'member'); await ui.submit()
       await ui.waitFor(() => !ui.dialog())
-      assert.deepEqual(ui.state.calls.at(-1), { path: '/api/policy/rules', body: { resourceType, action,
+      assert.deepEqual(ui.state.calls.at(-1), { path: '/api/v1/workflows/policy/rules', body: { resourceType, action,
         effect: 'deny', bindings: [{ actorType: 'role', actorId: 'member' }], scope: 'team',
         scopeId: ui.me.context.teamId, priority: 100 } })
     }

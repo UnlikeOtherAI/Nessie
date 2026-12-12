@@ -142,12 +142,12 @@ dbTest('a memory of Team A is absent from the Memories view in Team B, and prese
       requireActorContext: () => state.actor,
     } as Parameters<typeof registerAgentMemoryRoutes>[1])
     const list = async () => {
-      const response = await app.inject({ method: 'GET', url: `/api/agents/${fixture.agent.id}/memories?scope=shared` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${fixture.agent.id}/memories?scope=shared` })
       assert.equal(response.statusCode, 200, response.body)
       return (response.json().data.records as { text: string }[]).map((record) => record.text)
     }
     const inspect = (revisionId: string) =>
-      app.inject({ method: 'GET', url: `/api/agents/${fixture.agent.id}/memories/${revisionId}` })
+      app.inject({ method: 'GET', url: `/api/v1/agents/${fixture.agent.id}/memories/${revisionId}` })
 
     assert.deepEqual(await list(), ['Team B ships billing.'], 'Team B lists only its own memory')
     const discover = stub.requests.find((request) => request.endpoint === 'discover')!

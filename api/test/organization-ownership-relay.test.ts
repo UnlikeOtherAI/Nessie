@@ -30,7 +30,7 @@ test('bound handover names the provider subject and explicitly requests outgoing
     // relay fixtures do. It may never enter a local membership transaction.
     mock.method(console, 'error', () => undefined)
     try {
-      const response = await app.inject({ method: 'POST', url: '/api/organization/ownership-transfer', payload: { memberId: 'usr_recipient' } })
+      const response = await app.inject({ method: 'POST', url: '/api/v1/identity/organization/ownership-transfer', payload: { memberId: 'usr_recipient' } })
       assert.equal(response.statusCode, 200)
       const write = calls.find((call) => call.method === 'POST')
       assert.ok(write)
@@ -47,7 +47,7 @@ test('the provider’s owner-only refusal remains authoritative for an Admin or 
     for (const role of ['admin', 'owner']) {
       const calls: StubCall[] = []; const app = makeApp(calls, role, 403)
       try {
-        const response = await app.inject({ method: 'POST', url: '/api/organization/ownership-transfer', payload: { memberId: 'usr_recipient' } })
+        const response = await app.inject({ method: 'POST', url: '/api/v1/identity/organization/ownership-transfer', payload: { memberId: 'usr_recipient' } })
         assert.equal(response.statusCode, 403)
         assert.equal(response.json().error.code, 'ORGANIZATION_MEMBERS_REJECTED')
       } finally { await app.close() }

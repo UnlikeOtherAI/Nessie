@@ -43,14 +43,14 @@ try {
     page.on('pageerror', error => errors.push(error.message))
     await page.route('**/documents/*/*', route => route.fulfill({ contentType: 'text/html', body: entry }))
     await page.route('**/api/site-agent/installations/**/bootstrap?*', route => route.fulfill({ json: { enabled: false } }))
-    await page.route('**/api/knowledge-base/pages/*/live?*', route =>
+    await page.route('**/api/v1/knowledge/pages/*/live?*', route =>
       route.fulfill({ contentType: 'text/event-stream', body: '' }))
     let source = Buffer.from('Original document. Čau!', 'utf8')
     let sourceMime = 'text/plain; charset=utf-8'
     let sourceName = 'Original-source.txt'
     const uploads = []
     let conflictNextUpload = false
-    await page.route(`**/api/knowledge-base/pages/${pageId}/versions/*/download`, route => {
+    await page.route(`**/api/v1/knowledge/pages/${pageId}/versions/*/download`, route => {
       assert.equal(new URL(route.request().url()).origin, sourceOrigin)
       return route.fulfill({ contentType: sourceMime, headers: {
         'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(sourceName)}`,
@@ -59,7 +59,7 @@ try {
         'access-control-expose-headers': 'Retry-After, Content-Disposition',
       }, body: source })
     })
-    await page.route(`**/api/knowledge-base/pages/${pageId}/file-version`, async route => {
+    await page.route(`**/api/v1/knowledge/pages/${pageId}/file-version`, async route => {
       const request = route.request()
       const body = request.postDataBuffer()
       const boundary = /boundary=(.+)/.exec(request.headers()['content-type'])[1]

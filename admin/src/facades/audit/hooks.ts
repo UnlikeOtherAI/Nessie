@@ -23,7 +23,7 @@ export type AuditEntry = {
   userAgent: string | null
 }
 
-/** `GET /api/audit-log/verify`: the chain walk, and what it could not check. */
+/** `GET /api/v1/workflows/audit-log/verify`: the chain walk, and what it could not check. */
 export type AuditVerification = {
   checkedCount: number
   firstBreak?: { id: string; reason: string }
@@ -37,7 +37,7 @@ export const useAuditLog = (params: Record<string, string | undefined>, enabled:
   usePagedList<AuditEntry>({
     enabled,
     params,
-    path: '/api/audit-log',
+    path: '/api/v1/workflows/audit-log',
     preferenceKey: 'audit-log',
     queryKey: auditLogKeys.entries,
   })
@@ -45,7 +45,7 @@ export const useAuditLog = (params: Record<string, string | undefined>, enabled:
 export const useAuditEntry = (entryId: string | undefined, enabled: boolean) =>
   useApiQuery<AuditEntry>({
     enabled: enabled && Boolean(entryId),
-    path: `/api/audit-log/${encodeURIComponent(entryId ?? '')}`,
+    path: `/api/v1/workflows/audit-log/${encodeURIComponent(entryId ?? '')}`,
     placeholderData: undefined,
     queryKey: auditLogKeys.entry(entryId ?? ''),
   })
@@ -53,7 +53,7 @@ export const useAuditEntry = (entryId: string | undefined, enabled: boolean) =>
 export const useAuditSummary = (groupBy: 'action' | 'actorId', enabled: boolean) =>
   useApiQuery<AuditSummary>({
     enabled,
-    path: withQueryParams('/api/audit-log/summary', { groupBy }),
+    path: withQueryParams('/api/v1/workflows/audit-log/summary', { groupBy }),
     queryKey: auditLogKeys.summary(groupBy),
   })
 
@@ -61,7 +61,7 @@ export const useAuditVerification = (requested: boolean) =>
   useApiQuery<AuditVerification>({
     enabled: requested,
     gcTime: 0,
-    path: '/api/audit-log/verify',
+    path: '/api/v1/workflows/audit-log/verify',
     queryKey: auditLogKeys.verification,
     staleTime: 0,
   })
@@ -76,5 +76,5 @@ export const downloadAuditExport = (
     String(today.getMonth() + 1).padStart(2, '0'),
     String(today.getDate()).padStart(2, '0'),
   ].join('-')
-  return downloadAuthedPath(withQueryParams('/api/audit-log/export', params), `audit-log-${day}.csv`, token)
+  return downloadAuthedPath(withQueryParams('/api/v1/workflows/audit-log/export', params), `audit-log-${day}.csv`, token)
 }

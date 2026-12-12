@@ -29,7 +29,7 @@ struct ClientsMailRoute {
     value.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-_.~"))) ?? ""
   }
   var base: String { "/mail/" + source + "/" + Self.encode(accountID) }
-  var endpoint: String { "/api/mail/accounts/" + source + "/" + Self.encode(accountID) }
+  var endpoint: String { "/api/v1/comms/mail/accounts/" + source + "/" + Self.encode(accountID) }
   func path(_ path: String, _ params: [String: String] = [:]) -> String {
     var items = params
     if items["folder"] == nil { items["folder"] = folder }
@@ -174,7 +174,7 @@ private struct ClientsMailScreen: View {
     let id = UUID()
     request = id
     do {
-      let rows = try await api.get("/api/mail/accounts")
+      let rows = try await api.get("/api/v1/comms/mail/accounts")
       guard !Task.isCancelled, api.isActive, request == id else { return }
       guard case .array = rows else { throw URLError(.badServerResponse) }
       if route.isCompose, !rows.items.contains(where: {
@@ -287,7 +287,7 @@ private struct ClientsMailInbox: View {
           folders = nil
           folderError = nil
           do {
-            let result = try await api.get("/api/accounts/" + ClientsMailRoute.encode("mailbox:" + account.id) + "/mail-automation")
+            let result = try await api.get("/api/v1/identity/accounts/" + ClientsMailRoute.encode("mailbox:" + account.id) + "/mail-automation")
             try Task.checkCancellation()
             folders = result["folders"].items
           } catch { if !Task.isCancelled { folderError = error.localizedDescription } }

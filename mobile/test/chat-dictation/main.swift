@@ -4,7 +4,7 @@ func L(_ value: String) -> String { value }
 
 final class ChatAPI: @unchecked Sendable {
   func get(_ path: String, _ method: String = "GET", _ body: [String: String]? = nil) async throws -> ChatValue {
-    precondition(path == "/api/voice/capability")
+    precondition(path == "/api/v1/messaging/voice/capability")
     return .object(["available": .flag(true)])
   }
 }

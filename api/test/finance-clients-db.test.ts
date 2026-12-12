@@ -9,13 +9,13 @@ const dbTest = financeNamespaceDbAvailable ? test : test.skip
 dbTest('Finance API reads only the selected team as the viewer, paginates homonyms and resolves exact IDs', async t => {
   const f = await createFinanceClientFixture()
   t.after(f.close)
-  const capability = await f.app.inject({ url: '/api/finance/clients/capabilities' })
+  const capability = await f.app.inject({ url: '/api/v1/finance/clients/capabilities' })
   assert.equal(capability.statusCode, 200)
   const data = FinanceClientCapabilitiesSchema.parse(capability.json().data)
   assert.equal(data.state, 'ready')
   if (data.state !== 'ready') return
   assert.deepEqual(data.roles.map(role => role.role), ['business', 'person'])
-  const search = (extra = '') => '/api/finance/clients?role=business&authorityBindingId='
+  const search = (extra = '') => '/api/v1/finance/clients?role=business&authorityBindingId='
     + data.binding.authorityBindingId + extra
   const page = await f.app.inject({ url: search('&query=Harbour') })
   assert.equal(page.statusCode, 200)
@@ -30,7 +30,7 @@ dbTest('Finance API reads only the selected team as the viewer, paginates homony
   const second = FinanceClientPageSchema.parse(next.json().data)
   assert.equal(second.coverage, 'exhausted')
   assert.equal(second.records[0]?.reference.nativeRecordId, 'record-3')
-  const resolve = (reference: FinanceClientRef) => '/api/finance/clients/resolve?'
+  const resolve = (reference: FinanceClientRef) => '/api/v1/finance/clients/resolve?'
     + new URLSearchParams(reference).toString()
   const selected = first.records[1]!.reference
   const exact = await f.app.inject({ url: resolve(selected) })
@@ -72,7 +72,7 @@ dbTest('denial, outage, incompatible schema, record absence, redaction and rollo
   const reference: FinanceClientRef = { organizationId: f.org.id, teamId: f.team.id, provider: 'deepcrm',
     authorityBindingId: initial.binding.authorityBindingId,
     nativeObjectId: f.state.companyObjectId, nativeRecordId: 'record-1' }
-  const path = (ref = reference) => '/api/finance/clients/resolve?' + new URLSearchParams(ref).toString()
+  const path = (ref = reference) => '/api/v1/finance/clients/resolve?' + new URLSearchParams(ref).toString()
   const missing = await f.app.inject({ url: path({ ...reference, nativeRecordId: 'missing' }) })
   const hidden = await f.app.inject({ url: path({ ...reference, nativeRecordId: 'hidden' }) })
   assert.equal(missing.statusCode, 404)

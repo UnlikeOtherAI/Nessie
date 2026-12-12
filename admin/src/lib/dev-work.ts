@@ -9,7 +9,7 @@ import type { z } from 'zod'
  * section's list column and its watch screen are filled from this and nothing
  * else, so the two cannot describe the same work differently.
  *
- * It is built from the one cross-machine read (`GET /api/executor-sessions`),
+ * It is built from the one cross-machine read (`GET /api/v1/executors/executor-sessions`),
  * which answers only the work this reader may watch — their own and what
  * somebody shared with them. There is no second entitlement decision here.
  */

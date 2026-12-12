@@ -83,7 +83,7 @@ const fixture = async (t: TestContext) => {
 type Fixture = Awaited<ReturnType<typeof fixture>>
 
 const picker = async (f: Fixture) => {
-  const response = await f.app.inject({ method: 'GET', url: '/api/mcp/agent-access/mailboxes' })
+  const response = await f.app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/agent-access/mailboxes' })
   assert.equal(response.statusCode, 200)
   assert.match(String(response.headers['cache-control']), /no-store/)
   return (response.json() as { data: { accountId: string; scope: string; selectionToken: string }[] }).data
@@ -102,7 +102,7 @@ dbTest('the picker is the person\'s own and never a program\'s', async (t) => {
   for (const mailbox of list) assert.deepEqual(Object.keys(mailbox).sort(),
     ['accountId', 'address', 'label', 'scope', 'selectionToken', 'source'])
   f.as(f.actorIn(f.owner.id, f.team.id, f.project.id, randomUUID()))
-  const asProgram = await f.app.inject({ method: 'GET', url: '/api/mcp/agent-access/mailboxes' })
+  const asProgram = await f.app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/agent-access/mailboxes' })
   assert.equal(asProgram.statusCode, 403)
 })
 
@@ -111,7 +111,7 @@ dbTest('device approval stages reviewed selections only with mail_read', async (
   const list = await picker(f)
   const started = await startDeviceAuthorization(f.prisma, { clientName: `cli-${randomUUID()}`,
     scopes: ['boards_read', 'mail_read'] })
-  const decide = (body: Record<string, unknown>) => f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/decide',
+  const decide = (body: Record<string, unknown>) => f.app.inject({ method: 'POST', url: '/api/v1/integrations/mcp/agent-access/decide',
     payload: { approve: true, userCode: started.userCode, ...body } })
 
   const unticked = await decide({ scopes: ['boards_read'], mailboxSelections: [tokenFor(list, f.personal.id)] })
@@ -136,7 +136,7 @@ dbTest('device approval stages reviewed selections only with mail_read', async (
   if (issued.kind !== 'issued') return
   const credentialId = issued.credential.credential.id
 
-  const own = await f.app.inject({ method: 'GET', url: `/api/mcp/agent-access/credentials/${credentialId}/mailboxes` })
+  const own = await f.app.inject({ method: 'GET', url: `/api/v1/integrations/mcp/agent-access/credentials/${credentialId}/mailboxes` })
   assert.equal(own.statusCode, 200)
   const ownRows = (own.json() as { data: { accountId: string }[] }).data
   assert.deepEqual(ownRows.map(({ accountId }) => accountId), [f.shared.id])
@@ -144,10 +144,10 @@ dbTest('device approval stages reviewed selections only with mail_read', async (
   // In another team the same program reads nothing; another person's view reads as absent.
   f.as(f.actorIn(f.owner.id, f.secondTeam.id, f.secondProject.id))
   const otherTeam = await f.app.inject({ method: 'GET',
-    url: `/api/mcp/agent-access/credentials/${credentialId}/mailboxes` })
+    url: `/api/v1/integrations/mcp/agent-access/credentials/${credentialId}/mailboxes` })
   assert.deepEqual(otherTeam.json().data, [])
   f.as(f.actorIn(f.other.id, f.team.id, f.project.id))
-  const foreign = await f.app.inject({ method: 'GET', url: `/api/mcp/agent-access/credentials/${credentialId}/mailboxes` })
+  const foreign = await f.app.inject({ method: 'GET', url: `/api/v1/integrations/mcp/agent-access/credentials/${credentialId}/mailboxes` })
   assert.equal(foreign.statusCode, 404)
 })
 
@@ -173,7 +173,7 @@ dbTest('account-wide mail consent finishes even when an older client submits eve
     additionalTeams: [{ organizationRef: f.organization.id, teamRef: f.secondTeam.id }],
     mailboxSelections: [tokenFor(choices, f.shared.id)],
   }
-  const decision = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/decide', payload })
+  const decision = await f.app.inject({ method: 'POST', url: '/api/v1/integrations/mcp/agent-access/authorization/decide', payload })
   assert.equal(decision.statusCode, 200)
   assert.ok(new URL(decision.json().data.redirectTo).searchParams.get('code'))
   assert.deepEqual(decision.json().data.remaining, [])
@@ -188,25 +188,25 @@ dbTest('OAuth decide and the extra team step each take their own team\'s selecti
   const f = await fixture(t)
   const requestId = await startMailApproval(f, t)
 
-  const fresh = await f.app.inject({ method: 'GET', url: `/api/mcp/agent-access/authorization?request=${requestId}` })
+  const fresh = await f.app.inject({ method: 'GET', url: `/api/v1/integrations/mcp/agent-access/authorization?request=${requestId}` })
   assert.ok((fresh.json().data.requestedScopes as string[]).includes('mail_read'))
 
   const homeList = await picker(f)
-  const decided = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/decide', payload: {
+  const decided = await f.app.inject({ method: 'POST', url: '/api/v1/integrations/mcp/agent-access/authorization/decide', payload: {
     additionalTeams: [{ organizationRef: f.organization.id, teamRef: f.secondTeam.id }], approve: true,
     mailboxSelections: [tokenFor(homeList, f.shared.id)], requestId, scopes: ['mail_read'] } })
   assert.equal(decided.statusCode, 200)
-  const progress = await f.app.inject({ method: 'GET', url: `/api/mcp/agent-access/authorization?request=${requestId}` })
+  const progress = await f.app.inject({ method: 'GET', url: `/api/v1/integrations/mcp/agent-access/authorization?request=${requestId}` })
   assert.equal(progress.json().data.progress.mailRead, true)
 
   f.as(f.actorIn(f.owner.id, f.secondTeam.id, f.secondProject.id))
   // The home team's proof cannot be recorded in the second team.
-  const crossTeam = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/teams',
+  const crossTeam = await f.app.inject({ method: 'POST', url: '/api/v1/integrations/mcp/agent-access/authorization/teams',
     payload: { mailboxSelections: [tokenFor(homeList, f.shared.id)], requestId } })
   assert.equal(crossTeam.statusCode, 409)
   const secondList = await picker(f)
   assert.deepEqual(secondList.map(({ accountId }) => accountId), [f.personal.id])
-  const recorded = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/teams',
+  const recorded = await f.app.inject({ method: 'POST', url: '/api/v1/integrations/mcp/agent-access/authorization/teams',
     payload: { mailboxSelections: [tokenFor(secondList, f.personal.id)], requestId } })
   assert.equal(recorded.statusCode, 200)
   const staged = await f.prisma.agentAuthorizationMailbox.findMany({ where: { requestId },
@@ -220,14 +220,14 @@ dbTest('resuming an older account-wide approval finishes without opening another
   const f = await fixture(t)
   const requestId = await startMailApproval(f, t)
   const teams = [{ organizationRef: f.organization.id, teamRef: f.secondTeam.id }]
-  const response = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/decide',
+  const response = await f.app.inject({ method: 'POST', url: '/api/v1/integrations/mcp/agent-access/authorization/decide',
     payload: { approve: true, requestId, additionalTeams: teams, scopes: ['mail_read'] } })
   assert.deepEqual(response.json().data.remaining, teams)
   // The previous version persisted this pending queue even for account-wide approvals.
   await f.prisma.agentAuthorizationRequest.update({ where: { id: requestId }, data: { allTeams: true } })
-  const resumed = await f.app.inject({ method: 'GET', url: `/api/mcp/agent-access/authorization?request=${requestId}` })
+  const resumed = await f.app.inject({ method: 'GET', url: `/api/v1/integrations/mcp/agent-access/authorization?request=${requestId}` })
   assert.deepEqual(resumed.json().data.progress.remaining, [])
-  const finished = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/finish',
+  const finished = await f.app.inject({ method: 'POST', url: '/api/v1/integrations/mcp/agent-access/authorization/finish',
     payload: { requestId } })
   assert.ok(new URL(finished.json().data.redirectTo).searchParams.get('code'))
 })

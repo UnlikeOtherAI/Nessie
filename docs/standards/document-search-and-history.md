@@ -22,7 +22,7 @@ carries page bodies or version objects; `nessie_doc_get` reads one page and
 
 ## One search, one admission
 
-- **Search.** `nessie_doc_search` and `POST /api/knowledge-base/search` both
+- **Search.** `nessie_doc_search` and `POST /api/v1/knowledge/search` both
   call `searchKnowledgePages` (`api/src/services/knowledge-page-search.ts`)
   after the `knowledge_page` `search` policy. With query text and a provider
   that supports it, the search is hybrid; otherwise it is the keyword search.
@@ -34,19 +34,19 @@ carries page bodies or version objects; `nessie_doc_get` reads one page and
   means nothing readable matched, not that nothing exists.
 - **Space list.** `nessie_doc_list` reads the space's summaries through
   `provider.listPageSummaries` — the projection behind
-  `GET /api/knowledge-base/spaces/:spaceId/page-summaries` — after the `view`
+  `GET /api/v1/knowledge/spaces/:spaceId/page-summaries` — after the `view`
   policy, the space check and the live viewer. Unreadable pages are filtered
   out before the list is sliced, so a hidden page changes no row, order or
   cursor target and is never counted. With `includeRowFacts: false`, no
   Finder-only size, MIME, share or indexing queries run.
 - **Published-only page read.** `nessie_doc_get` without a `versionId` admits
-  the page as `GET /api/knowledge-base/pages/:pageId` does, with the published
+  the page as `GET /api/v1/knowledge/pages/:pageId` does, with the published
   projection enabled. A reader who may see only a page's published version
   gets that projection (`publishedReadOnly: true`, its published caption and
   words, `editingTools: []`). History, older-version and write calls keep the
   whole-history admission and refuse that reader as a missing page does.
 - **Version list.** `nessie_doc_versions` admits the page as
-  `GET /api/knowledge-base/pages/:pageId/versions` does: the `read` policy,
+  `GET /api/v1/knowledge/pages/:pageId/versions` does: the `read` policy,
   the page's space or a share, then every retained version's source
   boundary. It then keeps each version the viewer may read, through
   `readableKnowledgePageVersions` (`api/src/routes/knowledge-base-file-access.ts`),

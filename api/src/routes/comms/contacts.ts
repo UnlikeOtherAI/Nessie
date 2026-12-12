@@ -116,7 +116,7 @@ export const registerCommsContactRoutes = (
     return scope
   }
 
-  app.get('/api/comms/contacts', async (request, reply) => {
+  app.get('/api/v1/comms/contacts', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsContactListQuerySchema, request.query, reply, 'query')
     if (!actor || !query) return reply
@@ -141,7 +141,7 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.get('/api/comms/contacts/counts', async (request, reply) => {
+  app.get('/api/v1/comms/contacts/counts', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsContactCountsQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
@@ -151,7 +151,7 @@ export const registerCommsContactRoutes = (
     ))
   })
 
-  app.get('/api/comms/contacts/search', async (request, reply) => {
+  app.get('/api/v1/comms/contacts/search', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsContactSearchQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
@@ -161,7 +161,7 @@ export const registerCommsContactRoutes = (
     }))
   })
 
-  app.get('/api/comms/contact-assignments', async (request, reply) => {
+  app.get('/api/v1/comms/contact-assignments', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsContactAssignmentsQuerySchema, request.query, reply, 'query')
     if (!actor || !query) return reply
@@ -175,7 +175,7 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.get('/api/comms/contacts/:id', async (request, reply) => {
+  app.get('/api/v1/comms/contacts/:id', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const scope = actor && params && await scopeFor(actor, reply)
@@ -188,7 +188,7 @@ export const registerCommsContactRoutes = (
     return createApiResponse(CommsContactDetailSchema.parse(detail))
   })
 
-  app.put('/api/comms/contacts/:id/record-link', async (request, reply) => {
+  app.put('/api/v1/comms/contacts/:id/record-link', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactLinkInputSchema, request.body, reply)
@@ -204,7 +204,7 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.put('/api/comms/contacts/:id/identities/:identityId/assignment', async (request, reply) => {
+  app.put('/api/v1/comms/contacts/:id/identities/:identityId/assignment', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(SplitParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactAssignInputSchema, request.body, reply)
@@ -219,7 +219,7 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.delete('/api/comms/contacts/:id/record-link', async (request, reply) => {
+  app.delete('/api/v1/comms/contacts/:id/record-link', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactUnlinkInputSchema, request.body, reply)
@@ -235,7 +235,7 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.post('/api/comms/contacts/:id/merge', async (request, reply) => {
+  app.post('/api/v1/comms/contacts/:id/merge', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactMergeInputSchema, request.body, reply)
@@ -261,7 +261,7 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.post('/api/comms/contacts/:id/identities/:identityId/split', async (request, reply) => {
+  app.post('/api/v1/comms/contacts/:id/identities/:identityId/split', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(SplitParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactSplitInputSchema, request.body, reply)

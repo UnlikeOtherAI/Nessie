@@ -36,7 +36,7 @@ dbTest('the list and detail endpoints apply current document and message access 
     content: 'Document search results', metadata: { referenceList: { schemaVersion: 1, kind: 'documents' } },
     referenceList: { create: { sources: { kind: 'documents', publishedOnly: false, pageIds: [hidden, page, page] } } },
   } })
-  const get = (query = '') => app.inject({ method: 'GET', url: `/api/messages/${message.id}/reference-list${query}` })
+  const get = (query = '') => app.inject({ method: 'GET', url: `/api/v1/messaging/messages/${message.id}/reference-list${query}` })
   const before = await get()
   assert.equal(before.statusCode, 200, before.body)
   const shared = { id: page, title: 'Shared document', spaceId: space.id }

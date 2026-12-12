@@ -26,11 +26,11 @@ try {
     const page = await context.newPage()
     const writes = []
     // This guard prevents accidental verification/approval even if a selector regresses.
-    await page.route('**/api/t3/execution/**', route => {
+    await page.route('**/api/v1/executors/t3/execution/**', route => {
       if (route.request().method() === 'GET') return route.continue()
       writes.push(route.request().method()); return route.abort('blockedbyclient')
     })
-    const path = `/api/t3/execution/issuer-enrollments/${id}`
+    const path = `/api/v1/executors/t3/execution/issuer-enrollments/${id}`
     const doorway = new URL(url)
     doorway.searchParams.delete('executionEnrollment'); doorway.searchParams.delete('executionKeys')
     await page.goto(doorway.href, { waitUntil: 'domcontentloaded' })

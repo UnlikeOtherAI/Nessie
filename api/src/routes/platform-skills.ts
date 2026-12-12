@@ -47,62 +47,62 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
       throw error
     }
   }
-  app.get('/api/platform-skills', async (request, reply) => {
+  app.get('/api/v1/agents/platform-skills', async (request, reply) => {
     const query = parseInput(PlatformSkillManagementListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const result = await listPlatformSkills(deps.prisma, query)
     return createApiResponse(result.data, result.meta)
   })
-  app.post('/api/platform-skills', async (request, reply) => {
+  app.post('/api/v1/agents/platform-skills', async (request, reply) => {
     const body = parseInput(CreatePlatformSkillSchema, request.body, reply)
     const author = actorId(request, reply)
     if (!body || !author) return reply
     return attempt(reply, () => createPlatformSkill(deps.prisma, author, body))
   })
-  app.get('/api/platform-skills/categories', async (request, reply) => {
+  app.get('/api/v1/agents/platform-skills/categories', async (request, reply) => {
     const query = parseInput(PlatformSkillCategoryListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const result = await listPlatformSkillCategories(deps.prisma, query)
     return createApiResponse(result.data, result.meta)
   })
-  app.post('/api/platform-skills/categories', async (request, reply) => {
+  app.post('/api/v1/agents/platform-skills/categories', async (request, reply) => {
     const body = parseInput(CreatePlatformSkillCategorySchema, request.body, reply)
     const author = actorId(request, reply)
     if (!body || !author) return reply
     return attempt(reply, () => createPlatformSkillCategory(deps.prisma, author, body))
   })
-  app.patch('/api/platform-skills/categories/:categoryId', async (request, reply) => {
+  app.patch('/api/v1/agents/platform-skills/categories/:categoryId', async (request, reply) => {
     const params = parseInput(z.object({ categoryId: z.string().uuid() }), request.params, reply, 'params')
     const body = parseInput(UpdatePlatformSkillCategorySchema, request.body, reply)
     const author = actorId(request, reply)
     if (!body || !author || !params) return reply
     return attempt(reply, () => updatePlatformSkillCategory(deps.prisma, author, params.categoryId, body))
   })
-  app.get('/api/platform-skills/:skillId/check', async (request, reply) => {
+  app.get('/api/v1/agents/platform-skills/:skillId/check', async (request, reply) => {
     const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     return attempt(reply, () => getPlatformSkillReview(deps.prisma, params.skillId))
   })
-  app.post('/api/platform-skills/:skillId/check', async (request, reply) => {
+  app.post('/api/v1/agents/platform-skills/:skillId/check', async (request, reply) => {
     const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
     const body = parseInput(PublishPlatformSkillSchema, request.body, reply)
     const actor = deps.requireActorContext(request, reply)
     if (!params || !body || !actor) return reply
     return attempt(reply, () => checkPlatformSkill(deps.prisma, actor, params.skillId, body.revision))
   })
-  app.get('/api/platform-skills/:skillId', async (request, reply) => {
+  app.get('/api/v1/agents/platform-skills/:skillId', async (request, reply) => {
     const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     return attempt(reply, () => getPlatformSkill(deps.prisma, params.skillId))
   })
-  app.patch('/api/platform-skills/:skillId', async (request, reply) => {
+  app.patch('/api/v1/agents/platform-skills/:skillId', async (request, reply) => {
     const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
     const body = parseInput(UpdatePlatformSkillSchema, request.body, reply)
     const author = actorId(request, reply)
     if (!params || !body || !author) return reply
     return attempt(reply, () => updatePlatformSkill(deps.prisma, author, params.skillId, body))
   })
-  app.get('/api/platform-skills/:skillId/pages', async (request, reply) => {
+  app.get('/api/v1/agents/platform-skills/:skillId/pages', async (request, reply) => {
     const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
     const query = parseInput(PlatformSkillListQuerySchema, request.query, reply, 'query')
     if (!params || !query) return reply
@@ -111,26 +111,26 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
       return createApiResponse(result.data, result.meta)
     } catch (error) { return attempt(reply, async () => { throw error }) }
   })
-  app.post('/api/platform-skills/:skillId/pages', async (request, reply) => {
+  app.post('/api/v1/agents/platform-skills/:skillId/pages', async (request, reply) => {
     const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
     const body = parseInput(CreatePlatformSkillPageSchema, request.body, reply)
     const author = actorId(request, reply)
     if (!params || !body || !author) return reply
     return attempt(reply, () => createPlatformSkillPage(deps.prisma, author, params.skillId, body))
   })
-  app.get('/api/platform-skills/:skillId/pages/:pageId', async (request, reply) => {
+  app.get('/api/v1/agents/platform-skills/:skillId/pages/:pageId', async (request, reply) => {
     const params = parseInput(PlatformSkillPageParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     return attempt(reply, () => getPlatformSkillPage(deps.prisma, params.skillId, params.pageId))
   })
-  app.patch('/api/platform-skills/:skillId/pages/:pageId', async (request, reply) => {
+  app.patch('/api/v1/agents/platform-skills/:skillId/pages/:pageId', async (request, reply) => {
     const params = parseInput(PlatformSkillPageParamsSchema, request.params, reply, 'params')
     const body = parseInput(UpdatePlatformSkillPageSchema, request.body, reply)
     const author = actorId(request, reply)
     if (!params || !body || !author) return reply
     return attempt(reply, () => updatePlatformSkillPage(deps.prisma, author, params.skillId, params.pageId, body))
   })
-  app.get('/api/platform-skills/:skillId/pages/:pageId/versions', async (request, reply) => {
+  app.get('/api/v1/agents/platform-skills/:skillId/pages/:pageId/versions', async (request, reply) => {
     const params = parseInput(PlatformSkillPageParamsSchema, request.params, reply, 'params')
     const query = parseInput(PlatformSkillVersionListQuerySchema, request.query, reply, 'query')
     if (!params || !query) return reply
@@ -139,7 +139,7 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
       return createApiResponse(result.data, result.meta)
     } catch (error) { return attempt(reply, async () => { throw error }) }
   })
-  app.post('/api/platform-skills/:skillId/pages/:pageId/restore', async (request, reply) => {
+  app.post('/api/v1/agents/platform-skills/:skillId/pages/:pageId/restore', async (request, reply) => {
     const params = parseInput(PlatformSkillPageParamsSchema, request.params, reply, 'params')
     const body = parseInput(RestorePlatformSkillVersionSchema, request.body, reply)
     const author = actorId(request, reply)
@@ -149,7 +149,7 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
   })
   for (const [action, operation] of [['publish', publishPlatformSkill], ['unpublish',
     unpublishPlatformSkill]] as const) {
-    app.post(`/api/platform-skills/:skillId/${action}`, async (request, reply) => {
+    app.post(`/api/v1/agents/platform-skills/:skillId/${action}`, async (request, reply) => {
       const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
       const body = parseInput(PublishPlatformSkillSchema, request.body, reply)
       const author = actorId(request, reply)

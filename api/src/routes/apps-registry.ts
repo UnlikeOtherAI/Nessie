@@ -9,7 +9,7 @@ import type { RouteDeps } from './types.js'
 export const registerAppsRegistryRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireSuperAdmin } = deps
   let localSweep: Promise<unknown> | null = null
-  app.post('/api/admin/mcp-registry/sync', async (request, reply) => {
+  app.post('/api/v1/integrations/admin/mcp-registry/sync', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !(await requireSuperAdmin(actor, reply))) return reply
     if (!parseInput(z.object({}).strict(), request.body ?? {}, reply)) return reply
@@ -25,7 +25,7 @@ export const registerAppsRegistryRoutes = (app: FastifyInstance, deps: RouteDeps
     await Promise.race([sweep, new Promise<void>((resolve) => setTimeout(resolve, 100))])
     return reply.code(202).send(createApiResponse({ started: true, runId }))
   })
-  app.get('/api/admin/mcp-registry/sync-status', async (request, reply) => {
+  app.get('/api/v1/integrations/admin/mcp-registry/sync-status', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !(await requireSuperAdmin(actor, reply))) return reply
     const query = parseInput(z.object({ limit: z.coerce.number().int().min(1).max(50).default(10) }),

@@ -26,7 +26,7 @@ const openContext = async (token, width) => {
   await context.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
   context.on('request', (request) => {
     const path = new URL(request.url()).pathname
-    if (path.startsWith('/api/sms/')) smsRequests.push(path)
+    if (path.startsWith('/api/v1/comms/sms-administration/')) smsRequests.push(path)
   })
   const page = await context.newPage()
   page.setDefaultTimeout(30000)
@@ -40,7 +40,7 @@ const shot = async (page, name) => {
   await page.screenshot({ path: join(artifacts, name + '.png'), fullPage: true, animations: 'disabled' })
 }
 try {
-  const status = await fetch(origin + '/api/sms/status', { headers: { authorization: 'Bearer ' + metadata.ownerToken } })
+  const status = await fetch(origin + '/api/v1/comms/sms-administration/status', { headers: { authorization: 'Bearer ' + metadata.ownerToken } })
   assert.equal(status.status, 200)
   assert.equal((await status.json()).data.configured, false, 'The fixture must run without the SMS provider')
   for (const width of [1280, 390]) {
@@ -63,7 +63,7 @@ try {
       await shot(page, 'production-unconfigured-team-' + width)
       // Longer than the directory's refresh interval: the server is asked only whether SMS exists.
       await page.waitForTimeout(11000)
-      assert.deepEqual([...new Set(smsRequests)], ['/api/sms/status'])
+      assert.deepEqual([...new Set(smsRequests)], ['/api/v1/comms/sms-administration/status'])
       results.push(width + ': Admin row opens one settled client explanation without deployment settings; team tab says so; '
         + 'only the status read reached the API')
     } catch (error) {

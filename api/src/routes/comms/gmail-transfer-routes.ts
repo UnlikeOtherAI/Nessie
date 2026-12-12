@@ -28,7 +28,7 @@ export const registerGmailTransferRoutes = (app: FastifyInstance, deps: RouteDep
     reply.header('Cache-Control', 'private, no-store')
     return actor
   }
-  app.get('/api/comms/google/:id/transfer-recipients', async (request, reply) => {
+  app.get('/api/v1/comms/google/:id/transfer-recipients', async (request, reply) => {
     const actor = human(request, reply)
     const params = parseInput(Id, request.params, reply)
     if (!actor || !params) return reply
@@ -45,7 +45,7 @@ export const registerGmailTransferRoutes = (app: FastifyInstance, deps: RouteDep
       throw error
     }
   })
-  app.post('/api/comms/google/:id/transfer', async (request, reply) => {
+  app.post('/api/v1/comms/google/:id/transfer', async (request, reply) => {
     const actor = human(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Id, request.params, reply)
@@ -82,7 +82,7 @@ export const registerGmailTransferRoutes = (app: FastifyInstance, deps: RouteDep
       throw error
     }
   })
-  app.get('/api/comms/google/transfers', async (request, reply) => {
+  app.get('/api/v1/comms/google/transfers', async (request, reply) => {
     const actor = human(request, reply)
     if (!actor) return reply
     const scope = scopeOf(actor)
@@ -100,7 +100,7 @@ export const registerGmailTransferRoutes = (app: FastifyInstance, deps: RouteDep
       ...(row.recipientUserId === scope.userId ? {} : { sourceId: row.source.id }),
     })) })
   })
-  app.post('/api/comms/google/transfers/:id/cancel', async (request, reply) => {
+  app.post('/api/v1/comms/google/transfers/:id/cancel', async (request, reply) => {
     const actor = human(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     const params = parseInput(Id, request.params, reply)

@@ -11,7 +11,7 @@ export const useCommsConversationRecords = (conversationId: string, enabled = tr
     enabled: enabled && conversationId.length > 0,
     queryFn: async (api) =>
       CommsConversationRecordsSchema.parse(
-        await api.get(`/api/comms/conversations/${encodeURIComponent(conversationId)}/records`),
+        await api.get(`/api/v1/comms/conversations/${encodeURIComponent(conversationId)}/records`),
       ),
     queryKey: customerCommsKeys.conversationRecords(conversationId),
     refetchInterval: (query) =>

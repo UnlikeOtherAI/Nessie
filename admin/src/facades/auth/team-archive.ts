@@ -11,7 +11,7 @@ export const useTeamArchiveAccess = () => {
   return useQuery({
     queryKey: authKeys.teamArchiveAccess(me?.user.id, me?.context.organizationId, teamId),
     enabled: me?.auth.providerType === 'uoa' && !!teamId,
-    queryFn: () => api.get<{ visible: boolean; canArchive: boolean }>(`/api/teams/${encodeURIComponent(teamId!)}/archive/access`),
+    queryFn: () => api.get<{ visible: boolean; canArchive: boolean }>(`/api/v1/identity/teams/${encodeURIComponent(teamId!)}/archive/access`),
     retry: false,
     refetchInterval: 30_000,
   })

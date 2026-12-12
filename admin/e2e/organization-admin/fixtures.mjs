@@ -34,7 +34,7 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
     const method = request.method()
     reads.push(path)
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/organizations/current') return json({
+    if (path === '/api/v1/identity/organizations/current') return json({
       id: ids.org, name: 'Parity organisation', nameManagedExternally: source === 'provider',
       logoAttachmentId: null, theme: null, administration: { status: manager ? 'allowed' : 'forbidden' },
     })
@@ -42,7 +42,7 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
     const person = (userId, name, orgRole) => source === 'provider'
       ? { userId, uoaSub: subject(userId), displayName: name, email: `${name.replaceAll(' ', '').toLowerCase()}@example.test`, orgRole, status: 'ACTIVE', teams: [] }
       : { userId, displayName: name, email: `${name.replaceAll(' ', '').toLowerCase()}@example.test`, orgRole, status: 'ACTIVE', teams: [] }
-    if (path === '/api/people') return route.fulfill({ json: {
+    if (path === '/api/v1/identity/people') return route.fulfill({ json: {
       data: { source, items: [person(ids.user, 'Reader', liveRole), person(ids.owner, 'Olivia Owner', 'owner'), person(ids.member, 'Mia Member', memberRole)],
         permissions: source === 'provider'
           ? { addMember: manager, changeMemberRole: manager, removeMember: manager,
@@ -52,23 +52,23 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
       meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 3 },
     } })
     // People › Pending invitations: the organisation's for whoever administers it, the team's otherwise.
-    if (method === 'GET' && (path === '/api/organization/member-invitations' || path === '/api/team/invitations')) {
+    if (method === 'GET' && (path === '/api/v1/identity/organization/member-invitations' || path === '/api/v1/identity/team/invitations')) {
       return route.fulfill({ json: {
         data: { items: [{ inviteId: 'invite-1', email: 'invited@example.test', status: 'pending', team: { id: ids.team, name: 'Team' } }],
           permissions: { addMember: manager, viewPendingInvitations: true } },
         meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 },
       } })
     }
-    if (path.includes('/api/organization/members/') && path.endsWith('/teams')) return json({ items: [], permissions: { changeTeamAccess: manager } })
-    if (path === '/api/organization/ownership-transfer') {
+    if (path.includes('/api/v1/identity/organization/members/') && path.endsWith('/teams')) return json({ items: [], permissions: { changeTeamAccess: manager } })
+    if (path === '/api/v1/identity/organization/ownership-transfer') {
       if (liveRole !== 'owner' || rejectTransfer) return route.fulfill({ status: 403, json: { error: { code: 'OWNER_REQUIRED', message: 'Only the current owner can hand over ownership.' } } })
       writes.push({ method, path, body: request.postDataJSON() }); liveRole = 'admin'
       memberRole = 'owner'
       return json({ transferred: true })
     }
-    if (path === '/api/settings/scoped') return json({ settings: [] })
-    if (path === '/api/mailbox-connections') return json({ connections: [] })
-    if (path === '/api/inference/residency') {
+    if (path === '/api/v1/workflows/settings/scoped') return json({ settings: [] })
+    if (path === '/api/v1/comms/mailbox-connections') return json({ connections: [] })
+    if (path === '/api/v1/inference/residency') {
       if (!manager) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } } })
       const team = new URL(request.url()).searchParams.get('scope') === 'team'
       const everyone = Object.fromEntries(['low', 'medium', 'high', 'xhigh', 'max', 'ultra'].map((tier) => [tier, 'everyone']))
@@ -87,18 +87,18 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
       })
     }
     // What the working team's people are offered: anybody in the team may read it.
-    if (path === '/api/inference/tiers') {
+    if (path === '/api/v1/inference/tiers') {
       return json({
         residency: 'global', residencySource: 'organisation_default', surchargePercent: 0,
         tiers: [{ ...level('Claude Haiku 5.5'), access: 'everyone', selectable: true }], referenceCredits: null,
       })
     }
-    if (path === '/api/accounts') {
+    if (path === '/api/v1/identity/accounts') {
       if (!manager) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } } })
       const scope = new URL(request.url()).searchParams.get('scope')
       return json({ accounts: scope === 'organisation' ? [companyBrowser] : scope === `team:${ids.team}` ? [sharedMailbox] : [] })
     }
-    if (path === '/api/secrets') {
+    if (path === '/api/v1/workflows/secrets') {
       if (method === 'GET') return json(keys)
       if (!manager) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } } })
       const body = request.postDataJSON()
@@ -114,7 +114,7 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
       keys.push(key)
       return json(key)
     }
-    if (path.startsWith('/api/secrets/') && path.endsWith('/revoke')) {
+    if (path.startsWith('/api/v1/workflows/secrets/') && path.endsWith('/revoke')) {
       writes.push({ method, path })
       const key = keys.find((row) => path.includes(row.id))
       key.status = 'revoked'

@@ -93,7 +93,7 @@ host like a local-weights one.
 - The computer page's **AI that runs on this computer** lists the engine, and
   its dialog renders `LocalInferenceHostStatus` with `role="local_cli"`: the
   same component as local weights and ChatGPT, parameterised by role.
-- The owner's `GET /api/local-inference/hosts` returns `cli: { engine,
+- The owner's `GET /api/v1/inference/local/hosts` returns `cli: { engine,
   profileId, withdrawnReason }` on a `local_cli` host
   (`LocalInferenceHostListViewSchema`).
 - Words live under `settingsConnections` → `localInference.cli` and

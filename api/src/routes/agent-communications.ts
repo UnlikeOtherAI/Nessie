@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
@@ -15,10 +16,10 @@ const querySchema = z.object({
 })
 
 export const registerAgentCommunicationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/agents/:agentId/communications', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/communications', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     if (!AgentIdSchema.safeParse(agentId).success) {
       return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     }
@@ -37,10 +38,10 @@ export const registerAgentCommunicationRoutes = (app: FastifyInstance, deps: Rou
       throw error
     }
   })
-  app.get('/api/agents/:agentId/communications/:communicationId', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/communications/:communicationId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    const { agentId, communicationId } = request.params as { agentId: string; communicationId: string }
+    const { agentId, communicationId } = routeParams(request.params, 'agentId', 'communicationId')
     if (!AgentIdSchema.safeParse(agentId).success) {
       return sendApiError(reply, 404, 'COMMUNICATION_NOT_FOUND', 'Communication not found')
     }

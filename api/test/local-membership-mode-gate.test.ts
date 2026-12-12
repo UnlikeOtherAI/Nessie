@@ -9,13 +9,13 @@ import test from 'node:test'
  * or token rotation — or survive as a second authority — and the server refuses
  * it instead:
  *
- *   - `PATCH /api/users/:userId`                  (org role)
- *   - `POST  /api/users/:userId/deactivate`       (membership kill-switch)
- *   - `POST  /api/users/:userId/reactivate`
- *   - `POST  /api/teams/:teamId/members`
+ *   - `PATCH /api/v1/identity/users/:userId`                  (org role)
+ *   - `POST  /api/v1/identity/users/:userId/deactivate`       (membership kill-switch)
+ *   - `POST  /api/v1/identity/users/:userId/reactivate`
+ *   - `POST  /api/v1/identity/teams/:teamId/members`
  *
  * Project membership is **not** in that list: a project is a Nessie construct
- * UOA has never heard of, so `POST`/`DELETE /api/projects/:projectId/members`
+ * UOA has never heard of, so `POST`/`DELETE /api/v1/tasks/projects/:projectId/members`
  * run in a bound tenant too — asserted at the bottom of this file. (The one
  * project whose rows sign-in projects, a bound team's anchor, is refused by the
  * project routes themselves; `project-equal-rights-routes.test.ts` covers it.)
@@ -178,30 +178,30 @@ const CALLS: Call[] = [
     localCode: 'INVALID_ROLE',
     localStatus: 400,
     method: 'PATCH',
-    name: 'PATCH /api/users/:userId',
-    url: '/api/users/user-2',
+    name: 'PATCH /api/v1/identity/users/:userId',
+    url: '/api/v1/identity/users/user-2',
   },
   {
     localCode: 'MEMBER_NOT_FOUND',
     localStatus: 404,
     method: 'POST',
-    name: 'POST /api/users/:userId/deactivate',
-    url: '/api/users/user-2/deactivate',
+    name: 'POST /api/v1/identity/users/:userId/deactivate',
+    url: '/api/v1/identity/users/user-2/deactivate',
   },
   {
     localCode: 'MEMBER_NOT_FOUND',
     localStatus: 404,
     method: 'POST',
-    name: 'POST /api/users/:userId/reactivate',
-    url: '/api/users/user-2/reactivate',
+    name: 'POST /api/v1/identity/users/:userId/reactivate',
+    url: '/api/v1/identity/users/user-2/reactivate',
   },
   {
     body: {},
     localCode: 'USER_ID_REQUIRED',
     localStatus: 400,
     method: 'POST',
-    name: 'POST /api/teams/:teamId/members',
-    url: '/api/teams/team-1/members',
+    name: 'POST /api/v1/identity/teams/:teamId/members',
+    url: '/api/v1/identity/teams/team-1/members',
   },
 ]
 
@@ -214,15 +214,15 @@ const PROJECT_CALLS: Call[] = [
     localCode: 'USER_ID_REQUIRED',
     localStatus: 400,
     method: 'POST',
-    name: 'POST /api/projects/:projectId/members',
-    url: '/api/projects/project-1/members',
+    name: 'POST /api/v1/tasks/projects/:projectId/members',
+    url: '/api/v1/tasks/projects/project-1/members',
   },
   {
     localCode: 'NOT_FOUND',
     localStatus: 404,
     method: 'DELETE',
-    name: 'DELETE /api/projects/:projectId/members/:userId',
-    url: '/api/projects/project-1/members/user-2',
+    name: 'DELETE /api/v1/tasks/projects/:projectId/members/:userId',
+    url: '/api/v1/tasks/projects/project-1/members/user-2',
   },
 ]
 

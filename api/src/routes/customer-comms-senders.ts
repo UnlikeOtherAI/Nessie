@@ -10,7 +10,7 @@ import type { RouteDeps } from './types.js'
 const Params = z.object({ id: z.string().uuid() }).strict()
 const Query = CommsSenderQuerySchema
 export const registerCustomerCommsSenderRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/comms/conversations/:id/sender', async (request, reply) => {
+  app.get('/api/v1/comms/conversations/:id/sender', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(Params, request.params, reply, 'params')
@@ -26,7 +26,7 @@ export const registerCustomerCommsSenderRoutes = (app: FastifyInstance, deps: Ro
       throw error
     }
   })
-  app.post('/api/comms/conversations/:id/sender/request', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/sender/request', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

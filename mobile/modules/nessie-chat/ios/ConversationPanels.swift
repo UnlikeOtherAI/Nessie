@@ -87,7 +87,7 @@ struct AgentTodosPanel: View {
     guard !loading else { return }
     loading = true
     defer { loading = false }
-    var path = "/api/agents/" + agent.id + "/todo-items?limit=25"
+    var path = "/api/v1/agents/" + agent.id + "/todo-items?limit=25"
     if append, let cursor { path += "&cursor=" + cursor }
     do {
       let page = try await api.page(path)
@@ -177,7 +177,7 @@ private struct NewTodoSheet: View {
           "title": trimmedTitle, "visibility": visibility,
           "steps": stepTitles.map { ["title": $0, "instructions": ""] },
         ]
-        try await api.get("/api/agents/" + agent.id + "/todos", "POST", body)
+        try await api.get("/api/v1/agents/" + agent.id + "/todos", "POST", body)
         saved()
         dismiss()
       } catch { problem = error.localizedDescription }

@@ -12,10 +12,10 @@ import { guardAuthRequest } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
 const Params = z.object({ enrollmentId: z.string().uuid() }).strict()
-const path = '/api/retained-t3-import/issuer-enrollments'
+const path = '/api/v1/executors/retained-t3-import/issuer-enrollments'
 
 export function registerRetainedIssuerRoutes(app: FastifyInstance, deps: RouteDeps): void {
-  app.get('/api/retained-t3-import/issuers', async (request, reply) => {
+  app.get('/api/v1/executors/retained-t3-import/issuers', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const input = parseInput(z.object({ executorId: z.string().uuid() }).strict(), request.query, reply)

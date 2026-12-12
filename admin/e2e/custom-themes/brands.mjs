@@ -14,15 +14,15 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
   }
   const seed = await seedTeam(api)
   const channel = seed.channels[0]
-  const messages = await call(`/api/threads/${channel.defaultThreadId}/messages?limit=50`, { token })
+  const messages = await call(`/api/v1/messaging/threads/${channel.defaultThreadId}/messages?limit=50`, { token })
   if (!messages.length) for (const content of [
     'The prototype review is scheduled for Thursday. Please add any open questions here.',
     'Navigation and contrast checks are complete. The updated screens are ready for review.',
     'Next step: confirm the release checklist and share the final notes in Release Notes.',
-  ]) await call(`/api/threads/${channel.defaultThreadId}/messages`, { token, method: 'POST', body: { content } })
+  ]) await call(`/api/v1/messaging/threads/${channel.defaultThreadId}/messages`, { token, method: 'POST', body: { content } })
   let avatarSource = 'generated'
   const avatarBytes = new AdmZip(resolve(REPO_ROOT, 'docs/examples/themes/skoda-auto.zip')).readFile('team.png')
-  await page.route('**/api/team/avatar*', async (route) => {
+  await page.route('**/api/v1/identity/team/avatar*', async (route) => {
     const method = route.request().method()
     assert.ok(route.request().headers().authorization, 'UOA relay remains authenticated')
     if (method === 'PUT' || method === 'DELETE') {
@@ -41,10 +41,10 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
     payload.data = payload.data.map((team) => ({ ...team, externallyManaged: true }))
     await route.fulfill({ response, json: payload })
   }
-  await page.route('**/api/teams', directoryRoute)
-  const previous = await call('/api/themes', { token })
+  await page.route('**/api/v1/identity/teams', directoryRoute)
+  const previous = await call('/api/v1/identity/themes', { token })
   for (const theme of previous.themes) if (['Škoda Auto', 'Škoda Light', 'Škoda Dark', 'Digiteq Automotive'].includes(theme.manifest.name)) {
-    await call(`/api/themes/${theme.id}?scope=${theme.scope}`, { token, method: 'DELETE' })
+    await call(`/api/v1/identity/themes/${theme.id}?scope=${theme.scope}`, { token, method: 'DELETE' })
   }
   for (const [file, name, accent] of [
     ['skoda-auto', 'Škoda Light', 'rgb(14, 58, 47)'],
@@ -195,5 +195,5 @@ export const verifyBrandedThemes = async ({ page, api, token, out }) => {
     assert.equal(await page.locator(`img[alt="${name}"]`).count(), 0)
     console.log(`${name}: actual ZIP, shell logos, phone menu, selection and deletion passed.`)
   }
-  await page.unroute('**/api/teams', directoryRoute)
+  await page.unroute('**/api/v1/identity/teams', directoryRoute)
 }

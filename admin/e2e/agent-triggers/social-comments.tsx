@@ -49,7 +49,7 @@ const endpoints = {
 
 /** The Clients channels the comment form reads, or undefined for any other path. */
 export const socialCommentGet = (url: URL): unknown =>
-  url.pathname === '/api/comms/endpoints' ? endpoints : undefined
+  url.pathname === '/api/v1/comms/endpoints' ? endpoints : undefined
 
 /** What the create stub answers for a comment trigger that names no channel: the server's own refusal. */
 export const refuseCommentCreate = (body: { config?: Record<string, unknown>; type?: string }): void => {

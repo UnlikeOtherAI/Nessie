@@ -12,18 +12,18 @@ dbTest('draft HTTP inventory and stable detail survive CRM denial with exact mon
   const first = f.request(); const second = f.request('record-2', '50')
   assert.equal((await f.save(first)).statusCode, 200)
   assert.equal((await f.save(second)).statusCode, 200)
-  const home = await f.app.inject({ url: '/api/finance/drafts' })
+  const home = await f.app.inject({ url: '/api/v1/finance/drafts' })
   assert.equal(home.statusCode, 200)
   const inventory = FinanceDraftInventorySchema.parse(home.json().data)
   assert.deepEqual(new Set(inventory.drafts.map(row => row.id)), new Set([first.draftId, second.draftId]))
   assert.equal(inventory.financialMeaning, 'draft_intent_only')
   const query = new URLSearchParams({ authorityBindingId: f.reference.authorityBindingId,
     nativeObjectId: f.reference.nativeObjectId, nativeRecordId: f.reference.nativeRecordId })
-  const filtered = await f.app.inject({ url: '/api/finance/drafts?' + query })
+  const filtered = await f.app.inject({ url: '/api/v1/finance/drafts?' + query })
   assert.deepEqual(filtered.json().data.drafts.map((row: { id: string }) => row.id), [first.draftId])
   const calls = f.calls.length
   f.state.mode = 'denied'
-  const detail = await f.app.inject({ url: '/api/finance/drafts/' + first.draftId })
+  const detail = await f.app.inject({ url: '/api/v1/finance/drafts/' + first.draftId })
   assert.equal(detail.statusCode, 200)
   const record = FinanceDraftRecordSchema.parse(detail.json().data)
   assert.equal(record.revision, 1); assert.equal(record.preview?.grossAmount, '120.00')
@@ -38,15 +38,15 @@ dbTest('draft HTTP inventory and stable detail survive CRM denial with exact mon
   assert.equal(saveDenied.json().error.details.state, 'denied')
   const replay = await f.save(first)
   assert.equal(replay.statusCode, 200); assert.equal(replay.json().data.replayed, true)
-  const receipt = await f.app.inject({ url: '/api/finance/drafts/receipts/' + first.key })
+  const receipt = await f.app.inject({ url: '/api/v1/finance/drafts/receipts/' + first.key })
   assert.equal(receipt.statusCode, 200)
   assert.equal(receipt.json().data.receipt.operationId, record.lastSavedReceipt.operationId)
-  assert.equal((await f.app.inject({ method: 'POST', url: '/api/finance/drafts/' + first.draftId + '/issue',
+  assert.equal((await f.app.inject({ method: 'POST', url: '/api/v1/finance/drafts/' + first.draftId + '/issue',
     headers: f.headers, payload: {} })).statusCode, 404, 'no issue route exists')
   await f.prisma.policyRule.update({ where: { id: f.grants.find(rule => rule.action === 'view')!.id },
     data: { effect: 'deny' } })
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + first.draftId })).statusCode, 403)
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts' })).statusCode, 403)
+  assert.equal((await f.app.inject({ url: '/api/v1/finance/drafts/' + first.draftId })).statusCode, 403)
+  assert.equal((await f.app.inject({ url: '/api/v1/finance/drafts' })).statusCode, 403)
 })
 
 dbTest('principal grants and live selected team never inherit owner, admin or ambient project reach', async t => {
@@ -57,7 +57,7 @@ dbTest('principal grants and live selected team never inherit owner, admin or am
     tenant: { ...original.tenant, teamId: f.sibling.id },
     actionContext: { ...original.actionContext, uoaTeamRoles: { [f.team.externalTeamId!]: 'member' } } }
   const before = f.calls.length
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 403)
+  assert.equal((await f.app.inject({ url: '/api/v1/finance/drafts/' + body.draftId })).statusCode, 403)
   assert.equal(f.calls.length, before)
   assert.equal((await f.save(body)).statusCode, 403)
   assert.equal(f.calls.length, before, 'foreign write scope performs no source read')
@@ -66,14 +66,14 @@ dbTest('principal grants and live selected team never inherit owner, admin or am
   f.state.actor = { ...original, actor: { ...original.actor, actorId: other.id, roles: ['admin'] },
     actionContext: { ...original.actionContext,
       uoaIdentity: { ...original.actionContext.uoaIdentity!, subject: other.uoaSub! } } }
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 403)
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts/receipts/' + body.key })).statusCode, 403)
+  assert.equal((await f.app.inject({ url: '/api/v1/finance/drafts/' + body.draftId })).statusCode, 403)
+  assert.equal((await f.app.inject({ url: '/api/v1/finance/drafts/receipts/' + body.key })).statusCode, 403)
   f.state.actor = { ...original, tenant: { ...original.tenant, projectId: randomUUID() } }
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 200)
+  assert.equal((await f.app.inject({ url: '/api/v1/finance/drafts/' + body.draftId })).statusCode, 200)
   const edit = f.grants.find(rule => rule.action === 'edit')!
   await f.prisma.policyRule.update({ where: { id: edit.id }, data: { effect: 'deny' } })
   assert.equal((await f.save({ ...body, key: randomUUID(), expectedRevision: 1 })).statusCode, 403)
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 200)
+  assert.equal((await f.app.inject({ url: '/api/v1/finance/drafts/' + body.draftId })).statusCode, 200)
 })
 
 dbTest('evidence needs Finance and original source rights at every delivery; no persistent storage URLs', async t => {
@@ -85,7 +85,7 @@ dbTest('evidence needs Finance and original source rights at every delivery; no 
   assert.equal((await f.save(body)).statusCode, 404)
   body.content.evidence = [{ attachmentId: own.attachment.id, purpose: 'supporting' }]
   assert.equal((await f.save(body)).statusCode, 200)
-  const path = '/api/finance/drafts/' + body.draftId + '/files/' + own.attachment.id
+  const path = '/api/v1/finance/drafts/' + body.draftId + '/files/' + own.attachment.id
   const metadataPath = path + '/metadata'
   const metadata = await f.app.inject({ url: metadataPath })
   assert.equal(metadata.statusCode, 200)
@@ -93,7 +93,7 @@ dbTest('evidence needs Finance and original source rights at every delivery; no 
     mime: 'text/plain', sizeBytes: '14' })
   assert.equal(metadata.headers['cache-control'], 'private, no-store')
   assert.equal(f.byteReads(), 0, 'metadata does not acquire bytes or a signed URL')
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId
+  assert.equal((await f.app.inject({ url: '/api/v1/finance/drafts/' + body.draftId
     + '/files/' + sibling.attachment.id + '/metadata' })).statusCode, 404)
   const allowed = await f.app.inject({ url: path })
   assert.equal(allowed.statusCode, 200); assert.equal(allowed.body, 'document bytes')
@@ -108,7 +108,7 @@ dbTest('evidence needs Finance and original source rights at every delivery; no 
     sizeBytes: 1n, storageKey: 'fixture/' + randomUUID() } })
   const bare = f.request(); bare.content.evidence = [{ attachmentId: pending.id, purpose: 'source_document' }]
   assert.equal((await f.save(bare)).statusCode, 404, 'pending upload has no representable selected-team holder')
-  assert.equal((await f.app.inject({ url: '/api/finance/drafts/' + body.draftId })).statusCode, 200,
+  assert.equal((await f.app.inject({ url: '/api/v1/finance/drafts/' + body.draftId })).statusCode, 200,
     'file denial does not erase retained commercial evidence')
   await f.prisma.policyRule.update({ where: { id: f.grants.find(rule => rule.action === 'view')!.id },
     data: { effect: 'deny' } })
@@ -118,7 +118,7 @@ dbTest('evidence needs Finance and original source rights at every delivery; no 
 
 dbTest('draft action visibility uses current explicit grants and survives CRM denial without widening scope', async t => {
   const f = await createFinanceDraftFixture(); t.after(f.close)
-  const path = '/api/finance/drafts/capabilities'
+  const path = '/api/v1/finance/drafts/capabilities'
   const before = f.calls.length
   f.state.mode = 'denied'
   const allowed = await f.app.inject({ url: path })

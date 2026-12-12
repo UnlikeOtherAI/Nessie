@@ -10,7 +10,7 @@ import type { RouteDeps } from './types.js'
 export const registerGitHubCiRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   for (const kind of ['connection', 'repositories', 'pull-requests'] as const) {
-    app.route({ method: kind === 'connection' ? 'GET' : 'POST', url: '/api/dev/github-ci/' + kind,
+    app.route({ method: kind === 'connection' ? 'GET' : 'POST', url: '/api/v1/executors/dev/github-ci/' + kind,
       handler: async (request, reply) => {
         const actor = deps.requireActorContext(request, reply)
         if (!actor || !deps.requireUserActor(actor, reply)) return reply

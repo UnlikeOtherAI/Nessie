@@ -47,7 +47,7 @@ const me = () => ({
 })
 
 const templateFromPath = (pathname: string): WorkflowTemplateRecord | undefined => {
-  const match = /^\/api\/workflows\/([^/]+)(?:\/(.*))?$/.exec(pathname)
+  const match = /^\/api\/v1\/workflows\/([^/]+)(?:\/(.*))?$/.exec(pathname)
   return match ? state.templates[match[1]!] : undefined
 }
 
@@ -55,14 +55,14 @@ const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   switch (url.pathname) {
     case '/api/auth/me': return me()
-    case '/api/agents': return agents
-    case '/api/channels': return channels
-    case '/api/tools': return tools
-    case '/api/mcp/tools': return []
-    case '/api/workflows': return Object.values(state.templates)
-    case '/api/workflow-installations': return []
-    case '/api/personal-assistant': return null
-    case '/api/organizations/current': return {
+    case '/api/v1/agents': return agents
+    case '/api/v1/messaging/channels': return channels
+    case '/api/v1/integrations/tools': return tools
+    case '/api/v1/integrations/mcp/tools': return []
+    case '/api/v1/workflows': return Object.values(state.templates)
+    case '/api/v1/workflows/workflow-installations': return []
+    case '/api/v1/messaging/personal-assistant': return null
+    case '/api/v1/identity/organizations/current': return {
       administration: { status: 'allowed' },
       id: ORG,
       logoAttachmentId: null,
@@ -72,7 +72,7 @@ const get = async (path: string): Promise<unknown> => {
       stripImageMetadata: false,
     }
     default: {
-      if (url.pathname === `/api/workflows/${TEMPLATE_IDS.saved}/step-samples`) return savedStepSamples
+      if (url.pathname === `/api/v1/workflows/${TEMPLATE_IDS.saved}/step-samples`) return savedStepSamples
       if (url.pathname.endsWith('/step-samples')) throw Object.assign(new Error('No samples yet'), { status: 404 })
       const template = templateFromPath(url.pathname)
       if (template) return template
@@ -85,7 +85,7 @@ const get = async (path: string): Promise<unknown> => {
 const write = (method: string) => async (path: string, body: unknown): Promise<unknown> => {
   state.writes.push({ body, method, path })
   const url = new URL(path, location.origin)
-  if (url.pathname === '/api/workflows' && method === 'POST') {
+  if (url.pathname === '/api/v1/workflows' && method === 'POST') {
     const input = body as Pick<WorkflowTemplateRecord, 'graph' | 'name' | 'triggers'>
     const created: WorkflowTemplateRecord = {
       ...state.templates[TEMPLATE_IDS.saved]!,
@@ -128,7 +128,7 @@ export const installSession = () => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const path = new URL(url, window.location.origin).pathname
     if (path === '/api/auth/me') return Response.json({ data: me() })
-    if (path === '/api/events/stream') {
+    if (path === '/api/v1/messaging/events/stream') {
       return new Response(new ReadableStream<Uint8Array>(), { headers: { 'content-type': 'text/event-stream' } })
     }
     return passThrough(input, init)

@@ -159,7 +159,7 @@ Facts not restated there:
   model is the organisation's Low tier, so a person's plan never pays for it
   and every helper call stays on the run's own model.
 - Package `@nessie/model-subscriptions` (adapters, vault store, coordinator);
-  routes `/api/model-subscriptions*`; surfaces are the Your AI plans
+  routes `/api/v1/inference/model-subscriptions*`; surfaces are the Your AI plans
   section on Connected accounts' AI plans tab (`/settings/accounts?tab=ai`),
   whose plans are rows of the one accounts list ([accounts](accounts.md)),
   each opening its account page (`/settings/accounts/ai-plan:<id>`) with Link
@@ -200,7 +200,7 @@ credential generation, with a 200-entry bound. Authorization, active status,
 owner membership and model restrictions are re-read on every use. Metadata reads
 use pinned safe fetch, no redirects, a ten-second timeout and a one-MiB response
 limit. No credential or provider diagnostic enters the metadata cache or response.
-`POST /api/model-subscriptions/:id/models/refresh` is owner-scoped, rate-limited,
+`POST /api/v1/inference/model-subscriptions/:id/models/refresh` is owner-scoped, rate-limited,
 and invalidates that generation's metadata. A successful explicit refresh also
 clears its recorded model restrictions so a changed plan can be tried again.
 
@@ -322,7 +322,7 @@ write the explicit funding grant, never the global definition or other fields.
 
 A built-in's private selection is not limited to a person's own plans. Its
 dropdown also lists every Ledger model the person's team allows — the same
-organisation → team narrowed list `GET /api/agents/models?agentId=` answers for
+organisation → team narrowed list `GET /api/v1/agents/models?agentId=` answers for
 any agent — and the private row may store that pair with a null
 `subscription_id`. Such a row is the organisation's spend and names no plan; a
 database check keeps a null `subscription_id` to private (non-empty

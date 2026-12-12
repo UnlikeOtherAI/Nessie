@@ -27,7 +27,7 @@ import {
   nextId, readAudience, recipientsOf, settledAudience, summaryOf, type MockState, type Scenario,
 } from './mock-state'
 
-const ROOT = '/api/comms/newsletter/campaigns'
+const ROOT = '/api/v1/comms/newsletter/campaigns'
 const one = (tail = '') => new RegExp(`^${ROOT}/([^/]+)${tail}$`)
 
 /** The first of a send's people the mail server has taken when the fixture looks: the send stays at that moment. */

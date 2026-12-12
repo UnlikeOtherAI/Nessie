@@ -19,7 +19,7 @@ import { Pill } from '../../primitives/Pill'
  * The card is presentational, so its whole payload is in the message metadata:
  * opening a thread full of search cards costs no requests and spends nothing.
  * Paging and related searches are the exception — they are searches the reader
- * asked for, so they run through `POST /api/web-search` under their own
+ * asked for, so they run through `POST /api/v1/integrations/web-search` under their own
  * identity, and each page stays cached under its own key so paging back is
  * free.
  *

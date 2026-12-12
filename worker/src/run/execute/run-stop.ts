@@ -242,7 +242,7 @@ export const buildPauseStopNotice = (hadPartialText: boolean, continuable: boole
 })
 
 /**
- * A run a person paused (`POST /api/runs/:id/pause`): the wind-down handover
+ * A run a person paused (`POST /api/v1/agents/runs/:id/pause`): the wind-down handover
  * with reason `paused` — a checkpoint whose note a Continue press or a reply
  * resumes — its `run.paused` event saying who asked and when, and the notice
  * stamped `runStop` so the admin offers Continue on it. A run that paused

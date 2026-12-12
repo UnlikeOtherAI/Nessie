@@ -67,7 +67,7 @@ dbTest('own Personal Assistant availability is readable, while another person an
     actionContext: { requestId: 'personal-availability-read' } }),
     isAgentAccessibleToActor: async () => false,
   } as unknown as RouteDeps)
-  const url = `/api/agents/${f.seed.agentId}/availability`
+  const url = `/api/v1/agents/${f.seed.agentId}/availability`
   try {
     const own = await app.inject({ method: 'GET', url })
     assert.equal(own.statusCode, 200, own.body)
@@ -119,9 +119,9 @@ dbTest('actual host list projects closed roles and excludes another team cloud p
     requireUserActor: () => true,
   } as unknown as RouteDeps)
   try {
-    const response = await app.inject({ method: 'GET', url: '/api/local-inference/hosts' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/inference/local/hosts' })
     assert.equal(response.statusCode, 200, response.body)
-    const result = LocalInferenceHostListSchema.parse(response.json().data)
+    const result = LocalInferenceHostListSchema.parse({ ...response.json().data, meta: response.json().meta })
     assert.equal(result.chatgptAvailable, true)
     assert.equal(result.hosts.some(host => host.id === hidden.id), false)
     const cloud = result.hosts.find(host => host.id === f.host.id)
@@ -143,8 +143,9 @@ dbTest('actual host list projects closed roles and excludes another team cloud p
       requireUserActor: () => true,
     } as unknown as RouteDeps)
     try {
-      const hostedList = await hosted.inject({ method: 'GET', url: '/api/local-inference/hosts' })
-      assert.equal(LocalInferenceHostListSchema.parse(hostedList.json().data).chatgptAvailable, true)
+      const hostedList = await hosted.inject({ method: 'GET', url: '/api/v1/inference/local/hosts' })
+      const { data, meta } = hostedList.json()
+      assert.equal(LocalInferenceHostListSchema.parse({ ...data, meta }).chatgptAvailable, true)
     } finally {
       await hosted.close()
     }

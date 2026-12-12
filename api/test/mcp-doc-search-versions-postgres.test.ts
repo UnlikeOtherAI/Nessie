@@ -127,7 +127,7 @@ dbSuite('paired-agent document search and history', () => {
   const headers = (seat: Seat) => ({ 'x-doc-search-seat': seat })
 
   const routeSearch = async (seat: Seat, body: Record<string, unknown>) => {
-    const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/search', headers: headers(seat),
+    const response = await app.inject({ method: 'POST', url: '/api/v1/knowledge/search', headers: headers(seat),
       payload: body })
     assert.equal(response.statusCode, 200, response.body)
     return response.json().data as Array<{ page: Omit<Hit, 'snippet'>; snippet: string }>
@@ -150,7 +150,7 @@ dbSuite('paired-agent document search and history', () => {
   }
 
   const routeVersions = async (seat: Seat, pageId: string) => {
-    const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/pages/${pageId}/versions`,
+    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/versions`,
       headers: headers(seat) })
     return response.statusCode === 200
       ? (response.json().data as Array<{ id: string }>).map((version) => version.id)
@@ -160,7 +160,7 @@ dbSuite('paired-agent document search and history', () => {
   /** The page route's answer for this reader, without the envelope the tool does not carry. */
   const PAGE_ENVELOPE = ['policyChainTrace', 'researchReader', 'sourceRef', 'visibilityReason']
   const routePage = async (seat: Seat, pageId: string) => {
-    const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/pages/${pageId}`,
+    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/pages/${pageId}`,
       headers: headers(seat) })
     if (response.statusCode !== 200) return { httpStatus: response.statusCode }
     return Object.fromEntries(Object.entries(response.json().data as Record<string, unknown>)
@@ -168,7 +168,7 @@ dbSuite('paired-agent document search and history', () => {
   }
 
   /**
-   * `nessie_doc_get` serves this reader the page `GET /api/knowledge-base/pages/:pageId`
+   * `nessie_doc_get` serves this reader the page `GET /api/v1/knowledge/pages/:pageId`
    * serves, or refuses it as the route does.
    */
   const pageParity = async (seat: Seat, pageId: string): Promise<Record<string, unknown> | null> => {

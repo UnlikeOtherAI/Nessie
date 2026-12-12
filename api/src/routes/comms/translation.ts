@@ -50,20 +50,20 @@ export const registerCommsTranslationRoutes = (
     return actor && requireMailMutationRequest(request, reply, deps) ? actor : null
   }
 
-  app.get('/api/comms/translation/settings', async (request, reply) => {
+  app.get('/api/v1/comms/translation/settings', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     return translationResponse(reply, () => actions.readSettings(actor))
   })
 
-  app.patch('/api/comms/translation/settings', async (request, reply) => {
+  app.patch('/api/v1/comms/translation/settings', async (request, reply) => {
     const actor = mutatorFor(request, reply)
     const body = actor && parseInput(UpdateCommsTranslationSettingsSchema, request.body, reply)
     if (!actor || !body) return reply
     return translationResponse(reply, () => actions.updateSettings(actor, body))
   })
 
-  app.put('/api/comms/contacts/:id/language-policy', async (request, reply) => {
+  app.put('/api/v1/comms/contacts/:id/language-policy', async (request, reply) => {
     const actor = mutatorFor(request, reply)
     const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
     const body = params && parseInput(UpdateCommsContactLanguagePolicySchema, request.body, reply)
@@ -71,7 +71,7 @@ export const registerCommsTranslationRoutes = (
     return translationResponse(reply, () => actions.setContactPolicy(actor, params.id, body))
   })
 
-  app.patch('/api/comms/conversations/:id/translation', async (request, reply) => {
+  app.patch('/api/v1/comms/conversations/:id/translation', async (request, reply) => {
     const actor = mutatorFor(request, reply)
     const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
     const body = params && parseInput(UpdateCommsConversationTranslationStateSchema, request.body, reply)
@@ -79,7 +79,7 @@ export const registerCommsTranslationRoutes = (
     return translationResponse(reply, () => actions.setConversation(actor, params.id, body))
   })
 
-  app.post('/api/comms/conversations/:id/messages/:messageId/translation', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/messages/:messageId/translation', async (request, reply) => {
     const actor = mutatorFor(request, reply)
     const params = actor && parseInput(MessageParamsSchema, request.params, reply, 'params')
     const body = params && parseInput(TranslateCommsMessageInputSchema, request.body, reply)
@@ -87,7 +87,7 @@ export const registerCommsTranslationRoutes = (
     return translationResponse(reply, () => actions.translateMessage(actor, params.id, params.messageId, body))
   })
 
-  app.post('/api/comms/conversations/:id/reply-translation', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/reply-translation', async (request, reply) => {
     const actor = mutatorFor(request, reply)
     const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
     const body = params && parseInput(TranslateCommsReplyInputSchema, request.body, reply)

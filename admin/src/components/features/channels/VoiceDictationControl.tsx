@@ -77,7 +77,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   }, [onStateChange])
 
   const recognizeInCloud = useCallback((audioBase64: string, signal: AbortSignal) =>
-    apiClient.post<VoiceDictationResponse>('/api/voice/transcriptions', {
+    apiClient.post<VoiceDictationResponse>('/api/v1/messaging/voice/transcriptions', {
       audioBase64,
       idempotencyKey: crypto.randomUUID(),
       locale: Intl.getCanonicalLocales(navigator.language)[0] ?? 'en-GB',
@@ -173,14 +173,14 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
           localRecording.current = true
         }
         else if (local.phase !== 'ready') {
-          const capability = await apiClient.get<{ available: boolean }>('/api/voice/capability').catch(() => ({ available: false }))
+          const capability = await apiClient.get<{ available: boolean }>('/api/v1/messaging/voice/capability').catch(() => ({ available: false }))
           setConfiguredAvailable(capability.available)
           setSetupOpen(true)
           return
         }
       }
       if (!localRecording.current) {
-        const capability = await apiClient.get<{ available: boolean }>('/api/voice/capability')
+        const capability = await apiClient.get<{ available: boolean }>('/api/v1/messaging/voice/capability')
         if (!capability.available) {
           configuredChosen.current = false; setConfiguredAvailable(false); setSetupOpen(true); return
         }

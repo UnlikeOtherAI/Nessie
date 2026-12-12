@@ -97,7 +97,7 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
     await dialog.waitFor({ state: 'detached' })
     const [created] = await posted(page)
-    assert.equal(created.path, '/api/agents/60000000-0000-4000-8000-000000000001/email-trigger')
+    assert.equal(created.path, '/api/v1/workflows/agents/60000000-0000-4000-8000-000000000001/email-trigger')
     assert.equal(created.body.replyBehavior, 'review')
     assert.equal(created.body.targetChannelId, '60000000-0000-4000-8000-000000000002',
       'shared Review keeps the visibly selected bound project channel')
@@ -114,7 +114,7 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     await page.waitForFunction((count) => window.__agentTriggersFixture.posted.length >= count, 1)
     await snapshot(page, 'email-shared-edit-destination', width)
     const [updated] = await posted(page)
-    assert.equal(updated.path, '/api/triggers/60000000-0000-4000-8000-000000000086')
+    assert.equal(updated.path, '/api/v1/workflows/triggers/60000000-0000-4000-8000-000000000086')
     assert.equal(updated.body.targetChannelId, '60000000-0000-4000-8000-000000000002')
     assert.deepEqual(updated.body.config.filter, { connectionId: '60000000-0000-4000-8000-000000000081' })
     assert.equal(Object.hasOwn(updated.body.config, 'emailSource'), false,
@@ -152,7 +152,7 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     await line.waitFor({ state: 'detached' })
     const moved = (await posted(page))[1]
     assert.equal(decodeURIComponent(moved.path),
-      '/api/accounts/mailbox:60000000-0000-4000-8000-000000000081/mail-automation')
+      '/api/v1/identity/accounts/mailbox:60000000-0000-4000-8000-000000000081/mail-automation')
     assert.deepEqual(moved.body, { defaultAction: 'none', folderActions: {} },
       'one press clears only the Inbox choice that sent its email elsewhere')
     await snapshot(page, 'email-inbox-handed-over', width)
@@ -214,14 +214,14 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     await section.getByRole('button', { name: 'Stop automatic replies', exact: true }).waitFor()
     await snapshot(page, 'email-private-saved-allowed', width)
     const [created, request, approve] = await posted(page)
-    assert.equal(created.path, '/api/agents/' + PA_ID + '/email-trigger')
+    assert.equal(created.path, '/api/v1/workflows/agents/' + PA_ID + '/email-trigger')
     assert.equal(created.body.targetChannelId, PA_DM)
     assert.equal(created.body.targetThreadId, CHILD, 'the current child conversation is preserved')
     assert.equal(created.body.replyBehavior, 'automatic')
     assert.equal(Object.hasOwn(created.body, 'approved'), false)
-    assert.equal(request.path, '/api/triggers/60000000-0000-4000-8000-000000000086/email-replies/request')
+    assert.equal(request.path, '/api/v1/workflows/triggers/60000000-0000-4000-8000-000000000086/email-replies/request')
     assert.deepEqual(request.body, { senderAccount: { kind: 'mailbox', id: '60000000-0000-4000-8000-000000000083' } })
-    assert.equal(approve.path, '/api/triggers/60000000-0000-4000-8000-000000000086/email-replies/'
+    assert.equal(approve.path, '/api/v1/workflows/triggers/60000000-0000-4000-8000-000000000086/email-replies/'
       + '60000000-0000-4000-8000-000000000089/approve')
     assert.deepEqual(approve.body, { duration: '30d' })
     assert.deepEqual(errors, [], name)

@@ -87,12 +87,12 @@ overview.sections.funding = { state: 'confirmed', message: 'Organisation funding
   automatic_top_up: credit.automatic_top_up, conversion: credit.conversion,
 } }
 const responses: Record<string, unknown> = {
-  '/api/billing/capability': { canManageBilling: authority === 'org-admin',
+  '/api/v1/billing-platform/billing/capability': { canManageBilling: authority === 'org-admin',
     canReadTeamUsage: authority === 'team-admin', canReadStatement: authority === 'org-admin', scope },
-  '/api/billing/credits': billingCreditsV1ConformanceFixture,
-  '/api/billing/recurring-addons': addons,
-  '/api/billing/statement': statement,
-  '/api/billing/overview': overview,
+  '/api/v1/billing-platform/billing/credits': billingCreditsV1ConformanceFixture,
+  '/api/v1/billing-platform/billing/recurring-addons': addons,
+  '/api/v1/billing-platform/billing/statement': statement,
+  '/api/v1/billing-platform/billing/overview': overview,
 }
 const client = {
   get: async (path: string) => {
@@ -105,7 +105,7 @@ const client = {
   },
 } as unknown as ApiClient
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-queries.setQueryData(billingCapabilityKey(null), responses['/api/billing/capability'])
+queries.setQueryData(billingCapabilityKey(null), responses['/api/v1/billing-platform/billing/capability'])
 
 await initializeLocalization()
 

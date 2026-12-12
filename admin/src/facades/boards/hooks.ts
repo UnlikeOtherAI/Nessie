@@ -25,7 +25,7 @@ export const useProjectBoards = (projectId?: string, archived = false) =>
     placeholderData: undefined,
     queryFn: (api) =>
       archived
-        ? api.get<BoardRecord[]>(`/api/projects/${projectId}/boards?archived=true`)
+        ? api.get<BoardRecord[]>(`/api/v1/tasks/projects/${projectId}/boards?archived=true`)
         : fetchProjectBoards(api, projectId ?? ''),
     queryKey: archived ? projectKeys.archivedBoards(projectId ?? '') : projectKeys.boards(projectId ?? ''),
   })
@@ -47,7 +47,7 @@ export const useCreateBoard = (projectId: string) =>
   useApiMutation({
     invalidate: boardInvalidation(projectId),
     mutationFn: (api, input: { name: string; iconEmoji?: string | null; copyColumnsFromBoardId?: string }) =>
-      api.post<BoardRecord>(`/api/projects/${projectId}/boards`, input),
+      api.post<BoardRecord>(`/api/v1/tasks/projects/${projectId}/boards`, input),
     onError: onBoardAdminError(projectId),
   })
 
@@ -64,7 +64,7 @@ export const useUpdateBoard = (projectId: string) =>
         position?: number
         isDefault?: true
       },
-    ) => api.patch<BoardRecord>(`/api/projects/${projectId}/boards/${id}`, body),
+    ) => api.patch<BoardRecord>(`/api/v1/tasks/projects/${projectId}/boards/${id}`, body),
     onError: onBoardAdminError(projectId),
   })
 
@@ -72,7 +72,7 @@ export const useRemoveBoard = (projectId: string) =>
   useApiMutation({
     invalidate: [...boardInvalidation(projectId), projectKeys.all],
     mutationFn: (api, { id, ...body }: { id: string } & RemoveBoardBody) =>
-      api.post<{ ok: true }>(`/api/projects/${projectId}/boards/${id}/remove`, body),
+      api.post<{ ok: true }>(`/api/v1/tasks/projects/${projectId}/boards/${id}/remove`, body),
     onError: onBoardAdminError(projectId),
   })
 
@@ -80,7 +80,7 @@ export const useCreateColumn = (projectId: string, boardId: string) =>
   useApiMutation({
     invalidate: boardInvalidation(projectId),
     mutationFn: (api, input: { name: string; category: ColumnCategory; iconEmoji?: string | null }) =>
-      api.post<BoardColumnRecord>(`/api/projects/${projectId}/boards/${boardId}/columns`, input),
+      api.post<BoardColumnRecord>(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns`, input),
     onError: onBoardAdminError(projectId),
   })
 
@@ -96,7 +96,7 @@ export const useUpdateColumn = (projectId: string, boardId: string) => {
       category?: ColumnCategory
       position?: number
       stateBindings?: { sourceId: string; externalStateId: string }[]
-    }) => apiClient.patch<BoardColumnRecord>(`/api/projects/${projectId}/boards/${boardId}/columns/${id}`, body),
+    }) => apiClient.patch<BoardColumnRecord>(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns/${id}`, body),
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
     onSuccess: async (updated) => {
       queryClient.setQueryData<BoardRecord[]>(projectKeys.boards(projectId), (boards) =>
@@ -114,7 +114,7 @@ export const useDeleteColumn = (projectId: string, boardId: string) =>
   useApiMutation({
     invalidate: boardInvalidation(projectId),
     mutationFn: (api, columnId: string) =>
-      api.delete<{ ok: true }>(`/api/projects/${projectId}/boards/${boardId}/columns/${columnId}`),
+      api.delete<{ ok: true }>(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns/${columnId}`),
     onError: onBoardAdminError(projectId),
   })
 
@@ -131,7 +131,7 @@ export type BoardWatcherRecord = {
 export const useBoardWatchers = (projectId?: string, boardId?: string) =>
   useApiQuery<BoardWatcherRecord[]>({
     enabled: Boolean(projectId && boardId),
-    path: `/api/projects/${projectId}/boards/${boardId}/watchers`,
+    path: `/api/v1/tasks/projects/${projectId}/boards/${boardId}/watchers`,
     queryKey: projectKeys.boardWatchers(projectId ?? '', boardId ?? ''),
   })
 
@@ -139,7 +139,7 @@ export const useBoardWatchers = (projectId?: string, boardId?: string) =>
 export const useSetBoardWatchers = (projectId: string, boardId: string) =>
   useApiMutation({
     mutationFn: (api, watchers: { kind: 'user' | 'agent'; id: string }[]) =>
-      api.put<BoardWatcherRecord[]>(`/api/projects/${projectId}/boards/${boardId}/watchers`, { watchers }),
+      api.put<BoardWatcherRecord[]>(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/watchers`, { watchers }),
     onSuccess: (records, _v, { queryClient }) => {
       queryClient.setQueryData(projectKeys.boardWatchers(projectId, boardId), records)
     },

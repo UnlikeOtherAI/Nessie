@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   createAnnotationService,
@@ -108,14 +109,14 @@ export const registerKnowledgeCommentRoutes = (
       ...requestIds(request),
     })
 
-  app.get('/api/knowledge-base/pages/:pageId/annotations', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/annotations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(AnnotationListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const viewer = await buildViewer(actorContext)
     const access = await buildPageAccess(actorContext, pageId, viewer, 'read', reply)
     if (!access) return reply
@@ -123,14 +124,14 @@ export const registerKnowledgeCommentRoutes = (
     return createApiResponse(items)
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/comments', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/comments', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateCommentBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const viewer = await buildViewer(actorContext)
     const access = await buildPageAccess(actorContext, pageId, viewer, 'read', reply)
     if (!access) return reply
@@ -143,14 +144,14 @@ export const registerKnowledgeCommentRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/notes', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/notes', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateNoteBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const viewer = await buildViewer(actorContext)
     const access = await buildPageAccess(actorContext, pageId, viewer, 'read', reply)
     if (!access) return reply
@@ -168,14 +169,14 @@ export const registerKnowledgeCommentRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/annotations/:annotationId/replies', async (request, reply) => {
+  app.post('/api/v1/knowledge/annotations/:annotationId/replies', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateReplyBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { annotationId } = request.params as { annotationId: string }
+    const { annotationId } = routeParams(request.params, 'annotationId')
     const viewer = await buildViewer(actorContext)
     const access = await accessForAnnotation(actorContext, annotationId, viewer, 'read', reply)
     if (!access) return reply
@@ -192,14 +193,14 @@ export const registerKnowledgeCommentRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/annotations/:annotationId/reactions', async (request, reply) => {
+  app.post('/api/v1/knowledge/annotations/:annotationId/reactions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(ToggleReactionBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { annotationId } = request.params as { annotationId: string }
+    const { annotationId } = routeParams(request.params, 'annotationId')
     const viewer = await buildViewer(actorContext)
     const access = await accessForAnnotation(actorContext, annotationId, viewer, 'read', reply)
     if (!access) return reply
@@ -226,7 +227,7 @@ export const registerKnowledgeCommentRoutes = (
     // plus per-space write access (canWriteSpace) below.
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { annotationId } = request.params as { annotationId: string }
+    const { annotationId } = routeParams(request.params, 'annotationId')
     const viewer = await buildViewer(actorContext)
     const access = await accessForAnnotation(actorContext, annotationId, viewer, 'write', reply)
     if (!access) return reply
@@ -248,21 +249,21 @@ export const registerKnowledgeCommentRoutes = (
     }
   }
 
-  app.post('/api/knowledge-base/annotations/:annotationId/resolve', (request, reply) =>
+  app.post('/api/v1/knowledge/annotations/:annotationId/resolve', (request, reply) =>
     setState(request, reply, 'resolved'),
   )
-  app.post('/api/knowledge-base/annotations/:annotationId/reopen', (request, reply) =>
+  app.post('/api/v1/knowledge/annotations/:annotationId/reopen', (request, reply) =>
     setState(request, reply, 'open'),
   )
 
-  app.patch('/api/knowledge-base/annotations/:annotationId', async (request, reply) => {
+  app.patch('/api/v1/knowledge/annotations/:annotationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(EditAnnotationBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { annotationId } = request.params as { annotationId: string }
+    const { annotationId } = routeParams(request.params, 'annotationId')
     const viewer = await buildViewer(actorContext)
     const access = await accessForAnnotation(actorContext, annotationId, viewer, 'read', reply)
     if (!access) return reply
@@ -279,12 +280,12 @@ export const registerKnowledgeCommentRoutes = (
     }
   })
 
-  app.delete('/api/knowledge-base/annotations/:annotationId', async (request, reply) => {
+  app.delete('/api/v1/knowledge/annotations/:annotationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { annotationId } = request.params as { annotationId: string }
+    const { annotationId } = routeParams(request.params, 'annotationId')
     const viewer = await buildViewer(actorContext)
     const access = await accessForAnnotation(actorContext, annotationId, viewer, 'read', reply)
     if (!access) return reply

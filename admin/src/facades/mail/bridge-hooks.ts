@@ -25,7 +25,7 @@ export type MailCalendarRsvpResponse = {
 export type ShareMailToChannelResponse = { channelId: string; messageId: string; path: string; threadId: string }
 
 const mailThreadBridgeUrl = ({ accountId, source }: MailAddress, threadId: string, bridge: string): string =>
-  `/api/mail/accounts/${source}/${encodeURIComponent(accountId)}/threads/${encodeURIComponent(threadId)}/${bridge}`
+  `/api/v1/comms/mail/accounts/${source}/${encodeURIComponent(accountId)}/threads/${encodeURIComponent(threadId)}/${bridge}`
 
 export const useCreateTicketFromMail = () =>
   useApiMutation<

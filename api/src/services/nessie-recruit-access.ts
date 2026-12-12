@@ -29,7 +29,7 @@ import { emitAuditEvent } from './audit.js'
  *
  * - an explicit-grant tool (calendars, the browser, email) through the one
  *   explicit-grant writer, `setAgentExplicitToolAccessEntries`, and only by an
- *   organisation owner or admin, as its route (`PATCH /api/mcp/tools/…`)
+ *   organisation owner or admin, as its route (`PATCH /api/v1/integrations/mcp/tools/…`)
  *   requires;
  * - a lent board tool (`lists`) through the agent's tool-policy writer, and
  *   only by someone `assertAgentEditAuthority` lets edit the agent, as the

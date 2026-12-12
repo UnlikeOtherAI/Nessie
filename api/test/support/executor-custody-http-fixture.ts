@@ -84,17 +84,17 @@ export const executorCustodyHttpFixture = async () => {
     } })
   }
   const preparedRegrant = async (targetId: string) => {
-    const prepared = await app.inject({ method: 'POST', url: '/api/executor-access-changes', payload: {
+    const prepared = await app.inject({ method: 'POST', url: '/api/v1/executors/executor-access-changes', payload: {
       executorId: f.executorId, change: { kind: 'private_assignment', action: 'set',
         assignment: { principalKind: 'user', userId: targetId, role: 'admin' } },
     } })
     assert.equal(prepared.statusCode, 200, prepared.body)
     const change = prepared.json().data as { accessChangeId: string; confirmationToken: string }
     const verification = await app.inject({ method: 'POST',
-      url: `/api/executor-access-changes/${change.accessChangeId}/verification`,
+      url: `/api/v1/executors/executor-access-changes/${change.accessChangeId}/verification`,
       payload: { confirmationToken: change.confirmationToken } })
     assert.equal(verification.statusCode, 200, verification.body)
-    const confirmed = await app.inject({ method: 'POST', url: `/api/executor-access-changes/${change.accessChangeId}/confirm`,
+    const confirmed = await app.inject({ method: 'POST', url: `/api/v1/executors/executor-access-changes/${change.accessChangeId}/confirm`,
       payload: { confirmationToken: change.confirmationToken,
         ssoVerification: { challengeId: verification.json().data.challengeId, code: '123456' } } })
     assert.equal(confirmed.statusCode, 200, confirmed.body)

@@ -7,7 +7,7 @@
     "heading": "Nessie je s obje strane",
     "intro": "Vrijedi biti precizan, jer se te dvije polovice lako zamijene i žive na namjerno različitim putanjama.",
     "items": [
-      "<strong>Prema van.</strong> Nessie je MCP <em>klijent</em>. Povezujete poslužitelje koje netko drugi vodi, a alati koje oni izlažu postaju alati koje vaši agenti mogu koristiti. Površina za upravljanje je <code>/api/mcp/*</code>.",
+      "<strong>Prema van.</strong> Nessie je MCP <em>klijent</em>. Povezujete poslužitelje koje netko drugi vodi, a alati koje oni izlažu postaju alati koje vaši agenti mogu koristiti. Površina za upravljanje je <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Prema unutra.</strong> Nessie je također MCP <em>poslužitelj</em>. Agent koji radi negdje drugdje — Claude Code ili Codex na računalu razvojnog programera — može pozivati vaše ploče i dokumente. Ta krajnja točka je <code>POST /mcp</code>, namjerno izvan <code>/api</code>, pa dva suprotna značenja nisu jedan segment putanje jedno od drugoga."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Stavka kataloga</strong> je definicija poslužitelja — njegovo ime, prijenos, način autentifikacije. Napisana je jednom i može se dijeliti.",
         "<strong>Instanca</strong> je ta stavka instalirana u jednom opsegu, s vjerodajnicama kojima dopire do poslužitelja. Za bilo koju aplikaciju možete povezati onoliko instanci koliko vam je potrebno — kroz više timova ili unutar iste publike."
       ],
-      "appStore": "Otvorite <strong>Aplikacije</strong> da biste pronašli aplikaciju i upravljali njezinim vezama. Operateri mogu čitati temeljne unose i instance na adresama <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
-      "discovery": "Ako poslužitelja još nema u katalogu, <code>POST /api/mcp/discover</code> prima URL i vraća što poslužitelj govori o sebi, a <code>POST /api/mcp/library/import</code> povlači stavku iz javne knjižnice poslužitelja. Veza pri prvom pokretanju također se može stvoriti izravno iz URL-a pomoću <code>POST /api/apps/custom</code>."
+      "appStore": "Otvorite <strong>Aplikacije</strong> da biste pronašli aplikaciju i upravljali njezinim vezama. Operateri mogu čitati temeljne unose i instance na adresama <code>/api/v1/integrations/mcp/catalog</code> i <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Ako poslužitelja još nema u katalogu, <code>POST /api/v1/integrations/mcp/discover</code> prima URL i vraća što poslužitelj govori o sebi, a <code>POST /api/v1/integrations/mcp/library/import</code> povlači stavku iz javne knjižnice poslužitelja. Veza pri prvom pokretanju također se može stvoriti izravno iz URL-a pomoću <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Prijenosi",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Kako se Nessie autentificira kod poslužitelja",
       "methods": "Stavka kataloga deklarira jednu od pet metoda: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ili <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> je umetanje zaglavlja, a stavka kaže koje zaglavlje i koji prefiks — pa su <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> i <code>X-Auth-Token: Token …</code> sve ista metoda različito postavljena. Sam ključ se jednom zalijepi pomoću <code>POST /api/mcp/instances/:instanceId/secret</code> i nikad se više ne može pročitati; nijedan odgovor s ruta instanci ne sadrži referencu na vjerodajnicu.",
-      "oauth": "<code>oauth2</code> dolazi u dva oblika. Poslužitelj s fiksnim krajnjim točkama ima ih u svojoj stavci kataloga. Poslužitelj koji objavljuje standardne metapodatke ne treba ništa postaviti: Nessie čita dokumente zaštićenog resursa i poslužitelja za autorizaciju i sam sebi izrađuje klijenta kroz dinamičku registraciju klijenta ili kroz dokument metapodataka ID-a klijenta koji objavljuje na svojoj well-known putanji. U oba slučaja rukovanje je <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, zatim preusmjeravanje pružatelja natrag na <code>GET /api/mcp/oauth/callback</code>. Token stanja se koristi jednom, čuva se u bazi i vrijedi deset minuta, a PKCE se uvijek koristi.",
+      "apiKey": "<code>api_key</code> je umetanje zaglavlja, a stavka kaže koje zaglavlje i koji prefiks — pa su <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> i <code>X-Auth-Token: Token …</code> sve ista metoda različito postavljena. Sam ključ se jednom zalijepi pomoću <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> i nikad se više ne može pročitati; nijedan odgovor s ruta instanci ne sadrži referencu na vjerodajnicu.",
+      "oauth": "<code>oauth2</code> dolazi u dva oblika. Poslužitelj s fiksnim krajnjim točkama ima ih u svojoj stavci kataloga. Poslužitelj koji objavljuje standardne metapodatke ne treba ništa postaviti: Nessie čita dokumente zaštićenog resursa i poslužitelja za autorizaciju i sam sebi izrađuje klijenta kroz dinamičku registraciju klijenta ili kroz dokument metapodataka ID-a klijenta koji objavljuje na svojoj well-known putanji. U oba slučaja rukovanje je <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, zatim preusmjeravanje pružatelja natrag na <code>GET /api/mcp/oauth/callback</code>. Token stanja se koristi jednom, čuva se u bazi i vrijedi deset minuta, a PKCE se uvijek koristi.",
       "personal": "Jedno pravilo iznenađuje ljude: ni vlasnik organizacije ne može priložiti osobni ili OAuth token nekome drugome. Dijeljena vjerodajnica moguća je samo za stavku s API ključem koja je kao takva potvrđena; sve drugo se odbija. Vjerodajnica koja pripada osobi ostaje vjerodajnica te osobe."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Kapije odobrenja na pozivima alata",
-      "body": "Neki pozivi alata zaustavljaju se i čekaju osobu. Kad to učine, pokretanje ne propada: poziv se zamrzava — ime alata, hash njegovih argumenata i dovoljno stanja za nastavak — a zahtjev za odobrenje pojavljuje se na <code>/api/approvals</code> da mu netko odgovori. Nastavak je idempotentan, pa dupli odobrenje ne može pokrenuti poziv dvaput. Osoba koja odlučuje vidi ograničen sažetak onoga što se traži; točni argumenti i izvorno pokretanje ostaju na poslužiteljskoj strani.",
+      "body": "Neki pozivi alata zaustavljaju se i čekaju osobu. Kad to učine, pokretanje ne propada: poziv se zamrzava — ime alata, hash njegovih argumenata i dovoljno stanja za nastavak — a zahtjev za odobrenje pojavljuje se na <code>/api/v1/workflows/approvals</code> da mu netko odgovori. Nastavak je idempotentan, pa dupli odobrenje ne može pokrenuti poziv dvaput. Osoba koja odlučuje vidi ograničen sažetak onoga što se traži; točni argumenti i izvorno pokretanje ostaju na poslužiteljskoj strani.",
       "intro": "Postoje dvije različite kapije, a konfiguriraju se različito.",
       "items": [
         "<strong>Strukturalne kapije</strong> svojstvo su određenih ugrađenih alata i nisu podesive. Slanje pošte iz sandučića agenta ili iz povezanog sandučića, slanje Gmail nacrta, odspajanje računa pošte, stvaranje, promjena ili otkazivanje događaja u kalendaru te radnja u pregledniku koja bi pisala na stranicu na kojoj preglednik nije prijavljen — sve su tako ograničene. Dobivaju prozor od 24 sata za odgovor, a ne uobičajenih 30 minuta.",

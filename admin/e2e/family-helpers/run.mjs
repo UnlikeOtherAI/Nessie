@@ -49,10 +49,10 @@ try {
     return text ? JSON.parse(text).data : null
   }
   // A clean shelf: every family helper an earlier run added goes.
-  for (const recruit of (await request('/api/recruits')).recruits) {
-    if (recruit.hiredAgentId) await request(`/api/agents/${recruit.hiredAgentId}?deleteDocuments=true`, 'DELETE')
+  for (const recruit of (await request('/api/v1/agents/recruits')).recruits) {
+    if (recruit.hiredAgentId) await request(`/api/v1/agents/${recruit.hiredAgentId}?deleteDocuments=true`, 'DELETE')
   }
-  const listed = (await request('/api/recruits')).recruits.map((recruit) => recruit.key)
+  const listed = (await request('/api/v1/agents/recruits')).recruits.map((recruit) => recruit.key)
   assert.deepEqual(listed, FAMILY_KEYS, 'a family is offered the family helpers, and not the work recruit')
   check('the family shelf lists the nine helpers and no work recruit')
 
@@ -104,7 +104,7 @@ try {
     const { context, page } = await open({ width: 1280 })
     await goto(page, '/family/helpers?tab=add')
     await expectTitle(page, en.title)
-    const before = await request('/api/recruits')
+    const before = await request('/api/v1/agents/recruits')
     if (before.recruits.every((recruit) => !recruit.available)) {
       await page.locator('.family-helper-note', { hasText: en.store.notReady }).first().waitFor()
       assert.equal(await page.locator('[data-testid^="family-helper-add-"]').count(), 0)
@@ -144,7 +144,7 @@ try {
     assert.ok(!(await page.url()).includes('tab=add'), 'adding returns to Your helpers')
     check(`${width} px: a parent adds helpers from Add a helper and sees them under Your helpers`)
 
-    const hired = Object.fromEntries((await request('/api/recruits')).recruits
+    const hired = Object.fromEntries((await request('/api/v1/agents/recruits')).recruits
       .filter((recruit) => recruit.hiredAgentId).map((recruit) => [recruit.key, recruit.hiredAgentId]))
     const newName = phone ? 'Lingvo' : 'Dotty'
     await page.getByTestId(`family-helper-rename-${hired[adding]}`).click()
@@ -165,7 +165,7 @@ try {
     await page.getByRole('dialog').waitFor({ state: 'detached' })
     await shot(page, `${width}-your-helpers-after`)
 
-    const opened = page.waitForResponse((response) => response.url().endsWith('/api/channels/conversations')
+    const opened = page.waitForResponse((response) => response.url().endsWith('/api/v1/messaging/channels/conversations')
       && response.request().method() === 'POST')
     await page.getByTestId(`family-helper-chat-${hired[adding]}`).click()
     const response = await opened

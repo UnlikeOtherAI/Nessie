@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../../lib/request-input.js'
 import { announceAppConnectionRequest } from '../../services/app-connection-announce.js'
 import { settleAppConnectionRequest } from '../../services/app-connection-continuation.js'
 import { createHash } from 'node:crypto'
@@ -209,7 +210,7 @@ export const registerMcpOAuthRoutes = (
     env: process.env,
   })
 
-  app.post('/api/mcp/instances/:instanceId/oauth/start', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/instances/:instanceId/oauth/start', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // Brute-force guard on state minting: caps state-token sprays per IP.
@@ -225,7 +226,7 @@ export const registerMcpOAuthRoutes = (
       return reply
     }
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     const instance = await getInstance(
       prisma,
       actorContext.tenant.organizationId,
@@ -306,12 +307,7 @@ export const registerMcpOAuthRoutes = (
     ) {
       return reply
     }
-    const query = request.query as {
-      code?: string
-      state?: string
-      error?: string
-      error_description?: string
-    }
+    const query = scalarQuery.parse(request.query)
     if (query.error !== undefined) {
       // Never echo `query.error` or `query.error_description` back to the
       // client — both are attacker-controllable via the upstream provider URL.

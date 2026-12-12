@@ -81,7 +81,7 @@ export const loadBuiltinApps = async (
 
 /**
  * The caller's own accounts behind each built-in app, read through the same
- * ownership predicate as Connected accounts (`GET /api/accounts`): the
+ * ownership predicate as Connected accounts (`GET /api/v1/identity/accounts`): the
  * caller's own, in the selected team only. Nothing is copied; with no team
  * selected nothing is connected.
  */

@@ -6,7 +6,7 @@ One server search answers every search box and the agent's own search tools
 - **Contract:** `packages/schemas/src/entity-ref.ts` (`OBJECT_KINDS`,
   `EntityRef`, `EntityCard`, the exhaustive `KINDS` record and its inverse
   `parseEntityPath`) and `packages/schemas/src/entity-search.ts`
-  (`GET /api/search`, `EntitySearchResponse`, `SearchCoverageEntry`,
+  (`GET /api/v1/messaging/search`, `EntitySearchResponse`, `SearchCoverageEntry`,
   `SEARCH_KIND_CAPABILITIES`).
 - **Service:** `packages/retrieval/src/entity-search.ts` (`searchEntities`).
   It normalises the text (NFC), takes out exact references (`<kind>:<id>`, a
@@ -24,11 +24,11 @@ One server search answers every search box and the agent's own search tools
   | --- | --- | --- |
   | Assistant `ticket_search` | `worker/src/run/pa-tools/ticket-search.ts` → `searchProjectTasks({ textMode: 'any' })` → `listTicketTextMatches` | `any`, coverage leads the keyset order |
   | MCP `nessie_task_search` | `api/src/mcp/tools/task-search.ts` → `searchTasksForUser(…, 'any')` → `searchProjectTasks` | `any`, coverage leads the keyset order |
-  | Ticket pickers and epic list | `GET /api/tasks/search` (`api/src/routes/tasks.ts`) → `searchTasksForUser(…, 'all')` → `TicketSearchPicker`, `useEpicTickets` | `all`, keyset order |
+  | Ticket pickers and epic list | `GET /api/v1/tasks/search` (`api/src/routes/tasks.ts`) → `searchTasksForUser(…, 'all')` → `TicketSearchPicker`, `useEpicTickets` | `all`, keyset order |
   | Shared search and `agent_list` agents | `agent-list.ts` (`searchEntitledAgents` → `matchNamedRows`) | `any`, coverage before field-weighted score |
   | Shared search and `people_search` people | `team-people-search.ts` (`searchTeamPeople` → `matchNamedRows`) | `any`, coverage before field-weighted score |
   | Shared search projects | `project-directory.ts` (`searchAdmittedProjects` → `matchNamedRows`) | `any`, coverage before field-weighted score |
-  | Project directory lookup box | `GET /api/projects/search` → `listProjectDirectory` → `searchAdmittedProjects({ mode: 'all' })` | `all` |
+  | Project directory lookup box | `GET /api/v1/tasks/projects/search` → `listProjectDirectory` → `searchAdmittedProjects({ mode: 'all' })` | `all` |
   | App Store search box and shared-search `app` kind | `packages/mcp-manage/src/apps/app-search.ts` (`searchStoreApps`) | `any` (`buildLexicalTsQuery`), `simple \|\| english`, coverage before `ts_rank_cd` |
   | Agent Store search box | `packages/team-admin/src/agent-store/catalogue/search.ts` (`searchAgentListings`) | `any` (`buildLexicalTsQuery`), `simple \|\| english`, coverage before `ts_rank_cd` |
 
@@ -42,7 +42,7 @@ One server search answers every search box and the agent's own search tools
   take the same admitted path as any other hit, and cards are admitted again
   at materialisation. Restricted passages are omitted rather than quoted.
 - **Browser:** `admin/src/facades/search/hooks.ts` (`useEntitySearch`). One
-  `GET /api/search` per settled query (250 ms debounce). The top bar asks
+  `GET /api/v1/messaging/search` per settled query (250 ms debounce). The top bar asks
   local kinds only, four per kind; `/search` asks every offered kind, with a
   "More" button per kind that pages one kind through its sealed continuation.
   Cards render through `KINDS` (`SearchKindSection`, `EntityCardRow`).

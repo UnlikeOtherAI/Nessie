@@ -34,15 +34,15 @@ const triggers: AgentTriggerRecord[] = [
 ]
 
 const enabledScenario = () => new URLSearchParams(location.search).get('scenario') === 'visibility'
-const pathOf = (id: string) => `/api/triggers/${id}`
+const pathOf = (id: string) => `/api/v1/workflows/triggers/${id}`
 
 export const visibilityGet = (url: URL): unknown => {
   if (!enabledScenario()) return undefined
-  if (url.pathname === '/api/triggers') return triggers.slice()
-  if (url.pathname === `/api/agents/${AGENT}/triggers`) {
+  if (url.pathname === '/api/v1/workflows/triggers') return triggers.slice()
+  if (url.pathname === `/api/v1/workflows/agents/${AGENT}/triggers`) {
     return triggers.filter(trigger => url.searchParams.get('state') !== 'live' || !trigger.done)
   }
-  if (url.pathname === `/api/agents/${AGENT}/triggers/done`) {
+  if (url.pathname === `/api/v1/workflows/agents/${AGENT}/triggers/done`) {
     return triggers.filter(trigger => trigger.done).map(trigger => ({ trigger, lastOutcome: 'completed' }))
   }
   return triggers.find(trigger => pathOf(trigger.id) === url.pathname)
@@ -78,7 +78,7 @@ const ISSUED_SECRET = 'ntk_0123456789abcdef0123456789abcdef'
 /** The one response that shows a webhook secret. The record keeps only that it exists. */
 export const visibilityIssueSecret = (path: string): { secret: string } | undefined => {
   if (!enabledScenario()) return undefined
-  const id = /^\/api\/triggers\/([^/]+)\/webhook-secret$/.exec(path)?.[1]
+  const id = /^\/api\/v1\/workflows\/triggers\/([^/]+)\/webhook-secret$/.exec(path)?.[1]
   const trigger = triggers.find(item => item.id === id)
   if (!trigger || trigger.type !== 'webhook' || trigger.hasWebhookSigningSecret) return undefined
   trigger.hasWebhookApiKey = true

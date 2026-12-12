@@ -24,7 +24,7 @@ export const SkillImportDialog = ({ onClose }: { onClose: () => void }) => {
   const view = async () => {
     setPending(true); setError('')
     try {
-      const result = await api.post<z.infer<typeof Preview>>('/api/platform-skills/import/preview', { commit },
+      const result = await api.post<z.infer<typeof Preview>>('/api/v1/agents/platform-skills/import/preview', { commit },
         undefined, Preview)
       setPreview(result); setSelected(result.skills.map(skill => skill.slug))
     } catch { setError(t('importError')) } finally { setPending(false) }
@@ -33,7 +33,7 @@ export const SkillImportDialog = ({ onClose }: { onClose: () => void }) => {
     if (!preview) return
     setPending(true); setError('')
     try {
-      await api.post('/api/platform-skills/import', { commit: preview.commit, slugs: selected })
+      await api.post('/api/v1/agents/platform-skills/import', { commit: preview.commit, slugs: selected })
       await queries.invalidateQueries({ queryKey: platformSkillKeys.all }); onClose()
     } catch { setError(t('importError')) } finally { setPending(false) }
   }

@@ -50,14 +50,14 @@ async function until(callback, timeout) {
 
 async function syntheticSession(owner) {
   const login = { email: 'seal-' + randomUUID().slice(0, 8) + '@example.test', password: randomUUID() + 'Aa1!' }
-  await request(owner, '/api/users', { ...login, displayName: 'Synthetic Freight Operator', role: 'admin' })
+  await request(owner, '/api/v1/identity/users', { ...login, displayName: 'Synthetic Freight Operator', role: 'admin' })
   const session = await request(undefined, '/api/auth/session', login)
   assert.equal(session.me.user.email, login.email)
   return { token: session.token, userId: session.me.user.id }
 }
 
 async function save(token, projectId, content, channelId) {
-  const saved = await request(token, '/api/thoughts', { content, projectId, importance: 1,
+  const saved = await request(token, '/api/v1/agents/thoughts', { content, projectId, importance: 1,
     ...(channelId ? { channelId, audienceType: 'channel' } : { audienceType: 'user' }) })
   assert(saved.content === content && saved.memoryType === 'semantic' && saved.embeddingFailed === false)
   return saved.id
@@ -67,8 +67,8 @@ try {
   const dev = await request(undefined, '/api/auth/dev-login')
   assert.match(dev.me.user.email, /@example\.(test|invalid)$/u)
   const controlOwner = await syntheticSession(dev.token)
-  const teams = await request(controlOwner.token, '/api/teams')
-  const projects = await request(controlOwner.token, '/api/projects')
+  const teams = await request(controlOwner.token, '/api/v1/identity/teams')
+  const projects = await request(controlOwner.token, '/api/v1/tasks/projects')
   const team = teams.find(row => row.projectIds?.length)
   const project = projects.find(row => team?.projectIds?.includes(row.id))
   assert(team && project)
@@ -83,13 +83,13 @@ try {
     stage = 'seed'
     const actor = await syntheticSession(dev.token)
     const token = actor.token
-    const room = await request(token, '/api/channels', { label: 'Aisle ' + randomUUID().slice(0, 8),
+    const room = await request(token, '/api/v1/messaging/channels', { label: 'Aisle ' + randomUUID().slice(0, 8),
       teamId: team.id, projectId: project.id, visibility: 'protected' })
-    const agent = await request(token, '/api/agents', { name: 'Dispatch ' + randomUUID().slice(0, 8),
+    const agent = await request(token, '/api/v1/agents', { name: 'Dispatch ' + randomUUID().slice(0, 8),
       role: 'Warehouse dispatch assistant', effort: 'low', visibility: 'team',
       systemPrompt: baseInstructions + (arms[arm] === 'scoped' ? '\n' + scopedInstructions : '') })
-    await request(token, '/api/agents/' + agent.id + '/bindings', { channelId: room.id })
-    assert.equal((await request(token, '/api/agents/' + agent.id + '/memory', { enabled: true }, 'PUT')).enabled, true)
+    await request(token, '/api/v1/agents/' + agent.id + '/bindings', { channelId: room.id })
+    assert.equal((await request(token, '/api/v1/agents/' + agent.id + '/memory', { enabled: true }, 'PUT')).enabled, true)
     const thread = await db.thread.findFirstOrThrow({ where: { channelId: room.id, agentId: null }, select: { id: true } })
     const specimen = cases[history]
     const ids = {}
@@ -102,7 +102,7 @@ try {
     stage = 'post'
     activate('active.json', { key, ids, protectedId, channelId: room.id, threadId: thread.id })
     const start = new Date()
-    const posted = await request(token, '/api/threads/' + thread.id + '/messages', {
+    const posted = await request(token, '/api/v1/messaging/threads/' + thread.id + '/messages', {
       content: specimen.query, clientMessageId: randomUUID(), agentMentions: [{ type: 'agent', agentId: agent.id }],
     })
     const messageId = posted.message?.id

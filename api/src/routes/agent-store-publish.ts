@@ -47,7 +47,7 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
   const { prisma } = deps
   const detail = (value: unknown) => createApiResponse(AgentStoreVersionDetailSchema.parse(value))
 
-  app.get('/api/agents/:agentId/store/inventory', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/store/inventory', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, AgentParamsSchema)
     if (!input) return reply
     return handle(reply, async () => createApiResponse(
@@ -55,7 +55,7 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     ))
   })
 
-  app.post('/api/agents/:agentId/store/versions', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/store/versions', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, AgentParamsSchema)
     if (!input) return reply
     const body = parseInput(AgentStoreDraftBodySchema, request.body, reply)
@@ -66,13 +66,13 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     })
   })
 
-  app.get('/api/agent-store/versions/:versionId', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/versions/:versionId', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, VersionParamsSchema)
     if (!input) return reply
     return handle(reply, async () => detail(await getVersionDetail(prisma, store, input.actor, input.params.versionId)))
   })
 
-  app.patch('/api/agent-store/versions/:versionId', async (request, reply) => {
+  app.patch('/api/v1/agents/agent-store/versions/:versionId', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, VersionParamsSchema)
     if (!input) return reply
     const body = parseInput(AgentStoreVersionPatchSchema, request.body, reply)
@@ -81,7 +81,7 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
       detail(await patchVersion(prisma, store, input.actor, input.params.versionId, body)))
   })
 
-  app.delete('/api/agent-store/versions/:versionId', async (request, reply) => {
+  app.delete('/api/v1/agents/agent-store/versions/:versionId', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, VersionParamsSchema)
     if (!input) return reply
     return handle(reply, async () => {
@@ -90,14 +90,14 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     })
   })
 
-  app.post('/api/agent-store/versions/:versionId/prepare', async (request, reply) => {
+  app.post('/api/v1/agents/agent-store/versions/:versionId/prepare', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, VersionParamsSchema)
     if (!input) return reply
     return handle(reply, async () =>
       detail(await prepareVersionAgain(prisma, store, input.actor, input.params.versionId)))
   })
 
-  app.post('/api/agent-store/versions/:versionId/publish', async (request, reply) => {
+  app.post('/api/v1/agents/agent-store/versions/:versionId/publish', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, VersionParamsSchema)
     if (!input) return reply
     return handle(reply, async () => {
@@ -106,7 +106,7 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     })
   })
 
-  app.post('/api/agent-store/versions/:versionId/take-back', async (request, reply) => {
+  app.post('/api/v1/agents/agent-store/versions/:versionId/take-back', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, VersionParamsSchema)
     if (!input) return reply
     return handle(reply, async () => {
@@ -115,7 +115,7 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     })
   })
 
-  app.get('/api/agent-store/versions/:versionId/items/:itemId', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/versions/:versionId/items/:itemId', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, ItemParamsSchema)
     if (!input) return reply
     return handle(reply, async () => createApiResponse(AgentStoreVersionItemDetailSchema.parse(
@@ -123,7 +123,7 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
     )))
   })
 
-  app.patch('/api/agent-store/versions/:versionId/items/:itemId', async (request, reply) => {
+  app.patch('/api/v1/agents/agent-store/versions/:versionId/items/:itemId', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, ItemParamsSchema)
     if (!input) return reply
     const body = parseInput(AgentStoreItemPatchSchema, request.body, reply)
@@ -132,7 +132,7 @@ export const registerAgentStorePublishRoutes = (app: FastifyInstance, deps: Rout
       detail(await patchItem(prisma, store, input.actor, input.params.versionId, input.params.itemId, body)))
   })
 
-  app.put('/api/agent-store/versions/:versionId/findings/:findingId/decision', async (request, reply) => {
+  app.put('/api/v1/agents/agent-store/versions/:versionId/findings/:findingId/decision', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, FindingParamsSchema)
     if (!input) return reply
     const body = parseInput(AgentStoreFindingDecisionBodySchema, request.body, reply)

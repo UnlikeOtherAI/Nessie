@@ -10,7 +10,7 @@ export async function verifyReturnedReceipt(browser, origin) {
   try {
     const page = await employee.newPage()
     const review = await bookkeeper.newPage()
-    const capabilities = ['/api/finance/clients/capabilities', '/api/finance/payroll/setup', '/api/finance/access']
+    const capabilities = ['/api/v1/finance/clients/capabilities', '/api/v1/finance/payroll/setup', '/api/v1/finance/access']
       .map(path => page.waitForResponse(response => new URL(response.url()).pathname === path))
     await page.goto(origin + '/api/finance-journey/employee')
     await page.waitForURL(origin + '/finance')
@@ -68,7 +68,7 @@ export async function verifyReturnedReceipt(browser, origin) {
     }
 
     const reviewCount = () => review.evaluate(async () => {
-      const response = await fetch('/api/finance/expense-review/count', { headers: {
+      const response = await fetch('/api/v1/finance/expense-review/count', { headers: {
         Authorization: 'Bearer ' + localStorage.getItem('nessie.admin.token'),
       } })
       return (await response.json()).data.pending
@@ -87,7 +87,7 @@ export async function verifyReturnedReceipt(browser, origin) {
     await review.getByText(corrected, { exact: true }).first().waitFor()
     await review.goto(origin + '/finance/live/cash/receipts')
     await review.getByRole('button', { name: `Receipts to check (${pending - 1})`, exact: true }).waitFor()
-    const status = await page.evaluate(async () => (await fetch('/api/finance/expense-review/count', {
+    const status = await page.evaluate(async () => (await fetch('/api/v1/finance/expense-review/count', {
       headers: { Authorization: 'Bearer ' + localStorage.getItem('nessie.admin.token') },
     })).status)
     assert.equal(status, 403)

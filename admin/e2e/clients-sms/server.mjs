@@ -120,7 +120,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         return json({ token, me: await getMe() })
       }
       if (path === '/api/auth/me') return json(await getMe())
-      if (path === '/api/team/members' && req.method === 'GET') {
+      if (path === '/api/v1/identity/team/members' && req.method === 'GET') {
         const me = await getMe()
         res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
         res.end(JSON.stringify({ data: { items: [
@@ -131,20 +131,20 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         ], permissions: {} }, meta: { hasMore: false, nextCursor: null, prevCursor: null } }))
         return
       }
-      if (telephoneReview && path === '/api/statuses' && req.method === 'GET') return json([])
-      if (telephoneReview && path === '/api/settings/scoped' && req.method === 'GET') return json({ settings: [] })
-      if (telephoneReview && path === '/api/organizations/current' && req.method === 'GET') {
+      if (telephoneReview && path === '/api/v1/identity/statuses' && req.method === 'GET') return json([])
+      if (telephoneReview && path === '/api/v1/workflows/settings/scoped' && req.method === 'GET') return json({ settings: [] })
+      if (telephoneReview && path === '/api/v1/identity/organizations/current' && req.method === 'GET') {
         return json({ id: '22222222-2222-4222-8222-222222222222', name: 'Sample organisation',
           logoAttachmentId: null, nameManagedExternally: true, theme: null,
           administration: { status: 'allowed' } })
       }
-      if (telephoneReview && path.startsWith('/api/voice/telephone/profile')) {
+      if (telephoneReview && path.startsWith('/api/v1/comms/voice/telephone/profile')) {
         telephoneCalls.push({ path, method: req.method, body })
         const profile = () => ({ phone: telephone })
-        if (path === '/api/voice/telephone/profile' && req.method === 'GET') {
+        if (path === '/api/v1/comms/voice/telephone/profile' && req.method === 'GET') {
           return json({ ...profile(), canVerify: telephoneSenderReady })
         }
-        if (path === '/api/voice/telephone/profile' && req.method === 'POST') {
+        if (path === '/api/v1/comms/voice/telephone/profile' && req.method === 'POST') {
           telephone = { number: telephone?.number ?? null, pendingNumber: body.number,
             verifiedAt: telephone?.verifiedAt ?? null, visibility: telephone?.visibility ?? 'private' }
           return json(profile())
@@ -164,19 +164,19 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           telephone = { ...telephone, visibility: body.visibility }
           return json(profile())
         }
-        if (path === '/api/voice/telephone/profile' && req.method === 'DELETE') {
+        if (path === '/api/v1/comms/voice/telephone/profile' && req.method === 'DELETE') {
           telephone = null
           return json(profile())
         }
         throw Object.assign(new Error('Telephone action unavailable.'), { status: 409 })
       }
-      if (path === '/api/voice/telephone/usage' && req.method === 'GET') {
+      if (path === '/api/v1/comms/voice/telephone/usage' && req.method === 'GET') {
         return json({ month: url.searchParams.get('month'), people: voiceCalls.length ? [{
           subject: 'alex-uoa-subject', calls: voiceCalls.length, connectedSeconds: 61,
           billedMinutes: 2, phoneCredits: '1.5', unsettledCalls: 0,
         }] : [] })
       }
-      if (path === '/api/voice/telephone/calls') {
+      if (path === '/api/v1/comms/voice/telephone/calls') {
         if (req.method === 'GET') return json({ calls: voiceCalls })
         if (req.method === 'POST') {
           const source = sms.state.numbers.find((number) => number.id === body.numberId)
@@ -193,7 +193,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           return json({ id: call.id, state: call.status })
         }
       }
-      const callPath = /^\/api\/voice\/telephone\/calls\/([^/]+)\/(history|transfer|end)$/.exec(path)
+      const callPath = /^\/api\/v1\/comms\/voice\/telephone\/calls\/([^/]+)\/(history|transfer|end)$/.exec(path)
       if (callPath) {
         const call = voiceCalls.find((entry) => entry.id === callPath[1])
         if (!call) throw Object.assign(new Error('Call not found.'), { status: 404 })
@@ -215,24 +215,24 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           return json({ id: call.id, status: call.status })
         }
       }
-      if (path.startsWith('/api/sms/endpoints/') && path.endsWith('/inbox-access') && req.method === 'POST') {
+      if (path.startsWith('/api/v1/comms/sms-administration/endpoints/') && path.endsWith('/inbox-access') && req.method === 'POST') {
         return json({ id: sms.state.numbers[0].id })
       }
-      if (path === '/api/agents' || path === '/api/agents/all') return json(session.teamId === teamId ? [{
+      if (path === '/api/v1/agents' || path === '/api/v1/agents/all') return json(session.teamId === teamId ? [{
         id: agentId, teamId, name: 'Alex · client assistant', role: 'Client support', status: 'idle', visibility: 'team',
         lastActivityAt: now, todosEnabled: true, createdAt: now, updatedAt: now, channelIds: [],
       }] : [])
-      if (path.startsWith('/api/agents/') && path.endsWith('/avatar')) return route.fulfill({ status: 204 })
+      if (path.startsWith('/api/v1/agents/') && path.endsWith('/avatar')) return route.fulfill({ status: 204 })
       // The organisation's billing region, as the API relays UOA's view (docs/standards/customer-billing.md).
-      if (path === '/api/billing/capability') return json({ canManageBilling: ['owner', 'admin'].includes(session.role),
+      if (path === '/api/v1/billing-platform/billing/capability') return json({ canManageBilling: ['owner', 'admin'].includes(session.role),
 
           canReadTeamUsage: false, canReadStatement: false, scope: { organisationId: 'sms-review-org', teamId: session.teamId,
           tokenVersion: 1, userId: 'sms-review-user' } })
-      if (path === '/api/billing/region') return json(sms.billingRegion(req.method, body, session.role))
-      if (path.startsWith('/api/sms/')) return json(await sms.handle({
+      if (path === '/api/v1/billing-platform/billing/region') return json(sms.billingRegion(req.method, body, session.role))
+      if (path.startsWith('/api/v1/comms/sms-administration/')) return json(await sms.handle({
         path, method: req.method, body, ...session, origin: publicOrigin, query: url.searchParams,
       }))
-      if (path === '/api/teams') return json(sms.state.teams.map((team) => ({ ...team,
+      if (path === '/api/v1/identity/teams') return json(sms.state.teams.map((team) => ({ ...team,
         projectId: clients.base.ids.mailbox, callProvider: 'jitsi', createdAt: now,
         memberCount: 1, externallyManaged: true,
         callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false } })))

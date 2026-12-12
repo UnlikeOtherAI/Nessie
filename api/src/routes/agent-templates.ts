@@ -80,7 +80,7 @@ export const registerAgentTemplateRoutes = (
   // would hold and what would stay behind, then the ZIP itself. Whoever may
   // publish the agent to the Agent Store may download it.
   for (const part of ['summary', 'zip'] as const) {
-    app.get(`/api/agents/:agentId/package${part === 'summary' ? '/summary' : ''}`, async (request, reply) => {
+    app.get(`/api/v1/agents/:agentId/package${part === 'summary' ? '/summary' : ''}`, async (request, reply) => {
       const actor = requireActorContext(request, reply)
       if (!actor) return reply
       const params = parseInput(AgentParamsSchema, request.params, reply, 'params')
@@ -97,7 +97,7 @@ export const registerAgentTemplateRoutes = (
     })
   }
 
-  app.get('/api/agent-templates', async (request, reply) => {
+  app.get('/api/v1/agents/agent-templates', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     try {
@@ -107,7 +107,7 @@ export const registerAgentTemplateRoutes = (
 
   // An uploaded package becomes its key's working copy and its safety check
   // starts at once. Nothing a team is offered changes until it is published.
-  app.post('/api/agent-templates/import', async (request, reply) => {
+  app.post('/api/v1/agents/agent-templates/import', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const file = await request.file()
@@ -124,7 +124,7 @@ export const registerAgentTemplateRoutes = (
     } catch (error) { return sendTemplateError(reply, error) }
   })
 
-  app.get('/api/agent-templates/:key', async (request, reply) => {
+  app.get('/api/v1/agents/agent-templates/:key', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
@@ -134,7 +134,7 @@ export const registerAgentTemplateRoutes = (
     } catch (error) { return sendTemplateError(reply, error) }
   })
 
-  app.put('/api/agent-templates/:key', async (request, reply) => {
+  app.put('/api/v1/agents/agent-templates/:key', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
@@ -148,7 +148,7 @@ export const registerAgentTemplateRoutes = (
   })
 
   for (const [action, run] of [['check', checkAgentTemplate], ['publish', publishAgentTemplate]] as const) {
-    app.post(`/api/agent-templates/:key/${action}`, async (request, reply) => {
+    app.post(`/api/v1/agents/agent-templates/:key/${action}`, async (request, reply) => {
       const actor = requireActorContext(request, reply)
       if (!actor) return reply
       const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
@@ -162,7 +162,7 @@ export const registerAgentTemplateRoutes = (
     })
   }
 
-  app.post('/api/agent-templates/:key/withdraw', async (request, reply) => {
+  app.post('/api/v1/agents/agent-templates/:key/withdraw', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
@@ -174,7 +174,7 @@ export const registerAgentTemplateRoutes = (
     } catch (error) { return sendTemplateError(reply, error) }
   })
 
-  app.delete('/api/agent-templates/:key', async (request, reply) => {
+  app.delete('/api/v1/agents/agent-templates/:key', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
@@ -185,7 +185,7 @@ export const registerAgentTemplateRoutes = (
   })
 
   // The working copy as a ZIP, or the definition that ships when nothing is stored here.
-  app.get('/api/agent-templates/:key/package', async (request, reply) => {
+  app.get('/api/v1/agents/agent-templates/:key/package', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
@@ -197,7 +197,7 @@ export const registerAgentTemplateRoutes = (
   })
 
   // One of a template's pictures, for the page that reviews it.
-  app.get('/api/agent-templates/:key/portraits/:memberId/:style', async (request, reply) => {
+  app.get('/api/v1/agents/agent-templates/:key/portraits/:memberId/:style', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(PortraitParamsSchema, request.params, reply, 'params')

@@ -101,7 +101,7 @@ struct AccountsServiceCapabilityForm: View {
     case "team_browser":
       TextField(accountsText("services.dialog.origins"), text: $draft.origins, axis: .vertical).textInputAutocapitalization(.never)
     case "calendar":
-      AccountsLoad(load: { try await api.get("/api/comms/connections") }) { data in
+      AccountsLoad(load: { try await api.get("/api/v1/comms/connections") }) { data in
         Picker(accountsText("services.dialog.calendarAccount"), selection: $draft.account) {
           Text(accountsText("services.dialog.chooseAccount")).tag("")
           ForEach(data["connections"].items.filter { $0["provider"].text == "google" }, id: \.id) {
@@ -114,7 +114,7 @@ struct AccountsServiceCapabilityForm: View {
         Toggle(accountsText("services.dialog.operationChoices." + op), isOn: membership($draft.operations, op))
       }
     default:
-      AccountsLoad(load: { try await api.get("/api/apps?installed=true") }) { data in
+      AccountsLoad(load: { try await api.get("/api/v1/integrations/apps?installed=true") }) { data in
         Picker(accountsText("services.dialog.app"), selection: $draft.app) {
           Text(accountsText("services.dialog.chooseApp")).tag("")
           ForEach(data["apps"].items, id: \.id) { app in
@@ -123,7 +123,7 @@ struct AccountsServiceCapabilityForm: View {
         }.onChange(of: draft.app) { _, _ in draft.instance = ""; draft.tools = [] }
       }
       if !draft.app.isEmpty {
-        AccountsLoad(load: { try await api.get("/api/apps/" + draft.app) }) { app in
+        AccountsLoad(load: { try await api.get("/api/v1/integrations/apps/" + draft.app) }) { app in
           Picker(accountsText("services.dialog.connection"), selection: $draft.instance) {
             Text(accountsText("services.dialog.chooseAccount")).tag("")
             ForEach(app["connections"].items, id: \.id) { Text($0.label).tag($0.id) }

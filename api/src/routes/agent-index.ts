@@ -1,3 +1,4 @@
+import { scalarQuery } from '../lib/request-input.js'
 import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -19,7 +20,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
   const { prisma, requireActorContext } = deps
   // Identity-only tombstones keep historical references named without making
   // retired agents selectable or exposing another team's private agents.
-  app.get('/api/agents/retired-identities', async (request, reply) => {
+  app.get('/api/v1/agents/retired-identities', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const scope = await prepareAgentEntitlementScope(prisma, {
@@ -40,7 +41,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
   // made a phone wait for every agent's bindings, latest run and message before
   // it could show the selected agent, and one failed list read blanked the page.
   // Use exactly the list's entitlement and projection for this id.
-  app.get('/api/agents/:agentId', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(z.object({ agentId: z.string().uuid() }), request.params, reply, 'params')
@@ -58,7 +59,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
     return createApiResponse(schema.parse(agent))
   })
 
-  app.get('/api/agents', async (request, reply) => {
+  app.get('/api/v1/agents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -75,7 +76,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
     // under its Personal / Global tabs. Every other caller omits it and gets the
     // unchanged non-system list.
     const includeSystemManaged =
-      (request.query as { scope?: string }).scope === 'all'
+      scalarQuery.parse(request.query).scope === 'all'
     const listQuery = parseInput(PaginationParamsSchema.extend({
       listTab: z.enum(['mine', 'shared', 'built-in']).optional(),
     }), request.query, reply)

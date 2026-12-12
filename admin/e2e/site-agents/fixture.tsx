@@ -38,10 +38,10 @@ Object.assign(window, { __siteAgentsFixture: { rows, writes } })
 
 const client = {
   get: async (path: string) => {
-    if (path === '/api/site-agents') return rows
+    if (path === '/api/v1/comms/site-agents') return rows
     if (path.endsWith('/host-identity')) return null
-    if (path.startsWith('/api/site-agents/')) {
-      return rows.find((row) => row.id === path.slice('/api/site-agents/'.length))
+    if (path.startsWith('/api/v1/comms/site-agents/')) {
+      return rows.find((row) => row.id === path.slice('/api/v1/comms/site-agents/'.length))
     }
     throw new Error(`Unexpected fixture read: ${path}`)
   },

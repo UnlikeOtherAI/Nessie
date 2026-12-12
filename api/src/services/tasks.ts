@@ -289,7 +289,7 @@ export const getTaskDetail = async (
 
 /**
  * The person's ticket list with filters (pickers, an epic's tickets, the
- * search box's ticket section until it reads `GET /api/search`, and
+ * search box's ticket section until it reads `GET /api/v1/messaging/search`, and
  * `nessie_task_search`). It deliberately accepts only the caller's entitled
  * project ids in the selected team: generic task visibility also includes
  * projectless and personally owned work, neither of which has this surface's

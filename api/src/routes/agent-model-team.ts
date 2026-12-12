@@ -21,8 +21,8 @@ export const AgentModelTeamQuerySchema = z.object({
 
 /**
  * The team a model picker answers for: the agent's own when `agentId` names
- * one the caller may see, else the session's. `GET /api/agents/models` and
- * `GET /api/inference/model-tiers` both read it, so the options and the levels
+ * one the caller may see, else the session's. `GET /api/v1/agents/models` and
+ * `GET /api/v1/inference/model-tiers` both read it, so the options and the levels
  * laid over them always describe the same team.
  *
  * An agent the caller may not see is answered `404 AGENT_NOT_FOUND` — the same

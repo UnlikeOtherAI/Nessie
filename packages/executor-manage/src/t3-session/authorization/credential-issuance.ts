@@ -26,7 +26,7 @@ export const connectT3Environment = async (
   const access = input.access ?? 'read'
   const endpoint = t3EnvironmentEndpoint(publicOrigin, input.routeKey)
   const proof = input.proof ? await verifyT3Dpop({ proof: input.proof, method: 'POST',
-    publicUrl: new URL(`/api/t3/environments/${encodeURIComponent(input.routeKey)}/connect`, publicOrigin).href }) : undefined
+    publicUrl: new URL(`/api/v1/executors/t3/environments/${encodeURIComponent(input.routeKey)}/connect`, publicOrigin).href }) : undefined
   await pruneT3Credentials(prisma)
   return prisma.$transaction(async tx => {
     await lockT3HumanAuthorityRows(tx, [human])
@@ -67,7 +67,7 @@ export const renewT3EnvironmentCredential = async (
   }
   const proof = target.proof ? await verifyT3Dpop({ proof: target.proof, method: 'POST',
     expectedThumbprint: snapshot.proofKeyThumbprint,
-    publicUrl: new URL(`/api/t3/environments/${encodeURIComponent(target.routeKey)}/credentials/${target.familyId}/renew`,
+    publicUrl: new URL(`/api/v1/executors/t3/environments/${encodeURIComponent(target.routeKey)}/credentials/${target.familyId}/renew`,
       target.publicOrigin).href }) : undefined
   if (snapshot.proofKeyThumbprint && !proof) throw new T3EnvironmentError('T3_ENVIRONMENT_PROOF_MISMATCH')
   return prisma.$transaction(async tx => {

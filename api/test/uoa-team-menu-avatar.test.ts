@@ -122,21 +122,21 @@ test('team picker requires an exact UOA original and never trusts copied local m
     try {
       const memberResponse = await app.inject({
         method: 'GET',
-        url: `/api/teams/${memberTeamId}/avatar`,
+        url: `/api/v1/identity/teams/${memberTeamId}/avatar`,
       })
       assert.equal(memberResponse.statusCode, 403)
       assert.deepEqual(calls, [])
 
       const crossOrgMemberResponse = await app.inject({
         method: 'GET',
-        url: `/api/teams/${otherOrgTeamId}/avatar`,
+        url: `/api/v1/identity/teams/${otherOrgTeamId}/avatar`,
       })
       assert.equal(crossOrgMemberResponse.statusCode, 403)
       assert.deepEqual(calls, [])
 
       const nonMemberResponse = await app.inject({
         method: 'GET',
-        url: `/api/teams/${otherTeamId}/avatar`,
+        url: `/api/v1/identity/teams/${otherTeamId}/avatar`,
       })
       assert.equal(nonMemberResponse.statusCode, 404)
       assert.equal(nonMemberResponse.json().error.code, 'AVATAR_NOT_FOUND')

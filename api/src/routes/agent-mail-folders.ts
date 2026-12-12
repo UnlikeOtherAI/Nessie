@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { AgentMailboxSenderBodySchema } from '@nessie/schemas'
 import { addMailboxSender, AgentMailboxError, listMailboxSenders, removeMailboxSender } from '@nessie/team-admin'
@@ -19,10 +20,10 @@ export const registerAgentMailFolderRoutes = (app: FastifyInstance, deps: RouteD
     ({ actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver })
 
   for (const action of ACTIONS) {
-    app.post(`/api/agents/:agentId/mailbox/messages/:messageId/${action}`, async (request, reply) => {
+    app.post(`/api/v1/comms/agents/:agentId/mailbox/messages/:messageId/${action}`, async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)
       if (!actor) return reply
-      const { agentId, messageId } = request.params as { agentId: string; messageId: string }
+      const { agentId, messageId } = routeParams(request.params, 'agentId', 'messageId')
       const mailbox = await manageableMailboxForAgent(deps.prisma, mailboxViewer(actor, agentId), access(actor))
       if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
       const folder = await applyMailboxMessageAction(deps.prisma, { mailboxId: mailbox.id, messageId, action })
@@ -33,14 +34,14 @@ export const registerAgentMailFolderRoutes = (app: FastifyInstance, deps: RouteD
       return reply.send(createApiResponse({ messageId, folder }))
     })
   }
-  app.get('/api/agents/:agentId/mailbox/search', async (request, reply) => {
+  app.get('/api/v1/comms/agents/:agentId/mailbox/search', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const input = mailboxViewer(actor, agentId)
     const mailbox = await readableMailboxForAgent(deps.prisma, input, access(actor))
     if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-    const query = request.query as { q?: string }
+    const query = scalarQuery.parse(request.query)
     const results = await searchMailboxMessages(deps.prisma, deps.sharedModelClient, {
       mailboxId: mailbox.id, query: typeof query.q === 'string' ? query.q : '', actor,
     })
@@ -54,21 +55,21 @@ export const registerAgentMailFolderRoutes = (app: FastifyInstance, deps: RouteD
   // Who may email the agent besides its team, and who never may. Managing the
   // lists is managing the mailbox; reading them is not offered to readers,
   // because the addresses are other people's correspondence.
-  app.get('/api/agents/:agentId/mailbox/senders', async (request, reply) => {
+  app.get('/api/v1/comms/agents/:agentId/mailbox/senders', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const mailbox = await manageableMailboxForAgent(deps.prisma, mailboxViewer(actor, agentId), access(actor))
     if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     return reply.send(createApiResponse(await listMailboxSenders(deps.prisma, mailbox.id)))
   })
   for (const method of ['post', 'delete'] as const) {
-    app[method]('/api/agents/:agentId/mailbox/senders', async (request, reply) => {
+    app[method]('/api/v1/comms/agents/:agentId/mailbox/senders', async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)
       if (!actor) return reply
       const body = parseInput(AgentMailboxSenderBodySchema, request.body, reply)
       if (!body) return reply
-      const { agentId } = request.params as { agentId: string }
+      const { agentId } = routeParams(request.params, 'agentId')
       const mailbox = await manageableMailboxForAgent(deps.prisma, mailboxViewer(actor, agentId), access(actor))
       if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
       try {

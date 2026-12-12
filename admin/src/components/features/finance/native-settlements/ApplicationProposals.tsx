@@ -76,7 +76,7 @@ export function ApplicationProposals({ context, proposalId, filter, canUse, onCo
   const { ledgerId } = context
   const review = useFinanceProposalReview({
     key: ['application-proposals', ledgerId, filter], proposalId,
-    listPath: withQueryParams('/api/finance/native/allocations/proposals', { ledgerId }),
+    listPath: withQueryParams('/api/v1/finance/native/allocations/proposals', { ledgerId }),
     schema: FinanceNativeApplicationProposalSchema,
     matches: row => row.review.ledgerId === ledgerId
       && (!filter || sameFinanceReference(filter.client, row.review.debtor)),

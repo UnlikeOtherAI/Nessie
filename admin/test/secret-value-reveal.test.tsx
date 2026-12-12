@@ -57,7 +57,7 @@ test('Show asks to sign in again, comes back with the value, and the value hides
   const api = {
     post: async (path: string, body: unknown) => {
       posts.push({ body, path })
-      if (path === '/api/secrets/reveal-verification') {
+      if (path === '/api/v1/workflows/secrets/reveal-verification') {
         verified = (body as { currentPassword?: string }).currentPassword === 'right'
         if (!verified) throw new ApiClientError('That password is not right.', 'SECRET_REVEAL_VERIFICATION_FAILED', 403)
         return { method: 'password', verifiedUntil: new Date(Date.now() + 300_000).toISOString() }
@@ -138,7 +138,7 @@ test('Show asks to sign in again, comes back with the value, and the value hides
     assert.deepEqual(clipboard, [VALUE], 'Copy puts it on the clipboard')
     assert.equal(shown(), null, 'and never draws it')
     assert.equal(button('Copy the password for Broadband').textContent, 'Copied')
-    assert.equal(posts.filter((post) => post.path === '/api/secrets/sec_ref/reveal').length, 4,
+    assert.equal(posts.filter((post) => post.path === '/api/v1/workflows/secrets/sec_ref/reveal').length, 4,
       'every Show and Copy asks the server again; nothing is kept')
     assert.equal(queryClient.getMutationCache().getAll().some((mutation) => JSON.stringify(mutation.state.data ?? '')
       .includes(VALUE)), false, 'no mutation keeps the value')

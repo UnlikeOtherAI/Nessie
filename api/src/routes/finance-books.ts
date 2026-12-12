@@ -16,7 +16,7 @@ import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { verifyFinanceProposalOrigin } from './finance-proposals.js'
 import type { RouteDeps } from './types.js'
 
-const Base = '/api/finance/books/connections/:connectionId'
+const Base = '/api/v1/finance/books/connections/:connectionId'
 const Params = z.object({ connectionId: z.string().uuid(), proposalId: z.string().uuid().optional() }).strict()
 const Empty = z.object({}).strict()
 /** Provider identity, review and decisions use the person's own signed Apps session. */

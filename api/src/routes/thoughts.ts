@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -10,7 +11,7 @@ import {
   SearchThoughtsBodySchema,
 } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { checkThoughtAudienceAccess } from '../services/thought-audience-access.js'
 import {
   resolveThoughtCaptureAudience,
@@ -30,7 +31,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return thoughtService
   }
 
-  app.post('/api/thoughts', async (request, reply) => {
+  app.post('/api/v1/agents/thoughts', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -110,7 +111,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return reply.code(201).send(createApiResponse(result))
   })
 
-  app.post('/api/thoughts/search', async (request, reply) => {
+  app.post('/api/v1/agents/thoughts/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -178,7 +179,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
   })
 
-  app.put('/api/thoughts/:id/outcome', async (request, reply) => {
+  app.put('/api/v1/agents/thoughts/:id/outcome', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -196,7 +197,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const outputAudience = resolveThoughtOutputAudience(actorContext)
     if (!outputAudience.audience) {
       return sendApiError(reply, 400, 'INVALID_MEMORY_AUDIENCE', outputAudience.error)
@@ -223,10 +224,10 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       actorId: actorContext.actor.actorId,
     })
 
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
-  app.put('/api/thoughts/recalls/:id/signal', async (request, reply) => {
+  app.put('/api/v1/agents/thoughts/recalls/:id/signal', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -244,7 +245,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const updated = await ts.recordRecallSignal({
       recallId: id,
       organizationId: actorContext.tenant.organizationId,
@@ -256,13 +257,13 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return sendApiError(reply, 404, 'THOUGHT_RECALL_NOT_FOUND', 'Thought recall not found')
     }
 
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
   // A verifier's verdict on one memory a run applied (docs/standards/agent-memories.md
   // → "Use"). Platform super-admin only: the learning evaluation harness signs in
   // as one; an ordinary member's evidence is their next turn or a reaction.
-  app.put('/api/thoughts/recalls/:id/outcome', async (request, reply) => {
+  app.put('/api/v1/agents/thoughts/recalls/:id/outcome', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply
@@ -271,7 +272,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const decided = await ts.recordRecallOutcome({
       reportAs: actorContext,
       organizationId: actorContext.tenant.organizationId,
@@ -285,10 +286,10 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return sendApiError(reply, 409, 'THOUGHT_RECALL_NOT_DECIDABLE',
         'No applied memory without an outcome has this recall id')
     }
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
-  app.post('/api/thoughts/:id/link', async (request, reply) => {
+  app.post('/api/v1/agents/thoughts/:id/link', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -306,7 +307,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const outputAudience = resolveThoughtOutputAudience(actorContext)
     if (!outputAudience.audience) {
       return sendApiError(reply, 400, 'INVALID_MEMORY_AUDIENCE', outputAudience.error)
@@ -352,7 +353,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return reply.code(201).send(createApiResponse({ linkId }))
   })
 
-  app.get('/api/experience/stats', async (request, reply) => {
+  app.get('/api/v1/agents/experience/stats', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -361,7 +362,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const actorId = (request.query as { actorId?: string }).actorId ?? null
+    const actorId = scalarQuery.parse(request.query).actorId ?? null
 
     const stats = await ts.experienceStats(
       actorContext.tenant.organizationId,

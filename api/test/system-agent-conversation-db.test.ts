@@ -308,7 +308,7 @@ dbTest('the Personal Assistant resolves to its own DM, and built-ins are listed 
     assert.equal(outcome.channel.defaultThreadId, pa.threadId)
 
     // The address book reads `dmAddressable` off the same list the picker
-    // fetches (`GET /api/agents?scope=all`), for a plain member.
+    // fetches (`GET /api/v1/agents?scope=all`), for a plain member.
     const listed = await listAgentsForUser(prisma, memberUserId, organizationId, teamId, false, true)
     const addressable = listed.filter((agent) => agent.dmAddressable === true)
     // Derived from the registry rather than hard-coded, so adding a global

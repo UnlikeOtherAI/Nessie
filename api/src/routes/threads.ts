@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -23,7 +24,7 @@ import {
   ToggleMessageReactionBodySchema,
   UpdateThreadMessageBodySchema,
 } from '../contracts/messaging.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { softDeleteMessage, updateMessage } from '../services/message-edit.js'
 import {
   listThreadMessages,
@@ -57,13 +58,13 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   registerThreadReminderRoutes(app, deps)
   registerUnreadDirectMessageRoutes(app, deps)
 
-  app.get('/api/threads/:threadId/messages', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/messages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
@@ -120,13 +121,13 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // Both routes gate on thread visibility exactly like the SSE stream route
   // below, then require the run to belong to that thread — a run from another
   // thread is indistinguishable from a missing one.
-  app.get('/api/threads/:threadId/thinking', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/thinking', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
@@ -154,13 +155,13 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     )
   })
 
-  app.get('/api/threads/:threadId/runs/:runId/thinking', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/runs/:runId/thinking', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId, runId } = request.params as { threadId: string; runId: string }
+    const { threadId, runId } = routeParams(request.params, 'threadId', 'runId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
@@ -211,13 +212,13 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(RunThinkingLogSchema.parse(log))
   })
 
-  app.post('/api/threads/:threadId/read', async (request, reply) => {
+  app.post('/api/v1/messaging/threads/:threadId/read', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
@@ -272,16 +273,16 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       event: 'thread.read',
     })
 
-    return reply.code(200).send(createApiResponse({ ok: true }))
+    return reply.code(200).send(acknowledge())
   })
 
-  app.post('/api/threads/:threadId/messages/:messageId/reactions', async (request, reply) => {
+  app.post('/api/v1/messaging/threads/:threadId/messages/:messageId/reactions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId, messageId } = request.params as { threadId: string; messageId: string }
+    const { threadId, messageId } = routeParams(request.params, 'threadId', 'messageId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
@@ -328,20 +329,17 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     return reply
       .code(reaction.kind === 'created' ? 201 : 200)
-      .send(createApiResponse({ ok: true }))
+      .send(acknowledge())
   })
 
   // ─── sp-messaging slice: edit + soft-delete ──────────────────────────────
-  app.patch('/api/threads/:threadId/messages/:messageId', async (request, reply) => {
+  app.patch('/api/v1/messaging/threads/:threadId/messages/:messageId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId, messageId } = request.params as {
-      threadId: string
-      messageId: string
-    }
+    const { threadId, messageId } = routeParams(request.params, 'threadId', 'messageId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
@@ -449,16 +447,13 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(ThreadMessageRecordSchema.parse(record))
   })
 
-  app.delete('/api/threads/:threadId/messages/:messageId', async (request, reply) => {
+  app.delete('/api/v1/messaging/threads/:threadId/messages/:messageId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId, messageId } = request.params as {
-      threadId: string
-      messageId: string
-    }
+    const { threadId, messageId } = routeParams(request.params, 'threadId', 'messageId')
     const thread = await findThreadForUser(
       prisma,
       threadId,

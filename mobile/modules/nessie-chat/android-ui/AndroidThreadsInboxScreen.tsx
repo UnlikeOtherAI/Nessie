@@ -59,7 +59,7 @@ export function AndroidThreadsInboxScreen({
       if (unreadOnly) params.set('unread', 'true')
       if (cursor) params.set('cursor', cursor)
       const qs = params.toString()
-      const data = record(await api.get(`/api/channels/inbox/threads${qs ? `?${qs}` : ''}`))
+      const data = record(await api.get(`/api/v1/messaging/channels/inbox/threads${qs ? `?${qs}` : ''}`))
       const items = records(data.items)
       setUnreadTotal(number(data.unreadTotal))
       setNextCursor(data.hasMore === true ? text(data.nextCursor) || undefined : undefined)
@@ -144,7 +144,7 @@ export function AndroidThreadsInboxScreen({
     setMarkingRows(prev => new Set(prev).add(root))
     try {
       const lastReadMessageId = byId(record(row.latestReply))
-      await api.request(`/api/threads/${urlId(threadId)}/read`, 'POST', {
+      await api.request(`/api/v1/messaging/threads/${urlId(threadId)}/read`, 'POST', {
         rootMessageId: root,
         ...(lastReadMessageId ? { lastReadMessageId } : {}),
       })
@@ -167,7 +167,7 @@ export function AndroidThreadsInboxScreen({
     hapticSelection()
     setMarkingAll(true)
     try {
-      await api.request('/api/channels/inbox/mark-read', 'POST', { scope: 'threads' })
+      await api.request('/api/v1/messaging/channels/inbox/mark-read', 'POST', { scope: 'threads' })
       setRows(current => unreadOnly ? [] : current.map(item => ({ ...item, unread: false })))
       setUnreadTotal(0)
     } catch (error) {

@@ -7,7 +7,7 @@
     "heading": "Nessie ndodhet në të dy anët e saj",
     "intro": "Kjo vlen të thuhet saktë, sepse dy pjesët ngatërrohen lehtë dhe jetojnë në shtigje qëllimisht të ndryshme.",
     "items": [
-      "<strong>Dalës.</strong> Nessie është një <em>klient</em> MCP. Ju lidhni servera që i drejton dikush tjetër, dhe mjetet që ekspozojnë bëhen mjete që mund t’i përdorin agjentët tuaj. Sipërfaqja e menaxhimit është <code>/api/mcp/*</code>.",
+      "<strong>Dalës.</strong> Nessie është një <em>klient</em> MCP. Ju lidhni servera që i drejton dikush tjetër, dhe mjetet që ekspozojnë bëhen mjete që mund t’i përdorin agjentët tuaj. Sipërfaqja e menaxhimit është <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Hyrës.</strong> Nessie është gjithashtu një <em>server</em> MCP. Një agjent që ekzekutohet diku tjetër — Claude Code ose Codex në kompjuterin e një zhvilluesi — mund të thërrasë në tabelat dhe dokumentet tuaja. Ai endpoint është <code>POST /mcp</code>, jashtë <code>/api</code> qëllimisht, që dy kuptimet e kundërta të mos jenë vetëm një segment shtigji larg njëri-tjetrit."
     ]
   },
@@ -37,8 +37,8 @@
         "Një <strong>hyrje katalogu</strong> është përkufizimi i një serveri — emri, transporti i tij, si vërtetohet. Shkruhet një herë dhe mund të ndahet.",
         "Një <strong>instancë</strong> është ajo hyrje e instaluar në një fushëveprim, me kredencialet që e arrijnë. Për çdo aplikacion mund të lidhni aq instanca sa ju duhen — në ekipe të ndryshme ose brenda së njëjtës audiencë."
       ],
-      "appStore": "Hapni <strong>Aplikacionet</strong> për të gjetur një listim dhe për të menaxhuar lidhjet e tij. Operatorët mund të lexojnë hyrjet dhe instancat bazë te <code>/api/mcp/catalog</code> dhe <code>/api/mcp/instances</code>.",
-      "discovery": "Nëse një server nuk është ende në katalog, <code>POST /api/mcp/discover</code> merr një URL dhe lexon ç’thotë serveri për vetveten, dhe <code>POST /api/mcp/library/import</code> tërheq një hyrje nga biblioteka publike e serverëve. Një lidhje e parë mund të krijohet edhe direkt nga një URL me <code>POST /api/apps/custom</code>."
+      "appStore": "Hapni <strong>Aplikacionet</strong> për të gjetur një listim dhe për të menaxhuar lidhjet e tij. Operatorët mund të lexojnë hyrjet dhe instancat bazë te <code>/api/v1/integrations/mcp/catalog</code> dhe <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Nëse një server nuk është ende në katalog, <code>POST /api/v1/integrations/mcp/discover</code> merr një URL dhe lexon ç’thotë serveri për vetveten, dhe <code>POST /api/v1/integrations/mcp/library/import</code> tërheq një hyrje nga biblioteka publike e serverëve. Një lidhje e parë mund të krijohet edhe direkt nga një URL me <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Transportet",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Si vërteton Nessie veten te serveri",
       "methods": "Një hyrje katalogu deklaron një nga pesë metodat: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ose <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> është injektim kokash, dhe hyrja thotë cilën kokë dhe cilin prefiks — kështu që <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> dhe <code>X-Auth-Token: Token …</code> janë e njëjta metodë e konfiguruar ndryshe. Çelësi vetë ngjitet një herë me <code>POST /api/mcp/instances/:instanceId/secret</code> dhe nuk lexohet kurrë më; asnjë përgjigje nga rrugët e instancës nuk mban një referencë kredenciali.",
-      "oauth": "<code>oauth2</code> vjen në dy forma. Një server me endpoint-e fikse i ka ato në hyrjen e katalogut të tij. Një server që publikon metadata standarde nuk ka nevojë për asgjë të konfiguruar: Nessie lexon dokumentet e burimit të mbrojtur dhe të serverit të autorizimit, dhe krijon vetë një klient përmes regjistrimit dinamik të klientit, ose përmes dokumentit të metadatave të ID-së së klientit që publikon te shtegu i vet well-known. Në të dyja rastet, shtrëngimi i duarve është <code>POST /api/mcp/instances/:instanceId/oauth/start</code> dhe pastaj ridrejtimi i ofruesit përsëri te <code>GET /api/mcp/oauth/callback</code>. Tokeni i gjendjes përdoret një herë, mbahet në bazën e të dhënave dhe vlen për dhjetë minuta, dhe PKCE përdoret gjithmonë.",
+      "apiKey": "<code>api_key</code> është injektim kokash, dhe hyrja thotë cilën kokë dhe cilin prefiks — kështu që <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> dhe <code>X-Auth-Token: Token …</code> janë e njëjta metodë e konfiguruar ndryshe. Çelësi vetë ngjitet një herë me <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> dhe nuk lexohet kurrë më; asnjë përgjigje nga rrugët e instancës nuk mban një referencë kredenciali.",
+      "oauth": "<code>oauth2</code> vjen në dy forma. Një server me endpoint-e fikse i ka ato në hyrjen e katalogut të tij. Një server që publikon metadata standarde nuk ka nevojë për asgjë të konfiguruar: Nessie lexon dokumentet e burimit të mbrojtur dhe të serverit të autorizimit, dhe krijon vetë një klient përmes regjistrimit dinamik të klientit, ose përmes dokumentit të metadatave të ID-së së klientit që publikon te shtegu i vet well-known. Në të dyja rastet, shtrëngimi i duarve është <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> dhe pastaj ridrejtimi i ofruesit përsëri te <code>GET /api/mcp/oauth/callback</code>. Tokeni i gjendjes përdoret një herë, mbahet në bazën e të dhënave dhe vlen për dhjetë minuta, dhe PKCE përdoret gjithmonë.",
       "personal": "Një rregull habit njerëzit: edhe një pronar i organizatës nuk mund t’i bashkëngjitë një token personal ose OAuth dikujt tjetër. Një kredencial i përbashkët është i mundshëm vetëm për një hyrje me çelës API që është vlerësuar si e tillë; çdo gjë tjetër refuzohet. Një kredencial që i përket një personi mbetet kredencial që i përket atij personi."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Pengesat e miratimit te thirrjet e mjeteve",
-      "body": "Disa thirrje mjetesh ndalen dhe presin një person. Kur ndodh kjo, ekzekutimi nuk dështon: thirrja ngrihet — emri i mjetit, një hash i argumenteve të tij dhe mjaft gjendje për ta rifilluar — dhe një kërkesë miratimi shfaqet te <code>/api/approvals</code> që dikush ta përgjigjë. Rifillimi është idempotent, kështu që një miratim i dyfishtë nuk mund ta ekzekutojë thirrjen dy herë. Personi që vendos sheh një përmbledhje të kufizuar të asaj që kërkohet; argumentet e saktë dhe ekzekutimi burimor mbeten në server.",
+      "body": "Disa thirrje mjetesh ndalen dhe presin një person. Kur ndodh kjo, ekzekutimi nuk dështon: thirrja ngrihet — emri i mjetit, një hash i argumenteve të tij dhe mjaft gjendje për ta rifilluar — dhe një kërkesë miratimi shfaqet te <code>/api/v1/workflows/approvals</code> që dikush ta përgjigjë. Rifillimi është idempotent, kështu që një miratim i dyfishtë nuk mund ta ekzekutojë thirrjen dy herë. Personi që vendos sheh një përmbledhje të kufizuar të asaj që kërkohet; argumentet e saktë dhe ekzekutimi burimor mbeten në server.",
       "intro": "Ekzistojnë dy pengesa të ndryshme, dhe konfigurohen ndryshe.",
       "items": [
         "<strong>Pengesat strukturore</strong> janë veti e disa mjeteve të integruara dhe nuk konfigurohen. Dërgimi i postës nga kutia postare e një agjenti ose nga një kuti e lidhur, dërgimi i një drafti Gmail, shkëputja e një llogarie emaili, krijimi, ndryshimi ose anulimi i një ngjarjeje kalendarike, dhe një veprim shfletuesi që do të shkruante në një faqe ku shfletuesi nuk është i kyçur, të gjitha kontrollohen në këtë mënyrë. Ato kanë një dritare 24-orëshe për t’u përgjigjur, jo 30 minutat e zakonshme.",

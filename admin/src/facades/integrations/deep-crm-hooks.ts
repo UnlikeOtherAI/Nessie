@@ -35,9 +35,9 @@ export {
   deepCrmToolGroupsKeyPrefix,
 }
 
-export const DEEP_CRM_AGENT_TOOLS_PATH = '/api/integrations/products/deep-crm/agent-tools'
-export const DEEP_CRM_TOOL_GROUPS_PATH = '/api/integrations/products/deep-crm/tool-groups'
-export const DEEP_CRM_SYNC_PATH = '/api/integrations/products/deep-crm/sync'
+export const DEEP_CRM_AGENT_TOOLS_PATH = '/api/v1/integrations/products/deep-crm/agent-tools'
+export const DEEP_CRM_TOOL_GROUPS_PATH = '/api/v1/integrations/products/deep-crm/tool-groups'
+export const DEEP_CRM_SYNC_PATH = '/api/v1/integrations/products/deep-crm/sync'
 /** The Access tab anchor that opens the agent's DeepCRM section (`ToolPicker`). */
 export const DEEP_CRM_TOOLS_ANCHOR = 'agent-tool-deep-crm'
 
@@ -121,7 +121,7 @@ export const useResolveDeepCrmApproval = () =>
   useApiMutation<unknown, { id: string; note: string; resolution: 'approved' | 'rejected' }>({
     invalidateOnSettled: [approvalKeys.all],
     mutationFn: (apiClient, input) =>
-      apiClient.post(`/api/approvals/${input.id}/resolve`, {
+      apiClient.post(`/api/v1/workflows/approvals/${input.id}/resolve`, {
         resolution: input.resolution,
         ...(input.note.trim() ? { note: input.note.trim() } : {}),
       }),

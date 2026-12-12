@@ -107,7 +107,7 @@ The calendar has one more doorway where a person meets it: Settings › Connecte
 accounts › Email and a family's Calendar show **Allow calendar** and **Allow
 changes** for a Microsoft account (`CalendarSharingPanel`), and the calendar
 tools' words point there. Every doorway starts the same consent
-(`useAuthorizeCommsConnection`, `POST /api/comms/connections/microsoft/start`
+(`useAuthorizeCommsConnection`, `POST /api/v1/comms/connections/microsoft/start`
 with `capabilities` and `connectionId`).
 
 ## Tools, approvals and disclosure

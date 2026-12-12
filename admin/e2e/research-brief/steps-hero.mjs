@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
  * admin could not read.
  */
 
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 const RUNNING = '50000000-0000-4000-8000-000000000006'
 const HIDDEN = '50000000-0000-4000-8000-000000000009'
 const CANCEL_UNREACHED = 'DeepWater could not be reached, so this research was not cancelled. Try again in a few minutes.'

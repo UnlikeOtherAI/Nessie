@@ -158,7 +158,7 @@ A computer whose owner proof is missing, expired, revoked or from an older
 token epoch cannot resolve its team names or serve personal plans. Its page
 shows the pairing owner, and nobody else, a Confirm notice. Confirming is the
 owner's explicit act from any live sign-in of their own: `POST
-/api/executors/:executorId/owner-confirmation` requires that sign-in's live
+/api/v1/executors/:executorId/owner-confirmation` requires that sign-in's live
 custody (a sign-in, never a program's grant) for the same UOA person,
 organisation and team, verifies it against UOA exactly as a pairing claim does,
 and requires the computer's pairing team to be the selected one. The sign-in
@@ -194,9 +194,9 @@ only. UOA provides their current names and invitation details at read time.
 
 ## Organisation settings and start intents
 
-Nessie exposes live owner/admin status at `GET /api/organizations/current/sso`
+Nessie exposes live owner/admin status at `GET /api/v1/identity/organizations/current/sso`
 and obtains a one-purpose UOA management URL through
-`POST /api/organizations/current/sso/management-continuation`. Only UOA's live
+`POST /api/v1/identity/organizations/current/sso/management-continuation`. Only UOA's live
 `manage_sso` capability enables that action. The returned URL must use the
 configured UOA origin and exact `/auth` management-entry query: source config
 URL, `flow=organisation_management`, exact organization ID, random S256 challenge
@@ -269,8 +269,8 @@ in that order, as before (`api/test/request-admission-round-trips.test.ts`).
 A GET or HEAD without an Upgrade header may then rely on a decision this
 instance already holds, until UOA's `recheck_by` (at most thirty minutes from
 the read). So may a write that only records the caller's own presence: a route
-marked `presenceOnly` (`/api/presence/heartbeat`,
-`/api/push-surfaces/heartbeat`) is admitted like a read and is never given an
+marked `presenceOnly` (`/api/v1/identity/presence/heartbeat`,
+`/api/v1/identity/push-surfaces/heartbeat`) is admitted like a read and is never given an
 answer to render from. A person whom UOA revoked or demoted can keep **reading** for that
 long. It ends sooner on every replica when a revocation event revokes the
 custody row (which revokes the session in the same transaction, so the

@@ -403,13 +403,13 @@ dbTest('HTTP setup requires Origin and JSON and ordinary members only see redact
     try {
       const denied = await app.inject({
         method: 'POST',
-        url: `/api/hubspot-sync/${f.team.id}/runs`,
+        url: `/api/v1/comms/hubspot-sync/${f.team.id}/runs`,
         payload: {},
       })
       assert.equal(denied.statusCode, 403)
       const bad = await app.inject({
         method: 'PUT',
-        url: `/api/hubspot-sync/${f.team.id}/config`,
+        url: `/api/v1/comms/hubspot-sync/${f.team.id}/config`,
         headers: { origin: 'https://app.example.test' },
         payload: { ...f.config, extra: true },
       })
@@ -417,10 +417,10 @@ dbTest('HTTP setup requires Origin and JSON and ordinary members only see redact
       actor = structuredClone(f.actor)
       actor.actor.roles = ['member']
       actor.actionContext.uoaTeamRoles = { [f.team.externalTeamId!]: 'member' }
-      assert.equal((await app.inject('/api/hubspot-sync')).statusCode, 200)
+      assert.equal((await app.inject('/api/v1/comms/hubspot-sync')).statusCode, 200)
       const member = await app.inject({
         method: 'POST',
-        url: `/api/hubspot-sync/${f.team.id}/runs`,
+        url: `/api/v1/comms/hubspot-sync/${f.team.id}/runs`,
         headers: { origin: 'https://app.example.test' },
         payload: {},
       })

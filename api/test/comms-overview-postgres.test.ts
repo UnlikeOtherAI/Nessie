@@ -44,7 +44,7 @@ const withOverview = async (
 }
 
 const listIds = async (app: ReturnType<typeof Fastify>, query: string): Promise<string[]> => {
-  const response = await app.inject({ method: 'GET', url: `/api/comms/conversations?${query}` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/comms/conversations?${query}` })
   assert.equal(response.statusCode, 200, response.body)
   return response.json().data.conversations.map((row: { id: string }) => row.id)
 }
@@ -53,7 +53,7 @@ databaseTest('every count equals the Inbox list it opens, and hidden conversatio
   await withOverview(async ({ ids, teamA }, app) => {
     for (const teamQuery of ['', `&teamId=${teamA.id}`]) {
       const response = await app.inject({
-        method: 'GET', url: `/api/comms/conversations/counts?${teamQuery.slice(1)}`,
+        method: 'GET', url: `/api/v1/comms/conversations/counts?${teamQuery.slice(1)}`,
       })
       assert.equal(response.statusCode, 200, response.body)
       const counts = response.json().data
@@ -82,13 +82,13 @@ databaseTest('the assignee criterion narrows the list and the counts agree', asy
 databaseTest('a team outside the caller\'s entitlement answers 404 on every read', async () => {
   await withOverview(async ({ teamB }, app) => {
     const paths = [
-      `/api/comms/conversations?teamId=${teamB.id}`,
-      `/api/comms/conversations/counts?teamId=${teamB.id}`,
-      `/api/comms/overview/queue?teamId=${teamB.id}`,
-      `/api/comms/overview/team?teamId=${teamB.id}`,
-      `/api/comms/overview/trend?days=7&tz=UTC&teamId=${teamB.id}`,
-      `/api/comms/overview/lifecycle?teamId=${teamB.id}`,
-      `/api/comms/overview/stages?teamId=${teamB.id}`,
+      `/api/v1/comms/conversations?teamId=${teamB.id}`,
+      `/api/v1/comms/conversations/counts?teamId=${teamB.id}`,
+      `/api/v1/comms/overview/queue?teamId=${teamB.id}`,
+      `/api/v1/comms/overview/team?teamId=${teamB.id}`,
+      `/api/v1/comms/overview/trend?days=7&tz=UTC&teamId=${teamB.id}`,
+      `/api/v1/comms/overview/lifecycle?teamId=${teamB.id}`,
+      `/api/v1/comms/overview/stages?teamId=${teamB.id}`,
     ]
     for (const url of paths) {
       assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404, url)
@@ -105,7 +105,7 @@ databaseTest('the Dashboard queue pages the Inbox order and previews only custom
       { conversationId: ids.mineOldest, kind: 'note', body: 'Internal only',
         occurredAt: new Date('2026-09-27T10:00:00Z'), authorUserId: me.id },
     ] })
-    const open = (await app.inject({ method: 'GET', url: '/api/comms/overview/queue?tab=open' })).json().data
+    const open = (await app.inject({ method: 'GET', url: '/api/v1/comms/overview/queue?tab=open' })).json().data
     assert.deepEqual(open.counts, { open: 5, assigned: 3, unassigned: 2 })
     assert.equal(open.pageCount, 1)
     assert.deepEqual(open.rows.slice(0, 3).map((row: { id: string }) => row.id),
@@ -118,7 +118,7 @@ databaseTest('the Dashboard queue pages the Inbox order and previews only custom
     assert.ok(row.latestMessage.preview.length <= 120 && row.latestMessage.preview.endsWith('…'))
     assert.deepEqual(row.assignee, { userId: me.id, label: 'Me' })
     const unassigned = (await app.inject({
-      method: 'GET', url: '/api/comms/overview/queue?tab=unassigned&page=9',
+      method: 'GET', url: '/api/v1/comms/overview/queue?tab=unassigned&page=9',
     })).json().data
     assert.equal(unassigned.page, 1, 'a page past the end is clamped to the last page')
     assert.deepEqual(unassigned.rows.map((item: { id: string }) => item.id).sort(),
@@ -128,7 +128,7 @@ databaseTest('the Dashboard queue pages the Inbox order and previews only custom
 
 databaseTest('the team card lists the caller\'s Clients teams with open work per person', async () => {
   await withOverview(async ({ me, mate }, app) => {
-    const response = await app.inject({ method: 'GET', url: '/api/comms/overview/team' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/comms/overview/team' })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data.members, [
       { userId: me.id, uoaSub: null, label: 'Me', openAssigned: 2 },
@@ -174,9 +174,9 @@ databaseTest('trend buckets days in the caller\'s zone and excludes no-action cl
     })
     assert.deepEqual(day(utc, '2026-09-20'), { date: '2026-09-20', opened: 1, closed: 0 })
     assert.deepEqual(day(utc, '2026-09-19'), { date: '2026-09-19', opened: 0, closed: 1 })
-    const invalid = await app.inject({ method: 'GET', url: '/api/comms/overview/trend?days=7&tz=Mars/Base' })
+    const invalid = await app.inject({ method: 'GET', url: '/api/v1/comms/overview/trend?days=7&tz=Mars/Base' })
     assert.equal(invalid.statusCode, 400)
-    const unsupported = await app.inject({ method: 'GET', url: '/api/comms/overview/trend?days=9&tz=UTC' })
+    const unsupported = await app.inject({ method: 'GET', url: '/api/v1/comms/overview/trend?days=9&tz=UTC' })
     assert.equal(unsupported.statusCode, 400)
   })
 })

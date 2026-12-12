@@ -142,7 +142,7 @@ try {
       themes: [{ id: '33333333-3333-4333-8333-333333333333', scope: 'team', manifest }],
       organizationDefault: null, teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false,
     })
-    await context.route('**/api/themes', route => route.fulfill({ json: { data: themeCatalog } }))
+    await context.route('**/api/v1/identity/themes', route => route.fulfill({ json: { data: themeCatalog } }))
     await context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204,
       headers: { 'access-control-allow-origin': '*' } }))
     await context.addInitScript(platform => {

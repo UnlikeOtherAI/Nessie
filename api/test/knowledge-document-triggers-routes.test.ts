@@ -136,7 +136,7 @@ dbTest('the Finder read gives each readable page its newest review, and the door
   const read = async (pageIds: string[]) => {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/knowledge-base/spaces/${space.id}/document-triggers?pageIds=${pageIds.join(',')}`,
+      url: `/api/v1/knowledge/spaces/${space.id}/document-triggers?pageIds=${pageIds.join(',')}`,
     })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: SpaceDocumentTriggersRecord }).data
@@ -169,7 +169,7 @@ dbTest('the Finder read gives each readable page its newest review, and the door
   actor = { ...actor, actor: { actorId: member!.id, actorType: 'user', roles: ['member'] } } as AuthorizedActionContext
   const refused = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/spaces/${space.id}/document-triggers?pageIds=${spec.id}`,
+    url: `/api/v1/knowledge/spaces/${space.id}/document-triggers?pageIds=${spec.id}`,
   })
   assert.equal(refused.statusCode, 403)
 })

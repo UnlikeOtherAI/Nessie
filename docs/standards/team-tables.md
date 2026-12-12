@@ -256,7 +256,7 @@ and no sharing list.
   heap). No agent tool can make that change. Narrowing to a project is an
   ordinary edit.
 - **Emptying the bin is an organisation owner's or admin's**
-  (`POST /api/tables/bin/empty` requires `requireOrgAdmin`). It is the one act
+  (`POST /api/v1/tables/bin/empty` requires `requireOrgAdmin`). It is the one act
   with no undo.
 
 An agent's run (`worker/src/run/pa-tools/table-viewer.ts`):
@@ -450,7 +450,7 @@ with no content; a refused version names who changed the row),
 `NESSIE_TEAM_DATA=off` turns Tables off on a deployment. `GET /api/auth/me`
 answers `features.tables: false` and the admin hides the Tables rows in
 Docs, New → Table and every other doorway, and the Tables addresses answer
-the shared not-found page (`useTablesEnabled`). Every `/api/tables` route
+the shared not-found page (`useTablesEnabled`). Every `/api/v1/tables` route
 answers `not_available` before anything opens a team database. The agent
 tools go too: a run is offered none of the `table_*` builtins (they are in
 its withheld set, `resolveWithheldRunToolIds`, so they never reach its
@@ -468,7 +468,7 @@ mirrors are listed only when Tables are on).
 
 ## Import and export
 
-- **The preview stores nothing.** `POST /api/tables/imports/preview` reads the
+- **The preview stores nothing.** `POST /api/v1/tables/imports/preview` reads the
   header and a sample, proposes a name, a key and a type per column, and
   creates no database and no record. Looking at a file is not using Tables.
 - **The first row is the headings unless the request says not.** The

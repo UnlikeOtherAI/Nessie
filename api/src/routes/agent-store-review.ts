@@ -48,7 +48,7 @@ export const registerAgentStoreReviewRoutes = (app: FastifyInstance, deps: Route
     return (await deps.requireSuperAdmin(input.actor, reply)) ? input : null
   }
 
-  app.get('/api/agent-store/review', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/review', async (request, reply) => {
     const input = await reviewer(request, reply, z.object({}).strict())
     if (!input) return reply
     const query = parseInput(QuerySchema, request.query ?? {}, reply, 'query')
@@ -58,7 +58,7 @@ export const registerAgentStoreReviewRoutes = (app: FastifyInstance, deps: Route
     ))
   })
 
-  app.get('/api/agent-store/review/:versionId', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/review/:versionId', async (request, reply) => {
     const input = await reviewer(request, reply, VersionParamsSchema)
     if (!input) return reply
     return handle(reply, async () => createApiResponse(
@@ -66,7 +66,7 @@ export const registerAgentStoreReviewRoutes = (app: FastifyInstance, deps: Route
     ))
   })
 
-  app.get('/api/agent-store/review/:versionId/items/:itemId', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/review/:versionId/items/:itemId', async (request, reply) => {
     const input = await reviewer(request, reply, ItemParamsSchema)
     if (!input) return reply
     return handle(reply, async () => createApiResponse(AgentStoreSubmissionItemDetailSchema.parse(
@@ -75,7 +75,7 @@ export const registerAgentStoreReviewRoutes = (app: FastifyInstance, deps: Route
   })
 
   // The submission's picture: a reviewer sees it before any listing carries it.
-  app.get('/api/agent-store/review/:versionId/avatar', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/review/:versionId/avatar', async (request, reply) => {
     const startedAt = Date.now()
     const input = await reviewer(request, reply, VersionParamsSchema)
     if (!input) return reply
@@ -99,7 +99,7 @@ export const registerAgentStoreReviewRoutes = (app: FastifyInstance, deps: Route
     })
   })
 
-  app.post('/api/agent-store/review/:versionId/decision', async (request, reply) => {
+  app.post('/api/v1/agents/agent-store/review/:versionId/decision', async (request, reply) => {
     const input = await reviewer(request, reply, VersionParamsSchema)
     if (!input) return reply
     const body = parseInput(AgentStoreReviewDecisionBodySchema, request.body, reply)

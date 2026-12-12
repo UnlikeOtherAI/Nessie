@@ -134,7 +134,7 @@ export const clientImportFixture = (createCommsFixtures, {
       const url = new URL(request.url())
       const { pathname } = url
       const method = request.method()
-      if (pathname === '/api/statuses' && method === 'GET') return json(route, [])
+      if (pathname === '/api/v1/identity/statuses' && method === 'GET') return json(route, [])
       if (pathname === '/api/auth/me') return base.respond({ fulfill: async (options) => {
         captureMe(options)
         return json(route, currentMe())
@@ -155,20 +155,20 @@ export const clientImportFixture = (createCommsFixtures, {
         return json(route, { me: currentMe(), token: foreign ? 'import-other-token' : 'connected-mail-e2e-token',
           accountSlot: foreign ? '0123456789abcdef' : null })
       }
-      if (pathname === '/api/comms/crm-authorities') return json(route, {
+      if (pathname === '/api/v1/comms/crm-authorities') return json(route, {
         catalogEntryId: base.ids.endpoint,
         teams: [{ id: base.ids.team, name: 'Support', externalOrgId: 'org', externalTeamId: 'team', canConfigure: true }],
         authorities: [{ teamId: base.ids.team, provider: 'deepcrm', externalOrgId: 'org', externalTeamId: 'team',
           providerAccountId: null, objectType: 'contacts', displayNameAttribute: 'name', emailAttribute: 'email',
           phoneAttribute: null }],
       })
-      if (pathname.startsWith('/api/comms/crm-profiles/') && pathname.endsWith('/catalog'))
+      if (pathname.startsWith('/api/v1/comms/crm-profiles/') && pathname.endsWith('/catalog'))
         return json(route, { ...recordSchema(),
           objects: [{ id: objectId, key: 'contacts', label: 'Contacts', nameField: 'name' }], relations: [],
           mapping: { version: 1, objects: { person: objectId }, relations: {}, presentations: [] },
           capabilities: Object.fromEntries(['records', 'objectDefinition', 'associationMetadata', 'associationWrite']
             .map((key) => [key, { state: 'ready' }])) })
-      if (pathname.startsWith('/api/comms/crm-records/contacts/') && pathname.endsWith('/schema')) return json(route, recordSchema())
+      if (pathname.startsWith('/api/v1/comms/crm-records/contacts/') && pathname.endsWith('/schema')) return json(route, recordSchema())
       if (/\/comms\/customers\/deepcrm\/[^/]+\/imported-\d+\/fields$/.test(pathname)) {
         return fieldRefused ? fail(route, 'CRM_UNAUTHORIZED', 403) : json(route, { fields: [
           { key: 'preferred_language', label: 'Preferred language', type: 'text', values: ['Czech'] },
@@ -186,36 +186,36 @@ export const clientImportFixture = (createCommsFixtures, {
         })
       }
       // The team's CRM records, as People and the record pickers read them.
-      if (pathname === '/api/comms/customers' && method === 'GET') return json(route, {
+      if (pathname === '/api/v1/comms/customers' && method === 'GET') return json(route, {
         records: records.filter((row) => row.recordKey).map((row) => summary(row.recordKey.recordId)),
         scopes: [{ teamId: base.ids.team, provider: 'deepcrm', status: 'ready', nextCursor: null }], nextCursor: null,
       })
-      if (pathname === '/api/comms/contacts' && method === 'GET' && url.searchParams.has('listId')) {
+      if (pathname === '/api/v1/comms/contacts' && method === 'GET' && url.searchParams.has('listId')) {
         const ids = members.get(url.searchParams.get('listId'))
         if (!ids) return fail(route, 'CONTACT_LIST_NOT_FOUND', 404)
         return json(route, { rows: ids.map((id) => ({ kind: 'record', record: summary(id), seed: id })),
           meta: { hasMore: false, nextCursor: null, prevCursor: null, total: ids.length } })
       }
       // People: everyone the imports added, none of whom has written yet; nobody waits outside the CRM.
-      if (pathname === '/api/comms/contacts' && method === 'GET') {
+      if (pathname === '/api/v1/comms/contacts' && method === 'GET') {
         const rows = url.searchParams.get('view') === 'unlinked' ? []
           : records.filter((row) => row.recordKey).map((row) => ({
             kind: 'record', record: summary(row.recordKey.recordId), seed: row.recordKey.recordId }))
         return json(route, { rows, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length } })
       }
       // An imported person's record page asks what newsletters know of them: nothing yet.
-      if (pathname.startsWith('/api/comms/newsletter/records/') && method === 'GET') {
+      if (pathname.startsWith('/api/v1/comms/newsletter/records/') && method === 'GET') {
         return json(route, { recent: [], skipped: [] })
       }
-      if (pathname.startsWith('/api/comms/contact-lists')) return this.respondLists(route, request, pathname, method)
-      if (pathname.startsWith('/api/comms/import-sources')) return this.respondSources(route, request, pathname, method)
-      if (!pathname.startsWith('/api/comms/customer-imports')) return base.respond(route, request)
+      if (pathname.startsWith('/api/v1/comms/contact-lists')) return this.respondLists(route, request, pathname, method)
+      if (pathname.startsWith('/api/v1/comms/import-sources')) return this.respondSources(route, request, pathname, method)
+      if (!pathname.startsWith('/api/v1/comms/customer-imports')) return base.respond(route, request)
       calls.push({ pathname, method, body: request.postDataJSON(), search: url.search,
         authorization: request.headers().authorization })
       if (foreign) return fail(route, 'IMPORT_NOT_FOUND', 404)
       if (sourceRevoked && batch && pathname.includes(batch.id)) return fail(route, 'IMPORT_SOURCE_UNAVAILABLE', 404)
       if (pathname.endsWith('/sources')) return json(route, { sources: saved, nextCursor: null })
-      if (method === 'POST' && pathname === '/api/comms/customer-imports') {
+      if (method === 'POST' && pathname === '/api/v1/comms/customer-imports') {
         if (disclosure) return fail(route, 'IMPORT_DISCLOSURE_WIDENING', 403)
         records = []
         chosen = null
@@ -320,7 +320,7 @@ export const clientImportFixture = (createCommsFixtures, {
       return json(route, project(url))
     },
     respondLists(route, request, pathname, method) {
-      const id = pathname.split('/')[4]
+      const id = pathname.split('/')[5]
       const list = lists.find((row) => row.id === id)
       calls.push({ pathname, method, body: request.postDataJSON() })
       if (!id && method === 'GET') return json(route, CommsContactListsResponseSchema.parse({ lists: lists.map(listView) }))
@@ -351,11 +351,11 @@ export const clientImportFixture = (createCommsFixtures, {
     },
     respondSources(route, request, pathname, method) {
       calls.push({ pathname, method, body: request.postDataJSON() })
-      if (pathname === '/api/comms/import-sources') return json(route, CommsImportSourcesSchema.parse({
+      if (pathname === '/api/v1/comms/import-sources') return json(route, CommsImportSourcesSchema.parse({
         mailchimp: { available: mailchimp }, linkedin: { available: linkedin }, hubspot, text: { available: text },
       }))
       if (pathname.endsWith('/connect')) {
-        const provider = pathname.split('/')[4]
+        const provider = pathname.split('/')[5]
         session = { id: randomUUID(), provider, status: 'pending', failure: null, account: null }
         return json(route, { authorizeUrl: `https://sign-in.example.test/${provider}?state=fixture`, sessionId: session.id })
       }

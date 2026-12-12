@@ -48,7 +48,7 @@ const readUsage = async (
 export const registerKnowledgeStorageUsageRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const { requireActorContext, fileService } = deps
   // ─── Storage usage (reporting) ────────────────────────────────────────────
-  app.get('/api/knowledge-base/storage-usage', async (request, reply) => {
+  app.get('/api/v1/knowledge/storage-usage', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(StorageUsageQuerySchema, request.query, reply, 'query')

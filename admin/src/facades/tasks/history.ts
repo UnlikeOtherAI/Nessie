@@ -17,7 +17,7 @@ export const useTicketHistory = (taskId: string) => {
     queryKey: taskKeys.history(taskId),
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) => TicketActivityPageSchema.parse(await client.get(
-      `/api/tasks/${taskId}/activity${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`)),
+      `/api/v1/tasks/${taskId}/activity${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`)),
     getNextPageParam: (lastPage) => lastPage.next,
   })
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-private let tasksAPI = "/api/comms/tasks"
+private let tasksAPI = "/api/v1/comms/tasks"
 private let referenceFields = ["provider", "teamId", "objectId", "recordId"]
 
 struct WorkTasks: View {

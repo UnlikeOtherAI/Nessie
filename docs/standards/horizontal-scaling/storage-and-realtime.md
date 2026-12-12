@@ -59,7 +59,7 @@ and the difference is not stylistic — only one of the three is configuration:
   daemon; `gcloud` always answers `terminated`, its reference being a global
   address. Unverified leaves the instance `failed` with
   `EXECUTION_TERMINATE_UNVERIFIED`, `terminated_at` null and the container id and
-  runner kept — a row `GET /api/execution-environment-instances` returns, so the
+  runner kept — a row `GET /api/v1/executors/execution-environment-instances` returns, so the
   honesty is in the database, not only in the refusal prose.
 - **The `file_read`/`file_write`/`file_glob` builtins** take their
   `allowedRoots` from a column on `tool_registry_entries`, also
@@ -299,8 +299,8 @@ reconnected after the run ended paints a pending bubble over a finished answer.
 The watermark still advances across them, so the stream carries on from the real
 head of the log. **Nothing is lost, it changes lane**, and each lane has a named
 reader: thought chunks come back by their own `chunkId` from
-`GET /api/threads/:threadId/runs/:runId/thinking`, a composing document from
-`GET /api/threads/:threadId/document-streams/:sessionId`, and a skipped
+`GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking`, a composing document from
+`GET /api/v1/messaging/threads/:threadId/document-streams/:sessionId`, and a skipped
 `stream.delta` from the finished message the replayed `stream.done` names —
 which is why the terminator itself is durable and replayable, and why it carries
 a `messageId` even when a disclosure basis withholds its `content`. Any *new*

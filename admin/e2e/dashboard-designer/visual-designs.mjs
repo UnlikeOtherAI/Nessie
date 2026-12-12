@@ -42,8 +42,8 @@ const issues = {
   ],
   rows: [
     issue('NESSIE-SERVER-1', 'Object.?', 'nessie-server', 4964, 5, 'ongoing'),
-    issue('NESSIE-SERVER-B', 'POST /api/threads/:threadId/read: HTTP 404', 'nessie-server', 1861, 52, 'ongoing'),
-    issue('NESSIE-SERVER-A', 'GET /api/threads/:threadId/conversation: HTTP 404', 'nessie-server', 1604, 49, 'ongoing'),
+    issue('NESSIE-SERVER-B', 'POST /api/v1/messaging/threads/:threadId/read: HTTP 404', 'nessie-server', 1861, 52, 'ongoing'),
+    issue('NESSIE-SERVER-A', 'GET /api/v1/agents/threads/:threadId/conversation: HTTP 404', 'nessie-server', 1604, 49, 'ongoing'),
     issue('NESSIE-SERVER-1S', 'GET /api/auth/landing-teams: HTTP 403', 'nessie-server', 165, 52),
     issue('NESSIE-SERVER-D', 'POST /api/local-inference/daemon/claim: HTTP 404', 'nessie-server', 64, 43, 'regressed'),
     issue('NESSIE-SERVER-G', 'POST /api/local-inference/daemon/challenge: HTTP 429', 'nessie-server', 55, 49),
@@ -53,7 +53,7 @@ const issues = {
     issue('NESSIE-ADMIN-1Q', 'Error: HTTP Client Error with status code: 404', 'nessie-admin', 20, 38),
     issue('NESSIE-ADMIN-G', 'TypeError: Load failed', 'nessie-admin', 12, 48, 'regressed'),
     issue('NESSIE-ADMIN-K', 'Error: HTTP Client Error with status code: 403', 'nessie-admin', 10, 31),
-    issue('NESSIE-SERVER-1C', 'GET /api/dashboard-widgets/:id/data: HTTP 404', 'nessie-server', 8, 29),
+    issue('NESSIE-SERVER-1C', 'GET /api/v1/integrations/dashboard-widgets/:id/data: HTTP 404', 'nessie-server', 8, 29),
     issue('NESSIE-MOBILE-4', 'Error: Network request failed', 'nessie-mobile', 6, 12),
   ],
 }

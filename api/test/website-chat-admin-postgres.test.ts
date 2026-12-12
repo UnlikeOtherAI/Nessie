@@ -24,7 +24,7 @@ import {
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-const widgetUrl = (endpointId: string, rest = '') => `/api/comms/website-chat/${endpointId}${rest}`
+const widgetUrl = (endpointId: string, rest = '') => `/api/v1/comms/website-chat/${endpointId}${rest}`
 
 const space = (
   fixture: WebsiteChatFixture,
@@ -271,7 +271,7 @@ databaseTest('removing disconnects the channel, keeps the widget and refuses lat
       const rekey = await app.inject(send('POST', widgetUrl(endpointId, '/key'), {}))
       assert.deepEqual([rekey.statusCode, rekey.json().error.code], [409, 'CHANNEL_REMOVED'])
       const foreignOrigin = await app.inject({
-        method: 'POST', url: '/api/comms/website-chat',
+        method: 'POST', url: '/api/v1/comms/website-chat',
         headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
         payload: JSON.stringify({ label: 'Website' }),
       })

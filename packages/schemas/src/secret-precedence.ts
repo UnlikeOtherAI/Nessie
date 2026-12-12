@@ -11,7 +11,7 @@
  *
  * It lives in `@nessie/schemas` rather than beside either caller because both
  * ends need the identical answer: the admin renders it in the Precedence
- * column, and `POST /api/secrets` refuses a narrower write that a lock above
+ * column, and `POST /api/v1/workflows/secrets` refuses a narrower write that a lock above
  * has already settled. Two implementations of one cascade is the defect the
  * settings standard was written after
  * ([docs/standards/scoped-settings.md](../../../docs/standards/scoped-settings.md)).
@@ -61,7 +61,7 @@ export type SecretPrecedence = {
   /**
    * The strictly broader level that locked this name, when one did. A row
    * carrying this can never apply and can never be overridden — it is what the
-   * table greys out, and what `POST /api/secrets` refuses to create.
+   * table greys out, and what `POST /api/v1/workflows/secrets` refuses to create.
    */
   lockedBy: SecretScopeRef | null
 }

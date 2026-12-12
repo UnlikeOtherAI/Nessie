@@ -157,7 +157,7 @@ export const runTicketReadTool = async (
 
 const BoardInput = z.object({ projectId: IdSchema.optional() })
 
-// Mirrors `GET /api/projects/:projectId/boards`: a project has many boards,
+// Mirrors `GET /api/v1/tasks/projects/:projectId/boards`: a project has many boards,
 // and a `columnId` only means something together with the board it is on.
 export const runTicketBoardReadTool = async (
   context: BuiltinToolRuntimeContext,
@@ -192,7 +192,7 @@ export const runTicketBoardReadTool = async (
 
 /**
  * `ticket_create`. The arguments are the one input schema of the verb
- * (`CreateTicketInputSchema` in `@nessie/schemas`), which `POST /api/tasks` and
+ * (`CreateTicketInputSchema` in `@nessie/schemas`), which `POST /api/v1/tasks` and
  * `nessie_task_create` parse too; the model's schema is generated from it.
  *
  * The caller is settled before the ticket's project or board is read: who is
@@ -242,7 +242,7 @@ export const runTicketCreateTool = async (
   })
   if ('error' in created) return throwTaskCreateRefusal(created)
   // A new ticket reaches every open board of its team, as one made at a screen
-  // does (`POST /api/tasks`).
+  // does (`POST /api/v1/tasks`).
   await publishTaskUpdated(context.realtimeTransport, [await taskTeamScope(context.prisma, {
     organizationId: member.organizationId, taskId: created.id, fallbackTeamId: member.teamId,
   })], created.id, created.status)
@@ -326,7 +326,7 @@ export const runTicketUpdateTool = async (
 const FieldsInput = z.object({ projectId: IdSchema })
 
 /**
- * Mirrors `GET /api/projects/:projectId/fields`. A `select` field's value is an
+ * Mirrors `GET /api/v1/tasks/projects/:projectId/fields`. A `select` field's value is an
  * option id rather than its label, so the model has to be able to read the ids
  * instead of guessing them from what a card shows.
  */

@@ -14,8 +14,8 @@ export const sentryTrigger = { id: '60000000-0000-4000-8000-000000000050',
 } as unknown as AgentTriggerRecord
 
 export const sentryGet = (url: URL, epic: unknown) => {
-  if (url.pathname === '/api/tasks/search') return [epic]
-  if (url.pathname === '/api/tasks/' + EPIC) return epic
+  if (url.pathname === '/api/v1/tasks/search') return [epic]
+  if (url.pathname === '/api/v1/tasks/' + EPIC) return epic
   return undefined
 }
 

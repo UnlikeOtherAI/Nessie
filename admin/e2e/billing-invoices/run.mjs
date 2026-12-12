@@ -95,15 +95,15 @@ try {
       await context.route('**/api/**', async (route) => {
         const url = new URL(route.request().url())
         const path = url.pathname
-        if (path === '/api/billing/capability') return route.fulfill({ json: { data: {
+        if (path === '/api/v1/billing-platform/billing/capability') return route.fulfill({ json: { data: {
           canManageBilling: true, canReadTeamUsage: false, canReadStatement: true,
           scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user },
         } } })
-        if (path === '/api/billing/credits') return route.fulfill({ json: { data: credits } })
-        if (path === '/api/billing/overview') return route.fulfill({ json: { data: organisationOverview({ credits, statement, subject }) } })
-        if (path === '/api/billing/statement') return route.fulfill({ json: { data: statement } })
-        if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
-        if (path === '/api/billing/invoices') {
+        if (path === '/api/v1/billing-platform/billing/credits') return route.fulfill({ json: { data: credits } })
+        if (path === '/api/v1/billing-platform/billing/overview') return route.fulfill({ json: { data: organisationOverview({ credits, statement, subject }) } })
+        if (path === '/api/v1/billing-platform/billing/statement') return route.fulfill({ json: { data: statement } })
+        if (path === '/api/v1/billing-platform/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
+        if (path === '/api/v1/billing-platform/billing/invoices') {
           apiRequests.push({ method: route.request().method(), path,
             query: Object.fromEntries(url.searchParams) })
           if (historyPending) return route.fulfill({ status: 409, json: { error: {
@@ -112,7 +112,7 @@ try {
           return route.fulfill({ json: { data: url.searchParams.get('charge_month') === creditNote.charge_month
             ? noteList : refundList } })
         }
-        if (path === '/api/billing/invoices/detail') {
+        if (path === '/api/v1/billing-platform/billing/invoices/detail') {
           apiRequests.push({ method: route.request().method(), path,
             query: Object.fromEntries(url.searchParams) })
           const invoiceId = url.searchParams.get('invoice_id')
@@ -120,7 +120,7 @@ try {
             ? creditNote : invoiceId === partialRefund.invoice_id ? partialRefund
               : invoiceId === fullRefund.invoice_id ? fullRefund : detail } })
         }
-        if (path === '/api/billing/invoices/download') {
+        if (path === '/api/v1/billing-platform/billing/invoices/download') {
           const body = route.request().postDataJSON()
           apiRequests.push({ method: route.request().method(), path, body })
           return route.fulfill({ status: 200, body: Buffer.from('%PDF-1.4\n%%EOF'),
@@ -139,8 +139,8 @@ try {
           && message.text().includes('Content Security Policy directive: "connect-src ')
         const expectedHistoryHold = message.text()
           === 'Failed to load resource: the server responded with a status of 409 (Conflict)'
-          && new URL(message.location().url || ADMIN_URL).pathname === '/api/billing/invoices'
-        if (message.type() === 'error' && !message.text().includes('/api/activity?token=')
+          && new URL(message.location().url || ADMIN_URL).pathname === '/api/v1/billing-platform/billing/invoices'
+        if (message.type() === 'error' && !message.text().includes('/api/v1/messaging/activity?token=')
           && !message.text().includes('WebSocket connection') && !message.text().startsWith('[vite]')
           && !blockedDevSocket && !expectedHistoryHold) {
           errors.push(message.text())
@@ -168,7 +168,7 @@ try {
       const file = resolve(proofDir, `${viewport.name}-${palette}-invoice.pdf`)
       await download.saveAs(file)
       assert.match((await readFile(file)).toString(), /^%PDF-/u)
-      assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/billing/invoices/download',
+      assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/v1/billing-platform/billing/invoices/download',
         body: { invoice_id: detail.invoice_id, document_id: detail.document.document_id } })
       historyPending = true
       await page.getByRole('button', { name: 'All invoices' }).click()
@@ -208,7 +208,7 @@ try {
       const noteFile = resolve(proofDir, `${viewport.name}-${palette}-credit-note.pdf`)
       await noteDownload.saveAs(noteFile)
       assert.match((await readFile(noteFile)).toString(), /^%PDF-/u)
-      assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/billing/invoices/download',
+      assert.deepEqual(apiRequests.at(-1), { method: 'POST', path: '/api/v1/billing-platform/billing/invoices/download',
         body: { invoice_id: creditNote.invoice_id, document_id: creditNote.document.document_id } })
       assert.deepEqual(errors, [])
       await page.getByRole('button', { name: 'All invoices' }).click()

@@ -248,7 +248,7 @@ try {
     await openDocument()
     assert.equal(await requestStatus(admin, managementPaths.page('invalid-id'), { headers: authorization }), 404)
     assert.equal(await requestStatus(admin, managementPaths.list, { headers: authorization }), 403)
-    assert.equal(await requestStatus(admin, `/api/settings/scoped?scope=team&teamId=${TEAM}`
+    assert.equal(await requestStatus(admin, `/api/v1/workflows/settings/scoped?scope=team&teamId=${TEAM}`
       + `&keys=${DOCUMENT_PUBLIC_LINKS_SETTING_KEY}`, { headers: authorization }), 403)
     const downloadDialog = dialog(admin)
     assert.equal(await downloadDialog.getByLabel('Maximum downloads').inputValue(), '3')
@@ -361,7 +361,7 @@ try {
     await org.getByRole('switch', { name: 'Same for every team' }).click()
     await checked(org.getByRole('switch', { name: 'Same for every team' }), true)
     await team.locator('[inert]').waitFor()
-    assert.equal(await requestStatus(admin, `/api/settings/scoped/${DOCUMENT_PUBLIC_LINKS_SETTING_KEY}`, {
+    assert.equal(await requestStatus(admin, `/api/v1/workflows/settings/scoped/${DOCUMENT_PUBLIC_LINKS_SETTING_KEY}`, {
       method: 'PUT', headers: { ...authorization, 'content-type': 'application/json' },
       body: JSON.stringify({ scope: 'team', teamId: TEAM, value: 'off', locked: true }),
     }), 409)

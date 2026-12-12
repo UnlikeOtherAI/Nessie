@@ -240,7 +240,7 @@ test('agent_create runs the shared avatar seam and survives it failing', async (
   assert.doesNotMatch(result.outputPreview, /agentId=|channelId=/)
   assert.match(result.outputPreview, /^Lives in: nowhere yet — add it to any channel\.$/m)
   // And an operator can read it without the chat transcript, exactly as
-  // `POST /api/agents` already logs it.
+  // `POST /api/v1/agents` already logs it.
   assert.equal(logged.length, 1)
   assert.match(String(logged[0]?.[0]), /\[worker\.agent-avatar\] generation failed for "Researcher"/)
   assert.match(String(logged[0]?.[1]), /Image generation is not configured/)

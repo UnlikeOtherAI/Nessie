@@ -88,7 +88,7 @@ test('signed owner starts and journal recovery read the planned assigned item', 
   async function admit({ row, hostId }) {
     // The disconnected host advertises capacity. Journal recovery never requests inference.
     await db.localInferenceHost.update({ where: { id: hostId }, data: { lastSeenAt: new Date() } })
-    const start = await api('manager', 'POST', '/api/task-sets/' + row.taskScope + '/actions', { action: 'start' }, row.attempts.agent)
+    const start = await api('manager', 'POST', '/api/v1/tasks/task-sets/' + row.taskScope + '/actions', { action: 'start' }, row.attempts.agent)
     log(row, 'start-action', { start })
     assert.equal(start.status, 200, start.body)
     const claim = await claimTaskSetItem(db, row.taskScope)
@@ -100,11 +100,11 @@ test('signed owner starts and journal recovery read the planned assigned item', 
     await db.taskSetStep.create({ data: { attemptId: claim.attempt.id, sequence: 0, inputHash: randomUUID(),
       completedAt: new Date(), result: { outputText: journal, finishReason: 'stop', toolCalls: [], invocations: [] } } })
     log(row, 'claimed', { runId, attemptId: claim.attempt.id, journal })
-    const route = '/api/task-sets/' + row.taskScope + '/items/' + row.target
+    const route = '/api/v1/tasks/task-sets/' + row.taskScope + '/items/' + row.target
     if (row.arm === 'deny') {
       const before = await api('manager', 'GET', route)
       assert.equal(TaskSetItemRecordSchema.parse(JSON.parse(before.body).data).input, row.marker)
-      const leave = await api('manager', 'DELETE', '/api/channels/' + row.sourceRoom + '/members/' + owner)
+      const leave = await api('manager', 'DELETE', '/api/v1/messaging/channels/' + row.sourceRoom + '/members/' + owner)
       log(row, 'withdrawal', { before, leave })
       assert.equal(leave.status, 204, leave.body)
     }
@@ -127,7 +127,7 @@ test('signed owner starts and journal recovery read the planned assigned item', 
     assert.equal(result, allow ? journal : 'TASK_SET_SOURCE_ACCESS')
     assert.deepEqual([...new Set(reads)], allow ? [row.marker] : [])
     if (!allow) {
-      const restore = await api('speaker', 'POST', '/api/channels/' + row.sourceRoom + '/members', { userId: owner })
+      const restore = await api('speaker', 'POST', '/api/v1/messaging/channels/' + row.sourceRoom + '/members', { userId: owner })
       const control = await api('manager', 'GET', route)
       log(row, 'restored', { restore, control })
       assert.equal(restore.status, 204, restore.body)

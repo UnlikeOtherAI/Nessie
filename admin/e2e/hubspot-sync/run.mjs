@@ -88,7 +88,7 @@ const run = async () => {
           await ordinary.page.getByText('Instance super-admin access required', { exact: true }).waitFor()
           assert.equal(await ordinary.page.getByLabel('HubSpot access token', { exact: true }).count(), 0)
         }
-        assert.equal(ordinaryFixture.calls.filter((call) => call.pathname.startsWith('/api/hubspot-sync')).length, 0)
+        assert.equal(ordinaryFixture.calls.filter((call) => call.pathname.startsWith('/api/v1/comms/hubspot-sync')).length, 0)
       } finally {
         await ordinary.context.close()
       }
@@ -127,7 +127,7 @@ const run = async () => {
         assert.equal(await ordinary.page.getByLabel('HubSpot access token', { exact: true }).count(), 0)
       }
       assert.equal(
-        ordinaryFixture.calls.filter((call) => call.pathname.startsWith('/api/hubspot-sync')).length,
+        ordinaryFixture.calls.filter((call) => call.pathname.startsWith('/api/v1/comms/hubspot-sync')).length,
         0,
         'the gated page must not request HubSpot sync data',
       )

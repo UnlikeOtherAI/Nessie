@@ -29,18 +29,18 @@ export const createChannelHeaderFixture = ({ state = 'joined', browser = true } 
     respond: async (route, request = route.request()) => {
       const path = new URL(request.url()).pathname
       const json = data => route.fulfill({ json: { data } })
-      if (path === '/api/channels') return json([channel])
-      if (path === `/api/channels/${ids.channel}`) return json({ access: 'full', channel,
+      if (path === '/api/v1/messaging/channels') return json([channel])
+      if (path === `/api/v1/messaging/channels/${ids.channel}`) return json({ access: 'full', channel,
         viewerIsMember: channel.viewerIsMember })
-      if (path === `/api/threads/${ids.thread}/conversation`) return json(AgentConversationRecordSchema.parse({
+      if (path === `/api/v1/agents/threads/${ids.thread}/conversation`) return json(AgentConversationRecordSchema.parse({
         id: ids.thread, agentId: ids.agent, title: channel.label, titleIsDefault: false, isGeneral: !subject,
         channel: { id: channel.id, label: channel.label, type: channel.type,
           systemChannelType: channel.systemChannelType ?? null, projectName: channel.projectName ?? null },
         startedByUserId: ids.user, lastActivityAt: channel.createdAt, lastMessagePreview: '', unreadCount: 0,
         activeRun: null, lastRunOutcome: null, ticket: null, document: null, createdAt: channel.createdAt,
       }))
-      if (path === '/api/agents') return json(agentPresent ? [agent] : [])
-      if (path === '/api/personal-assistant' && assistant) return json({ agent, channel, thread: null })
+      if (path === '/api/v1/agents') return json(agentPresent ? [agent] : [])
+      if (path === '/api/v1/messaging/personal-assistant' && assistant) return json({ agent, channel, thread: null })
       return fallback.respond(route)
     },
   }

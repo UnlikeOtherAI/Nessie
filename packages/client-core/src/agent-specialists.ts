@@ -8,26 +8,26 @@ import type { ApiClient } from './api-client.js'
 export const createAgentSpecialistsApi = (client: ApiClient) => ({
   graph: (agentId: string, options: { revision?: string; rootRunId?: string } = {}) => {
     const query = new URLSearchParams(options).toString()
-    return client.get(`/api/agents/${encodeURIComponent(agentId)}/specialists${query ? `?${query}` : ''}`, AgentSpecialistGraphSchema)
+    return client.get(`/api/v1/agents/${encodeURIComponent(agentId)}/specialists${query ? `?${query}` : ''}`, AgentSpecialistGraphSchema)
   },
   candidates: (agentId: string) => client.get(
-    `/api/agents/${encodeURIComponent(agentId)}/specialists/candidates`, AgentSpecialistCandidatesSchema,
+    `/api/v1/agents/${encodeURIComponent(agentId)}/specialists/candidates`, AgentSpecialistCandidatesSchema,
   ),
   /** The ready-made sub-agents this agent can be given. */
   templates: (agentId: string) => client.get(
-    `/api/agents/${encodeURIComponent(agentId)}/specialists/templates`, SubAgentTemplatesSchema,
+    `/api/v1/agents/${encodeURIComponent(agentId)}/specialists/templates`, SubAgentTemplatesSchema,
   ),
   /** Makes a ready-made sub-agent and connects it to this agent. */
   addTemplate: (agentId: string, key: SubAgentTemplateKey, body: AddSubAgentTemplateBody = {}) => client.post(
-    `/api/agents/${encodeURIComponent(agentId)}/specialists/templates/${encodeURIComponent(key)}`,
+    `/api/v1/agents/${encodeURIComponent(agentId)}/specialists/templates/${encodeURIComponent(key)}`,
     body, undefined, SubAgentTemplateAddedSchema,
   ),
   upsert: (agentId: string, specialistId: string, body: UpsertAgentSpecialistBody) => client.put(
-    `/api/agents/${encodeURIComponent(agentId)}/specialists/${encodeURIComponent(specialistId)}`,
+    `/api/v1/agents/${encodeURIComponent(agentId)}/specialists/${encodeURIComponent(specialistId)}`,
     body, undefined, AgentSpecialistGraphSchema,
   ),
   remove: async (agentId: string, specialistId: string): Promise<AgentSpecialistGraph> =>
     AgentSpecialistGraphSchema.parse(
-      await client.delete(`/api/agents/${encodeURIComponent(agentId)}/specialists/${encodeURIComponent(specialistId)}`),
+      await client.delete(`/api/v1/agents/${encodeURIComponent(agentId)}/specialists/${encodeURIComponent(specialistId)}`),
     ),
 })

@@ -13,14 +13,14 @@ export const createColumnsFixture = <T extends { id: string; name: string; posit
   boardId: string,
   board: { columns: T[] },
 ) => ({
-  handles: (path: string) => path.startsWith(`/api/projects/${projectId}/boards/${boardId}/columns`),
+  handles: (path: string) => path.startsWith(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns`),
   mutate: (method: string, route: string, body?: Record<string, unknown>) => {
-    const columnMatch = new RegExp(`^/api/projects/${projectId}/boards/${boardId}/columns/([^/]+)$`).exec(route)
+    const columnMatch = new RegExp(`^/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns/([^/]+)$`).exec(route)
     if (method === 'PATCH' && columnMatch) {
       board.columns = board.columns.map((column) => column.id === columnMatch[1] ? { ...column, ...body } : column)
       return board.columns.find((column) => column.id === columnMatch[1])
     }
-    if (method === 'POST' && route === `/api/projects/${projectId}/boards/${boardId}/columns`) {
+    if (method === 'POST' && route === `/api/v1/tasks/projects/${projectId}/boards/${boardId}/columns`) {
       const column = { ...board.columns[0]!, ...body,
         id: `10000000-0000-4000-8000-${String(board.columns.length + 20).padStart(12, '0')}`,
         position: board.columns.length,

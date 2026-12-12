@@ -46,7 +46,7 @@ export type AgentStoreAuthorityDeps = {
   canReadAgentDocumentsHome: (actor: AuthorizedActionContext, agentId: string) => Promise<boolean>
 }
 
-/** What `assertAgentModelSelection` needs to read the tiers offered, exactly as `POST /api/agents` passes it. */
+/** What `assertAgentModelSelection` needs to read the tiers offered, exactly as `POST /api/v1/agents` passes it. */
 export type AgentStoreModelCatalogueAccess = {
   config: AgentModelTierConfig
   ledgerPublicUrl?: string
@@ -213,7 +213,7 @@ export const resolveAgentPublishAuthority = async (
 
 /**
  * Whether the actor may create an agent in their selected team — the gate
- * `POST /api/agents` has: a person's session in a real team. Adding a listing
+ * `POST /api/v1/agents` has: a person's session in a real team. Adding a listing
  * is creating an agent, so it takes no more and no less.
  */
 export const mayCreateAgentsInSelectedTeam = (actor: AuthorizedActionContext): boolean =>

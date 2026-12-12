@@ -10,7 +10,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
  * thing or a person gets a button that 403s. It can, because every fact it
  * needs is on the record: ownership state, visibility, and system management.
  *
- * The entitlement arm needs no request of its own. `GET /api/agents` is already
+ * The entitlement arm needs no request of its own. `GET /api/v1/agents` is already
  * scoped to what this viewer may see, so an agent that reached this component
  * *is* one they are entitled to — which is exactly the team-owned condition.
  */

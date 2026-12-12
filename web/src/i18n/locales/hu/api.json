@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Sebességkorlátok",
     "window": "A korlátok rögzített ablakonként működnek, és már a kérés törzsének olvasása előtt érvényesülnek. Az elutasított kérés <code>429</code> válasz, <code>RATE_LIMITED</code> kóddal és másodpercben megadott <code>Retry-After</code> fejléccel.",
-    "buckets": "A legtöbb korlát a kliens IP-címéhez kötött; a hitelesítő adatokra érzékeny korlátok — bejelentkezés, megújítás, jelszó-újraigazolás, MCP-hitelesítő adat írása — fiókonkénti számlálót is tartanak, és elutasítanak, ha <em>bármelyik</em> átlépődik, így egy címről sok fiókot támadó és egy fiókot sok címről támadó is falba ütközik. A bejelentkezés alapértelmezetten IP-címenként 10, e-mail-címenként tíz percenként 5 kísérletet enged; az üzenetküldés percenként 60; a <code>/api/agents</code> alatti írások percenként 60. Minden küszöb telepítésenként állítható, ezért ezeket a szállított alapértelmezésnek tekintse, nem szerződéses értéknek. Az állapotellenőrzések és a valós idejű folyamok kivételt élveznek."
+    "buckets": "A legtöbb korlát a kliens IP-címéhez kötött; a hitelesítő adatokra érzékeny korlátok — bejelentkezés, megújítás, jelszó-újraigazolás, MCP-hitelesítő adat írása — fiókonkénti számlálót is tartanak, és elutasítanak, ha <em>bármelyik</em> átlépődik, így egy címről sok fiókot támadó és egy fiókot sok címről támadó is falba ütközik. A bejelentkezés alapértelmezetten IP-címenként 10, e-mail-címenként tíz percenként 5 kísérletet enged; az üzenetküldés percenként 60; a <code>/api/v1/agents</code> alatti írások percenként 60. Minden küszöb telepítésenként állítható, ezért ezeket a szállított alapértelmezésnek tekintse, nem szerződéses értéknek. Az állapotellenőrzések és a valós idejű folyamok kivételt élveznek."
   },
   "realtime": {
     "heading": "Valós idejű működés",
     "intro": "Egy beszélgetés követésére nem a lista lekérdezése a helyes módszer. Ehelyett három folyamatos végpont van:",
-    "events": "<code>GET /api/events/stream</code> — szerveroldali események (SSE) mindenhez, amit a bejelentkezett személy láthat.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — szerveroldali események egy szálhoz. Támogatja a <code>Last-Event-ID</code> fejlécet, így az újracsatlakozás folytatódik, nem indul újra.",
-    "activity": "<code>GET /api/activity</code> — WebSocket, amely az aktivitási hírfolyamot viszi.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — szerveroldali események (SSE) mindenhez, amit a bejelentkezett személy láthat.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — szerveroldali események egy szálhoz. Támogatja a <code>Last-Event-ID</code> fejlécet, így az újracsatlakozás folytatódik, nem indul újra.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket, amely az aktivitási hírfolyamot viszi.",
     "token": "A böngészők nem állíthatnak be fejlécet a WebSocket-kapcsolat létrehozásakor, ezért a WebSocket-útvonal a hozzáférési tokent is elfogadja <code>?token=</code> lekérdezési paraméterként. Ez az egyetlen hely, ahol token URL-ben lehet; minden más útvonal fejlécet használ."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Az üzenetnek legalább egy <code>content</code> tartalomra vagy egy feltöltött mellékletre van szüksége. Küldjön <code>Idempotency-Key</code> fejlécet, és egy újrapróbált kérés az első kísérlet által létrehozott üzenethez tartozik, nem posztol második másolatot.",
       "created": "Egy új üzenet <code>201</code> választ kap:",
       "replay": "Az ugyanazzal az idempotencia-kulccsal érkező újrajátszás a <code>200</code> választ adja az eredeti üzenettel és egy üres <code>pendingAgentInvites</code> tömbbel, mert az első kísérlet már elvégezte azt az értesítést és kézbesítést, amelyet a tömb leír.",
-      "refusals": "Érdemes ezen az útvonalon két elutasítást kifejezetten kezelni. A chat hosszkorlátját meghaladó tartalom <code>413 MESSAGE_TOO_LARGE</code>, és a helyes válasz az, hogy a szöveget fájlként töltse fel. Az olyan tartalom, amely szerkezetileg hitelesítő adatnak látszik, <code>422 SECRET_INTERCEPTED</code> — a szerver az üzenet tárolása, kézbesítése vagy naplózása előtt elutasítja, a hitelesítő adat pedig a <code>/api/secrets</code> helyre tartozik."
+      "refusals": "Érdemes ezen az útvonalon két elutasítást kifejezetten kezelni. A chat hosszkorlátját meghaladó tartalom <code>413 MESSAGE_TOO_LARGE</code>, és a helyes válasz az, hogy a szöveget fájlként töltse fel. Az olyan tartalom, amely szerkezetileg hitelesítő adatnak látszik, <code>422 SECRET_INTERCEPTED</code> — a szerver az üzenet tárolása, kézbesítése vagy naplózása előtt elutasítja, a hitelesítő adat pedig a <code>/api/v1/workflows/secrets</code> helyre tartozik."
     }
   }
 }

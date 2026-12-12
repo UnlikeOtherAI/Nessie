@@ -65,7 +65,7 @@ withDeepCrmSeed('saving DeepCRM redraws open pages; a refused HubSpot choice pub
     resolveProvider: preparedProvider, readTools: scriptedProbe(async () => freshList()),
   })
   const saved = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
   })
   assert.equal(saved.statusCode, 200, saved.body)
   assert.deepEqual(productFrames(published), [expectedFrame(s)])
@@ -73,7 +73,7 @@ withDeepCrmSeed('saving DeepCRM redraws open pages; a refused HubSpot choice pub
     'the person who chose DeepCRM is looking at its tools; the first projection rings nobody')
 
   const hubspot = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
     payload: { provider: 'hubspot', accessToken: 'a-hubspot-token-long-enough', dedicatedScopeConfirmed: true },
   })
   assert.equal(hubspot.statusCode, 400, hubspot.body)
@@ -100,7 +100,7 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and ad
   })
   registerIntegrationProductRoutes(app, deps, probe)
   const sync = (payload: Record<string, unknown> = {}) =>
-    app.inject({ method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload })
+    app.inject({ method: 'POST', url: '/api/v1/integrations/products/deep-crm/sync', payload })
 
   // Sync as me for the team that chose DeepCRM before agents could use it: a first projection.
   assert.equal((await sync({ adoptIdentity: true })).statusCode, 200)
@@ -157,7 +157,7 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and ad
     'owners and admins both receive the protected-tool management doorway')
 
   // The About tab: the same rows by DeepCRM group, in DeepCRM's order, no agent.
-  const groups = await app.inject({ method: 'GET', url: '/api/integrations/products/deep-crm/tool-groups' })
+  const groups = await app.inject({ method: 'GET', url: '/api/v1/integrations/products/deep-crm/tool-groups' })
   assert.equal(groups.statusCode, 200, groups.body)
   const read = DeepCrmToolGroupsResponseSchema.parse(groups.json().data)
   assert.equal(read.team?.teamId, s.teamId)
@@ -186,7 +186,7 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and ad
 withDeepCrmSeed('the About tab\'s group read is empty for a team whose tools were never read', async (s) => {
   const { app, deps } = routeApp(s, (await actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' })))
   registerIntegrationProductRoutes(app, deps)
-  const groups = await app.inject({ method: 'GET', url: '/api/integrations/products/deep-crm/tool-groups' })
+  const groups = await app.inject({ method: 'GET', url: '/api/v1/integrations/products/deep-crm/tool-groups' })
   assert.equal(groups.statusCode, 200, groups.body)
   assert.deepEqual(groups.json().data, { team: null })
 })

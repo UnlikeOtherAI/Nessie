@@ -12,7 +12,7 @@ import { reconcileUoaBillingAttentionAlerts, reserveUoaBillingAttentionGeneratio
 export const registerBillingOrganisationRoutes = (
   app: FastifyInstance, deps: RouteDeps, upstream: UoaBillingClientDeps = {},
 ): void => {
-  app.get('/api/billing/access', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/access', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     try {
@@ -25,7 +25,7 @@ export const registerBillingOrganisationRoutes = (
       throw error
     }
   })
-  app.get('/api/billing/team-overview', async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/team-overview', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(StatementQuerySchema, request.query, reply, 'query')
@@ -40,7 +40,7 @@ export const registerBillingOrganisationRoutes = (
       throw error
     }
   })
-  app.get('/api/billing/overview', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/overview', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(StatementQuerySchema, request.query, reply, 'query')

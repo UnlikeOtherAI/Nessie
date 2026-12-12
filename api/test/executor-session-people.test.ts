@@ -46,7 +46,7 @@ dbTest('the email doorway uses the signed exact-team roster and never falls back
 dbTest('the existing HTTP Shares doorway renders live profiles and hides a denied private session', async () => {
   const f = await executorCustodyHttpFixture()
   try {
-    const started = await f.start(), base = `/api/executors/${f.executorId}/coding-sessions/${started.sessionId}`
+    const started = await f.start(), base = `/api/v1/executors/${f.executorId}/coding-sessions/${started.sessionId}`
     const added = await f.app.inject({ method: 'POST', url: `${base}/shares`,
       payload: { email: `${f.memberId}@uoa.test` } })
     assert.equal(added.statusCode, 200, added.body)

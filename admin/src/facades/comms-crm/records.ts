@@ -28,7 +28,7 @@ export type CrmScope = {
   authorityVersion?: string
 }
 export const crmScopeBase = (scope: CrmScope) =>
-  `/api/comms/crm-records/${scope.kind}/${scope.provider}/${encodeURIComponent(scope.teamId)}${scope.objectId ? `/objects/${encodeURIComponent(scope.objectId)}` : ''}`
+  `/api/v1/comms/crm-records/${scope.kind}/${scope.provider}/${encodeURIComponent(scope.teamId)}${scope.objectId ? `/objects/${encodeURIComponent(scope.objectId)}` : ''}`
 export { crmRecordPath } from './paths'
 export const crmFieldsPath = (kind: CrmRecordKind, teamId = '', objectId = '') =>
   withQueryParams(`/comms/fields/${kind}`, { team: teamId, object: objectId })
@@ -131,7 +131,7 @@ export const useCrmDirectory = (
       role: options?.role,
       recordState: options?.recordState,
     },
-    path: `/api/comms/crm-records/${kind}`,
+    path: `/api/v1/comms/crm-records/${kind}`,
     queryKey: commsCrmKeys.recordDirectoryScope(identity, kind, options?.scope ?? ''),
     schema: CrmDirectorySchema,
   })

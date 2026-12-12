@@ -13,7 +13,7 @@ import Fastify from 'fastify'
 import { registerOrganizationRoutes } from '../src/routes/organizations.js'
 
 /**
- * `GET /api/brand/logo` paints the unauthenticated sign-in screen, so it is
+ * `GET /api/v1/identity/brand/logo` paints the unauthenticated sign-in screen, so it is
  * instance state. It used to serve "the one organisation's logo, if the
  * instance holds exactly one organisation": under per-UOA-org tenancy that is
  * routinely false (branding silently stopped working), and while it held, one
@@ -135,7 +135,7 @@ const organizationRow = (overrides: Partial<OrganizationRow> = {}): Organization
 
 test('the designated organisation brands the sign-in screen', async () => {
   const { app } = makeApp([organizationRow({ instanceBrand: true })])
-  const response = await app.inject({ method: 'GET', url: '/api/brand/logo' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/identity/brand/logo' })
   assert.equal(response.statusCode, 200)
   assert.equal(response.headers['content-type'], 'image/png')
   assert.equal(response.headers['x-content-type-options'], 'nosniff')
@@ -145,7 +145,7 @@ test('a sole organisation that was never designated does not brand the instance'
   // The old rule was "exactly one organisation on the instance wins". It is
   // gone: designation is explicit, so nothing is inherited from being alone.
   const { app } = makeApp([organizationRow({ instanceBrand: false })])
-  const response = await app.inject({ method: 'GET', url: '/api/brand/logo' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/identity/brand/logo' })
   assert.equal(response.statusCode, 404)
   assert.equal(response.json().error.code, 'BRAND_LOGO_NOT_FOUND')
 })
@@ -155,7 +155,7 @@ test('with several organisations only the designated one is served', async () =>
     organizationRow({ id: otherOrganizationId, instanceBrand: false, name: 'Other' }),
     organizationRow({ instanceBrand: true }),
   ])
-  const response = await app.inject({ method: 'GET', url: '/api/brand/logo' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/identity/brand/logo' })
   // Multiple organisations no longer 404 the endpoint — that was the silent
   // breakage — and a non-designated organisation cannot claim the screen.
   assert.equal(response.statusCode, 200)
@@ -163,7 +163,7 @@ test('with several organisations only the designated one is served', async () =>
 
 test('a designated organisation with no logo falls back to the Nessie mark', async () => {
   const { app } = makeApp([organizationRow({ instanceBrand: true, logoAttachmentId: null })])
-  const response = await app.inject({ method: 'GET', url: '/api/brand/logo' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/identity/brand/logo' })
   assert.equal(response.statusCode, 404)
 })
 
@@ -171,7 +171,7 @@ test('an organisation admin cannot designate their own organisation through the 
   const { app, updates } = makeApp([organizationRow()])
   const response = await app.inject({
     method: 'PATCH',
-    url: '/api/organizations/current',
+    url: '/api/v1/identity/organizations/current',
     payload: { instanceBrand: true, name: 'Acme Renamed' },
   })
   assert.equal(response.statusCode, 200)
@@ -190,7 +190,7 @@ test('a local program\'s screenshot cannot become the logo the sign-in screen se
   }])
   const response = await app.inject({
     method: 'PATCH',
-    url: '/api/organizations/current',
+    url: '/api/v1/identity/organizations/current',
     payload: { logoAttachmentId: screenshotId },
   })
   assert.equal(response.statusCode, 400)

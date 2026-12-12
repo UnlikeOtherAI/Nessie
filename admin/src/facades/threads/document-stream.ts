@@ -134,7 +134,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         queryKey: threadKeys.documentStream(threadId, sessionId),
         queryFn: () =>
           apiClient.get<DocumentStreamDetailResponse>(
-            `/api/threads/${threadId}/document-streams/${sessionId}`,
+            `/api/v1/messaging/threads/${threadId}/document-streams/${sessionId}`,
           ),
         staleTime: 0,
       }),
@@ -412,7 +412,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
         queryKey: threadKeys.documentStreams(threadId),
         queryFn: () =>
           apiClient.get<DocumentStreamListResponse>(
-            `/api/threads/${threadId}/document-streams?active=1`,
+            `/api/v1/messaging/threads/${threadId}/document-streams?active=1`,
           ),
         staleTime: 0,
       })

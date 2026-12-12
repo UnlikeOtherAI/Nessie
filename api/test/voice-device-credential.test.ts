@@ -226,10 +226,10 @@ const appWithRoutes = async (prisma: PrismaClient) => {
     rateLimiter: { guard: async () => ({ allowed: true }) } as never,
     prisma,
   } as never)
-  app.post('/api/voice/sessions/:id/usage', { config: { voiceCredential: true } }, async () => ({
+  app.post('/api/v1/messaging/voice/sessions/:id/usage', { config: { voiceCredential: true } }, async () => ({
     reached: 'voice',
   }))
-  app.post('/api/threads/:id/messages', async () => ({ reached: 'generic' }))
+  app.post('/api/v1/messaging/threads/:id/messages', async () => ({ reached: 'generic' }))
   await app.ready()
   return app
 }
@@ -242,7 +242,7 @@ dbTest('the credential reaches a call route and nothing else', async () => {
       const allowed = await app.inject({
         headers: { authorization: `Bearer ${token}` },
         method: 'POST',
-        url: '/api/voice/sessions/abc/usage',
+        url: '/api/v1/messaging/voice/sessions/abc/usage',
       })
       assert.equal(allowed.statusCode, 200)
 
@@ -252,7 +252,7 @@ dbTest('the credential reaches a call route and nothing else', async () => {
       const refused = await app.inject({
         headers: { authorization: `Bearer ${token}` },
         method: 'POST',
-        url: '/api/threads/abc/messages',
+        url: '/api/v1/messaging/threads/abc/messages',
       })
       assert.equal(refused.statusCode, 403)
       assert.equal(refused.json().error.code, 'VOICE_CREDENTIAL_OUT_OF_SCOPE')
@@ -271,7 +271,7 @@ dbTest('a revoked credential is refused even on a route it was scoped to', async
       const response = await app.inject({
         headers: { authorization: `Bearer ${token}` },
         method: 'POST',
-        url: '/api/voice/sessions/abc/usage',
+        url: '/api/v1/messaging/voice/sessions/abc/usage',
       })
       assert.equal(response.statusCode, 401)
       assert.equal(response.json().error.code, 'VOICE_CREDENTIAL_REVOKED')
@@ -292,13 +292,13 @@ dbTest('a device credential cannot mint another one', async () => {
       prisma,
     } as never)
     // Registered exactly as the real one is: no voice-credential marker.
-    app.post('/api/voice/device-token', async () => ({ minted: true }))
+    app.post('/api/v1/messaging/voice/device-token', async () => ({ minted: true }))
     await app.ready()
     try {
       const response = await app.inject({
         headers: { authorization: `Bearer ${token}` },
         method: 'POST',
-        url: '/api/voice/device-token',
+        url: '/api/v1/messaging/voice/device-token',
       })
       // A credential that could mint its successor from scratch would outlive
       // the sign-out that should have ended it. Renewal is the rotate route.

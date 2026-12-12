@@ -39,19 +39,19 @@ const accountPageReads = (fixture) => {
     status: 'needs_reauthorization', statusReason: null, lastVerifiedAt: now, createdByUserId: user, agentIds: [],
   }
   const answers = {
-    '/api/accounts/access-check-capability': { allowed: false },
-    '/api/mailbox-connections': { connections: [connection] },
-    [`/api/accounts/${accountId}`]: {
+    '/api/v1/identity/accounts/access-check-capability': { allowed: false },
+    '/api/v1/comms/mailbox-connections': { connections: [connection] },
+    [`/api/v1/identity/accounts/${accountId}`]: {
       account, usedIn: { agents: [], automations: [], browsers: [], hiddenCount: 0, projects: [] },
     },
-    [`/api/accounts/${accountId}/agents`]: {
+    [`/api/v1/identity/accounts/${accountId}/agents`]: {
       subjectId: accountId, rule: 'listed', canManage: true, manageReason: null, toolsLabel: 'Mailbox tools', agents: [],
     },
-    [`/api/accounts/${accountId}/mail-automation`]: {
+    [`/api/v1/identity/accounts/${accountId}/mail-automation`]: {
       canManage: true, defaultAction: 'inherit', folderActions: {}, agents: [],
       folders: [{ id: 'INBOX', name: 'Inbox', excluded: false }],
     },
-    [`/api/accounts/${accountId}/mail-sync`]: {
+    [`/api/v1/identity/accounts/${accountId}/mail-sync`]: {
       canManage: true, defaultPollIntervalMinutes: 10, pollIntervalMinutes: null,
     },
   }

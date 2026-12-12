@@ -49,7 +49,7 @@ import {
  *
  * Each tool calls the very same service function its REST route calls and
  * reproduces that route's authorization exactly — no weaker, no stronger.
- * `GET /api/agents`, `POST /api/channels` and `POST /api/agents` carry only
+ * `GET /api/v1/agents`, `POST /api/v1/messaging/channels` and `POST /api/v1/agents` carry only
  * `requireActorContext`, so those three are open to any active member;
  * bindings and triggers are owner-gated, and bindings additionally require
  * channel membership, refuse every system-managed conversation (the Personal
@@ -223,7 +223,7 @@ export const runAgentCreateTool = async (
     thinking = selection.thinking ?? undefined
   }
 
-  // The same generate-then-attach seam `POST /api/agents` runs, in the
+  // The same generate-then-attach seam `POST /api/v1/agents` runs, in the
   // team's portrait style. Without it an agent created in
   // chat was the only faceless one in the team. A failed picture never fails
   // the creation — the seam resolves to undefined and the agent is created
@@ -244,7 +244,7 @@ export const runAgentCreateTool = async (
     // never mentioned a portrait at all, so the agent that just built them an
     // agent could not tell them it had no face. The reason now goes two ways —
     // into the tool output for the person, and into the worker log for an
-    // operator, mirroring `request.log.warn` on `POST /api/agents`. A reason
+    // operator, mirroring `request.log.warn` on `POST /api/v1/agents`. A reason
     // that exists only inside a chat transcript is a reason nobody can query.
     onFailure: (error) => {
       avatarFailure = error instanceof Error ? error.message : 'unknown error'
@@ -277,7 +277,7 @@ export const runAgentCreateTool = async (
     modelSubscriptionId,
     name: args.name,
     organizationId: member.organizationId,
-    // Mirrors `POST /api/agents`: the person who asked for the agent stewards
+    // Mirrors `POST /api/v1/agents`: the person who asked for the agent stewards
     // it. `member` is the live OrganizationMember resolved at call time, not
     // the run's enqueue-time snapshot.
     ownerUserId: member.userId,

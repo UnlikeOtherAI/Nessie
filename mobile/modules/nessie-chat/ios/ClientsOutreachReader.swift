@@ -27,7 +27,7 @@ struct ReachReader: View {
   @State private var error = ""
   @State private var busy = false
   @State private var latestRead = UUID()
-  var path: String { "/api/comms/outbox/items/" + id }
+  var path: String { "/api/v1/comms/outbox/items/" + id }
   var status: String { item["status"].text }
   var email: Bool { item["channel"].text == "email" }
   var editable: Bool { status == "to_review" && item["canChange"].yes && conflict == nil }
@@ -219,7 +219,7 @@ struct ReachReader: View {
       edit.accept(latest); admittedGrant = scope; error = ""
       if latest["channel"].text == "email" {
         do {
-          let endpoints = try await api.get("/api/comms/endpoints")["endpoints"].items
+          let endpoints = try await api.get("/api/v1/comms/endpoints")["endpoints"].items
           guard read == latestRead, !Task.isCancelled, grant == scope else { return }
           senders = endpoints.filter { $0["provider"].text == "email" && $0["canReply"].yes }
         } catch {
@@ -228,7 +228,7 @@ struct ReachReader: View {
         }
       }
       if latest["requestId"] != .null && latest["agent"] != .null {
-        let request = try? await api.get("/api/comms/outbox/requests/" + latest["requestId"].text)
+        let request = try? await api.get("/api/v1/comms/outbox/requests/" + latest["requestId"].text)
         guard read == latestRead, !Task.isCancelled, grant == scope else { return }
         others = max(0, (request?["counts"]["to_review"].count ?? 0) - 1)
       }
@@ -245,7 +245,7 @@ struct ReachReader: View {
     do {
       try await Task.sleep(nanoseconds: 250_000_000)
       let words = draft["body"]?.text ?? ""
-      let result = try await api.get("/api/email-media/check", "POST", ["body": words])
+      let result = try await api.get("/api/v1/comms/email-media/check", "POST", ["body": words])
       try Task.checkCancellation()
       guard grant == scope else { return }
       media = result; checkedWords = words

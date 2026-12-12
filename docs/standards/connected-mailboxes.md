@@ -312,7 +312,7 @@ the named monitor's unresolved authorization failure.
   [file storage](file-storage.md) like any other, owned by the person the run
   acts for and stamped with the mailbox's scope.
 - **One list, one page, two homes.** A mailbox is a row of the one accounts
-  list (`GET /api/accounts`, [accounts](accounts.md)): personal ones on
+  list (`GET /api/v1/identity/accounts`, [accounts](accounts.md)): personal ones on
   `/settings/accounts` (Mail and calendar), shared ones on Admin › Email
   addresses (`/admin/email-addresses`, the selected team's mailbox rows beside
   Phone numbers, for owners and admins) and on `/admin/connections`, which
@@ -322,7 +322,7 @@ the named monitor's unresolved authorization failure.
   doorway when the team has none) is the guided flow: this connect flow
   unchanged for the selected team — the only team the server connects one for
   — then *Agents with access* (`AllowAgents`) for the new account, then the
-  Clients enrolment (`POST /api/comms/endpoints`), which it may skip; once the
+  Clients enrolment (`POST /api/v1/comms/endpoints`), which it may skip; once the
   address is connected, closing a later step keeps it. A row opens the one
   account page — `/settings/accounts/mailbox:<id>`,
   `/admin/email-addresses/mailbox:<id>` (Back returns to Email addresses) or
@@ -334,7 +334,7 @@ the named monitor's unresolved authorization failure.
   Clients browser suite (`test:e2e:comms`) walks it from a channel whose
   mailbox needs reconnecting. Agents with access is `AllowAgents`: the
   per-agent access row, written through the one grant route (`PUT
-  /api/accounts/mailbox:<id>/agents/:agentId`, which calls
+  /api/v1/identity/accounts/mailbox:<id>/agents/:agentId`, which calls
   `setMailboxAgentAccess` under `loadManageableMailboxConnection`, exactly as
   the mailbox route does), with the agent's own mailbox tools shown beside
   each row as they stand and never written by it — the two decisions stay
@@ -438,7 +438,7 @@ the named monitor's unresolved authorization failure.
   incomplete conversation. Discovery never marks mail read; only rendered
   message IDs may enter the separate human mark-read action.
 - **The shared search asks each readable account once, under its share of the
-  deadline.** `GET /api/search`'s `mail_thread` kind
+  deadline.** `GET /api/v1/messaging/search`'s `mail_thread` kind
   (`createConnectedMailSearchGenerator` in `connected-mail-unified.ts`) searches
   exactly the accounts `listConnectedMailAccounts` gives the person in the selected
   team, one provider query of words per account, as the bounded, cancellable external
@@ -552,7 +552,7 @@ were already written.
   Lifecycle and the credential chokepoint are in `@nessie/team-admin`
   (`mailbox-connection*.ts` and `comms-connection-management.ts`); provider
   routes and agent tools call those same ownership predicates and mutations.
-  The routes are `/api/mailbox-connections*`; the
+  The routes are `/api/v1/comms/mailbox-connections*`; the
   only tuning is `NESSIE_MAILBOX_TIMEOUT_MS` (20s).
 
 ## MCP
@@ -762,7 +762,7 @@ Site Agent reader boundaries follow [shared reader verification](../testing/site
 Connected and hosted mail show attachments as whole tappable pills, including
 messages with no text body. They open the [shared file viewer](../testing/attachment-viewer.md)
 with touch-sized preview controls and header Download. Connected files are read live through
-`/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex`.
+`/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex`.
 The route rechecks the account entitlement, provider thread/message membership
 and IMAP UIDVALIDITY before returning at most 25 MiB, with private no-store and
 an attachment disposition. It creates no durable file or identity copy. Hosted
@@ -790,7 +790,7 @@ retain their strict single-correspondent inputs. See [Reply all verification](..
 `email_account_actions_read` and `email_account_actions_set` are callable builtins
 for the Personal Assistant and Agent Designer, under their live requesting
 member’s authority. Both call the same `@nessie/team-admin` settings service as
-`GET`/`PUT /api/accounts/:accountId/mail-automation`. Read accepts the `accountId`
+`GET`/`PUT /api/v1/identity/accounts/:accountId/mail-automation`. Read accepts the `accountId`
 and `accountKind` (`provider` or `mailbox`) from `email_account_list` and returns
 current policy, provider folder IDs, eligible agents, edit authority and the
 canonical account-detail URL. Set adds `settings: { defaultAction, folderActions }`

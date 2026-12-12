@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Hastighetsbegrensninger",
     "window": "Grensene gjelder per fast tidsvindu og håndheves før forespørselens innhold i det hele tatt leses. En avvist forespørsel er <code>429</code> med koden <code>RATE_LIMITED</code> og en <code>Retry-After</code>-header i sekunder.",
-    "buckets": "De fleste områder nøkles på klientens IP; de legitimasjonsfølsomme – innlogging, fornyelse, ny bekreftelse av passord, skriving av MCP-legitimasjon – har også en teller per konto, og avviser når <em>enten</em> utløses, slik at både én adresse som sprer seg over mange kontoer, og én konto angrepet fra mange adresser, møter en vegg. Innlogging har som standard 10 forsøk per IP og 5 per e-postadresse per ti minutter; sending av en melding har som standard 60 per minutt; skrivinger under <code>/api/agents</code> har 60 per minutt. Hver grense kan konfigureres per distribusjon, så behandle disse som leverte standardverdier, ikke som en kontrakt. Helsesjekker og sanntidsstrømmene er unntatt."
+    "buckets": "De fleste områder nøkles på klientens IP; de legitimasjonsfølsomme – innlogging, fornyelse, ny bekreftelse av passord, skriving av MCP-legitimasjon – har også en teller per konto, og avviser når <em>enten</em> utløses, slik at både én adresse som sprer seg over mange kontoer, og én konto angrepet fra mange adresser, møter en vegg. Innlogging har som standard 10 forsøk per IP og 5 per e-postadresse per ti minutter; sending av en melding har som standard 60 per minutt; skrivinger under <code>/api/v1/agents</code> har 60 per minutt. Hver grense kan konfigureres per distribusjon, så behandle disse som leverte standardverdier, ikke som en kontrakt. Helsesjekker og sanntidsstrømmene er unntatt."
   },
   "realtime": {
     "heading": "Sanntid",
     "intro": "Å poll-e en liste er feil måte å følge en samtale på. Det finnes tre strømmende endepunkter i stedet:",
-    "events": "<code>GET /api/events/stream</code> — server-sendte hendelser for alt den innloggede personen kan se.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sendte hendelser for én tråd. Den respekterer <code>Last-Event-ID</code>, så en ny tilkobling fortsetter i stedet for å starte på nytt.",
-    "activity": "<code>GET /api/activity</code> — en WebSocket som bærer aktivitetsstrømmen.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sendte hendelser for alt den innloggede personen kan se.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sendte hendelser for én tråd. Den respekterer <code>Last-Event-ID</code>, så en ny tilkobling fortsetter i stedet for å starte på nytt.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — en WebSocket som bærer aktivitetsstrømmen.",
     "token": "Nettlesere kan ikke sette headere ved et WebSocket-håndtrykk, så WebSocket-ruten godtar også tilgangstokenet som søkeparameteren <code>?token=</code>. Det er det eneste stedet et token hører hjemme i en URL; alle andre ruter tar headeren."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "En melding trenger enten noe <code>content</code> eller minst ett opplastet vedlegg. Send en <code>Idempotency-Key</code>, så løses en gjentatt forespørsel til meldingen det første forsøket opprettet, i stedet for å legge ut en ny kopi.",
       "created": "En ny melding er <code>201</code>:",
       "replay": "En gjentakelse med samme idempotensnøkkel svarer <code>200</code> med den opprinnelige meldingen og en tom <code>pendingAgentInvites</code>, fordi det første forsøket allerede gjorde varslingen og utsendelsen matrisen beskriver.",
-      "refusals": "To avslag på denne ruten er verdt å håndtere eksplisitt. Innhold over lengdegrensen for chat er <code>413 MESSAGE_TOO_LARGE</code>, og riktig svar er å laste opp teksten som en fil i stedet. Innhold som strukturelt ser ut som legitimasjon, er <code>422 SECRET_INTERCEPTED</code> – serveren avviser det før meldingen lagres, sendes eller logges, og legitimasjonen hører hjemme i <code>/api/secrets</code>."
+      "refusals": "To avslag på denne ruten er verdt å håndtere eksplisitt. Innhold over lengdegrensen for chat er <code>413 MESSAGE_TOO_LARGE</code>, og riktig svar er å laste opp teksten som en fil i stedet. Innhold som strukturelt ser ut som legitimasjon, er <code>422 SECRET_INTERCEPTED</code> – serveren avviser det før meldingen lagres, sendes eller logges, og legitimasjonen hører hjemme i <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

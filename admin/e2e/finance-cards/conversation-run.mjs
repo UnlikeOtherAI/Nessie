@@ -51,7 +51,7 @@ try {
     await page.evaluate(() => window.__conversationDelay(true))
     await page.getByRole('button', { name: 'Open conversation', exact: true }).click()
     await page.getByText('Agent conversation home', { exact: true }).waitFor()
-    assert.equal(await page.evaluate(() => window.__conversationCalls.at(-1).path), '/api/channels/conversations')
+    assert.equal(await page.evaluate(() => window.__conversationCalls.at(-1).path), '/api/v1/messaging/channels/conversations')
     assert.deepEqual(await page.evaluate(() => window.__conversationCalls.at(-1).body), {
       agentIds: ['00000000-0000-4000-8000-000000000003'], userIds: [],
     })

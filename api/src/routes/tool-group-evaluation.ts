@@ -35,19 +35,19 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
     reply.header('Cache-Control', 'private, no-store')
     return actor
   }
-  app.get('/api/inference/tool-group-evaluations/suites', async (request, reply) => {
+  app.get('/api/v1/inference/tool-group-evaluations/suites', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     return respond(reply, () => listToolGroupEvaluationSuites(helpers, actor))
   })
-  app.post('/api/inference/tool-group-evaluations/campaigns', async (request, reply) => {
+  app.post('/api/v1/inference/tool-group-evaluations/campaigns', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     const body = parseInput(ToolGroupEvaluationCampaignCreateSchema, request.body, reply)
     if (!body) return reply
     return respond(reply, () => createToolGroupEvaluationCampaign(helpers, actor, body))
   })
-  app.get('/api/inference/tool-group-evaluations/campaigns', async (request, reply) => {
+  app.get('/api/v1/inference/tool-group-evaluations/campaigns', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     const query = parseInput(ToolGroupEvaluationCampaignListQuerySchema, request.query, reply, 'query')
@@ -55,14 +55,14 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
     return respond(reply, () => listToolGroupEvaluationCampaigns(helpers, actor, query),
       page => createApiResponse(page.data, page.meta))
   })
-  app.get('/api/inference/tool-group-evaluations/campaigns/:campaignId', async (request, reply) => {
+  app.get('/api/v1/inference/tool-group-evaluations/campaigns/:campaignId', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     const params = parseInput(ToolGroupEvaluationCampaignParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     return respond(reply, () => getToolGroupEvaluationCampaign(helpers, actor, params.campaignId))
   })
-  app.post('/api/inference/tool-group-evaluations/campaigns/:campaignId/prepare', async (request, reply) => {
+  app.post('/api/v1/inference/tool-group-evaluations/campaigns/:campaignId/prepare', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     const params = parseInput(ToolGroupEvaluationCampaignParamsSchema, request.params, reply, 'params')
@@ -70,7 +70,7 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
     if (!params || !body) return reply
     return respond(reply, () => prepareToolGroupEvaluationCampaign(helpers, actor, params.campaignId))
   })
-  app.post('/api/inference/tool-group-evaluations/campaigns/:campaignId/trials', async (request, reply) => {
+  app.post('/api/v1/inference/tool-group-evaluations/campaigns/:campaignId/trials', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     const params = parseInput(ToolGroupEvaluationCampaignParamsSchema, request.params, reply, 'params')
@@ -78,14 +78,14 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
     if (!params || !body) return reply
     return respond(reply, () => runToolGroupEvaluationCampaignTrial(helpers, actor, params.campaignId, body))
   })
-  app.get('/api/inference/tool-group-evaluations/campaigns/:campaignId/trials/:trialId', async (request, reply) => {
+  app.get('/api/v1/inference/tool-group-evaluations/campaigns/:campaignId/trials/:trialId', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     const params = parseInput(ToolGroupEvaluationCampaignTrialParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     return respond(reply, () => getToolGroupEvaluationAttempt(helpers, actor, params.campaignId, params.trialId))
   })
-  app.post('/api/inference/tool-group-evaluations/campaigns/:campaignId/trials/:trialId/reconcile',
+  app.post('/api/v1/inference/tool-group-evaluations/campaigns/:campaignId/trials/:trialId/reconcile',
     async (request, reply) => {
       const actor = admit(request, reply)
       if (!actor) return reply
@@ -94,7 +94,7 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
       if (!params || !body) return reply
       return respond(reply, () => reconcileToolGroupEvaluation(helpers, actor, params, body))
     })
-  app.post('/api/inference/tool-group-evaluations/trials/:trialId/reconcile', async (request, reply) => {
+  app.post('/api/v1/inference/tool-group-evaluations/trials/:trialId/reconcile', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     const params = parseInput(ToolGroupEvaluationTrialParamsSchema, request.params, reply, 'params')
@@ -123,19 +123,19 @@ export const registerToolGroupEvaluationRoutes = (app: FastifyInstance, helpers:
       throw error
     }
   }
-  app.get('/api/inference/tool-group-evaluations/manifest', async (request, reply) => {
+  app.get('/api/v1/inference/tool-group-evaluations/manifest', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     return respond(reply, () => readToolGroupEvaluationManifest(helpers, actor))
   })
-  app.post('/api/inference/tool-group-evaluations/trials', async (request, reply) => {
+  app.post('/api/v1/inference/tool-group-evaluations/trials', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     const body = parseInput(ToolGroupEvaluationSelectorSchema, request.body, reply)
     if (!body) return reply
     return respond(reply, () => runToolGroupEvaluation(helpers, actor, body))
   })
-  app.get('/api/inference/tool-group-evaluations/trials/:trialId', async (request, reply) => {
+  app.get('/api/v1/inference/tool-group-evaluations/trials/:trialId', async (request, reply) => {
     const actor = admit(request, reply)
     if (!actor) return reply
     const params = parseInput(ToolGroupEvaluationTrialParamsSchema, request.params, reply, 'params')

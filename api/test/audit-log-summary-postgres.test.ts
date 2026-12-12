@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { getAuditLogEntry, getAuditLogSummary, listAuditLogs } from '../src/services/audit.js'
 
 /**
- * `GET /api/audit-log/summary` against a real database. Security's Who and What
+ * `GET /api/v1/workflows/audit-log/summary` against a real database. Security's Who and What
  * filters list what it groups, and its query is raw SQL the in-memory
  * conformance store cannot run, so its success path is proven here: one
  * organisation's entries counted per key, busiest first, within the dates.

@@ -19,13 +19,13 @@ export type SiteAgentInput = Pick<SiteAgentInstallation, 'name' | 'frontendOrigi
   conversationEnabled?: boolean
 }
 
-const path = (id: string) => `/api/site-agents/${encodeURIComponent(id)}`
+const path = (id: string) => `/api/v1/comms/site-agents/${encodeURIComponent(id)}`
 const quiet = () => undefined
 
 export const useSiteAgentInstallations = (teamId: string | undefined, enabled: boolean) =>
   useApiQuery<SiteAgentInstallation[]>({
     enabled,
-    path: '/api/site-agents',
+    path: '/api/v1/comms/site-agents',
     queryKey: keys.list(teamId ?? ''),
   })
 
@@ -40,7 +40,7 @@ export const useCreateSiteAgentInstallation = () =>
   useApiMutation<SiteAgentInstallation, SiteAgentInput & { id: string }>({
     waitForInvalidation: true,
     invalidateOnSettled: [keys.all],
-    mutationFn: (api, input) => api.post<SiteAgentInstallation>('/api/site-agents', input),
+    mutationFn: (api, input) => api.post<SiteAgentInstallation>('/api/v1/comms/site-agents', input),
     onError: quiet,
     onSuccess: (row, _input, { queryClient }) => queryClient.setQueryData(keys.detail(row.teamId, row.id), row),
   })

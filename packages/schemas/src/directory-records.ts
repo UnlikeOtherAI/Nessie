@@ -4,8 +4,8 @@ import { ChannelIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
- * The people directory and the reader's own favourites, as `GET /api/users`
- * and `GET /api/favorites` answer them.
+ * The people directory and the reader's own favourites, as `GET /api/v1/identity/users`
+ * and `GET /api/v1/messaging/favorites` answer them.
  *
  * They live here rather than beside their routes because two sides read them:
  * the API shapes its answers with them, and the admin validates the copy of

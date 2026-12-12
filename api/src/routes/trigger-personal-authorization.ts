@@ -12,7 +12,7 @@ const body = z.object({ authorize: z.boolean(), expectedRevision: z.number().int
 
 /** Existing per-trigger owning surface supplies an explicit owner action; no new standalone screen. */
 export const registerTriggerPersonalAuthorizationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/triggers/:triggerId/personal-inference-authorization', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId/personal-inference-authorization', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const path = parseInput(params, request.params, reply)
@@ -22,7 +22,7 @@ export const registerTriggerPersonalAuthorizationRoutes = (app: FastifyInstance,
       organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
       ownerUserId: actor.actor.actorId }))
   })
-  app.post('/api/triggers/:triggerId/personal-inference-authorization', async (request, reply) => {
+  app.post('/api/v1/workflows/triggers/:triggerId/personal-inference-authorization', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const input = parseInput(body, request.body, reply), path = parseInput(params, request.params, reply)

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { GroupTaskBodySchema, GroupTaskResultSchema, ReorderEpicColumnBodySchema, ReorderEpicColumnResultSchema } from '@nessie/schemas'
 import { groupProjectTask, publishTaskActivity, reorderEpicInColumn } from '@nessie/team-admin'
@@ -10,8 +11,8 @@ import type { RouteDeps } from './types.js'
 /** A board gesture uses exactly the ticket activity entitlement and disclosure gate. */
 export const registerTaskGroupingRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const gate = createTaskActivityGate(deps)
-  app.post('/api/tasks/:taskId/epic-column-order', async (request, reply) => {
-    const { taskId } = request.params as { taskId: string }
+  app.post('/api/v1/tasks/:taskId/epic-column-order', async (request, reply) => {
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(ReorderEpicColumnBodySchema, request.body, reply)
     if (!body) return reply
     const access = await gate(request, reply, taskId)
@@ -32,8 +33,8 @@ export const registerTaskGroupingRoutes = (app: FastifyInstance, deps: RouteDeps
     })
     return createApiResponse(ReorderEpicColumnResultSchema.parse(result))
   })
-  app.post('/api/tasks/:taskId/group', async (request, reply) => {
-    const { taskId } = request.params as { taskId: string }
+  app.post('/api/v1/tasks/:taskId/group', async (request, reply) => {
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(GroupTaskBodySchema, request.body, reply)
     if (!body) return reply
     const access = await gate(request, reply, taskId)

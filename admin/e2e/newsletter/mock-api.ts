@@ -26,7 +26,7 @@ import { RECORD_ID, createState, nextId, type MockState, type Scenario } from '.
  * are page errors: the suite fails on what the real API would refuse.
  */
 
-const ROOT = '/api/comms/newsletter'
+const ROOT = '/api/v1/comms/newsletter'
 
 /** The Documents folders the pictures-folder picker can reach, by space. */
 const FOLDERS = [
@@ -114,7 +114,7 @@ const settingsRoutes = (state: MockState): MockRoute[] => [
     state.standing = { ...state.standing, skipped: state.standing.skipped.filter((row) => row.id !== params[0]) }
     return deleted()
   }),
-  route('GET', /^\/api\/comms\/contact-lists$/, () => ({ lists: state.lists })),
+  route('GET', /^\/api\/v1\/comms\/contact-lists$/, () => ({ lists: state.lists })),
 ]
 
 /** The addresses a sent email names: no session, only a token that verifies or does not. */
@@ -142,10 +142,10 @@ const publicRoutes = (state: MockState): MockRoute[] => {
 
 /** Documents, as far as the newsletter reads it: the spaces, a space's folders and files, and a picture's bytes. */
 const documentsRoutes = (): MockRoute[] => [
-  route('GET', /^\/api\/knowledge-base\/spaces$/, () => new Response(JSON.stringify({
+  route('GET', /^\/api\/v1\/knowledge\/spaces$/, () => new Response(JSON.stringify({
     data: SPACES, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: SPACES.length },
   }), { headers: { 'content-type': 'application/json' } })),
-  route('GET', /^\/api\/knowledge-base\/spaces\/([^/]+)\/pages$/, ({ params }) => [
+  route('GET', /^\/api\/v1\/knowledge\/spaces\/([^/]+)\/pages$/, ({ params }) => [
     ...FOLDERS.filter((folder) => folder.spaceId === params[0]).map((folder) => page({
       id: folder.pageId, kind: 'folder', parentPageId: null, spaceId: folder.spaceId, title: folder.name,
     })),
@@ -153,7 +153,7 @@ const documentsRoutes = (): MockRoute[] => [
       ...file, kind: 'file', parentPageId: DOCUMENTS.folder, spaceId: DOCUMENTS.space,
     })) : []),
   ]),
-  route('GET', /^\/api\/knowledge-base\/pages\/([^/]+)\/versions\/[^/]+\/download$/, ({ params }) => {
+  route('GET', /^\/api\/v1\/knowledge\/pages\/([^/]+)\/versions\/[^/]+\/download$/, ({ params }) => {
     const art = PICTURE_ART[params[0] ?? '']
     if (!art) throw new Refusal(404, 'NOT_FOUND')
     return new Response(new Blob([art], { type: 'image/svg+xml' }))
@@ -179,9 +179,9 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
     if (!url.pathname.startsWith('/api/')) return network(input, init)
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
     const ours = url.pathname.startsWith(ROOT) || url.pathname.startsWith('/api/newsletter/')
-      || url.pathname.startsWith('/api/comms/contact-forms') || url.pathname.startsWith('/api/contact/')
+      || url.pathname.startsWith('/api/v1/comms/contact-forms') || url.pathname.startsWith('/api/contact/')
     // A screen that is still waiting: every read of the section hangs, so its loading state can be pictured.
-    if (scenario.has('loading') && (ours || url.pathname.startsWith('/api/comms/'))) return never
+    if (scenario.has('loading') && (ours || url.pathname.startsWith('/api/v1/comms/'))) return never
     if (scenario.has('failing') && ours && method === 'GET') {
       return json({ code: 'INTERNAL_ERROR', message: 'The fixture was asked to fail.' }, 500)
     }

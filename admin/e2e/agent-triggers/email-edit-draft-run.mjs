@@ -7,7 +7,7 @@ const snapshot = async (page, name, width) => {
   await page.screenshot({ path: shot(name, width), fullPage: true })
 }
 
-const TRIGGER_PATH = '/api/triggers/60000000-0000-4000-8000-000000000086'
+const TRIGGER_PATH = '/api/v1/workflows/triggers/60000000-0000-4000-8000-000000000086'
 const saves = async (page) => (await posted(page)).filter((entry) => entry.path === TRIGGER_PATH)
 const waitForSaves = async (page, count) => {
   await page.waitForFunction(({ path, count: expected }) => window.__agentTriggersFixture.posted

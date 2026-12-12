@@ -18,12 +18,12 @@ import { useMutation } from '../../providers/useContentMutation'
  */
 const NOT_KEPT = { gcTime: 0, retry: false } as const
 
-/** `POST /api/secrets/:reference/reveal`: the value, once. */
+/** `POST /api/v1/workflows/secrets/:reference/reveal`: the value, once. */
 export const useRevealSecret = () => {
   const apiClient = useApiClient()
   return useMutation({
     ...NOT_KEPT,
-    mutationFn: (reference: string) => apiClient.post<SecretReveal>(`/api/secrets/${reference}/reveal`, {}),
+    mutationFn: (reference: string) => apiClient.post<SecretReveal>(`/api/v1/workflows/secrets/${reference}/reveal`, {}),
   })
 }
 
@@ -32,7 +32,7 @@ export const useStartSecretRevealChallenge = () => {
   const apiClient = useApiClient()
   return useMutation({
     ...NOT_KEPT,
-    mutationFn: () => apiClient.post<SecretRevealChallenge>('/api/secrets/reveal-verification/challenge', {}),
+    mutationFn: () => apiClient.post<SecretRevealChallenge>('/api/v1/workflows/secrets/reveal-verification/challenge', {}),
   })
 }
 
@@ -42,6 +42,6 @@ export const useVerifySecretReveal = () => {
   return useMutation({
     ...NOT_KEPT,
     mutationFn: (body: VerifySecretRevealBody) =>
-      apiClient.post<SecretRevealVerificationState>('/api/secrets/reveal-verification', body),
+      apiClient.post<SecretRevealVerificationState>('/api/v1/workflows/secrets/reveal-verification', body),
   })
 }

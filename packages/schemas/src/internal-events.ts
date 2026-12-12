@@ -19,7 +19,7 @@ import { SOCIAL_PAGE_COMMENT_EVENT } from './internal-events/social-page-comment
  *
  * An entry lives in its own file under `internal-events/` and joins the
  * catalogue by one line here. A name outside the catalogue is an open event:
- * `POST /api/events` and `dispatchEventTriggers` keep serving it unchanged.
+ * `POST /api/v1/workflows/events` and `dispatchEventTriggers` keep serving it unchanged.
  */
 
 /**
@@ -174,7 +174,7 @@ export type InternalEventDeliveryOutcome = z.infer<typeof InternalEventDeliveryO
 /**
  * `agent_trigger_deliveries.payload` of a fire: metadata only — the event,
  * the subject, the entry's summary and what the fire did. The payload itself
- * is never stored here: `GET /api/triggers/:id/history` is read by whoever
+ * is never stored here: `GET /api/v1/workflows/triggers/:id/history` is read by whoever
  * may read the trigger.
  */
 export const InternalEventDeliveryPayloadSchema = z.object({

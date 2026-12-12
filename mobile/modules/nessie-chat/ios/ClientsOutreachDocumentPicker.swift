@@ -38,8 +38,8 @@ struct ReachDocumentPicker: View {
       ForEach(choices, id: \.id) { Text(title($0)).tag($0.id) }
     }.task(id: reload) {
       do {
-        async let available = all("/api/knowledge-base/spaces", ["includePersonal": "true"])
-        async let shares = all("/api/knowledge-base/shared-with-me", [:])
+        async let available = all("/api/v1/knowledge/spaces", ["includePersonal": "true"])
+        async let shares = all("/api/v1/knowledge/shared-with-me", [:])
         (spaces, shared) = try await (available, shares); error = ""
       } catch { if !Task.isCancelled { spaces = []; shared = []; self.error = error.localizedDescription } }
     }
@@ -47,7 +47,7 @@ struct ReachDocumentPicker: View {
       selected = .null; pages = []
       guard UUID(uuidString: space) != nil else { return }
       do {
-        let response = try await api.get(reachURL("/api/knowledge-base/spaces/" + space + "/page-summaries",
+        let response = try await api.get(reachURL("/api/v1/knowledge/spaces/" + space + "/page-summaries",
           ["sharedRootPageId": sharedRow?.id ?? ""]))
         try Task.checkCancellation()
         pages = response.items; error = ""

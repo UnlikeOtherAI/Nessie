@@ -76,7 +76,7 @@ const makeApp = (options: { billingStopped?: boolean; upstreamStatus?: number; m
     },
   } as Parameters<typeof registerTeamArchiveRoutes>[1], transport)
   const prepare = async () => {
-    const result = await app.inject({ method: 'POST', url: `/api/teams/${actor.tenant.teamId}/archive/prepare`, payload: { requestId: id } })
+    const result = await app.inject({ method: 'POST', url: `/api/v1/identity/teams/${actor.tenant.teamId}/archive/prepare`, payload: { requestId: id } })
     assert.equal(result.statusCode, 200, result.body)
     return result.json().data.ticket as string
   }
@@ -90,7 +90,7 @@ test('preparation has no lifecycle effects and final submission uses a fresh exa
   try {
     const ticket = await fixture.prepare()
     assert.equal(fixture.calls.length, 0)
-    const result = await fixture.app.inject({ method: 'POST', url: `/api/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
+    const result = await fixture.app.inject({ method: 'POST', url: `/api/v1/identity/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
     assert.equal(result.statusCode, 202, result.body)
     assert.equal(result.json().data.billing_stopped, false)
     assert.equal(fixture.calls.length, 1)
@@ -112,7 +112,7 @@ test('the completion receipt survives sign-out and grants no permission to submi
     assert.equal(result.json().data.status, 'ARCHIVED')
     assert.equal(fixture.calls[0]?.assertion, null)
     assert.equal(fixture.calls[0]?.url.searchParams.has('config_url'), false)
-    const mutation = await fixture.app.inject({ method: 'POST', url: `/api/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
+    const mutation = await fixture.app.inject({ method: 'POST', url: `/api/v1/identity/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
     assert.equal(mutation.statusCode, 401)
     assert.equal(fixture.calls.length, 1)
     const forged = await fixture.app.inject({ method: 'POST', url: '/api/team-archive/receipt', payload: { ticket: ticket + 'a' } })
@@ -125,14 +125,14 @@ test('a team switch or lost admin standing refuses final submission before any U
   const fixture = makeApp()
   try {
     const ticket = await fixture.prepare()
-    const wrongTeam = await fixture.app.inject({ method: 'POST', url: '/api/teams/another-team/archive', payload: { ticket } })
+    const wrongTeam = await fixture.app.inject({ method: 'POST', url: '/api/v1/identity/teams/another-team/archive', payload: { ticket } })
     assert.equal(wrongTeam.statusCode, 403)
     fixture.actor.actionContext.agentCredentialId = 'delegated-agent'
-    const agent = await fixture.app.inject({ method: 'POST', url: `/api/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
+    const agent = await fixture.app.inject({ method: 'POST', url: `/api/v1/identity/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
     assert.equal(agent.statusCode, 403)
     delete fixture.actor.actionContext.agentCredentialId
     fixture.demote()
-    const demoted = await fixture.app.inject({ method: 'POST', url: `/api/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
+    const demoted = await fixture.app.inject({ method: 'POST', url: `/api/v1/identity/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
     assert.equal(demoted.statusCode, 403)
     assert.equal(fixture.calls.length, 0)
   } finally { await fixture.app.close() }
@@ -142,7 +142,7 @@ test('UOA refusal never produces a completion receipt or withdraws local sources
   const fixture = makeApp({ upstreamStatus: 403 })
   try {
     const ticket = await fixture.prepare()
-    const result = await fixture.app.inject({ method: 'POST', url: `/api/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
+    const result = await fixture.app.inject({ method: 'POST', url: `/api/v1/identity/teams/${fixture.actor.tenant.teamId}/archive`, payload: { ticket } })
     assert.equal(result.statusCode, 403, result.body)
     assert.equal(result.json().data, undefined)
     assert.equal(fixture.proofScopes.length, 0)
@@ -164,14 +164,14 @@ test('Danger is visible to team admins but archiving requires live organisation 
   const fixture = makeApp()
   fixture.actor.actor.roles = ['member']
   fixture.setRoles('member', 'admin')
-  const url = '/api/teams/' + fixture.actor.tenant.teamId + '/archive/access'
+  const url = '/api/v1/identity/teams/' + fixture.actor.tenant.teamId + '/archive/access'
   try {
     const allowed = await fixture.app.inject({ url })
     assert.equal(allowed.statusCode, 200, allowed.body)
     assert.equal(allowed.json().data.visible, true)
     assert.equal(allowed.json().data.canArchive, false)
     const teamAdminAction = await fixture.app.inject({ method: 'POST',
-      url: '/api/teams/' + fixture.actor.tenant.teamId + '/archive/prepare', payload: { requestId: fixture.id } })
+      url: '/api/v1/identity/teams/' + fixture.actor.tenant.teamId + '/archive/prepare', payload: { requestId: fixture.id } })
     assert.equal(teamAdminAction.statusCode, 403)
     fixture.setRoles('admin', 'member')
     const ticket = await fixture.prepare()
@@ -179,9 +179,9 @@ test('Danger is visible to team admins but archiving requires live organisation 
     const denied = await fixture.app.inject({ url })
     assert.equal(denied.json().data.visible, false)
     const action = await fixture.app.inject({ method: 'POST',
-      url: '/api/teams/' + fixture.actor.tenant.teamId + '/archive', payload: { ticket } })
+      url: '/api/v1/identity/teams/' + fixture.actor.tenant.teamId + '/archive', payload: { ticket } })
     assert.equal(action.statusCode, 403)
     assert.equal(fixture.calls.length, 0)
-    assert.equal((await fixture.app.inject({ url: '/api/teams/other-team/archive/access' })).statusCode, 404)
+    assert.equal((await fixture.app.inject({ url: '/api/v1/identity/teams/other-team/archive/access' })).statusCode, 404)
   } finally { await fixture.app.close() }
 }))

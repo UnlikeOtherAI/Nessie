@@ -81,7 +81,7 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
   const wrongUserToken = token(outsider.id, 'accept')
   const wrongUser = await app.inject({
     method: 'POST',
-    url: `/api/calls/${call.id}/respond`,
+    url: `/api/v1/messaging/calls/${call.id}/respond`,
     payload: { token: wrongUserToken },
   })
   assert.equal(wrongUser.statusCode, 401)
@@ -92,14 +92,14 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
   const renewed = subscriptions.get(acceptingInvitee.id)!
   await prisma.webPushSubscription.update({ where: { id: renewed.id },
     data: { lastSeenAt: new Date(renewed.lastSeenAt.getTime() + 1) } })
-  const stale = await app.inject({ method: 'POST', url: `/api/calls/${call.id}/respond`, payload: { token: acceptToken } })
+  const stale = await app.inject({ method: 'POST', url: `/api/v1/messaging/calls/${call.id}/respond`, payload: { token: acceptToken } })
   assert.equal(stale.statusCode, 401, 'a renewed endpoint cannot adopt a previously issued action')
   subscriptions.set(acceptingInvitee.id, await prisma.webPushSubscription.findUniqueOrThrow({
     where: { id: renewed.id } }))
   const freshAcceptToken = token(acceptingInvitee.id, 'accept')
   const declined = await app.inject({
     method: 'POST',
-    url: `/api/calls/${call.id}/respond`,
+    url: `/api/v1/messaging/calls/${call.id}/respond`,
     payload: { token: declineToken },
   })
   assert.equal(declined.statusCode, 204)
@@ -109,7 +109,7 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
 
   const accepted = await app.inject({
     method: 'POST',
-    url: `/api/calls/${call.id}/respond`,
+    url: `/api/v1/messaging/calls/${call.id}/respond`,
     payload: { token: freshAcceptToken },
   })
   assert.equal(accepted.statusCode, 204)
@@ -117,7 +117,7 @@ runDatabaseTest('Web Push response tokens stay valid for another ringing invitee
 
   const replay = await app.inject({
     method: 'POST',
-    url: `/api/calls/${call.id}/respond`,
+    url: `/api/v1/messaging/calls/${call.id}/respond`,
     payload: { token: freshAcceptToken },
   })
   assert.equal(replay.statusCode, 401)
@@ -176,7 +176,7 @@ runDatabaseTest('the call-start route refuses a channel outside the session orga
     await prisma.$disconnect()
   })
 
-  const response = await app.inject({ method: 'POST', url: `/api/channels/${channel.id}/call` })
+  const response = await app.inject({ method: 'POST', url: `/api/v1/messaging/channels/${channel.id}/call` })
 
   assert.equal(response.statusCode, 404)
   assert.equal((response.json() as { error: { code: string } }).error.code, 'CHANNEL_NOT_FOUND')

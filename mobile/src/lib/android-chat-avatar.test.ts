@@ -37,7 +37,7 @@ test('resolvePersonAvatarPaths relays user avatar, uoaSub fallback, and attachme
       avatarUrl: 'https://cdn.example.com/u.png',
     }),
     {
-      paths: ['/api/users/user-1/avatar', '/api/attachments/att-7'],
+      paths: ['/api/v1/identity/users/user-1/avatar', '/api/attachments/att-7'],
       remote: 'https://cdn.example.com/u.png',
     },
   )
@@ -48,7 +48,7 @@ test('resolvePersonAvatarPaths relays user avatar, uoaSub fallback, and attachme
       avatarUrl: 'http://insecure.example.com/a.png',
     }),
     {
-      paths: ['/api/team/members/user_abc/avatar'],
+      paths: ['/api/v1/identity/team/members/user_abc/avatar'],
       remote: undefined,
     },
   )

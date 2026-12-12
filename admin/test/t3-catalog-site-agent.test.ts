@@ -57,7 +57,7 @@ test('each registered method dispatches canonical GET, preserving original reply
       assert.deepEqual(await f.invoke(operation, input), expected)
       assert.equal(calls.length, 1)
       const url = new URL(calls[0]!.path)
-      assert.equal(url.pathname, '/api/executor-sessions/catalog/t3')
+      assert.equal(url.pathname, '/api/v1/executors/executor-sessions/catalog/t3')
       assert.deepEqual(Object.fromEntries(url.searchParams), input)
       assert.equal(calls[0]!.init?.method, 'GET')
       assert.equal(calls[0]!.init?.body, undefined)

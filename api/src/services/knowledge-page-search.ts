@@ -25,7 +25,7 @@ export type KnowledgePageSearchResult = {
 const DEFAULT_LIMIT = 20
 
 /**
- * Documents in `GET /api/search` for a signed-in person: offered only when
+ * Documents in `GET /api/v1/messaging/search` for a signed-in person: offered only when
  * the `knowledge_page` `search` policy allows them, as the Documents search
  * box is, and read with the person's own space and version rules. The live
  * viewer is built once, on the first search that asks for documents.
@@ -55,7 +55,7 @@ export const personDocumentSearchGenerator = async (
  * The Documents search box, for a viewer already admitted by the
  * `knowledge_page` `search` policy.
  *
- * `POST /api/knowledge-base/search` and the paired-agent `nessie_doc_search`
+ * `POST /api/v1/knowledge/search` and the paired-agent `nessie_doc_search`
  * both answer from here, so a connected program finds exactly what the person
  * would. A ranked search goes through the shared search
  * (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md): the space,

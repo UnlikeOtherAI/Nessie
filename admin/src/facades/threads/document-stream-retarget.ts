@@ -17,7 +17,7 @@ export const useRetargetDocumentStream = (threadId?: string) => {
 
   return useMutation<unknown, Error, RetargetDocumentInput>({
     mutationFn: (input) =>
-      apiClient.post(`/api/threads/${threadId}/document-streams/${input.sessionId}/target`, {
+      apiClient.post(`/api/v1/messaging/threads/${threadId}/document-streams/${input.sessionId}/target`, {
         parentPageId: input.parentPageId ?? null,
         spaceId: input.spaceId,
       }),

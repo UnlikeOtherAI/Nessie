@@ -67,7 +67,7 @@ try {
     await installShell(context, name)
     await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'dashboard-eval'))
     await context.route('**/api/**', fixture.respond)
-    await context.routeWebSocket('**/api/activity*', fixture.connect)
+    await context.routeWebSocket('**/api/v1/messaging/activity*', fixture.connect)
     const page = await context.newPage()
     const errors = []
     const consoleErrors = []
@@ -110,7 +110,7 @@ try {
       await drawer.getByText('Weekly delivery review', { exact: true }).waitFor()
       await drawer.getByText('Review delivery evidence every Monday.', { exact: true }).waitFor()
       assert.equal(await drawer.getByTestId('agent-trigger-create').count(), 0)
-      assert.ok(!fixture.requests.includes(`GET /api/agents/${ids.agent}/triggers`))
+      assert.ok(!fixture.requests.includes(`GET /api/v1/workflows/agents/${ids.agent}/triggers`))
       // The drawer repeats nothing of the Designer's own page: its header opens that page.
       assert.equal(await drawer.getByTestId('channel-agent-panel').count(), 0)
       assert.equal(await drawer.getByRole('button', { name: 'Add my assistant', exact: true }).count(), 0)
@@ -163,7 +163,7 @@ try {
       await surface().locator('[data-testid="workspace-drawer"]:visible .mention-editor').filter({ hasText: 'Keep this dashboard draft' }).waitFor()
       await page.reload({ waitUntil: 'domcontentloaded' })
       await surface().locator('[data-testid="workspace-drawer"]:visible .mention-editor').filter({ hasText: 'Keep this dashboard draft' }).waitFor()
-      assert.ok(!fixture.requests.includes('POST /api/global-agents/dashboard-designer/home'))
+      assert.ok(!fixture.requests.includes('POST /api/v1/messaging/global-agents/dashboard-designer/home'))
       assert.deepEqual(errors, [], `${name}: browser errors`)
       if (name === 'phone') assert.equal(await current().getByTestId('workspace-drawer').count(), 1)
       fixture.deny()

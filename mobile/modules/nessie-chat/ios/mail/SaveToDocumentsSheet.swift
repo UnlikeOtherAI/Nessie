@@ -163,7 +163,7 @@ struct SaveToDocumentsSheet: View {
     loadingSpaces = true
     defer { loadingSpaces = false }
     do {
-      spaces = try await api.get("/api/knowledge-base/spaces?includePersonal=true").items
+      spaces = try await api.get("/api/v1/knowledge/spaces?includePersonal=true").items
       if selectedSpaceID.isEmpty, let first = spaces.first {
         selectedSpaceID = first.id
       }
@@ -175,7 +175,7 @@ struct SaveToDocumentsSheet: View {
   private func loadPages(spaceID: String) async {
     loadingPages = true
     defer { loadingPages = false }
-    pages = (try? await api.get("/api/knowledge-base/spaces/\(spaceID)/page-summaries").items) ?? []
+    pages = (try? await api.get("/api/v1/knowledge/spaces/\(spaceID)/page-summaries").items) ?? []
   }
 
   private func submit(confirmedSharedSpace: Bool) async {
@@ -188,7 +188,7 @@ struct SaveToDocumentsSheet: View {
     let acc = encoded(accountRef.accountID)
     let th = encoded(threadID)
     let msg = encoded(messageID)
-    let path = "/api/mail/accounts/\(src)/\(acc)/threads/\(th)/messages/\(msg)/attachments/\(attachment.index)/save-to-docs"
+    let path = "/api/v1/comms/mail/accounts/\(src)/\(acc)/threads/\(th)/messages/\(msg)/attachments/\(attachment.index)/save-to-docs"
 
     var body: [String: Any] = ["spaceId": selectedSpaceID]
     let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)

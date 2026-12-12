@@ -22,7 +22,7 @@ test('the file route owner retains the streamed content doorway and its authenti
       return null
     },
   } as unknown as KnowledgeRouteDeps)
-  const url = `/api/knowledge-base/pages/${randomUUID()}/versions/${randomUUID()}/contents`
+  const url = `/api/v1/knowledge/pages/${randomUUID()}/versions/${randomUUID()}/contents`
   const response = await app.inject({ url })
   assert.equal(response.statusCode, 401, 'the content route remains registered behind authentication')
   assert.equal(response.json().error.code, 'AUTH_REQUIRED')
@@ -61,17 +61,17 @@ dbTest('drawer files exclude saved sources and deleting a source returns a usefu
       deletions.push(id)
       return true
     } } } as unknown as KnowledgeRouteDeps)
-  const listing = await app.inject({ url: `/api/knowledge-base/pages/${page.id}/attachments` })
+  const listing = await app.inject({ url: `/api/v1/knowledge/pages/${page.id}/attachments` })
   assert.equal(listing.statusCode, 200, listing.body)
   assert.deepEqual(listing.json().data.map((row: { id: string }) => row.id), [drawer.id])
-  const sourceDownload = await app.inject({ url: `/api/knowledge-base/attachments/${source.id}/download` })
+  const sourceDownload = await app.inject({ url: `/api/v1/knowledge/attachments/${source.id}/download` })
   assert.equal(sourceDownload.statusCode, 404, 'saved sources use their version-authorized download')
   const protectedSource = await app.inject({ method: 'DELETE',
-    url: `/api/knowledge-base/attachments/${source.id}` })
+    url: `/api/v1/knowledge/attachments/${source.id}` })
   assert.equal(protectedSource.statusCode, 409, protectedSource.body)
   assert.equal(protectedSource.json().error.code, 'ATTACHMENT_IN_USE')
   assert.match(protectedSource.json().error.message, /Upload a new version/)
-  const removed = await app.inject({ method: 'DELETE', url: `/api/knowledge-base/attachments/${drawer.id}` })
+  const removed = await app.inject({ method: 'DELETE', url: `/api/v1/knowledge/attachments/${drawer.id}` })
   assert.equal(removed.statusCode, 204, removed.body)
   assert.deepEqual(deletions, [drawer.id])
 })

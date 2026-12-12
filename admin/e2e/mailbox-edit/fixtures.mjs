@@ -29,24 +29,24 @@ export const createEditFixture = () => {
     const method = request.method()
     const json = (data, status = 200) => route.fulfill({ body: JSON.stringify({ data }), status,
       contentType: 'application/json' })
-    if (path === `/api/accounts/mailbox:${id}/mail-sync`) return json({
+    if (path === `/api/v1/identity/accounts/mailbox:${id}/mail-sync`) return json({
       pollIntervalMinutes: null, defaultPollIntervalMinutes: 10, canManage: true })
-    if (path === '/api/accounts/access-check-capability') return json({ allowed: false })
-    if (path === `/api/accounts/mailbox:${id}`) return json({ account: account(),
+    if (path === '/api/v1/identity/accounts/access-check-capability') return json({ allowed: false })
+    if (path === `/api/v1/identity/accounts/mailbox:${id}`) return json({ account: account(),
       usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 } })
-    if (path === `/api/accounts/mailbox:${id}/agents`) return json({ subjectId: `mailbox:${id}`,
+    if (path === `/api/v1/identity/accounts/mailbox:${id}/agents`) return json({ subjectId: `mailbox:${id}`,
       rule: 'listed', canManage: true, agents: [], manageReason: null, toolsLabel: 'Mailbox tools' })
-    if (path === '/api/mailbox-connections' && method === 'GET') {
+    if (path === '/api/v1/comms/mailbox-connections' && method === 'GET') {
       return json({ connections: listed ? [connection] : [] })
     }
-    if (path === '/api/accounts') return json({ accounts: listed ? [account()] : [] })
+    if (path === '/api/v1/identity/accounts') return json({ accounts: listed ? [account()] : [] })
     // The owner of a private mailbox may change everything about its sign-in.
-    if (path === `/api/mailbox-connections/${id}` && method === 'GET') {
+    if (path === `/api/v1/comms/mailbox-connections/${id}` && method === 'GET') {
       // The edit read carries no agent list; JSON drops the undefined key.
       return json({ ...connection, agentIds: undefined, canChangeServers: true, canChangeUsername: true,
         clientsOnly: false })
     }
-    if (path === `/api/mailbox-connections/${id}` && method === 'PATCH') {
+    if (path === `/api/v1/comms/mailbox-connections/${id}` && method === 'PATCH') {
       const body = request.postDataJSON()
       patches.push(body)
       if (refuse) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({
@@ -56,7 +56,7 @@ export const createEditFixture = () => {
       connection = { ...connection, ...stored }
       return json(connection)
     }
-    if (path === '/api/mailbox-connections/discover') {
+    if (path === '/api/v1/comms/mailbox-connections/discover') {
       const body = request.postDataJSON()
       if (body.email !== connection.address) return base.respond(route, request)
       // What discovery answers for an address this person already connected.

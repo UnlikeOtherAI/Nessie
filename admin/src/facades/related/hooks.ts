@@ -20,7 +20,7 @@ export type RelatedGroupView = {
 }
 
 /**
- * One group of one thing, a page at a time, read from `GET /api/related`: the
+ * One group of one thing, a page at a time, read from `GET /api/v1/messaging/related`: the
  * facade every Related placement shares. The server answers per viewer and
  * never counts, so the only thing this layer knows about "more" is the
  * server's own `next`, handed back unchanged.
@@ -35,7 +35,7 @@ export const useRelatedGroup = (seed: EntityRef, groupId: string): RelatedGroupV
     queryFn: async ({ pageParam }) => {
       const params = new URLSearchParams({ kind: seed.kind, id: seed.id, links: groupId })
       if (pageParam) params.set('cursor', pageParam)
-      const response = EntityRelatedResponseSchema.parse(await client.get(`/api/related?${params}`))
+      const response = EntityRelatedResponseSchema.parse(await client.get(`/api/v1/messaging/related?${params}`))
       return response.groups[0]
     },
     getNextPageParam: (last) => (last?.state === 'found' ? last.next : null),

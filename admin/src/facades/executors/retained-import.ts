@@ -50,14 +50,14 @@ export const useRetainedImport = (executorId: string, enrollmentId?: string, gra
   // performs fresh UOA admission and actionDigest verification, never this hook.
   const verification = useMutation({ retry: false, gcTime: 0, mutationFn: async (id: string) => {
     await transport.readIssuer(id)
-    return api.post(`/api/retained-t3-import/issuer-enrollments/${encodeURIComponent(id)}/verification`,
+    return api.post(`/api/v1/executors/retained-t3-import/issuer-enrollments/${encodeURIComponent(id)}/verification`,
       {}, undefined, ExecutorVerificationChallengeSchema)
   } })
   const approve = useMutation({ ...mutation, mutationFn: async (input: {
     enrollmentId: string; approval: z.infer<typeof RetainedIssuerApproveSchema>
   }) => {
     await transport.readIssuer(input.enrollmentId)
-    const result = await api.post(`/api/retained-t3-import/issuer-enrollments/${encodeURIComponent(input.enrollmentId)}/approve`,
+    const result = await api.post(`/api/v1/executors/retained-t3-import/issuer-enrollments/${encodeURIComponent(input.enrollmentId)}/approve`,
       RetainedIssuerApproveSchema.parse(input.approval), undefined, RetainedIssuerReviewSchema)
     // Re-read through the same identity-checked path before displaying success.
     if (result.enrollmentId !== input.enrollmentId || result.challenge.executorId !== executorId) {

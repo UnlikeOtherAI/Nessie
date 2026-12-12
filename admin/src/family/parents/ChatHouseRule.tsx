@@ -11,7 +11,7 @@ import { FamilyButton } from '../shell'
  * "Tell Digit how to help Tom" below a chat a parent is reading
  * (`mockups/c-grownups.html`): one house rule for this child and this chat's
  * helper, added to the same list the House rules tab shows, through the same
- * route (`POST /api/people/:userId/guidance`). Nothing is written in the chat.
+ * route (`POST /api/v1/identity/people/:userId/guidance`). Nothing is written in the chat.
  */
 export const ChatHouseRule = ({ agents, member }: {
   agents: readonly { id: string; name: string }[]

@@ -1,7 +1,7 @@
 import SwiftUI
 
 private let newsletterHome = "/comms/newsletter"
-let newsletterAPI = "/api/comms/newsletter"
+let newsletterAPI = "/api/v1/comms/newsletter"
 let newsletterLanguages = ["en-GB", "en-US", "cs", "de", "fr", "it", "es"]
 
 func newsletterText(_ key: String, _ replacements: [String: String] = [:]) -> String {
@@ -124,7 +124,7 @@ final class NewsletterStore: ObservableObject {
         case "forms": requests["forms"] = root + "/forms"
         default: requests["campaigns"] = root + "/campaigns"
         }
-        requests["lists"] = "/api/comms/contact-lists"
+        requests["lists"] = "/api/v1/comms/contact-lists"
       } else {
         guard UUID(uuidString: location.id) != nil, location.isForm || location.campaign || location.editor else {
           throw ChatFailure(message: newsletterText("campaign.notFound"))
@@ -133,15 +133,15 @@ final class NewsletterStore: ObservableObject {
         var next = ["item": item]
         if location.isForm && location.query("tab", "form") == "form" {
           requests = ["senders":root + "/senders", "properties":root + "/forms/properties",
-                      "lists":"/api/comms/contact-lists", "settings":root + "/settings"]
+                      "lists":"/api/v1/comms/contact-lists", "settings":root + "/settings"]
         } else if location.campaign {
           if item["status"].text == "sending" {
             next["authorization"] = try? await api.get(base + "/send-authorization")
           } else if item["status"].text == "sent" {
-            requests = ["report":base + "/report", "campaigns":root + "/campaigns", "lists":"/api/comms/contact-lists",
+            requests = ["report":base + "/report", "campaigns":root + "/campaigns", "lists":"/api/v1/comms/contact-lists",
                         "agents":root + "/agents", "settings":root + "/settings"]
           } else {
-            requests = ["lists":"/api/comms/contact-lists", "agents":root + "/agents",
+            requests = ["lists":"/api/v1/comms/contact-lists", "agents":root + "/agents",
                         "senders":root + "/senders", "settings":root + "/settings"]
           }
         } else if location.editor || (location.isForm && location.query("tab") == "embed") {
@@ -172,7 +172,7 @@ final class NewsletterStore: ObservableObject {
   private func addPictures(_ api: ChatAPI, to next: inout [String: ChatValue]) async throws {
     let folder = next["settings"]?["picturesFolder"] ?? .null
     guard UUID(uuidString: folder["spaceId"].text) != nil else { return }
-    let pages = try await api.get("/api/knowledge-base/spaces/" + folder["spaceId"].text + "/page-summaries")
+    let pages = try await api.get("/api/v1/knowledge/spaces/" + folder["spaceId"].text + "/page-summaries")
     next["pictures"] = .array(pages.items.filter {
       $0["kind"].text == "file" && $0["parentPageId"] == folder["pageId"] && $0["latestVersion"] != .null
         && ["image/png","image/jpeg","image/gif","image/webp"].contains($0["mime"].text)

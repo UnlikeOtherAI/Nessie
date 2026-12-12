@@ -61,7 +61,7 @@ export function AndroidUnreadTriageScreen({
     setPending(true)
     setProblem(undefined)
     try {
-      const data = await api.get('/api/channels/inbox/unread')
+      const data = await api.get('/api/v1/messaging/channels/inbox/unread')
       setSummary(parseChannelsInboxUnread(data))
       setLoaded(true)
     } catch (error) {
@@ -101,7 +101,7 @@ export function AndroidUnreadTriageScreen({
   ) => {
     hapticSelection()
     try {
-      await api.request('/api/channels/inbox/mark-read', 'POST', input)
+      await api.request('/api/v1/messaging/channels/inbox/mark-read', 'POST', input)
       await load()
       if (input.scope === 'channel' && selected?.channelId === input.channelId) {
         setSelected(null)
@@ -198,20 +198,20 @@ export function AndroidUnreadTriageScreen({
     setMarkingAll(true)
     try {
       if (scope === 'project' && projectId) {
-        await api.request('/api/channels/inbox/mark-read', 'POST', { scope: 'project', projectId })
+        await api.request('/api/v1/messaging/channels/inbox/mark-read', 'POST', { scope: 'project', projectId })
       } else if (scope === 'direct') {
-        await api.request('/api/channels/inbox/mark-read', 'POST', { scope: 'direct' })
+        await api.request('/api/v1/messaging/channels/inbox/mark-read', 'POST', { scope: 'direct' })
       } else if (scope === 'shared') {
-        await api.request('/api/channels/inbox/mark-read', 'POST', { scope: 'shared' })
+        await api.request('/api/v1/messaging/channels/inbox/mark-read', 'POST', { scope: 'shared' })
       } else {
         await Promise.all([
-          ...summary.projects.map(p => api.request('/api/channels/inbox/mark-read', 'POST', {
+          ...summary.projects.map(p => api.request('/api/v1/messaging/channels/inbox/mark-read', 'POST', {
             scope: 'project', projectId: p.projectId,
           })),
           ...(summary.directUnreadTotal > 0
-            ? [api.request('/api/channels/inbox/mark-read', 'POST', { scope: 'direct' })] : []),
+            ? [api.request('/api/v1/messaging/channels/inbox/mark-read', 'POST', { scope: 'direct' })] : []),
           ...(summary.sharedUnreadTotal > 0
-            ? [api.request('/api/channels/inbox/mark-read', 'POST', { scope: 'shared' })] : []),
+            ? [api.request('/api/v1/messaging/channels/inbox/mark-read', 'POST', { scope: 'shared' })] : []),
         ])
       }
       setSelected(null)

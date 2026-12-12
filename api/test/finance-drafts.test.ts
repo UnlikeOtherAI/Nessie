@@ -79,10 +79,10 @@ test('HTTP rejects CSRF, forged path/body and foreign query inputs before servic
     config: { mode: 'hosted' }, allowedCorsOrigins: new Set(['https://app.example.test']) } as unknown as RouteDeps
   registerFinanceDraftRoutes(app, deps, service as unknown as ReturnType<typeof createFinanceDraftService>)
   const body = { contractVersion: 1, key: id, draftId: id, expectedRevision: 0, content: intent() }
-  assert.equal((await app.inject({ method: 'PUT', url: '/api/finance/drafts/' + id, payload: body })).statusCode, 403)
-  const mismatch = await app.inject({ method: 'PUT', url: '/api/finance/drafts/00000000-0000-4000-8000-000000000002',
+  assert.equal((await app.inject({ method: 'PUT', url: '/api/v1/finance/drafts/' + id, payload: body })).statusCode, 403)
+  const mismatch = await app.inject({ method: 'PUT', url: '/api/v1/finance/drafts/00000000-0000-4000-8000-000000000002',
     headers: { origin: 'https://app.example.test' }, payload: body })
   assert.equal(mismatch.statusCode, 400)
-  assert.equal((await app.inject({ url: '/api/finance/drafts?teamId=' + id })).statusCode, 400)
+  assert.equal((await app.inject({ url: '/api/v1/finance/drafts?teamId=' + id })).statusCode, 400)
   assert.equal(writes, 0)
 })

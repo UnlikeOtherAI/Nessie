@@ -29,12 +29,12 @@ import type { RouteDeps } from './types.js'
 /**
  * Simple model choices — `inference.modelTiers` through its own routes.
  *
- * The generic `PUT /api/settings/scoped/:key` refuses this key: a ladder is
+ * The generic `PUT /api/v1/workflows/settings/scoped/:key` refuses this key: a ladder is
  * validated against the live catalogue of the scope it is written at, and a
  * write that skipped that would let a level name a model the scope may not
  * use. The gates are the catalogue's: the organisation and every team of it
- * are an owner's or admin's (as `GET /api/inference/model-catalog` and
- * `/api/teams/:teamId/inference/model-catalog`). The installation's defaults
+ * are an owner's or admin's (as `GET /api/v1/inference/model-catalog` and
+ * `/api/v1/inference/teams/:teamId/model-catalog`). The installation's defaults
  * above them are the instance operator's (`User.superAdmin`).
  *
  * Rule: docs/standards/inference-model-availability.md → "Simple model choices".
@@ -88,7 +88,7 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return inOrganization ? { teamId: input.teamId } : null
   }
 
-  app.get('/api/inference/model-tiers', async (request, reply) => {
+  app.get('/api/v1/inference/model-tiers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -106,7 +106,7 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(EffectiveModelTiersSchema.parse(effective))
   })
 
-  app.get('/api/inference/model-tiers/settings', async (request, reply) => {
+  app.get('/api/v1/inference/model-tiers/settings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -126,7 +126,7 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(ModelTiersSettingsSchema.parse(settings))
   })
 
-  app.put('/api/inference/model-tiers/settings', async (request, reply) => {
+  app.put('/api/v1/inference/model-tiers/settings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -171,9 +171,9 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
   })
 
   // The installation's defaults: instance administration, not organisation
-  // administration, so `User.superAdmin` — as `/api/ops/health` and the
+  // administration, so `User.superAdmin` — as `/api/v1/billing-platform/ops/health` and the
   // platform announcements are — and never an organisation's owner role.
-  app.get('/api/inference/model-tiers/installation', async (request, reply) => {
+  app.get('/api/v1/inference/model-tiers/installation', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply
@@ -185,7 +185,7 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(InstallationModelTiersSettingsSchema.parse(settings))
   })
 
-  app.put('/api/inference/model-tiers/installation', async (request, reply) => {
+  app.put('/api/v1/inference/model-tiers/installation', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply

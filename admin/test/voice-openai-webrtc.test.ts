@@ -195,7 +195,7 @@ test('OpenAI gpt-live-1.1 call exchanges single-trip WebRTC SDP, streams numbere
     accessToken: '',
     websocketUrl: '',
     sdpAnswer: 'v=0\r\na=openai-answer\r\n',
-    streamPath: '/api/voice/sessions/00000000-0000-4000-8000-000000000001/stream',
+    streamPath: '/api/v1/messaging/voice/sessions/00000000-0000-4000-8000-000000000001/stream',
     model: 'gpt-live-1.1',
     expiresAt: new Date(Date.now() + 300_000).toISOString(),
     newSessionExpiresAt: new Date(Date.now() + 45_000).toISOString(),
@@ -332,7 +332,7 @@ test('a call the app ends for want of credits says so on its final transcript ba
   const { restore } = installBrowserFakes()
   try {
     const stream = createVoiceStreamSocket({
-      streamPath: '/api/voice/sessions/00000000-0000-4000-8000-000000000001/stream',
+      streamPath: '/api/v1/messaging/voice/sessions/00000000-0000-4000-8000-000000000001/stream',
       createSocket: (url) => new FakeStreamSocket(url) as unknown as WebSocket,
     })
     await stream.connect()

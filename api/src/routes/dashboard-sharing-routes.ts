@@ -31,7 +31,7 @@ export const registerDashboardSharingRoutes = (
   // Freeze the current moment. A snapshot is what makes a widget quotable:
   // it pins the spec and the exact dataset so a later edit or a retention
   // sweep cannot change what somebody quoted into a conversation.
-  app.post('/api/dashboard-widgets/:id/freeze', async (request, reply) => {
+  app.post('/api/v1/integrations/dashboard-widgets/:id/freeze', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -45,7 +45,7 @@ export const registerDashboardSharingRoutes = (
     }
   })
 
-  app.post('/api/dashboard-embeds', async (request, reply) => {
+  app.post('/api/v1/integrations/dashboard-embeds', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(EmbedBodySchema, request.body, reply, 'body')
@@ -61,7 +61,7 @@ export const registerDashboardSharingRoutes = (
 
   // The one read path all three surfaces share. Both checks run here, so a
   // copied embed id is worth nothing on its own.
-  app.get('/api/dashboard-embeds/:id', async (request, reply) => {
+  app.get('/api/v1/integrations/dashboard-embeds/:id', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -96,7 +96,7 @@ export const registerDashboardSharingRoutes = (
     }
   })
 
-  app.get('/api/dashboards/:id/grants', async (request, reply) => {
+  app.get('/api/v1/integrations/dashboards/:id/grants', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -109,7 +109,7 @@ export const registerDashboardSharingRoutes = (
     }
   })
 
-  app.post('/api/dashboards/:id/grants', async (request, reply) => {
+  app.post('/api/v1/integrations/dashboards/:id/grants', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -125,7 +125,7 @@ export const registerDashboardSharingRoutes = (
     }
   })
 
-  app.delete('/api/dashboard-grants/:id', async (request, reply) => {
+  app.delete('/api/v1/integrations/dashboard-grants/:id', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')

@@ -9,7 +9,7 @@
  *
  * Every rule here is structural, never a name, because the names are ordinary
  * names a family can change. Each takes the rows a screen already reads
- * (`GET /api/channels`, a project's boards, `GET /api/projects`, the spaces
+ * (`GET /api/v1/messaging/channels`, a project's boards, `GET /api/v1/tasks/projects`, the spaces
  * list) and the server applies the very same functions to rows it loads, so
  * a screen and the server cannot disagree about which row is which.
  */

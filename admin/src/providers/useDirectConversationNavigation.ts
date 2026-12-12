@@ -11,10 +11,10 @@ import { useChannels, useOpenDm, useStartChannelConversation } from '../facades/
  * shell's people lists and by any other surface that lists users (the project
  * dashboard's Members section).
  *
- * `POST /api/dm/:userId` already resolves an existing DM server-side, so the
+ * `POST /api/v1/messaging/dm/:userId` already resolves an existing DM server-side, so the
  * client-side lookup below is purely an optimisation that avoids a round trip
  * and a channel-list invalidation. It reads the people directory
- * (`GET /api/users`), which every member may read; a member's view narrows
+ * (`GET /api/v1/identity/users`), which every member may read; a member's view narrows
  * each person's `channelIds` to channels the viewer shares, which still
  * contains their mutual DM. While the list is loading, or when no DM exists
  * yet, it falls through to the mutation.
@@ -50,7 +50,7 @@ export const useNavigateToDm = (): ((userId: string) => void) => {
 
 /**
  * Opens the person's own Browser on the team session, in their conversation
- * with themselves — where team sign-ins are made. `POST /api/dm/:userId` with
+ * with themselves — where team sign-ins are made. `POST /api/v1/messaging/dm/:userId` with
  * their own id finds or makes that conversation.
  */
 export const useTeamBrowserSignInDoorway = () => {

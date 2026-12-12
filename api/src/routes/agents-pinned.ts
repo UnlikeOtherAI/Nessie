@@ -17,12 +17,12 @@ const AgentsPinnedQuerySchema = z.object({
 })
 
 /**
- * `GET /api/agents/pinned?provider=&model=[&teamId=]` — the agents still
+ * `GET /api/v1/agents/pinned?provider=&model=[&teamId=]` — the agents still
  * running on one model pair, behind the AI models page's "Still used by N
  * agents" (plan §6.4; `docs/standards/inference-model-availability.md`).
  *
  * It narrows the caller's ordinary agent list and widens nothing: the same
- * entitlement `GET /api/agents` answers with (an owner or admin sees every
+ * entitlement `GET /api/v1/agents` answers with (an owner or admin sees every
  * shared and unbound agent, nobody sees another person's private one), cut to
  * the exact pair, and to a team when a team's catalogue asks. So it is open to
  * any signed-in member, like that list; the count beside it may be larger,
@@ -34,7 +34,7 @@ export const registerAgentsPinnedRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/agents/pinned', async (request, reply) => {
+  app.get('/api/v1/agents/pinned', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(AgentsPinnedQuerySchema, request.query ?? {}, reply, 'query')

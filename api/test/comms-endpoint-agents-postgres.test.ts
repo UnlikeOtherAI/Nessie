@@ -57,7 +57,7 @@ const withAgents = (run: (fixture: MetaFixture, agents: Seeded) => Promise<void>
     }
   })
 
-const base = (fixture: MetaFixture, endpointId = fixture.facebookEndpointId) => `/api/comms/endpoints/${endpointId}`
+const base = (fixture: MetaFixture, endpointId = fixture.facebookEndpointId) => `/api/v1/comms/endpoints/${endpointId}`
 
 databaseTest('a manager lists, adds, changes and removes the channel\'s agents', async () => {
   await withAgents(async (fixture, agents) => {
@@ -161,7 +161,7 @@ databaseTest('a channel\'s instructions save with the role, and the agent\'s pag
         const tooLong = await app.inject(mutation('PUT', `${base(fixture)}/agents/${agents.juno}`,
           { mode: 'auto', instructions: 'a'.repeat(4001) }))
         assert.equal(tooLong.statusCode, 400)
-        const listed = await app.inject({ method: 'GET', url: `/api/agents/${agents.juno}/clients-channels` })
+        const listed = await app.inject({ method: 'GET', url: `/api/v1/comms/agents/${agents.juno}/clients-channels` })
         assert.equal(listed.statusCode, 200, listed.body)
         assert.deepEqual(listed.json().data, { channels: [{
           endpointId: fixture.facebookEndpointId, label: 'Harbour Books', provider: 'facebook', status: 'active',
@@ -170,7 +170,7 @@ databaseTest('a channel\'s instructions save with the role, and the agent\'s pag
         // A teammate without a grant on the channel reads where the agent works, as the agent's page shows it.
         const teammate = agentsApp(fixture, fixture.outsiderId)
         try {
-          const read = await teammate.inject({ method: 'GET', url: `/api/agents/${agents.juno}/clients-channels` })
+          const read = await teammate.inject({ method: 'GET', url: `/api/v1/comms/agents/${agents.juno}/clients-channels` })
           assert.equal(read.json().data.channels.length, 1, read.body)
         } finally {
           await teammate.close()
@@ -184,7 +184,7 @@ databaseTest('a channel\'s instructions save with the role, and the agent\'s pag
             return { ...context, tenant: { ...context.tenant, teamId: randomUUID() } }
           } })
         try {
-          const other = await otherTeam.inject({ method: 'GET', url: `/api/agents/${agents.juno}/clients-channels` })
+          const other = await otherTeam.inject({ method: 'GET', url: `/api/v1/comms/agents/${agents.juno}/clients-channels` })
           assert.ok(other.statusCode === 404 || other.json().data.channels.length === 0, other.body)
         } finally {
           await otherTeam.close()

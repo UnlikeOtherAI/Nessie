@@ -9,7 +9,7 @@ import test from 'node:test'
  * deployment actually depends on:
  *
  *   - the password branch of `POST /api/auth/session` → 403 PASSWORD_AUTH_DISABLED
- *   - `POST /api/users` (creates a human WITH a password) → 403
+ *   - `POST /api/v1/identity/users` (creates a human WITH a password) → 403
  *     LOCAL_USER_CREATION_DISABLED, gated on whether an identity provider binds
  *     the acting organisation rather than on the deployment mode (FO2-2)
  *   - `POST /api/auth/password` → 403 PASSWORD_AUTH_DISABLED
@@ -141,7 +141,7 @@ const buildLoginApp = async (mode: Mode, prismaSpy: PrismaSpy) => {
 }
 
 /**
- * `POST /api/users` mints a local password credential, so its gate is the one
+ * `POST /api/v1/identity/users` mints a local password credential, so its gate is the one
  * question that decides who owns identity here: does an identity provider bind
  * this organisation? The deployment mode never did answer it (2026-09-05
  * review, FO2-2), so the fake carries the binding instead.
@@ -277,13 +277,13 @@ test('local mode still answers a credential-less attempt with PASSWORD_REQUIRED'
   await app.close()
 })
 
-// --- POST /api/users ---------------------------------------------------------
+// --- POST /api/v1/identity/users ---------------------------------------------------------
 
 for (const mode of [...NON_LOCAL_MODES, 'local' as const]) {
   test(`local account creation is refused in a UOA-bound organisation (${mode} mode)`, async () => {
     const app = await buildUsersApp(mode, 'uoa-org')
 
-    const response = await postJson(app, '/api/users', {
+    const response = await postJson(app, '/api/v1/identity/users', {
       email: 'new.hire@example.com',
       displayName: 'New Hire',
       password: 'correct-horse-battery',
@@ -301,7 +301,7 @@ for (const mode of [...NON_LOCAL_MODES, 'local' as const]) {
 test('local account creation still runs in an unbound organisation', async () => {
   const app = await buildUsersApp('selfHosted', null)
 
-  const response = await postJson(app, '/api/users', {
+  const response = await postJson(app, '/api/v1/identity/users', {
     email: 'new.hire@example.com',
     displayName: 'New Hire',
     password: 'correct-horse-battery',

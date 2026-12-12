@@ -7,7 +7,7 @@ export const ids = {
 }
 export const csv = 'date,reference,description,amount\r\n2026-11-01,TEST-42,"Team printing, November",-22.40\r\n'
 export const originalName = 'demo-statement.csv'
-const base = '/api/finance/cash'
+const base = '/api/v1/finance/cash'
 const date = '2026-11-03'
 const importedOn = '2026-11-04T14:30:00.000Z'
 
@@ -41,7 +41,7 @@ export function bankFixture() {
     const req = request.method()
     const matched = matchedEntries.length > 0
     const json = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
-    if (req === 'GET' && url.pathname === '/api/mandatory-actions') return json([])
+    if (req === 'GET' && url.pathname === '/api/v1/integrations/mandatory-actions') return json([])
     if (!url.pathname.startsWith(base)) return fixture.respond(route, request)
     seen.push([req, url.pathname, Object.fromEntries(url.searchParams)])
     if (req === 'GET' && (url.pathname === base + '/effect-proposals' || url.pathname === base + '/statement-import-proposals'

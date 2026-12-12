@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { collabSurfaceForPage, requestCollabPresence } from '@nessie/knowledge'
 import { COLLAB_PRESENCE_LIMITS, participantKey } from '@nessie/schemas'
@@ -46,14 +47,14 @@ export const registerKnowledgeLiveRoute = (
   } = deps
   const { presence, access } = context
 
-  app.get('/api/knowledge-base/pages/:pageId/live', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/live', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) {
       return reply
     }
-    const { pageId } = request.params as { pageId: string }
-    const { clientId } = request.query as { clientId?: string }
+    const { pageId } = routeParams(request.params, 'pageId')
+    const { clientId } = scalarQuery.parse(request.query)
     // Bounded like every presence frame's own, so the request and the leave
     // this lane publishes in its name can always be sent.
     if (!clientId || clientId.length > COLLAB_PRESENCE_LIMITS.maxClientIdChars) {

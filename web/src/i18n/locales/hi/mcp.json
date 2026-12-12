@@ -7,7 +7,7 @@
     "heading": "Nessie इसके दोनों ओर है",
     "intro": "इसे सटीक रूप से समझना उपयोगी है, क्योंकि दोनों हिस्से आसानी से उलझ जाते हैं, और वे जानबूझकर अलग-अलग पाथ पर रहते हैं।",
     "items": [
-      "<strong>बाहर जाने वाला।</strong> Nessie एक MCP <em>क्लाइंट</em> है। आप किसी और द्वारा चलाए जा रहे सर्वर जोड़ते हैं, और वे जो टूल खोलते हैं वे आपके एजेंट इस्तेमाल कर सकते हैं। प्रबंधन सतह <code>/api/mcp/*</code> है।",
+      "<strong>बाहर जाने वाला।</strong> Nessie एक MCP <em>क्लाइंट</em> है। आप किसी और द्वारा चलाए जा रहे सर्वर जोड़ते हैं, और वे जो टूल खोलते हैं वे आपके एजेंट इस्तेमाल कर सकते हैं। प्रबंधन सतह <code>/api/v1/integrations/mcp/*</code> है।",
       "<strong>अंदर आने वाला।</strong> Nessie एक MCP <em>सर्वर</em> भी है। कहीं और चलने वाला एजेंट — किसी डेवलपर की मशीन पर Claude Code या Codex — आपके बोर्डों और दस्तावेज़ों तक पहुँच सकता है। वह endpoint <code>POST /mcp</code> है, जानबूझकर <code>/api</code> के बाहर, ताकि दो उलटे अर्थ एक ही पाथ सेगमेंट के फ़र्क पर न हों।"
     ]
   },
@@ -37,8 +37,8 @@
         "एक <strong>कैटलॉग प्रविष्टि</strong> सर्वर की परिभाषा है — उसका नाम, उसका transport, वह कैसे प्रमाणित होता है। वह एक बार लिखी जाती है और साझा की जा सकती है।",
         "एक <strong>इंस्टेंस</strong> वह प्रविष्टि है जो एक scope पर इंस्टॉल है, उन credentials के साथ जो उस तक पहुँचते हैं। आप किसी भी ऐप के लिए जितनी चाहें उतनी इंस्टेंस कनेक्ट कर सकते हैं — अलग-अलग टीमों में या एक ही ऑडियंस के भीतर।"
       ],
-      "appStore": "लिस्टिंग खोजने और उसके कनेक्शन प्रबंधित करने के लिए <strong>Apps</strong> खोलें। ऑपरेटर अंतर्निहित प्रविष्टियाँ और इंस्टेंस <code>/api/mcp/catalog</code> और <code>/api/mcp/instances</code> पर पढ़ सकते हैं।",
-      "discovery": "अगर कोई सर्वर अभी कैटलॉग में नहीं है, तो <code>POST /api/mcp/discover</code> एक URL लेता है और वह सर्वर अपने बारे में जो कहता है उसे लौटाता है, और <code>POST /api/mcp/library/import</code> सार्वजनिक सर्वर लाइब्रेरी से एक प्रविष्टि खींचता है। पहली बार का कनेक्शन <code>POST /api/apps/custom</code> से सीधे एक URL से भी बनाया जा सकता है।"
+      "appStore": "लिस्टिंग खोजने और उसके कनेक्शन प्रबंधित करने के लिए <strong>Apps</strong> खोलें। ऑपरेटर अंतर्निहित प्रविष्टियाँ और इंस्टेंस <code>/api/v1/integrations/mcp/catalog</code> और <code>/api/v1/integrations/mcp/instances</code> पर पढ़ सकते हैं।",
+      "discovery": "अगर कोई सर्वर अभी कैटलॉग में नहीं है, तो <code>POST /api/v1/integrations/mcp/discover</code> एक URL लेता है और वह सर्वर अपने बारे में जो कहता है उसे लौटाता है, और <code>POST /api/v1/integrations/mcp/library/import</code> सार्वजनिक सर्वर लाइब्रेरी से एक प्रविष्टि खींचता है। पहली बार का कनेक्शन <code>POST /api/v1/integrations/apps/custom</code> से सीधे एक URL से भी बनाया जा सकता है।"
     },
     "transports": {
       "heading": "ट्रांसपोर्ट",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Nessie सर्वर के सामने कैसे प्रमाणित होता है",
       "methods": "एक कैटलॉग प्रविष्टि पाँच तरीकों में से एक घोषित करती है: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> या <code>oauth2</code>।",
-      "apiKey": "<code>api_key</code> हेडर इंजेक्शन है, और प्रविष्टि बताती है कि कौन-सा हेडर और कौन-सा prefix — इसलिए <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> और <code>X-Auth-Token: Token …</code> सब एक ही तरीका हैं, अलग तरह से कॉन्फ़िगर किए हुए। key खुद <code>POST /api/mcp/instances/:instanceId/secret</code> से एक बार चिपकाई जाती है और फिर कभी पढ़ी नहीं जा सकती; इंस्टेंस रूटों का कोई response credential reference नहीं लेता।",
-      "oauth": "<code>oauth2</code> दो रूपों में आता है। जिस सर्वर के पास स्थिर endpoints हैं, वे उसकी कैटलॉग प्रविष्टि में होते हैं। जो सर्वर मानक metadata प्रकाशित करता है, उसे कुछ भी कॉन्फ़िगर करने की ज़रूरत नहीं: Nessie protected-resource और authorization-server दस्तावेज़ पढ़ता है, और dynamic client registration से, या अपने well-known पाथ पर प्रकाशित client-ID metadata दस्तावेज़ से, खुद एक क्लाइंट बनाता है। दोनों तरीकों में handshake <code>POST /api/mcp/instances/:instanceId/oauth/start</code> है, उसके बाद provider का <code>GET /api/mcp/oauth/callback</code> पर वापस रीडायरेक्ट। state token एक बार इस्तेमाल होता है, डेटाबेस में रखा जाता है, दस मिनट वैध रहता है, और PKCE हमेशा इस्तेमाल होता है।",
+      "apiKey": "<code>api_key</code> हेडर इंजेक्शन है, और प्रविष्टि बताती है कि कौन-सा हेडर और कौन-सा prefix — इसलिए <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> और <code>X-Auth-Token: Token …</code> सब एक ही तरीका हैं, अलग तरह से कॉन्फ़िगर किए हुए। key खुद <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> से एक बार चिपकाई जाती है और फिर कभी पढ़ी नहीं जा सकती; इंस्टेंस रूटों का कोई response credential reference नहीं लेता।",
+      "oauth": "<code>oauth2</code> दो रूपों में आता है। जिस सर्वर के पास स्थिर endpoints हैं, वे उसकी कैटलॉग प्रविष्टि में होते हैं। जो सर्वर मानक metadata प्रकाशित करता है, उसे कुछ भी कॉन्फ़िगर करने की ज़रूरत नहीं: Nessie protected-resource और authorization-server दस्तावेज़ पढ़ता है, और dynamic client registration से, या अपने well-known पाथ पर प्रकाशित client-ID metadata दस्तावेज़ से, खुद एक क्लाइंट बनाता है। दोनों तरीकों में handshake <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> है, उसके बाद provider का <code>GET /api/mcp/oauth/callback</code> पर वापस रीडायरेक्ट। state token एक बार इस्तेमाल होता है, डेटाबेस में रखा जाता है, दस मिनट वैध रहता है, और PKCE हमेशा इस्तेमाल होता है।",
       "personal": "एक नियम लोगों को चौंकाता है: संगठन का ओनर भी किसी और के साथ personal या OAuth token नहीं जोड़ सकता। साझा credential सिर्फ़ उस API-key प्रविष्टि के लिए संभव है जिसे इस रूप में सत्यापित किया गया हो; बाकी सब अस्वीकृत है। जो credential किसी व्यक्ति का है, वह उसी व्यक्ति की credential बनी रहती है।"
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "टूल कॉल पर मंज़ूरी के द्वार",
-      "body": "कुछ टूल कॉल रुककर किसी व्यक्ति का इंतज़ार करते हैं। जब ऐसा होता है, तो रन विफल नहीं होता: कॉल जम जाती है — टूल का नाम, उसके arguments का hash, और फिर से शुरू करने जितनी स्थिति — और <code>/api/approvals</code> में एक मंज़ूरी अनुरोध दिखता है, जिसका कोई जवाब दे। फिर से शुरू करना idempotent है, इसलिए दोहराई गई मंज़ूरी कॉल को दो बार नहीं चलाती। फ़ैसला लेने वाले को पूछी जा रही बात का सीमित सार दिखता है; सटीक arguments और मूल रन सर्वर की तरफ़ रहते हैं।",
+      "body": "कुछ टूल कॉल रुककर किसी व्यक्ति का इंतज़ार करते हैं। जब ऐसा होता है, तो रन विफल नहीं होता: कॉल जम जाती है — टूल का नाम, उसके arguments का hash, और फिर से शुरू करने जितनी स्थिति — और <code>/api/v1/workflows/approvals</code> में एक मंज़ूरी अनुरोध दिखता है, जिसका कोई जवाब दे। फिर से शुरू करना idempotent है, इसलिए दोहराई गई मंज़ूरी कॉल को दो बार नहीं चलाती। फ़ैसला लेने वाले को पूछी जा रही बात का सीमित सार दिखता है; सटीक arguments और मूल रन सर्वर की तरफ़ रहते हैं।",
       "intro": "दो अलग द्वार हैं, और वे अलग तरह से कॉन्फ़िगर होते हैं।",
       "items": [
         "<strong>Structural gates</strong> कुछ built-in टूलों का गुण हैं और कॉन्फ़िगर नहीं होते। एजेंट के अपने मेलबॉक्स या जुड़े हुए मेलबॉक्स से मेल भेजना, Gmail ड्राफ़्ट भेजना, मेल खाता काटना, कैलेंडर इवेंट बनाना, बदलना या रद्द करना, और ऐसी ब्राउज़र कार्रवाई जो ऐसी साइट पर लिखे जिसमें ब्राउज़र साइन इन नहीं है — ये सब इसी तरह गेट किए जाते हैं। इनके उत्तर के लिए सामान्य 30 मिनट के बजाय 24 घंटे की खिड़की मिलती है।",

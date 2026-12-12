@@ -14,7 +14,7 @@ const versions = records.map((record, index) => ({
 }))
 
 export const logHistoryGet = (url: URL) => {
-  if (url.pathname === `/api/agents/${agentId}/memory`) return {
+  if (url.pathname === `/api/v1/agents/${agentId}/memory`) return {
     canChange: false, enabled: true, refusal: null,
     connection: { configured: true, identityReady: true, service: 'https://memory.example.test' },
   }
@@ -33,8 +33,8 @@ export const logHistoryPage = (url: URL, deliveries: unknown[]) => {
     prevCursor: start > 0 ? `fixture:${start}` : null, total: rows.length,
   } })
   if (url.pathname.endsWith('/history')) return slice(deliveries)
-  if (url.pathname === `/api/dashboards/${dashboardId}/versions`) return slice(versions)
-  if (url.pathname === `/api/agents/${agentId}/memories`) {
+  if (url.pathname === `/api/v1/integrations/dashboards/${dashboardId}/versions`) return slice(versions)
+  if (url.pathname === `/api/v1/agents/${agentId}/memories`) {
     const store = url.searchParams.get('store')
     const scope = url.searchParams.get('scope')
     const page = slice(store === 'local' && scope === 'shared' ? [] : records.map((row, index) => ({ ...row, scope,

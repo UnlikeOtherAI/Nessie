@@ -4,10 +4,10 @@
  *
  * Two surfaces, one response shape, two gates:
  *
- *  - `/api/organization/automatic-membership` — organisation owner/admin.
+ *  - `/api/v1/identity/organization/automatic-membership` — organisation owner/admin.
  *    Claims, proves, rotates, suspends and releases domains; sets the team list;
  *    runs reconciliation; holds the emergency stop.
- *  - `/api/team/automatic-membership` — the owners/admins of one team, decided
+ *  - `/api/v1/identity/team/automatic-membership` — the owners/admins of one team, decided
  *    by UOA. It reads only domains that already grant that team, and toggles
  *    only that team.
  *
@@ -31,7 +31,7 @@ import {
 } from '@nessie/team-admin'
 import { writeScopedSetting } from '@nessie/runtime'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import {
   requireOrganizationAdministrator,
@@ -101,7 +101,7 @@ export const registerAutomaticMembershipRoutes = (
     return { actorContext, externalOrgId }
   }
 
-  app.get('/api/organization/automatic-membership', async (request, reply) => {
+  app.get('/api/v1/identity/organization/automatic-membership', async (request, reply) => {
     const context = await orgContext(request, reply)
     if (!context) return reply
     const organizationId = context.actorContext.tenant.organizationId
@@ -125,7 +125,7 @@ export const registerAutomaticMembershipRoutes = (
     )
   })
 
-  app.put('/api/organization/automatic-membership/enabled', async (request, reply) => {
+  app.put('/api/v1/identity/organization/automatic-membership/enabled', async (request, reply) => {
     const context = await orgContext(request, reply)
     if (!context) return reply
     const body = parseInput(SetAutomaticMembershipEnabledSchema, request.body, reply)
@@ -156,7 +156,7 @@ export const registerAutomaticMembershipRoutes = (
     return createApiResponse({ enabled: body.enabled })
   })
 
-  app.post('/api/organization/automatic-membership/domains', async (request, reply) => {
+  app.post('/api/v1/identity/organization/automatic-membership/domains', async (request, reply) => {
     const context = await orgContext(request, reply)
     if (!context) return reply
     const body = parseInput(CreateAutomaticMembershipDomainSchema, request.body, reply)
@@ -183,7 +183,7 @@ export const registerAutomaticMembershipRoutes = (
     }
   })
 
-  app.post('/api/organization/automatic-membership/domains/:id/verify', async (request, reply) => {
+  app.post('/api/v1/identity/organization/automatic-membership/domains/:id/verify', async (request, reply) => {
     const context = await orgContext(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamSchema, request.params, reply, 'params')
@@ -220,7 +220,7 @@ export const registerAutomaticMembershipRoutes = (
   })
 
   app.post(
-    '/api/organization/automatic-membership/domains/:id/rotate-challenge',
+    '/api/v1/identity/organization/automatic-membership/domains/:id/rotate-challenge',
     async (request, reply) => {
       const context = await orgContext(request, reply)
       if (!context) return reply
@@ -247,7 +247,7 @@ export const registerAutomaticMembershipRoutes = (
     },
   )
 
-  app.patch('/api/organization/automatic-membership/domains/:id', async (request, reply) => {
+  app.patch('/api/v1/identity/organization/automatic-membership/domains/:id', async (request, reply) => {
     const context = await orgContext(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamSchema, request.params, reply, 'params')
@@ -300,7 +300,7 @@ export const registerAutomaticMembershipRoutes = (
     }
   })
 
-  app.delete('/api/organization/automatic-membership/domains/:id', async (request, reply) => {
+  app.delete('/api/v1/identity/organization/automatic-membership/domains/:id', async (request, reply) => {
     const context = await orgContext(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamSchema, request.params, reply, 'params')
@@ -315,14 +315,14 @@ export const registerAutomaticMembershipRoutes = (
         resourceId: params.id,
         resourceType: 'automatic_membership_domain',
       })
-      return createApiResponse({ ok: true })
+      return acknowledge()
     } catch (error) {
       if (sendDomainError(reply, error)) return reply
       throw error
     }
   })
 
-  app.put('/api/organization/automatic-membership/domains/:id/teams', async (request, reply) => {
+  app.put('/api/v1/identity/organization/automatic-membership/domains/:id/teams', async (request, reply) => {
     const context = await orgContext(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamSchema, request.params, reply, 'params')
@@ -352,7 +352,7 @@ export const registerAutomaticMembershipRoutes = (
     }
   })
 
-  app.post('/api/organization/automatic-membership/rules/:id/reauthorize', async (request, reply) => {
+  app.post('/api/v1/identity/organization/automatic-membership/rules/:id/reauthorize', async (request, reply) => {
     const context = await orgContext(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamSchema, request.params, reply, 'params')
@@ -373,7 +373,7 @@ export const registerAutomaticMembershipRoutes = (
         resourceId: params.id,
         resourceType: 'automatic_membership_rule',
       })
-      return createApiResponse({ ok: true })
+      return acknowledge()
     } catch (error) {
       if (sendDomainError(reply, error)) return reply
       throw error
@@ -381,7 +381,7 @@ export const registerAutomaticMembershipRoutes = (
   })
 
   app.post(
-    '/api/organization/automatic-membership/domains/:id/reconciliations',
+    '/api/v1/identity/organization/automatic-membership/domains/:id/reconciliations',
     async (request, reply) => {
       const context = await orgContext(request, reply)
       if (!context) return reply
@@ -414,7 +414,7 @@ export const registerAutomaticMembershipRoutes = (
   )
 
   app.delete(
-    '/api/organization/automatic-membership/reconciliations/:id',
+    '/api/v1/identity/organization/automatic-membership/reconciliations/:id',
     async (request, reply) => {
       const context = await orgContext(request, reply)
       if (!context) return reply
@@ -432,7 +432,7 @@ export const registerAutomaticMembershipRoutes = (
           resourceId: params.id,
           resourceType: 'automatic_membership_reconciliation',
         })
-        return createApiResponse({ ok: true })
+        return acknowledge()
       } catch (error) {
         if (sendDomainError(reply, error)) return reply
         throw error

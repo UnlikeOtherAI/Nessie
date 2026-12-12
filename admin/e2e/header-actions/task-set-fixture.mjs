@@ -36,12 +36,12 @@ export const createTaskSetHeaderFixture = ({ state = 'draft', source = false } =
     const json = (data) => route.fulfill({ json: { data } })
     const page = (data) => route.fulfill({ json: { data,
       meta: { hasMore: false, nextCursor: null, prevCursor: null, total: data.length } } })
-    if (path === '/api/task-sets/processors') return json([processor])
-    if (path === '/api/task-sets') return page([record])
-    if (path === `/api/task-sets/${record.id}/items`) return page(items)
-    const item = items.find((row) => path === `/api/task-sets/${record.id}/items/${row.id}`)
+    if (path === '/api/v1/tasks/task-sets/processors') return json([processor])
+    if (path === '/api/v1/tasks/task-sets') return page([record])
+    if (path === `/api/v1/tasks/task-sets/${record.id}/items`) return page(items)
+    const item = items.find((row) => path === `/api/v1/tasks/task-sets/${record.id}/items/${row.id}`)
     if (item) return json(item)
-    if (path === `/api/task-sets/${record.id}/actions` && method === 'POST') {
+    if (path === `/api/v1/tasks/task-sets/${record.id}/actions` && method === 'POST') {
       const body = request.postDataJSON()
       writes.push({ path, method, body })
       const statuses = { start: 'running', resume: 'running', pause: 'paused', cancel: 'cancelled' }
@@ -50,7 +50,7 @@ export const createTaskSetHeaderFixture = ({ state = 'draft', source = false } =
       })
       return json(record)
     }
-    if (path === `/api/task-sets/${record.id}`) {
+    if (path === `/api/v1/tasks/task-sets/${record.id}`) {
       if (method === 'PATCH') {
         const body = request.postDataJSON()
         writes.push({ path, method, body })
@@ -58,7 +58,7 @@ export const createTaskSetHeaderFixture = ({ state = 'draft', source = false } =
       }
       return json(record)
     }
-    if (path === `/api/knowledge-base/pages/${uuid(2)}`) return json({
+    if (path === `/api/v1/knowledge/pages/${uuid(2)}`) return json({
       id: uuid(2), spaceId: uuid(4), title: 'deliveries.csv', kind: 'file', latestVersion: { id: uuid(3) },
     })
     return fallback.respond(route)

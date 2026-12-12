@@ -49,8 +49,8 @@ import { sendFileServiceError } from './uploads.js'
  *
  * Contract: docs/plans/2026-09-16-documents-finder-ui/transfer.md §2–5.
  *
- *   POST /api/knowledge-base/transfers
- *   GET  /api/knowledge-base/transfers/:transferId
+ *   POST /api/v1/knowledge/transfers
+ *   GET  /api/v1/knowledge/transfers/:transferId
  */
 
 // `TransferPagesBodySchema.acknowledged` is `z.literal(true)`, so a caller that
@@ -120,7 +120,7 @@ export const registerKnowledgeTransferRoutes = (
   // so it opens no document trigger's quiet window.
   const providerOptions = apiKnowledgeProviderOptions(deps)
 
-  app.post('/api/knowledge-base/transfers', async (request, reply) => {
+  app.post('/api/v1/knowledge/transfers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(LenientTransferBodySchema, request.body, reply)
@@ -304,7 +304,7 @@ export const registerKnowledgeTransferRoutes = (
     }))
   })
 
-  app.get('/api/knowledge-base/transfers/:transferId', async (request, reply) => {
+  app.get('/api/v1/knowledge/transfers/:transferId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(TransferParamsSchema, request.params, reply, 'params')

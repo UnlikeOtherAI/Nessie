@@ -12,20 +12,20 @@ import {
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { memoryKeys } from './keys'
 
-const agentPath = (agentId: string) => `/api/agents/${encodeURIComponent(agentId)}`
+const agentPath = (agentId: string) => `/api/v1/agents/${encodeURIComponent(agentId)}`
 const memoryPath = (agentId: string, revisionId: string) =>
   `${agentPath(agentId)}/memories/${encodeURIComponent(revisionId)}`
 
 export const useMemoryConnection = () =>
   useApiQuery({
-    path: '/api/memory/connection',
+    path: '/api/v1/agents/memory/connection',
     queryKey: memoryKeys.connection,
     schema: MemoryConnectionStatusSchema,
   })
 
 export const useCheckMemoryConnection = () =>
   useApiMutation({
-    mutationFn: (api) => api.post('/api/memory/connection/check', {}, undefined, MemoryConnectionCheckSchema),
+    mutationFn: (api) => api.post('/api/v1/agents/memory/connection/check', {}, undefined, MemoryConnectionCheckSchema),
   })
 
 export const useAgentMemorySettings = (agentId: string) =>

@@ -2,7 +2,7 @@ import type { AppListResponse, AppSummaryRecord, IntegrationSlug, NessieAppKind 
 
 /**
  * `?view=shelf`: the store's answer for Verified by Nessie's own group
- * (`GET /api/apps?vouched=true`), drawn from Nessie's real manifest files so
+ * (`GET /api/v1/integrations/apps?vouched=true`), drawn from Nessie's real manifest files so
  * the picture is the list people get. This fixture plays the server: it pages
  * by the store's page size and matches a search on names and the words people
  * type, as Postgres does for the real read.
@@ -60,10 +60,10 @@ const matches = (app: AppSummaryRecord, query: string): boolean => {
   return [app.displayName, app.vendor ?? '', ...app.aliases].some((value) => value.toLowerCase().includes(words))
 }
 
-/** The page `GET /api/apps?…vouched=true` answers, or null for any other read. */
+/** The page `GET /api/v1/integrations/apps?…vouched=true` answers, or null for any other read. */
 export const nessieAppsPage = (path: string): AppListResponse | null => {
   const url = new URL(path, 'https://fixture.invalid')
-  if (url.pathname !== '/api/apps' || url.searchParams.get('vouched') !== 'true') return null
+  if (url.pathname !== '/api/v1/integrations/apps' || url.searchParams.get('vouched') !== 'true') return null
   const query = url.searchParams.get('query') ?? ''
   const offset = Number(url.searchParams.get('offset') ?? 0)
   const matched = query ? NESSIE_APPS.filter((app) => matches(app, query)) : NESSIE_APPS

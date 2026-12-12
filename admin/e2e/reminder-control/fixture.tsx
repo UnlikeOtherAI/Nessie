@@ -20,14 +20,14 @@ const calls: string[] = []
 const client = {
   get: async (path: string) => {
     calls.push(`GET ${path}`)
-    if (path === `/api/threads/${threadId}/reminders`) return { nextCursor: null, reminders: pending
+    if (path === `/api/v1/messaging/threads/${threadId}/reminders`) return { nextCursor: null, reminders: pending
       ? [{ id: reminderId, agentId, dueAt: new Date(Date.now() + 30 * 60_000).toISOString(), note: 'Check the report' }]
       : [] }
     throw new Error(`Unexpected fixture GET: ${path}`)
   },
   delete: async (path: string) => {
     calls.push(`DELETE ${path}`)
-    if (path !== `/api/threads/${threadId}/reminders/${reminderId}`) throw new Error(`Unexpected DELETE: ${path}`)
+    if (path !== `/api/v1/messaging/threads/${threadId}/reminders/${reminderId}`) throw new Error(`Unexpected DELETE: ${path}`)
     if (rejectNextCancel) {
       rejectNextCancel = false
       throw new Error('Synthetic cancellation refusal')

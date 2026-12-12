@@ -146,7 +146,7 @@ struct NessieDocumentPickerSheet: View {
     loadingSpaces = true
     defer { loadingSpaces = false }
     do {
-      spaces = try await api.get("/api/knowledge-base/spaces?includePersonal=true").items
+      spaces = try await api.get("/api/v1/knowledge/spaces?includePersonal=true").items
       if selectedSpaceID.isEmpty, let first = spaces.first {
         selectedSpaceID = first.id
       }
@@ -159,7 +159,7 @@ struct NessieDocumentPickerSheet: View {
     loadingPages = true
     defer { loadingPages = false }
     do {
-      pages = try await api.get("/api/knowledge-base/spaces/\(spaceID)/page-summaries").items
+      pages = try await api.get("/api/v1/knowledge/spaces/\(spaceID)/page-summaries").items
       error = nil
     } catch {
       self.error = error.localizedDescription
@@ -170,7 +170,7 @@ struct NessieDocumentPickerSheet: View {
     loadingPages = true
     defer { loadingPages = false }
     do {
-      let hits = try await api.get("/api/knowledge-base/search", "POST", ["query": trimmed, "limit": 40]).items
+      let hits = try await api.get("/api/v1/knowledge/search", "POST", ["query": trimmed, "limit": 40]).items
       searchResults = hits.compactMap { hit in
         let page = hit["page"] != .null ? hit["page"] : hit
         let id = page.id

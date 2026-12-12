@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
 import { createUoaAssuranceResolver } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
@@ -82,7 +83,7 @@ export const registerBrowserCookieImportRoutes = (
   const cookieImporter = deps.browserCookieImporter ?? importBrowserCookies
   const loadTarget = deps.privateImportTargetLoader ?? loadFreshPrivateImportTarget
 
-  app.post('/api/browser-cookie-imports', async (request, reply) => {
+  app.post('/api/v1/executors/browser-cookie-imports', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const body = parseInput(CreateBrowserCookieImportBodySchema, request.body, reply)
@@ -133,10 +134,10 @@ export const registerBrowserCookieImportRoutes = (
     }))
   })
 
-  app.get('/api/browser-cookie-imports/:importId', async (request, reply) => {
+  app.get('/api/v1/executors/browser-cookie-imports/:importId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    const { importId } = request.params as { importId: string }
+    const { importId } = routeParams(request.params, 'importId')
     const row = await deps.prisma.browserCookieImport.findFirst({
       where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId },
       select: { errorCode: true, expiresAt: true, id: true, state: true },
@@ -150,10 +151,10 @@ export const registerBrowserCookieImportRoutes = (
     })
   })
 
-  app.delete('/api/browser-cookie-imports/:importId', async (request, reply) => {
+  app.delete('/api/v1/executors/browser-cookie-imports/:importId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    const { importId } = request.params as { importId: string }
+    const { importId } = routeParams(request.params, 'importId')
     const cancelled = await deps.prisma.browserCookieImport.updateMany({
       where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId, state: 'pending' },
       data: { state: 'cancelled' },

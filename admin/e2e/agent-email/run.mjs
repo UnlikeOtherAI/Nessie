@@ -7,7 +7,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 process.env.NESSIE_AGENT_EMAIL_E2E_FIXTURE = '1'
 const agentId = '77777777-7777-4777-8777-777777777777'
-const prefix = `/api/agents/${agentId}/mailbox`
+const prefix = `/api/v1/comms/agents/${agentId}/mailbox`
 const mailboxId = '88888888-8888-4888-8888-888888888888'
 const address = `${mailboxId}@agent.nessie.works`
 const stamp = '2026-10-13T12:00:00.000Z'
@@ -70,14 +70,14 @@ const open = async (browser, width, mode = 'new', locale = 'en-GB') => {
     state.requests.push({ method, path, filter: params.get('filter'), limit: params.get('limit') })
     const respond = (data) => route.fulfill({ json: { data } })
     if (path.startsWith('/api/auth/')) return errorResponse(route, 401)
-    if (path === '/api/agents') return respond([agent])
-    if (path === '/api/agent-email/config') {
+    if (path === '/api/v1/agents') return respond([agent])
+    if (path === '/api/v1/comms/agent-email/config') {
       if (state.loading) return
       if (state.fail) return errorResponse(route)
       return respond({ available: mode !== 'unavailable' })
     }
     // The company signature overview has its own journey; here it is simply unavailable.
-    if (path === '/api/email-signature') return errorResponse(route, 404)
+    if (path === '/api/v1/comms/email-signature') return errorResponse(route, 404)
     if (path === prefix && method === 'GET' && mode === 'privacy') return errorResponse(route, 404)
     if (path === prefix && method === 'GET') return state.mailbox ? respond(state.mailbox) : errorResponse(route, 404)
     if (path === prefix && method === 'PATCH' && state.rejectNext) {

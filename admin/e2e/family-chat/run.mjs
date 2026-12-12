@@ -47,12 +47,12 @@ try {
 
   // The starting set: the family chat (the team's main room, everyone in it)
   // and the two lists on the family's own project.
-  const channels = await request('/api/channels', family.token)
+  const channels = await request('/api/v1/messaging/channels', family.token)
   const main = channels.filter((channel) => channel.type === 'standard' && channel.visibility === 'public'
     && !channel.systemChannelType).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0]
   assert.ok(main?.topic, 'the family chat carries the family\'s name')
   assert.equal(main.viewerIsMember, true)
-  const boards = await request(`/api/projects/${main.projectId}/boards`, family.token)
+  const boards = await request(`/api/v1/tasks/projects/${main.projectId}/boards`, family.token)
   const listNames = boards.map((board) => board.name)
   assert.ok(listNames.includes('Shopping') && listNames.includes('To do'), listNames.join(', '))
   check('a new local family has its family chat and its Shopping and To do lists')
@@ -60,10 +60,10 @@ try {
   // Two more people in the family, so there is someone to chat with: the
   // ones an earlier run added, or new ones.
   const suffix = randomUUID().slice(0, 8)
-  const directory = await request('/api/users', family.token)
+  const directory = await request('/api/v1/identity/users', family.token)
   for (const name of ['Dan Carter', 'Tom Carter']) {
     if (directory.some((user) => user.displayName === name && !user.deactivatedAt)) continue
-    await request('/api/users', family.token, { body: {
+    await request('/api/v1/identity/users', family.token, { body: {
       displayName: name, email: `${name.split(' ')[0].toLowerCase()}-${suffix}@example.test`,
       password: `family-chat-${suffix}`, role: 'member',
     }, method: 'POST' })

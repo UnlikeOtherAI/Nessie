@@ -86,9 +86,9 @@ test('discover both published catalogs and validate real chat, presenter, action
     ownAnswers: {}, quickChoiceKey: 'days' }, { ...frame, status, buttons: [...frame.buttons,
     { command: 'openComputer', key: 'browser', label: 'Open computer', disabled: false, style: 'secondary' },
   ] })
-  const chatCatalog = await read('/api/agent-cards/catalog')
+  const chatCatalog = await read('/api/v1/agents/agent-cards/catalog')
   const discovery = chatCatalog.metadata.extensions.nessie_catalogs
-  assert.equal(discovery[chat.createSurface.catalogId], '/api/agent-cards/catalog')
+  assert.equal(discovery[chat.createSurface.catalogId], '/api/v1/agents/agent-cards/catalog')
   const presenter = await read(discovery[graph.surface.createSurface.catalogId])
   assert.equal(presenter.catalogId, graph.surface.createSurface.catalogId)
   for (const catalog of [chatCatalog, presenter]) {

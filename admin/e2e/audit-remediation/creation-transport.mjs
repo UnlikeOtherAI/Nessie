@@ -37,21 +37,21 @@ export const createCreationTransport = ({ space, version, now, json, readBody })
       ? { ...page.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
   })
   const handle = async (request, response, path) => {
-    const exactId = /^\/api\/knowledge-base\/directory\/pages\/([^/]+)$/.exec(path)?.[1]
+    const exactId = /^\/api\/v1\/knowledge\/directory\/pages\/([^/]+)$/.exec(path)?.[1]
     if (exactId && pages.has(exactId)) {
       json(response, { page: summary(pages.get(exactId)), listInSpace: true, shared: null,
         home: { spaceId: CREATION_SPACE, spaceName: space.name, rootKind: 'project', projectId: space.projectId,
           projectName: 'Research', ownerAgentId: null, parentPath: [] } })
       return true
     }
-    if (path === `/api/knowledge-base/spaces/${CREATION_SPACE}/page-summaries`) {
+    if (path === `/api/v1/knowledge/spaces/${CREATION_SPACE}/page-summaries`) {
       json(response, [folder, ...pages.values()].map(summary))
       return true
     }
-    if (path === `/api/knowledge-base/spaces/${CREATION_SPACE}`) {
+    if (path === `/api/v1/knowledge/spaces/${CREATION_SPACE}`) {
       json(response, { ...space, id: CREATION_SPACE, name: 'Recovery documents' }); return true
     }
-    const receiptMatch = path.match(new RegExp(`^/api/knowledge-base/spaces/${CREATION_SPACE}/page-creations/([^/]+)$`))
+    const receiptMatch = path.match(new RegExp(`^/api/v1/knowledge/spaces/${CREATION_SPACE}/page-creations/([^/]+)$`))
     if (receiptMatch) {
       state.requests.push({ method: 'GET', key: receiptMatch[1] })
       const creation = receipts.get(receiptMatch[1])
@@ -60,7 +60,7 @@ export const createCreationTransport = ({ space, version, now, json, readBody })
       else json(response, { creation, page: pages.get(creation.pageId) })
       return true
     }
-    if (path === `/api/knowledge-base/spaces/${CREATION_SPACE}/pages`) {
+    if (path === `/api/v1/knowledge/spaces/${CREATION_SPACE}/pages`) {
       if (request.method === 'GET') json(response, [folder, ...pages.values()])
       else {
         const body = await readBody(request), key = request.headers['idempotency-key']
@@ -82,7 +82,7 @@ export const createCreationTransport = ({ space, version, now, json, readBody })
       }
       return true
     }
-    const disclosure = path.match(/^\/api\/knowledge-base\/pages\/([^/]+)\/project-body-disclosure$/)
+    const disclosure = path.match(/^\/api\/v1\/knowledge\/pages\/([^/]+)\/project-body-disclosure$/)
     if (disclosure && pages.has(disclosure[1])) {
       const page = pages.get(disclosure[1])
       if (request.method === 'GET') {
@@ -100,7 +100,7 @@ export const createCreationTransport = ({ space, version, now, json, readBody })
       }
       return true
     }
-    const match = path.match(/^\/api\/knowledge-base\/pages\/([^/]+)(?:\/(move|publish))?$/)
+    const match = path.match(/^\/api\/v1\/knowledge\/pages\/([^/]+)(?:\/(move|publish))?$/)
     const page = match && pages.get(match[1])
     if (!page) return false
     if (request.method === 'GET') { json(response, page); return true }

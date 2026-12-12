@@ -287,9 +287,9 @@ const main = async () => {
     await docs.page.keyboard.press('Escape')
 
     const spaceName = 'Navigation E2E Space'
-    const spaces = await call('/api/knowledge-base/spaces', { token: seed.token })
+    const spaces = await call('/api/v1/knowledge/spaces', { token: seed.token })
     if (!spaces.some((space) => space.name === spaceName)) {
-      await call('/api/knowledge-base/spaces', {
+      await call('/api/v1/knowledge/spaces', {
         body: { name: spaceName, visibility: 'team' },
         method: 'POST',
         token: seed.token,

@@ -63,7 +63,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   const latest = phone.getByRole('switch', { name: 'Start with the latest conversation' }).last()
   await latest.waitFor({ timeout: 30_000 })
   const saved = phone.waitForResponse((response) => response.request().method() === 'PATCH'
-    && new URL(response.url()).pathname === `/api/channels/${fixture.dmRoom.id}/conversation-start`)
+    && new URL(response.url()).pathname === `/api/v1/agents/channels/${fixture.dmRoom.id}/conversation-start`)
   await latest.click()
   const savedResponse = await saved
   assert.equal(savedResponse.status(), 200)
@@ -75,7 +75,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     // room: pressing the already-active DM deliberately opens its home so
     // the switch remains reachable even when this preference is on.
     const channelRead = page.waitForResponse((response) => response.request().method() === 'GET'
-      && new URL(response.url()).pathname === '/api/channels', { timeout: 15_000 }).catch(() => null)
+      && new URL(response.url()).pathname === '/api/v1/messaging/channels', { timeout: 15_000 }).catch(() => null)
     await goto(page, viewport === 'phone' ? '/channels' : `/channels/${fixture.privateRoom.id}`)
     const channelsAnswer = await channelRead
     assert.equal(channelsAnswer?.status(), 200)

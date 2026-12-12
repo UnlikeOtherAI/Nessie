@@ -22,7 +22,7 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
       uoaMembershipVerified: admission.entitlements.kind === 'uoa' }
   }
 
-  app.get('/api/dev/environments', async (request, reply) => {
+  app.get('/api/v1/executors/dev/environments', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const viewer = await viewerFor(actor)
@@ -50,7 +50,7 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
     }
   }
 
-  app.post('/api/dev/environments', async (request, reply) => {
+  app.post('/api/v1/executors/dev/environments', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const input = DevEnvironmentCreateSchema.safeParse(request.body)
@@ -58,7 +58,7 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
     return mutate(actor, reply, { action: 'create', ...input.data })
   })
   const params = z.object({ id: z.string().uuid() })
-  app.patch('/api/dev/environments/:id', async (request, reply) => {
+  app.patch('/api/v1/executors/dev/environments/:id', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const path = params.safeParse(request.params)
@@ -66,7 +66,7 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
     if (!path.success || !body.success) return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid environment.')
     return mutate(actor, reply, { action: 'update', ...path.data, ...body.data })
   })
-  app.delete('/api/dev/environments/:id', async (request, reply) => {
+  app.delete('/api/v1/executors/dev/environments/:id', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const path = params.safeParse(request.params)

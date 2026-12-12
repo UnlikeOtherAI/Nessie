@@ -35,9 +35,9 @@ function payableFixture() {
   return { ...fixture, readOnly: () => { write = false }, async respond(route, request) {
     const { pathname, searchParams } = new URL(request.url())
     const json = (data, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
-    if (pathname === '/api/mandatory-actions') return json({ data: [] })
-    if (pathname === '/api/finance/cash/payables/proposals') return json({ data: [] })
-    if (pathname === '/api/finance/cash/payables/unpaid') {
+    if (pathname === '/api/v1/integrations/mandatory-actions') return json({ data: [] })
+    if (pathname === '/api/v1/finance/cash/payables/proposals') return json({ data: [] })
+    if (pathname === '/api/v1/finance/cash/payables/unpaid') {
       const since = searchParams.get('since'), until = searchParams.get('until')
       const rows = bill && (!since || since <= bill.dueOn) && (!until || until >= bill.dueOn)
         ? [{ id: bill.id, reference: bill.reference, dueOn: bill.dueOn, total: bill.total, due: bill.due,
@@ -45,17 +45,17 @@ function payableFixture() {
       return json({ data: { organizationId, teamId, page: 1, ...(since && { since }), ...(until && { until }),
         count: rows.length, balances: rows.map(row => row.due), bills: rows } })
     }
-    if (pathname === '/api/finance/cash/payables/payment-entries') {
+    if (pathname === '/api/v1/finance/cash/payables/payment-entries') {
       assert.equal(searchParams.get('supplierId'), supplierId)
       assert.equal(searchParams.get('billId'), billId)
       const entries = [{ id: recordedEntryId, accountId, accountName: 'Team current account', date: '2026-02-04',
         bookedOn: '2026-02-04', description: 'Earlier stationery debit', money: money('2.00') }]
       return json({ data: { organizationId, teamId, billId, page: 1, total: 1, entries } })
     }
-    if (request.method() === 'GET' && pathname === '/api/finance/cash/reports/overview')
+    if (request.method() === 'GET' && pathname === '/api/v1/finance/cash/reports/overview')
       return json({ data: { organizationId, teamId, through: adjustment?.date ?? date,
         balances: [money(adjustment ? '45.75' : '50.00')] } })
-    if (pathname === '/api/finance/cash') {
+    if (pathname === '/api/v1/finance/cash') {
       if (request.method() === 'POST') {
         assert.deepEqual(request.postDataJSON().command, {
           action: 'supplier', name: supplier.name, reference: supplier.reference,
@@ -73,7 +73,7 @@ function payableFixture() {
       return json({ data: { organizationId, teamId, area, write, reconcile: write, page: 1,
         read: true, preferredCurrency: 'GBP', total: rows.length, rows } })
     }
-    if (pathname !== '/api/finance/cash/payables') return fixture.respond(route, request)
+    if (pathname !== '/api/v1/finance/cash/payables') return fixture.respond(route, request)
     if (request.method() === 'POST') {
       assert.equal(write, true)
       const { key, command } = request.postDataJSON()
@@ -159,7 +159,7 @@ try {
     page.on('response', response => {
       const path = new URL(response.url()).pathname
       // The shared shell fixture explicitly refuses native receivables.
-      if (response.status() >= 500 && path !== '/api/finance/native/context') errors.push(response.status() + ' ' + path)
+      if (response.status() >= 500 && path !== '/api/v1/finance/native/context') errors.push(response.status() + ' ' + path)
     })
     try {
       const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true })

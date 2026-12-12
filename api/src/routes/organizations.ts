@@ -157,7 +157,7 @@ export const registerOrganizationRoutes = (
     return false
   }
 
-  app.get('/api/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+  app.get('/api/v1/identity/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -200,7 +200,7 @@ export const registerOrganizationRoutes = (
     )
   })
 
-  app.patch('/api/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+  app.patch('/api/v1/identity/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -332,7 +332,7 @@ export const registerOrganizationRoutes = (
   // tenant control of everybody's login screen). No designation and unset logos
   // return 404 so the client falls back to the static Nessie brand icon (an
   // `<img onError>`), mirroring GET /icon.png.
-  app.get('/api/brand/logo', { config: { public: true } }, async (_request, reply) => {
+  app.get('/api/v1/identity/brand/logo', { config: { public: true } }, async (_request, reply) => {
     const startedAt = Date.now()
     const organization = await prisma.organization.findFirst({
       where: { instanceBrand: true, logoAttachmentId: { not: null } },

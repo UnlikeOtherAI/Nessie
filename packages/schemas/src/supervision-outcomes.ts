@@ -177,7 +177,7 @@ export const SafeguardingCaseConversationSchema = z.object({
 })
 export type SafeguardingCaseConversation = z.infer<typeof SafeguardingCaseConversationSchema>
 
-/** `POST /api/safeguarding/cases/:caseId/decision`. */
+/** `POST /api/v1/identity/safeguarding/cases/:caseId/decision`. */
 export const SafeguardingDecisionBodySchema = z.object({
   decision: SafeguardingDecisionSchema,
   note: z.string().trim().min(1).max(4_000),

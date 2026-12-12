@@ -132,7 +132,7 @@ const loadSearchPage = async (
   return { categories, rows: found.ids.flatMap((id) => byId.get(id) ?? []) }
 }
 
-/** `GET /api/agent-store/listings`. */
+/** `GET /api/v1/agents/agent-store/listings`. */
 export const listAgentListings = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,

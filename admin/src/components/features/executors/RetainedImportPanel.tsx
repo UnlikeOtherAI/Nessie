@@ -37,7 +37,7 @@ export const RetainedImportPanel = ({ executorId }: { executorId: string }) => {
   const busy = facade.requestIssuer.isPending || facade.requestImport.isPending || facade.revokeIssuer.isPending
     || facade.revokeGrant.isPending || facade.verification.isPending || facade.approve.isPending
   const computer = useQuery({ queryKey: executorKeys.retainedRead(context.generation, executorId, 'computer'),
-    queryFn: () => api.get(`/api/executors/${encodeURIComponent(executorId)}`, ExecutorRecordResponseSchema),
+    queryFn: () => api.get(`/api/v1/executors/${encodeURIComponent(executorId)}`, ExecutorRecordResponseSchema),
     gcTime: 0, retry: false, placeholderData: undefined })
   const attempts = useRef(new Map<string, RetainedIssuerEnrollmentInput>())
   const [error, setError] = useState<string | null>(null)

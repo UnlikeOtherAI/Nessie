@@ -80,7 +80,7 @@ export const useDeviceTimeZone = (): void => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const { mutate: save } = useMutation({
-    mutationFn: (timeZone: string) => apiClient.put(`/api/settings/scoped/${encodeURIComponent(TIME_ZONE_SETTING_KEY)}`,
+    mutationFn: (timeZone: string) => apiClient.put(`/api/v1/workflows/settings/scoped/${encodeURIComponent(TIME_ZONE_SETTING_KEY)}`,
       { scope: 'user', locked: false, value: { timeZone, followsDevice: true } }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: scopedSettingKeys.all })

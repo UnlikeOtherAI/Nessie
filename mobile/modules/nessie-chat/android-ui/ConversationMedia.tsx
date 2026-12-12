@@ -163,7 +163,7 @@ export function MessageAttachments({ api, messageId, palette, onOpenInWeb }: {
   useEffect(() => {
     if (!focused) return
     let current = true
-    void api.get(`/api/messages/${encodeURIComponent(messageId)}/attachments`).then(data => {
+    void api.get(`/api/v1/knowledge/messages/${encodeURIComponent(messageId)}/attachments`).then(data => {
       if (current) setFiles(records(data))
     }).catch(cause => {
       if (current) setError(describeError(cause, fallback))

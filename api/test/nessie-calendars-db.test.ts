@@ -88,26 +88,26 @@ dbTest('calendars kept in Nessie: who reads and changes them, and what they add 
     const body = response.json() as { data?: unknown; error?: { code: string } }
     return { status: response.statusCode, data: body.data as never, code: body.error?.code }
   }
-  const calendarsOf = async () => (await call('GET', '/api/calendars')).data as unknown as {
+  const calendarsOf = async () => (await call('GET', '/api/v1/comms/calendars')).data as unknown as {
     calendars: NessieCalendar[]; accounts: { provider: string; account: string; state: string }[] }
-  const week = async () => (await call('GET', `/api/calendar/team-week?from=${FROM}&to=${TO}`)).data as unknown as TeamCalendarWeek
+  const week = async () => (await call('GET', `/api/v1/comms/calendar/team-week?from=${FROM}&to=${TO}`)).data as unknown as TeamCalendarWeek
   const rowOf = (read: TeamCalendarWeek, name: (typeof names)[number]) =>
     read.people.find((person) => person.userId === users[name]!.id)!
 
   // ── Creating: the team's by any member, a project's by somebody who can change it, a person's once ──
   as('jana')
-  const holidays = (await call('POST', '/api/calendars', { kind: 'team', name: 'Holidays' })).data as { id: string }
-  const launchCalendar = await call('POST', '/api/calendars', { kind: 'project', name: 'Launch plan', projectId: launch.id })
+  const holidays = (await call('POST', '/api/v1/comms/calendars', { kind: 'team', name: 'Holidays' })).data as { id: string }
+  const launchCalendar = await call('POST', '/api/v1/comms/calendars', { kind: 'project', name: 'Launch plan', projectId: launch.id })
   assert.equal(launchCalendar.status, 201)
   const launchId = (launchCalendar.data as { id: string }).id
-  const janaOwn = (await call('POST', '/api/calendars', { kind: 'person' })).data as { id: string }
+  const janaOwn = (await call('POST', '/api/v1/comms/calendars', { kind: 'person' })).data as { id: string }
   as('petr')
-  assert.equal((await call('POST', '/api/calendars', { kind: 'project', name: 'Not mine', projectId: launch.id })).status, 403,
+  assert.equal((await call('POST', '/api/v1/comms/calendars', { kind: 'project', name: 'Not mine', projectId: launch.id })).status, 403,
     'a project calendar needs somebody who can change the project')
-  const petrOwn = (await call('POST', '/api/calendars', { kind: 'person' })).data as { id: string }
-  assert.equal(((await call('POST', '/api/calendars', { kind: 'person' })).data as { id: string }).id, petrOwn.id,
+  const petrOwn = (await call('POST', '/api/v1/comms/calendars', { kind: 'person' })).data as { id: string }
+  assert.equal(((await call('POST', '/api/v1/comms/calendars', { kind: 'person' })).data as { id: string }).id, petrOwn.id,
     'a person has one calendar of their own in a team')
-  assert.equal((await call('POST', '/api/calendars', { kind: 'team' })).status, 400, 'a team calendar has a name')
+  assert.equal((await call('POST', '/api/v1/comms/calendars', { kind: 'team' })).status, 400, 'a team calendar has a name')
 
   // ── Reading: each person sees the team's, the projects' they can open, and their own ──
   assert.deepEqual((await calendarsOf()).calendars.map((calendar) => [calendar.kind, calendar.name, calendar.mine]),
@@ -120,22 +120,22 @@ dbTest('calendars kept in Nessie: who reads and changes them, and what they add 
   const event = (overrides: Record<string, unknown>) => ({
     title: 'Kick-off', start: at('10:00'), end: at('11:00'), attendees: [users.jana!.id, users.petr!.id], ...overrides,
   })
-  const kickoff = (await call('POST', `/api/calendars/${holidays.id}/events`, event({}))).data as NessieCalendarEvent
+  const kickoff = (await call('POST', `/api/v1/comms/calendars/${holidays.id}/events`, event({}))).data as NessieCalendarEvent
   assert.deepEqual(kickoff.attendees.sort(), [users.jana!.id, users.petr!.id].sort())
-  await call('POST', `/api/calendars/${holidays.id}/events`, event({
+  await call('POST', `/api/v1/comms/calendars/${holidays.id}/events`, event({
     title: 'Company holiday', start: at('00:00', '2026-11-24'), end: at('00:00', '2026-11-25'), allDay: true,
     away: true, everyone: true, attendees: [] }))
-  await call('POST', `/api/calendars/${launchId}/events`, event({ title: 'Launch review', start: at('13:00'), end: at('14:00') }))
-  assert.equal((await call('POST', `/api/calendars/${holidays.id}/events`, event({ end: at('09:00') }))).status, 400,
+  await call('POST', `/api/v1/comms/calendars/${launchId}/events`, event({ title: 'Launch review', start: at('13:00'), end: at('14:00') }))
+  assert.equal((await call('POST', `/api/v1/comms/calendars/${holidays.id}/events`, event({ end: at('09:00') }))).status, 400,
     'an event ends after it starts')
   as('petr')
-  const dentist = (await call('POST', `/api/calendars/${petrOwn.id}/events`,
+  const dentist = (await call('POST', `/api/v1/comms/calendars/${petrOwn.id}/events`,
     event({ title: 'Dentist', start: at('15:00'), end: at('16:00'), attendees: [users.jana!.id], everyone: true })))
     .data as NessieCalendarEvent
   assert.deepEqual([dentist.attendees, dentist.everyone], [[], false], 'a person\'s own calendar is their own time alone')
-  assert.equal((await call('POST', `/api/calendars/${launchId}/events`, event({}))).status, 404,
+  assert.equal((await call('POST', `/api/v1/comms/calendars/${launchId}/events`, event({}))).status, 404,
     'a project calendar its reader cannot open is not there')
-  assert.equal((await call('POST', `/api/calendars/${janaOwn.id}/events`, event({}))).status, 404,
+  assert.equal((await call('POST', `/api/v1/comms/calendars/${janaOwn.id}/events`, event({}))).status, 404,
     'somebody else\'s own calendar is not there')
 
   // ── The week, read by Eva: no calendar of her own, in neither project ──
@@ -177,24 +177,24 @@ dbTest('calendars kept in Nessie: who reads and changes them, and what they add 
 
   // ── Any member changes the team's calendar; an event is replaced whole; a calendar goes with its events ──
   as('eva')
-  const moved = await call('PUT', `/api/calendars/events/${kickoff.id}`, event({ title: 'Kick-off (moved)', start: at('11:00'), end: at('12:00') }))
+  const moved = await call('PUT', `/api/v1/comms/calendars/events/${kickoff.id}`, event({ title: 'Kick-off (moved)', start: at('11:00'), end: at('12:00') }))
   assert.equal(moved.status, 200)
-  assert.equal((await call('PUT', `/api/calendars/events/${dentist.id}`, event({}))).status, 404)
-  assert.equal((await call('PATCH', `/api/calendars/${holidays.id}`, { name: 'Team' })).status, 200)
-  assert.equal((await call('PATCH', `/api/calendars/${petrOwn.id}`, { name: 'Mine now' })).status, 404)
-  assert.equal((await call('DELETE', `/api/calendars/events/${kickoff.id}`)).status, 200)
+  assert.equal((await call('PUT', `/api/v1/comms/calendars/events/${dentist.id}`, event({}))).status, 404)
+  assert.equal((await call('PATCH', `/api/v1/comms/calendars/${holidays.id}`, { name: 'Team' })).status, 200)
+  assert.equal((await call('PATCH', `/api/v1/comms/calendars/${petrOwn.id}`, { name: 'Mine now' })).status, 404)
+  assert.equal((await call('DELETE', `/api/v1/comms/calendars/events/${kickoff.id}`)).status, 200)
   assert.equal((await week()).calendars[0]!.events.length, 1)
 
   // ── Nothing across teams ──
   as('outsider', other.id)
   assert.deepEqual((await calendarsOf()).calendars, [])
-  assert.equal((await call('POST', `/api/calendars/${holidays.id}/events`, event({}))).status, 404)
-  assert.equal((await call('DELETE', `/api/calendars/${holidays.id}`)).status, 404)
+  assert.equal((await call('POST', `/api/v1/comms/calendars/${holidays.id}/events`, event({}))).status, 404)
+  assert.equal((await call('DELETE', `/api/v1/comms/calendars/${holidays.id}`)).status, 404)
   // Petr in his other team has no calendar of his own there, and reads none of Sales'.
   as('petr', other.id)
   assert.deepEqual((await calendarsOf()).calendars, [])
   as('petr', null)
-  assert.equal((await call('GET', '/api/calendars')).status, 409, 'no selected team is no calendars')
+  assert.equal((await call('GET', '/api/v1/comms/calendars')).status, 409, 'no selected team is no calendars')
 
   // ── The paired-agent tools call the same functions ──
   const tools = nessieMcpTools()
@@ -233,6 +233,6 @@ dbTest('calendars kept in Nessie: who reads and changes them, and what they add 
 
   // ── Removing a calendar removes its events ──
   as('jana')
-  assert.equal((await call('DELETE', `/api/calendars/${holidays.id}`)).status, 200)
+  assert.equal((await call('DELETE', `/api/v1/comms/calendars/${holidays.id}`)).status, 200)
   assert.equal(await prisma.nessieCalendarEvent.count({ where: { calendarId: holidays.id } }), 0)
 })

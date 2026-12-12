@@ -41,7 +41,7 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     await page.getByRole('button', { name: 'Check status', exact: true }).waitFor({ state: 'visible' })
     let loseResponse = true
     const keys = []
-    await page.route('**/api/sms/teams/*/numbers/*/prepaid', async (route) => {
+    await page.route('**/api/v1/comms/sms-administration/teams/*/numbers/*/prepaid', async (route) => {
       if (route.request().method() !== 'POST') return route.continue()
       keys.push(route.request().postDataJSON().idempotencyKey)
       const response = await route.fetch()
@@ -66,13 +66,13 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await reserve.scrollIntoViewIfNeeded()
     await page.screenshot({ path: join(artifacts, `team-prepaid-${width}.png`), fullPage: true })
-    await page.unroute('**/api/sms/teams/*/numbers/*/prepaid')
-    await page.route('**/api/billing/capability', (route) => route.fulfill({ json: { data: {
+    await page.unroute('**/api/v1/comms/sms-administration/teams/*/numbers/*/prepaid')
+    await page.route('**/api/v1/billing-platform/billing/capability', (route) => route.fulfill({ json: { data: {
       canManageBilling: true,
         canReadTeamUsage: false, canReadStatement: true, scope: { organisationId: 'sms-fixture-org',
         teamId, tokenVersion: 1, userId: 'sms-fixture-owner' },
     } } }))
-    await page.route('**/api/sms/teams/*/numbers/*/prepaid', (route) => route.request().method() === 'POST'
+    await page.route('**/api/v1/comms/sms-administration/teams/*/numbers/*/prepaid', (route) => route.request().method() === 'POST'
       ? route.fulfill({ status: 402, json: { error: {
         code: 'BILLING_SMS_INSUFFICIENT_CREDITS', message: 'Not enough prepaid credit',
       } } }) : route.continue())
@@ -84,8 +84,8 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     assert.equal(await credits.inputValue(), '100')
     await page.getByTestId('billing-recovery').scrollIntoViewIfNeeded()
     await page.screenshot({ path: join(artifacts, `team-prepaid-refused-${width}.png`), fullPage: true })
-    await page.unroute('**/api/sms/teams/*/numbers/*/prepaid')
-    await page.unroute('**/api/billing/capability')
+    await page.unroute('**/api/v1/comms/sms-administration/teams/*/numbers/*/prepaid')
+    await page.unroute('**/api/v1/billing-platform/billing/capability')
   }
   await control({ reset: true })
   await page.setViewportSize({ width: 390, height: 844 })

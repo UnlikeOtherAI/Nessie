@@ -89,13 +89,13 @@ export const registerCommsOverviewRoutes = (
     return scope
   }
 
-  app.get('/api/comms/conversations/account-attention', async (request, reply) => {
+  app.get('/api/v1/comms/conversations/account-attention', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     return createApiResponse(CommsAccountAttentionSchema.parse(await countCommsAccountAttention(prisma, actor)))
   })
 
-  app.get('/api/comms/conversations/counts', async (request, reply) => {
+  app.get('/api/v1/comms/conversations/counts', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsConversationCountsQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
@@ -105,7 +105,7 @@ export const registerCommsOverviewRoutes = (
     ))
   })
 
-  app.get('/api/comms/overview/queue', async (request, reply) => {
+  app.get('/api/v1/comms/overview/queue', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsOverviewQueueQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
@@ -120,7 +120,7 @@ export const registerCommsOverviewRoutes = (
     ))
   })
 
-  app.get('/api/comms/overview/team', async (request, reply) => {
+  app.get('/api/v1/comms/overview/team', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsOverviewTeamQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
@@ -130,7 +130,7 @@ export const registerCommsOverviewRoutes = (
     ))
   })
 
-  app.get('/api/comms/overview/trend', async (request, reply) => {
+  app.get('/api/v1/comms/overview/trend', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsOverviewTrendQuerySchema, request.query, reply, 'query')
     if (!actor || !query) return reply
@@ -144,7 +144,7 @@ export const registerCommsOverviewRoutes = (
     )))
   })
 
-  app.get('/api/comms/overview/lifecycle', async (request, reply) => {
+  app.get('/api/v1/comms/overview/lifecycle', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsOverviewLifecycleQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
@@ -154,7 +154,7 @@ export const registerCommsOverviewRoutes = (
     ))
   })
 
-  app.get('/api/comms/overview/stages/:id', async (request, reply) => {
+  app.get('/api/v1/comms/overview/stages/:id', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(z.object({ id: z.string().uuid() }).strict(), request.params, reply, 'params')
     if (!actor || !params) return reply
@@ -167,7 +167,7 @@ export const registerCommsOverviewRoutes = (
       stages: authority ? await stages(actor, request.id, authority.teamId) : { state: 'not_configured' } }))
   })
 
-  app.get('/api/comms/overview/stages', async (request, reply) => {
+  app.get('/api/v1/comms/overview/stages', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsOverviewLifecycleQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)

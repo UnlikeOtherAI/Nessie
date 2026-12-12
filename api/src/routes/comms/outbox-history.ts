@@ -7,7 +7,7 @@ import { createApiResponse, parseInput } from '../../lib/api.js'
 import { OutboxVersionNumberSchema, readOutboxVersion, readOutboxVersions } from '../../services/comms/outbox-history.js'
 import type { RouteDeps } from '../types.js'
 
-const root = '/api/comms/outbox/items/:id/versions'
+const root = '/api/v1/comms/outbox/items/:id/versions'
 const version = z.coerce.number().pipe(OutboxVersionNumberSchema)
 const itemParams = z.object({ id: z.string().uuid() }).strict()
 

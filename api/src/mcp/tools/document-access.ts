@@ -46,7 +46,7 @@ export const openMcpDocument = async (
 }
 
 /**
- * The page read, as `GET /api/knowledge-base/pages/:pageId` makes it, and the
+ * The page read, as `GET /api/v1/knowledge/pages/:pageId` makes it, and the
  * one document read that serves a reader of the published version only. The
  * route asks its space admission for the published projection and then reads
  * the page through `readablePage`; this is that reader. What comes back is

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { buildAuthorizeUrl, getCommsOAuthConfig, resolveStartCapabilities } from '../src/services/comms/oauth-config.js'
 
 /**
- * What `POST /api/comms/connections/:provider/start` asks each provider for,
+ * What `POST /api/v1/comms/connections/:provider/start` asks each provider for,
  * from its own capability catalog (docs/standards/microsoft-calendar.md).
  */
 

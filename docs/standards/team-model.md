@@ -214,7 +214,7 @@ assistant conversation, global-agent home and DM in each, and switching teams
 back returns to the first team's conversations intact. A team named in a request
 is never a way out of the selected one: `createProjectForUser` and
 `createChannelForUser` answer any other team as missing, and `?teamId=` on
-`GET /api/channels` only narrows inside the selected team.
+`GET /api/v1/messaging/channels` only narrows inside the selected team.
 
 Realtime follows the same line. A channel event is published on
 `[organisation, channel]` and every connection carries the team its session
@@ -355,7 +355,7 @@ direction, though inverting it happens to resolve both:
   `"{Name} Team"`, because there was **no way to create a project inside an
   existing team** — `createTeamForUser` required a `projectId`, so the
   dialog manufactured a team to hold the project. The shape of the creation
-  API was the bug. `POST /api/projects` now takes the existing `teamId` and
+  API was the bug. `POST /api/v1/tasks/projects` now takes the existing `teamId` and
   writes `Project.teamId`; the dialog sends the session's active team.
 - Several teams hanging off one project is a **missing `@unique` on
   `Team.projectId`**, not a direction problem. Adding that constraint would fix
@@ -492,7 +492,7 @@ their own gates, not project or channel settings.
 
 **Project membership is Nessie's own.** UOA owns organisation and team
 membership; it has never heard of a project. So `POST`/`DELETE
-/api/projects/:projectId/members` manage a project's members in a UOA-bound
+/api/v1/tasks/projects/:projectId/members` manage a project's members in a UOA-bound
 organisation exactly as in an unbound one, and
 `requireUnboundMembershipManagement` does not gate them. The one exception is
 the anchor project a UOA-bound team carries (`Team.projectId` with
@@ -511,7 +511,7 @@ refusal is said there in the page's own words.
 renaming — and every delete is a **soft delete**. Nothing guards the last member
 of a project either: any member may remove any member, themselves included.
 
-- `DELETE /api/projects/:projectId` (`deleteProject`) stamps
+- `DELETE /api/v1/tasks/projects/:projectId` (`deleteProject`) stamps
   `Project.deletedAt`, and `deletedAt` with `archivedAt` on every channel still
   in it, in one transaction. No row is removed: boards, tasks, fields, sources,
   iterations, members, channels and their history stay intact for a restore.
@@ -520,7 +520,7 @@ of a project either: any member may remove any member, themselves included.
   archived in the same transaction and document history is retained.
   A system DM is never among the channels stamped: the system teams
   hang from the channel-root project, which this route refuses outright.
-- `DELETE /api/channels/:channelId` (`deleteChannel`, gated by
+- `DELETE /api/v1/messaging/channels/:channelId` (`deleteChannel`, gated by
   `canModifyChannel`) stamps `Channel.deletedAt` together with `archivedAt`, so
   every archived-channel filter already hides it and its name is released.
 - **Readers filter `deletedAt: null`.** Projects: `isProjectAccessibleToUser`,
@@ -542,7 +542,7 @@ of a project either: any member may remove any member, themselves included.
   General, behind a confirm; a refused delete lists every block at once, each
   in the page's words with the doorway that clears it (Docs for knowledge, the
   organisation's Computers for machines). A room is archived or deleted from
-  its Details › General — Delete calls `DELETE /api/channels/:channelId`, not
+  its Details › General — Delete calls `DELETE /api/v1/messaging/channels/:channelId`, not
   an archive under another name. A project has no archive.
 
 ### What a person outside a project may see
@@ -553,13 +553,13 @@ A project carries a `visibility` a person chooses when creating it —
 user-selectable, never offered in a create form, and never returned by a read
 that shapes a room for a non-member.
 
-Any active organisation member may read `GET /api/projects/directory`
+Any active organisation member may read `GET /api/v1/tasks/projects/directory`
 (`listProjectDirectory`), reachable from the Projects sidebar as "Browse all
 projects". It lists the selected team's live projects — never another team's —
 shaped by role:
 
 - A **protected** project the viewer is not in is **absent** for them. It is
-  discoverable by direct URL and by an explicit `/api/projects/search` query
+  discoverable by direct URL and by an explicit `/api/v1/tasks/projects/search` query
   rather than listed — "not in the browse listing" is the rule, not
   "invisible".
 - For a project they are not in, **only its name, description, visibility and
@@ -571,7 +571,7 @@ shaped by role:
 - A member of the project, or an organisation owner or admin, gets
   `access: 'full'` with the ordinary project record.
 
-`GET /api/projects/:projectId` is the doorway a protected project is opened
+`GET /api/v1/tasks/projects/:projectId` is the doorway a protected project is opened
 through, and answers the same discriminated union for a project of the
 selected team: `full` for a member, an org owner/admin, or anyone looking at a
 public project; `limited` for somebody opening a protected project they are not
@@ -592,7 +592,7 @@ every existing project.
 
 The directory is read-only: it carries no modify controls, and the project write
 routes still answer an outsider `404 PROJECT_NOT_FOUND`. `Project.description`
-is written by the project's members through `PATCH /api/projects/:projectId`,
+is written by the project's members through `PATCH /api/v1/tasks/projects/:projectId`,
 which also accepts `visibility`; the project's Settings › General offers both,
 and says what making a project protected or public does before it is saved.
 
@@ -641,12 +641,12 @@ the same predicate.
 `createProjectForUser`
 ([packages/team-admin/src/project-structure.ts](../../packages/team-admin/src/project-structure.ts))
 writes it, public and memberless, in the project's own team — the same function
-behind `POST /api/projects` and the `project_create` tool. Creating a project
+behind `POST /api/v1/tasks/projects` and the `project_create` tool. Creating a project
 never creates a shared channel and never a channel named after the project; the
 `project_create` tool result tells the model the project already has `#general`
 and to create another channel only when the person asked for one.
 
-**An archived channel does not hold its name.** `DELETE /api/channels/:id`
+**An archived channel does not hold its name.** `DELETE /api/v1/messaging/channels/:id`
 archives rather than hard-deletes, and every list a person can see hides
 archived channels — so before this, deleting `#random` left no trace except the
 refusal to create a new one, naming a channel nobody could see, open, or
@@ -678,7 +678,7 @@ is not in the project is refused. A missing team context is a 400
 caller's behalf.
 
 The same shape governs minting a call link for a named team: a link for a
-*named team* (`POST /api/meetings/links`, the PA's `meeting_link_create`)
+*named team* (`POST /api/v1/messaging/meetings/links`, the PA's `meeting_link_create`)
 requires `TeamMember` (`entitlement: 'team_member'`), because the caller named
 the team directly, while a call started from a channel
 (`call_start`/`startCallForUser`) is entitled by channel membership
@@ -831,7 +831,7 @@ local membership model.
 
 ### Live entitlement readers and the team directory read
 
-Disclosure, memory recall, agent-edit checks and `GET /api/teams` read UOA's
+Disclosure, memory recall, agent-edit checks and `GET /api/v1/identity/teams` read UOA's
 live `/org/me` answer, taking authority only from its `teams` and role, never
 from `team_directory`: see [reading UOA's live answer](team-model/uoa-reads.md).
 
@@ -848,10 +848,10 @@ is that predicate, and local role changes, deactivation, local account creation
 and local team-member writes all sit behind it. Project membership does not
 (§"Who may change a project or a channel").
 
-The same rule decides who may create a team. `POST /api/teams` and the
+The same rule decides who may create a team. `POST /api/v1/identity/teams` and the
 `team_create` agent tool write a purely local `Team`, so inside a UOA-bound
 organisation they refuse with `403 TEAM_CREATION_OWNED_BY_IDP` and name the door
-that relays, `POST /api/teams/teams`. A team is a UOA team; a locally created
+that relays, `POST /api/v1/identity/teams/teams`. A team is a UOA team; a locally created
 one there would be a level of the hierarchy UOA has never heard of, holding
 `TeamMember` rows nothing upstream authorized.
 
@@ -873,7 +873,7 @@ makes asking UOA possible. That rule, and the outstanding gaps against it, are
 in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md) uses live exact-team proof.
 
 The first identity-read migration slice is deliberately narrower than that
-target. In a UOA-bound organisation, legacy `GET /api/users` now reads the live
+target. In a UOA-bound organisation, legacy `GET /api/v1/identity/users` now reads the live
 ACTIVE UOA organisation roster through the current actor's subject assertion,
 paginates it to completion, and joins only product-owned fields by
 `User.uoaSub`. Its 30-second in-memory display cache is scoped by organisation,
@@ -883,7 +883,7 @@ loads from refilling it, never serves expired data after an upstream failure,
 and is never an authorization input. A missing legacy subject binding is a migration error,
 never an email/name join. The unbound organisation retains the local route.
 
-`GET /api/users` is the people directory every addressing doorway is built on
+`GET /api/v1/identity/users` is the people directory every addressing doorway is built on
 (DM picker, sidebar, search, mentions, project and watcher pickers), so any
 authenticated member of the organisation may read it; the response, not the
 door, is shaped by role. An owner receives the management record. Everyone
@@ -898,10 +898,10 @@ Other renderers and authorization checks still read the mirrors/projections
 named above, so this slice does not complete the authority migration; the
 audited sequence and upstream blockers are recorded in the unification plan.
 
-### The people read model: `GET /api/people`
+### The people read model: `GET /api/v1/identity/people`
 
-Admin › People reads one route for both rosters: `GET /api/people?team=<id>`
-(the working team's, each person with their role in it) and `GET /api/people`
+Admin › People reads one route for both rosters: `GET /api/v1/identity/people?team=<id>`
+(the working team's, each person with their role in it) and `GET /api/v1/identity/people`
 (the organisation's, with each person's teams and roles: the Everyone tab its
 administrators get) (`api/src/routes/people.ts`). It names no other team. Which source
 answers is the organisation's binding, as everywhere else in this document:
@@ -918,32 +918,32 @@ answers is the organisation's binding, as everywhere else in this document:
   rather than failing the rest, and an outage fails the read rather than
   answering with fewer teams. That map is held in process memory only, in the
   one live cache every relayed identity read uses (`uoa-live-cache.ts`, which
-  the `GET /api/users` directory above now shares): keyed by organisation,
+  the `GET /api/v1/identity/users` directory above now shares): keyed by organisation,
   subject, active team, credential epoch and the team list, 30 seconds,
   bounded, never an authorization input, and dropped by every roster write on
   the member routes. A second API instance holds its own and forgets it within
   the same 30 seconds — the trade-off the identity directory already makes.
 - **Unbound:** the install's own `OrganizationMember` and `TeamMember` rows,
   its teams being the organisation's non-system ones (`organizationTeamsWhere`,
-  the definition `GET /api/teams` also reads). The organisation's roster
+  the definition `GET /api/v1/identity/teams` also reads). The organisation's roster
   answers a local owner or admin; a team's, the team's own members and the
   organisation's owners and admins. Every local management write uses `requireOrgAdmin`,
   matching the page’s `permissions`. Owners and admins have the same product
   authority; self-role changes remain refused and every Owner is protected from ordinary
   role changes and deactivation. Only an Owner's explicit handover changes ownership.
   Adding somebody to a
-  team they are already in (`POST /api/teams/:teamId/members`) is
+  team they are already in (`POST /api/v1/identity/teams/:teamId/members`) is
   `409 USER_ALREADY_IN_TEAM`, never the unique index surfacing as a 500, and
   Add to team reads its lists again when it gets one.
 
 A team named by `?team=` must be one of the organisation's own, never a
 system team: anything else is `404 TEAM_NOT_FOUND` before a request leaves for
 the provider, never a fall-back to the team the session is working in. The
-team member routes (`/api/team/members*`, `/api/team/invitations*`) take the
+team member routes (`/api/v1/identity/team/members*`, `/api/v1/identity/team/invitations*`) take the
 same `?team=<id>`, so a change made from a team's roster reaches that team; the
 provider authorises each target as before, and the audit entry names it
 (`metadata.targetTeamId`), since the entry's own team column is the actor's
-working team. A team's automatic access rules (`/api/team/automatic-membership*`)
+working team. A team's automatic access rules (`/api/v1/identity/team/automatic-membership*`)
 take it too: the provider is asked whether the caller may add members to that
 exact team, a rule is only reached through the team it belongs to, and the
 rule's own audit entries already name its team. People itself always sends
@@ -968,7 +968,7 @@ it is allowed to exist:
   administrator's rule stops granting upstream, without Nessie noticing first.
 
 Two consequences bind any future change here. **Backend mode is not an option**:
-the subject assertion is the *entire* authorization of `POST /api/team/members`
+the subject assertion is the *entire* authorization of `POST /api/v1/identity/team/members`
 — the local owner/admin gate in front of it (§"Who may ask, and who authorizes
 it") is a consistency check on who may ask, not a substitute — so relaying with
 the domain-hash bearer alone would remove the real check and rebuild a weaker
@@ -987,7 +987,7 @@ and nothing else.
 Admin and Owner share management powers. Owner rows cannot be removed,
 deactivated or changed through ordinary membership routes, and generic role
 pickers exclude Owner. Admin → People offers **Hand over ownership** to the
-current owner for another active member. `POST /api/organization/ownership-transfer`
+current owner for another active member. `POST /api/v1/identity/organization/ownership-transfer`
 takes `{ memberId }`: the provider subject in a bound organisation or the local
 user id in an unbound install. UOA-bound handover uses the caller's fresh subject
 assertion and UOA's canonical ownership transaction, with `previousOwnerRole: admin`;

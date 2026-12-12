@@ -6,4 +6,4 @@ export const fetchApp = (
   apiClient: ApiClient,
   slug: string,
 ): Promise<AppDetailRecord> =>
-  apiClient.get(`/api/apps/${encodeURIComponent(slug)}`)
+  apiClient.get(`/api/v1/integrations/apps/${encodeURIComponent(slug)}`)

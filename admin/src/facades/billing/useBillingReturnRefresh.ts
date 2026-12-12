@@ -113,7 +113,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
     const refreshFunding = async () => {
       const refreshed = await queryClient.fetchQuery<BillingOrganisationOverviewV1>({
         queryKey: billingOrganisationOverviewKey(scope, locale),
-        queryFn: () => apiClient.get(billingApiUrl('/api/billing/overview', locale)),
+        queryFn: () => apiClient.get(billingApiUrl('/api/v1/billing-platform/billing/overview', locale)),
         retry: false,
         staleTime: 0,
       })
@@ -130,7 +130,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
           const sourceStatus = await queryClient.fetchQuery<OrganisationPurchaseStatus>({
             queryKey,
             queryFn: () => apiClient.get(
-              billingApiUrl(`/api/billing/credits/purchase-status?purchase_id=${encodeURIComponent(purchaseId)}`, locale),
+              billingApiUrl(`/api/v1/billing-platform/billing/credits/purchase-status?purchase_id=${encodeURIComponent(purchaseId)}`, locale),
             ),
             retry: false,
             staleTime: 0,

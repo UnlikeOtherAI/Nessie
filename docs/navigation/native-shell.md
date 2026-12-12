@@ -297,7 +297,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   Agent, then **Ticket directly above Message** — Ticket follows Message in the
   web menu too. Ticket is offered only when the admin posts
   `{ type: 'nessie:creation-options', ticket: true }` (`NativeCreationBridge`,
-  sent while the person has a project `GET /api/projects` returns, and `false`
+  sent while the person has a project `GET /api/v1/tasks/projects` returns, and `false`
   on sign-out); a shell that never hears it — an admin predating Ticket — draws
   no row, because that admin's handler would ignore it. The same message
   carries `suspended`, true while any web `kind: 'modal'` or `kind: 'blocking'` overlay is open (the
@@ -878,7 +878,7 @@ This needs an updated mobile build; the unit checks are
 
 The complete browser belongs to the pinned Kelpie SDK. The hosted admin's
 Browsers home and conversation picker share OpenNativeKelpie. NativeKelpieBridge
-requests the existing person's scoped grant at POST /api/kelpie/session; it handles
+requests the existing person's scoped grant at POST /api/v1/integrations/kelpie/session; it handles
 provider renewal and returns sign-in/sign-out to the existing Nessie account flow.
 The host does not construct another toolbar, tabs or identity store.
 

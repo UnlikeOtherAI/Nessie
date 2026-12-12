@@ -56,7 +56,7 @@ import UniformTypeIdentifiers
   }
   @State private var busy = false
   private var conversation: ChatValue { detail["conversation"] }
-  private var base: String { "/api/comms/conversations/" + inboxSegment(conversation.id) }
+  private var base: String { "/api/v1/comms/conversations/" + inboxSegment(conversation.id) }
   private var streams: [ChatValue] {
     guard conversation["permissions"]["canReply"].yes else { return [] }
     return conversation["streams"].items.filter { stream in

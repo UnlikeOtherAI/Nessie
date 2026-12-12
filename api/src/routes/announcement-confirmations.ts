@@ -1,7 +1,8 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
-import { createApiResponse, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, sendApiError } from '../lib/api.js'
 import {
   AnnouncementAccessUnavailableError,
   getOwnConfirmationReceipt,
@@ -15,10 +16,10 @@ import type { RouteDeps } from './types.js'
 export const registerAnnouncementConfirmationRoutes = (
   app: FastifyInstance, deps: RouteDeps,
 ): void => {
-  app.get('/api/messages/:messageId/confirmation', async (request, reply) => {
+  app.get('/api/v1/messaging/messages/:messageId/confirmation', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
-    const id = z.string().uuid().safeParse((request.params as { messageId: string }).messageId)
+    const id = z.string().uuid().safeParse(routeParams(request.params, 'messageId').messageId)
     if (!id.success) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid message id')
     try {
       const receipt = await getOwnConfirmationReceipt(deps.prisma, actorContext, id.data)
@@ -32,16 +33,16 @@ export const registerAnnouncementConfirmationRoutes = (
     }
   })
   for (const action of ['seen', 'acknowledge'] as const) {
-    app.post(`/api/messages/:messageId/${action}`, async (request, reply) => {
+    app.post(`/api/v1/messaging/messages/:messageId/${action}`, async (request, reply) => {
       const actorContext = deps.requireActorContext(request, reply)
       if (!actorContext) return reply
-      const id = z.string().uuid().safeParse((request.params as { messageId: string }).messageId)
+      const id = z.string().uuid().safeParse(routeParams(request.params, 'messageId').messageId)
       if (!id.success) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid message id')
       try {
         const result = await updateConfirmationReceipt(deps.prisma, actorContext, id.data, action)
         if (result === 'not_found') return sendApiError(reply, 404, 'MESSAGE_NOT_FOUND', 'Message not found')
         if (result === 'forbidden') return sendApiError(reply, 403, 'CONFIRMATION_FORBIDDEN', 'You cannot confirm this announcement')
-        return createApiResponse({ ok: true })
+        return acknowledge()
       } catch (error) {
         if (error instanceof AnnouncementAccessUnavailableError) {
           return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
@@ -51,10 +52,10 @@ export const registerAnnouncementConfirmationRoutes = (
     })
   }
 
-  app.get('/api/messages/:messageId/confirmation-status', async (request, reply) => {
+  app.get('/api/v1/messaging/messages/:messageId/confirmation-status', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
-    const id = z.string().uuid().safeParse((request.params as { messageId: string }).messageId)
+    const id = z.string().uuid().safeParse(routeParams(request.params, 'messageId').messageId)
     if (!id.success) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid message id')
     try {
       const status = await getConfirmationStatus(deps.prisma, actorContext, id.data)
@@ -67,10 +68,10 @@ export const registerAnnouncementConfirmationRoutes = (
     }
   })
 
-  app.post('/api/messages/:messageId/remind-unconfirmed', async (request, reply) => {
+  app.post('/api/v1/messaging/messages/:messageId/remind-unconfirmed', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
-    const id = z.string().uuid().safeParse((request.params as { messageId: string }).messageId)
+    const id = z.string().uuid().safeParse(routeParams(request.params, 'messageId').messageId)
     if (!id.success) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid message id')
     const count = await requestConfirmationReminders(deps.prisma, actorContext, id.data)
     if (count === 'not_found') return sendApiError(reply, 404, 'MESSAGE_NOT_FOUND', 'Message not found')

@@ -15,7 +15,7 @@ import {
 } from '@nessie/schemas'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 
-const ROOT = '/api/comms/customer-imports'
+const ROOT = '/api/v1/comms/customer-imports'
 const batchPath = (id: string) => `${ROOT}/${encodeURIComponent(id)}`
 
 /** One schema-checked boundary for the person-authorized import dialog. */

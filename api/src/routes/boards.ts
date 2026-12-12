@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
@@ -29,7 +30,7 @@ import {
   updateBoardColumn,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listBoardTasksForUser } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
 import { registerBoardSharingRoutes } from './board-sharing.js'
@@ -120,11 +121,11 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   }
 
-  app.get('/api/projects/:projectId/boards', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/boards', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     const access = await loadReadableProject(actorContext, projectId)
     if (!access) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -136,11 +137,11 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return createApiResponse(BoardRecordSchema.array().parse(boards))
   })
 
-  app.post('/api/projects/:projectId/boards', async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -162,7 +163,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return reply.code(201).send(createApiResponse(BoardRecordSchema.parse(result)))
   })
 
-  app.patch('/api/projects/:projectId/boards/:boardId', async (request, reply) => {
+  app.patch('/api/v1/tasks/projects/:projectId/boards/:boardId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -187,7 +188,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return createApiResponse(BoardRecordSchema.parse(result))
   })
 
-  app.post('/api/projects/:projectId/boards/:boardId/remove', async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards/:boardId/remove', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -212,12 +213,12 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
     for (const source of sources) await unregisterBoardSourceWebhook(deps, source)
     await repaint(project)
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
   // The board's own task list, already placed into columns by the server —
   // the client only groups. All tickets are visible regardless of iteration.
-  app.get('/api/projects/:projectId/boards/:boardId/tasks', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/boards/:boardId/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -255,7 +256,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return createApiResponse(BoardTasksResponseSchema.parse(read))
   })
 
-  app.post('/api/projects/:projectId/boards/:boardId/columns', async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards/:boardId/columns', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -285,16 +286,12 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
   })
 
   app.patch(
-    '/api/projects/:projectId/boards/:boardId/columns/:columnId',
+    '/api/v1/tasks/projects/:projectId/boards/:boardId/columns/:columnId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
 
-      const { projectId, boardId, columnId } = request.params as {
-        projectId: string
-        boardId: string
-        columnId: string
-      }
+      const { projectId, boardId, columnId } = routeParams(request.params, 'projectId', 'boardId', 'columnId')
       const project = await loadProject(actorContext, projectId)
       if (!project) {
         sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -318,16 +315,12 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
   )
 
   app.delete(
-    '/api/projects/:projectId/boards/:boardId/columns/:columnId',
+    '/api/v1/tasks/projects/:projectId/boards/:boardId/columns/:columnId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
 
-      const { projectId, boardId, columnId } = request.params as {
-        projectId: string
-        boardId: string
-        columnId: string
-      }
+      const { projectId, boardId, columnId } = routeParams(request.params, 'projectId', 'boardId', 'columnId')
       const project = await loadProject(actorContext, projectId)
       if (!project) {
         sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -344,7 +337,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
         boardMutationError(reply, result)
         return reply
       }
-      return createApiResponse({ ok: true })
+      return acknowledge()
     },
   )
 }

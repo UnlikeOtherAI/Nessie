@@ -215,7 +215,7 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       await page.keyboard.press('ArrowDown')
       await page.keyboard.press('Enter')
       await trigger.locator('.admin-type-mark[aria-label="Feature"]').waitFor()
-      const saved = await waitForCall(calls, page, 'PATCH', '/api/tasks/10000000-0000-4000-8000-000000000006')
+      const saved = await waitForCall(calls, page, 'PATCH', '/api/v1/tasks/10000000-0000-4000-8000-000000000006')
       assert.equal(saved.body?.typeId, TYPE.feature, 'the Type field saves when it is picked')
       await page.close()
     }
@@ -241,7 +241,7 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       await listbox.getByRole('option', { name: 'Bug' }).click()
       await dialog.getByRole('textbox', { name: 'Title' }).fill('Checkout drops the coupon')
       await dialog.getByRole('button', { name: 'Create task' }).click()
-      const created = await waitForCall(calls, page, 'POST', '/api/tasks')
+      const created = await waitForCall(calls, page, 'POST', '/api/v1/tasks')
       assert.equal(created.body?.boardId, OTHER_BOARD)
       assert.equal(created.body?.typeId, TYPE.otherBoardBug, 'the type of the board it lands on')
       await page.close()
@@ -250,7 +250,7 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
     // 44 — the Create menu's ticket, its board not known: the type waits for one.
     {
       // Encoded: a literal `/api/` in the page's own URL would match the byte route.
-      const page = await open(context, `scenario=ticket&fail=${encodeURIComponent(`/api/projects/${PROJECT}/boards`)}`)
+      const page = await open(context, `scenario=ticket&fail=${encodeURIComponent(`/api/v1/tasks/projects/${PROJECT}/boards`)}`)
       const dialog = page.getByRole('dialog', { name: 'New task' })
       const field = dialog.locator('[data-task-type-field]')
       await field.getByText('Choose a board first').waitFor()

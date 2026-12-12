@@ -8,7 +8,7 @@ test('SSO status retries preserve the manager guard and selected organisation/se
   let calls = 0
   const api = { get: async (path: string, schema: unknown) => {
     calls += 1
-    assert.equal(path, '/api/organizations/current/sso')
+    assert.equal(path, '/api/v1/identity/organizations/current/sso')
     assert.equal(schema, OrganizationSsoStatusSchema)
     return {}
   } } as unknown as ApiClient

@@ -6,7 +6,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 
 import { FavoriteRecordSchema, FavoriteTargetParamsSchema } from '../contracts/favorites.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   FavoriteServiceError,
   listFavorites,
@@ -33,7 +33,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
     }
   }
 
-  app.get('/api/favorites', async (request, reply) => {
+  app.get('/api/v1/messaging/favorites', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -44,7 +44,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
     return createApiResponse(FavoriteRecordSchema.array().parse(favorites))
   })
 
-  app.put('/api/favorites/:targetType/:targetId', async (request, reply) => {
+  app.put('/api/v1/messaging/favorites/:targetType/:targetId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -70,7 +70,7 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
     }
   })
 
-  app.delete('/api/favorites/:targetType/:targetId', async (request, reply) => {
+  app.delete('/api/v1/messaging/favorites/:targetType/:targetId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -85,6 +85,6 @@ export const registerFavoriteRoutes = (app: FastifyInstance, deps: RouteDeps): v
       targetId: params.targetId,
       targetType: params.targetType,
     })
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 }

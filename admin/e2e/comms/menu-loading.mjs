@@ -20,18 +20,18 @@ const barrier = () => {
   const promise = new Promise((resolve) => { release = resolve })
   return { promise, release }
 }
-const stagesPath = '/api/comms/overview/stages'
+const stagesPath = '/api/v1/comms/overview/stages'
 // Enough real list rows to prove a refresh notice is outside the scrolling list.
 const longListRoute = (route, pathname, conversationId) => ({ fulfill: (options) => {
   const response = JSON.parse(options.body)
   if (!response.data) return route.fulfill(options)
-  if (pathname === '/api/comms/conversations/stage-counts') {
+  if (pathname === '/api/v1/comms/conversations/stage-counts') {
     response.data.stages.find((stage) => stage.key === 'customer').count += 18
   } else if (pathname.endsWith('/counts')) {
     response.data.all += 18
     if ('unassigned' in response.data) response.data.unassigned += 18
   } else {
-    const field = pathname === '/api/comms/contacts' ? 'rows' : 'conversations'
+    const field = pathname === '/api/v1/comms/contacts' ? 'rows' : 'conversations'
     const original = response.data[field]
     if (original.length === 0) return route.fulfill(options)
     const source = original.find((row) => row.id === conversationId) ?? original[0]
@@ -63,8 +63,8 @@ try {
   for (const view of ['people', 'unlinked']) {
     await preflight.respond(longListRoute({ fulfill: (response) => {
       CommsContactListResponseSchema.parse(JSON.parse(response.body).data)
-    } }, '/api/comms/contacts', preflight.ids.conversation), {
-      method: () => 'GET', url: () => `${adminUrl}/api/comms/contacts?view=${view}`, postData: () => null,
+    } }, '/api/v1/comms/contacts', preflight.ids.conversation), {
+      method: () => 'GET', url: () => `${adminUrl}/api/v1/comms/contacts?view=${view}`, postData: () => null,
     })
   }
   console.log('People and empty secondary-list fixture schema preflight passed')
@@ -73,8 +73,8 @@ try {
     const proof = strictClientsFixture(createCommsFixtures())
     const { context, page } = await createCommsPage(browser, proof.fixture, width, 844)
     const errors = observeClientsPage(page)
-    await context.route('**/api/comms/contacts?*', (route, request) => proof.fixture.respond(
-      longListRoute(route, '/api/comms/contacts', proof.fixture.ids.conversation), request))
+    await context.route('**/api/v1/comms/contacts?*', (route, request) => proof.fixture.respond(
+      longListRoute(route, '/api/v1/comms/contacts', proof.fixture.ids.conversation), request))
     try {
       await page.goto(`${adminUrl}/comms/customers?view=people`, { waitUntil: 'domcontentloaded' })
       await page.getByRole('link', { name: 'Casey Morgan', exact: true }).waitFor()
@@ -110,20 +110,20 @@ try {
         status: 403, contentType: 'application/json',
         body: JSON.stringify({ error: { code: 'FORBIDDEN', message: 'Fixture access revoked' } }),
       })
-      if (pathname === '/api/comms/overview/lifecycle') { summaryCalls += 1; await counts.promise }
-      if (pathname === '/api/comms/conversations/stage-counts') await counts.promise
-      if (pathname === '/api/comms/conversations' && holdRefresh) {
+      if (pathname === '/api/v1/comms/overview/lifecycle') { summaryCalls += 1; await counts.promise }
+      if (pathname === '/api/v1/comms/conversations/stage-counts') await counts.promise
+      if (pathname === '/api/v1/comms/conversations' && holdRefresh) {
         refreshStarted = true
         await refresh.promise
       }
-      if ((pathname === stagesPath && stageFailure === 'http') || (pathname === '/api/comms/conversations' && failRefresh)
-        || (pathname === '/api/comms/contacts' && failContacts)) return route.fulfill({
+      if ((pathname === stagesPath && stageFailure === 'http') || (pathname === '/api/v1/comms/conversations' && failRefresh)
+        || (pathname === '/api/v1/comms/contacts' && failContacts)) return route.fulfill({
         status: 503, contentType: 'application/json',
         body: JSON.stringify({ error: { code: 'UNAVAILABLE', message: 'Fixture temporarily unavailable' } }),
       })
       return fixture.respond(request.method() === 'GET' && !new URL(request.url()).searchParams.has('stage')
-        && ['/api/comms/contacts', '/api/comms/conversations', '/api/comms/contacts/counts',
-          '/api/comms/conversations/counts', '/api/comms/conversations/stage-counts'].includes(pathname)
+        && ['/api/v1/comms/contacts', '/api/v1/comms/conversations', '/api/v1/comms/contacts/counts',
+          '/api/v1/comms/conversations/counts', '/api/v1/comms/conversations/stage-counts'].includes(pathname)
         ? longListRoute(route, pathname, fixture.ids.conversation) : route, request)
     })
     const shot = async (name) => {
@@ -167,7 +167,7 @@ try {
       await inbox.click()
       await lead.waitFor()
       const records = menu.getByRole('button', { name: 'Show lifecycle stages', exact: true })
-      const firstSummary = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/comms/overview/lifecycle')
+      const firstSummary = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/v1/comms/overview/lifecycle')
       await records.click()
       await firstSummary
       await menu.locator('a[href^="/comms/customers"][href*="stage=lead"]').waitFor()
@@ -187,7 +187,7 @@ try {
       await page.waitForURL((url) => url.searchParams.get('stage') === 'lead')
       await page.getByText('Morgan Ruiz', { exact: true }).waitFor()
       await page.waitForTimeout(300)
-      assert(fixture.calls.some((call) => call.pathname === '/api/comms/conversations'
+      assert(fixture.calls.some((call) => call.pathname === '/api/v1/comms/conversations'
         && new URLSearchParams(call.search).get('stage') === 'lead'), 'the list request lost the selected stage')
       assert.equal(await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().isVisible(), false,
         'the selected stage did not narrow the Inbox')
@@ -280,7 +280,7 @@ try {
     const retryPage = await createCommsPage(browser, failure, width, 844, false, width === 390)
     const coldErrors = observeClientsPage(retryPage.page)
     let unavailable = true
-    await retryPage.context.route('**/api/comms/overview/stages*', (route, request) => unavailable
+    await retryPage.context.route('**/api/v1/comms/overview/stages*', (route, request) => unavailable
       ? route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { state: 'unavailable', provider: 'hubspot' } }) })
       : failure.respond(route, request))
     try {

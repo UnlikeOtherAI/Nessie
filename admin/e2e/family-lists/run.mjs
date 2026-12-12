@@ -52,12 +52,12 @@ try {
   console.log(`family-lists: team ${family.teamId} (${family.origin})`)
 
   // The starting set's two lists, found as the screen finds them.
-  const channels = await request('/api/channels', family.token)
+  const channels = await request('/api/v1/messaging/channels', family.token)
   const main = channels.filter((channel) => channel.type === 'standard' && channel.visibility === 'public'
     && !channel.systemChannelType).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0]
   assert.ok(main?.projectId, 'the family chat names the family project')
   const projectId = main.projectId
-  const readBoards = () => request(`/api/projects/${projectId}/boards`, family.token)
+  const readBoards = () => request(`/api/v1/tasks/projects/${projectId}/boards`, family.token)
   const boards = await readBoards()
   const toDo = boards.find((board) => board.isDefault)
   const shopping = boards.filter((board) => !board.isDefault && !board.archivedAt)
@@ -68,19 +68,19 @@ try {
 
   // A clean slate for a rerun: earlier runs' items put away, earlier lists removed.
   for (const board of [shopping, toDo]) {
-    const { tasks } = await request(`/api/projects/${projectId}/boards/${board.id}/tasks`, family.token)
+    const { tasks } = await request(`/api/v1/tasks/projects/${projectId}/boards/${board.id}/tasks`, family.token)
     for (const item of tasks.filter((task) => !task.archivedAt)) {
-      await request(`/api/tasks/${item.id}`, family.token, { body: { archivedAt: new Date().toISOString() }, method: 'PATCH' })
+      await request(`/api/v1/tasks/${item.id}`, family.token, { body: { archivedAt: new Date().toISOString() }, method: 'PATCH' })
     }
   }
   for (const board of boards.filter((entry) => entry.id !== toDo.id && entry.id !== shopping.id)) {
-    await request(`/api/projects/${projectId}/boards/${board.id}/remove`, family.token, { body: { action: 'delete', confirmed: true }, method: 'POST' })
+    await request(`/api/v1/tasks/projects/${projectId}/boards/${board.id}/remove`, family.token, { body: { action: 'delete', confirmed: true }, method: 'POST' })
   }
 
   // A second grown-up in the family, signed in on their own.
-  const directory = await request('/api/users', family.token)
+  const directory = await request('/api/v1/identity/users', family.token)
   if (!directory.some((user) => user.email === SECOND.email)) {
-    await request('/api/users', family.token, { body: { ...SECOND, role: 'member' }, method: 'POST' })
+    await request('/api/v1/identity/users', family.token, { body: { ...SECOND, role: 'member' }, method: 'POST' })
   }
   const second = await request('/api/auth/session', null, { body: { email: SECOND.email, password: SECOND.password }, method: 'POST' })
   assert.ok(second?.token, 'the second person signs in')
@@ -120,7 +120,7 @@ try {
   const addField = (page) => page.getByRole('textbox', { name: 'Add an item' })
   const listPath = (board) => `/family/lists/${board.id}`
   // The board read also returns put-away tickets; a list shows only the rest.
-  const tasksOf = async (board) => (await request(`/api/projects/${projectId}/boards/${board.id}/tasks`, family.token))
+  const tasksOf = async (board) => (await request(`/api/v1/tasks/projects/${projectId}/boards/${board.id}/tasks`, family.token))
     .tasks.filter((task) => !task.archivedAt)
   const until = async (condition, what) => {
     for (let attempt = 0; attempt < 40; attempt += 1) {
@@ -165,7 +165,7 @@ try {
     check('ticking moves an item to Got in the list\'s done column; unticking brings it back')
 
     // A refusal: the server says no to one tick.
-    await page.route('**/api/tasks/*/move', (route) => route.fulfill({
+    await page.route('**/api/v1/tasks/*/move', (route) => route.fulfill({
       body: JSON.stringify({ error: { code: 'INVALID_TRANSITION', message: 'refused' } }), contentType: 'application/json', status: 409,
     }), { times: 1 })
     await item(page, 'Eggs').getByRole('checkbox').click()

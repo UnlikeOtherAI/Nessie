@@ -11,7 +11,7 @@ export type KnowledgeBacklink = {
 export const useKnowledgeBacklinks = (pageId?: string) =>
   useApiQuery<KnowledgeBacklink[]>({
     enabled: Boolean(pageId),
-    path: `/api/knowledge-base/pages/${pageId}/backlinks`,
+    path: `/api/v1/knowledge/pages/${pageId}/backlinks`,
     placeholderData: undefined,
     queryKey: knowledgeKeys.backlinks(pageId),
   })

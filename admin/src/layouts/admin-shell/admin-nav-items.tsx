@@ -20,7 +20,7 @@ export type AdminNavViewer = {
   canSeeTeamDanger?: boolean;
   /**
    * An UnlikeOtherAI session: UOA owns membership, and the team roster
-   * (`GET /api/team/members`) is entitlement-scoped to any active member
+   * (`GET /api/v1/identity/team/members`) is entitlement-scoped to any active member
    * rather than to owners.
    */
   isUoaSession: boolean;
@@ -369,7 +369,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       },
       {
         // Deployment-wide infrastructure (worker heartbeat, queue, dead jobs).
-        // `GET /api/ops/health` requires `User.superAdmin`.
+        // `GET /api/v1/billing-platform/ops/health` requires `User.superAdmin`.
         parentPath: SUPER_USERS_PATH, path: '/admin/advanced/health',
         label: 'System health',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
@@ -380,7 +380,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin, leading: { icon: 'tools' },
       },
       {
-        // The agents Nessie offers every team. `GET /api/agent-templates` requires `User.superAdmin`.
+        // The agents Nessie offers every team. `GET /api/v1/agents/agent-templates` requires `User.superAdmin`.
         parentPath: SUPER_USERS_PATH, path: '/admin/advanced/agent-templates',
         label: 'Agent templates',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
@@ -388,14 +388,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       },
       {
         // Public Agent Store submissions waiting for a decision.
-        // `GET /api/agent-store/review` requires `User.superAdmin`.
+        // `GET /api/v1/agents/agent-store/review` requires `User.superAdmin`.
         parentPath: SUPER_USERS_PATH, path: '/admin/advanced/agent-store-review',
         label: 'Agent Store review',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
         leading: { icon: 'shieldCheck' },
       },
       {
-        // Safeguarding cases. `GET /api/safeguarding/cases` requires the flag as well as `User.superAdmin`.
+        // Safeguarding cases. `GET /api/v1/identity/safeguarding/cases` requires the flag as well as `User.superAdmin`.
         parentPath: SUPER_USERS_PATH, path: '/admin/advanced/safeguarding',
         label: 'Safeguarding',
         visibleTo: ({ isSuperAdmin, isSafeguardingReviewer }) => isSuperAdmin && isSafeguardingReviewer === true,

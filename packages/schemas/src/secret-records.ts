@@ -41,7 +41,7 @@ export const SecretWebAddressSchema = z.string().max(SECRET_FIELD_LIMITS.webAddr
 export const SecretNoteSchema = z.string().max(SECRET_FIELD_LIMITS.note)
   .refine((value) => !NOTE_CONTROL.test(value), 'A note is plain text.')
 
-/** Sent by `POST /api/secrets` and `PATCH /api/secrets/:reference`. */
+/** Sent by `POST /api/v1/workflows/secrets` and `PATCH /api/v1/workflows/secrets/:reference`. */
 export const SecretLoginFieldsInputSchema = z.object({
   userName: optionalField(SecretUserNameSchema),
   webAddress: optionalField(SecretWebAddressSchema),

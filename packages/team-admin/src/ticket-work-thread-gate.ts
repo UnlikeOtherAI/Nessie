@@ -16,7 +16,7 @@ import { canReadPrivateTicketWorkThread } from './ticket-work-thread-read.js'
 const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 
 /**
- * `GET /api/threads/:threadId/ticket-work`. `undefined` when the viewer may
+ * `GET /api/v1/tasks/threads/:threadId/ticket-work`. `undefined` when the viewer may
  * not open the thread at all (the route answers as for any unknown thread);
  * null for a thread that is not a work thread.
  */

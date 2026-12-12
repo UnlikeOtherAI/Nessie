@@ -26,19 +26,19 @@ export const createWorkflowHeaderFixture = ({ state = 'saved' } = {}) => {
     const path = new URL(request.url()).pathname
     const method = request.method()
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/tools') return json([{ id: 'web_fetch', label: 'Fetch a web page',
+    if (path === '/api/v1/integrations/tools') return json([{ id: 'web_fetch', label: 'Fetch a web page',
       description: 'Reads a page.', builtin: true, enabled: true, safe: true }])
-    if (path === '/api/mcp/tools' || path === '/api/agents') return json([])
-    if (path === '/api/organizations/current') return json({
+    if (path === '/api/v1/integrations/mcp/tools' || path === '/api/v1/agents') return json([])
+    if (path === '/api/v1/identity/organizations/current') return json({
       id: ids.org, name: 'Delivery team', administration: { status: 'allowed' }, role: 'owner',
       logoAttachmentId: null, nameManagedExternally: false, stripImageMetadata: false,
     })
-    if (path === '/api/workflow-installations') return json([])
+    if (path === '/api/v1/workflows/workflow-installations') return json([])
     if (path.endsWith('/step-samples')) return route.fulfill({ status: 404,
       json: { error: { code: 'NOT_FOUND', message: 'No recorded step samples.' } } })
-    if (path === '/api/workflows' && method === 'GET') return json(state === 'new' ? [] : [template])
-    if (path === `/api/workflows/${templateId}` && method === 'GET') return json(template)
-    if ((path === '/api/workflows' && method === 'POST') || (path === `/api/workflows/${templateId}` && method === 'PUT')) {
+    if (path === '/api/v1/workflows' && method === 'GET') return json(state === 'new' ? [] : [template])
+    if (path === `/api/v1/workflows/${templateId}` && method === 'GET') return json(template)
+    if ((path === '/api/v1/workflows' && method === 'POST') || (path === `/api/v1/workflows/${templateId}` && method === 'PUT')) {
       const body = request.postDataJSON()
       writes.push({ path, method, body })
       if (state === 'conflict' && method === 'PUT' && request.headers()['if-match']) return route.fulfill({

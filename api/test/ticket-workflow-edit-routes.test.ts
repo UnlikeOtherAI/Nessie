@@ -68,7 +68,7 @@ runDatabaseTest('workflow edits need no machine setup, and trigger reads retain 
   const app = Fastify()
   registerTriggerRoutes(app, deps)
   t.after(() => app.close())
-  const trigger = `/api/triggers/${s.triggerId}`
+  const trigger = `/api/v1/workflows/triggers/${s.triggerId}`
 
   // The author can read the workflow; another member cannot.
   type Record = { data: { config: { [key: string]: unknown }; id: string; type: string } }
@@ -105,7 +105,7 @@ runDatabaseTest('workflow edits need no machine setup, and trigger reads retain 
   const cursor = (await read(`${trigger}/history?limit=1`)).body as { meta: { nextCursor: string } }
   assert.ok(cursor.meta.nextCursor)
   const historySuffix = `/history?limit=1&cursor=${encodeURIComponent(cursor.meta.nextCursor)}`
-  const otherPath = `/api/triggers/${otherTrigger.id}`
+  const otherPath = `/api/v1/workflows/triggers/${otherTrigger.id}`
   assert.equal((await read(otherPath)).status, 404)
   assert.equal((await read(`${otherPath}${historySuffix}`)).status, 404)
   selectedTeamId = otherTeam.id
@@ -123,7 +123,7 @@ runDatabaseTest('workflow edits need no machine setup, and trigger reads retain 
   as(s.colleagueId)
   assert.equal((await read(trigger)).status, 404, 'a member who did not set it up is not told it exists')
   assert.equal((await read(`${trigger}/history`)).status, 404)
-  assert.equal((await read('/api/triggers/not-a-trigger')).status, 404)
+  assert.equal((await read('/api/v1/workflows/triggers/not-a-trigger')).status, 404)
   as(owner.id, ['owner'])
   assert.equal((await read(trigger)).status, 200, 'an owner reads it as every Triggers read')
   assert.equal((await read(`${trigger}/history`)).status, 200)

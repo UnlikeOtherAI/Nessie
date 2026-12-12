@@ -128,7 +128,7 @@ test('weekly grants follow the signed stable subject and exact selected team', a
     const rule = await db.agentTrigger.create({ data: { agentId, type: 'scheduled', nextRunAt: first,
       targetChannelId: channelId, targetThreadId: threadId, config: { ...schedule, createdByUserId: userId,
         launchOrigin: { ...scope, userId, uoaIdentity: identity } } } })
-    row.path = '/api/triggers/' + rule.id + '/weekly-projection'
+    row.path = '/api/v1/workflows/triggers/' + rule.id + '/weekly-projection'
     row.scope = { organizationId, teamId, userId, subject: 'uoa:' + row.subject, triggerId: rule.id,
       launchRevision: rule.launchRevision, calendarId: calendar.id, channelId, threadId, operation, ...schedule }
   }

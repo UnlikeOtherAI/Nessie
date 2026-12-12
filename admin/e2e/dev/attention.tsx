@@ -41,7 +41,7 @@ const row = (
   rootMessageId: null, taskId: null, threadId: null, triggerId: null, workflowRunId: null,
 })
 
-/** One row per reason a session rings its owner, newest first, as `GET /api/alerts` answers them. */
+/** One row per reason a session rings its owner, newest first, as `GET /api/v1/messaging/alerts` answers them. */
 const ALERTS: UserAlertRecord[] = [
   row(1, STUDIO, 'cccc0001-0000-4000-8000-000000000001', 'Rename the board column menu', 'Studio Mac', 'waiting',
     'approval'),
@@ -59,22 +59,22 @@ const ALERTS: UserAlertRecord[] = [
 /** The stubbed answer for an attention read or write, or `undefined` when the address is not one. */
 export const answerAttention = (url: string, init?: RequestInit): unknown => {
   const body = init?.body ? JSON.parse(String(init.body)) as unknown : undefined
-  if (url.startsWith('/api/alerts/summary')) return { data: {
+  if (url.startsWith('/api/v1/messaging/alerts/summary')) return { data: {
     assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 },
     unreadCount: ALERTS.filter((alert) => !alert.readAt).length,
   } }
-  if (url.startsWith('/api/alerts/read')) {
+  if (url.startsWith('/api/v1/messaging/alerts/read')) {
     attention.read.push(body)
     return { data: { read: 1, unreadCount: 2 } }
   }
-  if (url.startsWith('/api/alerts')) return { data: ALERTS }
+  if (url.startsWith('/api/v1/messaging/alerts')) return { data: ALERTS }
   if (url.startsWith('/api/auth/me/preferences')) {
     attention.preferences.push(body as UserPreferences)
     Object.assign(preferences, body)
     return { data: me() }
   }
   if (url.startsWith('/api/auth/me')) return { data: me() }
-  if (url.startsWith('/api/channels')) return { data: [] }
+  if (url.startsWith('/api/v1/messaging/channels')) return { data: [] }
   return undefined
 }
 

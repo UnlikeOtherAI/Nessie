@@ -163,7 +163,7 @@ export const seedFixture = async (pipeline, seedScope, ensurePersonalAssistantBo
   // model call this suite has no business scripting — and *after* the
   // transaction above, because `agents_organization_id_owner_user_id_fkey`
   // requires the owner's organisation membership to exist first. Its creation
-  // being later than X's is what makes X the first agent `GET /api/agents`
+  // being later than X's is what makes X the first agent `GET /api/v1/agents`
   // returns (`orderBy: createdAt asc`), so the strip opens on X and selecting Y
   // is a real change of subject.
   const secondAgentName = `Copy Reviewer ${suffix}`

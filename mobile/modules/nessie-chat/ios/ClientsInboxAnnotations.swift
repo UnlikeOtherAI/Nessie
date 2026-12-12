@@ -79,7 +79,7 @@ struct ClientsInboxAnnotations: View {
     Task {
       defer { busy = false }
       do {
-        try await api.get("/api/approvals/" + inboxSegment(item["approvalId"].text) + "/resolve", "POST",
+        try await api.get("/api/v1/workflows/approvals/" + inboxSegment(item["approvalId"].text) + "/resolve", "POST",
           ["resolution": resolution])
         error = ""
       } catch { self.error = error.localizedDescription }
@@ -185,7 +185,7 @@ private struct ClientsInboxSuggestion: View {
         body["name"] = item["actionReason"].text == "needs_name" ? name : item["displayName"].text
       }
       do {
-        let result = try await api.get("/api/comms/crm-suggestions/" + inboxSegment(item.id)
+        let result = try await api.get("/api/v1/comms/crm-suggestions/" + inboxSegment(item.id)
           + (confirm ? "/confirm" : "/decision"), "POST", body)
         confirmation = result["state"].text == "confirmation" ? result : .null
         await reload()

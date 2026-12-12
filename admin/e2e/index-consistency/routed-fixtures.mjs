@@ -28,39 +28,39 @@ export const installRoutedIndexFixtures = async (context) => {
       status: 200, contentType: 'application/json',
       body: JSON.stringify({ data, ...(meta ? { meta } : {}) }),
     })
-    if (path === '/api/teams') return json(Array.from({ length: 31 }, (_, index) => ({
+    if (path === '/api/v1/identity/teams') return json(Array.from({ length: 31 }, (_, index) => ({
       id: uid(index), name: `Team ${index + 1}`, memberCount: index + 1,
     })))
-    if (/^\/api\/teams\/[^/]+\/avatar$/.test(path)) return route.fulfill({ status: 204 })
-    if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '0', limitBytes: null })
-    if (path === '/api/knowledge-base/spaces') return json([])
-    if (path === '/api/knowledge-base/my-docs') return json({ spaceId: uid(90) })
-    if (path === `/api/knowledge-base/spaces/${uid(90)}`) return json({
+    if (/^\/api\/v1\/identity\/teams\/[^/]+\/avatar$/.test(path)) return route.fulfill({ status: 204 })
+    if (path === '/api/v1/knowledge/storage-usage') return json({ usedBytes: '0', limitBytes: null })
+    if (path === '/api/v1/knowledge/spaces') return json([])
+    if (path === '/api/v1/knowledge/my-docs') return json({ spaceId: uid(90) })
+    if (path === `/api/v1/knowledge/spaces/${uid(90)}`) return json({
       id: uid(90), name: 'My documents', canRead: true, canWrite: true, canManageAccess: true,
       visibility: 'private', writeRestricted: false, ownerAgentId: null, projectId: uid(91),
       metadata: {}, createdAt: timestamp, updatedAt: timestamp,
     })
-    if (path === '/api/knowledge-base/root') return json({
+    if (path === '/api/v1/knowledge/root') return json({
       myDocuments: { spaceId: uid(90), name: 'My documents', canWrite: true, canManageAccess: true,
         visibility: 'private', writeRestricted: false, ownerAgentId: null, projectId: uid(91),
         projectName: 'Launch', updatedAt: timestamp },
       projects: [], agentHomes: [], agentHomesTruncated: false,
       shared: [], sharedTruncated: false, sharedWithMeCount: 0,
     })
-    if (path === '/api/integrations/products/deep-water/research-runs') return json({
+    if (path === '/api/v1/integrations/products/deep-water/research-runs') return json({
       items: [], meta: { total: 0, hasMore: false, nextCursor: null, prevCursor: null },
     })
-    if (path === '/api/statuses') return json([{
+    if (path === '/api/v1/identity/statuses') return json([{
       id: uid(80), label: 'Available', emoji: '💼', activeNow: false, isActive: false, schedules: [],
     }])
-    if (path === '/api/executor-workspace-reviews/mine') return json([])
-    if (path === '/api/executor-sessions') return json([], { total: 0, hasMore: false, nextCursor: null, prevCursor: null })
-    if (path === '/api/workflow-installations' || path === '/api/workflows') return json([], {
+    if (path === '/api/v1/executors/executor-workspace-reviews/mine') return json([])
+    if (path === '/api/v1/executors/executor-sessions') return json([], { total: 0, hasMore: false, nextCursor: null, prevCursor: null })
+    if (path === '/api/v1/workflows/workflow-installations' || path === '/api/v1/workflows') return json([], {
       total: 0, hasMore: false, nextCursor: null, prevCursor: null,
     })
     const growingIndex = routedIndexRecords(url)
-    if (!growingIndex && path !== '/api/feedback' && path !== '/api/ledger/tokens/pricing') return shell.respond(route, request)
-    const all = growingIndex ?? Array.from({ length: 31 }, (_, index) => path === '/api/feedback' ? {
+    if (!growingIndex && path !== '/api/v1/billing-platform/feedback' && path !== '/api/v1/billing-platform/ledger/tokens/pricing') return shell.respond(route, request)
+    const all = growingIndex ?? Array.from({ length: 31 }, (_, index) => path === '/api/v1/billing-platform/feedback' ? {
       id: uid(index), title: `Feedback ${index + 1}`,
       body: 'A clear report describing the issue and what should happen.',
       createdAt: timestamp, status: 'saved', attachmentId: null, attachmentFilename: null,

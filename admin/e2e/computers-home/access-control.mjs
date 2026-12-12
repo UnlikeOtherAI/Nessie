@@ -62,10 +62,10 @@ try {
     let failWrite = false
     let releaseWrite
     let heldWrite
-    await page.route('**/api/executors/*/sharing*', async (route) => {
+    await page.route('**/api/v1/executors/*/sharing*', async (route) => {
       const request = route.request()
       const url = new URL(request.url())
-      const id = url.pathname.split('/')[3]
+      const id = url.pathname.split('/')[4]
       const grant = grants.get(id)
       if (!grant) {
         await route.fulfill({ status: 403, json: { error: { code: 'EXECUTOR_ACCESS_DENIED', message: 'Denied' } } })

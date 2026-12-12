@@ -27,38 +27,38 @@ export const registerTaskSetRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     throw error
   } }) }
 
-  route('GET', '/api/task-sets/processors', async (request, reply) => {
+  route('GET', '/api/v1/tasks/task-sets/processors', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     return createApiResponse(await listTaskSetProcessors(service, actor))
   })
-  route('GET', '/api/task-sets', async (request, reply) => {
+  route('GET', '/api/v1/tasks/task-sets', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const query = parseInput(TaskSetListQuerySchema, request.query, reply)
     if (!actor || !query) return reply
     const page = await listTaskSetsForActor(deps.prisma, actor, query)
     return createApiResponse(page.data, page.meta)
   })
-  route('POST', '/api/task-sets', async (request, reply) => {
+  route('POST', '/api/v1/tasks/task-sets', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const input = parseInput(TaskSetCreateSchema, request.body, reply)
     if (!actor || !input) return reply
     return createApiResponse(await createTaskSetForActor(service, actor, input))
   })
-  route('GET', '/api/task-sets/:id', async (request, reply) => {
+  route('GET', '/api/v1/tasks/task-sets/:id', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(Params, request.params, reply)
     if (!actor || !params) return reply
     return createApiResponse(taskSetRecord(await getTaskSetForActor(deps.prisma, actor, params.id)))
   })
-  route('PATCH', '/api/task-sets/:id', async (request, reply) => {
+  route('PATCH', '/api/v1/tasks/task-sets/:id', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(Params, request.params, reply)
     const input = parseInput(TaskSetUpdateSchema, request.body, reply)
     if (!actor || !params || !input) return reply
     return createApiResponse(await updateTaskSetForActor(service, actor, params.id, input))
   })
-  route('POST', '/api/task-sets/:id/actions', async (request, reply) => {
+  route('POST', '/api/v1/tasks/task-sets/:id/actions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(Params, request.params, reply)
     const input = parseInput(TaskSetActionSchema, request.body, reply)
@@ -67,7 +67,7 @@ export const registerTaskSetRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(await controlTaskSetForActor(service, actor, params.id, input,
       typeof idempotencyKey === 'string' ? idempotencyKey.trim() || randomUUID() : randomUUID()))
   })
-  route('GET', '/api/task-sets/:id/items', async (request, reply) => {
+  route('GET', '/api/v1/tasks/task-sets/:id/items', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(Params, request.params, reply)
     const input = parseInput(TaskSetItemQuerySchema, request.query, reply)
@@ -75,20 +75,20 @@ export const registerTaskSetRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const page = await listTaskSetItemsForActor(deps.prisma, actor, params.id, input)
     return createApiResponse(page.data, page.meta)
   })
-  route('POST', '/api/task-sets/:id/items', async (request, reply) => {
+  route('POST', '/api/v1/tasks/task-sets/:id/items', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(Params, request.params, reply)
     const input = parseInput(z.object({ items: z.array(TaskSetItemInputSchema).max(500) }), request.body, reply)
     if (!actor || !params || !input) return reply
     return createApiResponse(await addTaskSetItemsForActor(deps.prisma, actor, params.id, input.items))
   })
-  route('GET', '/api/task-sets/:id/items/:itemId', async (request, reply) => {
+  route('GET', '/api/v1/tasks/task-sets/:id/items/:itemId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(ItemParams, request.params, reply)
     if (!actor || !params) return reply
     return createApiResponse(await getTaskSetItemForActor(deps.prisma, actor, params.id, params.itemId))
   })
-  route('PATCH', '/api/task-sets/:id/items/:itemId', async (request, reply) => {
+  route('PATCH', '/api/v1/tasks/task-sets/:id/items/:itemId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(ItemParams, request.params, reply)
     const input = parseInput(TaskSetItemUpdateSchema, request.body, reply)

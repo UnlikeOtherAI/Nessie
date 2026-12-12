@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Pyyntörajat",
     "window": "Rajat ovat kiinteissä ikkunoissa ja ne pannaan täytäntöön ennen kuin pyynnön runkoa edes luetaan. Hylätty pyyntö on <code>429</code> koodilla <code>RATE_LIMITED</code> ja <code>Retry-After</code>-otsikolla sekunneissa.",
-    "buckets": "Useimmat korit on avattu asiakkaan IP-osoitteen mukaan; tunnistetietoherkät — kirjautuminen, uusiminen, salasanan uudelleenvahvistus ja MCP-tunnistetietojen kirjoitukset — pitävät lisäksi tilikohtaista laskuria ja hylkäävät, kun <em>jompikumpi</em> ylittyy, joten yksi osoite, joka roiskii monia tilejä, ja yksi tili, jota hyökätään monesta osoitteesta, törmäävät molemmat seinään. Kirjautuminen on oletuksena 10 yritystä IP-osoitetta kohden ja 5 sähköpostiosoitetta kohden kymmenessä minuutissa; viestin lähettäminen on oletuksena 60 minuutissa; kirjoitukset polun <code>/api/agents</code> alla 60 minuutissa. Jokainen raja voidaan määrittää käyttöönottokohtaisesti, joten pidä näitä toimitettuina oletuksina, ei sopimuksena. Terveystarkistukset ja reaaliaikaiset virrat on vapautettu."
+    "buckets": "Useimmat korit on avattu asiakkaan IP-osoitteen mukaan; tunnistetietoherkät — kirjautuminen, uusiminen, salasanan uudelleenvahvistus ja MCP-tunnistetietojen kirjoitukset — pitävät lisäksi tilikohtaista laskuria ja hylkäävät, kun <em>jompikumpi</em> ylittyy, joten yksi osoite, joka roiskii monia tilejä, ja yksi tili, jota hyökätään monesta osoitteesta, törmäävät molemmat seinään. Kirjautuminen on oletuksena 10 yritystä IP-osoitetta kohden ja 5 sähköpostiosoitetta kohden kymmenessä minuutissa; viestin lähettäminen on oletuksena 60 minuutissa; kirjoitukset polun <code>/api/v1/agents</code> alla 60 minuutissa. Jokainen raja voidaan määrittää käyttöönottokohtaisesti, joten pidä näitä toimitettuina oletuksina, ei sopimuksena. Terveystarkistukset ja reaaliaikaiset virrat on vapautettu."
   },
   "realtime": {
     "heading": "Reaaliaika",
     "intro": "Listan kyselyttäminen on väärä tapa seurata keskustelua. Sen sijaan on olemassa kolme suoratoistopäätepistettä:",
-    "events": "<code>GET /api/events/stream</code> — palvelimen lähettämät tapahtumat kaikesta, minkä kirjautunut henkilö voi nähdä.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — palvelimen lähettämät tapahtumat yhdestä ketjusta. Se kunnioittaa <code>Last-Event-ID</code>-otsikkoa, joten uudelleenyhdistäminen jatkuu eikä aloita alusta.",
-    "activity": "<code>GET /api/activity</code> — WebSocket, joka kuljettaa toimintasyötteen.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — palvelimen lähettämät tapahtumat kaikesta, minkä kirjautunut henkilö voi nähdä.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — palvelimen lähettämät tapahtumat yhdestä ketjusta. Se kunnioittaa <code>Last-Event-ID</code>-otsikkoa, joten uudelleenyhdistäminen jatkuu eikä aloita alusta.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket, joka kuljettaa toimintasyötteen.",
     "token": "Selaimet eivät voi asettaa otsikoita WebSocket-kättelyyn, joten WebSocket-reitti hyväksyy käyttöoikeustunnuksen myös kyselyparametrina <code>?token=</code>. Se on ainoa paikka, jossa tunnus kuuluu URL-osoitteeseen; kaikki muut reitit ottavat sen otsikosta."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Viesti tarvitsee joko <code>content</code>-sisältöä tai vähintään yhden ladatun liitteen. Lähetä <code>Idempotency-Key</code>, niin uudelleen yritetty pyyntö johtaa viestiin, jonka ensimmäinen yritys loi, eikä lähetä toista kopiota.",
       "created": "Uusi viesti on <code>201</code>:",
       "replay": "Saman idempotenssiavaimen toisto vastaa <code>200</code> alkuperäisellä viestillä ja tyhjällä <code>pendingAgentInvites</code>-taulukolla, koska ensimmäinen yritys teki jo ne hälytykset ja lähetykset, jotka taulukko kuvaa.",
-      "refusals": "Tämän reitin kaksi evästystä kannattaa käsitellä erikseen. Sisältö, joka ylittää keskustelun pituusrajan, on <code>413 MESSAGE_TOO_LARGE</code>, ja oikea vastaus on lähettää teksti tiedostona. Sisältö, joka rakenteellisesti näyttää tunnistetiedolta, on <code>422 SECRET_INTERCEPTED</code> — palvelin hylkää sen ennen kuin viestiä tallennetaan, lähetetään tai kirjataan lokiin, ja tunnistetieto kuuluu osoitteeseen <code>/api/secrets</code>."
+      "refusals": "Tämän reitin kaksi evästystä kannattaa käsitellä erikseen. Sisältö, joka ylittää keskustelun pituusrajan, on <code>413 MESSAGE_TOO_LARGE</code>, ja oikea vastaus on lähettää teksti tiedostona. Sisältö, joka rakenteellisesti näyttää tunnistetiedolta, on <code>422 SECRET_INTERCEPTED</code> — palvelin hylkää sen ennen kuin viestiä tallennetaan, lähetetään tai kirjataan lokiin, ja tunnistetieto kuuluu osoitteeseen <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

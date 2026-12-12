@@ -303,8 +303,8 @@ try {
   // ── 11. Authorisation ───────────────────────────────────────────────────
   // A person may share only their own documents with another person, so the
   // shared page is in Dana's My Documents; Mira is in the team, outside both.
-  const myDocs = await call('/api/knowledge-base/my-docs', { method: 'POST', token: dana.token })
-  const notes = await call(`/api/knowledge-base/spaces/${myDocs.spaceId}/pages`, {
+  const myDocs = await call('/api/v1/knowledge/my-docs', { method: 'POST', token: dana.token })
+  const notes = await call(`/api/v1/knowledge/spaces/${myDocs.spaceId}/pages`, {
     body: { body: '<h2>Pricing</h2><p>Dana\'s notes.</p><h2>Forecast</h2><p>More notes.</p>', kind: 'document',
       title: 'Dana notes' },
     method: 'POST',
@@ -323,7 +323,7 @@ try {
   expectEqual('11 refused, Mira cannot announce herself', (await postFrame(notes.id, mira.token, { mode: 'viewing' })).status, 403)
   await a.waitForTimeout(1_500)
   expectTrue('11 A never shows Mira', !(await labelsOn(a)).some((label) => label.startsWith('Mira')))
-  await call(`/api/knowledge-base/pages/${notes.id}/shares`, {
+  await call(`/api/v1/knowledge/pages/${notes.id}/shares`, {
     body: { access: 'view', granteeUserId: mira.id }, method: 'POST', token: dana.token,
   })
   expectEqual('11 the view share opens the lane', await laneStatus(notes.id, mira.token), 200)
@@ -331,7 +331,7 @@ try {
   await until('A sees Mira viewing', async () => (await labelsOn(a)).includes('Mira Patel · viewing'), 20_000)
   await shot('11-view-share-dana-desktop', a)
   // A view-only reader sees names: the snapshot she can read lists Dana.
-  const seen = await call(`/api/knowledge-base/pages/${notes.id}/presence`, { token: mira.token })
+  const seen = await call(`/api/v1/knowledge/pages/${notes.id}/presence`, { token: mira.token })
   expectTrue('11 the view-only reader sees Dana by name',
     seen.participants.some((event) => event.participant.id === dana.id && event.participant.displayName === 'Dana Rivera'),
     JSON.stringify(seen.participants.map((event) => event.participant)))

@@ -27,7 +27,7 @@ try {
       localStorage.setItem('nessie.theme.applied', 'nebula')
     })
     await context.route('**/api/**', fixture.respond)
-    await context.routeWebSocket('**/api/activity*', fixture.connect)
+    await context.routeWebSocket('**/api/v1/messaging/activity*', fixture.connect)
     const outgoing = []
     await context.route('https://unlikeotherai.sentry.io/**', route => {
       outgoing.push(route.request().headers())

@@ -19,7 +19,7 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
     teamHostBaseDomain,
   } = deps
 
-  app.get('/api/events/stream', async (request, reply) => {
+  app.get('/api/v1/messaging/events/stream', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply

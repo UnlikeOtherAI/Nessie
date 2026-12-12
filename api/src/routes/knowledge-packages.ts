@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { ensureWireframeConversation } from '@nessie/team-admin'
@@ -37,16 +38,16 @@ const readPackageUpload = async (request: FastifyRequest, reply: FastifyReply) =
 
 export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const access = createKnowledgeAccess(deps)
-  const base = '/api/knowledge-base/pages/:pageId/package'
+  const base = '/api/v1/knowledge/pages/:pageId/package'
 
-  app.post('/api/knowledge-base/spaces/:spaceId/packages/import', async (request, reply) => {
+  app.post('/api/v1/knowledge/spaces/:spaceId/packages/import', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const decision = await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'create')
     if (!decision) return reply
     const query = parseInput(ImportQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await access.buildViewer(actor)
     const space = await access.accessSpaceForPageCreate(actor, spaceId, viewer, query.parentPageId ?? null, reply)
     if (!space) return reply
@@ -71,7 +72,7 @@ export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: Knowl
     if (!(await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'edit'))) return reply
     const query = parseInput(ReplacementQuery, request.query, reply, 'query')
     if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await access.provider.getPage(actor.tenant.organizationId, pageId)
     if (!page || page.kind !== 'package') return sendApiError(reply, 404, 'PACKAGE_NOT_FOUND', 'Package not found')
     const viewer = await access.buildViewer(actor)
@@ -98,7 +99,7 @@ export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: Knowl
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     if (!(await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'read'))) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await access.provider.getPage(actor.tenant.organizationId, pageId)
     if (!page || page.kind !== 'package') return sendApiError(reply, 404, 'PACKAGE_NOT_FOUND', 'Package not found')
     const viewer = await access.buildViewer(actor)
@@ -111,7 +112,7 @@ export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: Knowl
   })
 
   // One private conversation with the designer per person and document: a wireframe package or an HTML file.
-  app.post('/api/knowledge-base/pages/:pageId/design-conversation', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/design-conversation', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const teamId = selectedTeamIdOf(actor.tenant)
@@ -119,7 +120,7 @@ export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: Knowl
       return sendApiError(reply, 403, 'DESIGN_CONVERSATION_UNAVAILABLE', 'Select a team to edit this document')
     }
     if (!(await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'edit'))) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await access.provider.getPage(actor.tenant.organizationId, pageId)
     if (!page || (page.kind !== 'package' && !(isHtmlFilePage(page) && page.latestVersion?.attachmentId))) {
       return sendApiError(reply, 404, 'DESIGN_DOCUMENT_NOT_FOUND', 'Wireframe or HTML file not found')
@@ -138,7 +139,7 @@ export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: Knowl
     if (!decision) return reply
     const delta = parseInput(PackageDeltaSchema, request.body, reply)
     if (!delta) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await access.provider.getPage(actor.tenant.organizationId, pageId)
     if (!page || page.kind !== 'package') return sendApiError(reply, 404, 'PACKAGE_NOT_FOUND', 'Package not found')
     const viewer = await access.buildViewer(actor)

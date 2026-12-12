@@ -3,7 +3,7 @@ import { z } from 'zod'
 import AdmZip from 'adm-zip'
 import { parseOrganizationId, ThemeChoiceSchema, ThemeSettingsSchema, exampleCustomTheme } from '@nessie/schemas'
 import { teamScope, UoaRosterUnavailableError, UoaRosterIdentityError, UoaRosterRejectedError } from '@nessie/team-admin'
-import { parseInput, createApiResponse, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { themePermissions } from '../services/custom-theme-access.js'
 import { readThemeArchive, ThemeArchiveError } from '../services/custom-theme-archive.js'
 import { mutateThemes, readThemeSettings, ThemeCatalogError } from '../services/custom-themes.js'
@@ -34,7 +34,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
     throw error
   }
-  app.get('/api/themes', { config: { billingRecovery: true } }, async (request, reply) => {
+  app.get('/api/v1/identity/themes', { config: { billingRecovery: true } }, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     try {
@@ -43,13 +43,13 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
         actor.tenant.organizationId, access.teamId, access)))
     } catch (error) { return failure(reply, error) }
   })
-  app.get('/api/themes/example', async (request, reply) => {
+  app.get('/api/v1/identity/themes/example', async (request, reply) => {
     if (!deps.requireActorContext(request, reply)) return reply
     const zip = new AdmZip()
     zip.addFile('theme.json', Buffer.from(JSON.stringify(exampleCustomTheme(), null, 2)))
     return createApiResponse({ archive: zip.toBuffer().toString('base64') })
   })
-  app.post('/api/themes/preview', async (request, reply) => {
+  app.post('/api/v1/identity/themes/preview', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const body = parseInput(z.object({ archive }).strict(), request.body, reply)
@@ -60,7 +60,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
       return createApiResponse(readThemeArchive(Buffer.from(body.archive, 'base64')))
     } catch (error) { return failure(reply, error) }
   })
-  app.post('/api/themes', async (request, reply) => {
+  app.post('/api/v1/identity/themes', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const body = parseInput(upload, request.body, reply)
@@ -72,10 +72,10 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
         ...body, kind: 'upload', ...readThemeArchive(Buffer.from(body.archive, 'base64')),
       })
       await notifyCatalog(body.scope, actor.tenant.organizationId, access.teamId)
-      return createApiResponse({ ok: true })
+      return acknowledge()
     } catch (error) { return failure(reply, error) }
   })
-  app.put('/api/themes/default', async (request, reply) => {
+  app.put('/api/v1/identity/themes/default', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const body = parseInput(defaults, request.body, reply)
@@ -85,10 +85,10 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
       if (!(body.scope === 'team' ? access.canManageTeam : access.canManageOrganization)) throw new ThemeCatalogError(403, 'Theme administrator access is required.')
       await mutateThemes(deps.prisma, actor, access.teamId, { ...body, kind: 'default' })
       await notifyCatalog(body.scope, actor.tenant.organizationId, access.teamId)
-      return createApiResponse({ ok: true })
+      return acknowledge()
     } catch (error) { return failure(reply, error) }
   })
-  app.delete('/api/themes/:id', async (request, reply) => {
+  app.delete('/api/v1/identity/themes/:id', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(z.object({ id: z.string().uuid() }).strict(), request.params, reply)
@@ -100,7 +100,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
       if (!(body.scope === 'team' ? access.canManageTeam : access.canManageOrganization)) throw new ThemeCatalogError(403, 'Theme administrator access is required.')
       await mutateThemes(deps.prisma, actor, access.teamId, { ...body, kind: 'delete' })
       await notifyCatalog(body.scope, actor.tenant.organizationId, access.teamId)
-      return createApiResponse({ ok: true })
+      return acknowledge()
     } catch (error) { return failure(reply, error) }
   })
 }

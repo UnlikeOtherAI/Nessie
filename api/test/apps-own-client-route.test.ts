@@ -10,8 +10,8 @@ import { cleanupWaitingCard, prismaForRaces, seedWaitingCard } from './agent-car
 
 /**
  * A person's own sign-in client through both doorways that store one: the
- * Apps connect dialog (`POST /api/app-connections/:id/client`) and the chat
- * card (`POST /api/agent-app-connection-requests/:id/client`). The catalogue
+ * Apps connect dialog (`POST /api/v1/integrations/app-connections/:id/client`) and the chat
+ * card (`POST /api/v1/integrations/agent-app-connection-requests/:id/client`). The catalogue
  * row is a remote at the customer's own address with per-instance sign-in
  * addresses (ServiceNow's shape). The secret goes only to the sealed store;
  * nothing answers with it, and only the person's own connection takes one.
@@ -70,7 +70,7 @@ databaseTest('the Apps dialog and the card store a person\'s own client and star
   registerAppConnectionRequestRoutes(app, deps)
 
   // Apps: connect at the filled address; with no client the answer asks for one, with where to register it.
-  const connected = await app.inject({ method: 'POST', url: `/api/apps/${slug}/connect`,
+  const connected = await app.inject({ method: 'POST', url: `/api/v1/integrations/apps/${slug}/connect`,
     payload: { scopeType: 'user', connectionFields: acme } })
   assert.equal(connected.statusCode, 200, connected.body)
   const { connectionId, redirectUri, status } = connected.json().data as Record<string, string>
@@ -78,7 +78,7 @@ databaseTest('the Apps dialog and the card store a person\'s own client and star
   assert.equal(redirectUri, 'https://nessie.example/api/mcp/oauth/callback')
 
   const saveClient = (id: string, payload: object) =>
-    app.inject({ method: 'POST', url: `/api/app-connections/${id}/client`, payload })
+    app.inject({ method: 'POST', url: `/api/v1/integrations/app-connections/${id}/client`, payload })
   // Another instance's address is refused, and nothing is stored.
   const different = await saveClient(connectionId!, { ...client, connectionFields: { ...acme, instance: 'globex' } })
   assert.equal(different.statusCode, 400, different.body)
@@ -123,10 +123,10 @@ databaseTest('the Apps dialog and the card store a person\'s own client and star
       wait: true, actorContext: seed.actorContext, interactive: true, messageId: seed.trigger.id,
     } as never,
   } })
-  const card = await app.inject({ method: 'GET', url: `/api/agent-app-connection-requests/${request.id}` })
+  const card = await app.inject({ method: 'GET', url: `/api/v1/integrations/agent-app-connection-requests/${request.id}` })
   assert.equal(card.statusCode, 200, card.body)
   assert.equal(card.json().data.redirectUri, 'https://nessie.example/api/mcp/oauth/callback')
-  const fromCard = await app.inject({ method: 'POST', url: `/api/agent-app-connection-requests/${request.id}/client`,
+  const fromCard = await app.inject({ method: 'POST', url: `/api/v1/integrations/agent-app-connection-requests/${request.id}/client`,
     payload: { ...client, clientId: 'card-client' } })
   assert.equal(fromCard.statusCode, 200, fromCard.body)
   assert.equal(fromCard.body.includes('synthetic-sn-secret'), false)

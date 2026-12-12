@@ -148,7 +148,7 @@ worker). Send now answers the item, or `OUTBOX_SEND_FAILED` with
 `details.failure` when nothing left. WhatsApp is not an Outbox channel: there
 is no one-to-one WhatsApp sender, so `OUTBOX_CHANNELS` is email and SMS.
 
-Outbox review uses the composer's `POST /api/email-media/check` with the
+Outbox review uses the composer's `POST /api/v1/comms/email-media/check` with the
 current Markdown. Sharing state comes from that live check. **Send now** and
 **Schedule…** prepare media before admission and can share a document when
 the reviewer has permission. Paired MCP Send now can use an existing link.
@@ -311,7 +311,7 @@ authority. A read-only channel may hold prepared messages but cannot send them.
 - The first call of a request posts the request card in the run's
   conversation: a presentational pointer, `metadata.outboxRequestRef`, written
   only by the server ([agent cards](agent-cards.md)). The admin's
-  `OutboxRequestCard` renders `GET /api/comms/outbox/requests/:id` for the
+  `OutboxRequestCard` renders `GET /api/v1/comms/outbox/requests/:id` for the
   viewer right now, with counts per list and a link into the Outbox narrowed
   to the request. A viewer who can see none of its messages, and did not make
   it, is told so.
@@ -342,7 +342,7 @@ authority. A read-only channel may hold prepared messages but cannot send them.
 
 ## API
 
-`api/src/routes/comms/outbox.ts`, under `/api/comms/outbox`:
+`api/src/routes/comms/outbox.ts`, under `/api/v1/comms/outbox`:
 
 | Route | Does |
 | --- | --- |

@@ -88,14 +88,14 @@
   "rateLimits": {
     "heading": "Rate limits",
     "window": "Limits are per fixed window and are enforced before the request body is even read. A rejected request is <code>429</code> with the code <code>RATE_LIMITED</code> and a <code>Retry-After</code> header in seconds.",
-    "buckets": "Most buckets are keyed on the client IP; the credential-sensitive ones — sign-in, refresh, password re-proof, MCP credential writes — keep a per-account counter as well and reject when <em>either</em> trips, so one address spraying many accounts and one account attacked from many addresses both run into a wall. Sign-in defaults to 10 attempts per IP and 5 per email address per ten minutes; posting a message defaults to 60 per minute; writes under <code>/api/agents</code> to 60 per minute. Every threshold is configurable per deployment, so treat these as the shipped defaults rather than a contract. Health checks and the realtime streams are exempt."
+    "buckets": "Most buckets are keyed on the client IP; the credential-sensitive ones — sign-in, refresh, password re-proof, MCP credential writes — keep a per-account counter as well and reject when <em>either</em> trips, so one address spraying many accounts and one account attacked from many addresses both run into a wall. Sign-in defaults to 10 attempts per IP and 5 per email address per ten minutes; posting a message defaults to 60 per minute; writes under <code>/api/v1/agents</code> to 60 per minute. Every threshold is configurable per deployment, so treat these as the shipped defaults rather than a contract. Health checks and the realtime streams are exempt."
   },
   "realtime": {
     "heading": "Realtime",
     "intro": "Polling a list is the wrong way to follow a conversation. Three streaming endpoints exist instead:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events for everything the signed-in person can see.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events for one thread. It honours <code>Last-Event-ID</code>, so a reconnect resumes rather than restarts.",
-    "activity": "<code>GET /api/activity</code> — a WebSocket carrying the activity feed.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events for everything the signed-in person can see.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events for one thread. It honours <code>Last-Event-ID</code>, so a reconnect resumes rather than restarts.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — a WebSocket carrying the activity feed.",
     "token": "Browsers cannot set headers on a WebSocket handshake, so the WebSocket route also accepts the access token as a <code>?token=</code> query parameter. That is the only place a token belongs in a URL; every other route takes the header."
   },
   "families": {
@@ -203,7 +203,7 @@
       "intro": "A message needs either some <code>content</code> or at least one uploaded attachment. Send an <code>Idempotency-Key</code> and a retried request resolves to the message the first attempt created rather than posting a second copy.",
       "created": "A new message is <code>201</code>:",
       "replay": "A replay of the same idempotency key answers <code>200</code> with the original message and an empty <code>pendingAgentInvites</code>, because the first attempt already did the alerting and dispatch that the array describes.",
-      "refusals": "Two refusals on this route are worth handling explicitly. Content past the chat length limit is <code>413 MESSAGE_TOO_LARGE</code>, and the right response is to upload the text as a file instead. Content that structurally looks like a credential is <code>422 SECRET_INTERCEPTED</code> — the server refuses before the message is stored, dispatched or logged, and the credential belongs in <code>/api/secrets</code>."
+      "refusals": "Two refusals on this route are worth handling explicitly. Content past the chat length limit is <code>413 MESSAGE_TOO_LARGE</code>, and the right response is to upload the text as a file instead. Content that structurally looks like a credential is <code>422 SECRET_INTERCEPTED</code> — the server refuses before the message is stored, dispatched or logged, and the credential belongs in <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

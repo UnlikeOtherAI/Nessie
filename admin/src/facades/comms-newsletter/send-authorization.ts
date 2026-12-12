@@ -8,7 +8,7 @@ import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { commsNewsletterKeys } from './keys'
 
-const path = (id: string) => `/api/comms/newsletter/campaigns/${encodeURIComponent(id)}`
+const path = (id: string) => `/api/v1/comms/newsletter/campaigns/${encodeURIComponent(id)}`
 
 export const useNewsletterSendAuthorization = (id: string, enabled = true) =>
   useApiQuery({

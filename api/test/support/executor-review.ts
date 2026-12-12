@@ -182,7 +182,7 @@ export const press = async (prisma: PrismaClient, s: Seed, cardId: string, userI
   const response = await app.inject({
     method: 'POST',
     payload: { actionKey },
-    url: `/api/agent-cards/${cardId}/respond`,
+    url: `/api/v1/agents/agent-cards/${cardId}/respond`,
   })
   await app.close()
   return response

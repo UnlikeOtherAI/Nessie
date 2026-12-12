@@ -35,9 +35,9 @@ try {
       callProviderAvailability: { jitsi: true, google_meet: false, microsoft_teams: false } }
     await context.route('**/api/**', (route) => {
       const path = new URL(route.request().url()).pathname
-      if (path === '/api/teams') return route.fulfill({ json: { data: [invalidTeam
+      if (path === '/api/v1/identity/teams') return route.fulfill({ json: { data: [invalidTeam
         ? { ...team, callProviderAvailability: undefined } : team] } })
-      if (path === '/api/ops/health') {
+      if (path === '/api/v1/billing-platform/ops/health') {
         reads += 1
         const health = { worker: { status: 'up', activeRunners: 2, lastHeartbeatAt: null, heartbeatAgeSeconds: 1 },
           queue: { pending: 5, processing: 1, done: 20, dead: 1 },
@@ -76,7 +76,7 @@ try {
     await page.goto(`${ADMIN_URL}/admin/advanced/health`)
     await page.getByText('Architecture verification job', { exact: true }).waitFor()
     const before = reads
-    await Promise.all([page.waitForResponse((response) => new URL(response.url()).pathname === '/api/ops/health'),
+    await Promise.all([page.waitForResponse((response) => new URL(response.url()).pathname === '/api/v1/billing-platform/ops/health'),
       page.getByRole('button', { name: 'Refresh', exact: true }).click()])
     assert.ok(reads > before)
     await page.screenshot({ path: resolve(output, `ops-${width}.png`), fullPage: true, animations: 'disabled' })

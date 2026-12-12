@@ -90,10 +90,10 @@ A workflow step deliberately ignores `present`: it runs outside any
 conversation, so there is no thread to post into. A workflow that should show
 results sends them with `message_send`.
 
-## `POST /api/web-search` — the human search door
+## `POST /api/v1/integrations/web-search` — the human search door
 
 The card's `Next`, `Previous` and related-search chips are searches the *reader*
-asked for, so they run through `POST /api/web-search` rather than replaying the
+asked for, so they run through `POST /api/v1/integrations/web-search` rather than replaying the
 agent's call. That route:
 
 - is signed as the person who clicked (`systemComponent: 'web-search'`), so the

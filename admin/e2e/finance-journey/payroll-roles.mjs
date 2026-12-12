@@ -5,7 +5,7 @@ assert.ok(!process.env.CI && process.env.NODE_ENV !== 'production', 'Finance jou
 const port = Number(process.env.NESSIE_ADMIN_PORT)
 assert.ok(Number.isInteger(port) && port > 1023 && port < 65536)
 const origin = 'http://127.0.0.1:' + port
-const path = '/api/finance/access/payroll'
+const path = '/api/v1/finance/access/payroll'
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 850 } })
 const page = await context.newPage()

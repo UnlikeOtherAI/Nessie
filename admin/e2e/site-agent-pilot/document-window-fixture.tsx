@@ -71,20 +71,20 @@ const api = { get: async (path: string) => {
   const route = path.split('?')[0] ?? path
   if (route === '/api/site-agent/pilot') return { enabled: true, canTeach: true,
     installationPublicId: '78000000-0000-4000-8000-000000000011', apiOrigin: location.origin, frameOrigin: location.origin }
-  if (route === '/api/users') return [{ id: identity.userId, displayName: 'Window owner', email: 'owner@example.test', roleIds: ['owner'] }]
-  if (route === '/api/agents') return []
-  if (route === `/api/knowledge-base/spaces/${spaceId}`) return space
-  if (route === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return [summary()]
-  if (route === `/api/knowledge-base/pages/${pageId}`) return structuredClone(page)
-  if (route === `/api/knowledge-base/directory/pages/${pageId}`) return { page: summary(),
+  if (route === '/api/v1/identity/users') return [{ id: identity.userId, displayName: 'Window owner', email: 'owner@example.test', roleIds: ['owner'] }]
+  if (route === '/api/v1/agents') return []
+  if (route === `/api/v1/knowledge/spaces/${spaceId}`) return space
+  if (route === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return [summary()]
+  if (route === `/api/v1/knowledge/pages/${pageId}`) return structuredClone(page)
+  if (route === `/api/v1/knowledge/directory/pages/${pageId}`) return { page: summary(),
     listInSpace: true, shared: null, home: { spaceId, spaceName: space.name, rootKind: 'project',
       projectId: page.projectId, projectName: 'Fixture project', ownerAgentId: null, parentPath: [] } }
-  if (route === `/api/knowledge-base/pages/${pageId}/versions`) return [page.latestVersion!, version]
-  if (route.startsWith(`/api/knowledge-base/pages/${pageId}/`)
+  if (route === `/api/v1/knowledge/pages/${pageId}/versions`) return [page.latestVersion!, version]
+  if (route.startsWith(`/api/v1/knowledge/pages/${pageId}/`)
     && /\/(comments|attachments|backlinks|annotations|notes)$/.test(route)) return []
   throw new Error(`Unexpected document-window fixture read: ${path}`)
 }, patch: async (path: string, input: unknown) => {
-  if (path !== `/api/knowledge-base/pages/${pageId}/package`) throw new Error('Unexpected document-window fixture write')
+  if (path !== `/api/v1/knowledge/pages/${pageId}/package`) throw new Error('Unexpected document-window fixture write')
   const delta = PackageDeltaSchema.parse(input)
   if (delta.revision !== page.revision) throw new Error('Package revision conflict')
   const content = JSON.parse(page.latestVersion!.body!)

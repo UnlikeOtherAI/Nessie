@@ -78,7 +78,7 @@ struct ClientsInboxEmailEditor: View {
     guard needsCheck(body) else { return }
     do {
       try await Task.sleep(for: .milliseconds(250))
-      let result = try await api.get("/api/email-media/check", "POST", ["body": body])
+      let result = try await api.get("/api/v1/comms/email-media/check", "POST", ["body": body])
       try Task.checkCancellation()
       checked = body
       check = result
@@ -89,7 +89,7 @@ struct ClientsInboxEmailEditor: View {
     guard needsCheck(body) else { return }
     let previous = check
     let reviewed = allowed(reviewedBody ?? body)
-    let latest = try await api.get("/api/email-media/check", "POST", ["body": body])
+    let latest = try await api.get("/api/v1/comms/email-media/check", "POST", ["body": body])
     try Task.checkCancellation()
     check = latest
     checked = body

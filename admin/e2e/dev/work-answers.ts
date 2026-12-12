@@ -5,7 +5,7 @@ import {
 } from './work-data'
 
 /**
- * The answers to Dev's ticket-first reads (`/api/dev/*`, a machine's settings
+ * The answers to Dev's ticket-first reads (`/api/v1/executors/dev/*`, a machine's settings
  * and pause) over the mock values in `./work-data.ts`, shared by the Dev
  * fixtures. Writes change the machines and placements they were given, so a
  * pressed switch, a pause and a pin show their result. `undefined` means the
@@ -28,37 +28,37 @@ export const createDevWorkAnswers = (options: {
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as Record<string, unknown> : {}
     const machineOf = (id: string) => options.machines().find(machine => machine.id === id)
-    if (pathname === '/api/dev/work') {
+    if (pathname === '/api/v1/executors/dev/work') {
       return { data: options.empty() ? devEmptyWork : searchParams.get('view') === 'done' ? devDoneWork : devOpenWork }
     }
-    const ticket = /^\/api\/dev\/work\/([^/]+)$/.exec(pathname)
+    const ticket = /^\/api\/v1\/executors\/dev\/work\/([^/]+)$/.exec(pathname)
     if (ticket) return devWorkDetails[ticket[1]!] ? { data: devWorkDetails[ticket[1]!] } : missing(url)
-    const log = /^\/api\/dev\/sessions\/([^/]+)\/log$/.exec(pathname)
+    const log = /^\/api\/v1\/executors\/dev\/sessions\/([^/]+)\/log$/.exec(pathname)
     if (log) {
       const found = devSessionLogs[decodeURIComponent(log[1]!)]
       return found ? { data: searchParams.has('before') ? { ...found, entries: [], olderCursor: null } : found }
         : missing(url)
     }
-    if (pathname === '/api/dev/machines') {
+    if (pathname === '/api/v1/executors/dev/machines') {
       return { data: { machines: options.empty() ? [] : options.machines() } satisfies DevMachinesResponse }
     }
-    if (pathname === '/api/dev/environments') {
+    if (pathname === '/api/v1/executors/dev/environments') {
       return { data: options.noT3 ? { environments: [], unregistered: [] } : devEnvironments }
     }
-    const placement = /^\/api\/dev\/placement\/([^/]+)$/.exec(pathname)
+    const placement = /^\/api\/v1\/executors\/dev\/placement\/([^/]+)$/.exec(pathname)
     if (placement) {
       const key = placements[placement[1]!] ? placement[1]! : Object.keys(placements)[0]!
       if (method === 'PUT') placements[key] = { ...placements[key]!, placement: body as DevPlacementView['placement'] }
       return { data: placements[key] }
     }
-    const settings = /^\/api\/executors\/([^/]+)\/dev-settings$/.exec(pathname)
+    const settings = /^\/api\/v1\/executors\/([^/]+)\/dev-settings$/.exec(pathname)
     if (settings) {
       const machine = machineOf(settings[1]!)
       if (!machine) return missing(url)
       if (method === 'PUT') machine.settings = { ...machine.settings, ...body }
       return { data: machine.settings }
     }
-    const pause = /^\/api\/executors\/([^/]+)\/dev-pause$/.exec(pathname)
+    const pause = /^\/api\/v1\/executors\/([^/]+)\/dev-pause$/.exec(pathname)
     if (pause) {
       const machine = machineOf(pause[1]!)
       if (!machine) return missing(url)

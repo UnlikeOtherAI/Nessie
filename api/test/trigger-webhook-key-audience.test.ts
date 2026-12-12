@@ -17,7 +17,7 @@ import {
 } from '../src/services/trigger-crud.js'
 
 // The webhook intake key is a bearer credential. Reads never return it.
-// `POST /api/triggers/:id/webhook-secret` mints one and returns it once.
+// `POST /api/v1/workflows/triggers/:id/webhook-secret` mints one and returns it once.
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const WEBHOOK_KEY = 'ntk_00000000000000000000000000000001'

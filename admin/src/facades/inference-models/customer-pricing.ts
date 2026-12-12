@@ -12,7 +12,7 @@ export const useModelCustomerPrices = (models: { provider: string; model: string
     enabled: pairs.length > 0,
     queryKey: inferenceModelKeys.customerPrices(JSON.stringify(pairs)),
     queryFn: async () => ModelCustomerPricesSchema.parse(
-      await api.post('/api/inference/model-prices', { models: pairs })),
+      await api.post('/api/v1/inference/model-prices', { models: pairs })),
     placeholderData: undefined,
     retry: false,
     staleTime: 0,

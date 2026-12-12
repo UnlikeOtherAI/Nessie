@@ -11,11 +11,11 @@ struct AccountsMetaStart: View {
     AccountsLoad(load: { try await api.get("/api/auth/me") }) { me in
       if me["context"]["teamId"].text == api.teamID,
         me["user"]["roleIds"].items.contains(where: { ["owner", "admin"].contains($0.text) }) {
-        AccountsLoad(load: { try await api.get("/api/comms/meta/status") }) { status in
+        AccountsLoad(load: { try await api.get("/api/v1/comms/meta/status") }) { status in
           if status["configured"].yes {
             Button(accountsText(label)) {
               action.run {
-                let result = try await api.get("/api/comms/meta/connect", "POST", [:])
+                let result = try await api.get("/api/v1/comms/meta/connect", "POST", [:])
                 try Task.checkCancellation()
                 guard let url = URL(string: result["authorizeUrl"].text), url.scheme == "https",
                   url.user == nil, url.password == nil, let host = url.host,
@@ -69,7 +69,7 @@ struct AccountsAdd: View {
         Button(accountsText("accounts.add.webAction")) {
           var payload = ["label": name]
           if !domain.isEmpty { payload["domain"] = domain }
-          connect("/api/comms/website-chat", payload)
+          connect("/api/v1/comms/website-chat", payload)
         }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 80)
       }
       Section(accountsText("accounts.add.mailbox")) {
@@ -78,24 +78,24 @@ struct AccountsAdd: View {
         }
       }
       Section(accountsText("accounts.add.whatsapp")) {
-        AccountsLoad(load: { try await api.get("/api/comms/whatsapp/status") }) { status in
+        AccountsLoad(load: { try await api.get("/api/v1/comms/whatsapp/status") }) { status in
           if status["configured"].yes {
             AccountsWhatsApp(api: api, audience: nil, navigate: navigate)
           } else { Text(accountsText("accounts.add.whatsappUnavailable")) }
         }
       }
       Section(accountsText("accounts.add.sms")) {
-        AccountsLoad(load: { try await api.get("/api/sms/status") }) { status in
+        AccountsLoad(load: { try await api.get("/api/v1/comms/sms-administration/status") }) { status in
           if status["configured"].yes {
             Picker(accountsText("audience.question"), selection: $audience) {
               Text(accountsText("audience.personal")).tag("personal")
               Text(accountsText("audience.team")).tag("team")
             }
-            AccountsLoad(load: { try await api.get("/api/comms/sms/numbers?audience=" + audience) }) { numbers in
+            AccountsLoad(load: { try await api.get("/api/v1/comms/sms/numbers?audience=" + audience) }) { numbers in
               if numbers.items.isEmpty { Text(accountsText("sms.channel.adminOnly")) }
               ForEach(numbers.items, id: \.id) { number in
                 Button(number["address"].text) {
-                  connect("/api/comms/sms/connect", ["audience": audience, "id": number.id, "revision": number["revision"].count])
+                  connect("/api/v1/comms/sms/connect", ["audience": audience, "id": number.id, "revision": number["revision"].count])
                 }
               }
             }.id(audience)
@@ -142,7 +142,7 @@ struct AccountsMeta: View {
   var body: some View {
     Form {
       if let session, UUID(uuidString: session) != nil {
-        let path = "/api/comms/meta/connect/" + session
+        let path = "/api/v1/comms/meta/connect/" + session
         AccountsLoad(load: { try await api.get(path) }, recovery: { navigate(accountsHome + "/connect") }) { attempt in
           let pages = attempt["pages"].items
           switch attempt["status"].text {

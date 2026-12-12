@@ -420,7 +420,7 @@ export const boardTools = (includeBoardTasks = false): McpToolDefinition[] => [
       })
 
       if ('error' in result) return describeWriteFailure(result)
-      // A new ticket reaches every open board of its team, as POST /api/tasks announces one.
+      // A new ticket reaches every open board of its team, as POST /api/v1/tasks announces one.
       if (context.realtime) {
         await publishTaskUpdated(context.realtime, [await taskTeamScope(context.prisma, {
           organizationId: context.actorContext.tenant.organizationId,

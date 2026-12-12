@@ -212,7 +212,7 @@ runDatabaseTest('meeting_link_create mirrors the route: a team outside the run t
 
   // The caller is a member of both organisations, but the run's tenant is the
   // home organisation, and the target team lives in the other one — the same
-  // indistinguishable refusal POST /api/meetings/links gives for that session.
+  // indistinguishable refusal POST /api/v1/messaging/meetings/links gives for that session.
   await assert.rejects(
     runMeetingLinkCreateTool(contextFor(prisma, team).context, { teamId: team.targetTeamId }),
     /Team not found/,

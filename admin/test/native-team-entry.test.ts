@@ -61,9 +61,9 @@ test('NativeTeamEntry launches re-authorization on SSO_TEAM_REAUTH_REQUIRED and 
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
     if (url.pathname === '/api/hosts/resolve') return Response.json({ data: { kind: null } })
-    if (url.pathname === '/api/themes') return Response.json({ data: { themes: [], organizationDefault: null,
+    if (url.pathname === '/api/v1/identity/themes') return Response.json({ data: { themes: [], organizationDefault: null,
       teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false } })
-    if (url.pathname === '/api/organizations/current') return Response.json({ data: null })
+    if (url.pathname === '/api/v1/identity/organizations/current') return Response.json({ data: null })
     if (url.pathname === '/api/auth/providers/uoa/authorize') {
       return Response.json({ data: { authorizeUrl: 'https://idp.example.test/authorize' } })
     }

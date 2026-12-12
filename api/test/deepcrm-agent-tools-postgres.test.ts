@@ -81,7 +81,7 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
   const { app, deps, as } = routeApp(s, member)
   registerDeepCrmRoutes(app, deps, scriptedProbe(async () => freshList()))
   const read = (agentId: string) =>
-    app.inject({ method: 'GET', url: `/api/integrations/products/deep-crm/agent-tools?agentId=${agentId}` })
+    app.inject({ method: 'GET', url: `/api/v1/integrations/products/deep-crm/agent-tools?agentId=${agentId}` })
 
   const shared = await read(s.sharedAgentId)
   assert.equal(shared.statusCode, 200, shared.body)
@@ -153,7 +153,7 @@ withDeepCrmSeed('the batch grant: organisation admin required, all or nothing, n
     requireActorContext: () => actor,
   } as unknown as Parameters<typeof registerMcpToolsRoutes>[1])
   const patch = (agentId: string, entries: Array<{ toolRegistryEntryId: string; enabled: boolean }>) =>
-    app.inject({ method: 'PATCH', url: `/api/mcp/tools/policy-targets/${agentId}`, payload: { entries } })
+    app.inject({ method: 'PATCH', url: `/api/v1/integrations/mcp/tools/policy-targets/${agentId}`, payload: { entries } })
   const grantsOf = () => s.prisma.toolGrant.findMany({
     where: { agentId: s.sharedAgentId, state: 'allowed' }, select: { toolId: true },
   })

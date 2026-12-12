@@ -14,7 +14,7 @@ export const useBulkRead = () => {
     waitForInvalidation: true,
     invalidate: [threadKeys.activityRoot],
     mutationFn: (api, { kind, ...scope }) =>
-      kind === 'threads' ? api.post('/api/threads/activity/read', {}) : api.post('/api/channels/unread/read', scope),
+      kind === 'threads' ? api.post('/api/v1/messaging/threads/activity/read', {}) : api.post('/api/v1/messaging/channels/unread/read', scope),
     onError: () => notifyMutationError(t('markAllReadFailed')),
     onSuccess: (_data, _vars, { queryClient }) => { invalidateThreadReadProjections(queryClient) },
   })

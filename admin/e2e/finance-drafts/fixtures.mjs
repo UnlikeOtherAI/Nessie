@@ -82,29 +82,29 @@ export const createFinanceDraftFixture = () => {
     releaseDraftReads: () => { hold = null; release() },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname; const method = request.method()
-      if (path === '/api/tasks/search' && method === 'GET') return answer(route, sourceDenied ? [] : [ticket])
-      if (path === '/api/tasks/' + evidenceTicketId && method === 'GET') {
+      if (path === '/api/v1/tasks/search' && method === 'GET') return answer(route, sourceDenied ? [] : [ticket])
+      if (path === '/api/v1/tasks/' + evidenceTicketId && method === 'GET') {
         if (sourceDenied) return refuse(route, 404, 'TASK_NOT_FOUND')
         return answer(route, sourceMismatch ? { ...ticket, id: fixtureDraftId } : ticket)
       }
-      if (path === '/api/tasks/' + evidenceTicketId + '/attachments' && method === 'GET') {
+      if (path === '/api/v1/tasks/' + evidenceTicketId + '/attachments' && method === 'GET') {
         if (sourceDenied) return refuse(route, 404, 'TASK_NOT_FOUND')
         return answer(route, { attachments: sourceFiles })
       }
-      if (path === '/api/tasks/' + evidenceTicketId + '/work' && method === 'GET')
+      if (path === '/api/v1/tasks/' + evidenceTicketId + '/work' && method === 'GET')
         return answer(route, { records: [], lastSkip: null, history: [], viewerCanEditBoard: false })
-      if (path === '/api/tasks/' + evidenceTicketId + '/comments' && method === 'GET')
+      if (path === '/api/v1/tasks/' + evidenceTicketId + '/comments' && method === 'GET')
         return answer(route, { comments: [], total: 0, nextCursor: null })
-      if ((path === '/api/knowledge-base/tasks/' + evidenceTicketId + '/pages'
-        || path === '/api/knowledge-base/tasks/' + evidenceTicketId + '/links') && method === 'GET')
+      if ((path === '/api/v1/knowledge/tasks/' + evidenceTicketId + '/pages'
+        || path === '/api/v1/knowledge/tasks/' + evidenceTicketId + '/links') && method === 'GET')
         return answer(route, [])
-      if (!path.startsWith('/api/finance/drafts')) return base.respond(route, request)
+      if (!path.startsWith('/api/v1/finance/drafts')) return base.respond(route, request)
       base.calls.push({ pathname: path, query: Object.fromEntries(url.searchParams), method })
       if (!view) return refuse(route, 403, 'FINANCE_DRAFT_FORBIDDEN')
-      if (path === '/api/finance/drafts/capabilities' && method === 'GET')
+      if (path === '/api/v1/finance/drafts/capabilities' && method === 'GET')
         return answer(route, { contractVersion: 1, organizationId: base.binding.organizationId,
           teamId: base.binding.teamId, actions: { ...actions } })
-      if (path === '/api/finance/drafts/evidence/query' && method === 'POST') {
+      if (path === '/api/v1/finance/drafts/evidence/query' && method === 'POST') {
         const input = request.postDataJSON(); evidenceQueries.push(structuredClone(input))
         const accepted = !sourceDenied && !sourceMismatch && input.source.kind === 'ticket' && input.source.id === evidenceTicketId
         const files = accepted && !(selectionDenied && input.attachmentIds.length === 1) ? sourceFiles
@@ -119,7 +119,7 @@ export const createFinanceDraftFixture = () => {
         if (barrier) { evidenceNotify(); await barrier }
         return answer(route, FinanceDraftEvidencePageSchema.parse(body))
       }
-      const preview = path.match(/^\/api\/finance\/drafts\/evidence\/ticket\/([^/]+)\/files\/([^/]+)$/)
+      const preview = path.match(/^\/api\/v1\/finance\/drafts\/evidence\/ticket\/([^/]+)\/files\/([^/]+)$/)
       if (preview && method === 'GET') {
         if (sourceDenied || sourceMismatch || preview[1] !== evidenceTicketId || !evidenceFileIds.includes(preview[2]))
           return refuse(route, 404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
@@ -130,9 +130,9 @@ export const createFinanceDraftFixture = () => {
         return route.fulfill({ status: 200, contentType: 'text/plain',
           body: evidenceFileBodies[evidenceFileIds.indexOf(preview[2])], headers: { 'cache-control': 'private, no-store' } })
       }
-      const recovery = path.match(/^\/api\/finance\/drafts\/receipts\/([^/]+)$/)
+      const recovery = path.match(/^\/api\/v1\/finance\/drafts\/receipts\/([^/]+)$/)
       if (recovery && method === 'GET') return answer(route, { receipt: receipts.get(recovery[1])?.receipt ?? null })
-      if (path === '/api/finance/drafts' && method === 'GET') {
+      if (path === '/api/v1/finance/drafts' && method === 'GET') {
         const filter = ['authorityBindingId', 'nativeObjectId', 'nativeRecordId'].filter(key => url.searchParams.has(key))
         if (filter.length && filter.length !== 3) return refuse(route, 400, 'VALIDATION_ERROR')
         const all = [...rows.values()].filter(row => !row.deletedAt && (!filter.length || filter.every(key =>
@@ -145,20 +145,20 @@ export const createFinanceDraftFixture = () => {
       }
       const linked = (draftId, attachmentId) => rows.get(draftId)?.content.evidence
         .some(file => file.attachmentId === attachmentId)
-      const source = path.match(/^\/api\/finance\/drafts\/([^/]+)\/files\/([^/]+)\/source$/)
+      const source = path.match(/^\/api\/v1\/finance\/drafts\/([^/]+)\/files\/([^/]+)\/source$/)
       if (source && method === 'GET') {
         if (metadataDenied || sourceDenied || !linked(source[1], source[2]))
           return refuse(route, 404, 'FINANCE_DRAFT_FILE_NOT_FOUND')
         return answer(route, { kind: 'ticket', id: evidenceTicketId })
       }
-      const metadata = path.match(/^\/api\/finance\/drafts\/([^/]+)\/files\/([^/]+)\/metadata$/)
+      const metadata = path.match(/^\/api\/v1\/finance\/drafts\/([^/]+)\/files\/([^/]+)\/metadata$/)
       if (metadata && method === 'GET') {
         if (metadataDenied || sourceDenied || !linked(metadata[1], metadata[2])) return refuse(route, 403, 'FINANCE_DRAFT_FILE_FORBIDDEN')
         const found = sourceFiles.find(file => file.id === metadata[2])
         return answer(route, { id: metadata[2], filename: found?.filename ?? 'Original evidence.txt',
           mime: 'text/plain', sizeBytes: found?.sizeBytes ?? '27' })
       }
-      const file = path.match(/^\/api\/finance\/drafts\/([^/]+)\/files\/([^/]+)$/)
+      const file = path.match(/^\/api\/v1\/finance\/drafts\/([^/]+)\/files\/([^/]+)$/)
       if (file && method === 'GET') {
         if (filesDenied || sourceDenied || !linked(file[1], file[2])) return refuse(route, 403, 'FINANCE_DRAFT_FILE_FORBIDDEN')
         evidenceByteReads.push({ id: file[2], linked: true, requestId: url.searchParams.get('requestId') })
@@ -166,7 +166,7 @@ export const createFinanceDraftFixture = () => {
           body: evidenceFileBodies[evidenceFileIds.indexOf(file[2])] ?? 'Permitted original evidence',
           headers: { 'cache-control': 'private, no-store', 'content-disposition': 'attachment; filename="evidence.txt"' } })
       }
-      const exact = path.match(/^\/api\/finance\/drafts\/([^/]+)$/)
+      const exact = path.match(/^\/api\/v1\/finance\/drafts\/([^/]+)$/)
       if (!exact || !['GET', 'PUT', 'DELETE'].includes(method))
         throw new Error('Unknown Finance draft fixture request: ' + method + ' ' + path)
       const id = exact[1]; const row = rows.get(id)

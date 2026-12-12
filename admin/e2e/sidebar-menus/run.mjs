@@ -232,21 +232,21 @@ const verifyBulkRead = async (page, menu, directory, desktop) => {
   await page.route('**/api/**', async (route) => {
     const request = route.request()
     const { pathname } = new URL(request.url())
-    if (pathname === '/api/threads/activity') {
+    if (pathname === '/api/v1/messaging/threads/activity') {
       return route.fulfill({ json: { data: { hasMore: false, items: [], unreadTotal: unreadThreads } } })
     }
-    if (pathname === '/api/channels/unread') {
+    if (pathname === '/api/v1/messaging/channels/unread') {
       return route.fulfill({ json: { data: { items: unread } } })
     }
-    if (pathname === '/api/channels') {
+    if (pathname === '/api/v1/messaging/channels') {
       return route.fulfill({ json: { data: channels.map((channel) => ({
         ...channel, unreadCount: unread.find((item) => item.channelId === channel.id)?.unreadCount ?? 0,
       })) } })
     }
-    if (pathname === '/api/channels/unread/read' || pathname === '/api/threads/activity/read') {
+    if (pathname === '/api/v1/messaging/channels/unread/read' || pathname === '/api/v1/messaging/threads/activity/read') {
       const body = request.postDataJSON()
       writes.push({ path: pathname, body })
-      if (pathname === '/api/threads/activity/read') unreadThreads = 0
+      if (pathname === '/api/v1/messaging/threads/activity/read') unreadThreads = 0
       else unread = body.channelIds ? unread.filter((item) => !body.channelIds.includes(item.channelId)) : []
       return route.fulfill({ json: { data: { ok: true } } })
     }
@@ -279,10 +279,10 @@ const verifyBulkRead = async (page, menu, directory, desktop) => {
     await channel.focus()
     await channel.press('Shift+F10')
     await Promise.all([
-      page.waitForResponse((response) => response.url().endsWith('/api/channels/unread/read')),
+      page.waitForResponse((response) => response.url().endsWith('/api/v1/messaging/channels/unread/read')),
       action.click(),
     ])
-    assert.deepEqual(writes[0], { path: '/api/channels/unread/read', body: { channelIds: [ids.designReview] } })
+    assert.deepEqual(writes[0], { path: '/api/v1/messaging/channels/unread/read', body: { channelIds: [ids.designReview] } })
     await page.waitForFunction(() =>
       document.querySelector('[data-menu-label="Unread messages"] [data-menu-part="unread"]')?.textContent === '1')
 
@@ -297,11 +297,11 @@ const verifyBulkRead = async (page, menu, directory, desktop) => {
   await markAll.waitFor()
   await page.screenshot({ path: resolve(directory, 'threads-mark-all-read.png') })
   await Promise.all([
-    page.waitForResponse((response) => new URL(response.url()).pathname === '/api/threads/activity'
+    page.waitForResponse((response) => new URL(response.url()).pathname === '/api/v1/messaging/threads/activity'
       && response.request().method() === 'GET'),
     markAll.click(),
   ])
-  assert.deepEqual(writes.at(-1), { path: '/api/threads/activity/read', body: {} })
+  assert.deepEqual(writes.at(-1), { path: '/api/v1/messaging/threads/activity/read', body: {} })
 
   if (!desktop) {
     await page.goto(`${ADMIN_URL}${channelPath}`, { waitUntil: 'domcontentloaded' })
@@ -312,7 +312,7 @@ const verifyBulkRead = async (page, menu, directory, desktop) => {
   await page.screenshot({ path: resolve(directory, 'messages-mark-all-read.png') })
   await markAll.click()
   await page.getByText('You are all caught up', { exact: true }).waitFor()
-  assert.deepEqual(writes.at(-1), { path: '/api/channels/unread/read', body: {} })
+  assert.deepEqual(writes.at(-1), { path: '/api/v1/messaging/channels/unread/read', body: {} })
 }
 
 const capture = async (context, viewportName, state, unanswered) => {
@@ -321,7 +321,7 @@ const capture = async (context, viewportName, state, unanswered) => {
   page.setDefaultNavigationTimeout(180_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error).slice(0, 300)))
-  await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+  await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
   if (state.openUnreadInbox) await page.route('**/api/**', unreadFixture.respond)
   try {
     await page.goto(`${ADMIN_URL}${state.path}`, { waitUntil: 'domcontentloaded' })

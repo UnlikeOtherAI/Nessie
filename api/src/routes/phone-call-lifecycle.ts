@@ -14,7 +14,7 @@ export const registerPhoneCallLifecycleRoutes = (
   app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
 ) => {
   registerPhoneTransferWebhooks(app, deps, sms)
-  app.get('/api/voice/telephone/calls/:callId/history', async (request, reply) => {
+  app.get('/api/v1/comms/voice/telephone/calls/:callId/history', async (request, reply) => {
     const actor = await authorizePhoneCalls(deps, request, reply, false)
     const params = parseInput(z.object({ callId: PhoneCallId }).strict(), request.params, reply, 'params')
     if (!actor || !params) return reply
@@ -25,7 +25,7 @@ export const registerPhoneCallLifecycleRoutes = (
       throw error
     }
   })
-  app.post('/api/voice/telephone/calls/:callId/transfer', async (request, reply) => {
+  app.post('/api/v1/comms/voice/telephone/calls/:callId/transfer', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
     const actor = await authorizePhoneCalls(deps, request, reply)
     const params = parseInput(z.object({ callId: PhoneCallId }).strict(), request.params, reply, 'params')

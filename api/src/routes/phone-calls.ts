@@ -34,19 +34,19 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
   const timer = setInterval(() => { void recover().catch(() => undefined) }, 30_000)
   timer.unref()
   app.addHook('onClose', async () => { clearInterval(timer) })
-  app.get('/api/voice/telephone/calls', async (request, reply) => {
+  app.get('/api/v1/comms/voice/telephone/calls', async (request, reply) => {
     const access = await resolvePhoneCallAccess(deps, request, reply, false)
     if (!access) return reply
     return listPhoneCalls(deps.prisma, access.actor, access.canManageTeam)
   })
-  app.get('/api/voice/telephone/usage', async (request, reply) => {
+  app.get('/api/v1/comms/voice/telephone/usage', async (request, reply) => {
     const access = await resolvePhoneCallAccess(deps, request, reply)
     if (!access) return reply
     const query = parseInput(PhoneCallUsageInput, request.query, reply, 'query')
     if (!query) return reply
     return readTeamPhoneUsage(deps.prisma, access.actor, query.month)
   })
-  app.post('/api/voice/telephone/calls', async (request, reply) => {
+  app.post('/api/v1/comms/voice/telephone/calls', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
     const actor = await authorizePhoneCalls(deps, request, reply)
     const body = parseInput(PhoneCallPlaceInput, request.body, reply)
@@ -63,7 +63,7 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
       return sendApiError(reply, 503, 'VOICE_UNAVAILABLE', 'The call could not be admitted. No automatic redial was attempted.')
     }
   })
-  app.post('/api/voice/telephone/calls/:callId/end', async (request, reply) => {
+  app.post('/api/v1/comms/voice/telephone/calls/:callId/end', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
     const actor = await authorizePhoneCalls(deps, request, reply)
     const params = parseInput(z.object({ callId: PhoneCallId }).strict(), request.params, reply, 'params')

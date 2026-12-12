@@ -72,7 +72,7 @@ export const AgentAvatarOriginSchema = z.enum(AGENT_AVATAR_ORIGINS)
 export type AgentAvatarOrigin = z.infer<typeof AgentAvatarOriginSchema>
 
 /**
- * `GET /api/agent-portraits/redraw` — what pressing "redraw" would do in the
+ * `GET /api/v1/agents/agent-portraits/redraw` — what pressing "redraw" would do in the
  * selected team, in the team's current style. Only agents the caller may edit
  * are counted. `free` are shop agents whose stock portrait in this style is
  * ready; `billed` need a new drawing, charged to the team; `uploaded` are a
@@ -89,7 +89,7 @@ export const AgentPortraitRedrawSummarySchema = z.object({
 export type AgentPortraitRedrawSummary = z.infer<typeof AgentPortraitRedrawSummarySchema>
 
 /**
- * `POST /api/agent-portraits/redraw` — starts redrawing the `free` and
+ * `POST /api/v1/agents/agent-portraits/redraw` — starts redrawing the `free` and
  * `billed` portraits of the summary in the background. Each agent's portrait
  * changes as its drawing finishes; the agents list refetches as usual.
  */
@@ -100,7 +100,7 @@ export const AgentPortraitRedrawStartedSchema = z.object({
 export type AgentPortraitRedrawStarted = z.infer<typeof AgentPortraitRedrawStartedSchema>
 
 /**
- * `GET|POST /api/super/agent-portraits/redraw` — the operator's one-off redraw:
+ * `GET|POST /api/v1/agents/super/agent-portraits/redraw` — the operator's one-off redraw:
  * every ordinary agent in its own team's style, and the stock portraits listed
  * listings still lack. `kept` are uploaded pictures and portraits already in
  * their team's style.

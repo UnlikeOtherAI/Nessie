@@ -33,7 +33,7 @@ const run = async () => {
     desktop.page.on('requestfailed', (request) => {
       const failure = request.failure()?.errorText
       // Navigating between Clients pages closes the previous page's event stream.
-      if (failure === 'net::ERR_ABORTED' && new URL(request.url()).pathname === '/api/events/stream') return
+      if (failure === 'net::ERR_ABORTED' && new URL(request.url()).pathname === '/api/v1/messaging/events/stream') return
       desktopErrors.push(`${request.url()}: ${failure}`)
     })
     desktop.page.on('response', (response) => {

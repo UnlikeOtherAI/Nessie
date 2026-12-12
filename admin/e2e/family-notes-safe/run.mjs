@@ -67,9 +67,9 @@ try {
 
   // Gran and Tom, in the family and signed in on their own.
   const person = async (who) => {
-    const directory = await request('/api/users', family.token)
+    const directory = await request('/api/v1/identity/users', family.token)
     let user = directory.find((entry) => entry.email === who.email)
-    if (!user) user = await request('/api/users', family.token, { body: { ...who, role: 'member' }, method: 'POST' })
+    if (!user) user = await request('/api/v1/identity/users', family.token, { body: { ...who, role: 'member' }, method: 'POST' })
     await prisma.teamMember.upsert({ where: { teamId_userId: { teamId, userId: user.id } },
       create: { teamId, userId: user.id, role: 'member' }, update: {} })
     const session = await request('/api/auth/session', null, { body: { email: who.email, password: who.password }, method: 'POST' })
@@ -77,17 +77,17 @@ try {
   }
   const gran = await person(GRAN)
   const tom = await person(TOM)
-  await request(`/api/people/${tom.id}/supervision`, family.token, { body: { ageBand: '8-9', supervised: true }, method: 'PUT' })
+  await request(`/api/v1/identity/people/${tom.id}/supervision`, family.token, { body: { ageBand: '8-9', supervised: true }, method: 'PUT' })
 
-  const channels = await request('/api/channels', family.token)
+  const channels = await request('/api/v1/messaging/channels', family.token)
   const main = channels.filter((channel) => channel.type === 'standard' && channel.visibility === 'public'
     && !channel.systemChannelType).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0]
-  const projects = await request('/api/projects', family.token)
+  const projects = await request('/api/v1/tasks/projects', family.token)
   const parents = projects.filter((project) => project.visibility === 'protected' && project.id !== main.projectId)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0]
   assert.ok(main?.projectId && parents?.id, 'the family has its own project and the parents\' project')
   // A previous run let Gran in; start with her outside.
-  await call(`/api/projects/${parents.id}/members/${gran.id}`, family.token, { method: 'DELETE' })
+  await call(`/api/v1/tasks/projects/${parents.id}/members/${gran.id}`, family.token, { method: 'DELETE' })
   check('a family with a parent, Gran (a grown-up) and Tom (supervised)')
 
   const open = async (width, { language = 'en-GB', token = family.token } = {}) => {
@@ -140,15 +140,15 @@ try {
   const shelf = (page, which) => page.locator('.fnote-shelf', { has: page.locator('.fnote-shelf-title', { hasText: which }) })
   const cardTitles = async (page, which) => shelf(page, which).locator('.fnote-card-title').allTextContents()
   const navLabels = (page) => page.locator('.family-rail [data-family-section]').evaluateAll((nodes) => nodes.map((node) => node.dataset.familySection))
-  const summaries = async (spaceId, token) => request(`/api/knowledge-base/spaces/${spaceId}/page-summaries`, token)
-  const familySpace = await request(`/api/knowledge-base/projects/${main.projectId}/documents`, family.token, { body: {}, method: 'POST' })
-  const mySpace = await request('/api/knowledge-base/my-docs', family.token, { body: {}, method: 'POST' })
-  const safeSpace = await request(`/api/knowledge-base/projects/${parents.id}/documents`, family.token, { body: {}, method: 'POST' })
+  const summaries = async (spaceId, token) => request(`/api/v1/knowledge/spaces/${spaceId}/page-summaries`, token)
+  const familySpace = await request(`/api/v1/knowledge/projects/${main.projectId}/documents`, family.token, { body: {}, method: 'POST' })
+  const mySpace = await request('/api/v1/knowledge/my-docs', family.token, { body: {}, method: 'POST' })
+  const safeSpace = await request(`/api/v1/knowledge/projects/${parents.id}/documents`, family.token, { body: {}, method: 'POST' })
   // Earlier runs' notes and scans go, so every run starts from the same shelves.
   for (const spaceId of [familySpace.id, mySpace.spaceId, safeSpace.id]) {
     for (const page of await summaries(spaceId, family.token)) {
       if (/^(House info|Birthday ideas|Passport) [0-9a-f]{6}$|^passport-[0-9a-f]{6}\.png$/.test(page.title)) {
-        await request(`/api/knowledge-base/pages/${page.id}`, family.token, { method: 'DELETE' })
+        await request(`/api/v1/knowledge/pages/${page.id}`, family.token, { method: 'DELETE' })
       }
     }
   }
@@ -259,7 +259,7 @@ try {
     await granRow.waitFor()
     assert.equal(await page.locator('.fsafe-keeper', { hasText: TOM.displayName }).count(), 0, 'a child is never listed')
     await granRow.getByRole('switch').click()
-    await until(async () => (await request(`/api/projects/${parents.id}/members`, family.token)).some((member) => member.userId === gran.id),
+    await until(async () => (await request(`/api/v1/tasks/projects/${parents.id}/members`, family.token)).some((member) => member.userId === gran.id),
       'Gran is a member of the parents\' project')
     await granRow.getByText('Can open it').waitFor()
     await shot(page, '1280-en-who-can-open')
@@ -293,7 +293,7 @@ try {
     await granRow.getByRole('switch').click()
     await granRow.getByText('Cannot open it').waitFor()
     await context.close()
-    const listed = await request('/api/projects', gran.token)
+    const listed = await request('/api/v1/tasks/projects', gran.token)
     assert.equal(listed.some((project) => project.id === parents.id), false)
     const { context: granContext, page: granPage } = await open(1280, { token: gran.token })
     await goto(granPage, '/family/safe')
@@ -313,9 +313,9 @@ try {
     await sheet.waitFor()
     assert.equal(await sheet.locator('[data-family-section="family-safe"]').count(), 0, 'no Safe in Tom\'s More')
     await page.keyboard.press('Escape')
-    assert.equal((await call(`/api/projects/${parents.id}/members`, tom.token)).status, 404)
-    assert.equal((await call(`/api/knowledge-base/projects/${parents.id}/documents`, tom.token, { body: {}, method: 'POST' })).status >= 400, true)
-    const added = await call(`/api/projects/${parents.id}/members`, family.token, { body: { userId: tom.id }, method: 'POST' })
+    assert.equal((await call(`/api/v1/tasks/projects/${parents.id}/members`, tom.token)).status, 404)
+    assert.equal((await call(`/api/v1/knowledge/projects/${parents.id}/documents`, tom.token, { body: {}, method: 'POST' })).status >= 400, true)
+    const added = await call(`/api/v1/tasks/projects/${parents.id}/members`, family.token, { body: { userId: tom.id }, method: 'POST' })
     assert.equal(added.status, 403, 'nobody can let a child into the Safe')
     await goto(page, '/family/notes')
     await until(async () => (await cardTitles(page, 'Family notes')).includes(FAMILY_NOTE), 'Tom sees the family note')
@@ -376,7 +376,7 @@ try {
   }
 
   // Leave the parents' project as the journey found it.
-  await call(`/api/projects/${parents.id}/members/${gran.id}`, family.token, { method: 'DELETE' })
+  await call(`/api/v1/tasks/projects/${parents.id}/members/${gran.id}`, family.token, { method: 'DELETE' })
 } finally {
   await prisma.$disconnect()
   await browser.close()

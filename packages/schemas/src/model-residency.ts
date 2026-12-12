@@ -27,7 +27,7 @@ export type ModelResidencyScope = z.infer<typeof ModelResidencyScopeSchema>
 
 const TierCountsSchema = z.record(AgentModelTierSchema, z.number().int().nonnegative())
 
-/** `GET /api/inference/residency?scope=&teamId=` — owners and admins of the organisation or of the team. */
+/** `GET /api/v1/inference/residency?scope=&teamId=` — owners and admins of the organisation or of the team. */
 export const ModelResidencySettingsSchema = z.object({
   scope: ModelResidencyScopeSchema,
   teamId: z.string().uuid().nullable(),
@@ -80,7 +80,7 @@ export const ModelResidencySettingsSchema = z.object({
 export type ModelResidencySettings = z.infer<typeof ModelResidencySettingsSchema>
 
 /**
- * `PUT /api/inference/residency` — a place for the organisation, or a team's own
+ * `PUT /api/v1/inference/residency` — a place for the organisation, or a team's own
  * place (null: follow the organisation).
  */
 export const WriteModelResidencyBodySchema = z.object({
@@ -90,11 +90,11 @@ export const WriteModelResidencyBodySchema = z.object({
 })
 export type WriteModelResidencyBody = z.infer<typeof WriteModelResidencyBodySchema>
 
-/** `PUT /api/inference/residency/required` — the organisation's switch; locks place and level access together. */
+/** `PUT /api/v1/inference/residency/required` — the organisation's switch; locks place and level access together. */
 export const WriteModelResidencyRequiredBodySchema = z.object({ required: z.boolean() })
 export type WriteModelResidencyRequiredBody = z.infer<typeof WriteModelResidencyRequiredBodySchema>
 
-/** `PUT /api/inference/level-access` — one level's access; null clears a team's own value. */
+/** `PUT /api/v1/inference/level-access` — one level's access; null clears a team's own value. */
 export const WriteModelLevelAccessBodySchema = z.object({
   scope: ModelResidencyScopeSchema,
   teamId: z.string().uuid().optional(),

@@ -46,9 +46,9 @@ to them.
   called by `routes/comms/contact-lists.ts`. Each change writes a
   `comms.contact_list.*` audit event.
 
-Routes, all under `/api/comms/contact-lists`: `GET` and `POST /`, `PATCH` and
+Routes, all under `/api/v1/comms/contact-lists`: `GET` and `POST /`, `PATCH` and
 `DELETE /:id`, `POST` and `DELETE /:id/members`. A list's members are read
-through the Contacts list itself, `GET /api/comms/contacts?listId=`, which
+through the Contacts list itself, `GET /api/v1/comms/contacts?listId=`, which
 takes no stage, account or search beside it.
 
 In the admin a list is a row under **Contacts** in the Clients menu and a view
@@ -105,7 +105,7 @@ of filling the table, never a second import.
   nothing in it and to invent nothing. An answer cut off by its length is
   refused whole, since the people after the cut would be lost. Meaning is the
   model's to read; no code matches words in the text.
-- **A source is offered only where it can work.** `GET /api/comms/import-sources`
+- **A source is offered only where it can work.** `GET /api/v1/comms/import-sources`
   says what this server and this team have, and the dialog draws nothing
   else: no Mailchimp without the server's app, no Paste text without a model.
 

@@ -59,12 +59,12 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
   })
   const get = (url: string) => app.inject({ method: 'GET', url })
   const connect = async (provider = 'mailchimp') => {
-    const started = await app.inject({ method: 'POST', url: `/api/comms/import-sources/${provider}/connect`, headers: { origin: ORIGIN } })
+    const started = await app.inject({ method: 'POST', url: `/api/v1/comms/import-sources/${provider}/connect`, headers: { origin: ORIGIN } })
     assert.equal(started.statusCode, 200, started.body)
     const start = CommsImportSourceStartSchema.parse(started.json().data)
     return { ...start, state: new URL(start.authorizeUrl).searchParams.get('state')! }
   }
-  const session = async (id: string) => CommsImportSourceSessionSchema.parse((await get(`/api/comms/import-sources/sessions/${id}`)).json().data)
+  const session = async (id: string) => CommsImportSourceSessionSchema.parse((await get(`/api/v1/comms/import-sources/sessions/${id}`)).json().data)
   const callback = (provider: string, query: Record<string, string>) =>
     get(`/api/comms/import-sources/${provider}/callback?${new URLSearchParams(query)}`)
   const remoteSourceFor = createRemoteSourceFor({ prisma, encryptionKeyRing: KEY as never,
@@ -84,14 +84,14 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
 
 dbTest('a sign-in is one person’s, single-use, and keeps its token only in the encrypted store', async (t) => {
   const f = await setup(t)
-  const sources = CommsImportSourcesSchema.parse((await f.get('/api/comms/import-sources')).json().data)
+  const sources = CommsImportSourcesSchema.parse((await f.get('/api/v1/comms/import-sources')).json().data)
   // A source the server has no app for, or no model for, is not offered.
   assert.deepEqual([sources.mailchimp.available, sources.linkedin.available, sources.text.available], [true, false, false])
   assert.deepEqual(sources.hubspot, { state: 'not_connected', account: null })
-  const unconfigured = await f.app.inject({ method: 'POST', url: '/api/comms/import-sources/linkedin/connect', headers: { origin: ORIGIN } })
+  const unconfigured = await f.app.inject({ method: 'POST', url: '/api/v1/comms/import-sources/linkedin/connect', headers: { origin: ORIGIN } })
   assert.equal(unconfigured.json().error.code, 'IMPORT_SOURCE_NOT_CONFIGURED')
   // Starting a sign-in is a browser action from a permitted origin.
-  assert.equal((await f.app.inject({ method: 'POST', url: '/api/comms/import-sources/mailchimp/connect' })).statusCode, 403)
+  assert.equal((await f.app.inject({ method: 'POST', url: '/api/v1/comms/import-sources/mailchimp/connect' })).statusCode, 403)
 
   const start = await f.connect()
   const authorize = new URL(start.authorizeUrl)
@@ -123,7 +123,7 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
   const secret = await f.prisma.mcpOAuthSecret.findUniqueOrThrow({ where: { ref: row.credentialRef! } })
   assert.doesNotMatch(JSON.stringify(row) + JSON.stringify(secret), new RegExp(`${TOKEN}|client-secret-1`))
 
-  const audiences = `/api/comms/import-sources/sessions/${start.sessionId}/audiences`
+  const audiences = `/api/v1/comms/import-sources/sessions/${start.sessionId}/audiences`
   assert.deepEqual(CommsImportSourceChoicesSchema.parse((await f.get(audiences)).json().data).choices,
     [{ id: 'a1b2c3', name: 'Newsletter', count: 3 }])
   assert.equal(f.calls.at(-1), 'us6.api.mailchimp.com/3.0/lists')
@@ -131,7 +131,7 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
   // A colleague in the same team, and a person in another, cannot name the session or read through it.
   for (const other of [f.seed.responder.id, f.seed.outsider.id]) {
     f.as(actorFor(f.seed.organizationId, other))
-    assert.equal((await f.get(`/api/comms/import-sources/sessions/${start.sessionId}`)).statusCode, 404)
+    assert.equal((await f.get(`/api/v1/comms/import-sources/sessions/${start.sessionId}`)).statusCode, 404)
     assert.equal((await f.get(audiences)).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')
     await assert.rejects(f.remoteSourceFor(f.actor(), f.seed.teamA, { kind: 'mailchimp', sessionId: start.sessionId, target: 'a1b2c3' }),
       errorCode('IMPORT_REMOTE_UNAUTHORIZED'))
@@ -218,9 +218,9 @@ dbTest('legacy HubSpot credentials never enable built-in imports and remain unto
     organizationId: f.seed.organizationId, teamId: f.seed.teamA, portalId: '4455', connectionRef: ref, config: {},
   } })
   const before = f.calls.length
-  const response = await f.get('/api/comms/import-sources')
+  const response = await f.get('/api/v1/comms/import-sources')
   assert.deepEqual(CommsImportSourcesSchema.parse(response.json().data).hubspot, { state: 'not_connected', account: null })
-  const lists = await f.get('/api/comms/import-sources/hubspot/lists')
+  const lists = await f.get('/api/v1/comms/import-sources/hubspot/lists')
   assert.equal(lists.statusCode, 410)
   assert.equal(lists.json().error.code, 'HUBSPOT_AGENT_CONNECTOR_ONLY')
   await assert.rejects(f.remoteSourceFor(f.actor(), f.seed.teamA, { kind: 'hubspot', sessionId: null, target: null }),

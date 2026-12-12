@@ -241,7 +241,7 @@ const loadWorkHistory = async (
   })
 }
 
-/** `GET /api/tasks/:taskId/work`, for a viewer the caller already let read the ticket. */
+/** `GET /api/v1/tasks/:taskId/work`, for a viewer the caller already let read the ticket. */
 export const loadTaskTicketWork = async (
   prisma: PrismaClient,
   input: {
@@ -405,7 +405,7 @@ export const loadTaskTicketWork = async (
 const CARD_STATUSES = new Set<TicketWorkStatus>([...TICKET_WORK_LIVE_STATUSES, 'failed'])
 
 /**
- * `GET /api/projects/:projectId/boards/:boardId/ticket-work`: the columns that
+ * `GET /api/v1/tasks/projects/:projectId/boards/:boardId/ticket-work`: the columns that
  * have a start-work trigger, including paused rules on this board, and the
  * project's cards whose newest work is live or stopped.
  */

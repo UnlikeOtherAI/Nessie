@@ -80,7 +80,7 @@ const client = {
       if (root === refusedRoot) throw new ApiClientError('Unavailable', 'MESSAGE_NOT_FOUND', 404)
       return { message: messages.get(root) }
     }
-    if (path.startsWith('/api/agent-cards/')) return served.get(path.split('/').at(-1) ?? '')
+    if (path.startsWith('/api/v1/agents/agent-cards/')) return served.get(path.split('/').at(-1) ?? '')
     if (path.includes('/integrations/')) return []
     if (path.includes('/settings')) return { settings: [] }
     return []
@@ -96,7 +96,7 @@ const client = {
   },
   post: async (path: string, body: unknown) => {
     calls.push({ path, body })
-    if (path === '/api/channels/conversations') {
+    if (path === '/api/v1/messaging/channels/conversations') {
       await wait()
       if (denyDm) throw new ApiClientError('Denied', 'INVALID_CONVERSATION_RECIPIENTS', 403)
       return channel

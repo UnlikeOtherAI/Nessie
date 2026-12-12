@@ -58,7 +58,7 @@ test('the pinned mailbox approver receives every frozen recipient and body field
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
+      url: `/api/v1/comms/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
     })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, {
@@ -84,7 +84,7 @@ test('an organization owner who is not pinned cannot read the mailbox draft', as
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
+      url: `/api/v1/comms/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
     })
     assert.equal(response.statusCode, 404, response.body)
   } finally {
@@ -98,7 +98,7 @@ test('private preview responses are no-store, including an absent approval', asy
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
+      url: `/api/v1/comms/mailbox-connections/approvals/${APPROVAL_ID}/draft`,
     })
     assert.equal(response.headers['cache-control'], 'private, no-store')
   } finally {

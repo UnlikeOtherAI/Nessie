@@ -9,7 +9,7 @@ import type { RouteDeps } from '../types.js'
 
 export function registerAppleBusiness(app: FastifyInstance, deps: RouteDeps) {
   const brand = appleBusinessAccount()
-  app.get('/api/comms/apple-business/status', async (request, reply) => {
+  app.get('/api/v1/comms/apple-business/status', async (request, reply) => {
     reply.header('Cache-Control', 'no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -18,7 +18,7 @@ export function registerAppleBusiness(app: FastifyInstance, deps: RouteDeps) {
       && (await visibleCommsTeamIds(deps.prisma, actor)).includes(brand.teamId)
     return createApiResponse({ label: allowed ? brand.label : null })
   })
-  app.post('/api/comms/apple-business/connect', async (request, reply) => {
+  app.post('/api/v1/comms/apple-business/connect', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)
       || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply

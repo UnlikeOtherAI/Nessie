@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -19,7 +20,7 @@ export const registerGlobalAgentRoutes = (app: FastifyInstance, deps: RouteDeps)
   const { prisma, requireActorContext, requireUserActor } = deps
   const gate = createBoardRouteGate(deps)
 
-  app.post('/api/projects/:projectId/boards/:boardId/project-manager', async (request, reply) => {
+  app.post('/api/v1/messaging/projects/:projectId/boards/:boardId/project-manager', async (request, reply) => {
     const loaded = await gate.loadBoard(request, reply, { modify: true })
     if (!loaded) return reply
     const home = await openBoardProjectManager(prisma, {
@@ -35,11 +36,11 @@ export const registerGlobalAgentRoutes = (app: FastifyInstance, deps: RouteDeps)
    * every surface (web, desktop, phone) gets there through this one call rather
    * than each reimplementing a lookup with a fallback.
    */
-  app.post('/api/global-agents/:slug/home', async (request, reply) => {
+  app.post('/api/v1/messaging/global-agents/:slug/home', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
-    const { slug } = request.params as { slug: string }
+    const { slug } = routeParams(request.params, 'slug')
     const home = await openGlobalAgentHome(prisma, {
       organizationId: actorContext.tenant.organizationId,
       slug,

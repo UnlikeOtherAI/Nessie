@@ -115,7 +115,7 @@ test('17.24 executes a healthy queued DeepWater wake and holds a revoked wake be
   }
 
   const read = (runId: string) =>
-    app.inject({ method: 'GET', url: `/api/integrations/products/deep-water/research-runs/${runId}` })
+    app.inject({ method: 'GET', url: `/api/v1/integrations/products/deep-water/research-runs/${runId}` })
   const replies = () => observer.message.findMany({
     where: { threadId: ids.thread, agentId: ids.agent, role: 'assistant' },
     orderBy: { createdAt: 'asc' }, select: { id: true, content: true, rootMessageId: true },

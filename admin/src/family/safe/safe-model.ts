@@ -61,7 +61,7 @@ export const safeDocuments = (pages: readonly KnowledgePageSummary[]): Knowledge
     .filter((page) => page.kind !== 'folder' && page.status !== 'archived' && !page.deletedAt)
     .sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt))
 
-/** What the roster says of one person, whichever source answered (`GET /api/people?team=`). */
+/** What the roster says of one person, whichever source answered (`GET /api/v1/identity/people?team=`). */
 export type RosterPerson = {
   displayName?: string | null
   orgRole?: string | null

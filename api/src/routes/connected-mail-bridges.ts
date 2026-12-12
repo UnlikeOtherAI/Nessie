@@ -108,7 +108,7 @@ export const registerConnectedMailBridgeRoutes = (
     return { account, conversation }
   }
 
-  app.post('/api/mail/accounts/:source/:accountId/threads/:threadId/create-ticket', async (request, reply) => {
+  app.post('/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/create-ticket', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMutation(request, reply)) return reply
     const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')
@@ -201,7 +201,7 @@ export const registerConnectedMailBridgeRoutes = (
     }
   })
 
-  app.post('/api/mail/accounts/:source/:accountId/threads/:threadId/send-to-finance', async (request, reply) => {
+  app.post('/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/send-to-finance', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMutation(request, reply)) return reply
     const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')
@@ -321,7 +321,7 @@ export const registerConnectedMailBridgeRoutes = (
 
   registerConnectedMailCalendarRoutes(app, deps, options)
 
-  app.post('/api/mail/accounts/:source/:accountId/threads/:threadId/share-channel', async (request, reply) => {
+  app.post('/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/share-channel', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMutation(request, reply)) return reply
     const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')

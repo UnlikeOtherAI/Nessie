@@ -51,7 +51,7 @@ Object.assign(window, { __replyBroadcast: {
 const client = {
   get: async (path: string) => {
     if (path.includes('/messages/')) return { message: structuredClone(root) }
-    if (path === '/api/users') return [viewer]
+    if (path === '/api/v1/identity/users') return [viewer]
     return []
   },
   getPage: async () => ({ data: structuredClone(delivered), meta: { hasMore: false, nextCursor: null } }),

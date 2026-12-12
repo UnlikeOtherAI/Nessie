@@ -59,7 +59,7 @@ export type ThinkingLogEntry = {
   messageId?: string | null
 }
 
-// GET /api/threads/:threadId/thinking — the live runs of a thread with a tail
+// GET /api/v1/messaging/threads/:threadId/thinking — the live runs of a thread with a tail
 // of their thought process, for a client that missed the (never replayed) SSE.
 export type ThreadThinkingRun = {
   cardPreviewWatermark?: string
@@ -80,7 +80,7 @@ export type ThreadThinking = {
   runs: ThreadThinkingRun[]
 }
 
-// GET /api/threads/:threadId/runs/:runId/thinking — one run's full log.
+// GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking — one run's full log.
 export type RunThinkingLog = {
   entries: ThinkingLogEntry[]
   run: {

@@ -8,7 +8,7 @@ export const CALL_START_TOOL_ID = 'call_start'
  * Personal-assistant-only presentation tool. Posts a `comms_connect` card into
  * the current thread offering the user buttons to link their Slack / Gmail /
  * Microsoft accounts. It is deliberately thin: it carries no connector logic —
- * the card's buttons drive the authenticated `/api/comms/connections/:provider/
+ * the card's buttons drive the authenticated `/api/v1/comms/connections/:provider/
  * start` OAuth flow client-side.
  */
 export const COMMS_CONNECT_CARD_TOOL_DEFINITION: BuiltinToolDefinition = {

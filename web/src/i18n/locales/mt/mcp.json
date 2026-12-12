@@ -7,7 +7,7 @@
     "heading": "Nessie joqgħod fuq iż-żewġ naħat tiegħu",
     "intro": "Dan iż-żball jiswa li jkun preċiż, għax in-nofsijiet huma faċli biex jinħalltu u jgħixu f’mogħdijiet intenzjonalment differenti.",
     "items": [
-      "<strong>Outbound.</strong> Nessie huwa <em>client</em> tal-MCP. Tikkonnettja servers li jmexxi ħadd ieħor, u l-għodod li joffru jsiru għodod li l-aġenti tiegħek jistgħu jużaw. L-wiċċ tal-ġestjoni huwa <code>/api/mcp/*</code>.",
+      "<strong>Outbound.</strong> Nessie huwa <em>client</em> tal-MCP. Tikkonnettja servers li jmexxi ħadd ieħor, u l-għodod li joffru jsiru għodod li l-aġenti tiegħek jistgħu jużaw. L-wiċċ tal-ġestjoni huwa <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Inbound.</strong> Nessie huwa wkoll <em>server</em> tal-MCP. Aġent li jaħdem f’post ieħor — Claude Code jew Codex fuq magna ta’ żviluppatur — jista’ jsejjaħ il-bordijiet u d-dokumenti tiegħek. Dak l-endpoint huwa <code>POST /mcp</code>, barra <code>/api</code> apposta, sabiex iż-żewġ tifsiriet opposti ma jkunux segment ta’ path wieħed ’l bogħod minn xulxin."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Entry tal-katalogu</strong> hija d-definizzjoni ta’ server — l-isem tiegħu, it-transport tiegħu, kif jawtentika. Tinkiteb darba u tista’ tinqasam.",
         "<strong>Istanza</strong> hija dik l-entry installata f’scope wieħed, bil-kredenzjali li jilħqu. Tista’ tqabbad kemm trid istanzi għal kwalunkwe app — bejn timijiet differenti jew fl-istess udjenza."
       ],
-      "appStore": "Iftaħ <strong>Apps</strong> biex issib lista u timmaniġġja l-konnessjonijiet tagħha. Operaturi jistgħu jaqraw l-entrati u l-istanzi sottostanti f’<code>/api/mcp/catalog</code> u <code>/api/mcp/instances</code>.",
-      "discovery": "Jekk server ma jkunx fil-katalogu għadu, <code>POST /api/mcp/discover</code> jieħu URL u jaqra lura dak li jgħid server dwar nifsu, u <code>POST /api/mcp/library/import</code> iġib entry mill-librerija pubblika tas-servers. Konnessjoni tal-ewwel tnedija tista’ wkoll tinħoloq direttament minn URL b’<code>POST /api/apps/custom</code>."
+      "appStore": "Iftaħ <strong>Apps</strong> biex issib lista u timmaniġġja l-konnessjonijiet tagħha. Operaturi jistgħu jaqraw l-entrati u l-istanzi sottostanti f’<code>/api/v1/integrations/mcp/catalog</code> u <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Jekk server ma jkunx fil-katalogu għadu, <code>POST /api/v1/integrations/mcp/discover</code> jieħu URL u jaqra lura dak li jgħid server dwar nifsu, u <code>POST /api/v1/integrations/mcp/library/import</code> iġib entry mill-librerija pubblika tas-servers. Konnessjoni tal-ewwel tnedija tista’ wkoll tinħoloq direttament minn URL b’<code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Transports",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Kif Nessie jawtentika mas-server",
       "methods": "Entry tal-katalogu tiddikjara wieħed minn ħames metodi: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> jew <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> huwa injection ta’ header, u l-entry tgħid liema header u liema prefiss — allura <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> u <code>X-Auth-Token: Token …</code> huma kollha l-istess metodu konfigurat b’mod differenti. Iċ-ċavetta nnifisha titpejjes darba b’<code>POST /api/mcp/instances/:instanceId/secret</code> u qatt ma tinqara mill-ġdid; ebda rispons mir-routes tal-istanza ma jġorr referenza għall-kredenzjali.",
-      "oauth": "<code>oauth2</code> ġej f’żewġ forom. Server b’endpoints fissi għandu dawk fl-entry tal-katalogu tiegħu. Server li jippubblika metadata standard ma jeħtieġ xejn jiġi konfigurat: Nessie jaqra d-dokumenti tar-risorsa protetta u tal-awtorizzazzjoni, u jħejji client għalih innifsu permezz ta’ reġistrazzjoni dinamika tal-client, jew permezz tad-dokument tal-metadata tal-client-ID li jippubblika fil-path well-known tiegħu. Fiż-żewġ każijiet il-handshake huwa <code>POST /api/mcp/instances/:instanceId/oauth/start</code> segwit mill-redirect tal-fornitur lura lejn <code>GET /api/mcp/oauth/callback</code>. It-token tal-istat jintuża darba, jinżamm fid-database u jaħdem għal għaxar minuti, u PKCE dejjem jintuża.",
+      "apiKey": "<code>api_key</code> huwa injection ta’ header, u l-entry tgħid liema header u liema prefiss — allura <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> u <code>X-Auth-Token: Token …</code> huma kollha l-istess metodu konfigurat b’mod differenti. Iċ-ċavetta nnifisha titpejjes darba b’<code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> u qatt ma tinqara mill-ġdid; ebda rispons mir-routes tal-istanza ma jġorr referenza għall-kredenzjali.",
+      "oauth": "<code>oauth2</code> ġej f’żewġ forom. Server b’endpoints fissi għandu dawk fl-entry tal-katalogu tiegħu. Server li jippubblika metadata standard ma jeħtieġ xejn jiġi konfigurat: Nessie jaqra d-dokumenti tar-risorsa protetta u tal-awtorizzazzjoni, u jħejji client għalih innifsu permezz ta’ reġistrazzjoni dinamika tal-client, jew permezz tad-dokument tal-metadata tal-client-ID li jippubblika fil-path well-known tiegħu. Fiż-żewġ każijiet il-handshake huwa <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> segwit mill-redirect tal-fornitur lura lejn <code>GET /api/mcp/oauth/callback</code>. It-token tal-istat jintuża darba, jinżamm fid-database u jaħdem għal għaxar minuti, u PKCE dejjem jintuża.",
       "personal": "Regola waħda tisfa lin-nies: anke sid tal-organizzazzjoni ma jistax jgħaqqad token personali jew OAuth ma’ persuna oħra. Kredenzjal kondiviża hija possibbli biss għal entry ta’ API key li ġiet ivvalidata bħala tali; kull ħaġa oħra tiġi miċħuda. Kredenzjal li tappartjeni lil persuna tibqa’ kredenzjal ta’ dik il-persuna."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Bibien ta’ approvazzjoni fuq sejħiet tal-għodda",
-      "body": "Xi sejħiet tal-għodda jieqfu u jistennew persuna. Meta jiġri dan, it-tmexxija ma tfallix: is-sejħa tiġi ffriżata — l-isem tal-għodda, hash tal-argumenti tagħha u biżżejjed stat biex terġa’ tibda — u talba ta’ approvazzjoni tidher f’<code>/api/approvals</code> biex xi ħadd iwieġbha. Ir-reġistrazzjoni mill-ġdid hija idempotent, għalhekk approvazzjoni duplikata ma tistax tmexxi s-sejħa darbtejn. Il-persuna li tiddeċiedi tara sommarju limitat ta’ dak li qed jintalab; l-argumenti eżatti u t-tmexxija li ħarġitha jibqgħu fuq is-server.",
+      "body": "Xi sejħiet tal-għodda jieqfu u jistennew persuna. Meta jiġri dan, it-tmexxija ma tfallix: is-sejħa tiġi ffriżata — l-isem tal-għodda, hash tal-argumenti tagħha u biżżejjed stat biex terġa’ tibda — u talba ta’ approvazzjoni tidher f’<code>/api/v1/workflows/approvals</code> biex xi ħadd iwieġbha. Ir-reġistrazzjoni mill-ġdid hija idempotent, għalhekk approvazzjoni duplikata ma tistax tmexxi s-sejħa darbtejn. Il-persuna li tiddeċiedi tara sommarju limitat ta’ dak li qed jintalab; l-argumenti eżatti u t-tmexxija li ħarġitha jibqgħu fuq is-server.",
       "intro": "Hemm żewġ bibien distinti, u huma kkonfigurati b’mod differenti.",
       "items": [
         "<strong>Bibien strutturali</strong> huma proprjetà ta’ ċerti għodod integrati u mhumiex konfigurabbli. Ibgħat email mill-kaxxa tal-posta ta’ aġent jew minn waħda konnessa, jibgħat abbozz ta’ Gmail, jiskonnettja account tal-posta, joħloq, jibdel jew ikanċella avveniment tal-kalendarju, u azzjoni tal-browser li tikteb fuq websajt li l-browser ma jkunx dieħel fiha huma kollha mibnija b’dan il-mod. Jingħataw perjodu ta’ 24 siegħa biex jiġu wieġba minflok it-30 minuta ordinarji.",

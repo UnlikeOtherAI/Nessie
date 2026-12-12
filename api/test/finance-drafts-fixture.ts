@@ -47,7 +47,7 @@ export const createFinanceDraftFixture = async (options: Parameters<typeof creat
   registerFinanceDraftRoutes(f.app, routeDeps, drafts)
   const headers = { origin: 'https://app.example.test' }
   const save = (body: ReturnType<typeof request>) => f.app.inject({ method: 'PUT',
-    url: '/api/finance/drafts/' + body.draftId, headers, payload: body })
+    url: '/api/v1/finance/drafts/' + body.draftId, headers, payload: body })
   const linkedFile = async (teamId = f.team.id) => {
     const holderTeam = await f.prisma.team.findFirstOrThrow({ where: { id: teamId,
       project: { organizationId: f.org.id } }, select: { projectId: true } })

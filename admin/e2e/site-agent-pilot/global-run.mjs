@@ -65,7 +65,7 @@ try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
-    await context.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+    await context.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
     context.on('page', (target) => {
       observedPages.add(target)
       target.on('pageerror', (error) => errors.push(`${target.url()}: ${error.message}`))
@@ -98,7 +98,7 @@ try {
       await context.route(`${ADMIN_URL}/documents/${documentSpaceId}/${documentPageId}**`, (route) =>
         route.request().resourceType() === 'document'
           ? route.fulfill({ contentType: 'text/html', body: documentWindowDocument }) : route.fallback())
-      const documentApi = `${ADMIN_URL}/api/knowledge-base/pages/${documentPageId}`
+      const documentApi = `${ADMIN_URL}/api/v1/knowledge/pages/${documentPageId}`
       await context.route(`${documentApi}/live?*`, (route) =>
         route.fulfill({ contentType: 'text/event-stream', body: '' }))
       await context.route(`${documentApi}/presence**`, (route) => {

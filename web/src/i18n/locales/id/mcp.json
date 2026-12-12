@@ -7,7 +7,7 @@
     "heading": "Nessie berada di kedua sisinya",
     "intro": "Ini perlu dijelaskan dengan tepat, karena kedua bagiannya mudah tertukar dan keduanya berada di jalur yang sengaja dibuat berbeda.",
     "items": [
-      "<strong>Keluar.</strong> Nessie adalah <em>klien</em> MCP. Anda menghubungkan server yang dijalankan pihak lain, dan alat yang mereka sediakan menjadi alat yang dapat digunakan agen Anda. Permukaan pengelolaannya adalah <code>/api/mcp/*</code>.",
+      "<strong>Keluar.</strong> Nessie adalah <em>klien</em> MCP. Anda menghubungkan server yang dijalankan pihak lain, dan alat yang mereka sediakan menjadi alat yang dapat digunakan agen Anda. Permukaan pengelolaannya adalah <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Masuk.</strong> Nessie juga adalah <em>server</em> MCP. Agen yang berjalan di tempat lain — Claude Code atau Codex di mesin pengembang — dapat memanggil papan dan dokumen Anda. Endpoint itu adalah <code>POST /mcp</code>, sengaja berada di luar <code>/api</code>, sehingga dua makna yang berlawanan tidak hanya dipisahkan oleh satu segmen jalur."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Entri katalog</strong> adalah definisi sebuah server — namanya, transportnya, cara autentikasinya. Ditulis sekali dan dapat dibagikan.",
         "<strong>Instans</strong> adalah entri itu yang dipasang pada satu cakupan, dengan kredensial yang menjangkaunya. Anda dapat menghubungkan sebanyak mungkin instans yang diperlukan untuk aplikasi apa pun — lintas tim atau di dalam audiens yang sama."
       ],
-      "appStore": "Buka <strong>Aplikasi</strong> untuk menemukan daftar dan mengelola koneksinya. Operator dapat membaca entri dan instance yang mendasarinya di <code>/api/mcp/catalog</code> dan <code>/api/mcp/instances</code>.",
-      "discovery": "Jika server belum ada di katalog, <code>POST /api/mcp/discover</code> menerima URL dan membaca kembali apa yang dikatakan server tentang dirinya sendiri, dan <code>POST /api/mcp/library/import</code> mengambil entri dari pustaka server publik. Koneksi saat pertama kali dijalankan juga dapat dibuat langsung dari URL dengan <code>POST /api/apps/custom</code>."
+      "appStore": "Buka <strong>Aplikasi</strong> untuk menemukan daftar dan mengelola koneksinya. Operator dapat membaca entri dan instance yang mendasarinya di <code>/api/v1/integrations/mcp/catalog</code> dan <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Jika server belum ada di katalog, <code>POST /api/v1/integrations/mcp/discover</code> menerima URL dan membaca kembali apa yang dikatakan server tentang dirinya sendiri, dan <code>POST /api/v1/integrations/mcp/library/import</code> mengambil entri dari pustaka server publik. Koneksi saat pertama kali dijalankan juga dapat dibuat langsung dari URL dengan <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Transport",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Cara Nessie melakukan autentikasi ke server",
       "methods": "Sebuah entri katalog menyatakan salah satu dari lima metode: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code>, atau <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> adalah penyisipan header, dan entrinya menyebutkan header mana dan awalan apa — sehingga <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code>, dan <code>X-Auth-Token: Token …</code> adalah metode yang sama yang dikonfigurasi secara berbeda. Kuncinya sendiri ditempelkan sekali dengan <code>POST /api/mcp/instances/:instanceId/secret</code> dan tidak pernah dapat dibaca lagi; tidak ada respons dari rute instans yang membawa referensi kredensial.",
-      "oauth": "<code>oauth2</code> hadir dalam dua bentuk. Server dengan endpoint tetap menyimpannya di entri katalognya. Server yang menerbitkan metadata standar tidak memerlukan konfigurasi apa pun: Nessie membaca dokumen protected-resource dan authorization-server, lalu membuat sendiri klien melalui pendaftaran klien dinamis atau melalui dokumen metadata client-ID yang diterbitkannya di path well-known miliknya. Dalam kedua kasus, jabat tangannya adalah <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, diikuti pengalihan penyedia kembali ke <code>GET /api/mcp/oauth/callback</code>. Token state hanya dapat digunakan sekali, disimpan di basis data, dan berlaku sepuluh menit, serta PKCE selalu digunakan.",
+      "apiKey": "<code>api_key</code> adalah penyisipan header, dan entrinya menyebutkan header mana dan awalan apa — sehingga <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code>, dan <code>X-Auth-Token: Token …</code> adalah metode yang sama yang dikonfigurasi secara berbeda. Kuncinya sendiri ditempelkan sekali dengan <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> dan tidak pernah dapat dibaca lagi; tidak ada respons dari rute instans yang membawa referensi kredensial.",
+      "oauth": "<code>oauth2</code> hadir dalam dua bentuk. Server dengan endpoint tetap menyimpannya di entri katalognya. Server yang menerbitkan metadata standar tidak memerlukan konfigurasi apa pun: Nessie membaca dokumen protected-resource dan authorization-server, lalu membuat sendiri klien melalui pendaftaran klien dinamis atau melalui dokumen metadata client-ID yang diterbitkannya di path well-known miliknya. Dalam kedua kasus, jabat tangannya adalah <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, diikuti pengalihan penyedia kembali ke <code>GET /api/mcp/oauth/callback</code>. Token state hanya dapat digunakan sekali, disimpan di basis data, dan berlaku sepuluh menit, serta PKCE selalu digunakan.",
       "personal": "Satu aturan mengejutkan banyak orang: bahkan pemilik organisasi tidak dapat melampirkan token pribadi atau OAuth ke orang lain. Kredensial bersama hanya mungkin untuk entri kunci API yang sudah divalidasi sebagai kunci API; selain itu ditolak. Kredensial yang milik seseorang tetap menjadi kredensial milik orang itu."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Gerbang persetujuan pada pemanggilan alat",
-      "body": "Beberapa pemanggilan alat berhenti dan menunggu seseorang. Ketika itu terjadi, eksekusi tidak gagal: pemanggilan dibekukan — nama alat, hash argumennya, dan status yang cukup untuk dilanjutkan — dan permintaan persetujuan muncul di <code>/api/approvals</code> untuk dijawab seseorang. Melanjutkan bersifat idempoten, sehingga persetujuan yang terduplikasi tidak dapat menjalankan pemanggilan dua kali. Orang yang memutuskan melihat ringkasan terbatas tentang apa yang diminta; argumen persisnya dan eksekusi asalnya tetap berada di sisi server.",
+      "body": "Beberapa pemanggilan alat berhenti dan menunggu seseorang. Ketika itu terjadi, eksekusi tidak gagal: pemanggilan dibekukan — nama alat, hash argumennya, dan status yang cukup untuk dilanjutkan — dan permintaan persetujuan muncul di <code>/api/v1/workflows/approvals</code> untuk dijawab seseorang. Melanjutkan bersifat idempoten, sehingga persetujuan yang terduplikasi tidak dapat menjalankan pemanggilan dua kali. Orang yang memutuskan melihat ringkasan terbatas tentang apa yang diminta; argumen persisnya dan eksekusi asalnya tetap berada di sisi server.",
       "intro": "Ada dua gerbang yang berbeda, dan keduanya dikonfigurasi dengan cara yang berbeda.",
       "items": [
         "<strong>Gerbang struktural</strong> adalah properti dari alat bawaan tertentu dan tidak dapat dikonfigurasi. Mengirim surat dari kotak surat agen atau dari kotak surat yang terhubung, mengirim draf Gmail, memutus akun surat, membuat, mengubah, atau membatalkan acara kalender, serta tindakan peramban yang akan menulis ke situs tempat peramban tidak masuk — semuanya dijaga dengan cara ini. Gerbang ini memiliki jendela 24 jam untuk dijawab, bukan 30 menit yang biasa.",

@@ -61,9 +61,9 @@ export async function privateSpacePublicationProbe(s: Fixture, api?: SignedApi) 
     })
     const signedRead = async (userId: string) => {
       if (!api) return undefined
-      const thread = `/api/threads/${threadId}/messages`
+      const thread = `/api/v1/messaging/threads/${threadId}/messages`
       const reply = messages.find(message => message.content?.includes(s.restrictedText)) ?? messages[0]
-      const searchPath = `/api/channels/${scope.channelId}/messages/search`
+      const searchPath = `/api/v1/messaging/channels/${scope.channelId}/messages/search`
       const search = (query: string) => api.observeRecipient(`${searchPath}?query=${encodeURIComponent(query)}`, userId)
       const listing = await api.observeRecipient(thread, userId)
       const direct = reply ? await api.observeRecipient(`${thread}/${reply.id}`, userId) : null

@@ -16,7 +16,7 @@ test('payment cancellation uses real session CSRF and live organisation manageme
       f.setCancellation(async (resourceId) => {
         calls++; assert.equal(resourceId, op.id); return { state: 'ended' }
       })
-      const url = `/api/sms/operations/${op.id}/cancel-payment`
+      const url = `/api/v1/comms/sms-administration/operations/${op.id}/cancel-payment`
       const owner = { authorization: `Bearer ${f.ownerToken}`, origin: 'http://localhost:5455' }
       assert.equal((await f.app.inject({ method: 'POST', url, payload: {}, headers: {
         authorization: `Bearer ${f.memberToken}`, origin: owner.origin } })).statusCode, 403)
@@ -31,7 +31,7 @@ test('payment cancellation uses real session CSRF and live organisation manageme
           throw new UoaBillingError('UOA_BILLING_REAUTH_REQUIRED', 'Renew the signed session.', 401)
         } })
       const renewal = await f.app.inject({ method: 'POST',
-        url: `/api/sms/operations/${op.id}/payment-status`, headers: owner, payload: {} })
+        url: `/api/v1/comms/sms-administration/operations/${op.id}/payment-status`, headers: owner, payload: {} })
       assert.equal(renewal.statusCode, 401, renewal.body)
       assert.equal(calls, 1, 'An expired human assertion must never trigger another machine cancellation')
       assert.equal(f.transport.requests.some((row) => row.method === 'POST' && row.path.includes('IncomingPhoneNumbers')), false)

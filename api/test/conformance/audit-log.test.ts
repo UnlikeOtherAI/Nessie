@@ -34,28 +34,28 @@ const seedAudit = (store: TenantStore) => {
   ])
 }
 
-test('GET /api/audit-log never lists another org\'s entries', async () => {
+test('GET /api/v1/workflows/audit-log never lists another org\'s entries', async () => {
   const store = new TenantStore()
   seedAudit(store)
   const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual((res.json() as { data: unknown[] }).data, [])
   await app.close()
 })
 
-test('GET /api/audit-log/:id 404s on another org\'s entry', async () => {
+test('GET /api/v1/workflows/audit-log/:id 404s on another org\'s entry', async () => {
   const store = new TenantStore()
   seedAudit(store)
   const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: `/api/audit-log/${IDS.auditA}` })
+  const res = await app.inject({ method: 'GET', url: `/api/v1/workflows/audit-log/${IDS.auditA}` })
   assert.equal(res.statusCode, 404)
   await app.close()
 })
 
-test('GET /api/audit-log/verify only walks the caller\'s own chain', async () => {
+test('GET /api/v1/workflows/audit-log/verify only walks the caller\'s own chain', async () => {
   const store = new TenantStore()
   seedAudit(store)
   const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
@@ -63,7 +63,7 @@ test('GET /api/audit-log/verify only walks the caller\'s own chain', async () =>
   // orgB has no audit entries: verification is trivially valid and scans zero
   // rows. Critically it does NOT touch — or leak the tamper state of — orgA's
   // poisoned chain.
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/verify' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/verify' })
   assert.equal(res.statusCode, 200)
   const body = res.json() as { data: { valid: boolean; checkedCount: number } }
   assert.equal(body.data.valid, true)
@@ -74,34 +74,34 @@ test('GET /api/audit-log/verify only walks the caller\'s own chain', async () =>
 // A mistyped date filter used to reach node-postgres as an Invalid Date and
 // answer 500 on the compliance surface; both endpoints now reject it as the
 // caller's error.
-test('GET /api/audit-log?from=banana answers 400, not 500', async () => {
+test('GET /api/v1/workflows/audit-log?from=banana answers 400, not 500', async () => {
   const store = new TenantStore()
   seedAudit(store)
   const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log?from=banana' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log?from=banana' })
   assert.equal(res.statusCode, 400)
   assert.equal((res.json() as { error: { code: string } }).error.code, 'VALIDATION_ERROR')
   await app.close()
 })
 
-test('GET /api/audit-log/summary?to=banana answers 400, not 500', async () => {
+test('GET /api/v1/workflows/audit-log/summary?to=banana answers 400, not 500', async () => {
   const store = new TenantStore()
   seedAudit(store)
   const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/summary?to=banana' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/summary?to=banana' })
   assert.equal(res.statusCode, 400)
   assert.equal((res.json() as { error: { code: string } }).error.code, 'VALIDATION_ERROR')
   await app.close()
 })
 
-test('GET /api/audit-log/summary?groupBy= outside the whitelist answers 400', async () => {
+test('GET /api/v1/workflows/audit-log/summary?groupBy= outside the whitelist answers 400', async () => {
   const store = new TenantStore()
   seedAudit(store)
   const app = makeApp(registerAuditLogRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/summary?groupBy=metadata' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/summary?groupBy=metadata' })
   assert.equal(res.statusCode, 400)
   assert.equal((res.json() as { error: { code: string } }).error.code, 'VALIDATION_ERROR')
   await app.close()
@@ -109,14 +109,14 @@ test('GET /api/audit-log/summary?groupBy= outside the whitelist answers 400', as
 
 // The positive control for the coercion: everything `new Date` accepted before
 // must still parse, and a valid filter still reaches the query.
-test('GET /api/audit-log with a valid date filter still answers 200', async () => {
+test('GET /api/v1/workflows/audit-log with a valid date filter still answers 200', async () => {
   const store = new TenantStore()
   seedAudit(store)
   const app = makeApp(registerAuditLogRoutes, store, localOwner())
 
   const res = await app.inject({
     method: 'GET',
-    url: '/api/audit-log?from=2026-06-01&to=2026-08-01T00:00:00.000Z',
+    url: '/api/v1/workflows/audit-log?from=2026-06-01&to=2026-08-01T00:00:00.000Z',
   })
   assert.equal(res.statusCode, 200)
   await app.close()

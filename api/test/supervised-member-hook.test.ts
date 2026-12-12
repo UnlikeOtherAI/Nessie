@@ -77,17 +77,17 @@ databaseTest('a supervised member is refused what is theirs to ask for, and nobo
     handled.push(`${String(request.headers['x-test-actor'])} ${request.routeOptions.url}`)
     return { reached: true }
   }
-  app.post('/api/agents', reached)
-  app.post('/api/apps/:slug/connect', reached)
-  app.post('/api/team/invitations', reached)
-  app.post('/api/approvals/:approvalId/resolve', reached)
-  app.post('/api/agent-cards/:cardId/respond', reached)
-  app.get('/api/agents', reached)
+  app.post('/api/v1/agents', reached)
+  app.post('/api/v1/integrations/apps/:slug/connect', reached)
+  app.post('/api/v1/identity/team/invitations', reached)
+  app.post('/api/v1/workflows/approvals/:approvalId/resolve', reached)
+  app.post('/api/v1/agents/agent-cards/:cardId/respond', reached)
+  app.get('/api/v1/agents', reached)
   t.after(() => app.close())
   const send = (actor: string, method: 'GET' | 'POST', url: string, payload?: object) =>
     app.inject({ method, url, headers: { 'x-test-actor': actor }, ...(payload ? { payload } : {}) })
 
-  for (const url of ['/api/agents', '/api/apps/gmail/connect', '/api/team/invitations', `/api/approvals/${randomUUID()}/resolve`]) {
+  for (const url of ['/api/v1/agents', '/api/v1/integrations/apps/gmail/connect', '/api/v1/identity/team/invitations', `/api/v1/workflows/approvals/${randomUUID()}/resolve`]) {
     const before = handled.length
     const refused = await send('child', 'POST', url, {})
     assert.equal(refused.statusCode, 403, url)
@@ -98,10 +98,10 @@ databaseTest('a supervised member is refused what is theirs to ask for, and nobo
     assert.equal((await send('inTeamTwo', 'POST', url, {})).statusCode, 200, url)
   }
   // Reading is not refused.
-  assert.equal((await send('child', 'GET', '/api/agents')).statusCode, 200)
+  assert.equal((await send('child', 'GET', '/api/v1/agents')).statusCode, 200)
 
   // A choice in a conversation is the member's to make…
-  const card = `/api/agent-cards/${fixture.cardId}/respond`
+  const card = `/api/v1/agents/agent-cards/${fixture.cardId}/respond`
   assert.equal((await send('child', 'POST', card, { actionKey: 'a' })).statusCode, 200)
   // …a button that runs a prepared call, or Send on a mail draft, is not.
   await prisma.agentCard.update({ where: { id: fixture.cardId }, data: {

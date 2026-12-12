@@ -27,9 +27,9 @@ const unexpected = async (): Promise<never> => { throw new Error('Unexpected fix
 const api = { delete: unexpected, patch: unexpected, post: unexpected,
   get: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path === '/api/local-inference/hosts') return { chatgptAvailable: true,
-      hosts: [{ ...host }], meta: { total: 1 } }
-    if (path === '/api/executors') return [{ id: computerId, label: 'Study Mac', status: 'online',
+    if (path === '/api/v1/inference/local/hosts') return { chatgptAvailable: true,
+      hosts: [{ ...host }] }
+    if (path === '/api/v1/executors') return [{ id: computerId, label: 'Study Mac', status: 'online',
       scope: { kind: 'private', organizationId: '00000000-0000-4000-8000-000000000001' },
       profiles: ['coding_session'], authorizationRevision: 1, viewerAccess: { kind: 'owner' },
       createdAt: '2026-11-11T00:00:00.000Z', updatedAt: '2026-11-11T00:00:00.000Z' }]

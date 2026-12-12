@@ -99,8 +99,8 @@ const room = (id: string, label: string, visibility: 'public' | 'protected') => 
   scope: 'project', teamId: ORG, teamName: 'Engineering', type: 'standard', visibility,
 })
 // The Personal Assistant (`pa`): one row for the organisation, left out of
-// `/api/agents` exactly as the server leaves it out, and read instead from the
-// viewer's own `/api/personal-assistant`, bound only to their own PA conversation.
+// `/api/v1/agents` exactly as the server leaves it out, and read instead from the
+// viewer's own `/api/v1/messaging/personal-assistant`, bound only to their own PA conversation.
 const paConversation = personalAssistantConversation(ORG)
 const channels = [
   room(LEADS_ID, 'leads', 'protected'),
@@ -277,31 +277,31 @@ const get = async (path: string) => {
   const comments = socialCommentGet(url)
   if (comments !== undefined) return comments
   if (scenario.startsWith('sentry') && sentryGet(url, EPIC) !== undefined) return sentryGet(url, EPIC)
-  if (route === '/api/projects' && (params.get('private') === '1' || scenario.startsWith('sentry'))) return [{ id: PROJECT, name: 'Dev' }]
+  if (route === '/api/v1/tasks/projects' && (params.get('private') === '1' || scenario.startsWith('sentry'))) return [{ id: PROJECT, name: 'Dev' }]
   if (scenario.startsWith('issue-triage')) {
-    if (route === '/api/projects') return [{ id: PROJECT, name: 'Kelpie' }]
-    if (route === `/api/projects/${PROJECT}/sources`) return params.get('empty') === '1' ? [] : [{
+    if (route === '/api/v1/tasks/projects') return [{ id: PROJECT, name: 'Kelpie' }]
+    if (route === `/api/v1/tasks/projects/${PROJECT}/sources`) return params.get('empty') === '1' ? [] : [{
       id: '60000000-0000-4000-8000-000000000091', projectId: PROJECT, boardId: BOARD,
       name: 'UnlikeOtherAI/kelpie', provider: 'github', writeMode: 'read_write', healthState: 'active',
       container: { kind: 'repository', owner: 'UnlikeOtherAI', repo: 'kelpie' },
     }]
-    if (route === `/api/projects/${PROJECT}/sources/60000000-0000-4000-8000-000000000091`) return {
+    if (route === `/api/v1/tasks/projects/${PROJECT}/sources/60000000-0000-4000-8000-000000000091`) return {
       id: '60000000-0000-4000-8000-000000000091', name: 'UnlikeOtherAI/kelpie', projectId: PROJECT,
     }
   }
-  if (route === '/api/agents') return agents
-  if (route === '/api/personal-assistant' && scenario === 'pa') {
+  if (route === '/api/v1/agents') return agents
+  if (route === '/api/v1/messaging/personal-assistant' && scenario === 'pa') {
     return { agent: personalAssistant, channel: paConversation, thread: null }
   }
-  if (route === '/api/channels') return channels
-  if (route === `/api/projects/${PROJECT}/boards`) return [board]
-  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/types`) return { types: [typeOf(1, 'Bug', 'bug', '#ef4444'), typeOf(3, 'Epic', 'epic', '#8b5cf6', 'epic')] }
-  if (route === `/api/projects/${PROJECT}/fields`) return []
-  if (route === `/api/tasks/${EPIC.id}/work`) return epicWork
-  if (route === `/api/triggers/${TICKET_TRIGGER}/history`) return history
+  if (route === '/api/v1/messaging/channels') return channels
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return [board]
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/types`) return { types: [typeOf(1, 'Bug', 'bug', '#ef4444'), typeOf(3, 'Epic', 'epic', '#8b5cf6', 'epic')] }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/fields`) return []
+  if (route === `/api/v1/tasks/${EPIC.id}/work`) return epicWork
+  if (route === `/api/v1/workflows/triggers/${TICKET_TRIGGER}/history`) return history
   // The trigger's page: an owner reads the list, its author the one trigger.
-  if (route === '/api/triggers') return [ticketTrigger]
-  if (route === `/api/triggers/${TICKET_TRIGGER}`) return params.get('history') === 'long'
+  if (route === '/api/v1/workflows/triggers') return [ticketTrigger]
+  if (route === `/api/v1/workflows/triggers/${TICKET_TRIGGER}`) return params.get('history') === 'long'
     ? { ...ticketTrigger, type: 'event', name: 'Business Gmail arrivals', description: 'Notify me about business mail.',
       config: { events: ['comms.email.received'] } } : ticketTrigger
   return []
@@ -318,7 +318,7 @@ const put = async (path: string, body: unknown) => {
   if (visibility !== undefined) return visibility
   const email = emailTriggerPut(path, body)
   if (email !== undefined) return email
-  if (path !== `/api/triggers/${TICKET_TRIGGER}`) return { ok: true }
+  if (path !== `/api/v1/workflows/triggers/${TICKET_TRIGGER}`) return { ok: true }
   return {
     ...ticketTrigger,
   }
@@ -346,8 +346,8 @@ const client = {
   post: async (path: string, body: { type: AgentTriggerRecord['type'] } & Record<string, unknown>) => {
     const personal = personalPermissionPost(path, body, fixture.posted)
     if (personal !== undefined) return personal
-    if (path === `/api/knowledge-base/projects/${PROJECT}/documents`) return spaces[0]
-    if (path === `/api/projects/${PROJECT}/boards/${BOARD}/project-manager`) {
+    if (path === `/api/v1/knowledge/projects/${PROJECT}/documents`) return spaces[0]
+    if (path === `/api/v1/messaging/projects/${PROJECT}/boards/${BOARD}/project-manager`) {
       fixture.posted.push({ body, path })
       return { agentId: AGENT_ID, channel: channels[0], threadId: TICKET_TRIGGER }
     }
@@ -419,7 +419,7 @@ const workflowTemplates = scenario.startsWith('workflow') ? [{ id: 'tpl', name: 
 
 const WorkflowScenario = () => {
   const runsList = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
-    path: `/api/workflow-installations/${installation.id}/runs`,
+    path: `/api/v1/workflows/workflow-installations/${installation.id}/runs`,
     paramPrefix: 'runs-', queryKey: ['fixture-workflow-runs', installation.id] })
   return <div className="p-6"><WorkflowInstallationDetail canManageTriggers runsList={runsList}
     installation={workflowInstallations[0]!} onSelectRun={() => {}}

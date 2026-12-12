@@ -10,8 +10,8 @@ import { z } from 'zod'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { customerCommsKeys } from './keys'
 
-const endpointPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}`
-const connectPath = (id: string) => `/api/comms/meta/connect/${encodeURIComponent(id)}`
+const endpointPath = (id: string) => `/api/v1/comms/endpoints/${encodeURIComponent(id)}`
+const connectPath = (id: string) => `/api/v1/comms/meta/connect/${encodeURIComponent(id)}`
 const RepliesSchema = z.object({
   repliesEnabled: z.boolean(),
   status: z.enum(['active', 'read_only', 'disconnected']),
@@ -21,13 +21,13 @@ const DisconnectedSchema = z.object({ disconnected: z.literal(true) })
 export const useCommsMetaStatus = (enabled = true) =>
   useApiQuery({
     enabled,
-    queryFn: async (api) => CommsMetaStatusSchema.parse(await api.get('/api/comms/meta/status')),
+    queryFn: async (api) => CommsMetaStatusSchema.parse(await api.get('/api/v1/comms/meta/status')),
     queryKey: customerCommsKeys.metaStatus(),
   })
 
 export const useStartCommsMetaConnect = () =>
   useApiMutation({
-    mutationFn: async (api) => CommsMetaConnectStartResponseSchema.parse(await api.post('/api/comms/meta/connect', {})),
+    mutationFn: async (api) => CommsMetaConnectStartResponseSchema.parse(await api.post('/api/v1/comms/meta/connect', {})),
     onError: () => undefined,
   })
 

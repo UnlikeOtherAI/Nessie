@@ -98,7 +98,7 @@ const rowOf = (row: typeof SESSIONS[number]) => {
 const delivered = new Set<string>()
 const answer = (url: string, init?: RequestInit): unknown => {
   // No ticket is being developed in the demo: the pictures are of the coding sessions.
-  if (url.startsWith('/api/dev/work')) return { data: { items: [], other: [], nextCursor: null } }
+  if (url.startsWith('/api/v1/executors/dev/work')) return { data: { items: [], other: [], nextCursor: null } }
   if (url.includes('/actions')) {
     const body = init?.body ? JSON.parse(String(init.body)) as { id: string } : null
     if (body) {
@@ -109,7 +109,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
     if (delivered.delete(id)) requests = requests.map((request) => ({ ...request, status: 'answered' }))
     return { data: { id, state: 'accepted', code: 'input_queued' } }
   }
-  if (url.startsWith('/api/executor-sessions')) {
+  if (url.startsWith('/api/v1/executors/executor-sessions')) {
     const rows = SESSIONS.map(rowOf)
     return { data: rows, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length } }
   }
@@ -135,7 +135,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
   }
   if (url.includes('/monitor')) return { data: { online: true, stale: false, subscriptionsVisible: false, snapshot: null } }
   if (url.includes('/access')) return { data: { canManage: false, executorId: BUILD_MAC } }
-  if (url.startsWith('/api/executors')) return { data: COMPUTERS }
+  if (url.startsWith('/api/v1/executors')) return { data: COMPUTERS }
   throw new Error(`Development docs fixture has no answer for ${url}`)
 }
 

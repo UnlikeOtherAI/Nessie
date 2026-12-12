@@ -4,7 +4,7 @@ import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
 /**
  * Instance-level login branding.
  *
- * The unauthenticated sign-in screen (`GET /api/brand/logo`) is instance state:
+ * The unauthenticated sign-in screen (`GET /api/v1/identity/brand/logo`) is instance state:
  * it is shown to everybody reaching the deployment, whatever organisation they
  * belong to. Which organisation's mark it carries is therefore an instance
  * operator's decision, not an org admin's — the same reasoning, and the same

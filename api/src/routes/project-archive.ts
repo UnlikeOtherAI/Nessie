@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { canModifyProject, mapProjectRecord, projectCountsInclude } from '@nessie/team-admin'
 import { isAdminActor } from '@nessie/schemas'
@@ -10,10 +11,10 @@ import type { RouteDeps } from './types.js'
 /** Archive changes availability for writing, never the project's audience. */
 export const registerProjectArchiveRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   for (const action of ['archive', 'restore'] as const) {
-    app.post(`/api/projects/:projectId/${action}`, async (request, reply) => {
+    app.post(`/api/v1/tasks/projects/:projectId/${action}`, async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)
       if (!actor) return reply
-      const { projectId } = request.params as { projectId: string }
+      const { projectId } = routeParams(request.params, 'projectId')
       // Restoration uses the same membership entitlement as archiving, without
       // the ordinary write check that intentionally refuses archived projects.
       const viewer = { organizationId: actor.tenant.organizationId,

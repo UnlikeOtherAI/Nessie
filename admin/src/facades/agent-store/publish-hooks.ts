@@ -14,9 +14,9 @@ import type {
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { agentStoreKeys } from './keys'
 
-const agentPath = (agentId: string | undefined): string => `/api/agents/${encodeURIComponent(agentId ?? '')}`
+const agentPath = (agentId: string | undefined): string => `/api/v1/agents/${encodeURIComponent(agentId ?? '')}`
 const versionPath = (versionId: string | undefined): string =>
-  `/api/agent-store/versions/${encodeURIComponent(versionId ?? '')}`
+  `/api/v1/agents/agent-store/versions/${encodeURIComponent(versionId ?? '')}`
 
 export const useAgentStorePublication = (agentId: string | undefined, enabled = true) =>
   useApiQuery<AgentStorePublication>({
@@ -37,14 +37,14 @@ export const useAgentStoreInventory = (agentId: string | undefined, enabled: boo
 export const usePublishableAgents = (enabled: boolean) =>
   useApiQuery<AgentStorePublishableAgentsResponse>({
     enabled,
-    path: '/api/agent-store/publishable-agents',
+    path: '/api/v1/agents/agent-store/publishable-agents',
     queryKey: agentStoreKeys.publishableAgents,
   })
 
 export const useMyAgentListings = (enabled: boolean) =>
   useApiQuery<AgentStoreMineResponse>({
     enabled,
-    path: '/api/agent-store/mine',
+    path: '/api/v1/agents/agent-store/mine',
     queryKey: agentStoreKeys.mine,
   })
 
@@ -143,7 +143,7 @@ export const useWithdrawAgentListing = (slug: string) =>
   useApiMutation({
     waitForInvalidation: true,
     invalidate: [agentStoreKeys.all],
-    mutationFn: (api) => api.post(`/api/agent-store/listings/${encodeURIComponent(slug)}/withdraw`, {}),
+    mutationFn: (api) => api.post(`/api/v1/agents/agent-store/listings/${encodeURIComponent(slug)}/withdraw`, {}),
   })
 
 export const useRemoveAgentListing = (slug: string) =>
@@ -151,5 +151,5 @@ export const useRemoveAgentListing = (slug: string) =>
     waitForInvalidation: true,
     invalidate: [agentStoreKeys.all],
     mutationFn: (api, reason: string) =>
-      api.post(`/api/agent-store/listings/${encodeURIComponent(slug)}/remove`, { reason }),
+      api.post(`/api/v1/agents/agent-store/listings/${encodeURIComponent(slug)}/remove`, { reason }),
   })

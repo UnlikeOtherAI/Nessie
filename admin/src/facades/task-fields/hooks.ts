@@ -14,7 +14,7 @@ export const useTaskFields = (projectId?: string) =>
   useApiQuery<TaskFieldDefinitionRecord[]>({
     enabled: Boolean(projectId),
     keepPrevious: true,
-    path: `/api/projects/${projectId}/fields`,
+    path: `/api/v1/tasks/projects/${projectId}/fields`,
     queryKey: projectKeys.fields(projectId ?? ''),
   })
 
@@ -27,7 +27,7 @@ export const useCreateTaskField = (projectId: string) =>
     showOnCard?: boolean
   }>({
     invalidate: [projectKeys.fields(projectId), taskKeys.all],
-    mutationFn: (api, input) => api.post(`/api/projects/${projectId}/fields`, input),
+    mutationFn: (api, input) => api.post(`/api/v1/tasks/projects/${projectId}/fields`, input),
   })
 
 export const useUpdateTaskField = (projectId: string) =>
@@ -40,11 +40,11 @@ export const useUpdateTaskField = (projectId: string) =>
     position?: number
   }>({
     invalidate: [projectKeys.fields(projectId), taskKeys.all],
-    mutationFn: (api, { id, ...body }) => api.patch(`/api/projects/${projectId}/fields/${id}`, body),
+    mutationFn: (api, { id, ...body }) => api.patch(`/api/v1/tasks/projects/${projectId}/fields/${id}`, body),
   })
 
 export const useDeleteTaskField = (projectId: string) =>
   useApiMutation<{ ok: true }, string>({
     invalidate: [projectKeys.fields(projectId), taskKeys.all],
-    mutationFn: (api, fieldId) => api.delete(`/api/projects/${projectId}/fields/${fieldId}`),
+    mutationFn: (api, fieldId) => api.delete(`/api/v1/tasks/projects/${projectId}/fields/${fieldId}`),
   })

@@ -69,7 +69,7 @@ No surface works it out from a status and a missing next run.
   to-do template's schedule link all call it. `canRunTriggerNow` refuses a done
   one-off: the fire route takes only an enabled, active trigger, so the button
   would work for an agent-made one-off and be refused for an editor-made one.
-- **Automations.** `GET /api/triggers?index=1&status=done` lists them; `active`
+- **Automations.** `GET /api/v1/workflows/triggers?index=1&status=done` lists them; `active`
   and `paused` leave them out.
 - **The agent.** `list_scheduled_tasks` reports `done`, `agent_trigger_list`
   reports `status=done`.
@@ -80,12 +80,12 @@ No surface works it out from a status and a missing next run.
 conversation's Triggers tab and the dashboard designer's schedule list.
 
 - **Live triggers the reader can see are shown on top.** `GET
-  /api/agents/:agentId/triggers?state=live`, with its activity read
+  /api/v1/workflows/agents/:agentId/triggers?state=live`, with its activity read
   (`…/triggers/activity?state=live`) covering the same rows.
 - **Done one-offs sit under the live schedules, one line each**: name, when it
   ran, how the run ended. A row opens the trigger's own page, which holds what
   it was told to do and its deliveries; **Edit** there gives it a new time.
-- **Done rows are paged on the server.** `GET /api/agents/:agentId/triggers/done`
+- **Done rows are paged on the server.** `GET /api/v1/workflows/agents/:agentId/triggers/done`
   takes the shared pagination query (`limit`, `cursor`, `direction`) plus
   `threadId`, which a conversation's Triggers tab sends, and answers
   `{ trigger, lastOutcome }` rows newest first with a total. The outcome rides

@@ -25,12 +25,12 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
     ownerUserId: userId, createdByUserId: userId, organizationId, teamId } })
   const thread = await prisma.thread.create({ data: { channelId } })
   const config = { cron: '0 9 * * 3', timezone: 'Europe/London' }
-  const created = await app.inject({ method: 'POST', url: `/api/agents/${agentId}/triggers`,
+  const created = await app.inject({ method: 'POST', url: `/api/v1/workflows/agents/${agentId}/triggers`,
     payload: { type: 'scheduled', visibility: 'private', name: 'Calendar count',
       targetThreadId: thread.id, config } })
   assert.equal(created.statusCode, 201, created.body)
   const id = created.json().data.id as string
-  const url = `/api/triggers/${id}/weekly-projection`
+  const url = `/api/v1/workflows/triggers/${id}/weekly-projection`
   const review = async () => {
     const response = await app.inject({ method: 'GET', url })
     assert.equal(response.statusCode, 200, response.body)

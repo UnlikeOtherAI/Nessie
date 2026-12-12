@@ -12,8 +12,8 @@ export const useOpenGlobalAgentHome = (board?: { projectId: string; boardId: str
     mutationFn: (apiClient, slug) =>
       apiClient.post<GlobalAgentHomeResponse>(
         board
-          ? `/api/projects/${board.projectId}/boards/${board.boardId}/project-manager`
-          : `/api/global-agents/${slug}/home`,
+          ? `/api/v1/messaging/projects/${board.projectId}/boards/${board.boardId}/project-manager`
+          : `/api/v1/messaging/global-agents/${slug}/home`,
       ),
     onSuccess: (response, _slug, { queryClient }) => {
       queryClient.setQueryData<ChannelRecord[] | undefined>(

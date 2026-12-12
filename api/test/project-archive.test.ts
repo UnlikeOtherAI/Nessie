@@ -39,7 +39,7 @@ databaseTest('project archive routes preserve content and shared datasets, enfor
   const viewer = { organizationId: organization.id, teamId: team.id, userId: owner.id, isOrganizationAdmin: false }
   const app = Fastify()
   registerProjectArchiveRoutes(app, { prisma, requireActorContext: actor } as unknown as RouteDeps)
-  const call = (action: string) => app.inject({ method: 'POST', url: `/api/projects/${project.id}/${action}` })
+  const call = (action: string) => app.inject({ method: 'POST', url: `/api/v1/tasks/projects/${project.id}/${action}` })
   try {
     const source = await prisma.dashboardDataSource.create({ data: { organizationId: organization.id, teamId: team.id,
       name: 'Shared metrics', kind: 'http', origin: 'https://metrics.example.test', path: '/data', transform: 'items',

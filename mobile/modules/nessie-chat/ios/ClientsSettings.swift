@@ -79,7 +79,7 @@ private struct SettingsTracking: View {
   let api: ChatAPI
   @StateObject private var request = SettingsRequest()
   @State private var settings = ChatValue.null
-  private let path = "/api/comms/outbox/tracking"
+  private let path = "/api/v1/comms/outbox/tracking"
   var body: some View {
     Form {
       if settings != .null {

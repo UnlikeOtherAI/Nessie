@@ -64,8 +64,8 @@ export const refreshPersonDirectory = (
       }])
       if (!isCurrentTeamContent(content)) return
       try {
-        const path = event.source === 'local' ? `/api/users/${encodeURIComponent(event.id)}/directory`
-          : `/api/users/by-subject/${encodeURIComponent(event.id)}`
+        const path = event.source === 'local' ? `/api/v1/identity/users/${encodeURIComponent(event.id)}/directory`
+          : `/api/v1/identity/users/by-subject/${encodeURIComponent(event.id)}`
         const person = await api.get(path, UserRecordSchema)
         if (!isCurrentTeamContent(content)) return
         latest = person

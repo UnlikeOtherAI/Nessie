@@ -157,7 +157,7 @@ const pressCard = async (prisma: PrismaClient, seed: Seed): Promise<WsScope[][]>
   const response = await app.inject({
     method: 'POST',
     payload: { actionKey: 'approve' },
-    url: `/api/agent-cards/${seed.cardId}/respond`,
+    url: `/api/v1/agents/agent-cards/${seed.cardId}/respond`,
   })
   assert.equal(response.statusCode, 200, response.body)
   await app.close()

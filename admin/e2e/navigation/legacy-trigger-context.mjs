@@ -45,9 +45,9 @@ try {
     }, { incoming })
     await context.route('**/api/**', async (route) => {
       const path = new URL(route.request().url()).pathname
-      if (path === '/api/triggers') return route.fulfill({ json: { data: [trigger] } })
-      if (path === `/api/triggers/${triggerId}`) return route.fulfill({ json: { data: trigger } })
-      if (path.startsWith(`/api/triggers/${triggerId}/`)) return route.fulfill({
+      if (path === '/api/v1/workflows/triggers') return route.fulfill({ json: { data: [trigger] } })
+      if (path === `/api/v1/workflows/triggers/${triggerId}`) return route.fulfill({ json: { data: trigger } })
+      if (path.startsWith(`/api/v1/workflows/triggers/${triggerId}/`)) return route.fulfill({
         json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } },
       })
       return fixture.respond(route)

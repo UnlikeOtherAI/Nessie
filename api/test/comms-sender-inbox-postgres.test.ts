@@ -48,7 +48,7 @@ databaseTest('only unreplied is a positive filter before sender grouping and pre
     registerCustomerCommsConversationRoutes(app, commsRouteDeps(fixture, memberId))
     try {
       const list = async (query: string) => {
-        const response = await app.inject({ method: 'GET', url: `/api/comms/conversations?view=mine&${query}` })
+        const response = await app.inject({ method: 'GET', url: `/api/v1/comms/conversations?view=mine&${query}` })
         assert.equal(response.statusCode, 200, response.body)
         return response.json().data.conversations as Array<{ id: string; conversationCount?: number }>
       }

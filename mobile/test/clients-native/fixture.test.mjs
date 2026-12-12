@@ -69,7 +69,7 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.deepEqual(await reportGrant({ ...grant, apiOrigin: 'https://unrelated.invalid' }), [])
   assert.deepEqual(await reportGrant(grant), ['/comms/dashboard'])
   await t.test('a Dashboard retry recovers exactly one team-scoped native queue failure', async () => {
-    const queue = origin + '/api/comms/overview/queue?tab=open&teamId=' + me.context.teamId
+    const queue = origin + '/api/v1/comms/overview/queue?tab=open&teamId=' + me.context.teamId
     const status = (url, headers) => new Promise((resolve, reject) => {
       get(url, { headers }, response => {
         response.resume()
@@ -84,10 +84,10 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
     const state = await (await fetch(origin + '/__clients-fixture')).json()
     assert.equal(state.dashboardQueueReads, 2)
   })
-  const queue = await read('/api/comms/overview/queue')
-  const inbox = await read('/api/comms/conversations')
+  const queue = await read('/api/v1/comms/overview/queue')
+  const inbox = await read('/api/v1/comms/conversations')
   assert.ok(inbox.conversations.some(row => row.id === queue.rows[0].id))
-  const path = '/api/comms/conversations/' + queue.rows[0].id
+  const path = '/api/v1/comms/conversations/' + queue.rows[0].id
   const reader = await read(path)
   const latest = reader.messages.find(row => row.body === 'Fixture receipt ' + marker)
   const reply = { expectedRevision: reader.conversation.revision, expectedSendFenceRevision: reader.conversation.sendFenceRevision,
@@ -101,16 +101,16 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.equal((await read(path)).messages.filter(row => row.body === reply.body).length, 1)
   assert.equal((await send(reply)).status, 409)
   assert.equal((await control('deny-forms')).replies, 1)
-  assert.equal((await fetch(origin + '/api/comms/contact-forms', { headers: { authorization } })).status, 403)
+  assert.equal((await fetch(origin + '/api/v1/comms/contact-forms', { headers: { authorization } })).status, 403)
   await control('allow-forms')
-  assert.equal((await read('/api/comms/contact-forms')).forms[0].name, 'Studio enquiries')
-  assert.equal((await read('/api/comms/contacts')).rows[0].record.displayName, 'Casey Morgan')
-  assert.equal((await read('/api/calendar/team-week?from=2026-11-02&to=2026-11-09')).people[0].userId, me.user.id)
-  assert.equal((await read('/api/comms/newsletter/settings')).postalAddress, 'Studio House')
-  assert.equal((await read('/api/comms/outbox/lifecycle')).stages[1].label, 'Waiting for a reply')
-  const mailAccounts = await read('/api/mail/accounts')
+  assert.equal((await read('/api/v1/comms/contact-forms')).forms[0].name, 'Studio enquiries')
+  assert.equal((await read('/api/v1/comms/contacts')).rows[0].record.displayName, 'Casey Morgan')
+  assert.equal((await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')).people[0].userId, me.user.id)
+  assert.equal((await read('/api/v1/comms/newsletter/settings')).postalAddress, 'Studio House')
+  assert.equal((await read('/api/v1/comms/outbox/lifecycle')).stages[1].label, 'Waiting for a reply')
+  const mailAccounts = await read('/api/v1/comms/mail/accounts')
   assert.deepEqual(mailAccounts.map(account => account.id), Object.values(mailAccountIds))
-  assert.equal((await read(`/api/mail/accounts/gmail/${mailAccountIds.gmail}/threads`)).items[0].subject, 'Launch checklist')
+  assert.equal((await read(`/api/v1/comms/mail/accounts/gmail/${mailAccountIds.gmail}/threads`)).items[0].subject, 'Launch checklist')
   const http = { read, control, state: async () => (await fetch(origin + '/__clients-fixture')).json(),
     request: (path, method = 'GET', body) => fetch(origin + path, {
       method, headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify(body),

@@ -14,7 +14,7 @@ export const createT3CatalogTransport = (api: ApiClient, context: TeamContentCon
     try {
       // ApiClient.get has no wire cancellation option. Retire both late success
       // and late failure locally; do not introduce an alternative fetch path.
-      const result = await api.get(withQueryParams('/api/executor-sessions/catalog/t3', {
+      const result = await api.get(withQueryParams('/api/v1/executors/executor-sessions/catalog/t3', {
         executorId: input.executorId,
         environmentId: input.environmentId,
         view: input.view,

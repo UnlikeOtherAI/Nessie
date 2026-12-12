@@ -11,7 +11,7 @@ struct GeminiCredential {
 
 /// What the server decided this call sounds like and may do.
 ///
-/// All of it comes from `POST /api/voice/sessions`: the voice is the agent's,
+/// All of it comes from `POST /api/v1/messaging/voice/sessions`: the voice is the agent's,
 /// the instruction is assembled server-side, the declarations are the assembled
 /// toolset, and the seed is a role-preserving slice of the DM. Nothing here is
 /// a client choice.

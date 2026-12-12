@@ -108,7 +108,7 @@ private struct ChatComputerChoice: Identifiable {
     let project = context.channel["projectId"].text
     if !project.isEmpty { body["projectId"] = project }
     do {
-      let answer = try await api.get("/api/executor-availability", "POST", body)
+      let answer = try await api.get("/api/v1/executors/executor-availability", "POST", body)
       try Task.checkCancellation()
       let eligible = answer["candidates"].items.compactMap { entry -> ChatComputerChoice? in
         let keys = entry["operationKeys"].items.map(\.text)
@@ -133,7 +133,7 @@ private struct ChatComputerChoice: Identifiable {
     defer { launching = false }
     do {
       try await api.get(
-        "/api/threads/" + context.thread + "/executor-runs", "POST",
+        "/api/v1/executors/threads/" + context.thread + "/executor-runs", "POST",
         ["agentId": agentID, "candidateHandle": handle,
          "content": instruction.trimmingCharacters(in: .whitespacesAndNewlines), "operationKeys": operation.keys])
       done(true)

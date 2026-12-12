@@ -30,7 +30,7 @@ export type UoaCallTrace = {
 export type RequestTiming = {
   /** The UOA origin, e.g. `https://authentication.unlikeotherai.com`; outbound calls to it count as `uoa`. */
   readonly uoaOrigin: string | null
-  /** The route pattern, e.g. `/api/channels/:id`, never the concrete URL. */
+  /** The route pattern, e.g. `/api/v1/messaging/channels/:id`, never the concrete URL. */
   readonly route: string | undefined
   readonly method: string
   /** Time spent in the auth gate (`preHandler`), including its own UOA and database work. */

@@ -8,7 +8,7 @@ import { searchSafeRunSql } from '@nessie/runtime'
  *
  * The ranked shared search (`ticket-search-generator.ts`) and the structural
  * ticket list (`searchProjectTasks`, behind `ticket_search`,
- * `nessie_task_search`, `GET /api/tasks/search` and the pickers) both read
+ * `nessie_task_search`, `GET /api/v1/tasks/search` and the pickers) both read
  * these fragments, so a ticket matches the same words wherever it is looked
  * for. Every fragment carries the admission in its own `WHERE`, before any
  * ordering or limit. An agent or MCP search matches any word and ranks by

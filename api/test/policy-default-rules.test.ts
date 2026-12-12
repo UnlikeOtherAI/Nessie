@@ -147,7 +147,7 @@ test('the delete route answers a protected default with 409 and its reason', asy
     requireSuperAdmin: async () => true,
   } as unknown as Parameters<typeof registerPolicyRoutes>[1])
   try {
-    const response = await app.inject({ method: 'DELETE', url: '/api/policy/rules/rule-1' })
+    const response = await app.inject({ method: 'DELETE', url: '/api/v1/workflows/policy/rules/rule-1' })
     assert.equal(response.statusCode, 409)
     assert.equal(JSON.parse(response.body).error.code, 'POLICY_RULE_PROTECTED')
   } finally {

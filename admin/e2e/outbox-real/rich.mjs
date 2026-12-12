@@ -36,10 +36,10 @@ export const exerciseRichOutbox = async ({
     provider: 'email', address: mailbox.address, label: mailbox.label, monitorUserId: userId,
     grants: { create: { userId, role: 'manager', grantedByUserId: userId } },
   } })
-  await change(`/api/comms/endpoints/${endpoint.id}/agents/${agent.id}`, { mode: 'on_request' }, 'PUT', token)
+  await change(`/api/v1/comms/endpoints/${endpoint.id}/agents/${agent.id}`, { mode: 'on_request' }, 'PUT', token)
   const form = new FormData()
   form.append('file', new Blob([Buffer.from(PNG, 'base64')], { type: 'image/png' }), 'brewery.png')
-  const uploaded = await fetch(`${API_URL}/api/uploads`, {
+  const uploaded = await fetch(`${API_URL}/api/v1/knowledge/uploads`, {
     method: 'POST', headers: { authorization: `Bearer ${token}`, origin: ADMIN_URL }, body: form,
   })
   assert.equal(uploaded.status, 201, await uploaded.clone().text())

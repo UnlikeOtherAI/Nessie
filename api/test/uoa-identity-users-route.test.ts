@@ -120,7 +120,7 @@ const makeApp = async (options: AppOptions = {}) => {
 
 test('bound owner receives only UOA-authorized identities with product extensions', async () => {
   const fixture = await makeApp()
-  const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
+  const response = await fixture.app.inject({ method: 'GET', url: '/api/v1/identity/users' })
 
   assert.equal(response.statusCode, 200)
   assert.deepEqual(fixture.calls(), { directory: 1, users: 1 })
@@ -174,7 +174,7 @@ test('bound member receives the directory view of every colleague', async () => 
       },
     ],
   })
-  const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
+  const response = await fixture.app.inject({ method: 'GET', url: '/api/v1/identity/users' })
 
   assert.equal(response.statusCode, 200)
   assert.deepEqual(fixture.calls(), { directory: 1, users: 1 })
@@ -216,7 +216,7 @@ test('unbound member gets active colleagues without management fields', async ()
       },
     ],
   })
-  const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
+  const response = await fixture.app.inject({ method: 'GET', url: '/api/v1/identity/users' })
 
   assert.equal(response.statusCode, 200)
   const data = response.json().data as Array<Record<string, unknown>>
@@ -237,7 +237,7 @@ test('unbound owner keeps the management record', async () => {
     organizationMembers: [{ deactivatedAt: timestamp, role: 'member' }],
   }
   const fixture = await makeApp({ externalId: null, users: [unboundUser, deactivated] })
-  const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
+  const response = await fixture.app.inject({ method: 'GET', url: '/api/v1/identity/users' })
 
   assert.equal(response.statusCode, 200)
   const data = response.json().data as Array<Record<string, unknown>>
@@ -249,7 +249,7 @@ test('unbound owner keeps the management record', async () => {
 
 test('bound organization requires a current UOA identity', async () => {
   const fixture = await makeApp({ hasIdentity: false })
-  const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
+  const response = await fixture.app.inject({ method: 'GET', url: '/api/v1/identity/users' })
 
   assert.equal(response.statusCode, 403)
   assert.equal(response.json().error.code, 'UOA_SESSION_REQUIRED')
@@ -271,7 +271,7 @@ for (const failure of [
 ]) {
   test(`upstream ${failure.status} never falls back to local identities`, async () => {
     const fixture = await makeApp({ directoryList: async () => { throw failure.error } })
-    const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
+    const response = await fixture.app.inject({ method: 'GET', url: '/api/v1/identity/users' })
 
     assert.equal(response.statusCode, failure.status)
     assert.equal(response.json().error.code, failure.code)
@@ -282,7 +282,7 @@ for (const failure of [
 
 test('a missing stable subject returns a migration error', async () => {
   const fixture = await makeApp({ users: [boundUser(null)] })
-  const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
+  const response = await fixture.app.inject({ method: 'GET', url: '/api/v1/identity/users' })
 
   assert.equal(response.statusCode, 409)
   assert.equal(response.json().error.code, 'UOA_IDENTITY_MAPPING_REQUIRED')
@@ -292,7 +292,7 @@ test('a missing stable subject returns a migration error', async () => {
 
 test('an unbound organization retains the local directory path', async () => {
   const fixture = await makeApp({ externalId: null, users: [unboundUser] })
-  const response = await fixture.app.inject({ method: 'GET', url: '/api/users' })
+  const response = await fixture.app.inject({ method: 'GET', url: '/api/v1/identity/users' })
 
   assert.equal(response.statusCode, 200)
   assert.equal(response.json().data[0].displayName, unboundUser.displayName)

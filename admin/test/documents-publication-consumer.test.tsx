@@ -58,8 +58,8 @@ test('the owning publication callback and sharing hook retain exact version and 
     await act(async () => { click('Publish reviewed version'); await flush() })
     await act(async () => { click('Share reviewed body'); await flush() })
     assert.deepEqual(writes, [
-      { path: `/api/knowledge-base/pages/${pageId}/publish`, body: { expectedVersionId: versionId } },
-      { path: `/api/knowledge-base/pages/${pageId}/project-body-disclosure`, body: {
+      { path: `/api/v1/knowledge/pages/${pageId}/publish`, body: { expectedVersionId: versionId } },
+      { path: `/api/v1/knowledge/pages/${pageId}/project-body-disclosure`, body: {
         versionId, projectId, contentHash: review.contentHash, basisHash: review.basisHash } },
     ])
     assert.equal(review.body, 'Published words only')

@@ -1,3 +1,4 @@
+import type { ApiSectionName } from '../contracts/api-sections.js'
 import { reconcileParkedCards } from '@nessie/worker/parked-card'
 import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-recovery.js'
 import { createMaintenanceTimers } from './maintenance-timers.js'
@@ -178,19 +179,23 @@ export const startApiMaintenance = (
   fileService?: FileService,
   humanAuthority?: HumanAuthorityAdmission,
   effects?: ApprovalEffectServices,
+  sections: ReadonlySet<ApiSectionName> | null = null,
 ): (() => Promise<void>) => {
   const timers = createMaintenanceTimers()
-  timers.every(15_000, async () => {
+  const schedule = (owner: ApiSectionName, ms: number, run: () => Promise<void>) => {
+    if (!sections || sections.has(owner)) timers.every(ms, run)
+  }
+  schedule('executors', 15_000, async () => {
     await withSweepLock(lockPool, 'api-maintenance:t3-broker', () => sweepT3Broker(prisma))
   })
-  timers.every(60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
-  timers.every(60_000, () => runRecoverySweep(prisma, lockPool, humanAuthority, effects))
-  timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime, humanAuthority))
-  timers.every(5 * 60_000, () => runRefreshCredentialSweep(prisma, lockPool))
-  timers.every(5 * 60_000, () => runPushSurfaceSweep(prisma, lockPool))
-  timers.every(5 * 60_000, () => runLocalInferenceTransportSweep(prisma, lockPool))
-  timers.every(60_000, () => runCustomerImportSweep(prisma, lockPool))
-  timers.every(5 * 60_000, () => runExecutorPairingCodeSweep(prisma, lockPool))
-  timers.every(60 * 60_000, () => runAgentAuthorizationSweep(prisma, lockPool))
+  schedule('workflows', 60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
+  schedule('workflows', 60_000, () => runRecoverySweep(prisma, lockPool, humanAuthority, effects))
+  schedule('agents', 60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime, humanAuthority))
+  schedule('identity', 5 * 60_000, () => runRefreshCredentialSweep(prisma, lockPool))
+  schedule('identity', 5 * 60_000, () => runPushSurfaceSweep(prisma, lockPool))
+  schedule('inference', 5 * 60_000, () => runLocalInferenceTransportSweep(prisma, lockPool))
+  schedule('comms', 60_000, () => runCustomerImportSweep(prisma, lockPool))
+  schedule('executors', 5 * 60_000, () => runExecutorPairingCodeSweep(prisma, lockPool))
+  schedule('integrations', 60 * 60_000, () => runAgentAuthorizationSweep(prisma, lockPool))
   return timers.stop
 }

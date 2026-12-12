@@ -197,7 +197,7 @@ export const listAgentModelTierOffers = async (
 }
 
 /**
- * `GET /api/inference/tiers`: the tiers one team's people may pick, in order,
+ * `GET /api/v1/inference/tiers`: the tiers one team's people may pick, in order,
  * in the team's place, each with who may choose it and whether the person
  * asking may; where the place comes from; and its regional surcharge.
  */

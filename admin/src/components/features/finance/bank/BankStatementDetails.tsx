@@ -77,7 +77,7 @@ export function BankStatementDetails({ id, accountId, proposalId }: {
               onClick={() => {
                 if (!query.canUse()) return
                 setProblem(undefined)
-                void downloadAuthedPath('/api/finance/cash/statements/' + id + '/original',
+                void downloadAuthedPath('/api/v1/finance/cash/statements/' + id + '/original',
                   statement.filename!, session?.token ?? null).catch(setProblem)
               }}>{t('bank.download')}</Button> : null}
           </Section>

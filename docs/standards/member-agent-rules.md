@@ -61,8 +61,8 @@ changes themselves are `addGuidanceLine`, `updateGuidanceLine`,
 `removeGuidanceLine`, `setMemberAgentHours` and `setMemberAllowedAgents`
 (`member-agent-rules-changes.ts`), called by the routes and by the Personal
 Assistant tool alike. `writeScopedSetting` refuses both keys
-(`RESERVED_SETTING`), `PUT /api/settings/scoped/:key` answers `400
-SETTING_KEY_RESERVED`, and `GET /api/settings/scoped` answers `403` for them:
+(`RESERVED_SETTING`), `PUT /api/v1/workflows/settings/scoped/:key` answers `400
+SETTING_KEY_RESERVED`, and `GET /api/v1/workflows/settings/scoped` answers `403` for them:
 the member they are for must never read the guidance. A malformed value reads
 as no rules.
 
@@ -72,15 +72,15 @@ whole at each run's admission in the same query as their supervision
 
 ## Routes
 
-- `GET|POST /api/people/:userId/guidance`, `PATCH|DELETE
-  /api/people/:userId/guidance/:lineId` (`api/src/routes/member-guidance.ts`).
-- `GET|POST /api/supervision/guidance`, `PATCH|DELETE
-  /api/supervision/guidance/:lineId`: the selected team's admins only.
-- `GET|PUT /api/people/:userId/agent-hours` (`{ hours: AgentHours | null }`)
-  and `GET|PUT /api/people/:userId/allowed-agents` (`{ agentIds }`;
+- `GET|POST /api/v1/identity/people/:userId/guidance`, `PATCH|DELETE
+  /api/v1/identity/people/:userId/guidance/:lineId` (`api/src/routes/member-guidance.ts`).
+- `GET|POST /api/v1/identity/supervision/guidance`, `PATCH|DELETE
+  /api/v1/identity/supervision/guidance/:lineId`: the selected team's admins only.
+- `GET|PUT /api/v1/identity/people/:userId/agent-hours` (`{ hours: AgentHours | null }`)
+  and `GET|PUT /api/v1/identity/people/:userId/allowed-agents` (`{ agentIds }`;
   `409 MEMBER_NOT_SUPERVISED` for a non-empty list on an unsupervised member)
   (`api/src/routes/member-agent-hours.ts`).
-- `GET /api/channels/:channelId/supervision` gains `guidanceForYou`: whether
+- `GET /api/v1/identity/channels/:channelId/supervision` gains `guidanceForYou`: whether
   an agent bound to this room follows guidance written for the caller. That it
   exists, and nothing of what it says.
 
@@ -152,10 +152,10 @@ nothing until they are supervised again. Enforced on the server:
 
 - **What they can pick.** `prepareAgentEntitlementScope` (`agent-list.ts`) sets
   `allowedAgentIds` on the entitlement scope and `buildAgentEntitlementWhere`
-  narrows to it, so `GET /api/agents`, the paged index, an agent's own page, the
+  narrows to it, so `GET /api/v1/agents`, the paged index, an agent's own page, the
   pickers built on them and the `agent_list` tool never offer another agent.
-- **Opening or starting a conversation.** `POST /api/agents/:agentId/conversations`
-  and `POST /api/channels/conversations` refuse it with `403 AGENT_NOT_ALLOWED`
+- **Opening or starting a conversation.** `POST /api/v1/agents/:agentId/conversations`
+  and `POST /api/v1/messaging/channels/conversations` refuse it with `403 AGENT_NOT_ALLOWED`
   (`refuseAgentsNotAllowedForMember`, `api/src/lib/member-agent-allowance.ts`).
   Adding an agent to a room is an admin's act already (`requireOrgAdmin`).
 - **Answering.** At a run's first admission an agent not on the list does not

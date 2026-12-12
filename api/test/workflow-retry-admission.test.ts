@@ -52,7 +52,7 @@ dbTest('HTTP workflow starts and retries stamp human receipts despite contextual
     registerWorkflowRunRoutes(app, deps)
 
     const start = await app.inject({
-      method: 'POST', url: `/api/workflow-installations/${installation.id}/run`, payload: references,
+      method: 'POST', url: `/api/v1/workflows/workflow-installations/${installation.id}/run`, payload: references,
     })
     assert.equal(start.statusCode, 202, start.body)
     const manual = await prisma.workflowRun.findUniqueOrThrow({
@@ -85,7 +85,7 @@ dbTest('HTTP workflow starts and retries stamp human receipts despite contextual
       organizationId: org.id, userId: retryingUser.id, role: 'admin',
     } })
     caller = { ...actor, actor: { actorId: retryingUser.id, actorType: 'user', roles: ['admin'] } }
-    const retry = await app.inject({ method: 'POST', url: `/api/workflow-runs/${trusted.id}/retry`, payload: {} })
+    const retry = await app.inject({ method: 'POST', url: `/api/v1/workflows/workflow-runs/${trusted.id}/retry`, payload: {} })
     assert.equal(retry.statusCode, 202, retry.body)
     const retried = await prisma.workflowRun.findUniqueOrThrow({
       where: { id: retry.json().data.id }, include: { triggerDelivery: true },
@@ -146,7 +146,7 @@ dbTest('manual start receipts belong to the initiating user in the selected team
     requireActorContext: () => requestActor,
     isTriggerAccessibleToActor: async () => true,
   } as Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'isTriggerAccessibleToActor'> as RouteDeps)
-  const triggerUrl = `/api/triggers/${triggerId}`
+  const triggerUrl = `/api/v1/workflows/triggers/${triggerId}`
   const historyUrl = `${triggerUrl}/history`
   const index = (viewer: AuthorizedActionContext, teamId: string) => listTriggerIndex(prisma, {
     organizationId: viewer.tenant.organizationId,

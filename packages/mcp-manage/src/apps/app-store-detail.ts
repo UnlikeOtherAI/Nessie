@@ -209,7 +209,7 @@ export const getStoreApp = async (
     ),
     // The caller's own context, not just the tenant id: which agents this
     // names is an entitlement question, answered by the same rule
-    // `GET /api/agents` answers it with.
+    // `GET /api/v1/agents` answers it with.
     agentsWithAccess: await listAgentsWithAppAccess(
       prisma,
       actorContext,

@@ -6,4 +6,4 @@ export const fetchDashboard = (
   client: ApiClient,
   dashboardId: string,
 ): Promise<DashboardDetailRecord> =>
-  client.get<DashboardDetailRecord>(`/api/dashboards/${dashboardId}`)
+  client.get<DashboardDetailRecord>(`/api/v1/integrations/dashboards/${dashboardId}`)

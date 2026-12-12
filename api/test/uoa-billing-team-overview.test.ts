@@ -129,12 +129,12 @@ test('team overview route is read-only and rejects client-controlled subjects be
     },
   })
   try {
-    const refused = await app.inject({ method: 'GET', url: '/api/billing/team-overview?team_id=other' })
+    const refused = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/billing/team-overview?team_id=other' })
     assert.equal(refused.statusCode, 400)
     assert.equal(calls.length, 0)
-    const result = await app.inject({ method: 'GET', url: '/api/billing/team-overview?month=2026-11' })
+    const result = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/billing/team-overview?month=2026-11' })
     assert.equal(result.statusCode, 200, result.body)
     assert.equal(result.headers['cache-control'], 'private, no-store')
-    assert.equal((await app.inject({ method: 'POST', url: '/api/billing/team-overview', payload: {} })).statusCode, 404)
+    assert.equal((await app.inject({ method: 'POST', url: '/api/v1/billing-platform/billing/team-overview', payload: {} })).statusCode, 404)
   } finally { await app.close() }
 })

@@ -85,7 +85,7 @@ test('the draft check describes the current body as the signed-in person without
   } as RouteDeps, safeFetch, links)
   const body = `![Photo](/api/attachments/${attachment})\n\n`
     + pages.map((pageId) => `[Link](/documents/${spaceId}/${pageId})`).join('\n\n')
-  const post = (text = body, from = origin) => app.inject({ method: 'POST', url: '/api/email-media/check',
+  const post = (text = body, from = origin) => app.inject({ method: 'POST', url: '/api/v1/comms/email-media/check',
     payload: { body: text }, headers: { origin: from } })
   assert.equal((await post()).statusCode, 401)
   requestActor = { ...actor, actionContext: { ...actor.actionContext, agentCredentialId: 'paired-mcp' } }
@@ -149,7 +149,7 @@ test('preview requires a person and a permitted origin, then stores a bounded pi
     }
     return new Response('<html></html>', { headers: { 'content-type': 'text/html' } })
   })
-  const post = (link = url, from = origin) => app.inject({ method: 'POST', url: '/api/email-media/link-preview',
+  const post = (link = url, from = origin) => app.inject({ method: 'POST', url: '/api/v1/comms/email-media/link-preview',
     payload: { url: link }, headers: { origin: from } })
   assert.equal((await post()).statusCode, 401)
   mode = 'agent'

@@ -28,14 +28,14 @@ export const createRecoveryFixture = () => {
     setBinding: value => { binding = value },
     async respond(route, request) {
       const url = new URL(request.url()); const path = url.pathname
-      if (path === '/api/comms/outbox/summary') return json(route, {
+      if (path === '/api/v1/comms/outbox/summary') return json(route, {
         counts: { to_review: 0, with_agent: 0, scheduled: 0, sent: 0, skipped: 0 }, requests: [],
       })
-      if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/watch'))
+      if (path.startsWith('/api/v1/comms/crm-profiles/') && path.endsWith('/watch'))
         return json(route, { watch: null })
-      if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/watch/targets'))
+      if (path.startsWith('/api/v1/comms/crm-profiles/') && path.endsWith('/watch/targets'))
         return json(route, { agentIds: [] })
-      if (path === '/api/comms/contacts' && request.method() === 'GET') {
+      if (path === '/api/v1/comms/contacts' && request.method() === 'GET') {
         const rows = records['record-1'].deletedAt || url.searchParams.get('view') === 'unlinked' ? [] : [{
           kind: 'record', seed: 'deepcrm:external-team:record-1', record: {
             key: { provider: 'deepcrm', orgId: 'org-1', teamId: 'external-team', recordId: 'record-1' },
@@ -44,7 +44,7 @@ export const createRecoveryFixture = () => {
         }]
         return json(route, { rows, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length } })
       }
-      if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/catalog'))
+      if (path.startsWith('/api/v1/comms/crm-profiles/') && path.endsWith('/catalog'))
         return json(route, { provider: 'deepcrm', teamId: base.ids.team, authorityId: 'fixture-authority',
           authorityVersion: '1', schemaVersion: '1', canConfigure: true, mapping: null,
           objects: [{ id: 'obj-person', key: 'person', label: 'People', nameField: 'name' },
@@ -54,7 +54,7 @@ export const createRecoveryFixture = () => {
             associationMetadata: { state: 'ready' }, associationWrite: { state: 'ready' } } })
       if (path.endsWith('/journal/timeline')) return json(route, { items: base.entries.filter(item => !records[item.id]?.deletedAt)
         .map(item => ({ ...item, objectId: 'obj-note' })), nextCursor: null })
-      if (!path.startsWith('/api/comms/crm-records/')) return base.respond(route, request)
+      if (!path.startsWith('/api/v1/comms/crm-records/')) return base.respond(route, request)
       const parts = path.split('/'); const kind = parts[4]; const team = parts[6]
       const objectId = parts[7] === 'objects' ? parts[8] : kind === 'businesses' ? 'obj-company' : 'obj-person'
       if (team && team !== base.ids.team) return failure(route, 'CRM_UNAUTHORIZED')

@@ -109,7 +109,7 @@ dbTest('a Team number Meta stops accepting needs reconnecting once, then reconne
       // Disconnect through the one channel route: delivery stops, the token goes, history stays.
       const app = metaApp()
       registerCustomerCommsEndpointLifecycleRoutes(app, metaRouteDeps(fixture, memberId, ['member']))
-      const off = await app.inject(mutation('POST', `/api/comms/endpoints/${endpointId}/disconnect`, { confirm: true }))
+      const off = await app.inject(mutation('POST', `/api/v1/comms/endpoints/${endpointId}/disconnect`, { confirm: true }))
       assert.equal(off.statusCode, 200)
       await app.close()
       const gone = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId },

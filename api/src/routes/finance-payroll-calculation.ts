@@ -12,8 +12,8 @@ const dated = z.object({ asOf:z.string().date() }).strict(), empty = z.object({}
 
 export function registerPayrollCalculationRoutes(app:FastifyInstance,deps:RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
-  const facts = '/api/finance/payroll/people/:workerId/country-facts'
-  const calculation = '/api/finance/payroll/runs/:runId/people/:workerId/calculation/'
+  const facts = '/api/v1/finance/payroll/people/:workerId/country-facts'
+  const calculation = '/api/v1/finance/payroll/runs/:runId/people/:workerId/calculation/'
   app.get(facts,(req,reply) => run(req,reply,false,async actor => {
     const path = parse(person,req.params,reply)
     if (!path) return

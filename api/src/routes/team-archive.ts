@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveSelectedTeamManagement, SelectedTeamManagementError,
@@ -45,10 +46,10 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
     }
     return false
   }
-  app.get('/api/teams/:teamId/archive/access', async (request, reply) => {
+  app.get('/api/v1/identity/teams/:teamId/archive/access', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    const { teamId } = request.params as { teamId: string }
+    const { teamId } = routeParams(request.params, 'teamId')
     if (teamId !== selectedTeamIdOf(actor.tenant)) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
     try { return reply.header('Cache-Control', 'no-store').send(createApiResponse(await access(actor))) }
     catch (error) {
@@ -56,7 +57,7 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
       return sendApiError(reply, 503, 'TEAM_ARCHIVE_ACCESS_UNAVAILABLE', 'Could not verify team administration access')
     }
   })
-  app.post('/api/teams/:teamId/archive/prepare', async (request, reply) => {
+  app.post('/api/v1/identity/teams/:teamId/archive/prepare', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !await requireArchiveAccess(actor, reply)) return reply
     if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
@@ -64,7 +65,7 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
     }
     const body = parseInput(PrepareSchema, request.body, reply)
     if (!body) return reply
-    const { teamId } = request.params as { teamId: string }
+    const { teamId } = routeParams(request.params, 'teamId')
     if (teamId !== selectedTeamIdOf(actor.tenant)) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
     const team = await resolveUoaRosterTeam(prisma, { organizationId: actor.tenant.organizationId, teamId })
     const identity = actor.actionContext.uoaIdentity
@@ -78,7 +79,7 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
     }, authSecret) }))
   })
 
-  app.post('/api/teams/:teamId/archive', async (request, reply) => {
+  app.post('/api/v1/identity/teams/:teamId/archive', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !await requireArchiveAccess(actor, reply)) return reply
     if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
@@ -87,7 +88,7 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
     const body = parseInput(BodySchema, request.body, reply)
     if (!body) return reply
     const ticket = verifyTeamArchiveTicket(body.ticket, authSecret)
-    const { teamId } = request.params as { teamId: string }
+    const { teamId } = routeParams(request.params, 'teamId')
     if (!ticket || ticket.teamId !== teamId || teamId !== selectedTeamIdOf(actor.tenant)
       || ticket.organizationId !== actor.tenant.organizationId
       || ticket.actorSubject !== actor.actionContext.uoaIdentity?.subject) {

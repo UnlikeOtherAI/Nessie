@@ -6,7 +6,7 @@ import { TaskLabelIdsSchema } from './task-labels.js'
 import { TaskPrioritySchema, type TaskPriority } from './task-records.js'
 
 /**
- * Updating a ticket: the one input schema of the verb across `PATCH /api/tasks/:taskId`,
+ * Updating a ticket: the one input schema of the verb across `PATCH /api/v1/tasks/:taskId`,
  * the Personal Assistant's `ticket_update`, and the paired `nessie_task_update`.
  *
  * Mirrors `task-create.ts`: every door parses `UpdateTicketFieldsInputSchema` and offers

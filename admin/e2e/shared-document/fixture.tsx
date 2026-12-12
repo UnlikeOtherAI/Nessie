@@ -32,7 +32,7 @@ const session = {
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const useFixturePage = () => useQuery({
   queryKey: knowledgeKeys.page(PAGE),
-  queryFn: () => client.get<ShareableDocument>(`/api/knowledge-base/pages/${PAGE}`),
+  queryFn: () => client.get<ShareableDocument>(`/api/v1/knowledge/pages/${PAGE}`),
 })
 const DocumentPane = () => {
   const { data } = useFixturePage()

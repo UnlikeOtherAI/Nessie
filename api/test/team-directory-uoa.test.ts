@@ -20,7 +20,7 @@ import {
 } from './uoa-team-members-fixture.js'
 
 /**
- * `GET /api/teams` on a UOA-bound organisation runs on every shell boot, so it
+ * `GET /api/v1/identity/teams` on a UOA-bound organisation runs on every shell boot, so it
  * must cost no more than the `/org/me` its admission already read:
  *
  * - the route reads `/org/me` through the request's scope, so admission and
@@ -115,7 +115,7 @@ const request = async (directory: Directory, url: string) => {
 
 test('the boot read costs admission’s one /org/me and nothing else', async () => {
   await withUoaEnv(async () => {
-    const { admitted, paths, response } = await request(FULL_DIRECTORY, '/api/teams')
+    const { admitted, paths, response } = await request(FULL_DIRECTORY, '/api/v1/identity/teams')
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(admitted, 1)
     assert.deepEqual(paths, [], 'no second /org/me, no team read, no roster read')
@@ -130,7 +130,7 @@ test('the boot read costs admission’s one /org/me and nothing else', async () 
 test('a listed team the directory does not name is read on its own', async () => {
   await withUoaEnv(async () => {
     const { calls, paths, response } = await request(FULL_DIRECTORY.filter((row) => row.teamId !== 'team_sales'),
-      '/api/teams')
+      '/api/v1/identity/teams')
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(paths, [`/org/organisations/${externalOrgId}/teams/team_sales`])
     assert.ok(calls.every((call) => call.subjectAssertion), 'the fallback acts as the caller')
@@ -141,7 +141,7 @@ test('a listed team the directory does not name is read on its own', async () =>
 
 test('Admin › Teams asks for the selected team’s count, and only that costs a roster read', async () => {
   await withUoaEnv(async () => {
-    const { calls, paths, response } = await request(FULL_DIRECTORY, '/api/teams?memberCounts=true')
+    const { calls, paths, response } = await request(FULL_DIRECTORY, '/api/v1/identity/teams?memberCounts=true')
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(paths, [`/org/organisations/${externalOrgId}/teams/team_design/members`])
     assert.equal(new URL(calls[0]!.url).searchParams.get('limit'), '1')
@@ -155,7 +155,7 @@ test('Admin › Teams asks for the selected team’s count, and only that costs 
 
 test('memberCounts takes only true', async () => {
   await withUoaEnv(async () => {
-    const { paths, response } = await request(FULL_DIRECTORY, '/api/teams?memberCounts=yes')
+    const { paths, response } = await request(FULL_DIRECTORY, '/api/v1/identity/teams?memberCounts=yes')
     assert.equal(response.statusCode, 400)
     assert.deepEqual(paths, [])
   })

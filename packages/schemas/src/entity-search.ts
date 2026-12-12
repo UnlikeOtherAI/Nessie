@@ -54,7 +54,7 @@ const kindsParameter = z.string().max(400).transform((value, context) => {
   return parsed
 })
 
-/** `GET /api/search`. `kinds` is a comma-separated list; a `cursor` continues one kind only. */
+/** `GET /api/v1/messaging/search`. `kinds` is a comma-separated list; a `cursor` continues one kind only. */
 export const EntitySearchQuerySchema = z.object({
   query: z.string().trim().min(ENTITY_SEARCH_QUERY_MIN).max(ENTITY_SEARCH_QUERY_MAX),
   mode: EntitySearchModeSchema.default('lexical'),

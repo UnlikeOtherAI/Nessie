@@ -61,7 +61,7 @@ test('Trello keeps its token in the API popup and waits for its original opener 
   listener({ source: {}, origin: adminOrigin, data: confirmation })
   assert.equal(requests.length, 0)
   listener({ source: opener, origin: adminOrigin, data: confirmation })
-  assert.equal(requests[0]?.target, '/api/board-sources/connections/trello/redeem')
+  assert.equal(requests[0]?.target, '/api/v1/tasks/board-sources/connections/trello/redeem')
   const body = JSON.parse(requests[0]!.body)
   assert.equal(body.token, 'synthetic-provider-value')
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.proof))

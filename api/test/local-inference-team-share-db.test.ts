@@ -129,9 +129,9 @@ dbTest('a teammate sees local model sharing without physical contention from ano
     requireUserActor: () => true,
   } as unknown as RouteDeps)
   try {
-    const response = await app.inject({ method: 'GET', url: '/api/local-inference/hosts' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/inference/local/hosts' })
     assert.equal(response.statusCode, 200, response.body)
-    const hosts = LocalInferenceHostListSchema.parse(response.json().data).hosts
+    const hosts = LocalInferenceHostListSchema.parse({ ...response.json().data, meta: response.json().meta }).hosts
     assert.equal(hosts.find(host => host.id === f.host.id)?.sharedWithTeam, true)
   } finally {
     await app.close()

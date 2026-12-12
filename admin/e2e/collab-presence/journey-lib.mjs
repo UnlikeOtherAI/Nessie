@@ -57,7 +57,7 @@ export const seedJourney = async (api) => {
     name: AGENT_NAME,
     toolPolicy: { kb_document_edit: true, kb_page_presence: true, kb_page_read: true },
   })
-  const budget = await call(`/api/knowledge-base/spaces/${seed.spaceId}/pages`, {
+  const budget = await call(`/api/v1/knowledge/spaces/${seed.spaceId}/pages`, {
     body: { body: budgetBody(), kind: 'document', title: 'Q3 budget' },
     method: 'POST',
     token: seed.ownerToken,
@@ -103,7 +103,7 @@ export const startModel = async ({ holdLastTurnMs }) => {
 
 /** Dana asks the agent in a conversation of its own; the run acts for her. */
 export const startAgentRun = async (seed, message) => {
-  const started = await call(`/api/agents/${seed.agent.id}/conversations`, {
+  const started = await call(`/api/v1/agents/${seed.agent.id}/conversations`, {
     body: { channelId: seed.agent.channelId, message },
     method: 'POST',
     token: seed.dana.token,
@@ -197,7 +197,7 @@ export const laneStatus = async (pageId, token) => {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 10_000)
   try {
-    const response = await fetch(`${API_URL}/api/knowledge-base/pages/${pageId}/live?clientId=${randomUUID()}`, {
+    const response = await fetch(`${API_URL}/api/v1/knowledge/pages/${pageId}/live?clientId=${randomUUID()}`, {
       headers: { authorization: `Bearer ${token}` },
       signal: controller.signal,
     })
@@ -210,7 +210,7 @@ export const laneStatus = async (pageId, token) => {
 }
 
 export const postFrame = async (pageId, token, location) => {
-  const response = await fetch(`${API_URL}/api/knowledge-base/pages/${pageId}/presence`, {
+  const response = await fetch(`${API_URL}/api/v1/knowledge/pages/${pageId}/presence`, {
     body: JSON.stringify({
       frame: {
         clientId: randomUUID(),

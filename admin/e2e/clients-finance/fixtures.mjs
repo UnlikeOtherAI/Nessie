@@ -81,30 +81,30 @@ export const createClientsFinanceFixture = () => {
     release: () => { delayed = null; release() },
     async respond(route, request) {
       const url = new URL(request.url()), pathname = url.pathname
-      if (pathname === '/api/mandatory-actions' && request.method() === 'GET') return json(route, [])
+      if (pathname === '/api/v1/integrations/mandatory-actions' && request.method() === 'GET') return json(route, [])
       if (pathname === '/api/auth/refresh') {
         if (!currentMe) throw new Error('Session must be read before renewal')
         currentMe = applyViewer(structuredClone(currentMe))
         return json(route, { token: token(), me: currentMe })
       }
       calls.push({ pathname, query: Object.fromEntries(url.searchParams), method: request.method() })
-      if (pathname === '/api/finance/drafts' && request.method() === 'GET')
+      if (pathname === '/api/v1/finance/drafts' && request.method() === 'GET')
         return json(route, { drafts: [], nextAfterId: null, coverage: 'exhausted', financialMeaning: 'draft_intent_only' })
-      if (request.method() === 'GET' && ['/api/finance/cash', '/api/finance/cash/reports/overview',
-        '/api/finance/general-ledger', '/api/finance/payroll/access'].includes(pathname))
+      if (request.method() === 'GET' && ['/api/v1/finance/cash', '/api/v1/finance/cash/reports/overview',
+        '/api/v1/finance/general-ledger', '/api/v1/finance/payroll/access'].includes(pathname))
         return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({
           error: { code: 'FINANCE_CASH_DENIED', message: 'This resource is outside the fixture grants' },
         }) })
-      if (pathname === '/api/finance/native/context' && request.method() === 'GET')
+      if (pathname === '/api/v1/finance/native/context' && request.method() === 'GET')
         return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({
           error: { code: 'FINANCE_NATIVE_UNAVAILABLE', message: 'Explicit native fixture refusal' },
         }) })
-      if (pathname === '/api/finance/drafts/capabilities' && request.method() === 'GET')
+      if (pathname === '/api/v1/finance/drafts/capabilities' && request.method() === 'GET')
         return json(route, { contractVersion: 1, organizationId: binding.organizationId, teamId: binding.teamId,
           actions: { create: false, edit: false, revoke: false } })
-      if (pathname.startsWith('/api/finance/clients')) {
+      if (pathname.startsWith('/api/v1/finance/clients')) {
         if (request.method() !== 'GET') throw new Error('P1 must never write')
-        if (pathname === '/api/finance/clients/create-admission') return failure(route, 'unsupported')
+        if (pathname === '/api/v1/finance/clients/create-admission') return failure(route, 'unsupported')
         if (pathname.endsWith('/capabilities')) return json(route, capabilitiesState
           ? { state: capabilitiesState, code: 'FIXTURE_' + capabilitiesState.toUpperCase() }
           : { state: 'ready', binding, roles: roles.map(role => roleFailures.has(role.role)
@@ -117,7 +117,7 @@ export const createClientsFinanceFixture = () => {
         const exact = pathname.endsWith('/resolve')
         if (exact && url.searchParams.get('authorityBindingId') !== binding.authorityBindingId)
           admittedFailure = 'binding_changed'
-        if (!exact && pathname !== '/api/finance/clients')
+        if (!exact && pathname !== '/api/v1/finance/clients')
           throw new Error('Unimplemented Finance fixture route: ' + pathname)
         if (!exact && invalidCursor && url.searchParams.has('cursor')) {
           admittedFailure = 'invalid_cursor'; invalidCursor = false
@@ -146,7 +146,7 @@ export const createClientsFinanceFixture = () => {
         } finally { finished() }
         return
       }
-      if (pathname === '/api/comms/outreach/batches' && request.method() === 'GET')
+      if (pathname === '/api/v1/comms/outreach/batches' && request.method() === 'GET')
         return json(route, { rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } })
       return base.respond({ fulfill: answer => {
         if (!answer.body) return route.fulfill(answer)

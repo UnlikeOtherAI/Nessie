@@ -82,7 +82,7 @@ test('transfer progress rejects another parent and never reopens a terminal chil
 test('forged transfer callback never reads state; an already consumed Dial never emits another Dial', async () => {
   let reads = 0
   const app = Fastify()
-  const sms = { publicInboundUrl: 'https://api.example.test/api/comms/sms/inbound', provider: {
+  const sms = { publicInboundUrl: 'https://api.example.test/api/v1/comms/sms/inbound', provider: {
     config: { accountSid, webhookAuthToken: 'token' },
   } } as unknown as CommsSmsRuntime
   registerPhoneTransferWebhooks(app, { prisma: { phoneCallTransfer: { findUnique: async () => {

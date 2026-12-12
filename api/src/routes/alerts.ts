@@ -78,7 +78,7 @@ export const registerAlertRoutes = (
     return reader
   }
 
-  app.get('/api/alerts', async (request, reply) => {
+  app.get('/api/v1/messaging/alerts', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -113,7 +113,7 @@ export const registerAlertRoutes = (
     return createApiResponse(ListAlertsResponseSchema.parse(displayed), result.meta)
   })
 
-  app.get('/api/alerts/summary', async (request, reply) => {
+  app.get('/api/v1/messaging/alerts/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const reader = await admitBellReader(actorContext, reply)
@@ -128,7 +128,7 @@ export const registerAlertRoutes = (
     return createApiResponse(AttentionSummarySchema.parse(summary))
   })
 
-  app.post('/api/alerts/read', async (request, reply) => {
+  app.post('/api/v1/messaging/alerts/read', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply

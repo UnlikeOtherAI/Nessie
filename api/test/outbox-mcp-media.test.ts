@@ -115,7 +115,7 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
           assert.ok(payload.startsWith('{'), `${name}: ${payload}`)
           return JSON.parse(payload)
         }
-        const readComms = (suffix: string) => fetch(origin + '/api/comms/' + suffix).then(async response => {
+        const readComms = (suffix: string) => fetch(origin + '/api/v1/comms/' + suffix).then(async response => {
           assert.equal(response.status, 200)
           return (await response.json()).data
         })
@@ -157,7 +157,7 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         assert.equal(blocked.details.refusals[0].code, 'EMAIL_DOCUMENT_NOT_SHARED')
         assert.equal(await prisma.documentPublicLink.count({ where: { pageId: page.id } }), 0)
         assert.equal(received.length, 0)
-        const humanSent = await fetch(origin + '/api/comms/outbox/items/' + browserItem!.id + '/send', {
+        const humanSent = await fetch(origin + '/api/v1/comms/outbox/items/' + browserItem!.id + '/send', {
           method: 'POST', headers: { origin: site, 'content-type': 'application/json' },
           body: JSON.stringify({ expectedRevision: 0, message: { subject: 'Share catalogue', body } }),
         })

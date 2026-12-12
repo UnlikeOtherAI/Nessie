@@ -79,7 +79,7 @@ const makeApp = (bound: boolean) => {
 }
 
 const add = (app: ReturnType<typeof makeApp>['app'], userId: string) =>
-  app.inject({ method: 'POST', url: `/api/projects/${projectId}/members`, payload: { userId } })
+  app.inject({ method: 'POST', url: `/api/v1/tasks/projects/${projectId}/members`, payload: { userId } })
 
 test('a UOA team member who has never signed in can be added to a project', async () => {
   const { app, created } = makeApp(true)

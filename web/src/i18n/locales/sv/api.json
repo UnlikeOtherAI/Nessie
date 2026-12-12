@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Hastighetsbegränsningar",
     "window": "Gränserna gäller per fast fönster och tillämpas innan förfrågans brödtext ens läses. En avvisad förfrågan är <code>429</code> med koden <code>RATE_LIMITED</code> och en header <code>Retry-After</code> i sekunder.",
-    "buckets": "De flesta hinkar är nycklade på klientens IP-adress; de känsliga för autentiseringsuppgifter — inloggning, förnyelse, ny lösenordsbekräftelse, skrivning av MCP-uppgifter — håller dessutom en räknare per konto och avvisar när <em>endera</em> slår till, så att både en adress som sprutar många konton och ett konto som angrips från många adresser möter en vägg. Inloggning har som standard 10 försök per IP och 5 per e-postadress under tio minuter; att posta ett meddelande är 60 per minut som standard; skrivningar under <code>/api/agents</code> är 60 per minut. Varje tröskel kan konfigureras per installation, så behandla dessa som levererade standardvärden snarare än ett kontrakt. Hälsokontroller och realtidsströmmarna är undantagna."
+    "buckets": "De flesta hinkar är nycklade på klientens IP-adress; de känsliga för autentiseringsuppgifter — inloggning, förnyelse, ny lösenordsbekräftelse, skrivning av MCP-uppgifter — håller dessutom en räknare per konto och avvisar när <em>endera</em> slår till, så att både en adress som sprutar många konton och ett konto som angrips från många adresser möter en vägg. Inloggning har som standard 10 försök per IP och 5 per e-postadress under tio minuter; att posta ett meddelande är 60 per minut som standard; skrivningar under <code>/api/v1/agents</code> är 60 per minut. Varje tröskel kan konfigureras per installation, så behandla dessa som levererade standardvärden snarare än ett kontrakt. Hälsokontroller och realtidsströmmarna är undantagna."
   },
   "realtime": {
     "heading": "Realtid",
     "intro": "Att polla en lista är fel sätt att följa en konversation. I stället finns tre strömmande endpunkter:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events för allt den inloggade personen kan se.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events för en tråd. Den respekterar <code>Last-Event-ID</code>, så en återanslutning fortsätter i stället för att börja om.",
-    "activity": "<code>GET /api/activity</code> — en WebSocket som bär aktivitetsflödet.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events för allt den inloggade personen kan se.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events för en tråd. Den respekterar <code>Last-Event-ID</code>, så en återanslutning fortsätter i stället för att börja om.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — en WebSocket som bär aktivitetsflödet.",
     "token": "Webbläsare kan inte sätta headers vid WebSocket-handskakningen, så WebSocket-rutten godtar också åtkomsttoken:en som frågeparametern <code>?token=</code>. Det är det enda stället där en token hör hemma i en URL; alla andra rutter tar headern."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Ett meddelande behöver antingen något <code>content</code> eller minst en uppladdad bilaga. Skicka en <code>Idempotency-Key</code>, så löses en omskickad förfrågan till meddelandet som första försöket skapade i stället för att posta en andra kopia.",
       "created": "Ett nytt meddelande är <code>201</code>:",
       "replay": "En upprepning med samma idempotensnyckel svarar <code>200</code> med det ursprungliga meddelandet och en tom <code>pendingAgentInvites</code>, eftersom första försöket redan gjorde den aviseringen och utskicket som arrayen beskriver.",
-      "refusals": "Två avvisningar på den här rutten är värda att hantera uttryckligen. Innehåll som överskrider chattens längdgräns är <code>413 MESSAGE_TOO_LARGE</code>, och rätt svar är att ladda upp texten som en fil i stället. Innehåll som strukturellt ser ut som en autentiseringsuppgift ger <code>422 SECRET_INTERCEPTED</code> — servern vägrar innan meddelandet lagras, skickas vidare eller loggas, och autentiseringsuppgiften hör hemma i <code>/api/secrets</code>."
+      "refusals": "Två avvisningar på den här rutten är värda att hantera uttryckligen. Innehåll som överskrider chattens längdgräns är <code>413 MESSAGE_TOO_LARGE</code>, och rätt svar är att ladda upp texten som en fil i stället. Innehåll som strukturellt ser ut som en autentiseringsuppgift ger <code>422 SECRET_INTERCEPTED</code> — servern vägrar innan meddelandet lagras, skickas vidare eller loggas, och autentiseringsuppgiften hör hemma i <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

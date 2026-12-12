@@ -303,7 +303,7 @@ function AgentCardForm({ card, projectedReceipt }: { card: AgentCardPresenter; p
   // agent and this person, it opens that conversation's own Browser tool on
   // the agent's tabs. Anywhere else the sign-in happens in the person's own
   // browser, in their conversation with themselves, on the session the card
-  // names — the conversation the server finds or makes (`POST /api/dm/:userId`).
+  // names — the conversation the server finds or makes (`POST /api/v1/messaging/dm/:userId`).
   const openComputer = () => {
     const login = card.browserLogin
     if (!canRespond || !login) return

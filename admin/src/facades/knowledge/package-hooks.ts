@@ -14,12 +14,12 @@ export const useDesignConversation = (pageId: string) =>
   useApiQuery({
     queryFn: async (api) => {
       const conversation = await api.post(
-        `/api/knowledge-base/pages/${pageId}/design-conversation`,
+        `/api/v1/knowledge/pages/${pageId}/design-conversation`,
         {},
         undefined,
         ConversationSchema,
       )
-      const entry = await api.get(`/api/channels/${conversation.channelId}`, ChannelDirectoryEntrySchema)
+      const entry = await api.get(`/api/v1/messaging/channels/${conversation.channelId}`, ChannelDirectoryEntrySchema)
       if (entry.access !== 'full') throw new Error('The editing conversation is unavailable')
       return { ...conversation, channel: entry.channel }
     },
@@ -32,7 +32,7 @@ export const useEditDocumentPackage = (pageId: string) =>
   useApiMutation({
     invalidate: [knowledgeKeys.page(pageId)],
     mutationFn: (api, delta: PackageDelta) =>
-      api.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}/package`, delta),
+      api.patch<KnowledgePageRecord>(`/api/v1/knowledge/pages/${pageId}/package`, delta),
     onError: (_e, _v, { queryClient }) => {
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) })
     },

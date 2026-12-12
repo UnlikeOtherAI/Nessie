@@ -27,7 +27,7 @@ export const useRunThinkingLog = (
   return useQuery<RunThinkingLog>({
     placeholderData: keepPreviousData,
     queryKey: threadKeys.runThinking(threadId, runId),
-    queryFn: () => apiClient.get(`/api/threads/${threadId}/runs/${runId}/thinking`),
+    queryFn: () => apiClient.get(`/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`),
     enabled: Boolean(threadId) && Boolean(runId),
     retry: (failures, error) => !isRunThinkingWithheld(error) && failures < 1,
   })

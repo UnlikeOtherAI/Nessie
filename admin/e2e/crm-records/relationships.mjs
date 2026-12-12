@@ -84,7 +84,7 @@ const walk = async (browser, width) => {
     await link().click()
     await panel.getByRole('link', { name: /^Notes example/ }).waitFor()
     assert.equal(fixture.relationshipWrites.length, 1)
-    assert.equal(fixture.writePaths[0], `/api/comms/crm-profiles/deepcrm/${fixture.ids.team}`
+    assert.equal(fixture.writePaths[0], `/api/v1/comms/crm-profiles/deepcrm/${fixture.ids.team}`
       + `/objects/${fixture.objects.business}/records/second-business/relations`)
     assert.deepEqual(fixture.relationshipWrites[0], { authorityVersion: '1', schemaVersion: '1',
       relationId: 'note-about', direction: 'to', targetObjectId: 'demo-notes', targetRecordId: 'demo-notes-1',

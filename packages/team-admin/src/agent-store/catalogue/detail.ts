@@ -79,7 +79,7 @@ const checksOf = async (
   }
 }
 
-/** `GET /api/agent-store/listings/:slug` — sees it, or manages it. */
+/** `GET /api/v1/agents/agent-store/listings/:slug` — sees it, or manages it. */
 export const getAgentListing = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
@@ -137,7 +137,7 @@ export const getAgentListing = async (
 }
 
 /**
- * `GET /api/agent-store/listings/:slug/items` — the published version's index;
+ * `GET /api/v1/agents/agent-store/listings/:slug/items` — the published version's index;
  * the listing's own words are not among it.
  */
 export const listListingItems = async (
@@ -157,7 +157,7 @@ export const listListingItems = async (
   return { items: rows.map((row) => presentItemSummary(row, lengths.get(row.id) ?? 0)) }
 }
 
-/** `GET /api/agent-store/listings/:slug/items/:itemId` — the text exactly as the agent will be given it. */
+/** `GET /api/v1/agents/agent-store/listings/:slug/items/:itemId` — the text exactly as the agent will be given it. */
 export const readListingItemText = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,

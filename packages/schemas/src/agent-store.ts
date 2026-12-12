@@ -9,7 +9,7 @@ import { AgentModelTierSchema } from './model-tier-plan.js'
 
 /**
  * The Agent Store — the wire contract of the catalogue a person browses and
- * adds from (`/api/agent-store`). Publishing and review are in
+ * adds from (`/api/v1/agents/agent-store`). Publishing and review are in
  * `agent-store-publish.ts`; the checks' vocabulary in `agent-store-findings.ts`.
  *
  * Plan: docs/plans/2026-10-05-agent-store/overview.md.
@@ -174,7 +174,7 @@ export const AgentStoreAudienceFilterSchema = z.enum(AGENT_STORE_AUDIENCE_FILTER
 export type AgentStoreAudienceFilter = z.infer<typeof AgentStoreAudienceFilterSchema>
 
 /**
- * `GET /api/agent-store/listings` — one bounded page.
+ * `GET /api/v1/agents/agent-store/listings` — one bounded page.
  *
  * Like the app catalogue's: with no category it is a slice per category, with
  * one it is that shelf's page, with a query it is the ranked top results. The
@@ -314,7 +314,7 @@ export const AgentListingManageSchema = z.object({
 })
 export type AgentListingManage = z.infer<typeof AgentListingManageSchema>
 
-/** `GET /api/agent-store/listings/:slug`. */
+/** `GET /api/v1/agents/agent-store/listings/:slug`. */
 export const AgentListingDetailSchema = AgentListingSummarySchema.extend({
   description: z.string(),
   needs: z.object({
@@ -353,13 +353,13 @@ export const AgentListingItemSummarySchema = z.object({
 })
 export type AgentListingItemSummary = z.infer<typeof AgentListingItemSummarySchema>
 
-/** `GET /api/agent-store/listings/:slug/items` — the published version's items; `listing` is not among them. */
+/** `GET /api/v1/agents/agent-store/listings/:slug/items` — the published version's items; `listing` is not among them. */
 export const AgentListingItemsResponseSchema = z.object({
   items: z.array(AgentListingItemSummarySchema),
 })
 export type AgentListingItemsResponse = z.infer<typeof AgentListingItemsResponseSchema>
 
-/** `GET /api/agent-store/listings/:slug/items/:itemId` — the text exactly as the agent will be given it. */
+/** `GET /api/v1/agents/agent-store/listings/:slug/items/:itemId` — the text exactly as the agent will be given it. */
 export const AgentListingItemTextSchema = z.object({
   id: z.string().uuid(),
   text: z.string(),
@@ -376,7 +376,7 @@ export const AgentInstallToolSchema = z.object({
 export type AgentInstallTool = z.infer<typeof AgentInstallToolSchema>
 
 /**
- * `GET /api/agent-store/listings/:slug/install-plan` — everything the add
+ * `GET /api/v1/agents/agent-store/listings/:slug/install-plan` — everything the add
  * dialog needs that depends on the reader's selected team.
  */
 export const AgentInstallPlanSchema = z.object({
@@ -398,7 +398,7 @@ export const AgentInstallPlanSchema = z.object({
 export type AgentInstallPlan = z.infer<typeof AgentInstallPlanSchema>
 
 /**
- * `POST /api/agent-store/listings/:slug/install`. Every choice is the
+ * `POST /api/v1/agents/agent-store/listings/:slug/install`. Every choice is the
  * installer's. The model is exactly one of a tier of the organisation's models
  * (`modelTier`) or the installer's own model (`provider` + `model`); the
  * install refuses both or neither (`AGENT_MODEL_SELECTION_CONFLICT`).
@@ -432,8 +432,8 @@ export type AgentInstallResult = z.infer<typeof AgentInstallResultSchema>
 
 /**
  * Where an agent came from, on its own About tab — part of
- * `GET /api/agents/:agentId/store`, and the answer of
- * `POST /api/agents/:agentId/store/load-learned`; null for an agent nobody
+ * `GET /api/v1/agents/:agentId/store`, and the answer of
+ * `POST /api/v1/agents/:agentId/store/load-learned`; null for an agent nobody
  * added from the store.
  */
 export const AgentStoreOriginSchema = z.object({

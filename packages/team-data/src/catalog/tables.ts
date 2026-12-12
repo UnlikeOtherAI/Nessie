@@ -55,7 +55,7 @@ const assertTableRoom = async (deps: TeamDataDeps, liveTables: number): Promise<
   }
 }
 
-/** `GET /api/tables`: the database's state and the tables the viewer may read. Never creates a database. */
+/** `GET /api/v1/tables`: the database's state and the tables the viewer may read. Never creates a database. */
 export const listTables = async (deps: TeamDataDeps, viewer: TableViewer): Promise<{
   database: TeamDatabaseWireState; failureCode?: TeamDatabaseFailureCode; tables: TableSummary[]; limits: TableLimits
 }> => {

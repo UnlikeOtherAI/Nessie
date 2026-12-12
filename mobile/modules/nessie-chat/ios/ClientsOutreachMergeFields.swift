@@ -61,10 +61,10 @@ struct ReachMergeFields: View {
     .task(id: crm) {
       guard crm && writer else { return }
       do {
-        let authorities = try await api.get("/api/comms/crm-authorities")["authorities"].items
+        let authorities = try await api.get("/api/v1/comms/crm-authorities")["authorities"].items
         var options: [String: String] = [:]
         for authority in authorities where authority["teamId"].text == api.teamID {
-          let path = "/api/comms/crm-records/contacts/" + authority["provider"].text + "/" + api.teamID + "/schema"
+          let path = "/api/v1/comms/crm-records/contacts/" + authority["provider"].text + "/" + api.teamID + "/schema"
           for field in try await api.get(path)["fields"].items {
             if ["text", "textarea", "number", "decimal", "boolean", "date", "datetime", "email", "phone", "url",
               "select", "personal_name"].contains(field["type"].text),

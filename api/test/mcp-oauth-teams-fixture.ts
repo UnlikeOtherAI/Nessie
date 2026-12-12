@@ -98,6 +98,6 @@ export const startSignIn = async (app: FastifyInstance, resource?: string) => {
 }
 
 export const post = async (app: FastifyInstance, url: string, payload: Record<string, unknown>) => {
-  const response = await app.inject({ method: 'POST', payload, url: `/api/mcp/agent-access/authorization${url}` })
+  const response = await app.inject({ method: 'POST', payload, url: `/api/v1/integrations/mcp/agent-access/authorization${url}` })
   return { body: response.json(), status: response.statusCode }
 }

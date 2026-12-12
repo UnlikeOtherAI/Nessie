@@ -17,7 +17,7 @@ export type { TaskTypeRecord }
 type TypeListResponse = { types: TaskTypeRecord[] }
 
 const boardTypesPath = (projectId: string, boardId: string) =>
-  `/api/projects/${projectId}/boards/${boardId}/types`
+  `/api/v1/tasks/projects/${projectId}/boards/${boardId}/types`
 
 export const useBoardTaskTypes = (projectId?: string | null, boardId?: string | null) => {
   const apiClient = useApiClient()

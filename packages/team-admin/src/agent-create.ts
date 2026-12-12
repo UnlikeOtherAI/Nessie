@@ -120,7 +120,7 @@ export const agentRecordInclude = (organizationId: string) => ({
 } satisfies Prisma.AgentInclude)
 
 /**
- * Create a shared agent. Used by `POST /api/agents` and by the personal
+ * Create a shared agent. Used by `POST /api/v1/agents` and by the personal
  * assistant's `agent_create` tool, so an agent described in chat is the same
  * record the Agent Designer would have written — including the refusal of
  * personal-assistant provenance and of protected tool-policy keys.
@@ -153,7 +153,7 @@ export type CreateAgentRecordInput = AgentOwnerSource & {
   organizationId: string
   /**
    * The person this agent belongs to. Every human-initiated path supplies it —
-   * `POST /api/agents` from the session actor, the assistant's `agent_create`
+   * `POST /api/v1/agents` from the session actor, the assistant's `agent_create`
    * from the live acting member — so a member never loses sight of an agent
    * they just made. Omitted only where no acting person exists (seeds,
    * bootstraps), which leaves the agent unowned rather than mis-attributed.

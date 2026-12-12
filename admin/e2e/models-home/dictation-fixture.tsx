@@ -24,12 +24,12 @@ export const installDictationFixture = () => {
   const mark = (name: string, value: string | number) => { document.documentElement.dataset[name] = String(value) }
   const fetchOriginal = window.fetch.bind(window)
   window.fetch = (input, init) => {
-    if (String(input).includes('/api/voice/capability')) {
+    if (String(input).includes('/api/v1/messaging/voice/capability')) {
       return Promise.resolve(new Response(JSON.stringify({ data: { available: params.has('serverAvailable') } }), {
         headers: { 'Content-Type': 'application/json' },
       }))
     }
-    if (String(input).includes('/api/voice/transcriptions')) {
+    if (String(input).includes('/api/v1/messaging/voice/transcriptions')) {
       // One configured-model request per closed segment, then one for the tail.
       cloudRequests += 1
       mark('cloudRequests', cloudRequests)

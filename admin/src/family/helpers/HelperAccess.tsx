@@ -6,7 +6,7 @@ import { helperAccessLabel } from './helper-access'
 
 /**
  * What a helper has been allowed to do, on its card: the access its job needs,
- * read from its setup list (`GET /api/recruits/agents/:id/setup`), the same
+ * read from its setup list (`GET /api/v1/agents/recruits/agents/:id/setup`), the same
  * list the work interface's Getting started shows. Someone who may give or
  * take an access has its switch, which saves when pressed; anyone else sees
  * whether it is allowed and that a parent can change it. Nothing shows for a

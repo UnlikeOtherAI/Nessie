@@ -246,7 +246,7 @@ test('only the browser approval for this request and team can stage avatar conse
   const sourceDomain = process.env.UOA_DOMAIN ?? 'nessie.test'
   process.env.UOA_DOMAIN = 'api.nessie.works'
   t.after(() => { process.env.UOA_DOMAIN = sourceDomain })
-  const path = '/api/mcp/agent-access/authorization'
+  const path = '/api/v1/integrations/mcp/agent-access/authorization'
   const requestId = PROJECT
   let teamId = HOME
   let writes: Record<string, unknown>[] = []

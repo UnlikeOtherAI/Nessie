@@ -70,7 +70,7 @@ try {
       page.on('console', (message) => {
         if (message.type() === 'error' && message.text().includes('React Router caught')) errors.push(message.text())
       })
-      await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage((raw) => {
+      await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage((raw) => {
         if (JSON.parse(String(raw)).type === 'set_subscriptions') socket.send(JSON.stringify({
           type: 'subscribed', scopes: [], snapshot: { agents: [] },
         }))
@@ -111,7 +111,7 @@ try {
         let lateRequest
         if (scenario !== 'startup' && scenario !== 'resource') {
           fixture.holdLate()
-          const pending = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/projects/directory'
+          const pending = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/v1/tasks/projects/directory'
             && new URL(request.url()).searchParams.has('cursor'))
           await page.getByRole('button', { name: 'Next page', exact: true }).filter({ visible: true }).click()
           lateRequest = await pending

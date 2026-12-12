@@ -26,7 +26,7 @@ const removeFavorite = (favorites: FavoriteRecord[] | undefined, target: Pick<Se
 
 export const useFavorites = () =>
   useApiQuery<FavoriteRecord[]>({
-    path: '/api/favorites',
+    path: '/api/v1/messaging/favorites',
     queryKey: favoriteKeys.all,
     staleTime: Infinity,
   })
@@ -38,8 +38,8 @@ export const useSetFavorite = () => {
   return useMutation<FavoriteRecord | { ok: boolean }, Error, SetFavoriteInput, { previous?: FavoriteRecord[] }>({
     mutationFn: ({ favorite, targetId, targetType }: SetFavoriteInput) =>
       favorite
-        ? apiClient.put<FavoriteRecord>(`/api/favorites/${targetType}/${targetId}`)
-        : apiClient.delete<{ ok: boolean }>(`/api/favorites/${targetType}/${targetId}`),
+        ? apiClient.put<FavoriteRecord>(`/api/v1/messaging/favorites/${targetType}/${targetId}`)
+        : apiClient.delete<{ ok: boolean }>(`/api/v1/messaging/favorites/${targetType}/${targetId}`),
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: favoriteKeys.all })
       const previous = queryClient.getQueryData<FavoriteRecord[]>(favoriteKeys.all)

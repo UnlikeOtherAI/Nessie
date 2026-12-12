@@ -109,7 +109,7 @@ test('17.24 ordinary research access and the queued wake use the same private so
     runId: wakeRun.id, agentId: ids.agent, organizationId: ids.organization,
     channelId: ids.channel, threadId: ids.thread,
   }, payload, fixture.deps.humanAuthorityAdmission)
-  const endpoint = `/api/integrations/products/deep-water/research-runs/${run.id}`
+  const endpoint = `/api/v1/integrations/products/deep-water/research-runs/${run.id}`
 
   const allowed = await app.inject({ method: 'GET', url: endpoint })
   record('allow', 'api', { status: allowed.statusCode }, { body: allowed.json() })

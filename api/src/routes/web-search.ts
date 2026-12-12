@@ -27,7 +27,7 @@ const authorizeCardPage = async (deps: RouteDeps, viewer: AuthorizedActionContex
 }
 
 /**
- * `POST /api/web-search` — the one door a *person* searches the web through.
+ * `POST /api/v1/integrations/web-search` — the one door a *person* searches the web through.
  *
  * It exists because a search card is a place to search from: the agent posts
  * the page it fetched, and paging on from there is the reader's own request,
@@ -38,7 +38,7 @@ const authorizeCardPage = async (deps: RouteDeps, viewer: AuthorizedActionContex
 export const registerWebSearchRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { requireActorContext } = deps
 
-  app.post<{ Querystring: { response?: string } }>('/api/web-search', async (request, reply) => {
+  app.post<{ Querystring: { response?: string } }>('/api/v1/integrations/web-search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

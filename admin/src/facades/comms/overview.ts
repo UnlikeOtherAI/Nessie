@@ -40,13 +40,13 @@ const commsCountsQuery = (api: ReturnType<typeof useApiClient>, teamId: string) 
   placeholderData: keepPreviousData,
   refetchInterval: 60_000,
   queryFn: async (): Promise<CommsConversationCounts> =>
-    CommsConversationCountsSchema.parse(await api.get(withQueryParams('/api/comms/conversations/counts', { teamId }))),
+    CommsConversationCountsSchema.parse(await api.get(withQueryParams('/api/v1/comms/conversations/counts', { teamId }))),
 })
 
 export const useCommsAccountAttention = (enabled: boolean) =>
   useApiQuery({
     enabled,
-    queryFn: async (api) => CommsAccountAttentionSchema.parse(await api.get('/api/comms/conversations/account-attention')),
+    queryFn: async (api) => CommsAccountAttentionSchema.parse(await api.get('/api/v1/comms/conversations/account-attention')),
     queryKey: customerCommsKeys.accountAttention,
     refetchInterval: 15_000,
   })
@@ -73,7 +73,7 @@ export const useCommsStageCounts = (teamId: string, enabled: boolean) =>
     keepPrevious: true,
     queryFn: async (api) =>
       CommsConversationStageCountsSchema.parse(
-        await api.get(withQueryParams('/api/comms/conversations/stage-counts', { teamId })),
+        await api.get(withQueryParams('/api/v1/comms/conversations/stage-counts', { teamId })),
       ),
     queryKey: customerCommsKeys.stageCounts(teamId),
     refetchInterval: 60_000,
@@ -84,7 +84,7 @@ export const useCommsOverviewQueue = (tab: CommsOverviewQueueTab, page: number, 
     enabled,
     keepPrevious: true,
     queryFn: async (api) =>
-      CommsOverviewQueueSchema.parse(await api.get(withQueryParams('/api/comms/overview/queue', { tab, page, teamId }))),
+      CommsOverviewQueueSchema.parse(await api.get(withQueryParams('/api/v1/comms/overview/queue', { tab, page, teamId }))),
     queryKey: customerCommsKeys.overviewQueue(tab, page, teamId),
   })
 
@@ -93,7 +93,7 @@ export const useCommsOverviewTeam = (teamId: string, enabled = true) =>
     enabled,
     keepPrevious: true,
     queryFn: async (api) =>
-      CommsOverviewTeamSchema.parse(await api.get(withQueryParams('/api/comms/overview/team', { teamId }))),
+      CommsOverviewTeamSchema.parse(await api.get(withQueryParams('/api/v1/comms/overview/team', { teamId }))),
     queryKey: customerCommsKeys.overviewTeam(teamId),
   })
 
@@ -108,7 +108,7 @@ export const useCommsOverviewTrend = (
     keepPrevious: true,
     queryFn: async (api) =>
       CommsOverviewTrendSchema.parse(
-        await api.get(withQueryParams('/api/comms/overview/trend', { days, tz: timeZone, teamId })),
+        await api.get(withQueryParams('/api/v1/comms/overview/trend', { days, tz: timeZone, teamId })),
       ),
     queryKey: customerCommsKeys.overviewTrend(days, timeZone, teamId),
   })
@@ -119,13 +119,13 @@ export const useCommsOverviewLifecycle = (teamId: string, enabled = true) => {
     enabled,
     placeholderData: undefined,
     queryFn: async (api) =>
-      CommsOverviewLifecycleSchema.parse(await api.get(withQueryParams('/api/comms/overview/lifecycle', { teamId }))),
+      CommsOverviewLifecycleSchema.parse(await api.get(withQueryParams('/api/v1/comms/overview/lifecycle', { teamId }))),
     queryKey: customerCommsKeys.overviewLifecycle(teamId, identity),
   })
 }
 
 export const fetchCommsStages = async (api: ReturnType<typeof useApiClient>, teamId: string) => {
-  const result = CommsOverviewStagesSchema.parse(await api.get(withQueryParams('/api/comms/overview/stages', { teamId })))
+  const result = CommsOverviewStagesSchema.parse(await api.get(withQueryParams('/api/v1/comms/overview/stages', { teamId })))
   if (result.state === 'unavailable') throw new Error('CRM_STAGE_METADATA_UNAVAILABLE')
   return result
 }

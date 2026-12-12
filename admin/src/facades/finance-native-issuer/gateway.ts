@@ -33,17 +33,17 @@ export const issuerContextFromTransport = (input: unknown): FinanceNativeIssuerC
 export const createFinanceNativeIssuerGateway = (api: ApiClient,
   inventory: FinanceNativeIssuerGateway['series']): FinanceNativeIssuerGateway => ({
   reconcileSetup: async attempt => FinanceNativeSetupReconciliationSchema.parse(
-    await api.post('/api/finance/native/issuer/reconcile', attempt.command)),
-  context: async () => issuerContextFromTransport(await api.get('/api/finance/native/context')),
+    await api.post('/api/v1/finance/native/issuer/reconcile', attempt.command)),
+  context: async () => issuerContextFromTransport(await api.get('/api/v1/finance/native/context')),
   series: inventory,
   issuer: async ledgerId => {
-    const value = await api.get('/api/finance/native/issuer?' + new URLSearchParams({ ledgerId }))
+    const value = await api.get('/api/v1/finance/native/issuer?' + new URLSearchParams({ ledgerId }))
     return value === null ? null : FinanceNativeIssuerStateSchema.parse(value)
   },
   execute: async attempt => FinanceNativeMutationResultSchema.parse(attempt.action === 'issuer.configure'
-    ? await api.put('/api/finance/native/issuer', attempt.command)
-    : await api.post('/api/finance/native/series', attempt.command)),
-  recover: async attempt => FinanceNativeRecoveredOperationSchema.parse(await api.get('/api/finance/native/operations/'
+    ? await api.put('/api/v1/finance/native/issuer', attempt.command)
+    : await api.post('/api/v1/finance/native/series', attempt.command)),
+  recover: async attempt => FinanceNativeRecoveredOperationSchema.parse(await api.get('/api/v1/finance/native/operations/'
     + encodeURIComponent(attempt.command.key) + '?'
     + new URLSearchParams({ ledgerId: attempt.command.ledgerId, action: attempt.action }))),
 })

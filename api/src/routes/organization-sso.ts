@@ -15,7 +15,7 @@ export const registerOrganizationSsoRoutes = (
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   for (const management of [false, true]) app.route({
     method: management ? 'POST' : 'GET',
-    url: `/api/organizations/current/sso${management ? '/management-continuation' : ''}`,
+    url: `/api/v1/identity/organizations/current/sso${management ? '/management-continuation' : ''}`,
     config: { sessionAuthority: 'organization' },
     handler: async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)

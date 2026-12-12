@@ -64,8 +64,8 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
     registerCustomerCommsReplyRoutes(app, { ...commsRouteDeps(fixture, memberId), fileService,
       requireActorContext: () => viewer })
     const preview = async () => {
-      const response = await app.inject({ method: 'GET', url: `/api/comms/approvals/${approval.id}/draft` })
-      const inbox = await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}/draft-approval` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/comms/approvals/${approval.id}/draft` })
+      const inbox = await app.inject({ method: 'GET', url: `/api/v1/comms/conversations/${conversationId}/draft-approval` })
       assert.equal(inbox.statusCode, response.statusCode, inbox.body)
       if (response.statusCode === 200) assert.deepEqual(inbox.json(), response.json())
       return response
@@ -127,7 +127,7 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         resumeState: { args }, argsHash: hashJsonValue(args) } })
       await prisma.run.update({ where: { id: run.id }, data: { status: 'completed' } })
       assert.equal((await app.inject({ method: 'GET', url:
-        `/api/comms/conversations/${conversationId}/draft-approval` })).statusCode, 404,
+        `/api/v1/comms/conversations/${conversationId}/draft-approval` })).statusCode, 404,
       'a stale approval outside the waiting run is not projected')
       await prisma.run.update({ where: { id: run.id }, data: { status: 'waiting_approval' } })
       const otherThread = await prisma.thread.create({ data: { channelId: channel.id } })
@@ -136,7 +136,7 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         streams: { create: { streamId } } } })
       await prisma.run.update({ where: { id: run.id }, data: { threadId: otherThread.id } })
       assert.equal((await app.inject({ method: 'GET', url:
-        `/api/comms/conversations/${other.id}/draft-approval` })).statusCode, 404,
+        `/api/v1/comms/conversations/${other.id}/draft-approval` })).statusCode, 404,
       'a valid pinned draft cannot be projected into another conversation')
       await prisma.run.update({ where: { id: run.id }, data: { threadId: thread.id } })
       await prisma.commsConversation.delete({ where: { id: other.id } })

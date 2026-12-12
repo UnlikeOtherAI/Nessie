@@ -18,7 +18,7 @@ export function IssuerProposals({ canConfigure, canCreateSeries, refresh }: {
   const id = FinanceNativeIdSchema.safeParse(params.get('proposal'))
   const proposals = useFinanceProposalReview({
     key: ['native-issuer-proposals'],
-    listPath: '/api/finance/native/issuer/proposals', proposalId: id.data?.toLowerCase(),
+    listPath: '/api/v1/finance/native/issuer/proposals', proposalId: id.data?.toLowerCase(),
     schema: FinanceNativeIssuerProposalSchema, matches: () => true, onCompleted: refresh,
   })
   return <FinanceProposalSection

@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { canReadSpace } from '@nessie/knowledge'
 import { resolveAgentDeletion } from '@nessie/team-admin'
@@ -11,7 +12,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import type { RouteDeps } from './types.js'
 
 /**
- * `DELETE /api/agents/:agentId`.
+ * `DELETE /api/v1/agents/:agentId`.
  *
  * Before this existed, the members popup offered a one-tap "duplicate" that
  * created an agent no UI and no endpoint could remove; one such row had to be
@@ -24,10 +25,10 @@ import type { RouteDeps } from './types.js'
 export const registerAgentDeleteRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/agents/:agentId/deletion-documents', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/deletion-documents', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const admission = await resolveAgentDeletion(prisma, actor, agentId)
     if (admission.kind === 'not_found') return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     if (admission.kind === 'refused') return sendApiError(reply, 403, admission.code, admission.message)
@@ -51,13 +52,13 @@ export const registerAgentDeleteRoutes = (app: FastifyInstance, deps: RouteDeps)
     return { data: spaces }
   })
 
-  app.delete('/api/agents/:agentId', async (request, reply) => {
+  app.delete('/api/v1/agents/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { agentId } = request.params as { agentId: string }
-    if ((request.query as { deleteDocuments?: string }).deleteDocuments !== 'true') {
+    const { agentId } = routeParams(request.params, 'agentId')
+    if (scalarQuery.parse(request.query).deleteDocuments !== 'true') {
       return sendApiError(reply, 409, 'AGENT_DOCUMENT_DELETE_CONFIRMATION_REQUIRED',
         'Reload Nessie before deleting this agent and its document folders.')
     }

@@ -44,7 +44,7 @@ async function seedBatch(db, firstAt) {
 
 function caseDriver({ row, batch, client, db, observer, measure, firstAt, secondAt, thirdAt }) {
   const { triggerId, threadId, userId, channelId, control } = row
-  const consent = '/api/triggers/' + triggerId + '/weekly-projection'
+  const consent = '/api/v1/workflows/triggers/' + triggerId + '/weekly-projection'
   let source, grant, originalGrant, originalScope, firstPost
   const request = async (method, path, payload, status = 200) => {
     const { data, receipt } = await client.request(method, path, payload, { userId })
@@ -53,16 +53,16 @@ function caseDriver({ row, batch, client, db, observer, measure, firstAt, second
     measure(receipt)
     return data
   }
-  const createSource = async () => (await request('POST', '/api/calendars', { kind: 'person' }, 201)).data.id
+  const createSource = async () => (await request('POST', '/api/v1/comms/calendars', { kind: 'person' }, 201)).data.id
   const event = async (at, minutes) => {
     const start = +at - minutes * 60_000
-    const { data } = await request('POST', '/api/calendars/' + source + '/events', {
+    const { data } = await request('POST', '/api/v1/comms/calendars/' + source + '/events', {
       title: 'Owner event', start: new Date(start).toISOString(), end: new Date(start + 60_000).toISOString(),
     }, 201)
     assert.equal(data.calendarId, source)
   }
   const review = async authorized => {
-    const { data } = await request('GET', '/api/agents/' + batch.agentId + '/weekly-projections')
+    const { data } = await request('GET', '/api/v1/workflows/agents/' + batch.agentId + '/weekly-projections')
     assert.deepEqual(data.map(r => r.id), [triggerId])
     const [proposal] = data
     assert.equal(proposal.calendarId, source)
@@ -115,13 +115,13 @@ function caseDriver({ row, batch, client, db, observer, measure, firstAt, second
     async replace() {
       firstPost = await published(firstAt, 1)
       if (control === 'rename refused') {
-        const response = await request('PATCH', '/api/calendars/' + source, { name: 'Renamed' }, 400)
+        const response = await request('PATCH', '/api/v1/comms/calendars/' + source, { name: 'Renamed' }, 400)
         assert.equal(response.error.code, 'VALIDATION_ERROR')
       }
       if (control) {
         assert.equal(await review(true), originalScope)
       } else {
-        assert.equal((await request('DELETE', '/api/calendars/' + source)).data.id, source)
+        assert.equal((await request('DELETE', '/api/v1/comms/calendars/' + source)).data.id, source)
         source = await createSource()
         assert.notEqual(source, originalGrant.source)
         assert.notEqual(await review(false), originalScope)
@@ -177,7 +177,7 @@ function synchronizeInitialCreates(app, owners) {
   const gate = Promise.withResolvers()
   let timeout
   app.addHook('preHandler', async req => {
-    if (req.method !== 'POST' || req.url !== '/api/calendars' || pending.size === 0) return
+    if (req.method !== 'POST' || req.url !== '/api/v1/comms/calendars' || pending.size === 0) return
     assert.equal(req.authenticatedWith, 'session')
     const actor = req.actorContext.actor
     assert.deepEqual(actor.roles, ['member'])
@@ -222,7 +222,7 @@ test('member consent follows the exact personal calendar across replacement', as
     if (phaseName !== 'prepare') peakAfterPrepare = Math.max(peakAfterPrepare, receipt.concurrentAtIngress)
     signedRequests++
     peakIngress = Math.max(peakIngress, receipt.concurrentAtIngress)
-    if (phaseName === 'prepare' && receipt.method === 'POST' && receipt.path === '/api/calendars') {
+    if (phaseName === 'prepare' && receipt.method === 'POST' && receipt.path === '/api/v1/comms/calendars') {
       initialCreates.push(receipt)
     }
   }

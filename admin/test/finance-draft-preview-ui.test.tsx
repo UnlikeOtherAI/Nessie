@@ -38,7 +38,7 @@ const mount = async () => {
     h(AuthSessionContext.Provider, { value: { me, token: 'preview-token' } as AuthSessionContextValue },
       active ? h(FinanceDraftEvidencePreview, { key: n,
         file: { id: id(n), filename: 'same.txt', mime: 'text/plain', sizeBytes: n === 1 ? '18' : '19' },
-        path: '/api/finance/drafts/evidence/ticket/' + id(9) + '/files/' + id(n), label: 'Private work evidence',
+        path: '/api/v1/finance/drafts/evidence/ticket/' + id(9) + '/files/' + id(n), label: 'Private work evidence',
         onClose: () => { closed++ }, onLink: () => { links++ } }) : null))))
   const flush = async () => act(async () => { await new Promise(done => setTimeout(done, 0)) })
   const waitFor = async (condition: () => boolean) => {

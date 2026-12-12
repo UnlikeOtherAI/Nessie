@@ -24,21 +24,21 @@ export const verifyPersonalSmsInbox = async ({ browser, origin, artifacts, phase
     })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
-    await page.routeWebSocket('**/api/activity*', socket => fixture.connect(socket))
+    await page.routeWebSocket('**/api/v1/messaging/activity*', socket => fixture.connect(socket))
     await page.route('**/api/**', async route => {
       const request = route.request(), path = new URL(request.url()).pathname
-      if (path === `/api/agents/${ids.agent}/communications`) return route.fulfill({ json: {
+      if (path === `/api/v1/agents/${ids.agent}/communications`) return route.fulfill({ json: {
         data: { items: [] }, meta: { hasMore: false, nextCursor: null, prevCursor: null },
       } })
-      if (path === `/api/agents/${ids.agent}/conversations`
-        || path === `/api/agents/${ids.agent}/conversation-summaries`) {
+      if (path === `/api/v1/agents/${ids.agent}/conversations`
+        || path === `/api/v1/agents/${ids.agent}/conversation-summaries`) {
         return route.fulfill({ json: {
         data: phase === 'after' ? [conversation] : [],
         meta: { hasMore: false, nextCursor: null, prevCursor: null },
       } })
       }
-      if (path === `/api/threads/${threadId}/conversation`) return route.fulfill({ json: { data: conversation } })
-      if (path === `/api/threads/${threadId}/messages`) {
+      if (path === `/api/v1/agents/threads/${threadId}/conversation`) return route.fulfill({ json: { data: conversation } })
+      if (path === `/api/v1/messaging/threads/${threadId}/messages`) {
         assert.equal(request.method(), 'GET', 'Opening passive history must not submit a message')
         return route.fulfill({ json: { data: phase === 'after' ? [{
           id: ids.root, threadId, role: 'user', userId: null, agentId: null,

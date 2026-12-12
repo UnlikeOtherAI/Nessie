@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// An outcome job an agent started (`metadata.outcomeJobId`). The message holds only the job's id; the
-/// viewer-scoped `GET /api/outcome-jobs/:id` says what this person may see and press, so a job whose access
+/// viewer-scoped `GET /api/v1/agents/outcome-jobs/:id` says what this person may see and press, so a job whose access
 /// changed, or that they may not read, shows only that it is unavailable. The setup proposal, waiting access,
 /// delivered work and the Save team, Finish and Stop presses are the web card's, one for one. The specialist
 /// diagram and the setup review itself stay in the original conversation and on the team page.
@@ -51,7 +51,7 @@ struct NativeOutcomeCard: View {
   @MainActor private func load() async {
     guard let jobID else { return }
     do {
-      let next = try await api.get("/api/outcome-jobs/" + jobID)
+      let next = try await api.get("/api/v1/agents/outcome-jobs/" + jobID)
       guard next["id"].text == jobID else {
         throw ChatFailure(message: L("This job is unavailable or your access has changed."))
       }
@@ -64,14 +64,14 @@ struct NativeOutcomeCard: View {
       // A job that cannot be read may still have a goal the viewer may stop; read it by itself.
       job = .null
       unavailable = true
-      goal = (try? await api.get("/api/goals/outcome_job/" + jobID)) ?? .null
+      goal = (try? await api.get("/api/v1/tasks/goals/outcome_job/" + jobID)) ?? .null
     }
   }
 
   @MainActor private func readOrigin(_ job: ChatValue) async {
     let thread = job["originThreadId"].text
     guard CompanionPlans.isUUID(thread), origin == nil,
-      let record = try? await api.get("/api/threads/" + thread + "/conversation"),
+      let record = try? await api.get("/api/v1/agents/threads/" + thread + "/conversation"),
       CompanionPlans.isUUID(record["channel"]["id"].text), record.id == thread
     else { return }
     origin = "/channels/" + record["channel"]["id"].text + "/threads/" + thread
@@ -250,7 +250,7 @@ struct NativeOutcomeCard: View {
     Task {
       defer { busy = nil }
       do {
-        try await api.get("/api/outcome-jobs/" + jobID + "/" + action, "POST", [:])
+        try await api.get("/api/v1/agents/outcome-jobs/" + jobID + "/" + action, "POST", [:])
         await load()
       } catch {
         problem = Self.failure(error, fallback)
@@ -265,7 +265,7 @@ struct NativeOutcomeCard: View {
     Task {
       defer { busy = nil }
       do {
-        try await api.get("/api/outcome-jobs/" + jobID + "/access/" + block + "/resume", "POST", [:])
+        try await api.get("/api/v1/agents/outcome-jobs/" + jobID + "/access/" + block + "/resume", "POST", [:])
         await load()
       } catch {
         problem = Self.failure(error, fallback)
@@ -303,7 +303,7 @@ struct NativeOutcomeCard: View {
 }
 
 /// A goal's state, what it is waiting on, its criteria and the presses the server allows for it
-/// (`POST /api/goals/:kind/:id`, carrying the revision the viewer read).
+/// (`POST /api/v1/tasks/goals/:kind/:id`, carrying the revision the viewer read).
 struct NativeGoalControls: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
@@ -369,7 +369,7 @@ struct NativeGoalControls: View {
       defer { busy = nil }
       do {
         try await api.get(
-          "/api/goals/" + owner["kind"].text + "/" + owner["id"].text, "POST",
+          "/api/v1/tasks/goals/" + owner["kind"].text + "/" + owner["id"].text, "POST",
           ["revision": goal["revision"].count, "action": action])
         await onChanged()
       } catch {

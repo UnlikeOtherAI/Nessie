@@ -8,7 +8,7 @@ import { personColours, type PersonColour } from '../../components/features/team
 export type FamilyPerson = { userId: string; name: string; colour: PersonColour; self: boolean }
 
 /**
- * Whom an item can be for: everyone in the family (`GET /api/tasks/assignees`,
+ * Whom an item can be for: everyone in the family (`GET /api/v1/tasks/assignees`,
  * the selected team's people, as the ticket dialog reads them), the reader
  * first, each in the colour they chose or else the family's turn, through the
  * Calendar's one `personColours`.

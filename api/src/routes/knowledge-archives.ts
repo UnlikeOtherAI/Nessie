@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { ARCHIVE_MAX_BYTES, archiveKind, readArchive } from '../lib/archive.js'
@@ -18,7 +19,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     const actor = requireActorContext(request, reply)
     if (!actor) return null
     if (!(await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', write ? 'edit' : 'read'))) return null
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
     const page = await provider.getPage(actor.tenant.organizationId, pageId)
     if (!page || page.kind !== 'file' || !archiveKind(page.title)) {
       sendApiError(reply, 404, 'ARCHIVE_NOT_FOUND', 'Archive not found')
@@ -45,7 +46,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     return { actor, bytes, page, viewer }
   }
 
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/archive', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/archive', async (request, reply) => {
     const item = await source(request, reply, false)
     if (!item) return reply
     try {
@@ -56,7 +57,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     }
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/archive/entry', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/archive/entry', async (request, reply) => {
     const query = parseInput(EntryQuery, request.query, reply, 'query')
     if (!query) return reply
     const item = await source(request, reply, false)
@@ -74,7 +75,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     }
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/versions/:versionId/unarchive', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/versions/:versionId/unarchive', async (request, reply) => {
     const item = await source(request, reply, true)
     if (!item) return reply
     const { actor, page, viewer } = item

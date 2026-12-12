@@ -13,7 +13,7 @@ import { withQueryParams } from '../../lib/url'
 import { customerCommsKeys } from '../comms/keys'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
-export const OUTREACH_TEMPLATES_ROOT = '/api/comms/outreach/templates'
+export const OUTREACH_TEMPLATES_ROOT = '/api/v1/comms/outreach/templates'
 const templatePath = (id: string) => `${OUTREACH_TEMPLATES_ROOT}/${encodeURIComponent(id)}`
 const variantPath = (id: string, variantId: string) => `${templatePath(id)}/variants/${encodeURIComponent(variantId)}`
 const WAITING_POLL_MS = 60_000

@@ -251,19 +251,19 @@ test('a saved transaction opens its pending reversal approval', async () => {
   const reads: string[] = []
   const api = { async get(path: string) {
     reads.push(path)
-    if (path.startsWith('/api/finance/cash?')) {
+    if (path.startsWith('/api/v1/finance/cash?')) {
       return { ...scope, area: 'transactions', read: true, write: true, reconcile: false,
         preferredCurrency: 'GBP', page: 1, total: 1, rows: [], selectedEntry: {
           id, accountId, account: 'Current account', title: 'Recorded debit', date,
           amount: '-21.35', currency: 'GBP', kind: 'entry', canReverse: true,
         } }
     }
-    if (path === '/api/finance/cash/transactions/' + id + '/classification?attribution=true') {
+    if (path === '/api/v1/finance/cash/transactions/' + id + '/classification?attribution=true') {
       return { ...scope, write: false, entryId: id, money: { currency: 'GBP', amount: '-21.35' },
         transfer: false, labels: [], current: null, history: [], nextBefore: null }
     }
-    if (path === '/api/finance/cash/effect-proposals?kind=transaction&id=' + id) return [proposal]
-    if (path === '/api/finance/proposals/' + proposalId) return proposal
+    if (path === '/api/v1/finance/cash/effect-proposals?kind=transaction&id=' + id) return [proposal]
+    if (path === '/api/v1/finance/proposals/' + proposalId) return proposal
     throw new Error('Unexpected read: ' + path)
   } } as unknown as ApiClient
   const button = (label: string) => Array.from(document.querySelectorAll('button'))
@@ -275,7 +275,7 @@ test('a saved transaction opens its pending reversal approval', async () => {
     await ui.waitFor(() => Boolean(button(command.description)))
     await act(async () => { button(command.description)!.click() })
     await ui.waitFor(() => Boolean(button('Approve')))
-    assert.ok(reads.includes('/api/finance/proposals/' + proposalId))
+    assert.ok(reads.includes('/api/v1/finance/proposals/' + proposalId))
     assert.ok(document.body.textContent?.includes('21.35 GBP'))
     assert.equal(button('Approve')?.disabled, false)
   } finally { await ui.close() }
@@ -323,7 +323,7 @@ test('a lost proposal response recovers its durable decision without submitting 
     await ui.waitFor(() => review?.data?.[0]?.status === 'completed' && refreshed === 1)
     assert.equal(review!.target, record.id)
     assert.equal(review!.failure, undefined)
-    assert.ok(reads.includes('/api/finance/proposals/' + record.id))
+    assert.ok(reads.includes('/api/v1/finance/proposals/' + record.id))
     assert.equal(posted, 1)
     await render('owning-record-refreshed')
     await ui.waitFor(() => review?.data?.[0]?.status === 'completed')

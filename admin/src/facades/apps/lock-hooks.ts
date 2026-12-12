@@ -9,7 +9,7 @@ export const useSetAppLocked = () =>
     invalidate: [APPS_QUERY_KEY],
     mutationFn: (api, input: { appId: string; locked: boolean; scope: AppLockScope }) =>
       api.post<unknown>(
-        `/api/mcp/catalog/${encodeURIComponent(input.appId)}/${input.locked ? 'lock' : 'unlock'}`,
+        `/api/v1/integrations/mcp/catalog/${encodeURIComponent(input.appId)}/${input.locked ? 'lock' : 'unlock'}`,
         { scope: input.scope },
       ),
   })
@@ -18,6 +18,6 @@ export const useSetAppLocked = () =>
 export const useLockedApps = (enabled = true) =>
   useApiQuery<LockedAppListResponse>({
     enabled,
-    path: '/api/apps?locked=true',
+    path: '/api/v1/integrations/apps?locked=true',
     queryKey: appKeys.locked,
   })

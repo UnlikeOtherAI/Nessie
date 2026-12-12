@@ -46,7 +46,7 @@ dbTest('signed context bounds discovery and rechecks authority and the exact gra
     requireUserActor: actor => actor.actor.actorType === 'user' } as RouteDeps)
   const read = (suffix = '') => {
     completedTransactions = 0
-    return app.inject({ url: '/api/finance/native/context' + suffix,
+    return app.inject({ url: '/api/v1/finance/native/context' + suffix,
       headers: { authorization: 'Bearer ' + session.token } })
   }
   const beforeRequests = f.human.state.signedRequests
@@ -90,7 +90,7 @@ dbTest('signed UOA current member discovers independent actions and configures w
   const f = await createFinanceNativeCoreFixture(); t.after(f.close)
   const app = appFor(f); t.after(() => app.close())
   const beforeRequests = f.human.state.signedRequests
-  const response = await app.inject('/api/finance/native/context')
+  const response = await app.inject('/api/v1/finance/native/context')
   assert.equal(response.statusCode, 200)
   const context = FinanceNativeTransportContextSchema.parse(response.json().data)
   assert.equal(context.teamId, f.team.id); assert.equal(context.ledger, null)
@@ -100,14 +100,14 @@ dbTest('signed UOA current member discovers independent actions and configures w
   // The shared authority fixture validates the real RSA-signed UOA assertions, original assurance and active team.
   const discoveryRequests = f.human.state.signedRequests - beforeRequests
   assert.ok(discoveryRequests > 0 && discoveryRequests <= 4, `Signed entitlement requests: ${discoveryRequests}`)
-  const configured = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
+  const configured = await app.inject({ method: 'PUT', url: '/api/v1/finance/native/issuer', headers, payload: f.setup })
   assert.equal(configured.statusCode, 200)
   assert.ok(f.human.state.signedRequests > beforeRequests + discoveryRequests, 'writes prepare fresh signed UOA authority')
   const first = FinanceNativeMutationResultSchema.parse(configured.json().data)
-  const replay = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
+  const replay = await app.inject({ method: 'PUT', url: '/api/v1/finance/native/issuer', headers, payload: f.setup })
   assert.deepEqual(replay.json().data, { receipt: first.receipt, replayed: true })
-  assert.equal((await app.inject('/api/finance/native/issuer?ledgerId=' + f.ledgerId)).statusCode, 403)
-  const after = FinanceNativeTransportContextSchema.parse((await app.inject('/api/finance/native/context')).json().data)
+  assert.equal((await app.inject('/api/v1/finance/native/issuer?ledgerId=' + f.ledgerId)).statusCode, 403)
+  const after = FinanceNativeTransportContextSchema.parse((await app.inject('/api/v1/finance/native/context')).json().data)
   assert.deepEqual(after.ledger, { id: f.ledgerId })
   assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.org.id } }), 0)
 })
@@ -116,20 +116,20 @@ dbTest('strict original payload and selected-team snapshot are enforced through 
   const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.configure()
   await f.grant({ resourceType: 'finance_invoice', action: 'view' })
   const app = appFor(f); t.after(() => app.close())
-  const invalid = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers,
+  const invalid = await app.inject({ method: 'PUT', url: '/api/v1/finance/native/issuer', headers,
     payload: { ...f.setup, authority: true } })
   assert.equal(invalid.statusCode, 400); assert.equal(invalid.json().error.code, 'FINANCE_NATIVE_INVALID_REQUEST')
   assert.doesNotMatch(invalid.body, /authority|Fixture/)
-  const read = await app.inject({ method: 'POST', url: '/api/finance/native/invoices/query', headers,
+  const read = await app.inject({ method: 'POST', url: '/api/v1/finance/native/invoices/query', headers,
     payload: { snapshot: { ledgerId: f.ledgerId } } })
   assert.equal(read.statusCode, 200)
   const documents = FinanceNativeTransportDocumentsSchema.parse(read.json().data)
   assert.deepEqual(documents.page.documents, []); assert.equal(documents.coverage.disputes, 'unavailable')
   assert.equal(documents.filter, null); assert.equal(documents.snapshot.teamId, f.team.id)
-  const hidden = await app.inject({ method: 'POST', url: '/api/finance/native/invoices/query', headers,
+  const hidden = await app.inject({ method: 'POST', url: '/api/v1/finance/native/invoices/query', headers,
     payload: { snapshot: { ledgerId: randomUUID() } } })
   assert.equal(hidden.statusCode, 404)
-  const stale = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers,
+  const stale = await app.inject({ method: 'PUT', url: '/api/v1/finance/native/issuer', headers,
     payload: { ...f.setup, key: randomUUID() } })
   assert.equal(stale.statusCode, 409); assert.equal(stale.json().error.code, 'FINANCE_NATIVE_STALE_ISSUER')
 })
@@ -141,10 +141,10 @@ dbTest('response loss preserves committed receipt; recovery is read-only and req
     await services.configureFinanceNativeIssuer(...args)
     throw Error('Lost response containing private source diagnostics')
   } } }); t.after(() => app.close())
-  const lost = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
+  const lost = await app.inject({ method: 'PUT', url: '/api/v1/finance/native/issuer', headers, payload: f.setup })
   assert.equal(lost.statusCode, 503); assert.doesNotMatch(lost.body, /Lost response|private source/)
   assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } }), 1)
-  const recoveryUrl = '/api/finance/native/operations/' + f.setup.key + '?ledgerId=' + f.ledgerId + '&action=issuer.configure'
+  const recoveryUrl = '/api/v1/finance/native/operations/' + f.setup.key + '?ledgerId=' + f.ledgerId + '&action=issuer.configure'
   assert.equal((await app.inject(recoveryUrl)).statusCode, 403)
   await f.grant({ resourceType: 'finance_issuer', action: 'view' })
   const recovered = await app.inject(recoveryUrl)
@@ -152,7 +152,7 @@ dbTest('response loss preserves committed receipt; recovery is read-only and req
   const result = FinanceNativeRecoveredOperationSchema.parse(recovered.json().data)
   assert.equal(result.receipt?.key, f.setup.key); assert.equal(result.customerAvailability, 'not_asserted')
   assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } }), 1)
-  const missing = await app.inject('/api/finance/native/operations/' + randomUUID()
+  const missing = await app.inject('/api/v1/finance/native/operations/' + randomUUID()
     + '?ledgerId=' + f.ledgerId + '&action=issuer.configure')
   assert.equal(missing.json().data.receipt, null)
 })
@@ -167,7 +167,7 @@ dbTest('current original revocation withholds a held service result', async t =>
       data: { revokedAt: new Date() } })
     return result
   } } }); t.after(() => app.close())
-  const held = await app.inject('/api/finance/native/issuer?ledgerId=' + f.ledgerId)
+  const held = await app.inject('/api/v1/finance/native/issuer?ledgerId=' + f.ledgerId)
   assert.equal(held.statusCode, 403); assert.doesNotMatch(held.body, /Fixture|commercialProfile|accounts@/)
   assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } }), 1)
 })
@@ -178,7 +178,7 @@ dbTest('admitted create policy with absent writer remains unavailable and writes
   const { command } = await f.saveDraft()
   const app = appFor(f); t.after(() => app.close())
   const before = await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } })
-  const response = await app.inject({ method: 'POST', url: '/api/finance/native/invoices', headers, payload: command })
+  const response = await app.inject({ method: 'POST', url: '/api/v1/finance/native/invoices', headers, payload: command })
   assert.equal(response.statusCode, 503); assert.equal(response.json().error.code, 'FINANCE_NATIVE_UNAVAILABLE')
   assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } }), before)
   assert.equal(await f.prisma.financeNativeDocument.count({ where: { ledgerId: f.ledgerId } }), 0)
@@ -190,10 +190,10 @@ dbTest('a team member sees admitted actions and still needs approval to issue', 
     { requiresApproval: true })
   const { command } = await f.saveDraft()
   const app = appFor(f); t.after(() => app.close())
-  const approval = await app.inject({ method: 'POST', url: '/api/finance/native/invoices', headers, payload: command })
+  const approval = await app.inject({ method: 'POST', url: '/api/v1/finance/native/invoices', headers, payload: command })
   assert.equal(approval.statusCode, 403); assert.equal(approval.json().error.code, 'FINANCE_NATIVE_APPROVAL_REQUIRED')
   await f.prisma.user.update({ where: { id: f.actor.actor.actorId }, data: { superAdmin: false } })
-  const response = await app.inject('/api/finance/native/context')
+  const response = await app.inject('/api/v1/finance/native/context')
   assert.equal(response.statusCode, 200)
   assert.ok(!response.json().data.admittedActions.some((pair: { resourceType: string; action: string }) =>
     pair.resourceType === 'finance_invoice' && pair.action === 'create'))
@@ -203,7 +203,7 @@ dbTest('operation-id read uses its own action view and preserves exact snapshot 
   const f = await createFinanceNativeCoreFixture(); t.after(f.close)
   const accepted = await f.configure()
   const app = appFor(f); t.after(() => app.close())
-  const path = '/api/finance/native/operation-ids/' + accepted.receipt.id + '?ledgerId=' + f.ledgerId
+  const path = '/api/v1/finance/native/operation-ids/' + accepted.receipt.id + '?ledgerId=' + f.ledgerId
   assert.equal((await app.inject(path)).statusCode, 403)
   await f.grant({ resourceType: 'finance_issuer', action: 'view' })
   const current = await app.inject(path)
@@ -214,14 +214,14 @@ dbTest('operation-id read uses its own action view and preserves exact snapshot 
   assert.equal(before.statusCode, 200)
   assert.equal(before.json().data.receipt, null)
   assert.equal(before.json().data.absence, 'no_committed_receipt_in_snapshot')
-  const wrongIdentity = await app.inject('/api/finance/native/operation-ids/' + f.setup.key + '?ledgerId=' + f.ledgerId)
+  const wrongIdentity = await app.inject('/api/v1/finance/native/operation-ids/' + f.setup.key + '?ledgerId=' + f.ledgerId)
   assert.equal(wrongIdentity.statusCode, 404, 'an attempt key is not an operation id')
 })
 
 dbTest('canonical bounded series inventory uses current issuer view independently of configuration authority', async t => {
   const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.initialize()
   const app = appFor(f); t.after(() => app.close())
-  const path = '/api/finance/native/series?ledgerId=' + f.ledgerId
+  const path = '/api/v1/finance/native/series?ledgerId=' + f.ledgerId
   assert.equal((await app.inject(path)).statusCode, 403)
   await f.grant({ resourceType: 'finance_issuer', action: 'view' })
   const read = await app.inject(path)
@@ -235,19 +235,19 @@ dbTest('UUID spelling cannot lose a committed response or change the original ex
   const f = await createFinanceNativeCoreFixture(); t.after(f.close)
   const app = appFor(f); t.after(() => app.close())
   const command = { ...f.setup, ledgerId: f.setup.ledgerId.toUpperCase(), key: f.setup.key.toUpperCase() }
-  const response = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: command })
+  const response = await app.inject({ method: 'PUT', url: '/api/v1/finance/native/issuer', headers, payload: command })
   assert.equal(response.statusCode, 200)
   const accepted = FinanceNativeMutationResultSchema.parse(response.json().data)
   assert.equal(accepted.receipt.ledgerId, f.ledgerId)
   assert.equal(accepted.receipt.key, f.setup.key)
-  assert.equal((await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: command }))
+  assert.equal((await app.inject({ method: 'PUT', url: '/api/v1/finance/native/issuer', headers, payload: command }))
     .json().data.replayed, true)
   await f.grant({ resourceType: 'finance_issuer', action: 'view' })
-  const recovered = await app.inject('/api/finance/native/operations/' + command.key
+  const recovered = await app.inject('/api/v1/finance/native/operations/' + command.key
     + '?ledgerId=' + command.ledgerId + '&action=issuer.configure')
   assert.equal(recovered.statusCode, 200)
   assert.deepEqual(recovered.json().data.receipt, accepted.receipt)
-  const changed = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
+  const changed = await app.inject({ method: 'PUT', url: '/api/v1/finance/native/issuer', headers, payload: f.setup })
   assert.equal(changed.statusCode, 409)
   assert.equal(changed.json().error.code, 'FINANCE_NATIVE_OPERATION_COLLISION')
 })
@@ -260,7 +260,7 @@ dbTest('a numbered invoice is recoverable across sessions before it appears amon
   await f.grant({ resourceType: 'finance_invoice', action: 'view' })
   await f.grant({ resourceType: 'finance_invoice', action: 'create' })
   const { command } = await f.saveDraft()
-  const prefix = '/api/finance/native'
+  const prefix = '/api/v1/finance/native'
   const app = appFor(f, { lifecycle: financeDocumentOperations(f.serviceDeps, f.files) })
   t.after(() => app.close())
   const post = (path: string, payload: object) => app.inject({ method: 'POST', url: prefix + path, headers, payload })

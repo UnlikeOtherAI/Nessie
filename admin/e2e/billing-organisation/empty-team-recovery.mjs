@@ -27,7 +27,7 @@ export const verifyEmptyTeamRecovery = async ({ browser, device, width, output }
         const url = new URL(route.request().url()), path = url.pathname
         const json = (data) => route.fulfill({ json: { data } })
         if (path.startsWith('/api/')) {
-          assert.ok(!path.startsWith('/api/billing/'), 'empty-team recovery must not need financial data')
+          assert.ok(!path.startsWith('/api/v1/billing-platform/billing/'), 'empty-team recovery must not need financial data')
           if (path === '/api/hosts/resolve') return json(url.searchParams.get('host') === 'acme.nessie.test'
             ? { kind: 'organisation', organisation, signInOrigin: app, teamHostBaseDomain: 'nessie.test' }
             : { kind: null })

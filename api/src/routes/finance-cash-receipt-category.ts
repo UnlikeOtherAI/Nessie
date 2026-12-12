@@ -8,7 +8,7 @@ import { readCashReceiptCategory, suggestCashReceiptCategory,
   type ReceiptSuggestionDeps } from '../services/finance-cash/receipt-suggestion.js'
 import type { RouteDeps } from './types.js'
 
-const base = '/api/finance/cash/receipts/:id'
+const base = '/api/v1/finance/cash/receipts/:id'
 const empty = z.object({}).strict()
 const params = z.object({ id: z.string().uuid() }).strict()
 
@@ -20,7 +20,7 @@ export function registerFinanceReceiptCategoryRoutes(app: FastifyInstance, deps:
   const run = createFinanceNativeRouteBoundary(deps)
   const view = [{ resourceType: 'finance_cash', action: 'view' }] as const
 
-  app.post('/api/finance/cash/receipts/scan', { bodyLimit: 14 * 1024 * 1024 }, (request, reply) =>
+  app.post('/api/v1/finance/cash/receipts/scan', { bodyLimit: 14 * 1024 * 1024 }, (request, reply) =>
     run(request, reply, true, async actor => {
       if (!parse(empty, request.query, reply)) return
       const input = parse(FinanceReceiptOriginalSchema, request.body, reply)

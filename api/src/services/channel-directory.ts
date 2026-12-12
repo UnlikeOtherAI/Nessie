@@ -32,7 +32,7 @@ import {
 /**
  * Reading ONE channel, including one the caller is not in.
  *
- * `GET /api/channels` lists rooms a person participates in or may browse. This
+ * `GET /api/v1/messaging/channels` lists rooms a person participates in or may browse. This
  * answers the different question a direct URL asks: *what may this person see
  * of this room?* — which is how a protected room is reached at all, since it is
  * deliberately absent from the browse list.
@@ -182,10 +182,10 @@ const materialiseRoster = async (
 }
 
 /**
- * The roster behind `GET /api/channels/:channelId/members`.
+ * The roster behind `GET /api/v1/messaging/channels/:channelId/members`.
  *
  * It exists because the members popup used to derive who was in a channel from
- * `GET /api/users`, which meant an admin needed the owner-shaped user list to
+ * `GET /api/v1/identity/users`, which meant an admin needed the owner-shaped user list to
  * draw it — and that list discloses other people's direct messages
  * (`api/src/services/users.ts`). Asking the channel for its own members answers
  * the question without widening the person directory for anybody.
@@ -251,7 +251,7 @@ const readTeamLabel = async (prisma: PrismaClient, viewer: ChannelDirectoryViewe
 }
 
 /**
- * `GET /api/channels/:channelId`. `null` means `channel_not_found`.
+ * `GET /api/v1/messaging/channels/:channelId`. `null` means `channel_not_found`.
  */
 export const readChannelForViewer = async (
   prisma: PrismaClient,
@@ -340,7 +340,7 @@ export const readChannelForViewer = async (
 }
 
 /**
- * `GET /api/channels/search`: the rooms `searchAdmittedChannels` admits, in the
+ * `GET /api/v1/messaging/channels/search`: the rooms `searchAdmittedChannels` admits, in the
  * directory's own shapes. Admission is inside that statement, before its limit;
  * this only draws each admitted room once. A protected room the viewer is not
  * in keeps the limited card; any other is its channel record.

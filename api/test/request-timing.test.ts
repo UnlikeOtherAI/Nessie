@@ -71,7 +71,7 @@ const buildApp = async (slowLog: SlowLog = {}) => {
     } as never, { error: () => {} }),
   })
   app.get('/api/health', { config: { public: true } }, async () => ({ ok: true }))
-  app.get('/api/people', async () => {
+  app.get('/api/v1/identity/people', async () => {
     observeDatabase({ model: 'User', operation: 'findMany', durationMs: 7 })
     return { ok: true }
   })
@@ -119,7 +119,7 @@ test('an unauthenticated route still reports all four spans, with nothing spent'
 
 test('an authenticated route counts admission\'s UOA calls and every database operation', async () => {
   const app = await buildApp()
-  const response = await app.inject({ method: 'GET', url: '/api/people' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/identity/people' })
   const timing = spans(response.headers['server-timing'])
 
   assert.equal(response.statusCode, 200)

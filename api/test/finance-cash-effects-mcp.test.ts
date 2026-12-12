@@ -8,8 +8,8 @@ import { FinanceCashEffectProposalSchema, type FinanceCashEffectCommand, type Fi
 import { createPolicyRule, deletePolicyRule } from '../src/services/policy-rules.js'
 import { financeMcpDbAvailable, openFinanceMcpFixture } from './fixtures/finance-mcp-journey.js'
 
-const path = '/api/finance/proposals/'
-const cash = '/api/finance/cash'
+const path = '/api/v1/finance/proposals/'
+const cash = '/api/v1/finance/cash'
 const save = 'nessie_finance_cash_save'
 const get = 'nessie_finance_proposal_get'
 const when = '2026-02-05'

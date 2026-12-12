@@ -32,7 +32,7 @@ struct ClientsInboxReader: View {
   private var suggestions: ChatValue { contextValue("crm-suggestions") }
   private var outreach: ChatValue { contextValue("outreach")["rows"].items.first ?? .null }
   private var outbox: ChatValue { contextValue("outbox")["items"].items.first ?? .null }
-  var base: String { "/api/comms/conversations/" + inboxSegment(id) }
+  var base: String { "/api/v1/comms/conversations/" + inboxSegment(id) }
   var conversation: ChatValue { detail["conversation"] }
   var permissions: ChatValue { conversation["permissions"] }
   var translation: ChatValue { detail["translation"] }
@@ -224,7 +224,7 @@ struct ClientsInboxReader: View {
     if permissions["canUpdateState"].yes && message["kind"].text == "inbound"
       && ["needs_reply", "no_reply_needed"].contains(disposition) {
       Button(inboxText(disposition == "needs_reply" ? "reader.noReplyNeeded" : "timeline.needsReply")) {
-        mutate("/api/comms/messages/" + inboxSegment(message.id) + "/no-reply-needed",
+        mutate("/api/v1/comms/messages/" + inboxSegment(message.id) + "/no-reply-needed",
           disposition == "needs_reply" ? "POST" : "DELETE", revision)
       }
     }
@@ -233,7 +233,7 @@ struct ClientsInboxReader: View {
     }
     if permissions["canManage"].yes && message["attachments"].items.contains(where: { $0["fetch"].text == "failed" }) {
       Button(inboxText("attachments.retry")) {
-        mutate("/api/comms/messages/" + inboxSegment(message.id) + "/attachments/retry", "POST", [:])
+        mutate("/api/v1/comms/messages/" + inboxSegment(message.id) + "/attachments/retry", "POST", [:])
       }
     }
   }
@@ -309,12 +309,12 @@ struct ClientsInboxReader: View {
     if contextGrant != revision {
       context = [:]; contextErrors = [:]; contextGrant = revision
     }
-    var paths = ["endpoints": "/api/comms/endpoints",
+    var paths = ["endpoints": "/api/v1/comms/endpoints",
       "tickets": base + "/tickets", "service-requests": base + "/service-requests", "records": base + "/records",
-      "outreach": inboxPath("/api/comms/outreach/batches", ["conversationId": id]),
-      "outbox": inboxPath("/api/comms/outbox/items", ["conversationId": id])]
+      "outreach": inboxPath("/api/v1/comms/outreach/batches", ["conversationId": id]),
+      "outbox": inboxPath("/api/v1/comms/outbox/items", ["conversationId": id])]
     if permissions["canAssign"].yes {
-      paths["assignees"] = inboxPath("/api/comms/assignees", ["conversationId": id])
+      paths["assignees"] = inboxPath("/api/v1/comms/assignees", ["conversationId": id])
     } else { context["assignees"] = nil; contextErrors["assignees"] = nil }
     if conversation["audience"].text != "personal" {
       paths["crm-suggestions"] = base + "/crm-suggestions"

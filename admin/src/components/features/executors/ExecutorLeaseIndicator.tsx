@@ -41,7 +41,7 @@ const useEndLease = () => {
  * "Minis · local apps · until 21:40 · End", beside Run on executor.
  *
  * It sits in the toolbar, so the composer at rest stays one line; and it
- * renders only what `GET /api/executor-leases` returned, which for anyone but
+ * renders only what `GET /api/v1/executors/executor-leases` returned, which for anyone but
  * the holder is nothing — and of that, only the leases a message sent from
  * this composer would carry (`rootMessageId`: the reply panel's root, or null
  * for the main composer). Where the main toolbar has no room for it (a

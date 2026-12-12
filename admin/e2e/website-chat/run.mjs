@@ -127,7 +127,7 @@ const walkChannels = async (h) => {
   await dialog.getByPlaceholder('yourcompany.com').fill('help.nessie.works')
   await dialog.getByRole('button', { name: 'Create', exact: true }).click()
   await page.getByRole('main').getByText('Make it yours').first().waitFor()
-  const created = h.fixture.posted('POST', '/api/comms/website-chat')
+  const created = h.fixture.posted('POST', '/api/v1/comms/website-chat')
   assert(created.length === 1 && created[0].label === 'Help centre' && created[0].domain === 'help.nessie.works',
     `create posted ${JSON.stringify(created)}`)
   await h.shot('page', 'just-created')

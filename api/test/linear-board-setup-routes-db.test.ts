@@ -72,7 +72,7 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
       tenant: { organizationId: org.id, teamId: selectedTeam }, actionContext: {} }),
     isProjectAccessibleToActor: async () => true,
   } as unknown as RouteDeps)
-  const url = `/api/projects/${project.id}/sources/${source.id}/linear-boards`
+  const url = `/api/v1/tasks/projects/${project.id}/sources/${source.id}/linear-boards`
   const body = { aggregate: { projectId: aggregateProject.id, boardId: null, name: 'All' },
     fallback: { projectId: project.id, boardId: null, name: 'General' }, projectIds: null, projectRoutes: [] }
   for (const method of ['GET', 'PUT'] as const) {
@@ -83,7 +83,7 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   assert.equal(reads, 0, 'another org admin cannot decrypt or discover through the owner connection')
   actorId = owner.id
   for (const method of ['GET', 'PUT'] as const) {
-    const invalid = await app.inject({ method, url: `/api/projects/invalid/sources/${source.id}/linear-boards`,
+    const invalid = await app.inject({ method, url: `/api/v1/tasks/projects/invalid/sources/${source.id}/linear-boards`,
       ...(method === 'PUT' ? { payload: body } : {}) })
     assert.equal(invalid.statusCode, 400, invalid.body)
   }

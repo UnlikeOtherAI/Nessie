@@ -353,7 +353,7 @@ const readMessage = async (
 ): Promise<MicrosoftMailMessage> => {
   const metadata = await graphAttachmentsForMessage(client, accessToken, message)
   const rawAtts = metadata.slice(0, MAX_INLINE_ATTACHMENT_METADATA)
-  const path = '/api/mail/accounts/microsoft/' + mailPathId(input.accountId)
+  const path = '/api/v1/comms/mail/accounts/microsoft/' + mailPathId(input.accountId)
     + '/threads/' + mailPathId(input.threadId) + '/messages/' + mailPathId(message.id)
   const attachments: MicrosoftMailAttachment[] = []
   for (const [index, attachment] of rawAtts.entries()) {

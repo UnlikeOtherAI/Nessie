@@ -121,11 +121,11 @@ const check = async (role: string, {
     const query = new URLSearchParams({ scope, keys })
     if (requestTeamId) query.set('teamId', requestTeamId)
     const response = await app.inject(method === 'GET'
-      ? { method, url: '/api/settings/scoped?' + query }
-      : { method, url: '/api/settings/scoped/' + keys,
+      ? { method, url: '/api/v1/workflows/settings/scoped?' + query }
+      : { method, url: '/api/v1/workflows/settings/scoped/' + keys,
         payload: { scope, teamId: requestTeamId, value: true, locked: false } })
     if (method === 'PUT' && response.statusCode === 200) {
-      const readBack = await app.inject({ method: 'GET', url: '/api/settings/scoped?' + query })
+      const readBack = await app.inject({ method: 'GET', url: '/api/v1/workflows/settings/scoped?' + query })
       assert.equal(readBack.statusCode, 200)
       assert.deepEqual(readBack.json().data.settings, response.json().data.settings)
     }

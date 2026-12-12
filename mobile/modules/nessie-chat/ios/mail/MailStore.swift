@@ -112,8 +112,8 @@ final class MailInboxStore: ObservableObject {
 
   func loadAccounts() async {
     do {
-      async let rawAccounts = api.get("/api/mail/accounts")
-      async let rawSummary = try? api.get("/api/mail/accounts/summary")
+      async let rawAccounts = api.get("/api/v1/comms/mail/accounts")
+      async let rawSummary = try? api.get("/api/v1/comms/mail/accounts/summary")
       let (accountsVal, summaryVal) = try await (rawAccounts, rawSummary)
       let summaryByKey = Dictionary(
         (summaryVal?["accounts"].items ?? []).map { ($0["source"].text + ":" + $0["accountId"].text, $0) },
@@ -135,7 +135,7 @@ final class MailInboxStore: ObservableObject {
     }
     let src = encodedSegment(account.source)
     let id = encodedSegment(account.accountID)
-    guard let val = try? await api.get("/api/mail/accounts/\(src)/\(id)/folders") else { return }
+    guard let val = try? await api.get("/api/v1/comms/mail/accounts/\(src)/\(id)/folders") else { return }
     folders = val["folders"].items.compactMap {
       MailFolderItem(value: $0, accountID: account.accountID, source: account.source)
     }
@@ -145,7 +145,7 @@ final class MailInboxStore: ObservableObject {
     if account == selectedAccount, !folders.isEmpty { return folders }
     let src = encodedSegment(account.source)
     let id = encodedSegment(account.accountID)
-    guard let val = try? await api.get("/api/mail/accounts/\(src)/\(id)/folders") else { return [] }
+    guard let val = try? await api.get("/api/v1/comms/mail/accounts/\(src)/\(id)/folders") else { return [] }
     return val["folders"].items.compactMap {
       MailFolderItem(value: $0, accountID: account.accountID, source: account.source)
     }
@@ -175,9 +175,9 @@ final class MailInboxStore: ObservableObject {
 
     var components = URLComponents()
     if let account = selectedAccount {
-      components.percentEncodedPath = "/api/mail/accounts/\(encodedSegment(account.source))/\(encodedSegment(account.accountID))/threads"
+      components.percentEncodedPath = "/api/v1/comms/mail/accounts/\(encodedSegment(account.source))/\(encodedSegment(account.accountID))/threads"
     } else {
-      components.path = "/api/mail/inbox/threads"
+      components.path = "/api/v1/comms/mail/inbox/threads"
     }
     let query = search.queryItems(
       filter: filter,
@@ -264,7 +264,7 @@ final class MailInboxStore: ObservableObject {
         if let targetFolder, !targetFolder.isEmpty { body["targetFolder"] = targetFolder }
         let src = encodedSegment(key.source)
         let acc = encodedSegment(key.accountID)
-        _ = try await api.page("/api/mail/accounts/\(src)/\(acc)/threads/organise", "POST", body)
+        _ = try await api.page("/api/v1/comms/mail/accounts/\(src)/\(acc)/threads/organise", "POST", body)
       }
       error = nil
       NotificationCenter.default.post(name: .nessieMailDidMutate, object: nil, userInfo: ["origin": "inbox"])
@@ -305,7 +305,7 @@ final class MailThreadStore: ObservableObject {
   }
 
   private var baseAccountPath: String {
-    "/api/mail/accounts/\(encoded(accountRef.source))/\(encoded(accountRef.accountID))"
+    "/api/v1/comms/mail/accounts/\(encoded(accountRef.source))/\(encoded(accountRef.accountID))"
   }
 
   private var threadPath: String {
@@ -323,9 +323,9 @@ final class MailThreadStore: ObservableObject {
     defer { loading = false }
     do {
       async let convData = api.get(threadPath)
-      async let accountsData = try? api.get("/api/mail/accounts")
+      async let accountsData = try? api.get("/api/v1/comms/mail/accounts")
       async let foldersData = try? api.get("\(baseAccountPath)/folders")
-      async let usersData = try? api.get("/api/users")
+      async let usersData = try? api.get("/api/v1/identity/users")
 
       let conv = try await convData
       guard !Task.isCancelled else { return }

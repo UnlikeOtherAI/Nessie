@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../../lib/request-input.js'
 import { resolveTeamAppUrl } from '../../services/team-app-address.js'
 import { registerTrelloBrowserLaunch } from './trello-browser-launch.js'
 import { isOriginAllowed } from '../../lib/server-origin-policy.js'
@@ -25,7 +26,7 @@ import {
   loadBoardSourceConnectionContext,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import type { RouteDeps } from '../types.js'
 import { callbackPage as renderCallbackPage } from './callback-page.js'
 import { persistBoardSourceConnection } from './connection-persist.js'
@@ -56,7 +57,7 @@ export const registerBoardSourceConnectionRoutes = (
 
   registerTrelloBrowserLaunch(app, prisma, callbackUrl('trello'))
 
-  app.get('/api/board-sources/providers', async (request, reply) => {
+  app.get('/api/v1/tasks/board-sources/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // Every registered provider, each saying how it can be connected *here*:
@@ -65,13 +66,13 @@ export const registerBoardSourceConnectionRoutes = (
     return createApiResponse(listProviderMethods())
   })
 
-  app.post('/api/board-sources/connections/:provider/start', async (request, reply) => {
+  app.post('/api/v1/tasks/board-sources/connections/:provider/start', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
     const parsed = BoardSourceProviderSchema.safeParse(
-      (request.params as { provider: string }).provider,
+      routeParams(request.params, 'provider').provider,
     )
     if (!parsed.success) {
       sendApiError(reply, 404, 'PROVIDER_UNKNOWN', 'Unknown provider')
@@ -184,9 +185,9 @@ export const registerBoardSourceConnectionRoutes = (
   // Public: the provider redirects the person's browser here. Answers a
   // result on the API origin and returns to the admin address recorded at start.
   app.get('/api/board-sources/connections/:provider/callback', { config: { public: true } }, async (request, reply) => {
-    const query = request.query as { code?: string; state?: string; error?: string }
+    const query = scalarQuery.parse(request.query)
     reply.header('Cache-Control', 'no-store').header('Referrer-Policy', 'no-referrer')
-    const provider = (request.params as { provider: string }).provider
+    const provider = routeParams(request.params, 'provider').provider
     if (provider === 'trello' && query.state && !query.error) {
       const row = await prisma.boardSourceOAuthState.findFirst({ where: {
         token: query.state, provider: 'trello', expiresAt: { gt: new Date() },
@@ -258,7 +259,7 @@ export const registerBoardSourceConnectionRoutes = (
 
   // The signed-in person binds a digest to their own selected-team grant. Only
   // the original browser tab can present both the preimage and the provider token.
-  app.post('/api/board-sources/connections/trello/confirm', async (request, reply) => {
+  app.post('/api/v1/tasks/board-sources/connections/trello/confirm', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const { state, challenge } = (request.body ?? {}) as { state?: string; challenge?: string }
@@ -279,7 +280,7 @@ export const registerBoardSourceConnectionRoutes = (
   })
 
   // Existing signed-in clients may submit the token directly for their own pending grant.
-  app.post('/api/board-sources/connections/trello/complete', async (request, reply) => {
+  app.post('/api/v1/tasks/board-sources/connections/trello/complete', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -301,7 +302,7 @@ export const registerBoardSourceConnectionRoutes = (
     return finishTrello(claimed, body.token, reply)
   })
 
-  app.post('/api/board-sources/connections/trello/redeem', { config: { public: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/board-sources/connections/trello/redeem', { config: { public: true } }, async (request, reply) => {
     const { state, token, proof } = (request.body ?? {}) as { state?: string; token?: string; proof?: string }
     if (typeof state !== 'string' || typeof token !== 'string' || !token
       || typeof proof !== 'string' || !/^[a-f0-9]{64}$/.test(proof)) {
@@ -350,13 +351,13 @@ export const registerBoardSourceConnectionRoutes = (
    * the adapter — not this route — decides what the stored credential is made
    * of. Nothing here is ever echoed back: the response carries a connection id.
    */
-  app.post('/api/board-sources/connections/:provider/api-key', async (request, reply) => {
+  app.post('/api/v1/tasks/board-sources/connections/:provider/api-key', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
     const parsed = BoardSourceProviderSchema.safeParse(
-      (request.params as { provider: string }).provider,
+      routeParams(request.params, 'provider').provider,
     )
     if (!parsed.success) {
       sendApiError(reply, 404, 'PROVIDER_UNKNOWN', 'Unknown provider')
@@ -414,7 +415,7 @@ export const registerBoardSourceConnectionRoutes = (
     return createApiResponse({ connectionId: connection.id })
   })
 
-  app.get('/api/board-sources/connections', async (request, reply) => {
+  app.get('/api/v1/tasks/board-sources/connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const isOrganizationAdmin = isAdminActor(actorContext)
@@ -461,10 +462,10 @@ export const registerBoardSourceConnectionRoutes = (
     )
   })
 
-  app.get('/api/board-sources/connections/:id/containers', async (request, reply) => {
+  app.get('/api/v1/tasks/board-sources/connections/:id/containers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
 
     const connection = await prisma.boardSourceConnection.findFirst({
       where: {
@@ -508,10 +509,10 @@ export const registerBoardSourceConnectionRoutes = (
     }
   })
 
-  app.delete('/api/board-sources/connections/:id', async (request, reply) => {
+  app.delete('/api/v1/tasks/board-sources/connections/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
 
     const connection = await prisma.boardSourceConnection.findFirst({
       where: {
@@ -543,6 +544,6 @@ export const registerBoardSourceConnectionRoutes = (
     }
 
     await prisma.boardSourceConnection.delete({ where: { id } })
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 }

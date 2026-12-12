@@ -331,10 +331,10 @@ export const CommsServiceFailureReasonSchema = z.enum([
 ])
 export type CommsServiceFailureReason = z.infer<typeof CommsServiceFailureReasonSchema>
 
-// --- HTTP: /api/comms/endpoints/:id/services ------------------------------------
+// --- HTTP: /api/v1/comms/endpoints/:id/services ------------------------------------
 
 /**
- * `PUT /api/comms/endpoints/:id/services/:serviceId` and the
+ * `PUT /api/v1/comms/endpoints/:id/services/:serviceId` and the
  * `clients_service_configure` tool: create or replace one service. `approval`
  * defaults from `effect`, `limits` from `COMMS_SERVICE_RATE_DEFAULTS`.
  */
@@ -355,11 +355,11 @@ export const CommsEndpointServiceInputSchema = z.object({
 export type CommsEndpointServiceInputBody = z.input<typeof CommsEndpointServiceInputSchema>
 export type CommsEndpointServiceInput = z.output<typeof CommsEndpointServiceInputSchema>
 
-/** `DELETE /api/comms/endpoints/:id/services/:serviceId`: removal says so explicitly. */
+/** `DELETE /api/v1/comms/endpoints/:id/services/:serviceId`: removal says so explicitly. */
 export const CommsEndpointServiceRemoveInputSchema = z.object({ remove: z.literal(true) }).strict()
 export type CommsEndpointServiceRemoveInput = z.infer<typeof CommsEndpointServiceRemoveInputSchema>
 
-/** `PUT /api/comms/endpoints/:id/services/:serviceId/pause`. */
+/** `PUT /api/v1/comms/endpoints/:id/services/:serviceId/pause`. */
 export const CommsEndpointServicePauseInputSchema = z.object({ paused: z.boolean() }).strict()
 export type CommsEndpointServicePauseInput = z.infer<typeof CommsEndpointServicePauseInputSchema>
 
@@ -405,7 +405,7 @@ export const CommsEndpointServiceRecordSchema = z.object({
 }).strict()
 export type CommsEndpointServiceRecord = z.output<typeof CommsEndpointServiceRecordSchema>
 
-/** `GET /api/comms/endpoints/:id/services`. */
+/** `GET /api/v1/comms/endpoints/:id/services`. */
 export const CommsEndpointServicesSchema = z.object({
   services: z.array(CommsEndpointServiceRecordSchema).max(COMMS_SERVICE_LIMITS.servicesPerEndpoint),
 }).strict()
@@ -439,7 +439,7 @@ export const CommsConversationServiceRequestSchema = z.object({
 }).strict()
 export type CommsConversationServiceRequest = z.infer<typeof CommsConversationServiceRequestSchema>
 
-/** `GET /api/comms/conversations/:id/service-requests`, oldest first. */
+/** `GET /api/v1/comms/conversations/:id/service-requests`, oldest first. */
 export const CommsConversationServiceRequestsSchema = z.object({
   requests: z.array(CommsConversationServiceRequestSchema).max(COMMS_CONVERSATION_SERVICE_REQUESTS_LIMIT),
 }).strict()

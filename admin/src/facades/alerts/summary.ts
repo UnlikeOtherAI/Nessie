@@ -17,7 +17,7 @@ export const ATTENTION_REFRESH_MS = 15_000
 
 export const useAttentionSummary = () =>
   useApiQuery<AttentionSummary>({
-    path: '/api/alerts/summary',
+    path: '/api/v1/messaging/alerts/summary',
     queryKey: alertKeys.summary,
     refetchInterval: ATTENTION_REFRESH_MS,
   })

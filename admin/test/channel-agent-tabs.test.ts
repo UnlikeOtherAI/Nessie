@@ -132,7 +132,7 @@ test('a group conversation carrying two agents has no single subject', () => {
   )
 })
 
-// The tab and `GET /api/agents/:id/triggers` agree (Rule zero): the route
+// The tab and `GET /api/v1/workflows/agents/:id/triggers` agree (Rule zero): the route
 // answers an owner on the Personal Assistant with their own triggers on it, and
 // answers "not found" on every other built-in agent, which holds none.
 test('the Personal Assistant conversation offers an owner its Triggers; a global agent\'s does not', () => {
@@ -207,7 +207,7 @@ const settledReads = {
 }
 
 test('a global agent’s DM holds its tab until the built-in agents read lands', () => {
-  // The Agent Designer is absent from GET /api/agents and arrives with the
+  // The Agent Designer is absent from GET /api/v1/agents and arrives with the
   // `scope=all` read. Settling without it made the DM agent-less for a beat,
   // and `useChannelTab` rewrote a reloaded `?tab=to-dos` to Messages.
   assert.equal(

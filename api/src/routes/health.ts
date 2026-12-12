@@ -10,14 +10,7 @@ type HealthRouteDeps = Pick<RouteDeps,
   'config' | 'lifecycle' | 'prisma' | 'rateLimiter' | 'requireActorContext' | 'requireSuperAdmin'>
 
 export const registerHealthRoutes = (app: FastifyInstance, deps: HealthRouteDeps): void => {
-  const {
-    config,
-    lifecycle,
-    prisma,
-    rateLimiter,
-    requireActorContext,
-    requireSuperAdmin,
-  } = deps
+  const { lifecycle, prisma } = deps
 
   // Liveness: is this process still running? A flat 200 until the process
   // begins draining, at which point it answers 503 so an orchestrator that
@@ -38,7 +31,7 @@ export const registerHealthRoutes = (app: FastifyInstance, deps: HealthRouteDeps
   // and a worker outage or a worker deploy would then 503 every API replica at
   // once and empty the load balancer, taking the whole product down over a
   // subsystem the API does not need to serve a request. The heartbeat signal
-  // stays on `/api/ops/health`, where an operator reads it; `getReadiness`
+  // stays on `/api/v1/billing-platform/ops/health`, where an operator reads it; `getReadiness`
   // still reports it in `checks.worker` for that reason, as information.
   app.get('/api/health/ready', { config: { public: true } }, async (_request, reply) => {
     const readiness = await getReadiness(prisma)
@@ -48,7 +41,10 @@ export const registerHealthRoutes = (app: FastifyInstance, deps: HealthRouteDeps
     )
     return reply.code(ready ? 200 : 503).send(payload)
   })
+}
 
+export const registerOpsHealthRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  const { config, prisma, rateLimiter, requireActorContext, requireSuperAdmin } = deps
   // Instance administration, not organisation administration: worker
   // heartbeats, queue counts, dead jobs, and the live rate-limit windows are
   // deployment-wide and have no tenant column (`services/ops-health.ts`). Under
@@ -56,7 +52,7 @@ export const registerHealthRoutes = (app: FastifyInstance, deps: HealthRouteDeps
   // the only thing resembling an instance administrator; with one Organization
   // per UOA organisation an org owner is just one tenant's administrator, so
   // this is `User.superAdmin` — the named instance-wide role.
-  app.get('/api/ops/health', async (request, reply) => {
+  app.get('/api/v1/billing-platform/ops/health', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply

@@ -52,7 +52,7 @@ dbTest('a program asks and the person records one exact due scheduled entry', { 
   }
   const entries = (scheduleId: string) => prisma.financeCashEntry.findMany({ where: { scheduleId } })
   const decide = (proposal: Json, decision: 'approved' | 'declined') => person('POST',
-    '/api/finance/proposals/' + proposal.id + '/decision', { decision, intentHash: proposal.intentHash })
+    '/api/v1/finance/proposals/' + proposal.id + '/decision', { decision, intentHash: proposal.intentHash })
   const occurrence = (scheduleId: string, expectedDate: string, expectedRevision = 0) =>
     ({ action: 'postScheduled', scheduleId, expectedDate, expectedRevision })
 
@@ -97,11 +97,11 @@ dbTest('a program asks and the person records one exact due scheduled entry', { 
     assert.equal(unavailable.isError, true, JSON.stringify(unavailable.payload))
   } finally { await sibling.close() }
 
-  const listed = await person('GET', '/api/finance/cash/schedules/' + hosting + '/proposals')
+  const listed = await person('GET', '/api/v1/finance/cash/schedules/' + hosting + '/proposals')
   assert.equal(listed.status, 200, JSON.stringify(listed.body))
   assert.deepEqual((listed.body as Json).data.map((row: Json) => row.id), [proposal.id])
 
-  const decisionPath = '/api/finance/proposals/' + proposal.id + '/decision'
+  const decisionPath = '/api/v1/finance/proposals/' + proposal.id + '/decision'
   const decision = { decision: 'approved', intentHash: proposal.intentHash }
   const pairedApproval = await fetch(fixture.origin + decisionPath, { method: 'POST', headers: {
     authorization: 'Bearer ' + fixture.tokens.full, origin: fixture.adminOrigin, 'content-type': 'application/json',
@@ -120,7 +120,7 @@ dbTest('a program asks and the person records one exact due scheduled entry', { 
   await client.close()
   await fixture.restartApi()
   // Node's HTTP pool can still hold a socket from the prior listener. Retry only the read.
-  const recover = () => person('GET', '/api/finance/proposals/' + proposal.id)
+  const recover = () => person('GET', '/api/v1/finance/proposals/' + proposal.id)
   const approved = await recover().catch(error => {
     const cause = error instanceof TypeError ? error.cause as NodeJS.ErrnoException | undefined : undefined
     if (cause?.code !== 'ECONNRESET' && cause?.code !== 'UND_ERR_SOCKET') throw error
@@ -142,7 +142,7 @@ dbTest('a program asks and the person records one exact due scheduled entry', { 
   assert.deepEqual([replayed.payload.performed, replayed.payload.proposal.status], [true, 'completed'])
   assert.equal((await decide(proposal, 'approved')).status, 200)
   assert.equal((await entries(hosting)).length, 1, 'repeated approval and replay record nothing again')
-  const schedulePage = await person('GET', '/api/finance/cash?area=schedules&scheduleId=' + hosting)
+  const schedulePage = await person('GET', '/api/v1/finance/cash?area=schedules&scheduleId=' + hosting)
   assert.equal(schedulePage.status, 200)
   assert.deepEqual((schedulePage.body as Json).data.scheduleHistory.rows.map((row: Json) =>
     [row.status, row.amount, row.entryId]), [['posted', '-20.00', recorded[0]!.id]])

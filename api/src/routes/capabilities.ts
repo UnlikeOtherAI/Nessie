@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 
 import { CreateTemporaryContextSessionBodySchema, TemporaryContextSessionSchema } from '../contracts/tools.js'
@@ -14,7 +15,7 @@ import type { RouteDeps } from './types.js'
 export const registerCapabilityRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-  app.get('/api/capabilities/sessions', async (request, reply) => {
+  app.get('/api/v1/integrations/capabilities/sessions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -23,12 +24,7 @@ export const registerCapabilityRoutes = (app: FastifyInstance, deps: RouteDeps):
       return reply
     }
 
-    const query = request.query as {
-      agentId?: string
-      includeDropped?: string
-      runId?: string
-      threadId?: string
-    }
+    const query = scalarQuery.parse(request.query)
     const sessions = await listTemporaryContextSessions(prisma, actorContext, {
       agentId: query.agentId,
       includeDropped: query.includeDropped === 'true',
@@ -38,7 +34,7 @@ export const registerCapabilityRoutes = (app: FastifyInstance, deps: RouteDeps):
     return createApiResponse(TemporaryContextSessionSchema.array().parse(sessions))
   })
 
-  app.post('/api/capabilities/sessions', async (request, reply) => {
+  app.post('/api/v1/integrations/capabilities/sessions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -71,7 +67,7 @@ export const registerCapabilityRoutes = (app: FastifyInstance, deps: RouteDeps):
     return reply.code(201).send(createApiResponse(TemporaryContextSessionSchema.parse(session)))
   })
 
-  app.delete('/api/capabilities/sessions/:sessionId', async (request, reply) => {
+  app.delete('/api/v1/integrations/capabilities/sessions/:sessionId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -80,7 +76,7 @@ export const registerCapabilityRoutes = (app: FastifyInstance, deps: RouteDeps):
       return reply
     }
 
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
     const session = await dropTemporaryContextSession(
       prisma,
       actorContext,

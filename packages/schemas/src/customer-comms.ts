@@ -401,7 +401,7 @@ export const CommsReplyInputSchema = z.object({
   inReplyToMessageId: z.string().uuid(),
   idempotencyKey: z.string().uuid(),
   body: z.string().max(100_000),
-  /** The sender's own finished uploads (`POST /api/uploads`), sent with the words. */
+  /** The sender's own finished uploads (`POST /api/v1/knowledge/uploads`), sent with the words. */
   attachmentIds: z.array(z.string().uuid()).max(COMMS_REPLY_ATTACHMENT_LIMIT).default([]),
   /** Present only when a person reviewed and sent an AI-translated reply. */
   translationSource: CommsReplyTranslationSourceSchema.optional(),

@@ -37,7 +37,7 @@ export const useScopedSettings = (
   useApiQuery<{ settings: ResolvedSetting[] }>({
     enabled: keys.length > 0,
     keepPrevious: true,
-    path: withQueryParams('/api/settings/scoped', {
+    path: withQueryParams('/api/v1/workflows/settings/scoped', {
       keys: keys.join(','),
       scope,
       teamId: teamId ?? undefined,
@@ -59,7 +59,7 @@ export const useWriteScopedSetting = () =>
   useApiMutation<{ settings: ResolvedSetting[] }, WriteScopedSettingInput>({
     invalidate: [scopedSettingKeys.all],
     mutationFn: (apiClient, { key, ...body }) =>
-      apiClient.put<{ settings: ResolvedSetting[] }>(`/api/settings/scoped/${encodeURIComponent(key)}`, body),
+      apiClient.put<{ settings: ResolvedSetting[] }>(`/api/v1/workflows/settings/scoped/${encodeURIComponent(key)}`, body),
   })
 
 export const settingFor = (

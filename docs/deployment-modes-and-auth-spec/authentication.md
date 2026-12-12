@@ -139,7 +139,7 @@ advertised, and it is advertised in `local` mode only). When
 | Route | Response |
 |---|---|
 | `POST /api/auth/session` (password branch) | `403 PASSWORD_AUTH_DISABLED` |
-| `POST /api/users` (creates an account **with** a password) | `403 LOCAL_USER_CREATION_DISABLED` |
+| `POST /api/v1/identity/users` (creates an account **with** a password) | `403 LOCAL_USER_CREATION_DISABLED` |
 | `POST /api/auth/password` (password change) | `403 PASSWORD_AUTH_DISABLED` |
 
 Notes on the shape of each refusal:
@@ -150,7 +150,7 @@ Notes on the shape of each refusal:
   refuses a request with no credentials at all rather than answering
   `400 PASSWORD_REQUIRED`, which would advertise a prompt the deployment will
   never honour.
-- `POST /api/users` is refused after the owner check and before the body is
+- `POST /api/v1/identity/users` is refused after the owner check and before the body is
   parsed: members join a non-local install through SSO or an invitation, never
   by an owner typing somebody a password. (Replacing this route with the UOA
   invitation API is phase 5 of the gap analysis; the gate is what stops the
@@ -190,12 +190,12 @@ in your identity provider."):
 
 | Route | What it mutated locally |
 |---|---|
-| `PATCH /api/users/:userId` | organization role |
-| `POST /api/users/:userId/deactivate` | membership kill-switch |
-| `POST /api/users/:userId/reactivate` | membership kill-switch |
-| `POST /api/teams/:teamId/members` | team roster + role |
-| `POST /api/projects/:projectId/members` | project roster + role |
-| `DELETE /api/projects/:projectId/members/:userId` | project roster |
+| `PATCH /api/v1/identity/users/:userId` | organization role |
+| `POST /api/v1/identity/users/:userId/deactivate` | membership kill-switch |
+| `POST /api/v1/identity/users/:userId/reactivate` | membership kill-switch |
+| `POST /api/v1/identity/teams/:teamId/members` | team roster + role |
+| `POST /api/v1/tasks/projects/:projectId/members` | project roster + role |
+| `DELETE /api/v1/tasks/projects/:projectId/members/:userId` | project roster |
 
 The gate sits after the owner check and before any body parse or database read
 (`api/src/routes/membership-mode-gate.ts`), matching the password gates above.
@@ -208,7 +208,7 @@ Consequences worth stating:
 - **`ChannelMember` is deliberately not covered.** A channel is a Nessie
   product concept, not a UOA roster, and stays mutable in every mode. So do
   knowledge-space and dashboard grants.
-- Reads are untouched: `GET /api/users` and the team/project listings still
+- Reads are untouched: `GET /api/v1/identity/users` and the team/project listings still
   work, because a non-local deployment still has to *show* its roster (phase 5
   re-points that read at the UOA roster API).
 
@@ -851,14 +851,14 @@ In a deployment whose provider is UnlikeOtherAI, UOA is the authority for human
 identity, organisation/team membership, team rosters, and invitations. Nessie
 persists none of it and offers no local substitute:
 
-- **The roster is a live read.** `GET /api/team/members` joins UOA's team
+- **The roster is a live read.** `GET /api/v1/identity/team/members` joins UOA's team
   detail (`GET /org/organisations/:orgId/teams/:teamId`, which carries the team
   roles) with the organisation membership list
   (`GET /org/organisations/:orgId/members?status=all`, which carries names,
   emails, and lifecycle status). Every field is display-only; nothing is
   written to a local table.
 - **People are matched by UOA subject.** Every route takes the subject in the
-  path (`/api/team/members/:uoaSub/...`). Never a local user id, never an
+  path (`/api/v1/identity/team/members/:uoaSub/...`). Never a local user id, never an
   email lookup against local rows — an IdP-asserted email is the documented
   account-takeover shape.
 - **The UOA team comes from the actor's own session team.** `Team.externalOrgId`
@@ -868,14 +868,14 @@ persists none of it and offers no local substitute:
   revokes, approves, and denies invitations; it never mints, stores, or renders
   an invitation token and has no accept page. `deny` covers the
   member-initiated invites still awaiting approval; **revoke**
-  (`POST /api/team/invitations/:inviteId/revoke` →
+  (`POST /api/v1/identity/team/invitations/:inviteId/revoke` →
   `DELETE /org/organisations/:orgId/teams/:teamId/invitations/:inviteId`)
   withdraws one that was already sent — idempotent, so revoking twice is still a
   success, while an invitation that has already been accepted answers
   `409 INVITATION_ALREADY_ACCEPTED` (that person is a member now; removal is a
   different operation) and an unknown or foreign invite id a generic `404`.
 - **Local-mode deployments are unchanged.** Without a UOA session the Members
-  page keeps the local list and `POST /api/users`; §4.3a's password bootstrap
+  page keeps the local list and `POST /api/v1/identity/users`; §4.3a's password bootstrap
   still applies to installs with no IdP.
 
 **Backend mode, and why the local gate is load-bearing.** Nessie holds a bound

@@ -2,8 +2,8 @@ export const BASIC_CATALOG_ID = 'https://a2ui.org/specification/v1_0/catalogs/ba
 export const CHAT_CATALOG_ID = 'nessie.works:chat/v1'
 export const AGENT_CARD_CATALOG_ID = 'nessie.works:agentCard/v1'
 export const chatCatalogPaths = {
-  chat: '/api/agent-cards/catalog',
-  agentCard: '/api/agent-cards/catalog/presenter',
+  chat: '/api/v1/agents/agent-cards/catalog',
+  agentCard: '/api/v1/agents/agent-cards/catalog/presenter',
 } as const
 
 export const catalogDiscovery = {

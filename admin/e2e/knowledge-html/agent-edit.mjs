@@ -5,7 +5,7 @@ import { chooseHtmlView, htmlCode } from './workbench.mjs'
 const HEADING = 'Quarterly report'
 const WIDE = { width: 1720, height: 940 }
 
-const latestVersion = async (call, html) => (await call(`/api/knowledge-base/pages/${html.id}`)).latestVersion
+const latestVersion = async (call, html) => (await call(`/api/v1/knowledge/pages/${html.id}`)).latestVersion
 const versionAfter = async (call, html, before, timeoutMs, what) => {
   const deadline = Date.now() + timeoutMs
   for (;;) {

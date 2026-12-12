@@ -11,8 +11,8 @@ import { deletePolicyRule } from '../src/services/policy-rules.js'
 import { financeMcpDbAvailable, openFinanceMcpFixture } from './fixtures/finance-mcp-journey.js'
 
 const dbTest = financeMcpDbAvailable ? test : test.skip
-const base = '/api/finance/cash/operations'
-const grants = '/api/policy/rules'
+const base = '/api/v1/finance/cash/operations'
+const grants = '/api/v1/workflows/policy/rules'
 const operationTool = 'nessie_finance_operation_get'
 
 dbTest('an explicitly granted successor can read a typed cash effect by key', { timeout: 900_000 }, async t => {
@@ -58,18 +58,18 @@ dbTest('an explicitly granted successor can read a typed cash effect by key', { 
   }
   const today = new Date().toISOString().slice(0, 10)
   const billKey = randomUUID()
-  const saved = await person('POST', '/api/finance/cash/payables', { key: billKey, command: {
+  const saved = await person('POST', '/api/v1/finance/cash/payables', { key: billKey, command: {
     action: 'bill', supplierId, reference: 'Successor recovery', issuedOn: today, dueOn: today,
     money: { currency: 'GBP', amount: '40.00' },
   } })
   assert.equal(saved.status, 200, JSON.stringify(saved.body))
   const billId = (saved.body?.data as { resultId: string }).resultId
   const paymentKey = randomUUID()
-  const payment = await person('POST', '/api/finance/cash/payables', { key: paymentKey, command: {
+  const payment = await person('POST', '/api/v1/finance/cash/payables', { key: paymentKey, command: {
     action: 'payment', billId, expectedRevision: 1, accountId, date: today, amount: '10.00', reference: 'Recovery payment',
   } })
   assert.equal(payment.status, 200, JSON.stringify(payment.body))
-  const exportKey = randomUUID(), reports = '/api/finance/cash/reports/exports'
+  const exportKey = randomUUID(), reports = '/api/v1/finance/cash/reports/exports'
   const exported = await person('POST', reports, { key: exportKey, command: { since: today, until: today } })
   assert.equal(exported.status, 200)
   const exportId = (exported.body?.data as { resultId: string }).resultId
@@ -175,7 +175,7 @@ dbTest('cash, supplier, schedule and bank approvals share exact successor recove
     const page = new URL(ask.page, fixture.adminOrigin)
     assert.equal(page.pathname, pathname)
     assert.equal(page.searchParams.get('proposal'), ask.proposal.id)
-    const path = '/api/finance/proposals/' + ask.proposal.id
+    const path = '/api/v1/finance/proposals/' + ask.proposal.id
     assert.equal((await person('GET', path)).status, 200)
     const recorded = await person('POST', path + '/decision', { decision: 'approved', intentHash: ask.proposal.intentHash })
     assert.equal(recorded.status, 200, JSON.stringify(recorded.body))
@@ -232,8 +232,8 @@ dbTest('cash, supplier, schedule and bank approvals share exact successor recove
     accountId, endDate: date, closingAmount: '958.00', filename: 'interop.csv', original: csv.toString('base64'),
   } }, prefix + 'reconciliation')
   const line = await prisma.financeCashStatementLine.findFirstOrThrow({ where: { statementId: statement.resultId } })
-  const cashPath = '/api/finance/cash'
-  const reviewPath = '/api/finance/proposals/'
+  const cashPath = '/api/v1/finance/cash'
+  const reviewPath = '/api/v1/finance/proposals/'
   const match = { action: 'matchGroup', lineId: line.id, entryIds: [debit.resultId, occurrence.resultId], expectedEntryIds: [] as string[] }
   const unlink = { ...match, entryIds: [], expectedEntryIds: match.entryIds }
   const openMatch = async (command: typeof match, key = randomUUID()) => {
@@ -345,7 +345,7 @@ dbTest('cash, supplier, schedule and bank approvals share exact successor recove
   assert.deepEqual(await recovery(statement.key),
     { action: 'statementImport', target: { kind: 'statement', id: statement.resultId } })
   assert.deepEqual(await recovery(fresh.id), { action: 'matchGroup', target: { kind: 'bankLine', id: line.id } })
-  const linked = await recoveryPerson.person('GET', '/api/finance/cash?area=reconciliation&lineId=' + line.id)
+  const linked = await recoveryPerson.person('GET', '/api/v1/finance/cash?area=reconciliation&lineId=' + line.id)
   assert.equal(linked.status, 200)
   const rows = z.object({ rows: z.array(z.object({ matchedEntries: z.array(z.object({ id: z.string() })) })) })
     .parse(linked.body?.data).rows

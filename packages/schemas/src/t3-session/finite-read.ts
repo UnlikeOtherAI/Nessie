@@ -39,4 +39,4 @@ export type T3FiniteReadResult = z.infer<typeof T3FiniteReadResultSchema>
  * Read retry is a new current admission; it never replays a command.
  */
 export const t3FiniteReadPath = (executorId: string): string =>
-  `/api/executors/${encodeURIComponent(T3FiniteReadParamsSchema.parse({ executorId }).executorId)}/t3/finite-reads`
+  `/api/v1/executors/${encodeURIComponent(T3FiniteReadParamsSchema.parse({ executorId }).executorId)}/t3/finite-reads`

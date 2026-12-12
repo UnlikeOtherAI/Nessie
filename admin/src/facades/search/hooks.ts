@@ -98,7 +98,7 @@ export const useEntitySearch = (
     enabled: ready,
     queryFn: ({ pageParam }) =>
       apiClient.get(
-        withQueryParams('/api/search', {
+        withQueryParams('/api/v1/messaging/search', {
           cursor: pageParam || undefined,
           kinds: kinds?.join(','),
           limit: options.limit,

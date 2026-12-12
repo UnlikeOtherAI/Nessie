@@ -115,7 +115,7 @@ const makeApp = async (input: {
 const request = {
   method: 'POST' as const,
   payload: { organizationId: 'uoa-invited-org', teamId: 'uoa-invited-team' },
-  url: '/api/team/invitations/invite-1/accept',
+  url: '/api/v1/identity/team/invitations/invite-1/accept',
 }
 
 test('acceptance refuses non-UOA sessions and users with no durable subject', async () => {
@@ -175,7 +175,7 @@ for (const action of ['accept', 'decline'] as const) {
         uoaSub: 'uoa-subject',
       })
       try {
-        const response = await app.inject({ ...request, url: `/api/team/invitations/invite-1/${action}` })
+        const response = await app.inject({ ...request, url: `/api/v1/identity/team/invitations/invite-1/${action}` })
         assert.equal(response.statusCode, 200)
         assert.deepEqual(response.json().data, {
           ok: true,

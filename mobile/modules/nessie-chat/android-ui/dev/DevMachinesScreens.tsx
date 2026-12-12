@@ -33,7 +33,7 @@ const osIcon = (os: string) =>
 export function AndroidDevMachines({ api, palette, action }: Props) {
   const t = (key: string, values?: Record<string, string>) => devText(palette, key, values)
   const theme = colors(palette)
-  const read = useDevRead(api, '/api/dev/machines')
+  const read = useDevRead(api, '/api/v1/executors/dev/machines')
   const machines = records(record(read.value).machines)
   useDevLoadDemand(api, machines.map(machine => text(machine.id)))
   const navigate = (path: string) => action('navigate', path)
@@ -83,7 +83,7 @@ function Environments({ api, palette, machines, navigate }: {
 }) {
   const t = (key: string, values?: Record<string, string>) => devText(palette, key, values)
   const theme = colors(palette)
-  const read = useDevRead(api, '/api/dev/environments', () => null)
+  const read = useDevRead(api, '/api/v1/executors/dev/environments', () => null)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
   const rows = records(record(read.value).environments)
@@ -103,7 +103,7 @@ function Environments({ api, palette, machines, navigate }: {
         {unregistered.map(app => <DevCell key={text(app.instanceId)} palette={palette}>
           <Text style={[devStyles.body, { color: theme.ink }]}>{t('t3.unregistered', { name: text(app.label) })}</Text>
           <ChatButton palette={palette} title={t('t3.useForDev')} disabled={pending}
-            onPress={() => write('/api/dev/environments', 'POST', { instanceId: text(app.instanceId), machineId: null })} />
+            onPress={() => write('/api/v1/executors/dev/environments', 'POST', { instanceId: text(app.instanceId), machineId: null })} />
         </DevCell>)}
         {failed ? <DevNote palette={palette} danger text={t('t3.saveError')} /> : null}
         {rows.length === 0 && unregistered.length === 0 ? <DevNote palette={palette} text={t('t3.none')} /> : null}
@@ -125,7 +125,7 @@ function Environments({ api, palette, machines, navigate }: {
             </DevCell>
             <DevChoiceRow palette={palette} label={t('t3.columns.runsOn')} value={text(row.machineId)}
               disabled={pending || row.viewerOwns !== true}
-              onChange={machineId => write('/api/dev/environments/' + encodeURIComponent(text(row.id)), 'PATCH',
+              onChange={machineId => write('/api/v1/executors/dev/environments/' + encodeURIComponent(text(row.id)), 'PATCH',
                 { machineId: machineId || null })}
               options={[{ id: '', label: t('t3.notSet') },
                 ...(row.viewerOwns === true ? own : machines.filter(machine => machine.id === row.machineId))
@@ -146,7 +146,7 @@ function Environments({ api, palette, machines, navigate }: {
 export function AndroidDevSessionLog({ api, palette, action, sessionId }: Props & { sessionId: string }) {
   const t = (key: string, values?: Record<string, string>) => devText(palette, key, values)
   const theme = colors(palette)
-  const path = '/api/dev/sessions/' + encodeURIComponent(sessionId) + '/log'
+  const path = '/api/v1/executors/dev/sessions/' + encodeURIComponent(sessionId) + '/log'
   // A thread that works is read again quickly; a settled one is read once.
   const log = useDevRead(api, path, value =>
     ['working', 'starting', 'waiting'].includes(text(record(record(value).session).state)) ? 4_000 : null)

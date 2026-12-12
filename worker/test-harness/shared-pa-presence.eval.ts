@@ -56,7 +56,7 @@ test('a placed PA answers another member from shared room content under both cur
   const routes = { ordinaryManual: true, register: registerPersonalAssistantRoutes }
   const owner = await triggerResourceApi(t, { ...scope, userId: ownerId }, s.authorId, routes)
   const sender = await triggerResourceApi(t, scope, s.authorId, routes)
-  const placement = '/api/channels/' + channelId + '/personal-assistant'
+  const placement = '/api/v1/messaging/channels/' + channelId + '/personal-assistant'
   const place = async () => {
     const added = await owner.request('POST', placement, {})
     assert.equal(added.status, 201, added.body)
@@ -116,7 +116,7 @@ test('a placed PA answers another member from shared room content under both cur
   await remove()
   const bindingId = await place()
   for (const c of cases) {
-    const url = '/api/threads/' + c.threadId + '/messages'
+    const url = '/api/v1/messaging/threads/' + c.threadId + '/messages'
     const shared = await owner.request('POST', url, { content: c.allowed, clientMessageId: c.sharedClientId })
     assert.equal(shared.status, 201, shared.body)
     const root = JSON.parse(shared.body).data.message.id

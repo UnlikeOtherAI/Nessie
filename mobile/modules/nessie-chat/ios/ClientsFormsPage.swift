@@ -1,7 +1,7 @@
 import SwiftUI
 
 private let formsRoute = "/comms/contact-forms"
-let formsAPI = "/api/comms/contact-forms"
+let formsAPI = "/api/v1/comms/contact-forms"
 let formsLanguages = ["en-GB", "en-US", "cs", "de", "es", "fr", "it"]
 
 func formsText(_ key: String) -> String { localizedText(key, table: "ClientsForms") }
@@ -106,7 +106,7 @@ private struct ClientsFormsHome: View {
   private func load() async {
     problem = nil
     do {
-      async let listData = api.get("/api/comms/contact-lists")
+      async let listData = api.get("/api/v1/comms/contact-lists")
       let forms = try await api.get(formsAPI)["forms"].items
       let listRows = try? await listData
       try Task.checkCancellation()
@@ -193,7 +193,7 @@ private struct ClientsFormsCreate: View {
   private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
   private func load() async {
     loadingError = nil
-    do { lists = try await api.get("/api/comms/contact-lists")["lists"].items }
+    do { lists = try await api.get("/api/v1/comms/contact-lists")["lists"].items }
     catch { if !Task.isCancelled { loadingError = error.localizedDescription } }
   }
   private func create() async {

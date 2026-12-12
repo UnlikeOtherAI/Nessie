@@ -11,7 +11,7 @@ const location = z.union([
 
 export function registerFinanceCashEffectRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
-  app.get('/api/finance/cash/effect-proposals', (request, reply) => run(request, reply, false, async actor => {
+  app.get('/api/v1/finance/cash/effect-proposals', (request, reply) => run(request, reply, false, async actor => {
     const target = parse(location, request.query, reply)
     if (target) return listCashEffectProposals(deps.prisma, actor, target)
   }))

@@ -63,11 +63,11 @@ test('same member reads one explicitly shared page through two inherited Goals',
     assert.equal(reply.status, status, reply.body)
     return JSON.parse(reply.body).data
   }
-  const { spaceId } = await authorPost('/api/knowledge-base/my-docs', {}, 200)
+  const { spaceId } = await authorPost('/api/v1/knowledge/my-docs', {}, 200)
   const marker = 'Synthetic personal page for the Goal comparison'
-  const page = await authorPost('/api/knowledge-base/spaces/' + spaceId + '/pages',
+  const page = await authorPost('/api/v1/knowledge/spaces/' + spaceId + '/pages',
     { title: 'Goal source fixture', body: '<p>' + marker + '</p>' }, 201)
-  const url = '/api/knowledge-base/pages/' + page.id
+  const url = '/api/v1/knowledge/pages/' + page.id
   const threads = { allow: await chat.prepare('17.01'), deny: await chat.prepare('17.01') }
   const attempts = {
     allow: { api: randomUUID(), agent: randomUUID() }, deny: { api: randomUUID(), agent: randomUUID() },
@@ -112,13 +112,13 @@ test('same member reads one explicitly shared page through two inherited Goals',
   const control = await chat.start('01.07', 'worker', calibration, pipeline.deps)
   await phase('control-ready', { id: control.run.id })
   const controlReply = await chat.api.withEvidenceAttempt(controlAttempts.api, () => chat.api.observeSignedResource(
-    'GET', '/api/knowledge-base/pages/' + fixture.sharedPage.id))
+    'GET', '/api/v1/knowledge/pages/' + fixture.sharedPage.id))
   await read(control.run.id, fixture.sharedPage.id, fixture.sharedPage.latestVersion!.id, controlAttempts.agent)
   await phase('control-complete', { response: controlReply })
   let savedId: string
   let replyRootId: string | null
   const readAnswer = async (current: boolean) => {
-    const path = '/api/threads/' + threads.allow.threadId + '/messages'
+    const path = '/api/v1/messaging/threads/' + threads.allow.threadId + '/messages'
     const listing = replyRootId ? path + '?rootMessageId=' + encodeURIComponent(replyRootId) : path
     for (const url of [listing, path + '/' + savedId]) {
       const reply = await chat.api.observeSignedResource('GET', url)
@@ -140,7 +140,7 @@ test('same member reads one explicitly shared page through two inherited Goals',
       await publish.apply(realtime, args)
       const [, event, frame] = args
       if (event === 'stream.start' && frame && typeof frame === 'object' && 'runId' in frame && frame.runId === run.id) {
-        const reply = await chat.api.observeSignedResource('POST', '/api/goals', { sourceRunId: run.id,
+        const reply = await chat.api.observeSignedResource('POST', '/api/v1/tasks/goals', { sourceRunId: run.id,
           spec: { schemaVersion: 1, objective: 'Complete a synthetic Goal.',
             criteria: [{ id: 'answer', requirement: 'Provide a synthetic answer.', required: true }] } })
         assert.equal(reply.status, 200, reply.body)

@@ -1,10 +1,10 @@
 import { sha256Hex } from './sha256-hex'
 import type { CustomThemeLogo } from '@nessie/schemas'
 
-export const TEAM_AVATAR_PATH = '/api/team/avatar'
+export const TEAM_AVATAR_PATH = '/api/v1/identity/team/avatar'
 export const teamAvatarPath = (teamId?: string | null): string | null => {
   if (teamId === null) return null
-  return teamId ? `/api/teams/${encodeURIComponent(teamId)}/avatar` : TEAM_AVATAR_PATH
+  return teamId ? `/api/v1/identity/teams/${encodeURIComponent(teamId)}/avatar` : TEAM_AVATAR_PATH
 }
 export type TeamAvatarSource = {
   token: string | null

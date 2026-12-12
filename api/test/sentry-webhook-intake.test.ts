@@ -45,7 +45,7 @@ runDatabaseTest('signed Sentry intake refuses bypasses, strips private fields an
   const raw = JSON.stringify({ action: 'created', data: { issue } }, null, 2)
   const sign = (body: string) => createHmac('sha256', secret).update(body).digest('hex')
   const send = (body: string, signature: string | undefined = sign(body), extra: Record<string, string> = {}) => app.inject({
-    method: 'POST', url: '/api/triggers/' + trigger.id + '/webhook', payload: body,
+    method: 'POST', url: '/api/v1/workflows/triggers/' + trigger.id + '/webhook', payload: body,
     headers: { 'content-type': 'application/json', 'sentry-hook-resource': 'issue',
       ...(signature === undefined ? {} : { 'sentry-hook-signature': signature }), ...extra } })
   const jobs = () => prisma.queueJob.findMany({ where: { topic: 'trigger.webhook.dispatch',

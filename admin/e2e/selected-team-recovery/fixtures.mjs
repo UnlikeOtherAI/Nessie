@@ -62,16 +62,16 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
     calls.push(call)
     const json = (data) => { call.settled = true; return route.fulfill({ json: { data } }) }
     if (request.method() === 'GET') {
-      if (path === '/api/mandatory-actions' || path === '/api/agents/retired-identities') return json([])
-      if (path === '/api/channels/locked') return json([])
-      if (channels.some(channel => path === `/api/channels/${channel.id}/supervision`)) {
+      if (path === '/api/v1/integrations/mandatory-actions' || path === '/api/v1/agents/retired-identities') return json([])
+      if (path === '/api/v1/messaging/channels/locked') return json([])
+      if (channels.some(channel => path === `/api/v1/identity/channels/${channel.id}/supervision`)) {
         return json({ readableBySupervisors: false, guidanceForYou: false })
       }
-      if (channels.some(channel => path === `/api/threads/${channel.defaultThreadId}/waiting-card`)) {
+      if (channels.some(channel => path === `/api/v1/agents/threads/${channel.defaultThreadId}/waiting-card`)) {
         return json({ card: null })
       }
-      if (path === `/api/teams/${team}/archive/access`) return json({ visible: false, canArchive: false })
-      if (path === '/api/billing/access') return json({
+      if (path === `/api/v1/identity/teams/${team}/archive/access`) return json({ visible: false, canArchive: false })
+      if (path === '/api/v1/billing-platform/billing/access') return json({
         schema_version: 1, generated_at: at,
         subject: { product: 'nessie', organisation_id: ids.org, team_id: team, user_id: ids.user },
         can_manage_billing: false, access: { allowed: true, status: 'paid', deadline: null },
@@ -82,7 +82,7 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
       && request.postDataJSON()?.expectedTeam?.teamId === externalA) {
       return error(route, 409, 'TEAM_SESSION_OWN_TEAM')
     }
-    if (path === '/api/brand/logo' && request.method() === 'GET') return error(route, 404, 'BRAND_LOGO_NOT_FOUND')
+    if (path === '/api/v1/identity/brand/logo' && request.method() === 'GET') return error(route, 404, 'BRAND_LOGO_NOT_FOUND')
     if (path === '/api/auth/me' && request.method() === 'GET') {
       if (denied && team !== teamA) return error(route, 401, generic401 ? undefined : 'REFRESH_REAUTH_REQUIRED')
       return json({ ...me(team, doorways), user: { ...me(team, doorways).user, preferences } })
@@ -91,7 +91,7 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
       preferences = { ...preferences, ...request.postDataJSON() }
       return json({ ...me(team, doorways), user: { ...me(team, doorways).user, preferences } })
     }
-    if (path === '/api/billing/credits' && request.method() === 'GET') return json({ ...credits,
+    if (path === '/api/v1/billing-platform/billing/credits' && request.method() === 'GET') return json({ ...credits,
       storefront: { ...credits.storefront, identifier: 'nessie' },
       subject: { ...credits.subject, user_id: ids.user, organisation_id: ids.org, team_id: team },
     })
@@ -99,16 +99,16 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
       call.body = request.postDataJSON()
       return json({ token: tokenA, me: me(teamA, true) })
     }
-    if (doorways && path === '/api/workflow-runs' && request.method() === 'GET'
+    if (doorways && path === '/api/v1/workflows/workflow-runs' && request.method() === 'GET'
       && url.searchParams.get('status') === 'failed') return json([])
     if (doorways && path === '/api/hosts/address' && request.method() === 'GET'
       && [ids.team, teamA, externalA, externalB].includes(url.searchParams.get('teamId'))) return json({ url: null })
     if (doorways && path === '/api/auth/providers') return json([{ providerId: 'uoa', type: 'uoa',
       label: 'UnlikeOtherAI', enabled: true, configured: true }])
-    if (doorways && path === '/api/organizations/current') return json({ id: ids.org, name: 'Fixture organisation',
+    if (doorways && path === '/api/v1/identity/organizations/current') return json({ id: ids.org, name: 'Fixture organisation',
       role: 'owner', nameManagedExternally: true, logoAttachmentId: null, theme: null,
       administration: { status: 'allowed' } })
-    if (doorways && path === '/api/teams') return json([{
+    if (doorways && path === '/api/v1/identity/teams') return json([{
       id: ids.team, name: 'Flagged bound B', projectId: ids.project, projectIds: [ids.project],
       organizationWide: true, externallyManaged: true, viewerIsMember: true, memberCount: 1,
       callProvider: 'jitsi', callProviderAvailability: { jitsi: true, google_meet: false, microsoft_teams: false },
@@ -127,7 +127,7 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
           message: 'Source proof unavailable' } } })
       return route.fulfill({ headers, json: { data: { token: tokenA, me: me(teamA, doorways) } } })
     }
-    if (path === '/api/projects' || path === '/api/projects/directory') {
+    if (path === '/api/v1/tasks/projects' || path === '/api/v1/tasks/projects/directory') {
       // Only the already-started authorized read may finish late; new B reads are refused.
       if (denied && team !== teamA) return error(route, 403, 'UOA_SELECTED_TEAM_REQUIRED')
       if (team !== teamA && late && call.cursor) {
@@ -138,7 +138,7 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
       if (team === teamA && holdA) { const gate = deferred(); pendingA.push(gate); await gate.promise }
       const project = { id: ids.project, organizationId: ids.org, name: label(team), description: 'Fixture product work',
         visibility: 'public', avatarEmoji: null, avatarAttachmentId: null, memberCount: 1, createdAt: at }
-      if (path === '/api/projects') return json([project])
+      if (path === '/api/v1/tasks/projects') return json([project])
       const data = [{ access: 'full', id: project.id, name: project.name, description: project.description,
         visibility: project.visibility, project, viewerIsMember: true, members: [] }]
       call.settled = true

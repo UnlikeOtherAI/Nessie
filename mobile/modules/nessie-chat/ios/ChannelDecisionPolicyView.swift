@@ -196,7 +196,7 @@ private struct DecisionQuestionDraft: Identifiable {
         "questions": serializeStoredQuestions(stored["questions"].items),
       ]
       do {
-        let fresh = try await api.get("/api/channels/" + channel.id, "PATCH", ["decisionPolicy": payload])
+        let fresh = try await api.get("/api/v1/messaging/channels/" + channel.id, "PATCH", ["decisionPolicy": payload])
         onChannelUpdated(fresh)
         notice = L("Saved")
       } catch {
@@ -220,7 +220,7 @@ private struct DecisionQuestionDraft: Identifiable {
     Task {
       defer { saving = false }
       do {
-        let fresh = try await api.get("/api/channels/" + channel.id, "PATCH", ["decisionPolicy": payload])
+        let fresh = try await api.get("/api/v1/messaging/channels/" + channel.id, "PATCH", ["decisionPolicy": payload])
         onChannelUpdated(fresh)
         notice = L("Saved")
       } catch {

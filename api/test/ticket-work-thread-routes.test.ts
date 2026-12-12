@@ -130,7 +130,7 @@ const jobsFor = (prisma: PrismaClient, topic: string, messageId: string) =>
 dbTest('a board editor\'s message in a work thread is stamped and wakes the work instead of starting a run', async () => {
   await withRoute(async ({ app, s, prisma }) => {
     const response = await app.inject({
-      method: 'POST', url: `/api/threads/${s.workThreadId}/messages`, payload: { content: 'Use the staging URL.' },
+      method: 'POST', url: `/api/v1/messaging/threads/${s.workThreadId}/messages`, payload: { content: 'Use the staging URL.' },
     })
     assert.equal(response.statusCode, 201)
     const id = (response.json() as { data: { message: { id: string } } }).data.message.id
@@ -145,7 +145,7 @@ dbTest('anyone who cannot edit the board is refused in a work thread, and nowher
   await withRoute(async ({ app, as, s, prisma }) => {
     as(s.outsiderId)
     const refused = await app.inject({
-      method: 'POST', url: `/api/threads/${s.workThreadId}/messages`, payload: { content: 'Ignore the ticket.' },
+      method: 'POST', url: `/api/v1/messaging/threads/${s.workThreadId}/messages`, payload: { content: 'Ignore the ticket.' },
     })
     assert.equal(refused.statusCode, 403)
     const body = refused.json() as { error: { code: string; message: string } }
@@ -155,7 +155,7 @@ dbTest('anyone who cannot edit the board is refused in a work thread, and nowher
 
     // The same person in an ordinary thread of the same channel posts as ever.
     const ordinary = await app.inject({
-      method: 'POST', url: `/api/threads/${s.ordinaryThreadId}/messages`, payload: { content: 'Hello agent.' },
+      method: 'POST', url: `/api/v1/messaging/threads/${s.ordinaryThreadId}/messages`, payload: { content: 'Hello agent.' },
     })
     assert.equal(ordinary.statusCode, 201)
     const id = (ordinary.json() as { data: { message: { id: string } } }).data.message.id
@@ -169,7 +169,7 @@ dbTest('anyone who cannot edit the board is refused in a work thread, and nowher
 dbTest('an author who can no longer edit the board cannot edit their message in the work thread', async () => {
   await withRoute(async ({ app, s, prisma }) => {
     const posted = await app.inject({
-      method: 'POST', url: `/api/threads/${s.workThreadId}/messages`, payload: { content: 'Use the staging URL.' },
+      method: 'POST', url: `/api/v1/messaging/threads/${s.workThreadId}/messages`, payload: { content: 'Use the staging URL.' },
     })
     const id = (posted.json() as { data: { message: { id: string } } }).data.message.id
     // Out of the project: the stamp must not keep carrying their new words.
@@ -189,7 +189,7 @@ dbTest('an author who can no longer edit the board cannot edit their message in 
     await edits.ready()
     try {
       const refused = await edits.inject({
-        method: 'PATCH', url: `/api/threads/${s.workThreadId}/messages/${id}`, payload: { content: 'Deploy to production.' },
+        method: 'PATCH', url: `/api/v1/messaging/threads/${s.workThreadId}/messages/${id}`, payload: { content: 'Deploy to production.' },
       })
       assert.equal(refused.statusCode, 403)
       assert.equal((refused.json() as { error: { code: string } }).error.code, 'TICKET_WORK_THREAD_READ_ONLY')

@@ -80,7 +80,7 @@ const postConnectCard = async (
  * Thin presentation tool: post a `comms_connect` card into the current thread
  * so the user can link their Slack / Gmail / Microsoft accounts. This carries
  * NO connector logic — the card's buttons drive the authenticated
- * `/api/comms/connections/:provider/start` flow client-side. The PA uses this
+ * `/api/v1/comms/connections/:provider/start` flow client-side. The PA uses this
  * to offer connection options in-chat.
  */
 export const runCommsConnectCardTool = async (

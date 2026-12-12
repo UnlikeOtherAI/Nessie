@@ -24,7 +24,7 @@ extension ChatComposerModel {
     guard !ids.isEmpty else { return Delivery(channelMentionUserIDs: [], directUserIDs: []) }
     do {
       let check = try await api.get(
-        "/api/channels/" + context.channel.id + "/mention-audience?userIds=" + ids.joined(separator: ","))
+        "/api/v1/messaging/channels/" + context.channel.id + "/mention-audience?userIds=" + ids.joined(separator: ","))
       if check["unavailable"].yes {
         error = L("A mentioned person is no longer available in this team. Update the mention before sending.")
         return nil
@@ -64,7 +64,7 @@ extension ChatComposerModel {
     if choice == .invite {
       for person in held.outsiders {
         do {
-          try await api.get("/api/channels/" + context.channel.id + "/members", "POST", ["userId": person.id])
+          try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/members", "POST", ["userId": person.id])
           held.outsiders.removeAll { $0 == person }
           audience = held
         } catch {
@@ -136,7 +136,7 @@ extension ChatComposerModel {
     do {
       var request: [String: Any] = ["name": name, "value": held.value, "scopeType": inProject ? "project" : "personal"]
       if inProject, let project = held.projectID { request["scopeId"] = project }
-      let saved = try await api.get("/api/secrets", "POST", request)
+      let saved = try await api.get("/api/v1/workflows/secrets", "POST", request)
       secret = nil
       let key = saved["name"].text.isEmpty ? name : saved["name"].text
       let note = "[Secret protected and saved as " + key + "; the value was replaced.]"
@@ -186,7 +186,7 @@ extension ChatComposerModel {
     var request: [String: Any] = ["channelId": agent.channelID]
     if !agent.trigger.isEmpty { request["triggerMessageId"] = agent.trigger }
     do {
-      try await api.get("/api/agents/" + agent.id + "/bindings", "POST", request)
+      try await api.get("/api/v1/agents/" + agent.id + "/bindings", "POST", request)
       pendingAgents.removeAll { $0.id == agent.id }
     } catch {
       guard api.isActive, !(error is CancellationError) else { return }

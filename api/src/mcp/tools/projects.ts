@@ -12,7 +12,7 @@ import type { McpToolDefinition } from '../tool-context.js'
  * Every board and ticket tool takes a `projectId`, and before this an agent had
  * no way to learn one — a person had to paste an id out of a URL before
  * "create a ticket" could mean anything. It reads through the same function
- * `GET /api/projects` and the Personal Assistant's `project_list` call, inside
+ * `GET /api/v1/tasks/projects` and the Personal Assistant's `project_list` call, inside
  * the team the credential was approved in: an organisation owner or admin sees
  * every project of that team, anyone else the ones they are a member of and
  * the team's public ones. Never another team's.

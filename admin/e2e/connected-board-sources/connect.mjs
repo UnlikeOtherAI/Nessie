@@ -19,7 +19,7 @@ for (const name of ['desktop', 'phone']) {
     const request = route.request()
     const path = new URL(request.url()).pathname
     const json = (data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
-    if (path === '/api/apps/github') return json({
+    if (path === '/api/v1/integrations/apps/github') return json({
       agentsWithAccess: [], aliases: [], appSource: 'nessie', authMethod: 'oauth', canEditTransport: false,
       capabilities: { tools: [] }, categories: ['development'], connectionCount: 0, connections: [],
       displayName: 'GitHub', distribution: 'builtin', documentationUrl: null, featured: false, featuredOrder: null,
@@ -31,13 +31,13 @@ for (const name of ['desktop', 'phone']) {
       availableForNewConnections: true, tags: [], toolCount: 0, trustLevel: 'nessie', vendor: 'GitHub',
       websiteUrl: null, locks: [], lockScopes: [], canLock: false,
     })
-    if (path === '/api/board-sources/providers') return json([{
+    if (path === '/api/v1/tasks/board-sources/providers') return json([{
       provider: 'github', methods: ['api_key'], apiKeyForm: {
         fields: [{ key: 'token', label: 'Personal access token', kind: 'secret' }],
         createUrl: 'https://github.com/settings/tokens', createLabel: 'GitHub token settings',
       },
     }])
-    if (path === '/api/board-sources/connections') return json(connected ? [{
+    if (path === '/api/v1/tasks/board-sources/connections') return json(connected ? [{
       id: ids.connection, provider: 'github', status: 'active', isOwnedByViewer: true,
       externalAccountId: 'alex-github',
     }] : [])
@@ -50,9 +50,9 @@ for (const name of ['desktop', 'phone']) {
     if (path.endsWith('/containers')) return json([{
       key: 'github:repo', label: 'UnlikeOtherAI/product', container: { kind: 'repository', owner: 'UnlikeOtherAI', repo: 'product' },
     }])
-    if (path === `/api/projects/${ids.project}/sources` && request.method() === 'GET'
+    if (path === `/api/v1/tasks/projects/${ids.project}/sources` && request.method() === 'GET'
       && !showExisting && !new URL(request.url()).searchParams.get('boardId')) return json([])
-    if (path === `/api/projects/${ids.project}/sources` && request.method() === 'POST') {
+    if (path === `/api/v1/tasks/projects/${ids.project}/sources` && request.method() === 'POST') {
       attached = request.postDataJSON()
       return json(fixtures.attachRepository(attached))
     }

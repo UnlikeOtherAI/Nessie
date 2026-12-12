@@ -15,7 +15,7 @@ export const installLocalAlertFixture = async (page, prisma, executorId) => {
     workflowRunId: null, callId: null, metadata: null, actorUserId: null, actorAgentId: null,
     actorDisplayName: null, readAt: null, createdAt: stored.createdAt.toISOString(),
   })
-  await page.route((url) => url.pathname === '/api/alerts' || url.pathname.startsWith('/api/alerts/'), async (route) => {
+  await page.route((url) => url.pathname === '/api/v1/messaging/alerts' || url.pathname.startsWith('/api/v1/messaging/alerts/'), async (route) => {
     const path = new URL(route.request().url()).pathname
     const data = path.endsWith('/summary')
       ? { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 1 }

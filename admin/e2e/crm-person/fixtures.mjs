@@ -39,7 +39,7 @@ export const createPersonFixture = () => {
     setRefuseWrite: value => { refuseWrite = value }, setConfirmation: value => { confirmation = value },
     async respond(route, request) {
       const url = new URL(request.url())
-      if (url.pathname.startsWith('/api/comms/crm-profiles/') && url.pathname.endsWith('/catalog'))
+      if (url.pathname.startsWith('/api/v1/comms/crm-profiles/') && url.pathname.endsWith('/catalog'))
         return json(route, { provider: 'deepcrm', teamId: base.ids.team, authorityId: 'fixture-authority',
           authorityVersion: base.records.contacts.version, schemaVersion: base.records.contacts.version,
           canConfigure: true, mapping: null,
@@ -50,7 +50,7 @@ export const createPersonFixture = () => {
           capabilities: { records: { state: 'ready' }, objectDefinition: { state: 'ready' },
             associationMetadata: { state: 'ready' }, associationWrite: { state: 'ready' } },
         })
-      if (url.pathname.startsWith('/api/comms/crm-profiles/') && url.pathname.endsWith('/relations')) {
+      if (url.pathname.startsWith('/api/v1/comms/crm-profiles/') && url.pathname.endsWith('/relations')) {
         if (request.method() === 'GET') return json(route, { records: relationships.map(item => ({
           ...item, relationId: 'employment', direction: 'from', history: false,
         })), nextCursor: null })
@@ -60,7 +60,7 @@ export const createPersonFixture = () => {
         base.changeElsewhere('contacts', { company: relationships.length ? company : null })
         return json(route, { state: 'done' })
       }
-      if (url.pathname === '/api/apps/deep-crm') return json(route, {
+      if (url.pathname === '/api/v1/integrations/apps/deep-crm') return json(route, {
         agentsWithAccess: [], aliases: [], appSource: 'nessie', authMethod: 'bearer', canEditTransport: false,
         capabilities: { tools: [] }, categories: ['crm_sales'], connectionCount: 1,
         connections: [{ canDisconnect: false, canReconnect: false, canRefreshCapabilities: false,
@@ -73,7 +73,7 @@ export const createPersonFixture = () => {
         slug: 'deep-crm', state: 'connected', tags: [], toolCount: 75, trustLevel: 'nessie', vendor: 'UnlikeOtherAI',
         websiteUrl: null, locks: [], lockScopes: [], canLock: false,
       })
-      if (url.pathname === '/api/integrations/products') return json(route, [{
+      if (url.pathname === '/api/v1/integrations/products') return json(route, [{
         slug: 'deep-crm', name: 'DeepCRM', surfaces: [], crm: { state: 'ready', toolCount: 75,
           crmSettingsPath: '/comms/crm-settings', explicitCount: 28, groupCount: 8,
           health: { at: '2026-11-04T10:00:00Z', reason: null, state: 'ok' }, lastSyncedAt: '2026-11-04T10:00:00Z',

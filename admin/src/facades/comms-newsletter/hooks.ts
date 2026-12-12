@@ -41,7 +41,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { commsNewsletterKeys } from './keys'
 
-const ROOT = '/api/comms/newsletter'
+const ROOT = '/api/v1/comms/newsletter'
 const campaignPath = (id: string) => `${ROOT}/campaigns/${encodeURIComponent(id)}`
 const SENDING_POLL_MS = 4_000
 const LIST_POLL_MS = 30_000

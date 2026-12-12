@@ -159,28 +159,28 @@ test('a child is refused the parents\' project, its documents and its logins on 
   assert.equal(await reads(family, family.parent, safeDocs.spaceId), true)
   assert.equal(await reads(family, family.child, safeDocs.spaceId), false)
 
-  const listed = await as(family.child).inject({ method: 'GET', url: '/api/projects' })
+  const listed = await as(family.child).inject({ method: 'GET', url: '/api/v1/tasks/projects' })
   assert.equal(listed.statusCode, 200, listed.body)
   assert.equal((listed.json().data as { id: string }[]).some((project) => project.id === family.adminProjectId), false)
-  const members = await as(family.child).inject({ method: 'GET', url: `/api/projects/${family.adminProjectId}/members` })
+  const members = await as(family.child).inject({ method: 'GET', url: `/api/v1/tasks/projects/${family.adminProjectId}/members` })
   assert.equal(members.statusCode, 404)
 
   // Nobody can let a supervised member in: not a parent, not a grown-up who was let in.
   const byParent = await as(family.parent).inject({
-    method: 'POST', payload: { userId: family.child }, url: `/api/projects/${family.adminProjectId}/members`,
+    method: 'POST', payload: { userId: family.child }, url: `/api/v1/tasks/projects/${family.adminProjectId}/members`,
   })
   assert.equal(byParent.statusCode, 403, byParent.body)
   assert.equal(byParent.json().error.code, 'SUPERVISED_MEMBER_PROTECTED_PROJECT')
   assert.equal(await prisma.projectMember.count({ where: { projectId: family.adminProjectId, userId: family.child } }), 0)
-  await as(family.parent).inject({ method: 'POST', payload: { userId: family.grandma }, url: `/api/projects/${family.adminProjectId}/members` })
+  await as(family.parent).inject({ method: 'POST', payload: { userId: family.grandma }, url: `/api/v1/tasks/projects/${family.adminProjectId}/members` })
   const byGrandma = await as(family.grandma).inject({
-    method: 'POST', payload: { userId: family.child }, url: `/api/projects/${family.adminProjectId}/members`,
+    method: 'POST', payload: { userId: family.child }, url: `/api/v1/tasks/projects/${family.adminProjectId}/members`,
   })
   assert.equal(byGrandma.statusCode, 403, byGrandma.body)
   // The refusal is about protected projects only: a child still joins an ordinary one.
   const open = await prisma.project.create({ data: { name: 'Holiday', organizationId: family.organizationId, teamId: family.teamId } })
   await prisma.projectMember.create({ data: { projectId: open.id, role: 'member', userId: family.parent } })
-  const ordinary = await as(family.parent).inject({ method: 'POST', payload: { userId: family.child }, url: `/api/projects/${open.id}/members` })
+  const ordinary = await as(family.parent).inject({ method: 'POST', payload: { userId: family.child }, url: `/api/v1/tasks/projects/${open.id}/members` })
   assert.equal(ordinary.statusCode, 201, ordinary.body)
   await app.close()
 })
@@ -192,7 +192,7 @@ test('a grown-up opens the Safe only after a parent lets them in, and not after'
     actorId: family.parent, organizationId: family.organizationId, projectId: family.adminProjectId,
   })).spaceId
   const listsSafe = async () => {
-    const response = await as(family.grandma).inject({ method: 'GET', url: '/api/projects' })
+    const response = await as(family.grandma).inject({ method: 'GET', url: '/api/v1/tasks/projects' })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json().data as { id: string }[]).some((project) => project.id === family.adminProjectId)
   }
@@ -201,7 +201,7 @@ test('a grown-up opens the Safe only after a parent lets them in, and not after'
   assert.equal(await reads(family, family.grandma, safeDocs), false)
 
   const added = await as(family.parent).inject({
-    method: 'POST', payload: { userId: family.grandma }, url: `/api/projects/${family.adminProjectId}/members`,
+    method: 'POST', payload: { userId: family.grandma }, url: `/api/v1/tasks/projects/${family.adminProjectId}/members`,
   })
   assert.equal(added.statusCode, 201, added.body)
   assert.equal(await listsSafe(), true, 'the Safe appears for the grown-up let in')
@@ -214,12 +214,12 @@ test('a grown-up opens the Safe only after a parent lets them in, and not after'
   await prisma.organizationMember.create({ data: { organizationId: family.organizationId, role: 'member', userId: aunt.id } })
   await prisma.teamMember.create({ data: { role: 'member', teamId: family.teamId, userId: aunt.id } })
   const byGrownUp = await as(family.grandma).inject({
-    method: 'POST', payload: { userId: aunt.id }, url: `/api/projects/${family.adminProjectId}/members`,
+    method: 'POST', payload: { userId: aunt.id }, url: `/api/v1/tasks/projects/${family.adminProjectId}/members`,
   })
   assert.equal(byGrownUp.statusCode, 201, byGrownUp.body)
 
   const removed = await as(family.parent).inject({
-    method: 'DELETE', url: `/api/projects/${family.adminProjectId}/members/${family.grandma}`,
+    method: 'DELETE', url: `/api/v1/tasks/projects/${family.adminProjectId}/members/${family.grandma}`,
   })
   assert.equal(removed.statusCode, 200, removed.body)
   assert.equal(await listsSafe(), false, 'and goes when they are taken off')
@@ -231,7 +231,7 @@ test('the Safe\'s logins list to its members as metadata only, never a value', {
   const family = await makeFamily()
   const { app: projects, as } = projectApp(family)
   const value = `never-listed-${randomUUID()}`
-  // Written as `POST /api/secrets` writes its row; the value itself lives in the vault, never here.
+  // Written as `POST /api/v1/workflows/secrets` writes its row; the value itself lives in the vault, never here.
   await prisma.secret.create({ data: {
     createdById: family.parent, description: 'Broadband\nUser name: carter', name: 'LOGIN_BROADBAND_TEST',
     organizationId: family.organizationId, reference: `sec_${randomUUID()}`, scopeId: family.adminProjectId,
@@ -252,7 +252,7 @@ test('the Safe\'s logins list to its members as metadata only, never a value', {
     secretVault: () => vault } as unknown as RouteDeps)
   const list = async (userId: string) => {
     current = userId
-    const response = await secrets.inject({ method: 'GET', url: '/api/secrets' })
+    const response = await secrets.inject({ method: 'GET', url: '/api/v1/workflows/secrets' })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'no-store')
     assert.equal(response.body.includes(value), false, 'no list read carries the value or the vault location')
@@ -266,21 +266,21 @@ test('the Safe\'s logins list to its members as metadata only, never a value', {
   assert.equal('value' in forParent[0]!, false)
   assert.equal((await list(family.child)).length, 0, 'a child lists no login')
   assert.equal((await list(family.grandma)).length, 0, 'nor does a grown-up who was not let in')
-  await as(family.parent).inject({ method: 'POST', payload: { userId: family.grandma }, url: `/api/projects/${family.adminProjectId}/members` })
+  await as(family.parent).inject({ method: 'POST', payload: { userId: family.grandma }, url: `/api/v1/tasks/projects/${family.adminProjectId}/members` })
   assert.equal((await list(family.grandma)).length, 1, 'a grown-up let in lists it')
   // A protected project's members manage its secrets (docs/secret-management-spec.md → "Scope"),
   // so a grown-up let in adds a login too — and a child never can.
   current = family.grandma
   const added = await secrets.inject({ method: 'POST', payload: {
     name: 'LOGIN_SCHOOL_TEST', scopeId: family.adminProjectId, scopeType: 'project', value,
-  }, url: '/api/secrets' })
+  }, url: '/api/v1/workflows/secrets' })
   assert.equal(added.statusCode, 201, added.body)
   current = family.child
   const refused = await secrets.inject({ method: 'POST', payload: {
     name: 'LOGIN_GAME_TEST', scopeId: family.adminProjectId, scopeType: 'project', value,
-  }, url: '/api/secrets' })
+  }, url: '/api/v1/workflows/secrets' })
   assert.equal(refused.statusCode, 403, refused.body)
-  await as(family.parent).inject({ method: 'DELETE', url: `/api/projects/${family.adminProjectId}/members/${family.grandma}` })
+  await as(family.parent).inject({ method: 'DELETE', url: `/api/v1/tasks/projects/${family.adminProjectId}/members/${family.grandma}` })
   assert.equal((await list(family.grandma)).length, 0)
   await secrets.close()
   await projects.close()

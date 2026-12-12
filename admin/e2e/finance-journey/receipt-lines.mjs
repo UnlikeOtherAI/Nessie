@@ -32,7 +32,7 @@ export async function verifyReceiptLines(page, width) {
       Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
       document.dispatchEvent(new Event('visibilitychange'))
     })
-    const renewed = page.waitForResponse(response => response.url().includes('/api/finance/cash?')
+    const renewed = page.waitForResponse(response => response.url().includes('/api/v1/finance/cash?')
       && new URL(response.url()).searchParams.get('area') === 'receipts' && response.status() === 200)
     await page.evaluate(() => {
       delete document.visibilityState

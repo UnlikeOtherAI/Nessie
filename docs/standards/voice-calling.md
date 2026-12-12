@@ -191,7 +191,7 @@ See [voice authority verification](../testing/voice-authority.md) for the
 focused gate, immutable migration and verification limits.
 
 - **The API is a credential broker, not a media path.** `POST
-  /api/voice/sessions` asks Ledger (`/v1/gemini/live-token`) for Google's
+  /api/v1/messaging/voice/sessions` asks Ledger (`/v1/gemini/live-token`) for Google's
   one-use ephemeral `auth_tokens/…` credential, carrying `LEDGER_PROXY_TOKEN`
   plus signed `X-Nessie-Context` / `X-UOA-Delegation` through the same identity
   seam every Ledger call uses. The client then opens the *constrained*
@@ -215,7 +215,7 @@ focused gate, immutable migration and verification limits.
   audio. Continuous speech closes a segment at most every 15 seconds, at most
   40 requests per 10 minutes, so the defaults (60 per account and 90 per IP per
   10 minutes) let one person dictate for the full hour.
-  `POST /api/voice/transcriptions` accepts an ordinary session only (never the
+  `POST /api/v1/messaging/voice/transcriptions` accepts an ordinary session only (never the
   call/device credential), rate-limits both IP and account, then signs one
   request through Ledger's `/v1/google-speech/transcriptions` broker. Ledger
   reserves the maximum 55-second Google Speech-to-Text Standard
@@ -284,8 +284,8 @@ focused gate, immutable migration and verification limits.
   takes precedence over the default Fish provider. Both transports keep the
   microphone open during playback and send audio directly to the selected provider.
   - **OpenAI `gpt-live-1.1` (`openai-webrtc`).** The browser acquires the
-    microphone and sends its WebRTC SDP offer directly with `POST /api/voice/sessions`
-    (or via `POST /api/voice/sessions/:sessionId/webrtc`). Nessie authorizes the
+    microphone and sends its WebRTC SDP offer directly with `POST /api/v1/messaging/voice/sessions`
+    (or via `POST /api/v1/messaging/voice/sessions/:sessionId/webrtc`). Nessie authorizes the
     workspace/agent/thread, checks per-user and per-workspace concurrency (`2`/`5`
     simultaneous calls), and creates the upstream session through
     Ledger (`POST /v1/voice/openai/live-sessions` → OpenAI `POST /v1/live/sessions`
@@ -294,7 +294,7 @@ focused gate, immutable migration and verification limits.
     OpenAI server sideband is ever connected. GPT-Live emits client delegation IDs
     (`session.delegation.created`) without the caller's request text; the browser
     flushes any unacknowledged transcript fragments and sends `delegation.request`
-    over `/api/voice/sessions/:sessionId/stream`, and Nessie resolves the request
+    over `/api/v1/messaging/voice/sessions/:sessionId/stream`, and Nessie resolves the request
     from recent streamed transcripts, enforces existing permissions and approval
     cards, records an idempotent outcome keyed by `delegationId` in `VoiceToolCall`,
     and returns spoken commentary (`session.commentary.append` with `delegation_id`).
@@ -311,7 +311,7 @@ focused gate, immutable migration and verification limits.
     secrets from logs/errors (`redactRequestLogUrl` and `redactVoiceUrlSecrets`),
     and forwards Gemini function calls over the control socket (`tool.request`) or
     HTTP `/tool-call` keyed by `providerCallId`.
-  - **Single authenticated control WebSocket (`/api/voice/sessions/:sessionId/stream`).**
+  - **Single authenticated control WebSocket (`/api/v1/messaging/voice/sessions/:sessionId/stream`).**
     Every live browser call keeps one WebSocket open to Nessie carrying only
     validated JSON control frames. The socket opens only for a person who can read the call’s thread in the selected team.
     Actions and reply polling recheck the caller’s credential. Live actions also recheck the call status. Late usage reports use the same stored credential generations

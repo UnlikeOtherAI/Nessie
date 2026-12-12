@@ -45,16 +45,16 @@ test('approved Finance sends keep observed SMTP acceptance and never repeat an u
   const date = new Date().toISOString().slice(0, 10)
   for (const loseReply of [false, true]) {
     const draft = f.invoiceInput('88.00', date)
-    const written = await f.person('PUT', `/api/finance/drafts/${draft.draftId}`, draft)
+    const written = await f.person('PUT', `/api/v1/finance/drafts/${draft.draftId}`, draft)
     assert.equal(written.status, 200, JSON.stringify(written.body))
     const revision = await ok(run('draft_revision_get', { ledgerId: f.ledgerId, draftId: draft.draftId }))
-    const numbered = await f.person('POST', '/api/finance/native/invoices/prepare', { contractVersion: 1,
+    const numbered = await f.person('POST', '/api/v1/finance/native/invoices/prepare', { contractVersion: 1,
       key: randomUUID(), ledgerId: f.ledgerId, draftId: draft.draftId, expectedDraftRevision: revision.revision,
       expectedDraftHash: revision.draftHash, issuer: f.issuer.configuration.reference,
       seriesId: f.invoiceSeries, facts: f.issuer.facts(date) })
     assert.equal(numbered.status, 200, JSON.stringify(numbered.body))
     const documentId = (numbered.body?.data as { receipt: { resultId: string } }).receipt.resultId
-    const artifact = await f.person('POST', '/api/finance/native/artifacts/prepare', {
+    const artifact = await f.person('POST', '/api/v1/finance/native/artifacts/prepare', {
       ledgerId: f.ledgerId, documentId, kind: 'invoice', locale: 'en-GB', format: 'pdf',
     })
     assert.equal(artifact.status, 200, JSON.stringify(artifact.body))
@@ -73,7 +73,7 @@ test('approved Finance sends keep observed SMTP acceptance and never repeat an u
     assert.equal(pending.status, 'pending')
     assert.equal(mail.captured(), before)
     if (loseReply) mail.dropNextReply()
-    const decision = () => f.person('POST', `/api/finance/proposals/${pending.id}/decision`, {
+    const decision = () => f.person('POST', `/api/v1/finance/proposals/${pending.id}/decision`, {
       decision: 'approved', intentHash: pending.intentHash,
     })
     const accepted = await decision()
@@ -88,7 +88,7 @@ test('approved Finance sends keep observed SMTP acceptance and never repeat an u
     }
     const params = new URLSearchParams({ ledgerId: selection.ledgerId, documentKind: selection.documentKind,
       artifactId: selection.artifactId })
-    const browser = await f.person('GET', `/api/finance/native/preparations/${documentId}/email?${params}`)
+    const browser = await f.person('GET', `/api/v1/finance/native/preparations/${documentId}/email?${params}`)
     assert.equal(browser.status, 200, JSON.stringify(browser.body))
     const browserStatus = FinanceMailStatusSchema.parse(browser.body?.data)
     const attempt = browserStatus.attempt

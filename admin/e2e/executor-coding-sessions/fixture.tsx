@@ -21,7 +21,7 @@ await initializeLocalization()
  * (docs/executor-protocol/host-coding-sessions.md → "The executor page"), so
  * who may Close and which agent a reader may see are the API route tests'
  * decisions; here the pairing owner and another administrator differ only in
- * what `GET /api/executors/:id/coding-sessions` answers them.
+ * what `GET /api/v1/executors/:id/coding-sessions` answers them.
  */
 
 const EXECUTOR_ID = '33333333-3333-4333-8333-333333333333'

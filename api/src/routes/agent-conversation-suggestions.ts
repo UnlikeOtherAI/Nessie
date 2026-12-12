@@ -7,7 +7,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
 export const registerAgentConversationSuggestionRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/agents/:agentId/conversation-suggestions', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/conversation-suggestions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(z.object({ agentId: AgentIdSchema }), request.params, reply)

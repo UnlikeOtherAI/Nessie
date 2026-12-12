@@ -43,19 +43,19 @@ const me = {
 activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId })
 const api = {
   get: async (path: string) => {
-    if (path === '/api/teams') return [{ ...team }]
-    if (path === '/api/organizations/current') return { ...organization }
+    if (path === '/api/v1/identity/teams') return [{ ...team }]
+    if (path === '/api/v1/identity/organizations/current') return { ...organization }
     // The organisation's Profile also shows the default time zones: none set here.
-    if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
-    if (path === '/api/themes') return { themes: [], organizationDefault: null, teamDefault: null,
+    if (path.startsWith('/api/v1/workflows/settings/scoped?')) return { settings: [] }
+    if (path === '/api/v1/identity/themes') return { themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'blckwhte', canManageOrganization: true, canManageTeam: true }
     throw new Error(`Unexpected fixture read: ${path}`)
   },
   patch: async (path: string, body: { name?: string; slug?: string }) => {
     writes.push({ path, body })
     if (state === 'refused') throw new Error('This name could not be saved. Try again.')
-    if (path === `/api/teams/${teamId}`) { Object.assign(team, body); return { ...team } }
-    if (path === '/api/organizations/current') { Object.assign(organization, body); return { ...organization } }
+    if (path === `/api/v1/identity/teams/${teamId}`) { Object.assign(team, body); return { ...team } }
+    if (path === '/api/v1/identity/organizations/current') { Object.assign(organization, body); return { ...organization } }
     throw new Error(`Unexpected fixture write: ${path}`)
   },
 } as unknown as ApiClient

@@ -36,7 +36,7 @@ export type NewsletterDesignerChatOptions = {
   language: UiLanguage
 }
 
-const CHAT_PATH = '/api/comms/newsletter/designer/chat'
+const CHAT_PATH = '/api/v1/comms/newsletter/designer/chat'
 const UNKNOWN_CHANGE = 'The canvas was sent a change it does not know.'
 
 /** One streamed change made on a copy of the canvas's email, or why the canvas cannot take it. */

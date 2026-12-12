@@ -190,7 +190,7 @@ test('Next fetches the following page under the reader’s own identity', async 
     })
 
     assert.deepEqual(calls, [{
-      path: '/api/web-search?response=envelope',
+      path: '/api/v1/integrations/web-search?response=envelope',
       body: { count: 2, page: 2, query: 'loch ness sightings',
         source: { threadId: place.threadId, messageId: place.messageId } },
     }])
@@ -250,7 +250,7 @@ test('asking on page two sends the question, selected row and its receipt to the
   const calls: Array<{ path: string; body: unknown }> = []
   const post: ApiClient['post'] = async <TData,>(path: string, body?: unknown): Promise<TData> => {
     calls.push({ path, body })
-    if (path === '/api/web-search?response=envelope') return secondPage as TData
+    if (path === '/api/v1/integrations/web-search?response=envelope') return secondPage as TData
     return { message: { ...place, id: 'reply', role: 'user', content: 'Why this one?' } } as TData
   }
   const click = async (button: HTMLElement | undefined) => {
@@ -268,7 +268,7 @@ test('asking on page two sends the question, selected row and its receipt to the
     await click(buttons().find(button => button.type === 'submit'))
     assert.equal(calls.length, 2)
     const { path, body } = calls[1]!
-    assert.equal(path, '/api/threads/' + place.threadId + '/messages')
+    assert.equal(path, '/api/v1/messaging/threads/' + place.threadId + '/messages')
     const { clientMessageId, ...sent } = body as Record<string, unknown>
     assert.ok(clientMessageId)
     assert.deepEqual(sent, {
@@ -286,7 +286,7 @@ test('an open question shows the refresh cost at expiry and a failed refresh wai
   t.mock.method(Date, 'now', () => deadline - 40)
   let searches = 0
   await withCard(async <TData,>(path: string) => {
-    assert.equal(path, '/api/web-search?response=envelope')
+    assert.equal(path, '/api/v1/integrations/web-search?response=envelope')
     if (++searches === 1) return secondPage as TData
     throw new Error('Provider unavailable')
   }, async container => {
@@ -321,7 +321,7 @@ for (const outcome of ['confirmed', 'changed', 'gone'] as const) {
     const searches: unknown[] = []
     const sends: Record<string, unknown>[] = []
     await withCard(async <TData,>(path: string, body?: unknown) => {
-      if (path === '/api/web-search?response=envelope') {
+      if (path === '/api/v1/integrations/web-search?response=envelope') {
         searches.push(body)
         return (searches.length === 1 ? secondPage : { ...secondPage, results, pageReceipts: {
           results: results.map(() => refreshedReceipt), navigation: [],

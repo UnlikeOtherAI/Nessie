@@ -39,7 +39,7 @@ export function useFinanceProposalReview<T extends Proposal>({
   }>()
   const saving = attempt?.phase === 'sending'
   const target = proposalId ?? attempt?.id
-  const path = '/api/finance/proposals/'
+  const path = '/api/v1/finance/proposals/'
   const accepted = (proposal: T) => proposal.organizationId === admission.organizationId
     && proposal.teamId === admission.teamId && matches(proposal)
   const proposals = useFinancePageRead([...key, target], async () => {

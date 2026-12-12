@@ -9,7 +9,7 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
   await control({ reset: true })
   await page.addInitScript(() => localStorage.setItem('nessie.admin.token', 'sms-review-first-message'))
   let interceptActivity = true
-  await page.routeWebSocket((url) => interceptActivity && url.pathname === '/api/activity', (connection) => {
+  await page.routeWebSocket((url) => interceptActivity && url.pathname === '/api/v1/messaging/activity', (connection) => {
     connection.onMessage((raw) => {
       const frame = JSON.parse(String(raw))
       if (frame.type === 'set_subscriptions' || frame.type === 'subscribe') connection.send(JSON.stringify({
@@ -18,7 +18,7 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
       if (frame.type === 'ping') connection.send(JSON.stringify({ type: 'pong', ts: new Date().toISOString() }))
     })
   })
-  const list = '**/api/comms/conversations?**'
+  const list = '**/api/v1/comms/conversations?**'
   await page.route(list, async (route) => {
     const response = await route.fetch(), body = await response.json()
     body.data.conversations = []
@@ -54,7 +54,7 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     await page.screenshot({ path: join(artifacts, 'first-text-empty-account-' + width + '.png'),
       fullPage: true, animations: 'disabled' })
     const sending = page.waitForRequest((request) => request.method() === 'POST'
-      && new URL(request.url()).pathname === '/api/comms/sms/conversations')
+      && new URL(request.url()).pathname === '/api/v1/comms/sms/conversations')
     await dialog.getByRole('button', { name: 'Send', exact: true }).click()
     const text = (await sending).postDataJSON()
     assert.equal(text.endpointId, smsEndpointId)
@@ -62,7 +62,7 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     await page.waitForURL('**/comms/conversations/' + smsConversationId + '*')
     assert.equal(new URL(page.url()).searchParams.get('endpoint'), smsEndpointId)
 
-    const endpoints = (await (await page.request.get(origin + '/api/comms/endpoints')).json()).data.endpoints
+    const endpoints = (await (await page.request.get(origin + '/api/v1/comms/endpoints')).json()).data.endpoints
     const account = endpoints.find((row) => row.provider === 'email' && row.canReply)
     assert.ok(account)
     await page.goto(origin + '/comms/inbox?view=all&endpoint=' + account.id)
@@ -94,7 +94,7 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     await page.screenshot({ path: join(artifacts, 'first-email-empty-account-' + width + '.png'),
       fullPage: true, animations: 'disabled' })
     const emailSent = page.waitForRequest((request) => request.method() === 'POST'
-      && new URL(request.url()).pathname === '/api/comms/email/conversations')
+      && new URL(request.url()).pathname === '/api/v1/comms/email/conversations')
     await dialog.getByRole('button', { name: 'Send', exact: true }).click()
     const email = (await emailSent).postDataJSON()
     assert.equal(email.endpointId, account.id)
@@ -104,7 +104,7 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     await page.waitForURL('**/comms/conversations/*')
     assert.equal(new URL(page.url()).searchParams.get('endpoint'), account.id)
   }
-  const startPath = '**/api/comms/sms/conversations'
+  const startPath = '**/api/v1/comms/sms/conversations'
   let existingAttempts = 0
   await page.route(startPath, async (route) => {
     existingAttempts += 1
@@ -127,8 +127,8 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
   assert.equal(await page.getByRole('dialog').getByLabel(/^Message/).inputValue(), 'Keep this draft')
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
   await page.unroute(startPath)
-  const numberPath = origin + '/api/sms/numbers/fabd48a1-edf1-4c02-8d96-149f39809735/pause'
-  const number = async () => (await (await page.request.get(origin + '/api/sms/directory')).json()).data.numbers
+  const numberPath = origin + '/api/v1/comms/sms-administration/numbers/fabd48a1-edf1-4c02-8d96-149f39809735/pause'
+  const number = async () => (await (await page.request.get(origin + '/api/v1/comms/sms-administration/directory')).json()).data.numbers
     .find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
   const paused = await page.request.post(numberPath, { data: { revision: (await number()).revision, paused: true } })
   assert.equal(paused.status(), 200)

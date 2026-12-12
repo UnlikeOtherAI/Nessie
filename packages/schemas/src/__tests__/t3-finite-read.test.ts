@@ -11,7 +11,7 @@ test('finite browser contract preserves original method input and identity order
   assert.equal(T3FiniteReadMethodSchema.parse('orchestration.getOlderSettledThreads'),
     'orchestration.getOlderSettledThreads')
   assert.equal(t3FiniteReadPath('11111111-1111-4111-8111-111111111111'),
-    '/api/executors/11111111-1111-4111-8111-111111111111/t3/finite-reads')
+    '/api/v1/executors/11111111-1111-4111-8111-111111111111/t3/finite-reads')
   assert.throws(() => t3FiniteReadPath('../other'))
 })
 

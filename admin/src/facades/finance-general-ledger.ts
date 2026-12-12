@@ -8,7 +8,7 @@ import { useApiClient } from '../providers/ApiClientProvider'
 import { submitFinanceOperation } from './finance-cash/api'
 import { useFinancePageAdmission, useFinancePageRead } from './finance-page-read'
 
-const base = '/api/finance/general-ledger'
+const base = '/api/v1/finance/general-ledger'
 export const generalLedgerPath = GENERAL_LEDGER_PATH
 
 function useLedgerRead<S extends z.ZodType<{ organizationId: string; teamId: string }>>(

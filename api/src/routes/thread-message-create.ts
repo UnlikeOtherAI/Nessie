@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { admitTicketReference, TicketReferenceUnavailable } from './ticket-reference.js'
 import { admitInvestigation, InvestigationRefused } from './message-investigation.js'
 import { admitWireframeMessageContext } from './wireframe-message-context.js'
@@ -56,7 +57,7 @@ export const registerCreateThreadMessageRoute = (
     sharedModelClient,
   } = deps
 
-  app.post('/api/threads/:threadId/messages', async (request, reply) => {
+  app.post('/api/v1/messaging/threads/:threadId/messages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -68,8 +69,8 @@ export const registerCreateThreadMessageRoute = (
       typeof request.body === 'object'
       && request.body !== null
       && 'content' in request.body
-      && typeof (request.body as { content: unknown }).content === 'string'
-        ? (request.body as { content: string }).content
+      && typeof request.body.content === 'string'
+        ? request.body.content
         : null
     if (rawContent !== null && rawContent.length > CHAT_MESSAGE_MAX_CHARS) {
       reply.status(413).send({
@@ -90,7 +91,7 @@ export const registerCreateThreadMessageRoute = (
       return reply
     }
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const thread = await findThreadForUser(
       prisma,
       threadId,

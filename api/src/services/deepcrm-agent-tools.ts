@@ -24,11 +24,11 @@ import { canEditAgent } from '@nessie/team-admin'
 import { visibleCommsTeamIds } from './comms/access.js'
 
 /**
- * `GET /api/integrations/products/deep-crm/agent-tools?agentId=` — the
+ * `GET /api/v1/integrations/products/deep-crm/agent-tools?agentId=` — the
  * member-safe read of an agent's DeepCRM tools, one section per team, one
  * group per DeepCRM group (grants-and-picker.md → "Reads and writes").
  *
- * `/api/mcp/tools` is organisation-management and carries transport configuration, so this
+ * `/api/v1/integrations/mcp/tools` is organisation-management and carries transport configuration, so this
  * read is assembled field by field from narrow selects: no endpoint,
  * credential reference or transport config has a field to be emitted through.
  * `enabled` is `isMcpRegistryRowExposed` over an in-scope context, so the
@@ -253,7 +253,7 @@ export const loadDeepCrmAgentTools = async (
 }
 
 /**
- * `GET /api/integrations/products/deep-crm/tool-groups` — what the session
+ * `GET /api/v1/integrations/products/deep-crm/tool-groups` — what the session
  * team's DeepCRM offers agents, by DeepCRM's group, for the app page's About
  * tab: the same rows, order and grouping the Access tab reads, with no agent
  * and so no verdicts. Counts and DeepCRM's own group labels only. `team` is

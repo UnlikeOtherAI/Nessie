@@ -38,7 +38,7 @@ import { registerFinanceReceiptCategoryRoutes } from './finance-cash-receipt-cat
 import { registerFinanceBankProposalRoutes } from './finance-bank-proposals.js'
 import { registerFinanceBankConnections } from './finance-bank-connections.js'
 
-const base = '/api/finance/cash'
+const base = '/api/v1/finance/cash'
 const empty = z.object({}).strict()
 const receiptParams = z.object({ id: z.string().uuid() }).strict()
 const historyQuery = z.object({ page: z.coerce.number().int().min(1).max(1000000).default(1) }).strict()

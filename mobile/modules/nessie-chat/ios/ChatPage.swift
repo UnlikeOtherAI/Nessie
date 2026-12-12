@@ -173,7 +173,7 @@ struct NativeChatPage: View {
       updatedMe = nil
       loadedOwner = api.owner
       problem = nil
-      if let latest = (try? await api.get("/api/favorites"))?.items {
+      if let latest = (try? await api.get("/api/v1/messaging/favorites"))?.items {
         favorites = latest
         ChatSeeds.shared.remember(favorites: latest, generation: api.generation)
       }
@@ -222,8 +222,8 @@ struct NativeChatPage: View {
             .map { ["type": $0["type"].text, "id": $0.id] }
           updatedMe = try await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
         }
-        _ = try? await api.page("/api/favorites/" + target.type + "/" + target.id, on ? "PUT" : "DELETE")
-        favorites = (try? await api.get("/api/favorites"))?.items ?? favorites
+        _ = try? await api.page("/api/v1/messaging/favorites/" + target.type + "/" + target.id, on ? "PUT" : "DELETE")
+        favorites = (try? await api.get("/api/v1/messaging/favorites"))?.items ?? favorites
         ChatSeeds.shared.remember(favorites: favorites, generation: api.generation)
       } catch { problem = error.localizedDescription }
     }

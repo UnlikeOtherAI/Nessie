@@ -96,7 +96,7 @@ struct ClientsMailMedia: View {
     busy = true; defer { busy = false }
     error = nil
     do {
-      let path = "/api/knowledge-base/latest" + (cursor.map { "?cursor=" + ClientsMailRoute.encode($0) } ?? "")
+      let path = "/api/v1/knowledge/latest" + (cursor.map { "?cursor=" + ClientsMailRoute.encode($0) } ?? "")
       let page = try await api.page(path)
       try Task.checkCancellation()
       rows += page["data"].items
@@ -129,7 +129,7 @@ struct ClientsMailMedia: View {
     busy = true
     defer { busy = false }
     do {
-      let page = try await api.get("/api/knowledge-base/pages/" + row.id)
+      let page = try await api.get("/api/v1/knowledge/pages/" + row.id)
       let version = page[page["publishedReadOnly"].yes ? "publishedVersion" : "latestVersion"]
       let attachmentID = version["attachmentId"].text
       if kind == .video {
@@ -173,7 +173,7 @@ struct ClientsMailMedia: View {
     busy = true; defer { busy = false }
     error = nil
     do {
-      let result = try await api.get("/api/email-media/link-preview", "POST", ["url": url.absoluteString])
+      let result = try await api.get("/api/v1/comms/email-media/link-preview", "POST", ["url": url.absoluteString])
       picture(result["attachmentId"].text, title: result["title"].text, href: url.absoluteString)
     } catch {
       target = url.absoluteString

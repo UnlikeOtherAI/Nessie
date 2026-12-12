@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { createApiResponse, sendApiError } from '../lib/api.js'
+import { acknowledge, sendApiError } from '../lib/api.js'
 import { readAvatarUpload, sendAvatarRelayError } from './avatar-upload.js'
 import { sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
 import {
@@ -164,7 +164,7 @@ export const registerTeamAvatarRoutes = (
   avatarDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...avatarDeps }
   const { requireActorContext } = deps
 
-  app.get('/api/team/avatar', async (request, reply) => {
+  app.get('/api/v1/identity/team/avatar', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -179,7 +179,7 @@ export const registerTeamAvatarRoutes = (
     )
   })
 
-  app.get<{ Params: { teamId: string } }>('/api/teams/:teamId/avatar', async (request, reply) => {
+  app.get<{ Params: { teamId: string } }>('/api/v1/identity/teams/:teamId/avatar', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (actorContext.actor.actorType !== 'user') {
@@ -205,7 +205,7 @@ export const registerTeamAvatarRoutes = (
     )
   })
 
-  app.put('/api/team/avatar', async (request, reply) => {
+  app.put('/api/v1/identity/team/avatar', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireTeamAdmin(actorContext, reply)) return reply
@@ -230,10 +230,10 @@ export const registerTeamAvatarRoutes = (
       throw error
     }
 
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
-  app.delete('/api/team/avatar', async (request, reply) => {
+  app.delete('/api/v1/identity/team/avatar', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireTeamAdmin(actorContext, reply)) return reply
@@ -254,6 +254,6 @@ export const registerTeamAvatarRoutes = (
       throw error
     }
 
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 }

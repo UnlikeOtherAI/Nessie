@@ -75,9 +75,9 @@ export const installPresenceFixture = async (context, { theme = 'nessie', projec
   await context.route('**/api/**', (route, request) => {
     const path = new URL(request.url()).pathname
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/users') return json(people)
-    if (path === '/api/agents' || path === '/api/agents/all') return json([agent])
-    if (path === `/api/agents/${agent.id}`) return json(agent)
+    if (path === '/api/v1/identity/users') return json(people)
+    if (path === '/api/v1/agents' || path === '/api/v1/agents/all') return json([agent])
+    if (path === `/api/v1/agents/${agent.id}`) return json(agent)
     if (path.endsWith('/presence') && request.method() === 'POST') {
       posts.push(request.postDataJSON().frame)
       return json({ published: true })
@@ -86,11 +86,11 @@ export const installPresenceFixture = async (context, { theme = 'nessie', projec
       leaves.push(new URL(request.url()).searchParams.get('clientId'))
       return json({ left: true })
     }
-    if (path === `/api/knowledge-base/pages/${fileNodeId}`) return json(node)
-    if (path === `/api/knowledge-base/pages/${fileNodeId}/versions/${fileNodeId}/download`) {
+    if (path === `/api/v1/knowledge/pages/${fileNodeId}`) return json(node)
+    if (path === `/api/v1/knowledge/pages/${fileNodeId}/versions/${fileNodeId}/download`) {
       return route.fulfill({ body: fileNodeMarkdown, contentType: 'text/markdown' })
     }
-    if (path === `/api/knowledge-base/pages/${plainId}/spreadsheet`) return json({ pageId: plainId,
+    if (path === `/api/v1/knowledge/pages/${plainId}/spreadsheet`) return json({ pageId: plainId,
       engineVersion: '0.8.3', headSeq: 0, revision: 1, title: 'Q3 Forecast', batches: [],
       sheets: [{ index: 0, name: 'Sheet1', color: null, hidden: false }], snapshot: { bytes: snapshot, seq: 0 },
       viewer: { canWrite: true, actor: { id: fixture.ids.user, type: 'user', displayName: 'Alex', color: '#2563eb' } } })
@@ -107,7 +107,7 @@ export const installPresenceFixture = async (context, { theme = 'nessie', projec
     window.__collab = { controllers: [], down: false, connections: 0 }
     window.fetch = (input, init) => {
       const url = String(input instanceof Request ? input.url : input)
-      if (!/\/api\/knowledge-base\/pages\/[^/]+\/live\?/.test(url)) return original(input, init)
+      if (!/\/api\/v1\/knowledge\/pages\/[^/]+\/live\?/.test(url)) return original(input, init)
       window.__collab.connections++
       if (window.__collab.down) return Promise.resolve(new Response(null, { status: 503 }))
       return Promise.resolve(new Response(new ReadableStream({ start(controller) {

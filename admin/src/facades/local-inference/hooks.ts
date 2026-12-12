@@ -31,11 +31,11 @@ export type LocalInferenceHost = {
   }
 }
 
-type HostList = { chatgptAvailable: boolean; hosts: LocalInferenceHost[]; meta: { total: number } }
+type HostList = { chatgptAvailable: boolean; hosts: LocalInferenceHost[] }
 
 export const useLocalInferenceHosts = () =>
   useAdmittedQuery<HostList>({
-    path: '/api/local-inference/hosts',
+    path: '/api/v1/inference/local/hosts',
     queryKey: (generation) => localInferenceKeys.hostsInContext(generation),
     refetchInterval: 30_000,
   })
@@ -43,26 +43,26 @@ export const useLocalInferenceHosts = () =>
 export const useLocalInferenceHostAction = () =>
   useApiMutation<unknown, { action: 'pause' | 'resume' | 'revoke'; hostId: string }>({
     invalidate: [localInferenceKeys.all],
-    mutationFn: (api, input) => api.post(`/api/local-inference/hosts/${input.hostId}/${input.action}`, {}),
+    mutationFn: (api, input) => api.post(`/api/v1/inference/local/hosts/${input.hostId}/${input.action}`, {}),
   })
 
 export const useLocalInferenceCapacity = () =>
   useApiMutation<unknown, { hostId: string; capacity: number }>({
     invalidate: [localInferenceKeys.all],
-    mutationFn: (api, input) => api.post(`/api/local-inference/hosts/${input.hostId}/capacity`, { capacity: input.capacity }),
+    mutationFn: (api, input) => api.post(`/api/v1/inference/local/hosts/${input.hostId}/capacity`, { capacity: input.capacity }),
   })
 
 export const useEnrollLocalInferenceDesktopHost = () =>
   useApiMutation<{ hostId: string; organizationId: string }, { displayLabel: string; publicKey: string }>({
     invalidate: [localInferenceKeys.all],
-    mutationFn: (api, input) => api.post('/api/local-inference/hosts/enroll', input),
+    mutationFn: (api, input) => api.post('/api/v1/inference/local/hosts/enroll', input),
   })
 
 export const useEnterLocalModelContext = () =>
   useApiMutation<unknown, { hostId: string; modelName: string; contextTokens: number }>({
     waitForInvalidation: true,
     invalidate: [agentKeys.models, localInferenceKeys.all],
-    mutationFn: (api, input) => api.put(`/api/local-inference/hosts/${input.hostId}/model-context`, {
+    mutationFn: (api, input) => api.put(`/api/v1/inference/local/hosts/${input.hostId}/model-context`, {
       modelName: input.modelName,
       contextTokens: input.contextTokens,
     }),
@@ -73,14 +73,14 @@ export const usePrepareLocalInferenceBinding = () =>
     { bindingId: string },
     { agentId: string; hostId: string; manifestDigest: string; modelName: string }
   >({
-    mutationFn: (api, { agentId, ...body }) => api.post(`/api/agents/${agentId}/local-inference/prepare`, body),
+    mutationFn: (api, { agentId, ...body }) => api.post(`/api/v1/inference/agents/${agentId}/local-inference/prepare`, body),
   })
 
 export const usePersonalConnectionModel = () =>
   useApiMutation<unknown, { hostId: string; expectedRevision: number; modelName: string; manifestDigest: string }>({
     waitForInvalidation: true,
     invalidate: [localInferenceKeys.all, agentKeys.all],
-    mutationFn: (api, { hostId, ...body }) => api.put(`/api/local-inference/hosts/${hostId}/chatgpt-model`, body),
+    mutationFn: (api, { hostId, ...body }) => api.put(`/api/v1/inference/local/hosts/${hostId}/chatgpt-model`, body),
     onError: (_err, _vars, { queryClient }) => {
       void queryClient.invalidateQueries({ queryKey: localInferenceKeys.all })
     },

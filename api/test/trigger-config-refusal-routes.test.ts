@@ -94,8 +94,8 @@ test('creating and editing a ticket trigger answer its refusal field by field', 
   try {
     const config = { instructions: { general: 'Read the ticket first.' } }
     for (const [method, url] of [
-      ['POST', `/api/agents/${AGENT_ID}/triggers`],
-      ['PUT', `/api/triggers/${TRIGGER_ID}`],
+      ['POST', `/api/v1/workflows/agents/${AGENT_ID}/triggers`],
+      ['PUT', `/api/v1/workflows/triggers/${TRIGGER_ID}`],
     ] as const) {
       const response = await app.inject({
         method,

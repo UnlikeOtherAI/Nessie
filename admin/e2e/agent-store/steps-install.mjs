@@ -85,7 +85,7 @@ export const installSteps = async (context, viewport) => {
       visibility: 'private',
     },
     method: 'POST',
-    path: '/api/agent-store/listings/refund-desk/install',
+    path: '/api/v1/agents/agent-store/listings/refund-desk/install',
   }])
   await page.close()
 

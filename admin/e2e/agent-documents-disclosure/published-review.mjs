@@ -24,7 +24,7 @@ export const seedPublishedReview = async ({ prisma, token, seed, agentId }) => {
   const suffix = randomUUID().slice(0, 8)
   const password = `document-reader-${suffix}`
   const email = `document-reader-${suffix}@example.test`
-  const reader = await data(token, '/api/users', { email, password, displayName: 'Published document reader', role: 'member' })
+  const reader = await data(token, '/api/v1/identity/users', { email, password, displayName: 'Published document reader', role: 'member' })
   await prisma.teamMember.upsert({ where: { teamId_userId: { teamId: seed.team.id, userId: reader.id } },
     update: {}, create: { teamId: seed.team.id, userId: reader.id } })
   await prisma.projectMember.upsert({ where: { projectId_userId: { projectId: seed.project.id, userId: reader.id } },
@@ -62,23 +62,23 @@ export const seedPublishedReview = async ({ prisma, token, seed, agentId }) => {
 
 export const assertPublishedHttp = async fixture => {
   const { readerToken, pageId, spaceId, secret } = fixture
-  const projected = await data(readerToken, `/api/knowledge-base/pages/${pageId}`)
+  const projected = await data(readerToken, `/api/v1/knowledge/pages/${pageId}`)
   assert.equal(projected.publishedReadOnly, true)
   assert.equal(projected.latestVersion.id, fixture.publishedVersionId)
   assert.equal(projected.title, fixture.publicCaption)
   assert(!JSON.stringify(projected).includes(secret))
-  const listed = await data(readerToken, `/api/knowledge-base/spaces/${spaceId}/pages`)
+  const listed = await data(readerToken, `/api/v1/knowledge/spaces/${spaceId}/pages`)
   assert(listed.some(page => page.id === pageId && page.title === fixture.publicCaption))
   assert(!JSON.stringify(listed).includes(secret))
-  const searched = await data(readerToken, '/api/knowledge-base/search', { query: 'launch', mode: 'keyword', spaceId })
+  const searched = await data(readerToken, '/api/v1/knowledge/search', { query: 'launch', mode: 'keyword', spaceId })
   assert(JSON.stringify(searched).includes(pageId))
   assert(!JSON.stringify(searched).includes(secret))
   for (const suffix of ['versions', 'annotations', 'info', 'backlinks', 'attachments']) {
-    const response = await request(readerToken, `/api/knowledge-base/pages/${pageId}/${suffix}`)
+    const response = await request(readerToken, `/api/v1/knowledge/pages/${pageId}/${suffix}`)
     assert.equal(response.status, 403, `${suffix} must not expose private retained metadata`)
     assert(!(await response.text()).includes(secret))
   }
-  const published = await request(readerToken, `/api/knowledge-base/pages/${pageId}/publish`, {
+  const published = await request(readerToken, `/api/v1/knowledge/pages/${pageId}/publish`, {
     expectedVersionId: fixture.draftVersionId,
   })
   assert(!published.ok, 'published-only reading does not grant publication authority')

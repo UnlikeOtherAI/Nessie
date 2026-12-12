@@ -57,7 +57,7 @@ export const registerOutreachWhatsAppTemplateRoutes = (
   // Bounded by the SNS check itself (a handful of Amazon certificates), and per process, never shared state.
   const certificateCache = new Map<string, string>()
 
-  app.post('/api/comms/outreach/templates/:id/variants/:variantId/submit', async (request, reply) => {
+  app.post('/api/v1/comms/outreach/templates/:id/variants/:variantId/submit', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

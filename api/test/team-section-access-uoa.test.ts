@@ -34,7 +34,7 @@ test('a bound roster authorizes the exact active subject and withdraws managemen
       ...teamRoster, permissions: { ...teamRoster.permissions, addMember: canManage },
     }))
     registerTeamSectionAccess(app, deps, transport)
-    const url = (subject: string) => '/api/team/section-access?' + new URLSearchParams({ teamId, subject })
+    const url = (subject: string) => '/api/v1/identity/team/section-access?' + new URLSearchParams({ teamId, subject })
     const deny = (subject: string) => app.inject({ method: 'PATCH', url: url(subject),
       payload: { section: 'finance', allowed: false } })
     try {

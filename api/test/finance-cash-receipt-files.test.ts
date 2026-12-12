@@ -37,7 +37,7 @@ test('a receipt commit can take more than five seconds and the same key replays'
     const command = { action: 'receipt', label: 'Slow receipt commit', date: '2024-01-15', supplierId: null,
       money: { currency: 'GBP', amount: '12.50' }, filename: 'slow.pdf', mime: 'application/pdf',
       original: original.toString('base64') }
-    const upload = () => f.post('/api/finance/cash', { key, command })
+    const upload = () => f.post('/api/v1/finance/cash', { key, command })
     const response = await upload()
     const errorCode = storageError instanceof Error && 'code' in storageError ? storageError.code : undefined
     assert.equal(response.statusCode, 200, `${response.body} (${errorCode ?? 'no Prisma error'})`)
@@ -68,7 +68,7 @@ test('an upload is admitted by the storage quota, stored once and recoverable', 
       money: { currency: 'GBP', amount: '12.50' }, filename: 'quota.pdf', mime: 'application/pdf',
       original: original.toString('base64') } as const
     const upload = (key: string, changes: Partial<{ label: string }> = {}) =>
-      f.post('/api/finance/cash', { key, command: { ...command, ...changes } })
+      f.post('/api/v1/finance/cash', { key, command: { ...command, ...changes } })
     const counts = async () => [await f.db.financeCashReceipt.count({ where: { book: { organizationId } } }),
       await f.db.attachment.count({ where: { organizationId } })]
 

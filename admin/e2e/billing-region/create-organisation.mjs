@@ -58,14 +58,14 @@ try {
         const path = new URL(request.url()).pathname
         const method = request.method()
         const data = (value, status = 200) => route.fulfill({ status, json: { data: value } })
-        if (path === '/api/billing/access' && owner(request)) return data({ schema_version: 1,
+        if (path === '/api/v1/billing-platform/billing/access' && owner(request)) return data({ schema_version: 1,
           generated_at: new Date().toISOString(), subject, can_manage_billing: true,
           access: { allowed: true, status: 'transition', deadline: transitionDeadline },
           consumables: { available: false }, manager_reason: 'setup_required' })
         if (path === '/api/auth/providers') return data([{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI',
           enabled: true, autoRedirect: false }])
-        if (path === '/api/teams/slug-available') return data({ available: true, slug: 'acme-europe' })
-        if (path === '/api/teams/organizations') {
+        if (path === '/api/v1/identity/teams/slug-available') return data({ available: true, slug: 'acme-europe' })
+        if (path === '/api/v1/identity/teams/organizations') {
           const { idempotencyKey, ...body } = request.postDataJSON()
           assert.ok(idempotencyKey)
           // The region is not UOA's create field: it is set afterwards, as the new owner.
@@ -77,7 +77,7 @@ try {
           switched = true
           return data({ token: ownerToken, me: uoaSession() })
         }
-        if (path === '/api/billing/region' && method === 'POST') {
+        if (path === '/api/v1/billing-platform/billing/region' && method === 'POST') {
           const body = request.postDataJSON()
           steps.push(`region ${body.region} ${owner(request) ? 'as the new owner' : 'with the old bearer'}`)
           if (refused && region.region === null && steps.filter((step) => step.startsWith('region')).length === 1) {
@@ -87,17 +87,17 @@ try {
             can_set: false }
           return data(region)
         }
-        if (path === '/api/billing/region') return data(region)
+        if (path === '/api/v1/billing-platform/billing/region') return data(region)
         if (path === '/api/hosts/address') {
           steps.push('land')
           return data({ url: null })
         }
-        if (path === '/api/billing/capability' && owner(request)) return data({ canManageBilling: true,
+        if (path === '/api/v1/billing-platform/billing/capability' && owner(request)) return data({ canManageBilling: true,
 
             canReadTeamUsage: false, canReadStatement: false,
             scope: { organisationId: newOrg.org, teamId: newOrg.team, tokenVersion: 3,
             userId: ids.user } })
-        if (path === '/api/billing/overview' && owner(request)) {
+        if (path === '/api/v1/billing-platform/billing/overview' && owner(request)) {
           const statement = structuredClone(statementFixture)
           statement.subscription = null
           Object.assign(statement.plan, { collection_mode: 'stripe', usage_payment_mode: 'prepaid' })
@@ -106,13 +106,13 @@ try {
           for (const action of statement.actions) Object.assign(action, { enabled: true, disabled_reason: null })
           return data(organisationOverview({ credits, statement, subject, billingContext: 'new-organisation-context' }))
         }
-        if (path === '/api/billing/actions/upgrade' && owner(request)) {
+        if (path === '/api/v1/billing-platform/billing/actions/upgrade' && owner(request)) {
           assert.equal(request.postDataJSON().billing_context, 'new-organisation-context')
           checkoutAttempts += 1
           return route.fulfill({ status: 503, json: { error: { code: 'BILLING_UNAVAILABLE', message: 'Payment unavailable' } } })
         }
-        if (path === '/api/billing/recurring-addons') return data(organisationAddons(subject, 'sandbox', 'new-organisation-context').recurring_addons)
-        if (path === '/api/billing/credits' || path === '/api/billing/statement') throw new Error('Retired team billing read')
+        if (path === '/api/v1/billing-platform/billing/recurring-addons') return data(organisationAddons(subject, 'sandbox', 'new-organisation-context').recurring_addons)
+        if (path === '/api/v1/billing-platform/billing/credits' || path === '/api/v1/billing-platform/billing/statement') throw new Error('Retired team billing read')
         return shell.respond(route)
       })
       const page = await context.newPage()

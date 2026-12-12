@@ -104,7 +104,7 @@ const summaryOf = (row: Row | null, builtIn: AgentPackage | null): AgentTemplate
   }
 }
 
-/** `GET /api/agent-templates`: the built-ins in shelf order, then what was added here. */
+/** `GET /api/v1/agents/agent-templates`: the built-ins in shelf order, then what was added here. */
 export const listAgentTemplates = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -171,7 +171,7 @@ const detailOf = async (db: Db, key: string): Promise<AgentTemplateDetail> => {
   }
 }
 
-/** `GET /api/agent-templates/:key`. */
+/** `GET /api/v1/agents/agent-templates/:key`. */
 export const readAgentTemplate = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -228,7 +228,7 @@ const writeDraft = async (
   })
 }
 
-/** `PUT /api/agent-templates/:key`: the working copy, under the revision it was read at. */
+/** `PUT /api/v1/agents/agent-templates/:key`: the working copy, under the revision it was read at. */
 export const saveAgentTemplate = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -287,7 +287,7 @@ export const importAgentTemplate = async (
   return { detail: await detailOf(prisma, pkg.key), report: { portraits: stored, skills } }
 }
 
-/** `POST /api/agent-templates/:key/check`: asks for the safety check of the working copy as it stands. */
+/** `POST /api/v1/agents/agent-templates/:key/check`: asks for the safety check of the working copy as it stands. */
 export const checkAgentTemplate = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -309,7 +309,7 @@ export const checkAgentTemplate = async (
 }
 
 /**
- * `POST /api/agent-templates/:key/publish`: teams are offered the working
+ * `POST /api/v1/agents/agent-templates/:key/publish`: teams are offered the working
  * copy from now on. Only content whose check came back clean is published,
  * and the check is read again inside this transaction, so an edit made after
  * the check cannot ride on it.
@@ -357,7 +357,7 @@ export const publishAgentTemplate = async (
 }
 
 /**
- * `POST /api/agent-templates/:key/withdraw`: teams stop being offered the
+ * `POST /api/v1/agents/agent-templates/:key/withdraw`: teams stop being offered the
  * version published here. A built-in is offered as it ships again; a template
  * that exists only here is offered to nobody. The working copy and its
  * history stay. Agents already hired are untouched.
@@ -379,7 +379,7 @@ export const withdrawAgentTemplate = async (
 }
 
 /**
- * `DELETE /api/agent-templates/:key`: discards the working copy and its
+ * `DELETE /api/v1/agents/agent-templates/:key`: discards the working copy and its
  * history. Refused while a version is published, so what teams are offered
  * never disappears by accident: withdraw it first. A built-in is left as it
  * ships; a template that exists only here is gone.
@@ -403,7 +403,7 @@ export const discardAgentTemplate = async (
   return { key, remains: findBuiltInAgentPackage(key) !== null }
 }
 
-/** `GET /api/agent-templates/:key/portraits/:memberId/:style`: one of a template's pictures. */
+/** `GET /api/v1/agents/agent-templates/:key/portraits/:memberId/:style`: one of a template's pictures. */
 export const readAgentTemplatePortrait = async (
   prisma: PrismaClient,
   deps: AgentTemplateArchiveDeps,

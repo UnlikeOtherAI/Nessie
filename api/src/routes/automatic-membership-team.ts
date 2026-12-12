@@ -26,7 +26,7 @@ import {
 } from '@nessie/schemas'
 import { isAutomaticMembershipEnabledForOrganization } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   requireTeamAdministrator,
   resolveRuleAuthorization,
@@ -78,7 +78,7 @@ export const registerTeamAutomaticMembershipRoutes = (
     return { actorContext, teamId }
   }
 
-  app.get('/api/team/automatic-membership', async (request, reply) => {
+  app.get('/api/v1/identity/team/automatic-membership', async (request, reply) => {
     const context = await teamContext(request, reply)
     if (!context) return reply
     const organizationId = context.actorContext.tenant.organizationId
@@ -111,7 +111,7 @@ export const registerTeamAutomaticMembershipRoutes = (
    * re-stamped, and what is stamped is the caller's own live identity — nobody
    * can be made to authorize something they did not click.
    */
-  app.post('/api/team/automatic-membership/rules/:id/reauthorize', async (request, reply) => {
+  app.post('/api/v1/identity/team/automatic-membership/rules/:id/reauthorize', async (request, reply) => {
     const context = await teamContext(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamSchema, request.params, reply, 'params')
@@ -149,14 +149,14 @@ export const registerTeamAutomaticMembershipRoutes = (
         resourceId: params.id,
         resourceType: 'automatic_membership_rule',
       })
-      return createApiResponse({ ok: true })
+      return acknowledge()
     } catch (error) {
       if (sendDomainError(reply, error)) return reply
       throw error
     }
   })
 
-  app.put('/api/team/automatic-membership/domains/:id', async (request, reply) => {
+  app.put('/api/v1/identity/team/automatic-membership/domains/:id', async (request, reply) => {
     const context = await teamContext(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamSchema, request.params, reply, 'params')

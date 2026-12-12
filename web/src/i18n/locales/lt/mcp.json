@@ -7,7 +7,7 @@
     "heading": "„Nessie“ yra abiejose pusėse",
     "intro": "Tai verta tiksliai nurodyti, nes abi pusės lengvai painiojamos ir jos tyčia gyvena skirtingais keliais.",
     "items": [
-      "<strong>Išeinanti.</strong> „Nessie“ yra MCP <em>klientas</em>. Jūs prijungiate serverius, kuriuos kažkas kitas valdo, ir jų atskleisti įrankiai tampa įrankiais, kuriuos gali naudoti jūsų agentai. Valdymo paviršius yra <code>/api/mcp/*</code>.",
+      "<strong>Išeinanti.</strong> „Nessie“ yra MCP <em>klientas</em>. Jūs prijungiate serverius, kuriuos kažkas kitas valdo, ir jų atskleisti įrankiai tampa įrankiais, kuriuos gali naudoti jūsų agentai. Valdymo paviršius yra <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Įeinanti.</strong> „Nessie“ yra ir MCP <em>serveris</em>. Agentas, veikiantis kitur — Claude Code ar Codex kūrėjo kompiuteryje —, gali kreiptis į jūsų lentas ir dokumentus. Tas galinis taškas yra <code>POST /mcp</code>, tyčia už <code>/api</code> ribų, todėl dvi priešingos reikšmės nėra vienas kelio segmentas nuo kito."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Katalogo įrašas</strong> yra serverio aprašas — jo pavadinimas, transportas, kaip jis autentifikuojasi. Jis parašomas kartą ir gali būti bendrinamas.",
         "<strong>Egzempliorius</strong> yra tas įrašas, įdiegtas viename lygmenyje su kredencialais, kurie prie jo pasiekia. Bet kuriai programai galite prijungti tiek egzempliorių, kiek reikia — skirtingose komandose ar toje pačioje auditorijoje."
       ],
-      "appStore": "Atidarykite <strong>Programos</strong>, kad rastumėte įrašą ir tvarkytumėte jo ryšius. Operatoriai gali skaityti pagrindinius įrašus ir egzempliorius adresais <code>/api/mcp/catalog</code> ir <code>/api/mcp/instances</code>.",
-      "discovery": "Jei serverio dar nėra kataloge, <code>POST /api/mcp/discover</code> priima URL ir nuskaito, ką serveris apie save sako, o <code>POST /api/mcp/library/import</code> ištraukia įrašą iš viešosios serverių bibliotekos. Pirmojo paleidimo prijungimą galima sukurti tiesiai iš URL su <code>POST /api/apps/custom</code>."
+      "appStore": "Atidarykite <strong>Programos</strong>, kad rastumėte įrašą ir tvarkytumėte jo ryšius. Operatoriai gali skaityti pagrindinius įrašus ir egzempliorius adresais <code>/api/v1/integrations/mcp/catalog</code> ir <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Jei serverio dar nėra kataloge, <code>POST /api/v1/integrations/mcp/discover</code> priima URL ir nuskaito, ką serveris apie save sako, o <code>POST /api/v1/integrations/mcp/library/import</code> ištraukia įrašą iš viešosios serverių bibliotekos. Pirmojo paleidimo prijungimą galima sukurti tiesiai iš URL su <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Transportai",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Kaip „Nessie“ autentifikuojasi serveryje",
       "methods": "Katalogo įrašas nurodo vieną iš penkių metodų: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ar <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> yra antraštės įterpimas, o įrašas nurodo, kuri antraštė ir koks priešdėlis — taigi <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ir <code>X-Auth-Token: Token …</code> yra tas pats metodas, tik kitaip sukonfigūruotas. Pats raktas įklijuojamas vieną kartą su <code>POST /api/mcp/instances/:instanceId/secret</code> ir niekada nebeskaitomas; joks egzemplioriaus maršrutų atsakymas neturi kredencialo nuorodos.",
-      "oauth": "<code>oauth2</code> būna dviejų formų. Serveris su fiksuotais galiniais taškais juos turi savo katalogo įraše. Serveriui, kuris skelbia standartinius metaduomenis, nieko konfigūruoti nereikia: „Nessie“ perskaito apsaugoto resurso ir autorizacijos serverio dokumentus ir pati sukuria klientą per dinaminę kliento registraciją arba per kliento ID metaduomenų dokumentą, kurį skelbia savo well-known kelyje. Abiem atvejais rankos paspaudimas yra <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, po to tiekėjo nukreipimas atgal į <code>GET /api/mcp/oauth/callback</code>. Būsenos žetonas naudojamas vieną kartą, saugomas duomenų bazėje ir galioja dešimt minučių, o PKCE visada naudojamas.",
+      "apiKey": "<code>api_key</code> yra antraštės įterpimas, o įrašas nurodo, kuri antraštė ir koks priešdėlis — taigi <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ir <code>X-Auth-Token: Token …</code> yra tas pats metodas, tik kitaip sukonfigūruotas. Pats raktas įklijuojamas vieną kartą su <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> ir niekada nebeskaitomas; joks egzemplioriaus maršrutų atsakymas neturi kredencialo nuorodos.",
+      "oauth": "<code>oauth2</code> būna dviejų formų. Serveris su fiksuotais galiniais taškais juos turi savo katalogo įraše. Serveriui, kuris skelbia standartinius metaduomenis, nieko konfigūruoti nereikia: „Nessie“ perskaito apsaugoto resurso ir autorizacijos serverio dokumentus ir pati sukuria klientą per dinaminę kliento registraciją arba per kliento ID metaduomenų dokumentą, kurį skelbia savo well-known kelyje. Abiem atvejais rankos paspaudimas yra <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, po to tiekėjo nukreipimas atgal į <code>GET /api/mcp/oauth/callback</code>. Būsenos žetonas naudojamas vieną kartą, saugomas duomenų bazėje ir galioja dešimt minučių, o PKCE visada naudojamas.",
       "personal": "Viena taisyklė nustebina žmones: net organizacijos savininkas negali priskirti asmeninio ar OAuth žetono kitam asmeniui. Bendras kredencialas galimas tik API raktų įrašui, kuris patvirtintas kaip toks; viskas kita atmetama. Kredencialas, priklausantis asmeniui, lieka to asmens kredencialu."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Patvirtinimo vartai įrankių kvietimams",
-      "body": "Kai kurie įrankių kvietimai sustoja ir laukia žmogaus. Kai taip nutinka, vykdymas nenutrūksta: kvietimas įšaldomas — įrankio pavadinimas, jo argumentų maiša ir pakankamai būsenos tęsti — ir patvirtinimo užklausa atsiranda <code>/api/approvals</code>, kad kas nors atsakytų. Tęsimas yra idempotentiškas, todėl dvigubas patvirtinimas negali įvykdyti kvietimo du kartus. Sprendžiantis asmuo mato ribotą prašymo santrauką; tikslūs argumentai ir kilmės vykdymas lieka serverio pusėje.",
+      "body": "Kai kurie įrankių kvietimai sustoja ir laukia žmogaus. Kai taip nutinka, vykdymas nenutrūksta: kvietimas įšaldomas — įrankio pavadinimas, jo argumentų maiša ir pakankamai būsenos tęsti — ir patvirtinimo užklausa atsiranda <code>/api/v1/workflows/approvals</code>, kad kas nors atsakytų. Tęsimas yra idempotentiškas, todėl dvigubas patvirtinimas negali įvykdyti kvietimo du kartus. Sprendžiantis asmuo mato ribotą prašymo santrauką; tikslūs argumentai ir kilmės vykdymas lieka serverio pusėje.",
       "intro": "Yra du skirtingi vartai, ir jie konfigūruojami skirtingai.",
       "items": [
         "<strong>Struktūriniai vartai</strong> yra tam tikrų įmontuotų įrankių savybė ir nekonfigūruojami. Siuntimas laiško iš agento pašto dėžutės ar iš prijungtos, Gmail juodraščio siuntimas, pašto paskyros atjungimas, kalendoriaus įvykio kūrimas, keitimas ar atšaukimas ir naršyklės veiksmas, kuris rašytų į svetainę, prie kurios naršyklė neprisijungusi, — visi šitaip saugomi. Jiems skiriamas 24 valandų langas atsakymui, o ne įprastos 30 minučių.",

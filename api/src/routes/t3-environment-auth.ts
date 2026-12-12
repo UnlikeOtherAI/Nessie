@@ -27,7 +27,7 @@ const detailHint = z.object({ sourceHint: z.enum(['t3', 'codex', 'claude', 'term
 export const registerT3EnvironmentAuthRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   for (const action of ['resolve', 'connect'] as const) {
     app.route({ method: action === 'resolve' ? 'GET' : 'POST',
-      url: `/api/executors/:executorId/coding-sessions/:sessionId/detail${action === 'connect' ? '/connect' : ''}`,
+      url: `/api/v1/executors/:executorId/coding-sessions/:sessionId/detail${action === 'connect' ? '/connect' : ''}`,
       bodyLimit: 1024, handler: async (request, reply) => {
         reply.header('Cache-Control', 'no-store')
         const actor = deps.requireActorContext(request, reply)
@@ -52,7 +52,7 @@ export const registerT3EnvironmentAuthRoutes = (app: FastifyInstance, deps: Rout
         }
       } })
   }
-  app.post('/api/t3/environments/:routeKey/connect', { bodyLimit: 8192 }, async (request, reply) => {
+  app.post('/api/v1/executors/t3/environments/:routeKey/connect', { bodyLimit: 8192 }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
@@ -70,7 +70,7 @@ export const registerT3EnvironmentAuthRoutes = (app: FastifyInstance, deps: Rout
     }
   })
   for (const action of ['renew', 'revoke'] as const) {
-    app.post(`/api/t3/environments/:routeKey/credentials/:familyId/${action}`, { bodyLimit: 8192 },
+    app.post(`/api/v1/executors/t3/environments/:routeKey/credentials/:familyId/${action}`, { bodyLimit: 8192 },
       async (request, reply) => {
         reply.header('Cache-Control', 'no-store')
         const actor = deps.requireActorContext(request, reply)

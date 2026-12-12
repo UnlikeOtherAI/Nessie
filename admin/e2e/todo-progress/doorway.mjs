@@ -41,7 +41,7 @@ try {
       await detail.getByRole('link', { name: 'Open thread', exact: true }).waitFor()
       await page.screenshot({ path: resolve(shots, `returned-detail-${width}.png`), fullPage: true })
       fixture.denyConversation()
-      const refused = page.waitForResponse(response => response.url().endsWith(`/api/threads/${fixture.ids.thread}/conversation`)
+      const refused = page.waitForResponse(response => response.url().endsWith(`/api/v1/agents/threads/${fixture.ids.thread}/conversation`)
         && response.status() === 404)
       await page.reload({ waitUntil: 'domcontentloaded' })
       await detail.waitFor()

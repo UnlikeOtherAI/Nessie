@@ -38,13 +38,13 @@ const weekdayNames = (language: string | undefined): string[] => WEEK_DAYS.map((
 export function AndroidDevMachine({ api, palette, action, machineId }: Props) {
   const t = (key: string, values?: Record<string, string>) => devText(palette, key, values)
   const theme = colors(palette)
-  const read = useDevRead(api, '/api/dev/machines')
+  const read = useDevRead(api, '/api/v1/executors/dev/machines')
   const machine = records(record(read.value).machines).find(row => row.id === machineId)
   const [pausing, setPausing] = useState(false)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
   const canManage = record(machine?.viewer).canManage === true
-  const pausePath = '/api/executors/' + encodeURIComponent(machineId) + '/dev-pause'
+  const pausePath = '/api/v1/executors/' + encodeURIComponent(machineId) + '/dev-pause'
   const change = (method: string, body?: unknown) => {
     if (pending) return
     setPending(true)
@@ -105,7 +105,7 @@ function Availability({ api, palette, machine, reload }: {
   useEffect(() => { setConfirmed(null) }, [stored])
   const settings = draft ?? confirmed ?? parseSettings(machine.settings)
   const disabled = record(machine.viewer).canManage !== true
-  const path = '/api/executors/' + encodeURIComponent(text(machine.id)) + '/dev-settings'
+  const path = '/api/v1/executors/' + encodeURIComponent(text(machine.id)) + '/dev-settings'
   // Saves go one after another, so two quick changes land in the order they were made.
   const saving = useRef<Promise<void>>(Promise.resolve())
   const latest = useRef<DevSettings | null>(null)

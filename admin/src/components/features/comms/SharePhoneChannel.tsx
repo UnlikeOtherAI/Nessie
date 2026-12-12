@@ -26,7 +26,7 @@ export const SharePhoneChannel = ({ source }: { source: Source }) => {
     setBusy(true)
     setError(null)
     try {
-      const result = whatsAppSignup.completed.parse(await api.post(`/api/comms/${source.provider}/share`, {
+      const result = whatsAppSignup.completed.parse(await api.post(`/api/v1/comms/${source.provider}/share`, {
         address: source.address,
         id: source.id,
         teamId: team.id,

@@ -50,8 +50,8 @@ import SwiftUI
 
   @MainActor private func load() async {
     do {
-      async let rosterTask = api.get("/api/channels/" + channel.id + "/members")
-      async let usersTask = try? api.get("/api/users")
+      async let rosterTask = api.get("/api/v1/messaging/channels/" + channel.id + "/members")
+      async let usersTask = try? api.get("/api/v1/identity/users")
       let roster = try await rosterTask
       members = roster.items
       onMembersChanged(roster.items.count)
@@ -110,7 +110,7 @@ import SwiftUI
               Spacer()
               Button(L("Add")) {
                 mutate(person.id) {
-                  try await api.get("/api/channels/" + channel.id + "/members", "POST", ["userId": person.id])
+                  try await api.get("/api/v1/messaging/channels/" + channel.id + "/members", "POST", ["userId": person.id])
                 }
               }
               .buttonStyle(.borderless)
@@ -172,7 +172,7 @@ import SwiftUI
             if canManage && uid != api.userID {
               Button(role: .destructive) {
                 mutate(uid) {
-                  try await api.get("/api/channels/" + channel.id + "/members/" + uid, "DELETE")
+                  try await api.get("/api/v1/messaging/channels/" + channel.id + "/members/" + uid, "DELETE")
                 }
               } label: {
                 Image(systemName: "minus.circle")
@@ -262,8 +262,8 @@ import SwiftUI
 
   @MainActor private func load() async {
     do {
-      async let scoped = api.get("/api/agents")
-      async let global = try? api.get("/api/agents?scope=all")
+      async let scoped = api.get("/api/v1/agents")
+      async let global = try? api.get("/api/v1/agents?scope=all")
       let scopedItems = try await scoped.items
       let globalItems = (await global?.items ?? []).filter { $0["systemManaged"].yes && $0["surfacePolicy"].text != "dm_only" }
       var seen = Set<String>()
@@ -365,14 +365,14 @@ import SwiftUI
                 if !agent["systemManaged"].yes {
                   Button(L("Duplicate")) {
                     mutate(agent.id) {
-                      let cloned = try await api.get("/api/agents/" + agent.id + "/clone", "POST", [:])
+                      let cloned = try await api.get("/api/v1/agents/" + agent.id + "/clone", "POST", [:])
                       if !cloned.id.isEmpty { navigate("/admin/agents/" + cloned.id) }
                     }
                   }
                 }
                 Button(L("Remove"), role: .destructive) {
                   mutate(agent.id) {
-                    try await api.get("/api/agents/" + agent.id + "/bindings/" + channel.id, "DELETE")
+                    try await api.get("/api/v1/agents/" + agent.id + "/bindings/" + channel.id, "DELETE")
                   }
                 }.disabled(!canPlace)
               }
@@ -408,7 +408,7 @@ import SwiftUI
               if !agent["systemManaged"].yes {
                 Button(L("Duplicate")) {
                   mutate(agent.id) {
-                    let cloned = try await api.get("/api/agents/" + agent.id + "/clone", "POST", [:])
+                    let cloned = try await api.get("/api/v1/agents/" + agent.id + "/clone", "POST", [:])
                     if !cloned.id.isEmpty { navigate("/admin/agents/" + cloned.id) }
                   }
                 }
@@ -418,7 +418,7 @@ import SwiftUI
               }
               Button(L("Add")) {
                 mutate(agent.id) {
-                  _ = try await api.get("/api/agents/" + agent.id + "/bindings", "POST", ["channelId": channel.id])
+                  _ = try await api.get("/api/v1/agents/" + agent.id + "/bindings", "POST", ["channelId": channel.id])
                 }
               }
               .buttonStyle(.borderless)
@@ -461,7 +461,7 @@ import SwiftUI
   }
 
   @MainActor private func refreshChannel() async {
-    if let detail = try? await api.get("/api/channels/" + channel.id) {
+    if let detail = try? await api.get("/api/v1/messaging/channels/" + channel.id) {
       let fresh = detail["channel"].id.isEmpty ? detail : detail["channel"]
       if !fresh.id.isEmpty { onChannelUpdated(fresh) }
     }
@@ -474,7 +474,7 @@ import SwiftUI
     Task {
       defer { busy = false }
       do {
-        _ = try await api.get("/api/channels/" + channel.id + "/personal-assistant", "POST", [:])
+        _ = try await api.get("/api/v1/messaging/channels/" + channel.id + "/personal-assistant", "POST", [:])
         await refreshChannel()
       } catch {
         problem = error.localizedDescription
@@ -489,7 +489,7 @@ import SwiftUI
     Task {
       defer { busy = false }
       do {
-        _ = try await api.get("/api/channels/" + channel.id + "/personal-assistant", "DELETE", [:])
+        _ = try await api.get("/api/v1/messaging/channels/" + channel.id + "/personal-assistant", "DELETE", [:])
         await refreshChannel()
       } catch {
         problem = error.localizedDescription

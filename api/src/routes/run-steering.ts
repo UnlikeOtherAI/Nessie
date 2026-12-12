@@ -20,7 +20,7 @@ const RunParamsSchema = z.object({ runId: z.string().uuid() })
 export const registerRunSteeringRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
 
-  app.post('/api/runs/:runId/steer', async (request, reply) => {
+  app.post('/api/v1/agents/runs/:runId/steer', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

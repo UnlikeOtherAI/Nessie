@@ -32,7 +32,7 @@ databaseTest('curated profiles publish an immutable revision on every owner or a
     id: 'discovery', provider: 'openai', model: 'profile-test-model', role: 'executor', userVisible: true,
   }] }
   try {
-    const createdResponse = await app.inject({ method: 'POST', url: '/api/inference/routing-profiles', payload: {
+    const createdResponse = await app.inject({ method: 'POST', url: '/api/v1/inference/routing-profiles', payload: {
       label: 'Quick discovery', enabled: true, mode: 'single', routeGraph,
       guidance: 'Prefer bounded evidence searches. Escalate uncertainty.', intendedUses: 'Documentation discovery',
       limitations: 'No image generation',
@@ -45,7 +45,7 @@ databaseTest('curated profiles publish an immutable revision on every owner or a
     assert(created.currentRevisionId)
     assert.equal('estimatedUnitCost' in createdResponse.json().data, false)
     const privateWrite = await app.inject({ method: 'PATCH',
-      url: `/api/inference/routing-profiles/${created.id}`,
+      url: `/api/v1/inference/routing-profiles/${created.id}`,
       payload: { estimatedUnitCost: 0.25, costUnit: 'million input tokens' } })
     assert.equal(privateWrite.statusCode, 400)
     await prisma.inferenceRoutingProfile.update({ where: { id: created.id }, data: {
@@ -53,12 +53,12 @@ databaseTest('curated profiles publish an immutable revision on every owner or a
       estimatedUnitCost: 0.25, pricingCurrency: 'USD',
     } })
     const storedProjection = await app.inject({ method: 'GET',
-      url: `/api/inference/routing-profiles/${created.id}` })
+      url: `/api/v1/inference/routing-profiles/${created.id}` })
     assert.equal(storedProjection.statusCode, 200)
     for (const field of ['costSource', 'costUnit', 'estimatedUnitCost', 'pricingCurrency']) {
       assert.equal(field in storedProjection.json().data, false, field)
     }
-    const url = `/api/inference/routing-profiles/${created.id}`
+    const url = `/api/v1/inference/routing-profiles/${created.id}`
     // The estimate written beside the row is part of the snapshot, so the next
     // save publishes it as a revision of its own; saves after that change
     // nothing and must reuse it, however many arrive at once.
@@ -112,7 +112,7 @@ databaseTest('curated profiles publish an immutable revision on every owner or a
 
     // Every member reads what the pickers offer; nothing hidden or retired is in it.
     context = { ...context, actor: { ...context.actor, roles: ['member'] } }
-    const offered = await app.inject({ method: 'GET', url: '/api/inference/routing-profiles/offered' })
+    const offered = await app.inject({ method: 'GET', url: '/api/v1/inference/routing-profiles/offered' })
     assert.equal(offered.statusCode, 200, offered.body)
     assert.deepEqual(offered.json().data, [{
       id: created.id, label: 'Quick discovery', guidance: 'Search in the source language and cite the evidence.',
@@ -125,16 +125,16 @@ databaseTest('curated profiles publish an immutable revision on every owner or a
     const cleared = InferenceRoutingProfileRecordSchema.parse(clearedResponse.json().data)
     assert.equal(cleared.enabled, false)
     assert.equal('estimatedUnitCost' in clearedResponse.json().data, false)
-    const hidden = await app.inject({ method: 'GET', url: '/api/inference/routing-profiles/offered' })
+    const hidden = await app.inject({ method: 'GET', url: '/api/v1/inference/routing-profiles/offered' })
     assert.deepEqual(hidden.json().data, [], 'a profile that is not offered is not in any picker')
 
     context = { ...context, tenant: { organizationId: foreign.id as typeof context.tenant.organizationId } }
     assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404)
     assert.equal((await app.inject({ method: 'PATCH', url, payload: { guidance: 'Not authorized.' } })).statusCode, 404)
-    assert.deepEqual((await app.inject({ method: 'GET', url: '/api/inference/routing-profiles/offered' })).json().data, [])
+    assert.deepEqual((await app.inject({ method: 'GET', url: '/api/v1/inference/routing-profiles/offered' })).json().data, [])
     context = { ...context, actor: { ...context.actor, roles: ['member'] } }
-    assert.equal((await app.inject({ method: 'GET', url: '/api/inference/routing-profiles' })).statusCode, 403)
-    assert.equal((await app.inject({ method: 'POST', url: '/api/inference/routing-profiles', payload: {
+    assert.equal((await app.inject({ method: 'GET', url: '/api/v1/inference/routing-profiles' })).statusCode, 403)
+    assert.equal((await app.inject({ method: 'POST', url: '/api/v1/inference/routing-profiles', payload: {
       label: 'Member profile', mode: 'single', routeGraph,
     } })).statusCode, 403)
   } finally {

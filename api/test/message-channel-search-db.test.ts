@@ -10,7 +10,7 @@ import { registerSearchRoutes } from '../src/routes/search.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * Messages and rooms in `GET /api/search` (ontology step 2, tranche T2; evals
+ * Messages and rooms in `GET /api/v1/messaging/search` (ontology step 2, tranche T2; evals
  * CH-F1–F10, CH-H1–H4, CH-U1–U2).
  *
  * Team A has #ops (public: Ada, Ben, Cy, Fern), #board (protected: Ada),
@@ -169,7 +169,7 @@ dbTest('messages and rooms are admitted inside every candidate query, for the pe
 
   const search = async (as: AuthorizedActionContext, params: Record<string, string>) => {
     current = as
-    const response = await app.inject({ method: 'GET', url: `/api/search?${new URLSearchParams(params)}` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/search?${new URLSearchParams(params)}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: EntitySearchResponse }).data
   }
@@ -355,15 +355,15 @@ dbTest('messages and rooms are admitted inside every candidate query, for the pe
     async () => {
       current = ben()
       const inRoom = await app.inject({ method: 'GET',
-        url: `/api/channels/${w.ops.channel.id}/messages/search?query=zaokrouhlov%C3%A1n%C3%AD` })
+        url: `/api/v1/messaging/channels/${w.ops.channel.id}/messages/search?query=zaokrouhlov%C3%A1n%C3%AD` })
       assert.equal(inRoom.statusCode, 200, inRoom.body)
       const rows = (inRoom.json() as { data: { id: string; snippet: string; authorName: string }[] }).data
       assert.deepEqual(rows.map((row) => row.id), [w.czech])
       assert.equal(rows[0]?.authorName, `Ada ${w.suffix}`)
       const closed = await app.inject({ method: 'GET',
-        url: `/api/channels/${w.board.channel.id}/messages/search?query=zaokrouhlov%C3%A1n%C3%AD` })
+        url: `/api/v1/messaging/channels/${w.board.channel.id}/messages/search?query=zaokrouhlov%C3%A1n%C3%AD` })
       assert.deepEqual((closed.json() as { data: unknown[] }).data, [])
-      const gone = await app.inject({ method: 'GET', url: '/api/messages/search?query=rounding' })
+      const gone = await app.inject({ method: 'GET', url: '/api/v1/messaging/messages/search?query=rounding' })
       assert.equal(gone.statusCode, 404)
     })
 })

@@ -11,7 +11,7 @@ import { createThoughtService } from '../src/services/thoughts.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * Memories in `GET /api/search` (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md,
+ * Memories in `GET /api/v1/messaging/search` (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md,
  * "Memory (T3)"; evals D9: the common card and coverage entry, and O-H).
  *
  * The unified search's receipts are its own: it returns the Thoughts API's
@@ -109,7 +109,7 @@ dbTest('memories in the shared search are the selected team\'s, admitted before 
   const search = async (teamId: string | null, params: Record<string, string>) => {
     current = actor(teamId)
     const response = await app.inject({ method: 'GET',
-      url: `/api/search?${new URLSearchParams({ kinds: 'memory', query: QUERY, ...params })}` })
+      url: `/api/v1/messaging/search?${new URLSearchParams({ kinds: 'memory', query: QUERY, ...params })}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: EntitySearchResponse }).data
   }

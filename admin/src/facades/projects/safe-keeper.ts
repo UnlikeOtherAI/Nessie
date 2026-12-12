@@ -5,7 +5,7 @@ import { useProjects } from './hooks'
 
 /**
  * Whether the person looking is a member of their team's admin-only project
- * (in a family, the parents' project behind the Safe). `GET /api/projects`
+ * (in a family, the parents' project behind the Safe). `GET /api/v1/tasks/projects`
  * lists a protected project to somebody who is not an owner or admin only
  * when they are its member, so finding it there is the answer
  * (docs/standards/team-model/family.md → "What a family starts with"). Only

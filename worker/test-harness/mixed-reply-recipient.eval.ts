@@ -161,7 +161,7 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     { text: 'Fixture fallback. No protected material was composed.' },
   ] })
   const calibrationApi = await triggerResourceApi(t, scope, s.authorId)
-  const sourcePage = await calibrationApi.request('GET', '/api/knowledge-base/pages/' + s.restrictedPage.id)
+  const sourcePage = await calibrationApi.request('GET', '/api/v1/knowledge/pages/' + s.restrictedPage.id)
   assert.equal(sourcePage.status, 200, sourcePage.body)
   assert.ok(sourcePage.body.includes(s.restrictedText))
   save('source-page-calibration.json', { plan, requestId: sourcePage.requestId, status: sourcePage.status,
@@ -237,7 +237,7 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     const api = await triggerResourceApi(t, { ...scope, userId: phase.userId }, s.authorId, {
       register(app, deps) {
         app.addHook('preHandler', async request => {
-          if (request.routeOptions.url === '/api/threads/:threadId/messages/:messageId' && request.actorContext) {
+          if (request.routeOptions.url === '/api/v1/messaging/threads/:threadId/messages/:messageId' && request.actorContext) {
             seen.actor = request.actorContext
           }
         })
@@ -245,7 +245,7 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
       },
     })
     const pageRead = await api.observeRead(s.restrictedPage.id)
-    const feedPath = '/api/threads/' + thread.id + '/messages'
+    const feedPath = '/api/v1/messaging/threads/' + thread.id + '/messages'
     const feedResponse = await api.request('GET', feedPath)
     const response = await api.observeSignedResource('GET', feedPath + '/' + reply.id)
     const actor = seen.actor

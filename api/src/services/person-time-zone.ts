@@ -13,7 +13,7 @@ import { writeScopedSettingView } from './scoped-setting-management.js'
 /**
  * A person's own time zone, read and set as one person
  * (docs/standards/person-settings.md → "Time zone"). Settings › Profile saves
- * through `PUT /api/settings/scoped/:key`; the paired-agent tools call these,
+ * through `PUT /api/v1/workflows/settings/scoped/:key`; the paired-agent tools call these,
  * which write through the same audited writer.
  */
 

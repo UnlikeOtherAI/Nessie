@@ -36,7 +36,7 @@ export const walkSavedReplyWebmcp = async ({ adminUrl, errors, fixture, page, sh
   await assertSiteAgentCoverage(page, 'saved-reply-import-dialog')
   await shot(page, 'saved-reply-import-dialog-desktop')
   const imports = []
-  await page.route(`**/api/knowledge-base/spaces/${fixture.ids.space}/saved-reply-import`, async (route) => {
+  await page.route(`**/api/v1/knowledge/spaces/${fixture.ids.space}/saved-reply-import`, async (route) => {
     imports.push(route.request().postDataJSON().exportJson)
     await route.fulfill({ json: { data: { created: 1, updated: 0, unchanged: 0 } } })
   })

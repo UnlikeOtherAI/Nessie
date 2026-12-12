@@ -24,7 +24,7 @@ export const useExecutorSessionStartOptions = (executorId: string) =>
     queryKey: executorKeys.sessionStartOptions(executorId),
     queryFn: async (api) => {
       try {
-        return await api.get(`/api/executors/${executorId}/coding-sessions/start-options`,
+        return await api.get(`/api/v1/executors/${executorId}/coding-sessions/start-options`,
           ExecutorSessionStartOptionsSchema)
       } catch (error) {
         if (error instanceof ApiClientError && error.status === 404) return null
@@ -36,7 +36,7 @@ export const useExecutorSessionStartOptions = (executorId: string) =>
     refetchInterval: 20_000,
   })
 
-const path = (executorId: string) => `/api/executors/${executorId}/coding-sessions/starts`
+const path = (executorId: string) => `/api/v1/executors/${executorId}/coding-sessions/starts`
 
 /** The start. A retry sends the same id, which the server answers with the start it already made. */
 export const useStartExecutorSession = (executorId: string) =>

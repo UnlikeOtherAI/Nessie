@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { resolveLiveEntitlements } from '@nessie/runtime'
@@ -13,12 +14,13 @@ import {
 
 import {
   CreateProjectBodySchema,
+  MembershipInputSchema,
   ProjectMemberRecordSchema,
   ProjectRecordSchema,
   UpdateProjectBodySchema,
 } from '../contracts/team.js'
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
@@ -100,11 +102,11 @@ export const registerProjectRoutes = (
   }
 
 
-  app.get('/api/projects/:projectId/members', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     if (!(await isProjectAccessibleToActor(actorContext, projectId))) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
@@ -143,7 +145,7 @@ export const registerProjectRoutes = (
   // Any member of the organisation may create a project. What has to be earned
   // is the placement — the team named in the body — and `createProjectForUser`
   // decides that: a member of that team, or an organisation owner or admin.
-  app.post('/api/projects', async (request, reply) => {
+  app.post('/api/v1/tasks/projects', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -200,11 +202,11 @@ export const registerProjectRoutes = (
   // Every write below takes `requireProjectModifier`: any member of the
   // project, or an organisation owner or admin. Everybody else cannot see the
   // project and gets the same 404 the read gives them.
-  app.patch('/api/projects/:projectId', async (request, reply) => {
+  app.patch('/api/v1/tasks/projects/:projectId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
     const body = parseInput(UpdateProjectBodySchema, request.body, reply)
     if (!body) return reply
@@ -279,11 +281,11 @@ export const registerProjectRoutes = (
     return createApiResponse(ProjectRecordSchema.parse(toProjectRecord(updatedProject)))
   })
 
-  app.delete('/api/projects/:projectId', async (request, reply) => {
+  app.delete('/api/v1/tasks/projects/:projectId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
     // What deleting a project destroys is owned by `deleteProject`, not by this
     // handler: it enumerates every blocking family in one place and returns one
@@ -330,18 +332,18 @@ export const registerProjectRoutes = (
       outcome: 'success',
     })
 
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
-  app.post('/api/projects/:projectId/members', async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
 
     // `role` is still accepted and stored, but it grants nothing: every member
     // of a project has the same rights in it (`canModifyProject`).
-    const body = request.body as { userId?: string; role?: string } | undefined
+    const body = MembershipInputSchema.parse(request.body)
     if (!body?.userId) {
       sendApiError(reply, 400, 'USER_ID_REQUIRED', 'userId is required')
       return reply
@@ -404,13 +406,13 @@ export const registerProjectRoutes = (
       },
     })
 
-    return reply.code(201).send(createApiResponse({ ok: true }))
+    return reply.code(201).send(acknowledge())
   })
 
-  app.delete('/api/projects/:projectId/members/:userId', async (request, reply) => {
+  app.delete('/api/v1/tasks/projects/:projectId/members/:userId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId, userId } = request.params as { projectId: string; userId: string }
+    const { projectId, userId } = routeParams(request.params, 'projectId', 'userId')
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
 
     const project = await prisma.project.findFirst({
@@ -449,6 +451,6 @@ export const registerProjectRoutes = (
       return reply
     }
 
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 }

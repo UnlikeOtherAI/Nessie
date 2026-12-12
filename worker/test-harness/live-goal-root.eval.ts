@@ -83,7 +83,7 @@ test('a signed live Goal becomes the root assignment and settles into a real suc
     const attempts = { owner: randomUUID(), unrelated: randomUUID() }
     await checkpoint?.('before-attach', { rootId: live.id, triggerDeliveryId: live.triggerDeliveryId, request, attempts })
     const unrelated = checkpoint ? await chat.api.withEvidenceAttempt(attempts.unrelated, () =>
-      chat.api.observeSignedResource('POST', '/api/goals', request, fixture.authorId)) : null
+      chat.api.observeSignedResource('POST', '/api/v1/tasks/goals', request, fixture.authorId)) : null
     if (unrelated) {
       assert.ok([403, 404].includes(unrelated.status), unrelated.body)
       assert.equal(unrelated.principal, fixture.authorId)
@@ -91,7 +91,7 @@ test('a signed live Goal becomes the root assignment and settles into a real suc
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).goalOwnerId, null)
     }
     const response = await chat.api.withEvidenceAttempt(attempts.owner, () =>
-      chat.api.observeSignedResource('POST', '/api/goals', request))
+      chat.api.observeSignedResource('POST', '/api/v1/tasks/goals', request))
     assert.equal(response.status, 200, response.body)
     assert.equal(response.principal, fixture.scope.userId)
     assert.equal(response.team, fixture.scope.teamId)

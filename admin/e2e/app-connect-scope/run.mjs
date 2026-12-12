@@ -85,10 +85,10 @@ try {
   assert.deepEqual(
     policyCalls,
     [
-      '/api/mcp/tools/tool-active-a/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/tool-active-b/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/tool-active-c/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/policy-targets',
+      '/api/v1/integrations/mcp/tools/tool-active-a/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/tool-active-b/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/tool-active-c/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/policy-targets',
     ],
   )
   await page.evaluate(() => {
@@ -101,9 +101,9 @@ try {
   assert.deepEqual(
     await page.evaluate(() => window.__appConnectScopeFixture.policyCalls),
     [
-      '/api/mcp/tools/tool-active-a/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/tool-active-b/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/policy-targets',
+      '/api/v1/integrations/mcp/tools/tool-active-a/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/tool-active-b/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/policy-targets',
     ],
   )
   await page.getByText('Only 1 of 3 capabilities changed — rate limited').waitFor()
@@ -140,7 +140,7 @@ try {
   await menu.getByRole('option', { name: 'Everyone in this team' }).click()
   await page.getByRole('button', { name: 'Connect Asana' }).click()
   await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some(call =>
-    call.path === '/api/apps/asana/connect'
+    call.path === '/api/v1/integrations/apps/asana/connect'
     && call.body?.scopeType === 'team'
     && call.body?.accountLabel === 'Marketing Workspace'
     && !call.body.scopeId))

@@ -42,7 +42,7 @@ import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm } from './comms-cont
 
 export const AUTH_SECRET = 'newsletter-signup-test-auth-secret'
 export const API_ORIGIN = 'https://api.example.test'
-export const ROOT = '/api/comms/newsletter'
+export const ROOT = '/api/v1/comms/newsletter'
 /** Where the hosted pages live: the admin this process would send people to. */
 export const ADMIN = commsAdminBaseUrl({ mode: 'local' })
 /** A site the snippet is pasted into. */

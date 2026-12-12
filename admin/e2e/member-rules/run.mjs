@@ -57,7 +57,7 @@ const check = (name) => { checks.push(name); console.log(`  ✓ ${name}`) }
 
 const agentNamed = async (prisma, ownerToken, { organizationId, teamId }, name, systemPrompt) =>
   await prisma.agent.findFirst({ where: { organizationId, teamId, name, deletedAt: null }, select: { id: true } })
-    ?? await request('/api/agents', { body: { name, speakingStyle: 'Patient.', systemPrompt }, method: 'POST', token: ownerToken })
+    ?? await request('/api/v1/agents', { body: { name, speakingStyle: 'Patient.', systemPrompt }, method: 'POST', token: ownerToken })
 
 /** A supervised member with a conversation with Digit, and Lingo beside it. */
 const seed = async (ownerToken) => {
@@ -73,7 +73,7 @@ const seed = async (ownerToken) => {
   })
   await prisma.teamMember.deleteMany({ where: { teamId, user: earlier } })
   try {
-    const created = await request('/api/users', { body: { ...child, role: 'member' }, method: 'POST', token: ownerToken })
+    const created = await request('/api/v1/identity/users', { body: { ...child, role: 'member' }, method: 'POST', token: ownerToken })
     const digit = await agentNamed(prisma, ownerToken, me.context, 'Digit', 'You help with maths by asking for the next step.')
     const lingo = await agentNamed(prisma, ownerToken, me.context, 'Lingo', 'You help with languages.')
     await prisma.teamMember.upsert({
@@ -90,7 +90,7 @@ const seed = async (ownerToken) => {
     const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Fractions homework', agentId: digit.id } })
     await prisma.message.create({ data: { threadId: thread.id, content: 'can u help with 3/4 + 1/8', role: 'user',
       userId: created.id } })
-    await request(`/api/people/${created.id}/supervision`, { body: { supervised: true, ageBand: '8-9' }, method: 'PUT',
+    await request(`/api/v1/identity/people/${created.id}/supervision`, { body: { supervised: true, ageBand: '8-9' }, method: 'PUT',
       token: ownerToken })
     const session = await request('/api/auth/session', { body: { email: child.email, password: child.password }, method: 'POST' })
     return { childId: created.id, childToken: session.token, channelId: channel.id, threadId: thread.id,
@@ -101,17 +101,17 @@ const seed = async (ownerToken) => {
 }
 
 const cleanUp = async (seeded, ownerToken) => {
-  const member = await request(`/api/people/${seeded.childId}/guidance`, { token: ownerToken })
+  const member = await request(`/api/v1/identity/people/${seeded.childId}/guidance`, { token: ownerToken })
   for (const line of member.lines) {
-    await request(`/api/people/${seeded.childId}/guidance/${line.id}`, { method: 'DELETE', token: ownerToken })
+    await request(`/api/v1/identity/people/${seeded.childId}/guidance/${line.id}`, { method: 'DELETE', token: ownerToken })
   }
-  const team = await request('/api/supervision/guidance', { token: ownerToken })
+  const team = await request('/api/v1/identity/supervision/guidance', { token: ownerToken })
   for (const line of team.lines.filter((entry) => entry.text === EVERY_CHILD)) {
-    await request(`/api/supervision/guidance/${line.id}`, { method: 'DELETE', token: ownerToken })
+    await request(`/api/v1/identity/supervision/guidance/${line.id}`, { method: 'DELETE', token: ownerToken })
   }
-  await request(`/api/people/${seeded.childId}/agent-hours`, { body: { hours: null }, method: 'PUT', token: ownerToken })
-  await request(`/api/people/${seeded.childId}/allowed-agents`, { body: { agentIds: [] }, method: 'PUT', token: ownerToken })
-  await request(`/api/people/${seeded.childId}/supervision`, { body: { supervised: false }, method: 'PUT', token: ownerToken })
+  await request(`/api/v1/identity/people/${seeded.childId}/agent-hours`, { body: { hours: null }, method: 'PUT', token: ownerToken })
+  await request(`/api/v1/identity/people/${seeded.childId}/allowed-agents`, { body: { agentIds: [] }, method: 'PUT', token: ownerToken })
+  await request(`/api/v1/identity/people/${seeded.childId}/supervision`, { body: { supervised: false }, method: 'PUT', token: ownerToken })
 }
 
 const api = await startApi()
@@ -216,7 +216,7 @@ try {
     await hours.getByText('Runs past midnight into the next day.').waitFor()
     assert.equal(await hours.locator('select').inputValue(), 'Europe/Prague')
     await page.waitForTimeout(1500)
-    const stored = await request(`/api/people/${seeded.childId}/agent-hours`, { token: ownerToken })
+    const stored = await request(`/api/v1/identity/people/${seeded.childId}/agent-hours`, { token: ownerToken })
     assert.deepEqual(stored.hours, { days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'], start: '20:00', end: '02:00',
       timeZone: 'Europe/Prague' })
     await shot(page, `${width}-hours`, width === 1280 ? dialog : undefined)
@@ -229,7 +229,7 @@ try {
     await allowed.getByLabel('Digit').check()
     await allowed.getByText('They can use 1 agent and their Personal Assistant.').waitFor()
     await page.waitForTimeout(1500)
-    assert.deepEqual((await request(`/api/people/${seeded.childId}/allowed-agents`, { token: ownerToken })).agentIds,
+    assert.deepEqual((await request(`/api/v1/identity/people/${seeded.childId}/allowed-agents`, { token: ownerToken })).agentIds,
       [seeded.digitId])
     await shot(page, `${width}-allowed`, width === 1280 ? dialog : undefined)
     await allowed.getByLabel('Digit').uncheck()
@@ -240,7 +240,7 @@ try {
     await hours.scrollIntoViewIfNeeded()
     await hours.getByRole('switch').click()
     await page.waitForTimeout(1500)
-    assert.equal((await request(`/api/people/${seeded.childId}/agent-hours`, { token: ownerToken })).hours, null)
+    assert.equal((await request(`/api/v1/identity/people/${seeded.childId}/agent-hours`, { token: ownerToken })).hours, null)
     assert.deepEqual(owner.errors, [])
     } catch (error) {
       await page.screenshot({ path: resolve(evidence, `${width}-failure.png`), fullPage: true }).catch(() => {})
@@ -266,7 +266,7 @@ try {
     check(`${width} px: the member sees that guidance exists, and none of its text`)
 
     await cleanUp(seeded, ownerToken)
-    await request(`/api/people/${seeded.childId}/supervision`, { body: { supervised: true, ageBand: '8-9' },
+    await request(`/api/v1/identity/people/${seeded.childId}/supervision`, { body: { supervised: true, ageBand: '8-9' },
       method: 'PUT', token: ownerToken })
   }
 } finally {

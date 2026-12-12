@@ -67,7 +67,7 @@ test('a suggestion is read once per input and applies only what a person accepts
     assert.equal(revision.actorId, f.actors.writer.actor.actorId, 'a carried category names who recorded it')
 
     const tag = await f.label({ action: 'create', group: 'tag', name: 'Client visit' })
-    assert.equal((await f.post('/api/finance/cash/transactions/' + entryId + '/classification', {
+    assert.equal((await f.post('/api/v1/finance/cash/transactions/' + entryId + '/classification', {
       key: crypto.randomUUID(), command: { expectedRevision: 1, tagIds: [tag],
         splits: [{ categoryId: travel, amount: '-12.50' }] },
     })).statusCode, 200)
@@ -85,7 +85,7 @@ test('a suggestion is read once per input and applies only what a person accepts
     assert.deepEqual((await f.classification(entryId)).current?.splits, [])
     assert.equal(f.stub.requests.length, 1)
 
-    assert.equal((await f.post('/api/finance/cash/transactions/' + entryId + '/classification', {
+    assert.equal((await f.post('/api/v1/finance/cash/transactions/' + entryId + '/classification', {
       key: crypto.randomUUID(), command: { expectedRevision: 4, tagIds: [], splits: [
         { categoryId: travel, amount: '-2.50' }, { categoryId: office, amount: '-10.00' }] },
     })).statusCode, 200)
@@ -117,7 +117,7 @@ test('a chosen category is carried only while active and never over an existing 
     await f.save({ action: 'categoriseReceipt', receiptId: second, expectedRevision: 1, categoryId: meals,
       entryId: null })
     const classified = await entry('-9.00', 'Ticket')
-    assert.equal((await f.post('/api/finance/cash/transactions/' + classified + '/classification', {
+    assert.equal((await f.post('/api/v1/finance/cash/transactions/' + classified + '/classification', {
       key: crypto.randomUUID(), command: { expectedRevision: 0, tagIds: [],
         splits: [{ categoryId: travel, amount: '-9.00' }] },
     })).statusCode, 200)
@@ -205,7 +205,7 @@ test('missing providers, unreadable files, failures and roles stay actionable', 
     assert.equal((await f.send({ action: 'categoriseReceipt', receiptId, expectedRevision: 2,
       entryId: null, categoryId: office })).statusCode, 403)
     f.state.actor = f.actors.sibling
-    assert.equal((await f.app.inject('/api/finance/cash/receipts/' + receiptId + '/category')).statusCode, 404)
+    assert.equal((await f.app.inject('/api/v1/finance/cash/receipts/' + receiptId + '/category')).statusCode, 404)
     assert.equal((await f.requestSuggestion(receiptId)).statusCode, 404)
     assert.equal(f.stub.requests.length, asked)
 
@@ -221,7 +221,7 @@ test('missing providers, unreadable files, failures and roles stay actionable', 
 test('scan reads printed fields before saving, checks edit permission and stores only reviewed values', { skip }, async () => {
   const f = await createReceiptCategoryFixture()
   try {
-    const path = '/api/finance/cash/receipts/scan'
+    const path = '/api/v1/finance/cash/receipts/scan'
     // A valid seven-MiB private ancillary PNG chunk exercises both upload limits and metadata removal for vision.
     const chunk = Buffer.alloc(7 * 1024 * 1024)
     chunk.writeUInt32BE(chunk.length - 12)
@@ -251,7 +251,7 @@ test('scan reads printed fields before saving, checks edit permission and stores
     assert.equal(detail.merchant, command.merchant)
     assert.equal(detail.vatAmount, command.vatAmount)
     assert.equal(detail.status, 'unposted')
-    const v2 = await f.app.inject({ url: '/api/finance/cash/receipts/' + id,
+    const v2 = await f.app.inject({ url: '/api/v1/finance/cash/receipts/' + id,
       headers: { 'x-nessie-finance-receipt-detail': '2' } })
     assert.equal(v2.json().data.contractVersion, 2)
     assert.equal('vatAmount' in v2.json().data, false)

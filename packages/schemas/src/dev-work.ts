@@ -110,7 +110,7 @@ export const DevWorkListQuerySchema = z.object({
 }).strict()
 export type DevWorkListQuery = z.infer<typeof DevWorkListQuerySchema>
 
-/** `GET /api/dev/work`: tickets waiting on the reader first, then by latest change. */
+/** `GET /api/v1/executors/dev/work`: tickets waiting on the reader first, then by latest change. */
 export const DevWorkListSchema = z.object({
   items: z.array(DevWorkItemSchema).max(100),
   /** The reader's own sessions that belong to no ticket. */
@@ -130,7 +130,7 @@ export const DevWorkEventSchema = z.object({
 }).strict()
 export type DevWorkEvent = z.infer<typeof DevWorkEventSchema>
 
-/** `GET /api/dev/work/:taskId`: one ticket's development, newest event first. */
+/** `GET /api/v1/executors/dev/work/:taskId`: one ticket's development, newest event first. */
 export const DevWorkDetailSchema = DevWorkItemSchema.extend({
   /** Where the ticket opens on its board. */
   ticketPath: z.string().max(300),
@@ -157,7 +157,7 @@ export const DevLogEntrySchema = z.object({
 }).strict()
 export type DevLogEntry = z.infer<typeof DevLogEntrySchema>
 
-/** `GET /api/dev/sessions/:sessionId/log`: oldest first within a page; `before` pages back. */
+/** `GET /api/v1/executors/dev/sessions/:sessionId/log`: oldest first within a page; `before` pages back. */
 export const DevSessionLogSchema = z.object({
   session: DevWorkSessionSchema,
   entries: z.array(DevLogEntrySchema).max(200),

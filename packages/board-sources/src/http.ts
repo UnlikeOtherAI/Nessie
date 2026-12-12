@@ -168,7 +168,7 @@ export const sourceFetchJson = async <T>(input: SourceFetchInput): Promise<T> =>
 }
 
 /**
- * The cap on one provider file. The same number `POST /api/uploads` admits, so
+ * The cap on one provider file. The same number `POST /api/v1/knowledge/uploads` admits, so
  * an imported file is never something a person could not have uploaded.
  */
 export const SOURCE_ASSET_LIMIT_BYTES = 25 * 1024 * 1024

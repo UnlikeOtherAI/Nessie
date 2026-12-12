@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Hız sınırları",
     "window": "Sınırlar sabit bir pencere başına uygulanır ve istek gövdesi okunmadan önce zorlanır. Reddedilen bir istek, <code>RATE_LIMITED</code> koduyla <code>429</code> olur ve saniye cinsinden bir <code>Retry-After</code> başlığı taşır.",
-    "buckets": "Çoğu kova istemci IP’sine göre tutulur; kimlik bilgisine duyarlı olanlar — oturum açma, yenileme, parola yeniden doğrulama, MCP kimlik bilgisi yazmaları — ayrıca hesap başına bir sayaç tutar ve <em>herhangi biri</em> tetiklendiğinde reddeder. Böylece bir adresten birçok hesabı tarayan ve birçok adresten tek bir hesaba saldıran biri de bir duvara çarpar. Oturum açma varsayılan olarak on dakikada IP başına 10, e-posta adresi başına 5 denemeyle sınırlıdır; mesaj göndermek dakikada 60; <code>/api/agents</code> altındaki yazmalar dakikada 60. Her eşik dağıtım başına yapılandırılabilir; bu nedenle bunları bir sözleşme değil, gönderilen varsayılanlar olarak düşünün. Sağlık denetimleri ve gerçek zamanlı akışlar muaftır."
+    "buckets": "Çoğu kova istemci IP’sine göre tutulur; kimlik bilgisine duyarlı olanlar — oturum açma, yenileme, parola yeniden doğrulama, MCP kimlik bilgisi yazmaları — ayrıca hesap başına bir sayaç tutar ve <em>herhangi biri</em> tetiklendiğinde reddeder. Böylece bir adresten birçok hesabı tarayan ve birçok adresten tek bir hesaba saldıran biri de bir duvara çarpar. Oturum açma varsayılan olarak on dakikada IP başına 10, e-posta adresi başına 5 denemeyle sınırlıdır; mesaj göndermek dakikada 60; <code>/api/v1/agents</code> altındaki yazmalar dakikada 60. Her eşik dağıtım başına yapılandırılabilir; bu nedenle bunları bir sözleşme değil, gönderilen varsayılanlar olarak düşünün. Sağlık denetimleri ve gerçek zamanlı akışlar muaftır."
   },
   "realtime": {
     "heading": "Gerçek zamanlı",
     "intro": "Bir sohbeti takip etmek için bir listeyi yoklamak yanlış yoldur. Bunun yerine üç akış uç noktası vardır:",
-    "events": "<code>GET /api/events/stream</code> — oturum açmış kişinin görebildiği her şey için sunucu gönderimli olaylar.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — tek bir dizi için sunucu gönderimli olaylar. <code>Last-Event-ID</code>’ye uyar; böylece yeniden bağlanma baştan başlamaz, kaldığı yerden devam eder.",
-    "activity": "<code>GET /api/activity</code> — etkinlik akışını taşıyan bir WebSocket.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — oturum açmış kişinin görebildiği her şey için sunucu gönderimli olaylar.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — tek bir dizi için sunucu gönderimli olaylar. <code>Last-Event-ID</code>’ye uyar; böylece yeniden bağlanma baştan başlamaz, kaldığı yerden devam eder.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — etkinlik akışını taşıyan bir WebSocket.",
     "token": "Tarayıcılar bir WebSocket el sıkışmasında başlık ayarlayamaz; bu nedenle WebSocket rotası erişim belirtecini bir <code>?token=</code> sorgu parametresi olarak da kabul eder. Belirtecin bir URL’de bulunabileceği tek yer burasıdır; diğer her rota başlığı kullanır."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Bir iletide ya biraz <code>content</code> ya da en az bir yüklenmiş ek olmalıdır. Bir <code>Idempotency-Key</code> gönderin; yeniden denenen bir istek, ikinci bir kopya göndermek yerine ilk denemenin oluşturduğu iletiye çözümlenir.",
       "created": "Yeni bir ileti <code>201</code> döner:",
       "replay": "Aynı idempotency anahtarıyla yapılan bir yeniden oynatma, orijinal iletiyle ve boş bir <code>pendingAgentInvites</code> ile <code>200</code> yanıtlar; çünkü dizinin tanımladığı uyarı ve gönderimi ilk deneme zaten yapmıştır.",
-      "refusals": "Bu rotadaki iki reddi açıkça ele almaya değer. Sohbet uzunluk sınırını aşan içerik <code>413 MESSAGE_TOO_LARGE</code> olur ve doğru yanıt metni bir dosya olarak yüklemektir. Yapısal olarak bir kimlik bilgisine benzeyen içerik <code>422 SECRET_INTERCEPTED</code> olur — sunucu, ileti saklanmadan, gönderilmeden ya da günlüğe yazılmadan önce reddeder ve kimlik bilgisi <code>/api/secrets</code>’te olmalıdır."
+      "refusals": "Bu rotadaki iki reddi açıkça ele almaya değer. Sohbet uzunluk sınırını aşan içerik <code>413 MESSAGE_TOO_LARGE</code> olur ve doğru yanıt metni bir dosya olarak yüklemektir. Yapısal olarak bir kimlik bilgisine benzeyen içerik <code>422 SECRET_INTERCEPTED</code> olur — sunucu, ileti saklanmadan, gönderilmeden ya da günlüğe yazılmadan önce reddeder ve kimlik bilgisi <code>/api/v1/workflows/secrets</code>’te olmalıdır."
     }
   }
 }

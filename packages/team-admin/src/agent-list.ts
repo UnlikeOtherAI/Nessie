@@ -16,7 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const TITLE_MAX = 300
 
 /**
- * The agents a person is entitled to see, as `GET /api/agents` answers it and
+ * The agents a person is entitled to see, as `GET /api/v1/agents` answers it and
  * as the Agents page lists them.
  *
  * Entitlement inside the selected team, never ambient context: an owner or

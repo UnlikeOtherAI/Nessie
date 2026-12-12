@@ -94,7 +94,7 @@ export const runMeetingLinkCreateTool = async (
   try {
     // The run's own tenant — the organisation of the channel this conversation
     // is happening in, re-read by `resolveActingMember` — mirroring what
-    // `POST /api/meetings/links` passes from the session. A PA cannot carry
+    // `POST /api/v1/messaging/meetings/links` passes from the session. A PA cannot carry
     // home-org authority into another UOA organisation, and the shared seam
     // refuses a team outside it with the same `Team not found`.
     const link = await createCallLinkForTeamUser(context.prisma, {

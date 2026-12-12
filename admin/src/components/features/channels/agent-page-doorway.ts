@@ -32,7 +32,7 @@ export const agentPagePath = (agentId: string): string => `/admin/agents/${agent
  * no one page to open.
  *
  * Everybody who can read the conversation can read that agent's page
- * (`GET /api/agents/:id` answers whoever is entitled to the agent, built-in
+ * (`GET /api/v1/agents/:id` answers whoever is entitled to the agent, built-in
  * agents included), so the control never leads to a refusal.
  */
 export const agentPageHeaderActions = ({

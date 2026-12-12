@@ -12,7 +12,7 @@ dbTest('explicit same-folder reorder preserves content and a stale move cannot r
   await create(randomUUID(), { title: 'Existing sibling', parentPageId: folder.id, position: 40 })
   const page = (await create(randomUUID(), { title: 'Keep content', body: '<p>Original words</p>' })).json().data
   const move = (revision: number, parentPageId: string, position?: number) => app.inject({ method: 'POST',
-    url: `/api/knowledge-base/pages/${page.id}/move`, headers: { 'if-match': String(revision) },
+    url: `/api/v1/knowledge/pages/${page.id}/move`, headers: { 'if-match': String(revision) },
     payload: { parentPageId, ...(position === undefined ? {} : { position }) } })
 
   const appended = await move(0, folder.id)

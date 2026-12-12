@@ -37,7 +37,7 @@ const Composer = () => {
 export const KelpieComposerFixture = ({ devices, jobs }: {
   devices: KelpieAccountDevice[]; jobs: KelpieJobSummary[]
 }) => {
-  const api = { get: async (path: string) => path.startsWith('/api/kelpie/devices') ? devices : jobs,
+  const api = { get: async (path: string) => path.startsWith('/api/v1/integrations/kelpie/devices') ? devices : jobs,
     post: async () => ({}), delete: async () => ({}) } as unknown as ApiClient
   return <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}>
     <ApiClientProvider client={api}><Composer /></ApiClientProvider>

@@ -200,7 +200,7 @@ test('message attachment listing requires access to the linked thread channel', 
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/messages/${privateMessageId}/attachments`,
+      url: `/api/v1/knowledge/messages/${privateMessageId}/attachments`,
     })
 
     assert.equal(response.statusCode, 404)

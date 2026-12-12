@@ -35,7 +35,7 @@ export const DesignerChatBodySchema = z.object({
   // `loadAgentToolCatalog` projection, the same one `agent_tool_catalog`
   // answers from.
   //
-  // The same catalogue the model combobox renders (`GET /api/agents/models`),
+  // The same catalogue the model combobox renders (`GET /api/v1/agents/models`),
   // in the same order. The designer cannot pick a model out of a catalogue it
   // cannot see, and the pair it names has to be one the form can resolve.
   availableModels: z.array(AgentModelOptionSchema).optional(),

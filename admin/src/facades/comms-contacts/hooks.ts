@@ -85,7 +85,7 @@ export const useContactList = (filters: ContactListFilters, enabled = true) =>
       teamId: filters.teamId || undefined,
       view: filters.listId ? undefined : filters.view,
     },
-    path: '/api/comms/contacts',
+    path: '/api/v1/comms/contacts',
     queryKey: commsContactKeys.list(filters.listId ? 'list' : filters.view),
     refetchInterval: LIST_POLL_MS,
     schema: CommsContactListResponseSchema,
@@ -101,7 +101,7 @@ export const useUnlinkedContactsPreview = ({ endpointId, q, teamId }: UnlinkedPr
     queryFn: async (api) =>
       CommsContactListResponseSchema.parse(
         await api.get(
-          withQueryParams('/api/comms/contacts', {
+          withQueryParams('/api/v1/comms/contacts', {
             view: 'unlinked',
             limit: UNLINKED_PREVIEW_LIMIT,
             teamId,
@@ -119,7 +119,7 @@ export const useContactCounts = (teamId = '', enabled = true) =>
     enabled,
     keepPrevious: true,
     queryFn: async (api) =>
-      CommsContactCountsSchema.parse(await api.get(withQueryParams('/api/comms/contacts/counts', { teamId }))),
+      CommsContactCountsSchema.parse(await api.get(withQueryParams('/api/v1/comms/contacts/counts', { teamId }))),
     queryKey: commsContactKeys.counts(teamId),
     refetchInterval: LIST_POLL_MS,
   })
@@ -129,7 +129,7 @@ export const contactDetailQuery = (api: ReturnType<typeof useApiClient>, contact
   queryKey: commsContactKeys.detail(contactId ?? ''),
   refetchInterval: DETAIL_POLL_MS,
   queryFn: async (): Promise<CommsContactDetail> =>
-    CommsContactDetailSchema.parse(await api.get(`/api/comms/contacts/${path(contactId ?? '')}`)),
+    CommsContactDetailSchema.parse(await api.get(`/api/v1/comms/contacts/${path(contactId ?? '')}`)),
 })
 
 export const useContact = (contactId: string | null) => {
@@ -143,7 +143,7 @@ export const useContactSearch = (teamId: string, query: string) => {
     enabled: Boolean(teamId && q),
     keepPrevious: true,
     queryFn: async (api) =>
-      CommsContactSearchResponseSchema.parse(await api.get(withQueryParams('/api/comms/contacts/search', { teamId, q }))),
+      CommsContactSearchResponseSchema.parse(await api.get(withQueryParams('/api/v1/comms/contacts/search', { teamId, q }))),
     queryKey: commsContactKeys.search(teamId, q),
   })
 }
@@ -161,7 +161,7 @@ export const useContactSuggestions = ({ limit, page, status, teamId }: Suggestio
     keepPrevious: true,
     queryFn: async (api) =>
       CommsContactSuggestionListResponseSchema.parse(
-        await api.get(withQueryParams('/api/comms/contact-suggestions', { status, page: page + 1, limit, teamId })),
+        await api.get(withQueryParams('/api/v1/comms/contact-suggestions', { status, page: page + 1, limit, teamId })),
       ),
     queryKey: commsContactKeys.suggestions(teamId, status, page, limit),
     refetchInterval: LIST_POLL_MS,
@@ -187,14 +187,14 @@ export const useOpenLinkSuggestions = (
 export const useLinkContactRecord = (contactId: string) =>
   useApiMutation({
     mutationFn: async (api, input: { key: CommsCustomerKey; suggestionId?: string }) =>
-      CommsContactRecordLinkSchema.parse(await api.put(`/api/comms/contacts/${path(contactId)}/record-link`, input)),
+      CommsContactRecordLinkSchema.parse(await api.put(`/api/v1/comms/contacts/${path(contactId)}/record-link`, input)),
     onError: quiet,
     onSettled: settleContacts,
   })
 
 export const useUnlinkContactRecord = (contactId: string) =>
   useApiMutation({
-    mutationFn: (api) => api.delete(`/api/comms/contacts/${path(contactId)}/record-link`, { unlink: true }),
+    mutationFn: (api) => api.delete(`/api/v1/comms/contacts/${path(contactId)}/record-link`, { unlink: true }),
     onError: quiet,
     onSettled: settleContacts,
   })
@@ -204,7 +204,7 @@ export const useMergeContacts = () =>
     mutationFn: async (api, { input, survivorId }: { input: CommsContactMergeInput; survivorId: string }) => {
       try {
         return CommsContactMergeResultSchema.parse(
-          await api.post(`/api/comms/contacts/${path(survivorId)}/merge`, input),
+          await api.post(`/api/v1/comms/contacts/${path(survivorId)}/merge`, input),
         )
       } catch (error) {
         if (error instanceof ApiClientError && error.code === 'CRM_APPROVAL_REQUIRED') {
@@ -222,7 +222,7 @@ export const useSplitIdentity = (contactId: string) =>
   useApiMutation({
     mutationFn: async (api, identityId: string) =>
       CommsContactSplitResultSchema.parse(
-        await api.post(`/api/comms/contacts/${path(contactId)}/identities/${path(identityId)}/split`, { split: true }),
+        await api.post(`/api/v1/comms/contacts/${path(contactId)}/identities/${path(identityId)}/split`, { split: true }),
       ),
     onError: quiet,
     onSettled: settleContacts,
@@ -233,7 +233,7 @@ export const useAnswerSuggestion = () =>
     mutationFn: async (api, { id, to }: { id: string; to: 'dismissed' | 'open' }) =>
       CommsContactSuggestionSchema.parse(
         await api.post(
-          `/api/comms/contact-suggestions/${path(id)}/${to === 'dismissed' ? 'dismiss' : 'reopen'}`,
+          `/api/v1/comms/contact-suggestions/${path(id)}/${to === 'dismissed' ? 'dismiss' : 'reopen'}`,
           to === 'dismissed' ? { dismiss: true } : { reopen: true },
         ),
       ),
@@ -245,7 +245,7 @@ export const useUnmergeContact = () =>
   useApiMutation({
     mutationFn: async (api, mergeId: string) =>
       CommsContactUnmergeResultSchema.parse(
-        await api.post(`/api/comms/contact-merges/${path(mergeId)}/unmerge`, { unmerge: true }),
+        await api.post(`/api/v1/comms/contact-merges/${path(mergeId)}/unmerge`, { unmerge: true }),
       ),
     onError: quiet,
     onSettled: settleContacts,
@@ -255,7 +255,7 @@ export const useRetryCrmMerge = () =>
   useApiMutation({
     mutationFn: async (api, mergeId: string) =>
       CommsContactMergeCrmSchema.parse(
-        (await api.post<{ crm: unknown }>(`/api/comms/contact-merges/${path(mergeId)}/retry-crm`, { retry: true })).crm,
+        (await api.post<{ crm: unknown }>(`/api/v1/comms/contact-merges/${path(mergeId)}/retry-crm`, { retry: true })).crm,
       ),
     onError: quiet,
     onSettled: settleContacts,

@@ -42,7 +42,7 @@ struct NativeTicketApproval: View {
     pictures = [:]
     missing = []
     do {
-      let value = try await env.api.get("/api/approvals/" + env.id + "/ticket-comment")
+      let value = try await env.api.get("/api/v1/workflows/approvals/" + env.id + "/ticket-comment")
       guard let parsed = NativeTicketDraft(value, approvalID: env.id) else {
         phase = .unavailable
         return

@@ -231,7 +231,7 @@ dbTest('comments and custom field values are in the ticket document, admitted in
 
   const search = async (as: AuthorizedActionContext, params: Record<string, string>) => {
     current = as
-    const response = await app.inject({ method: 'GET', url: `/api/search?${new URLSearchParams(params)}` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/search?${new URLSearchParams(params)}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: EntitySearchResponse }).data
   }

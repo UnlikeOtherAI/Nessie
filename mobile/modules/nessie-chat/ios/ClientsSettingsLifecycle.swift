@@ -59,7 +59,7 @@ struct SettingsLifecycle: View {
   @State private var rows: [SalesStageDraft] = []
   @State private var replacements: [String: String] = [:]
   @State private var saved = false
-  private let path = "/api/comms/outbox/lifecycle"
+  private let path = "/api/v1/comms/outbox/lifecycle"
   private var original: [SalesStageDraft] { base["stages"].items.map(SalesStageDraft.read) }
   private var current: [SalesStageDraft] { latest["stages"].items.map(SalesStageDraft.read) }
   private var dirty: Bool { rows != original }

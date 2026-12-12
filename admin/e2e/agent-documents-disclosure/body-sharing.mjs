@@ -18,7 +18,7 @@ const api = await startApi({ reuseExisting: false })
 let admin
 let browser
 const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } })
-const fetchPage = (token, pageId) => fetch(`${API_URL}/api/knowledge-base/pages/${pageId}`,
+const fetchPage = (token, pageId) => fetch(`${API_URL}/api/v1/knowledge/pages/${pageId}`,
   { headers: { authorization: `Bearer ${token}` } })
 const screenshot = async (page, name) => {
   if (await page.locator('[data-phone-navigation-viewport]').count()) await waitForStackSettled(page)
@@ -41,10 +41,10 @@ const observeBrowser = (page, userId, pageId) => {
   })
   return async intentionalConflict => {
     await Promise.all(pending)
-    const sharePath = `/api/knowledge-base/pages/${pageId}/project-body-disclosure`
+    const sharePath = `/api/v1/knowledge/pages/${pageId}/project-body-disclosure`
     const expected = response => response.status === 404
-      && ['/api/team/avatar', `/api/users/${userId}/avatar`].includes(response.path)
-      || response.status === 503 && response.path === '/api/billing/capability'
+      && ['/api/v1/identity/team/avatar', `/api/v1/identity/users/${userId}/avatar`].includes(response.path)
+      || response.status === 503 && response.path === '/api/v1/billing-platform/billing/capability'
         && response.code === 'UOA_BILLING_UNCONFIGURED'
       || intentionalConflict && response.status === 409 && response.path === sharePath
         && response.code === 'DOCUMENT_BODY_DISCLOSURE_UNAVAILABLE'
@@ -62,7 +62,7 @@ try {
   const seed = await seedTeam(api)
   const meResponse = await fetch(`${API_URL}/api/auth/me`, { headers: { authorization: `Bearer ${seed.token}` } })
   const me = (await meResponse.json()).data
-  const agentResponse = await fetch(`${API_URL}/api/agents`, { method: 'POST',
+  const agentResponse = await fetch(`${API_URL}/api/v1/agents`, { method: 'POST',
     headers: { authorization: `Bearer ${seed.token}`, 'content-type': 'application/json' },
     body: JSON.stringify({ name: `Published body reviewer ${randomUUID().slice(0, 8)}`, role: 'assistant' }) })
   assert.equal(agentResponse.status, 201, await agentResponse.clone().text())
@@ -122,7 +122,7 @@ try {
     assert.equal(projected.latestVersion.id, v4.id)
     assert.ok(!JSON.stringify(projected).includes('PRIVATE_PENDING') && !JSON.stringify(projected).includes(f.secret))
     for (const suffix of ['versions', 'annotations', 'info', 'backlinks', 'attachments']) {
-      const raw = await fetch(`${API_URL}/api/knowledge-base/pages/${f.pageId}/${suffix}`,
+      const raw = await fetch(`${API_URL}/api/v1/knowledge/pages/${f.pageId}/${suffix}`,
         { headers: { authorization: `Bearer ${f.readerToken}` } })
       assert.equal(raw.status, 403, `${suffix} remains outside a derived-body release`)
       assert.ok(!(await raw.text()).includes(f.secret))
@@ -139,7 +139,7 @@ try {
     await assertReaderBrowser(false)
     await readerContext.close()
     const revokeResponse = page.waitForResponse(response => response.request().method() === 'DELETE'
-      && response.url().includes('/api/disclosure-grants/'))
+      && response.url().includes('/api/v1/workflows/disclosure-grants/'))
     await dialog.getByRole('button', { name: 'Stop sharing', exact: true }).click()
     assert.equal((await revokeResponse).status(), 200)
     await dialog.getByRole('button', { name: 'Share', exact: true }).waitFor()

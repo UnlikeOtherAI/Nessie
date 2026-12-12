@@ -46,7 +46,7 @@ const post = async (path, token, body) => {
 /** Send one message to the assistant and wait for every run it started to settle; answer the runs and their tools. */
 const turn = async (prisma, { agentId, threadId, token }, content) => {
   const since = new Date()
-  await call(`/api/threads/${threadId}/messages`, { method: 'POST', token, body: { content } })
+  await call(`/api/v1/messaging/threads/${threadId}/messages`, { method: 'POST', token, body: { content } })
   const deadline = Date.now() + TURN_TIMEOUT_MS
   for (;;) {
     const runs = await prisma.run.findMany({ where: { agentId, createdAt: { gte: since } },
@@ -54,7 +54,7 @@ const turn = async (prisma, { agentId, threadId, token }, content) => {
     if (runs.length > 0 && runs.every((run) => TERMINAL.has(run.status))) {
       const tools = await prisma.toolCall.findMany({ where: { runId: { in: runs.map((run) => run.id) } },
         select: { toolName: true, success: true, inputSummary: true }, orderBy: { startedAt: 'asc' } })
-      const messages = await call(`/api/threads/${threadId}/messages`, { token })
+      const messages = await call(`/api/v1/messaging/threads/${threadId}/messages`, { token })
       const list = Array.isArray(messages) ? messages : messages?.messages ?? []
       const reply = list.filter((message) => message.authorType === 'agent' || message.agentId)
         .map((message) => message.content).filter(Boolean).at(-1) ?? ''
@@ -86,18 +86,18 @@ const main = async () => {
       displayName: 'Asha Vellacott', email: 'tables-agent-real@example.test', password: 'tables-agent-password' } })
     // Local mode draws no portrait (that needs a Ledger image model), and bootstrap says so after it has made
     // the assistant, its conversation and thread; read them as the admin does on its next visit.
-    await call('/api/personal-assistant/bootstrap', { method: 'POST', token, body: {} }).catch((error) => {
+    await call('/api/v1/messaging/personal-assistant/bootstrap', { method: 'POST', token, body: {} }).catch((error) => {
       if (!String(error.message).includes('AGENT_AVATAR_GENERATION_UNAVAILABLE')) throw error
     })
-    const assistant = await call('/api/personal-assistant', { token })
+    const assistant = await call('/api/v1/messaging/personal-assistant', { token })
     const session = { agentId: assistant.agent.id, threadId: assistant.thread.id, token }
     // Local mode's team id is fixed, so an earlier run's team database would be adopted with its tables.
-    assert.equal((await call('/api/tables', { token })).database, 'none',
+    assert.equal((await call('/api/v1/tables', { token })).database, 'none',
       'no team database yet: drop the one an earlier run left (agent-real.json names it)')
 
     const first = await turn(prisma, session, FIRST)
     evidence.turns.push(first)
-    const listed = await call('/api/tables', { token })
+    const listed = await call('/api/v1/tables', { token })
     const table = listed.tables.find((entry) => /harbour/i.test(entry.name))
     assert.ok(table, 'the agent made the table')
     assert.equal(table.rowCount, 5, 'the agent added the five stalls')
@@ -105,10 +105,10 @@ const main = async () => {
     evidence.checks.push('table made with 5 rows; table_query answered')
 
     // A person's Ask a question, drafted by the same model and run as drafted.
-    const draft = await post(`/api/tables/${table.id}/query-draft`, token, { text: QUESTION })
+    const draft = await post(`/api/v1/tables/${table.id}/query-draft`, token, { text: QUESTION })
     evidence.ask = { draft }
     assert.equal(draft.state, 'drafted', `the model drafted a query: ${JSON.stringify(draft)}`)
-    const result = await post(`/api/tables/${table.id}/query`, token, draft.query)
+    const result = await post(`/api/v1/tables/${table.id}/query`, token, draft.query)
     evidence.ask.result = result
     const names = JSON.stringify(result)
     assert.ok(names.includes('Oyster Bar') && names.includes('Bun Cart') && !names.includes('Kettle Corn'),
@@ -120,9 +120,9 @@ const main = async () => {
     assert.ok(second.tools.some((tool) => tool.toolName === 'table_export' && tool.success), 'it exported the table')
     assert.ok(second.tools.some((tool) => tool.toolName === 'table_alter' && tool.success
       && tool.inputSummary.includes('delete_table')), 'it deleted the table')
-    const after = await call('/api/tables', { token })
+    const after = await call('/api/v1/tables', { token })
     assert.equal(after.tables.some((entry) => entry.id === table.id), false, 'the table is no longer listed')
-    const bin = await call('/api/tables/bin', { token })
+    const bin = await call('/api/v1/tables/bin', { token })
     assert.ok(JSON.stringify(bin).includes(table.id), 'the deleted table waits in Recently deleted')
     evidence.checks.push('exported; deleted into Recently deleted')
   } catch (error) {

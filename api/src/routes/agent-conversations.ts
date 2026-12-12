@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -66,13 +67,13 @@ export const registerAgentConversationRoutes = (
   } = deps
 
   for (const summary of [false, true]) {
-  app.get(summary ? '/api/agents/:agentId/conversation-summaries' : '/api/agents/:agentId/conversations',
+  app.get(summary ? '/api/v1/agents/:agentId/conversation-summaries' : '/api/v1/agents/:agentId/conversations',
     async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     if (!AgentIdSchema.safeParse(agentId).success) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
@@ -111,26 +112,26 @@ export const registerAgentConversationRoutes = (
   })
   }
 
-  app.post('/api/agents/:agentId/conversations', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/conversations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     if (!AgentIdSchema.safeParse(agentId).success) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
 
     // The oversized-body refusal comes before validation for the same reason it
-    // does on `POST /api/threads/:threadId/messages`: the client has to be able
+    // does on `POST /api/v1/messaging/threads/:threadId/messages`: the client has to be able
     // to tell "too large, offer a file upload" from generic validation.
     const rawMessage =
       typeof request.body === 'object'
       && request.body !== null
       && 'message' in request.body
-      && typeof (request.body as { message: unknown }).message === 'string'
-        ? (request.body as { message: string }).message
+      && typeof request.body.message === 'string'
+        ? request.body.message
         : null
     if (rawMessage !== null && rawMessage.length > CHAT_MESSAGE_MAX_CHARS) {
       reply.status(413).send({
@@ -251,12 +252,12 @@ export const registerAgentConversationRoutes = (
     )
   })
 
-  app.patch('/api/threads/:threadId', async (request, reply) => {
+  app.patch('/api/v1/agents/threads/:threadId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     if (!ThreadIdSchema.safeParse(threadId).success) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
@@ -325,12 +326,12 @@ export const registerAgentConversationRoutes = (
   // The reader's own choice for one agent DM: pressing its entry opens the
   // latest conversation instead of the home. The switch on the home writes it;
   // the rule is `setConversationStartForUser`.
-  app.patch('/api/channels/:channelId/conversation-start', async (request, reply) => {
+  app.patch('/api/v1/agents/channels/:channelId/conversation-start', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     if (!ChannelIdSchema.safeParse(channelId).success) {
       sendApiError(reply, 404, 'CHANNEL_MEMBER_NOT_FOUND', 'Channel membership not found')
       return reply
@@ -371,12 +372,12 @@ export const registerAgentConversationRoutes = (
     return createApiResponse({ startWithLatestConversation: outcome.startWithLatestConversation })
   })
 
-  app.get('/api/threads/:threadId/conversation', async (request, reply) => {
+  app.get('/api/v1/agents/threads/:threadId/conversation', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     if (!ThreadIdSchema.safeParse(threadId).success) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
@@ -402,7 +403,7 @@ export const registerAgentConversationRoutes = (
 
 /**
  * The opening message, posted as the person and dispatched exactly as
- * `POST /api/threads/:threadId/messages` dispatches: `createThreadMessage`
+ * `POST /api/v1/messaging/threads/:threadId/messages` dispatches: `createThreadMessage`
  * writes the row with its idempotency key, mention validation, alerts and
  * participate-to-follow, and `deliverCreatedMessage` — the shared service that
  * route already calls — announces it, pushes it, remembers it and wakes the

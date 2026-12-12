@@ -10,7 +10,7 @@ import type { CommsProvider } from '../../lib/api-client'
  * a project's board accounts are Tickets and code, the
  * cloud browser is Browsers, the plans and local models the agents you own
  * run on are AI plans, and the apps you connected for yourself are Apps. Every
- * tab lists its rows from the one accounts read (`GET /api/accounts?scope=me`)
+ * tab lists its rows from the one accounts read (`GET /api/v1/identity/accounts?scope=me`)
  * and keeps the connect actions it always had.
  */
 export const CONNECTION_TABS = ['mail', 'chat', 'tickets', 'browsers', 'ai', 'apps'] as const

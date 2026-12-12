@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The connect prompt the Personal Assistant posts for communication accounts
 /// (`metadata.card.kind == "comms_connect"`). Each provider row says whether this person already has an
-/// active connection, read from their own `GET /api/comms/connections`, or offers the connect step.
+/// active connection, read from their own `GET /api/v1/comms/connections`, or offers the connect step.
 /// Slack and Microsoft start on the server and open the provider's own sign-in in the system browser, never
 /// in the card; Google's consent is the Google settings screen, which owns it. The card reads the
 /// connections again when the person comes back.
@@ -72,7 +72,7 @@ struct NativeConnectCommsCard: View {
   }
 
   @MainActor private func load() async {
-    if let next = try? await api.get("/api/comms/connections") { connections = next }
+    if let next = try? await api.get("/api/v1/comms/connections") { connections = next }
   }
 
   private func connect(_ provider: String) {
@@ -87,7 +87,7 @@ struct NativeConnectCommsCard: View {
     Task {
       defer { busy = nil }
       do {
-        let start = try await api.get("/api/comms/connections/" + provider + "/start", "POST", [:])
+        let start = try await api.get("/api/v1/comms/connections/" + provider + "/start", "POST", [:])
         if await NativeCardLinks.openSystemBrowser(start["authorizeUrl"].text) {
           opened = true
         } else {

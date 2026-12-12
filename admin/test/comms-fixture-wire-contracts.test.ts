@@ -28,15 +28,15 @@ const invokeGet = async (respond: (route: unknown, request: unknown) => Promise<
 
 test('Comms fixture reads satisfy the public team, website-form, and disabled-pilot contracts', async () => {
   const comms = createCommsFixtures()
-  const teams = TeamDirectoryRecordSchema.array().parse(await invokeGet(comms.respond, '/api/teams'))
+  const teams = TeamDirectoryRecordSchema.array().parse(await invokeGet(comms.respond, '/api/v1/identity/teams'))
   assert.equal(teams.find((team) => team.id === comms.ids.team)?.name, 'Support')
 
   assert.deepEqual(ContactFormsResponseSchema.parse(
-    await invokeGet(comms.respond, '/api/comms/contact-forms')),
+    await invokeGet(comms.respond, '/api/v1/comms/contact-forms')),
     { forms: [] },
   )
   assert.deepEqual(NewsletterSignupFormsResponseSchema.parse(
-    await invokeGet(comms.respond, '/api/comms/newsletter/forms')),
+    await invokeGet(comms.respond, '/api/v1/comms/newsletter/forms')),
     { forms: [] },
   )
 
@@ -44,21 +44,21 @@ test('Comms fixture reads satisfy the public team, website-form, and disabled-pi
   assert.deepEqual(SiteAgentPilotSchema.parse(await invokeGet(mail.respond, '/api/site-agent/pilot')),
     { enabled: false, canTeach: false })
   // A company signature the email composer draws: on for the team mailbox, off for the others.
-  const signature = SignatureOverviewSchema.parse(await invokeGet(mail.respond, '/api/email-signature'))
+  const signature = SignatureOverviewSchema.parse(await invokeGet(mail.respond, '/api/v1/comms/email-signature'))
   assert.equal(signature.template.bodyMarkdown, '**{FULL_NAME}**\n{POSITION}\n{EMAIL}')
   assert.deepEqual(signature.fields.map((field) => field.key), ['POSITION'])
   assert.equal(signature.canManage, false)
   for (const accountId of ['comms%3Agmail-1', 'mailbox%3Amailbox-1', 'mailbox%3Amailbox-2']) {
     assert.deepEqual(MailboxSignatureSettingsSchema.parse(
-      await invokeGet(mail.respond, `/api/accounts/${accountId}/signature`)),
+      await invokeGet(mail.respond, `/api/v1/identity/accounts/${accountId}/signature`)),
     { enabled: accountId === 'mailbox%3Amailbox-1', agentIdentity: 'agent', contactUserId: null,
       agentSubtitle: null })
   }
   const values = SignatureValuesSchema.parse(
-    await invokeGet(mail.respond, `/api/email-signature/values/${comms.ids.user}`))
+    await invokeGet(mail.respond, `/api/v1/comms/email-signature/values/${comms.ids.user}`))
   assert.deepEqual(values.values, { POSITION: 'Operations lead' })
   assert.deepEqual(MailboxSignatureSettingsSchema.parse(
-    await invokeGet(comms.respond, `/api/accounts/mailbox%3A${comms.ids.endpoint}/signature`)).enabled, true)
+    await invokeGet(comms.respond, `/api/v1/identity/accounts/mailbox%3A${comms.ids.endpoint}/signature`)).enabled, true)
 
-  await assert.rejects(invokeGet(comms.respond, '/api/comms/unlisted-route'), /Unhandled Comms fixture/)
+  await assert.rejects(invokeGet(comms.respond, '/api/v1/comms/unlisted-route'), /Unhandled Comms fixture/)
 })

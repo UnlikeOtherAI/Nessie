@@ -13,16 +13,16 @@ still control whether a signature is included. The wire contract is
 
 | What | Store | Written by |
 | --- | --- | --- |
-| Template, design and company default | `EmailSignatureTemplate`, one row per organisation, with Markdown, `{KEY}` merge fields, `design` and `applyToAll` | Owner/admin, `PUT /api/email-signature/template` |
-| Named signatures | `NamedEmailSignature`, scoped to the organisation or selected team | Organisation and team managers, `POST /api/email-signature/templates` and `PUT` / `DELETE /api/email-signature/templates/:signatureId` |
-| Personal template choice | `EmailSignatureChoice`, keyed by team and person | The signed-in person, `PUT /api/email-signature/choice` |
-| Merge fields (key + label) | `EmailSignatureField`; `POSITION` and `PHONE` seeded with the template row on the first read | Owner/admin, `POST`/`PATCH`/`DELETE /api/email-signature/fields` |
-| A person's values | `EmailSignatureValue` (organisation, person, field); deleting a field deletes its values | The person, or an owner/admin, `PUT /api/email-signature/values/:userId` |
+| Template, design and company default | `EmailSignatureTemplate`, one row per organisation, with Markdown, `{KEY}` merge fields, `design` and `applyToAll` | Owner/admin, `PUT /api/v1/comms/email-signature/template` |
+| Named signatures | `NamedEmailSignature`, scoped to the organisation or selected team | Organisation and team managers, `POST /api/v1/comms/email-signature/templates` and `PUT` / `DELETE /api/v1/comms/email-signature/templates/:signatureId` |
+| Personal template choice | `EmailSignatureChoice`, keyed by team and person | The signed-in person, `PUT /api/v1/comms/email-signature/choice` |
+| Merge fields (key + label) | `EmailSignatureField`; `POSITION` and `PHONE` seeded with the template row on the first read | Owner/admin, `POST`/`PATCH`/`DELETE /api/v1/comms/email-signature/fields` |
+| A person's values | `EmailSignatureValue` (organisation, person, field); deleting a field deletes its values | The person, or an owner/admin, `PUT /api/v1/comms/email-signature/values/:userId` |
 | Published pictures | `EmailSignatureImage`: an unguessable id → the attachment | Saving the template |
-| Per-mailbox switch and agent identity | `MailboxSignatureSetting`, keyed by kind (`mailbox`, `comms`, `agent`) and id. Nullable `enabled` inherits `applyToAll`. An explicit `true` or `false` overrides it. | Mailbox manager via `PUT /api/accounts/:accountId/signature` for connected accounts, or `PATCH /api/agents/:agentId/mailbox` (`signature`) for hosted mailboxes |
+| Per-mailbox switch and agent identity | `MailboxSignatureSetting`, keyed by kind (`mailbox`, `comms`, `agent`) and id. Nullable `enabled` inherits `applyToAll`. An explicit `true` or `false` overrides it. | Mailbox manager via `PUT /api/v1/identity/accounts/:accountId/signature` for connected accounts, or `PATCH /api/v1/comms/agents/:agentId/mailbox` (`signature`) for hosted mailboxes |
 
-`GET /api/email-signature` is readable by every member; `GET
-/api/accounts/:accountId/signature` by whoever may open that account (the
+`GET /api/v1/comms/email-signature` is readable by every member; `GET
+/api/v1/identity/accounts/:accountId/signature` by whoever may open that account (the
 composer defaults its switch from it), with the mail-sync settings' access rule
 (`withMailConnectionSettingsAccess`) deciding both. Every write is audited
 (`email.signature.*`, `mail.signature.settings.updated`).
@@ -48,7 +48,7 @@ The address settings are a second doorway into the template. In a composer with 
 
 The same tab lists signatures by scope and labels the example preview. A
 person can choose in **Your settings › Profile** or under the composer.
-`GET /api/email-signature/catalog` returns organisation signatures and the
+`GET /api/v1/comms/email-signature/catalog` returns organisation signatures and the
 selected team's signatures, plus that person's choice. Deleting a signature
 clears the choices that refer to it. Human sends resolve the choice against
 the sending team and fall back to the company default. The mailbox switch
@@ -167,7 +167,7 @@ override it.
 
 ### Public copy lifecycle
 
-`PUT /api/email-signature/template`, when `storage.publicAssetUrl` is set
+`PUT /api/v1/comms/email-signature/template`, when `storage.publicAssetUrl` is set
 (`packages/team-admin/src/email-signature-admin.ts`):
 
 - **Before the save**, every picture the template shows is copied to its key

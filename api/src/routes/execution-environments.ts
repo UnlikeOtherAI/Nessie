@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isSuperAdminUser } from '@nessie/mcp-manage'
@@ -29,7 +30,7 @@ import type { RouteDeps } from './types.js'
 export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-  app.get('/api/execution-environment-templates', async (request, reply) => {
+  app.get('/api/v1/executors/execution-environment-templates', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -47,7 +48,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     )
   })
 
-  app.post('/api/execution-environment-templates', async (request, reply) => {
+  app.post('/api/v1/executors/execution-environment-templates', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -80,7 +81,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
       .send(createApiResponse(ExecutionEnvironmentTemplateRecordSchema.parse(template)))
   })
 
-  app.get('/api/execution-environment-instances', async (request, reply) => {
+  app.get('/api/v1/executors/execution-environment-instances', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -89,7 +90,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const query = request.query as { workflowRunId?: string }
+    const query = scalarQuery.parse(request.query)
     const instances = await listExecutionEnvironmentInstances(
       prisma,
       {
@@ -106,7 +107,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     )
   })
 
-  app.post('/api/execution-environment-instances', async (request, reply) => {
+  app.post('/api/v1/executors/execution-environment-instances', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -146,7 +147,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
       .send(createApiResponse(ExecutionEnvironmentInstanceRecordSchema.parse(instance)))
   })
 
-  app.post('/api/execution-environment-instances/:instanceId/terminate', async (request, reply) => {
+  app.post('/api/v1/executors/execution-environment-instances/:instanceId/terminate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -155,7 +156,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     const instance = await requestExecutionEnvironmentTermination(prisma, actorContext, {
       instanceId,
     })
@@ -174,7 +175,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
       .send(createApiResponse(ExecutionEnvironmentInstanceRecordSchema.parse(instance)))
   })
 
-  app.get('/api/execution-usage-ledger', async (request, reply) => {
+  app.get('/api/v1/executors/execution-usage-ledger', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -183,7 +184,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const query = request.query as { instanceId?: string; workflowRunId?: string }
+    const query = scalarQuery.parse(request.query)
     const usage = await listExecutionUsageLedger(prisma, {
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -195,7 +196,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(ExecutionUsageLedgerRecordSchema.array().parse(usage))
   })
 
-  app.get('/api/execution-runners', async (request, reply) => {
+  app.get('/api/v1/executors/execution-runners', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -212,7 +213,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(ExecutionRunnerRecordSchema.array().parse(runners))
   })
 
-  app.get('/api/execution-leases', async (request, reply) => {
+  app.get('/api/v1/executors/execution-leases', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -221,7 +222,7 @@ export const registerExecutionEnvironmentRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const query = request.query as { instanceId?: string }
+    const query = scalarQuery.parse(request.query)
     const leases = await listExecutionLeases(prisma, {
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

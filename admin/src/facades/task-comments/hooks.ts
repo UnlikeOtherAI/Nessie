@@ -12,11 +12,11 @@ export type { TaskCommentList, TaskCommentRecord }
 export const TASK_COMMENTS_PAGE_SIZE = 50
 
 const sharedCommentsPath = (shareId: string, taskId: string) =>
-  `/api/shared-boards/${shareId}/tickets/${taskId}/comments`
+  `/api/v1/tasks/shared-boards/${shareId}/tickets/${taskId}/comments`
 
 export const taskCommentsPath = (taskId: string, cursor: string | null, shareId?: string): string =>
   withQueryParams(
-    shareId ? sharedCommentsPath(shareId, taskId) : `/api/tasks/${taskId}/comments`,
+    shareId ? sharedCommentsPath(shareId, taskId) : `/api/v1/tasks/${taskId}/comments`,
     { cursor, limit: TASK_COMMENTS_PAGE_SIZE },
   )
 
@@ -47,19 +47,19 @@ export const useTaskComments = (taskId?: string, shareId?: string) => {
 export const useCreateTaskComment = (taskId: string) =>
   useApiMutation<TaskCommentRecord, CreateTaskCommentBody>({
     invalidate: [taskKeys.all],
-    mutationFn: (api, body) => api.post(`/api/tasks/${taskId}/comments`, body),
+    mutationFn: (api, body) => api.post(`/api/v1/tasks/${taskId}/comments`, body),
   })
 
 export const useUpdateTaskComment = (taskId: string) =>
   useApiMutation<TaskCommentRecord, { commentId: string; body: string }>({
     invalidate: [taskKeys.all],
-    mutationFn: (api, { commentId, body }) => api.patch(`/api/tasks/${taskId}/comments/${commentId}`, { body }),
+    mutationFn: (api, { commentId, body }) => api.patch(`/api/v1/tasks/${taskId}/comments/${commentId}`, { body }),
   })
 
 export const useDeleteTaskComment = (taskId: string) =>
   useApiMutation<null, string>({
     invalidate: [taskKeys.all],
-    mutationFn: (api, commentId) => api.delete<null>(`/api/tasks/${taskId}/comments/${commentId}`),
+    mutationFn: (api, commentId) => api.delete<null>(`/api/v1/tasks/${taskId}/comments/${commentId}`),
   })
 
 export const usePostSharedComment = (shareId: string, taskId: string) => {

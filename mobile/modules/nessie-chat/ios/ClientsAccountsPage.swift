@@ -1,7 +1,7 @@
 import SwiftUI
 
 let accountsHome = "/comms/accounts"
-let accountsAPI = "/api/comms/endpoints"
+let accountsAPI = "/api/v1/comms/endpoints"
 
 func accountsText(_ key: String, _ values: [String: String] = [:]) -> String {
   values.reduce(localizedText(key, table: "ClientsAccounts")) {
@@ -132,8 +132,8 @@ struct AccountsList: View {
 
   private func directory() async throws -> ChatValue {
     async let accounts = api.get(accountsAPI)
-    async let signups = try? api.get("/api/comms/newsletter/forms")
-    async let contacts = try? api.get("/api/comms/contact-forms")
+    async let signups = try? api.get("/api/v1/comms/newsletter/forms")
+    async let contacts = try? api.get("/api/v1/comms/contact-forms")
     let (data, signupData, contactData) = try await (accounts, signups, contacts)
     var forms: [ChatValue] = []
     for (path, source) in [("newsletter/forms", signupData), ("contact-forms", contactData)] {

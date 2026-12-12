@@ -109,7 +109,7 @@ dbTest('an organisation admin standing in another team prepares no local model f
   const prepare = (agentId: string) => app.inject({
     method: 'POST',
     payload: { hostId: fixture.host.id, manifestDigest: 'a'.repeat(64), modelName: 'local-model' },
-    url: `/api/agents/${agentId}/local-inference/prepare`,
+    url: `/api/v1/inference/agents/${agentId}/local-inference/prepare`,
   })
   try {
     const missingPrepare = await prepare(randomUUID())

@@ -18,7 +18,7 @@ export function LedgerProposals({ proposalId, bookId, canWrite, canClose, canUse
   const open = useOpenRoute()
   const proposals = useFinanceProposalReview({
     key: ['general-ledger-proposals', bookId],
-    listPath: '/api/finance/general-ledger/proposals', proposalId, schema: GeneralLedgerProposalSchema,
+    listPath: '/api/v1/finance/general-ledger/proposals', proposalId, schema: GeneralLedgerProposalSchema,
     matches: row => !row.review.book || row.review.book.id === bookId, onCompleted,
   })
   return <FinanceProposalSection title={t('ledger.proposals')} proposals={proposals}>

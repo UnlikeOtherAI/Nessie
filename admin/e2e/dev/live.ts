@@ -1,7 +1,7 @@
 import type { ExecutorSessionChanged } from '@nessie/schemas'
 
 /**
- * A stand-in for the `/api/activity` socket, so the fixture hears
+ * A stand-in for the `/api/v1/messaging/activity` socket, so the fixture hears
  * `executor.session.changed` through the same subscription the shell opens.
  * It answers the subscription frame with a handshake and nothing else; a test
  * pushes a change with `emit`.

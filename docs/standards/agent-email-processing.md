@@ -35,7 +35,7 @@ boundary. Without that reliable boundary, historical citations remain searchable
 Rows pin extraction version and canonical source hash. The shared knowledge
 tokenizer splits the complete usable text; each lease embeds at most eight chunks
 and persists its cursor, so large messages never become one oversized request.
-The mailbox page, the `email_search` agent tool and the shared `GET /api/search` use one
+The mailbox page, the `email_search` agent tool and the shared `GET /api/v1/messaging/search` use one
 agent-mail generator (`packages/runtime/src/agent-mail-search.ts`): the mailboxes the
 viewer may read (`listReadableAgentMailboxIds`, or the one mailbox the page or tool
 admitted) are resolved before the query and sit in its `WHERE` with the selected team

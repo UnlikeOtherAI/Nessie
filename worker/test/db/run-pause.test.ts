@@ -19,7 +19,7 @@ import { runDatabaseTest } from './support.js'
 
 // Pause keeps a working run's place; Stop abandons it
 // (docs/standards/tech-and-run-budgets.md → "Active run lifecycle controls").
-// The flag `POST /api/runs/:id/pause` writes is set here directly while the run
+// The flag `POST /api/v1/agents/runs/:id/pause` writes is set here directly while the run
 // waits on its model, exactly where a person presses Pause; everything after it
 // is the real run executor, whose Stop/Pause watch ends the model call in
 // flight. The route itself is `api/test/run-pause.test.ts`.

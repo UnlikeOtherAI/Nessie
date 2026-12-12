@@ -152,7 +152,7 @@ const resolveServiceIcon = async (
       trustLevel: { not: 'blocked' },
     },
   })
-  return entry?.iconAttachmentId ? `/api/apps/${entry.id}/icon` : null
+  return entry?.iconAttachmentId ? `/api/v1/integrations/apps/${entry.id}/icon` : null
 }
 
 export const presentAgentCard = async (

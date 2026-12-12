@@ -37,7 +37,7 @@ const ALERT_REASON = {
   request_changes: 'changes_requested',
 } as const satisfies Record<AgentStoreReviewDecision, 'approved' | 'rejected' | 'changes_requested'>
 
-/** `POST /api/agent-store/review/:versionId/decision`. */
+/** `POST /api/v1/agents/agent-store/review/:versionId/decision`. */
 export const decideSubmission = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,

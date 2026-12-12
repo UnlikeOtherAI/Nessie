@@ -27,7 +27,7 @@ dbTest('MCP inheritance accepts only a direct session and updates only its own a
     if (request.headers.authorization === 'Bearer test-session') request.authenticatedWith = 'session'
   })
   registerMcpAgentAuthRoutes(app, { prisma, requireActorContext: () => session.actor } as never)
-  const url = '/api/mcp/agent-access/inheritance'
+  const url = '/api/v1/integrations/mcp/agent-access/inheritance'
   const headers = { authorization: 'Bearer test-session' }
   try {
     const blocked = await app.inject({ method: 'POST', url, payload: { enabled: true },
@@ -72,7 +72,7 @@ dbTest('an approval adds each chosen team from a session in it, then connects th
     assert.equal(decided.body.data.redirectTo, null, 'nothing goes back to the program yet')
     assert.deepEqual(decided.body.data.remaining, chosen)
 
-    const resumed = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/authorization/in-progress' })
+    const resumed = await app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/agent-access/authorization/in-progress' })
     assert.equal(resumed.json().data.requestId, requestId, 'the screen finds its way back after a switch')
 
     // Somebody else holding the link cannot see or continue it.
@@ -81,7 +81,7 @@ dbTest('an approval adds each chosen team from a session in it, then connects th
     })
     try {
       session.actor = actorIn(s, 1, stranger.id)
-      const peek = await app.inject({ method: 'GET', url: `/api/mcp/agent-access/authorization?request=${requestId}` })
+      const peek = await app.inject({ method: 'GET', url: `/api/v1/integrations/mcp/agent-access/authorization?request=${requestId}` })
       assert.equal(peek.statusCode, 404)
       assert.equal((await post(app, '/teams', { requestId })).status, 409)
       assert.equal((await post(app, '/finish', { requestId })).status, 409)
@@ -95,7 +95,7 @@ dbTest('an approval adds each chosen team from a session in it, then connects th
 
     session.actor = actorIn(s, 1)
     const progress = (await app.inject({
-      method: 'GET', url: `/api/mcp/agent-access/authorization?request=${requestId}`,
+      method: 'GET', url: `/api/v1/integrations/mcp/agent-access/authorization?request=${requestId}`,
     })).json().data.progress
     assert.deepEqual(progress.homeTeamRefs, [s.teams[0]!.teamId])
     assert.deepEqual(progress.remaining, chosen)
@@ -171,7 +171,7 @@ dbTest('cancelling part-way tells the program no and mints nothing', async () =>
     assert.equal(cancelled.status, 200)
     assert.equal(new URL(cancelled.body.data.redirectTo).searchParams.get('error'), 'access_denied')
     assert.equal((await post(app, '/finish', { requestId })).status, 409, 'a cancelled approval cannot finish')
-    const resumed = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/authorization/in-progress' })
+    const resumed = await app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/agent-access/authorization/in-progress' })
     assert.equal(resumed.json().data.requestId, null)
   } finally {
     await app.close()
@@ -264,7 +264,7 @@ dbTest('the same program expands from one team out of ten to two, then follows m
     assert.deepEqual(await list(), [s.teams[0]!.teamId])
     const expand = async (mode: string, index: number) => {
       session.actor = actorIn(s, index)
-      const response = await app.inject({ method: 'POST', url: `/api/mcp/agent-access/credentials/${credential.id}/teams`,
+      const response = await app.inject({ method: 'POST', url: `/api/v1/integrations/mcp/agent-access/credentials/${credential.id}/teams`,
         payload: { mode, teamId: s.teams[index]!.teamId } })
       assert.equal(response.statusCode, 200, response.body)
     }
@@ -298,11 +298,11 @@ dbTest('the same program expands from one team out of ten to two, then follows m
         key: AGENT_PAIRING_SETTING_KEY, organizationId: target.organizationId,
         scope: 'organization', locked: true, updatedByUserId: target.userId, value: { allowed: false },
       } })
-      const disabled = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/org-credentials' })
+      const disabled = await app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/agent-access/org-credentials' })
       assert.equal(disabled.statusCode, 200, disabled.body)
       assert.ok(!disabled.json().data.credentials.some((row: { id: string }) => row.id === credential.id))
       await prisma.scopedSetting.delete({ where: { id: policy.id } })
-      const directory = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/org-credentials' })
+      const directory = await app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/agent-access/org-credentials' })
       assert.equal(directory.statusCode, 200, directory.body)
       assert.ok(directory.json().data.credentials.some((row: { id: string }) => row.id === credential.id))
       const unknown = await prisma.agentAccessCredential.create({ data: {
@@ -314,7 +314,7 @@ dbTest('the same program expands from one team out of ten to two, then follows m
       try {
         await prisma.organization.update({ where: { id: target.organizationId },
           data: { externalOrgId: randomUUID() } })
-        const partial = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/org-credentials' })
+        const partial = await app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/agent-access/org-credentials' })
         assert.equal(partial.statusCode, 200, partial.body)
         assert.equal(partial.json().data.discoveryComplete, false)
         assert.ok(partial.json().data.credentials.some((row: { id: string }) => row.id === credential.id))
@@ -322,7 +322,7 @@ dbTest('the same program expands from one team out of ten to two, then follows m
         await prisma.agentAccessCredential.delete({ where: { id: unknown.id } })
         await prisma.organization.update({ where: { id: target.organizationId }, data: { externalOrgId: null } })
       }
-      const revoked = await app.inject({ method: 'POST', url: `/api/mcp/agent-access/credentials/${credential.id}/revoke` })
+      const revoked = await app.inject({ method: 'POST', url: `/api/v1/integrations/mcp/agent-access/credentials/${credential.id}/revoke` })
       assert.equal(revoked.json().data.revoked, true)
       const fresh = await verifyAgentAccessCredential(prisma, renewed.json().access_token)
       assert.ok(fresh.ok)

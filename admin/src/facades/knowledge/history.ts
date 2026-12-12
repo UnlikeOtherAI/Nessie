@@ -20,7 +20,7 @@ export const useDocumentHistory = (pageId: string, options: { enabled?: boolean 
     enabled: options.enabled,
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) => DocumentActivityPageSchema.parse(await client.get(
-      `/api/knowledge-base/pages/${pageId}/activity${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`)),
+      `/api/v1/knowledge/pages/${pageId}/activity${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`)),
     getNextPageParam: (lastPage) => lastPage.next,
   })
 }

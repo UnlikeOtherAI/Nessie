@@ -19,12 +19,12 @@ let successfulWrites = 0
 const client = {
   get: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path.startsWith('/api/teams/slug-available?')) return { available: false, reason: 'taken' }
+    if (path.startsWith('/api/v1/identity/teams/slug-available?')) return { available: false, reason: 'taken' }
     throw new Error(`Unexpected GET ${path}`)
   },
   post: async (path: string, body: unknown) => {
     calls.push({ body, method: 'POST', path })
-    if (path === '/api/channels') throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+    if (path === '/api/v1/messaging/channels') throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
     successfulWrites += 1
     throw new Error(`Unexpected successful POST ${path}`)
   },

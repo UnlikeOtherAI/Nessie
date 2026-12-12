@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -130,11 +131,11 @@ export const registerTaskRoutes = (
 
   registerTaskPriorityRoute(app, deps)
 
-  app.get('/api/tasks', async (request, reply) => {
+  app.get('/api/v1/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = request.query as Record<string, string | undefined>
+    const query = scalarQuery.parse(request.query)
     const statusFilter = TaskStatusSchema.safeParse(query['status'])
     const projectFilter = ProjectIdSchema.safeParse(query['project'])
     // Unlike the loose filters above, an explicit id list that does not parse
@@ -171,7 +172,7 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.array().parse(tasks))
   })
 
-  app.get('/api/tasks/assignees', async (request, reply) => {
+  app.get('/api/v1/tasks/assignees', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -189,9 +190,9 @@ export const registerTaskRoutes = (
 
   // The person's ticket list with filters, over the same bounded,
   // visibility-aware query the assistant uses; text is the shared ticket
-  // matcher's. Ranked search across kinds is `GET /api/search`. It is not
+  // matcher's. Ranked search across kinds is `GET /api/v1/messaging/search`. It is not
   // narrowed by the project selected in the current session.
-  app.get('/api/tasks/search', async (request, reply) => {
+  app.get('/api/v1/tasks/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -228,7 +229,7 @@ export const registerTaskRoutes = (
   })
 
   // Archive from the board's explicit, entitled project only.
-  app.post('/api/tasks/archive-done', async (request, reply) => {
+  app.post('/api/v1/tasks/archive-done', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -259,7 +260,7 @@ export const registerTaskRoutes = (
     return createApiResponse(result)
   })
 
-  app.post('/api/tasks', async (request, reply) => {
+  app.post('/api/v1/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -315,11 +316,11 @@ export const registerTaskRoutes = (
     return reply.code(201).send(createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result))))
   })
 
-  app.get('/api/tasks/:taskId', async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const task = await getTaskDetail(
       prisma,
       taskId,
@@ -338,12 +339,12 @@ export const registerTaskRoutes = (
   })
 
 
-  app.post('/api/tasks/:taskId/assign', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/assign', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(AssignTaskBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
@@ -372,12 +373,12 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.post('/api/tasks/:taskId/move', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/move', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(MoveTaskBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
@@ -420,12 +421,12 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.post('/api/tasks/:taskId/iteration', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/iteration', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(SetTaskIterationBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
@@ -448,12 +449,12 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.patch('/api/tasks/:taskId', async (request, reply) => {
+  app.patch('/api/v1/tasks/:taskId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(UpdateTaskBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
@@ -506,12 +507,12 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.post('/api/tasks/:taskId/transition', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/transition', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(TransitionTaskBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply

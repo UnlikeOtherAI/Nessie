@@ -321,7 +321,7 @@ const openStream = async (options: {
     },
   } as never, {})
   const address = await app.listen({ port: 0, host: '127.0.0.1' })
-  const socket = new WebSocket(address.replace(/^http/, 'ws') + `/api/voice/sessions/${sessionRow.id}/stream`)
+  const socket = new WebSocket(address.replace(/^http/, 'ws') + `/api/v1/messaging/voice/sessions/${sessionRow.id}/stream`)
   const next = async () => {
     const [event] = await once(socket, 'message') as [MessageEvent]
     return JSON.parse(String(event.data)) as Record<string, unknown>

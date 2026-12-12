@@ -20,7 +20,7 @@ export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, 
 ): void => {
   const { prisma, fileService } = deps
 
-  app.post('/api/email-media/check', async (request, reply) => {
+  app.post('/api/v1/comms/email-media/check', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -36,7 +36,7 @@ export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, 
     return createApiResponse(EmailMediaCheckSchema.parse(check))
   })
 
-  app.post('/api/email-media/link-preview', async (request, reply) => {
+  app.post('/api/v1/comms/email-media/link-preview', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

@@ -57,7 +57,7 @@ export const createdConversationCases = async (harness) => {
     await tellDesigner(page)
     await page.getByText(/^I chose Medium/).waitFor({ timeout: SETTLE_MS })
     await pressHeaderAction(page, 'Create agent')
-    await waitForWrites(page, '/api/agents', 1)
+    await waitForWrites(page, '/api/v1/agents', 1)
     if (fail) {
       await page.getByRole('alert').filter({ hasText: 'Delivery Helper was created' }).waitFor()
       assert.equal(await page.getByTestId('navigation-created-agent').count(), 0)
@@ -69,7 +69,7 @@ export const createdConversationCases = async (harness) => {
     }
     await page.getByTestId('agent-session-home').waitFor({ timeout: SETTLE_MS })
     assert.match(await page.evaluate(() => window.__agentSetupRouter.state.location.pathname), /^\/channels\/[^/]+$/)
-    assert.equal((await writesTo(page, '/api/agents', 'POST')).length, 1, 'retry never creates another agent')
+    assert.equal((await writesTo(page, '/api/v1/agents', 'POST')).length, 1, 'retry never creates another agent')
     assert.equal(await page.evaluate(() => window.__modelAccountFixture.conversationAttempts), fail ? 2 : 1)
     assert.equal(await page.getByTestId('navigation-created-agent').count(), 0)
     await harness.shoot(page, fail ? 'created-conversation-recovered' : 'created-conversation')
@@ -171,7 +171,7 @@ const create = async (harness) => {
       await harness.shoot(page, 'new-advanced-filled')
     }
     await pressHeaderAction(page, 'Create agent')
-    const [created] = await waitForWrites(page, '/api/agents', 1)
+    const [created] = await waitForWrites(page, '/api/v1/agents', 1)
     assert.equal(created.method, 'POST')
     assert.equal(created.body.modelTier, 'high')
     assert.equal('model' in created.body, false, 'a level is posted without a model')

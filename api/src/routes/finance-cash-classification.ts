@@ -8,8 +8,8 @@ import { saveCashClassificationChange } from '../services/finance-cash/classific
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'
 
-const labels = '/api/finance/cash/labels'
-const classification = '/api/finance/cash/transactions/:id/classification'
+const labels = '/api/v1/finance/cash/labels'
+const classification = '/api/v1/finance/cash/transactions/:id/classification'
 const empty = z.object({}).strict()
 
 export function registerFinanceCashClassificationRoutes(app: FastifyInstance, deps: RouteDeps) {

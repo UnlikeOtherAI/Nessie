@@ -103,7 +103,7 @@ type HealthRow = { key: keyof Installation['domain']['health']['rows']; endpoint
 const healthRows: HealthRow[] = [
   { endpoint: 'GET /api/health', key: 'alive' },
   { endpoint: 'GET /api/health/ready', key: 'ready' },
-  { endpoint: 'GET /api/ops/health', key: 'ops' },
+  { endpoint: 'GET /api/v1/billing-platform/ops/health', key: 'ops' },
 ]
 
 const Domain = ({ copy }: { copy: Installation['domain'] }) => (

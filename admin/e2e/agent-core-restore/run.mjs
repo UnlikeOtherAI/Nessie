@@ -131,21 +131,21 @@ try {
         return json({ avatarAttachmentId: agentId, avatarBackgroundColor: '#D5E8FA' })
       }
       if (path.endsWith('/store')) return json({ listing: null, openVersion: null, origin: null })
-      if (path === '/api/voice/telephone/models') return json({ protocolVersion: '1', models: [], unavailable: [] })
+      if (path === '/api/v1/agents/voice/telephone/models') return json({ protocolVersion: '1', models: [], unavailable: [] })
       if (path.endsWith('/telephone-voice')) return json({ enabled: false, provider: null, model: null, voice: null })
-      if (path === `/api/agents/${agentId}/docs`) {
+      if (path === `/api/v1/agents/${agentId}/docs`) {
         if (holdRead) await new Promise(done => { releaseRead = done })
         if (failRead) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } })
         const result = await wire.inject({ url: path })
         return route.fulfill({ status: result.statusCode, contentType: 'application/json', body: result.body })
       }
-      if (path === `/api/agents/${agentId}/core-documents/restore`) {
+      if (path === `/api/v1/agents/${agentId}/core-documents/restore`) {
         if (holdRestore) await new Promise(done => { releaseRestore = done })
         if (failRestore) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } })
         const result = await wire.inject({ url: path, method: 'POST', payload: route.request().postDataJSON() })
         return route.fulfill({ status: result.statusCode, contentType: 'application/json', body: result.body })
       }
-      if (path === `/api/agents/${agentId}`) {
+      if (path === `/api/v1/agents/${agentId}`) {
         if (route.request().method() === 'PUT') {
           const input = route.request().postDataJSON(); updates.push(input)
           if (input.systemPrompt !== undefined || input.speakingStyle !== undefined || input.instructionsVersion) {
@@ -157,7 +157,7 @@ try {
         }
         return json({ ...visibleRecord, name: (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).name })
       }
-      if (path === '/api/agents') return json([visibleRecord])
+      if (path === '/api/v1/agents') return json([visibleRecord])
       if (path.includes('/model-funding')) return json({ current: null, version: null, canRevoke: false, options: [] })
       if (path.endsWith('/triggers') || path.endsWith('/triggers/activity') || path.endsWith('/trigger-sources')) return json([])
       if (path.endsWith('/status')) return json({ agentId, status: 'idle', since: stamp, activeSubAgents: [], lastActivityAt: stamp })
@@ -172,7 +172,7 @@ try {
       if (path.endsWith('/specialists')) return json({ rootAgentId: agentId, revision: agentId,
         nodes: [{ agentId, name: record.name, role: record.role, provider: null, model: null,
           status: 'idle', canEdit: false }], edges: [], assignments: [], jobs: [], canEdit: false, truncated: false })
-      if (path === '/api/integrations/products/deep-crm/agent-tools') return json({
+      if (path === '/api/v1/integrations/products/deep-crm/agent-tools') return json({
         agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true, teams: [] })
       if (path.endsWith('/activity')) return json({ agentId, status: 'idle', recentToolCalls: [], subAgents: [] })
       if (path.endsWith('/children')) return json([])
@@ -181,9 +181,9 @@ try {
       if (path.endsWith('/conversations') || path.endsWith('/conversation-summaries')) {
         return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
       }
-      if (path.includes('/models') || path === '/api/tools' || path === '/api/mcp/tools') return json([])
-      if (path === '/api/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
-      if (path === '/api/settings/scoped') return json({ settings: [] })
+      if (path.includes('/models') || path === '/api/v1/integrations/tools' || path === '/api/v1/integrations/mcp/tools') return json([])
+      if (path === '/api/v1/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
+      if (path === '/api/v1/workflows/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
       return route.fallback()
     })

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { CredentialStore } from '@nessie/dashboard'
@@ -50,12 +51,12 @@ export const registerBrowserCloudControlRoutes = (
  * before each gesture; holding it also makes the *agent* stand down, because
  * every browser verb is refused while it is held.
  */
-app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
+app.post('/api/v1/executors/browser-sessions/:sessionId/control', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
   if (!requireUserActor(actorContext, reply)) return reply
 
-  const { sessionId } = request.params as { sessionId: string }
+  const { sessionId } = routeParams(request.params, 'sessionId')
   const session = await loadViewableSession(prisma, { actorContext, sessionId })
   if (!session) {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
@@ -119,12 +120,12 @@ app.post('/api/browser-sessions/:sessionId/control', async (request, reply) => {
   return createApiResponse({ controlling: true })
 })
 
-app.delete('/api/browser-sessions/:sessionId/control', async (request, reply) => {
+app.delete('/api/v1/executors/browser-sessions/:sessionId/control', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
   if (!requireUserActor(actorContext, reply)) return reply
 
-  const { sessionId } = request.params as { sessionId: string }
+  const { sessionId } = routeParams(request.params, 'sessionId')
   // Only the holder may hand back, so a bystander cannot yank the controls
   // out from under somebody mid-sign-in.
   const released = await releaseSessionControl(prisma, {
@@ -160,14 +161,14 @@ app.delete('/api/browser-sessions/:sessionId/control', async (request, reply) =>
  * Resize one live session without changing a durable store's window: the
  * person's direct session.
  */
-app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => {
+app.post('/api/v1/executors/browser-sessions/:sessionId/viewport', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
   if (!requireUserActor(actorContext, reply)) return reply
   const viewport = parseInput(SetCloudBrowserSessionViewportBodySchema, request.body, reply)
   if (!viewport) return reply
 
-  const { sessionId } = request.params as { sessionId: string }
+  const { sessionId } = routeParams(request.params, 'sessionId')
   const session = await loadViewableSession(prisma, { actorContext, sessionId })
   if (!session || session.agentId !== null
     || !session.canControl || !session.controlLeaseActive
@@ -225,12 +226,12 @@ app.post('/api/browser-sessions/:sessionId/viewport', async (request, reply) => 
  * best effort: the override is a page-level one, and a provider that refuses
  * it must not lose the reader their setting.
  */
-app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (request, reply) => {
+app.post('/api/v1/executors/threads/:threadId/agents/:agentId/browser/viewport', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
   if (!requireUserActor(actorContext, reply)) return reply
 
-  const { threadId, agentId } = request.params as { threadId: string; agentId: string }
+  const { threadId, agentId } = routeParams(request.params, 'threadId', 'agentId')
   const organizationId = actorContext.tenant.organizationId
   const viewport = parseInput(SetAgentBrowserViewportBodySchema, request.body, reply)
   if (!viewport) return reply
@@ -339,12 +340,12 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
  * capped at `startedAt + ttlMs`, so pressing it forever cannot outlive the
  * hard limit.
  */
-app.post('/api/browser-sessions/:sessionId/continue', async (request, reply) => {
+app.post('/api/v1/executors/browser-sessions/:sessionId/continue', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
   if (!requireUserActor(actorContext, reply)) return reply
 
-  const { sessionId } = request.params as { sessionId: string }
+  const { sessionId } = routeParams(request.params, 'sessionId')
   const session = await loadViewableSession(prisma, { actorContext, sessionId })
   if (!session) {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')
@@ -390,12 +391,12 @@ app.post('/api/browser-sessions/:sessionId/continue', async (request, reply) => 
  * its dispatch lock rather than this request driving an asynchronously
  * attached CDP target.
  */
-app.post('/api/browser-sessions/:sessionId/home', async (request, reply) => {
+app.post('/api/v1/executors/browser-sessions/:sessionId/home', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
   if (!requireUserActor(actorContext, reply)) return reply
 
-  const { sessionId } = request.params as { sessionId: string }
+  const { sessionId } = routeParams(request.params, 'sessionId')
   const session = await loadViewableSession(prisma, { actorContext, sessionId })
   if (!session) {
     sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')

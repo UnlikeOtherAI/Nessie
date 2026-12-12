@@ -199,10 +199,10 @@ dbTest('the thread endpoint explains scoped card facts and coalesces calls for c
   }
   const app = makeApp()
   const replica = makeApp()
-  const messageUrl = `/api/threads/${threadId}/messages/${messageId}`
+  const messageUrl = `/api/v1/messaging/threads/${threadId}/messages/${messageId}`
   const readMessage = () => app.inject({ method: 'GET', url: messageUrl })
   const ask = (server = app, locale = 'en-GB', id = messageId) => server.inject({
-    method: 'POST', url: `/api/threads/${threadId}/messages/${id}/card-text`, payload: { locale },
+    method: 'POST', url: `/api/v1/messaging/threads/${threadId}/messages/${id}/card-text`, payload: { locale },
   })
 
   const readable = await readMessage()
@@ -249,7 +249,7 @@ dbTest('the thread endpoint explains scoped card facts and coalesces calls for c
   assert.equal((await ask(app, 'en', randomUUID())).statusCode, 404)
   assert.equal((await ask(app, 'not a language')).statusCode, 400)
   assert.equal((await app.inject({
-    method: 'POST', url: `/api/threads/${threadId}/messages/${messageId}/card-text`,
+    method: 'POST', url: `/api/v1/messaging/threads/${threadId}/messages/${messageId}/card-text`,
     payload: { locale: 'en-GB', prompt: 'unrelated text' },
   })).statusCode, 400)
   assert.equal(requests.length, 1)

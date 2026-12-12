@@ -194,7 +194,7 @@ channelTest('paired email channels share mailbox activation, grants and activity
   const added = await call('channel_email_add', { mailboxConnectionId: mailbox.id })
   assert.equal(added.failed, false, JSON.stringify(added.data))
   const { id: endpointId } = added.data
-  const path = `/api/comms/endpoints/${endpointId}`
+  const path = `/api/v1/comms/endpoints/${endpointId}`
   assert.equal((await call('channel_email_add', { mailboxConnectionId: mailbox.id })).data.id, endpointId)
   const detail = await call('channel_get', { endpointId })
   const { role, ...record } = detail.data
@@ -284,7 +284,7 @@ channelTest('paired email channels share mailbox activation, grants and activity
   const disconnectEmail = { endpointId: enrolled.data.id, action: 'disconnect', confirm: true }
   assert.equal((await member('channel_update', disconnectEmail)).data.code, 'NOT_FOUND')
   assert.equal((await call('channel_update', disconnectEmail)).data.disconnected, true)
-  assert.equal((await browserGet(`/api/comms/endpoints/${enrolled.data.id}`) as { status: string }).status, 'disconnected')
+  assert.equal((await browserGet(`/api/v1/comms/endpoints/${enrolled.data.id}`) as { status: string }).status, 'disconnected')
 
   const readCalls = [
     ['channel_list', {}], ['channel_get', { endpointId }], ['channel_mailboxes_list', {}],
@@ -334,7 +334,7 @@ channelTest('paired provider connections share consent, callbacks and channel st
 
   const facebook = { endpointId: f.facebookEndpointId }
   assert.equal((await call('channel_update', { ...facebook, action: 'sync', history: false })).data.queued, true)
-  const facebookPath = `/api/comms/endpoints/${f.facebookEndpointId}`
+  const facebookPath = `/api/v1/comms/endpoints/${f.facebookEndpointId}`
   assert.equal((await browserGet(facebookPath) as { syncHealthCode: string }).syncHealthCode, 'catching_up')
   const setReplies = { ...facebook, action: 'replies_set', enabled: true }
   assert.equal((await member('channel_update', setReplies)).data.code, 'NOT_FOUND')
@@ -350,7 +350,7 @@ channelTest('paired provider connections share consent, callbacks and channel st
   assert.equal((await call('channel_connect_start', imapStart)).data.formUrl,
     `${ADMIN_ORIGIN}/comms/accounts`)
   assert.equal((await readOnly('channel_connect_start', microsoftResult)).data.scope, 'clients_write')
-  const browserStart = await fetch(new URL('/api/comms/connections/microsoft/start', base), {
+  const browserStart = await fetch(new URL('/api/v1/comms/connections/microsoft/start', base), {
     method: 'POST',
     headers: { authorization: 'Bearer browser-fixture', 'content-type': 'application/json' },
     body: JSON.stringify({ loginHint: accountAddress }),
@@ -370,7 +370,7 @@ channelTest('paired provider connections share consent, callbacks and channel st
   assert.match(returned.headers.get('location') ?? '', /connected=microsoft/)
   const mailboxResult = await call('channel_connect_get', microsoftResult)
   assert.equal(mailboxResult.data.connections[0].externalUserId, accountAddress)
-  assert.deepEqual(mailboxResult.data, await browserGet('/api/comms/connections'))
+  assert.deepEqual(mailboxResult.data, await browserGet('/api/v1/comms/connections'))
   assert.deepEqual((await member('channel_connect_get', microsoftResult)).data, { connections: [] })
 
   await Promise.all([metaResult, microsoftResult].map(async args => {

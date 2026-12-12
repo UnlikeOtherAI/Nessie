@@ -137,7 +137,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   const exact = { html_url: url, number: 42, merged: true, state: 'closed', created_at: work.startedAt.toISOString(),
     merged_at: mergedAt, merge_commit_sha: 'a'.repeat(40), base: { ref: 'main', repo: { full_name: 'Acme/Engineering', id: 123 } },
     head: { sha: head }, merged_by: { id: 543 },
-    body: `Fixes [the ticket](https://nessie.works/api/tasks/${task.id})` }
+    body: `Fixes [the ticket](https://nessie.works/api/v1/tasks/${task.id})` }
   const open = { ...exact, state: 'open', merged: false, merged_at: null, merge_commit_sha: null, merged_by: null }
   let githubAnswer: unknown = open
   let checkHead = head
@@ -258,7 +258,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   assert.equal(await status(), 'in_progress', 'machine MERGED disagrees with the host')
   githubAnswer = { ...exact, base: { repo: { full_name: 'Acme/Other', id: 987 } } }
   await call('coding_session_review')
-  githubAnswer = { ...exact, body: `Fixes [another ticket](https://nessie.works/api/tasks/${randomUUID()})` }
+  githubAnswer = { ...exact, body: `Fixes [another ticket](https://nessie.works/api/v1/tasks/${randomUUID()})` }
   await call('coding_session_review')
   githubAnswer = { ...exact, created_at: new Date(0).toISOString() }
   await call('coding_session_review')

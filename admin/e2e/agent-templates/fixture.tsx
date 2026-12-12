@@ -221,12 +221,12 @@ const startCheck = (row: Row) => {
 const route = (method: string, path: string, body?: unknown): unknown => {
   if (method !== 'GET') calls.push({ body, method, path })
   if (!superAdmin) throw new ApiClientError('Platform superuser access required', 'SUPERUSER_REQUIRED', 403)
-  if (path === '/api/agent-templates') {
+  if (path === '/api/v1/agents/agent-templates') {
     const added = [...rows.keys()].filter((key) => !builtInOf(key))
     return { templates: [...BUILT_INS.map((pkg) => pkg.key), ...added].map(summaryOf) }
   }
   // What a download of one of the team's own agents would hold, for the dialog on its page.
-  if (/^\/api\/agents\/[^/]+\/package\/summary$/u.test(path)) {
+  if (/^\/api\/v1\/agents\/[^/]+\/package\/summary$/u.test(path)) {
     return {
       agents: [
         { checklists: 1, documents: 3, id: 'sales-lead', lead: true, name: 'Sales lead', picture: true, schedules: 2 },
@@ -242,7 +242,7 @@ const route = (method: string, path: string, body?: unknown): unknown => {
       skills: ['Sales method'],
     }
   }
-  const match = /^\/api\/agent-templates\/([^/]+)(?:\/(check|publish|withdraw))?$/u.exec(path)
+  const match = /^\/api\/v1\/agents\/agent-templates\/([^/]+)(?:\/(check|publish|withdraw))?$/u.exec(path)
   if (!match) throw new ApiClientError(`Unhandled fixture request: ${method} ${path}`, 'FIXTURE', 500)
   const key = decodeURIComponent(match[1]!)
   const row = rows.get(key)
@@ -308,7 +308,7 @@ window.fetch = async (input, init) => {
       },
     } })
   }
-  if (url.pathname === '/api/agent-templates/import' && init?.method === 'POST') {
+  if (url.pathname === '/api/v1/agents/agent-templates/import' && init?.method === 'POST') {
     calls.push({ method: 'POST', path: url.pathname })
     if (uploadMood === 'invalid') {
       return Response.json({ error: {
@@ -328,11 +328,11 @@ window.fetch = async (input, init) => {
       template: detailOf(SALES_TEAM.key),
     } }, { status: 201 })
   }
-  if (/^\/api\/agents\/[^/]+\/package$/u.test(url.pathname)) {
+  if (/^\/api\/v1\/agents\/[^/]+\/package$/u.test(url.pathname)) {
     calls.push({ method: 'GET', path: url.pathname })
     return new Response(new Blob(['PK']), { headers: { 'content-type': 'application/zip' } })
   }
-  if (/^\/api\/agent-templates\/[^/]+\/package$/u.test(url.pathname)) {
+  if (/^\/api\/v1\/agents\/agent-templates\/[^/]+\/package$/u.test(url.pathname)) {
     calls.push({ method: 'GET', path: url.pathname })
     return new Response(new Blob(['PK']), { headers: { 'content-type': 'application/zip' } })
   }

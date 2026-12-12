@@ -50,7 +50,7 @@ type PersonDmVisibility = {
  * Only the *row* goes when it ages out. The channel, its whole history and its
  * URL are untouched, and messaging that person again — the section's `+`, a
  * project's member row, any surface that calls `useNavigateToDm` — resolves
- * that same DM server-side (`POST /api/dm/:userId`) and brings the row back
+ * that same DM server-side (`POST /api/v1/messaging/dm/:userId`) and brings the row back
  * with everything in it. Nothing is archived and nothing is deleted.
  *
  * Two facts outrank the window, both because hiding the row would cost the
@@ -133,7 +133,7 @@ export const resolvePeopleDirectory = (
  * quiet —
  * it is where a person keeps notes to themselves, and nobody else's activity
  * ever surfaces it. Selecting the row provisions the channel if it does not
- * exist yet (`POST /api/dm/:userId` with the viewer's own id).
+ * exist yet (`POST /api/v1/messaging/dm/:userId` with the viewer's own id).
  */
 export const resolvePeopleWithConversations = (
   peopleDirectory: SidebarPerson[],

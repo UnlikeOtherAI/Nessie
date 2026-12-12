@@ -36,7 +36,7 @@ import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from './
  * - A person's working hours and time off are theirs to tell the team, so
  *   they are shown whatever the person shows of their calendar.
  *
- * One read for every reader: `GET /api/calendar/team-week` (the Calendar
+ * One read for every reader: `GET /api/v1/comms/calendar/team-week` (the Calendar
  * page) and `calendar_events_list` with `scope: 'team'` (an agent reading for
  * the person who asked) both call it as that person, so an agent never sees
  * more of anyone's week than the person would on the page.

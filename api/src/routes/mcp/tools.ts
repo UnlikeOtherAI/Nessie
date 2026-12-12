@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../../lib/request-input.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   AgentToolPolicyTargetSchema,
@@ -45,7 +46,7 @@ import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './s
  */
 
 // `toolRegistryEntryId` is intentionally NOT in the body — it comes from the
-// route param (`POST /api/mcp/tools/:toolRegistryEntryId/grants`). Including
+// route param (`POST /api/v1/integrations/mcp/tools/:toolRegistryEntryId/grants`). Including
 // it in the body schema as well caused the admin facade to 400 (E2E BUG-1)
 // because it strips the id into the URL and never sends it in the JSON body.
 //
@@ -178,16 +179,12 @@ export const registerMcpToolsRoutes = (
 ): void => {
   const { prisma, realtimeHub, requireActorContext, requireOrgAdmin } = ctx
 
-  app.get('/api/mcp/tools', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/tools', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const query = request.query as {
-      status?: string
-      source?: string
-      scopeKey?: string
-    }
+    const query = scalarQuery.parse(request.query)
     const statusParsed = query.status
       ? ToolRegistryEntryStatusSchema.safeParse(query.status)
       : null
@@ -205,7 +202,7 @@ export const registerMcpToolsRoutes = (
 
     // Builtin tools are upserted into the registry on demand; ensure they exist
     // so the canonical /admin/advanced/tools surface always lists them (the legacy
-    // /api/tools path is no longer guaranteed to run first).
+    // /api/v1/integrations/tools path is no longer guaranteed to run first).
     await Promise.all([
       ensureBuiltinToolsRegistered(prisma, actorContext.tenant.organizationId),
       ensureExecutorLogicalTools(prisma, actorContext.tenant.organizationId),
@@ -236,7 +233,7 @@ export const registerMcpToolsRoutes = (
    * never say "approve everything matching my filter", because the reviewer
    * must have had each destructive tool on screen to approve it.
    */
-  app.post('/api/mcp/tools/status', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/tools/status', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -268,7 +265,7 @@ export const registerMcpToolsRoutes = (
     }
   })
 
-  app.get('/api/mcp/tools/policy-targets', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/tools/policy-targets', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -289,7 +286,7 @@ export const registerMcpToolsRoutes = (
    * guards; a refused entry is named in `details.toolRegistryEntryId` and
    * nothing is written. Organisation-management, as the single-row route.
    */
-  app.patch('/api/mcp/tools/policy-targets/:agentId', async (request, reply) => {
+  app.patch('/api/v1/integrations/mcp/tools/policy-targets/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -315,7 +312,7 @@ export const registerMcpToolsRoutes = (
   })
 
   app.patch(
-    '/api/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId',
+    '/api/v1/integrations/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -369,12 +366,12 @@ export const registerMcpToolsRoutes = (
     },
   )
 
-  app.post('/api/mcp/tools/:toolRegistryEntryId/grants', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/tools/:toolRegistryEntryId/grants', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const { toolRegistryEntryId } = request.params as { toolRegistryEntryId: string }
+    const { toolRegistryEntryId } = routeParams(request.params, 'toolRegistryEntryId')
     const body = parseInput(CreateGrantBodySchema, request.body, reply)
     if (!body) return reply
     if (await isExecutorManagedTool(prisma, actorContext.tenant.organizationId, toolRegistryEntryId)) {
@@ -401,16 +398,13 @@ export const registerMcpToolsRoutes = (
   })
 
   app.delete(
-    '/api/mcp/tools/:toolRegistryEntryId/grants/:grantId',
+    '/api/v1/integrations/mcp/tools/:toolRegistryEntryId/grants/:grantId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       if (!requireOrgAdmin(actorContext, reply)) return reply
 
-      const { toolRegistryEntryId, grantId } = request.params as {
-        toolRegistryEntryId: string
-        grantId: string
-      }
+      const { toolRegistryEntryId, grantId } = routeParams(request.params, 'toolRegistryEntryId', 'grantId')
       if (await isExecutorManagedTool(prisma, actorContext.tenant.organizationId, toolRegistryEntryId)) {
         rejectExecutorManagedTool(reply)
         return reply

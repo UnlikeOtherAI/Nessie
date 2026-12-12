@@ -96,7 +96,7 @@ export const registerInferenceModelCatalogRoutes = (
     }),
   })
 
-  app.post('/api/inference/model-prices', async (request, reply) => {
+  app.post('/api/v1/inference/model-prices', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireOrgAdmin(actorContext, reply)) return reply
     const body = parseInput(ModelCustomerPricesRequestSchema, request.body, reply)
@@ -116,7 +116,7 @@ export const registerInferenceModelCatalogRoutes = (
     }
   })
 
-  app.get('/api/inference/model-catalog', async (request, reply) => {
+  app.get('/api/v1/inference/model-catalog', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -143,7 +143,7 @@ export const registerInferenceModelCatalogRoutes = (
     }
   })
 
-  app.patch('/api/inference/model-catalog', async (request, reply) => {
+  app.patch('/api/v1/inference/model-catalog', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -165,7 +165,7 @@ export const registerInferenceModelCatalogRoutes = (
     }
   })
 
-  app.patch('/api/inference/model-catalog/bulk', async (request, reply) => {
+  app.patch('/api/v1/inference/model-catalog/bulk', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -187,7 +187,7 @@ export const registerInferenceModelCatalogRoutes = (
     }
   })
 
-  app.post('/api/inference/models/test', async (request, reply) => {
+  app.post('/api/v1/inference/models/test', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply

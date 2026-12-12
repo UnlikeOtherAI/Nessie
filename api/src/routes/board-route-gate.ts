@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -34,7 +35,7 @@ export const createBoardRouteGate = (deps: RouteDeps) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return null
     if (!requireUserActor(actorContext, reply)) return null
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     const project = UUID.test(projectId) && (await isProjectAccessibleToActor(actorContext, projectId))
       ? await prisma.project.findFirst({
           where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
@@ -56,7 +57,7 @@ export const createBoardRouteGate = (deps: RouteDeps) => {
   ): Promise<LoadedBoard | null> => {
     const loaded = await loadProject(request, reply, options)
     if (!loaded) return null
-    const { boardId } = request.params as { boardId: string }
+    const { boardId } = routeParams(request.params, 'boardId')
     const board = UUID.test(boardId)
       ? await prisma.board.findFirst({
           where: { id: boardId, projectId: loaded.project.id },

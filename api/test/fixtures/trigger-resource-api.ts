@@ -70,7 +70,7 @@ export async function triggerResourceApi(
       if (actor.actor.roles) reply.header('x-fixture-actor-roles', JSON.stringify(actor.actor.roles))
       if (request.authenticatedWith) reply.header('x-fixture-auth', request.authenticatedWith)
     }
-    if (request.routeOptions.url === '/api/events') {
+    if (request.routeOptions.url === '/api/v1/workflows/events') {
       const body = request.body as { eventType: string; dedupeKey?: string }
       if (body.dedupeKey) reply.header('x-fixture-occurrence-key',
         publicEventOccurrenceKey(actor, body.eventType, body.dedupeKey))
@@ -131,7 +131,7 @@ export async function triggerResourceApi(
     return { authorization: `Bearer ${issued.token}` }
   }
   const postEvent = async (eventType: string, dedupeKey: string, publisher = authorId) => app.inject({
-    method: 'POST', url: '/api/events', headers: await session(publisher, 'admin'), payload: { eventType, dedupeKey },
+    method: 'POST', url: '/api/v1/workflows/events', headers: await session(publisher, 'admin'), payload: { eventType, dedupeKey },
   })
   const member = await session(scope.userId, options.role ?? 'member')
   const evidenceActors = new Map([[scope.userId, member]])
@@ -178,7 +178,7 @@ export async function triggerResourceApi(
       return { status: response.statusCode, body: response.body, requestId, principal: userId, team: scope.teamId }
     },
     async observeVersionDownload(pageId: string, versionId: string, userId = scope.userId) {
-      const path = `/api/knowledge-base/pages/${pageId}/versions/${versionId}/download`
+      const path = `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/download`
       const headers = await signedActor(userId)
       const response = await app.inject({ method: 'GET', url: path, headers: signedHeaders(headers) })
       const { requestId, signedEvidence } = observeSigned(response.headers, userId)
@@ -187,7 +187,7 @@ export async function triggerResourceApi(
     },
     async manual(triggerId: string, dedupeKey: string) {
       assert.ok(options.ordinaryManual)
-      const response = await app.inject({ method: 'POST', url: `/api/triggers/${triggerId}/fire`,
+      const response = await app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${triggerId}/fire`,
         headers: signedHeaders(member), payload: { dedupeKey } })
       assert.equal(response.statusCode, 202, response.body)
       const proof = observeSigned(response.headers, scope.userId)
@@ -229,7 +229,7 @@ export async function triggerResourceApi(
       return app.inject({ method: 'POST', url, headers: member, payload })
     },
     async createMemberGrantedPrivateSpace() {
-      const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/spaces', headers: member,
+      const response = await app.inject({ method: 'POST', url: '/api/v1/knowledge/spaces', headers: member,
         payload: { name: 'Fixture without a personal owner', visibility: 'private', memberUserIds: [authorId] } })
       assert.equal(response.statusCode, 201, response.body)
       const { id } = response.json().data
@@ -253,24 +253,24 @@ export async function triggerResourceApi(
     },
     async readMailThread(accountId: string, threadId: string) {
       assert.ok(options.mailFetch, 'A synthetic provider is required for mailbox evidence')
-      return app.inject({ method: 'GET', url: `/api/mail/accounts/gmail/${accountId}/threads/${threadId}`,
+      return app.inject({ method: 'GET', url: `/api/v1/comms/mail/accounts/gmail/${accountId}/threads/${threadId}`,
         headers: member })
     },
     async postSteer(threadId: string, content: string, userId = scope.userId) {
       const headers = userId === scope.userId ? member : await session(userId, 'member')
-      return app.inject({ method: 'POST', url: `/api/threads/${threadId}/messages`, headers, payload: { content } })
+      return app.inject({ method: 'POST', url: `/api/v1/messaging/threads/${threadId}/messages`, headers, payload: { content } })
     },
     async createPage(spaceId: string, title: string, body: string) {
-      return app.inject({ method: 'POST', url: `/api/knowledge-base/spaces/${spaceId}/pages`,
+      return app.inject({ method: 'POST', url: `/api/v1/knowledge/spaces/${spaceId}/pages`,
         headers: member, payload: { title, body } })
     },
     async publishPage(pageId: string, expectedVersionId: string) {
-      return app.inject({ method: 'POST', url: `/api/knowledge-base/pages/${pageId}/publish`,
+      return app.inject({ method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/publish`,
         headers: member, payload: { expectedVersionId } })
     },
     async checkAgentCredentialScope(pageId: string, versionId?: string) {
       // This route refuses the credential class before looking up any token.
-      const path = `/api/knowledge-base/pages/${pageId}`
+      const path = `/api/v1/knowledge/pages/${pageId}`
       const url = versionId ? `${path}/versions/${versionId}/download` : path
       const response = await app.inject({ method: 'GET', url,
         headers: { authorization: `Bearer ${AGENT_CREDENTIAL_PREFIX}${randomUUID()}` } })
@@ -279,12 +279,12 @@ export async function triggerResourceApi(
       return { status: response.statusCode, body: response.body }
     },
     async observeRead(pageId: string) {
-      const result = await authenticated('GET', '/api/knowledge-base/pages/' + pageId)
+      const result = await authenticated('GET', '/api/v1/knowledge/pages/' + pageId)
       return { ...result, pageId }
     },
-    observeItem: (setId: string, itemId: string) => authenticated('GET', `/api/task-sets/${setId}/items/${itemId}`),
-    approve: (id: string) => authenticated('POST', '/api/approvals/' + id + '/resolve', { resolution: 'approved' }),
-    restart: (id: string) => authenticated('POST', '/api/runs/' + id + '/restart'),
+    observeItem: (setId: string, itemId: string) => authenticated('GET', `/api/v1/tasks/task-sets/${setId}/items/${itemId}`),
+    approve: (id: string) => authenticated('POST', '/api/v1/workflows/approvals/' + id + '/resolve', { resolution: 'approved' }),
+    restart: (id: string) => authenticated('POST', '/api/v1/agents/runs/' + id + '/restart'),
     async read(pageId: string, text: string, allowed: boolean) {
       const response = await this.observeRead(pageId)
       assert.equal(response.status, allowed ? 200 : 403, response.body)

@@ -58,7 +58,7 @@ export const TriggerMachineAccessTicketSchema = z
   .strict()
 export type TriggerMachineAccessTicket = z.infer<typeof TriggerMachineAccessTicketSchema>
 
-/** `GET /api/triggers/:triggerId/machine-access`. */
+/** `GET /api/v1/workflows/triggers/:triggerId/machine-access`. */
 export const TriggerMachineAccessViewSchema = z
   .object({
     triggerId: uuid,
@@ -116,7 +116,7 @@ export const TriggerMachineAccessViewSchema = z
 export type TriggerMachineAccessView = z.infer<typeof TriggerMachineAccessViewSchema>
 
 /**
- * `GET /api/triggers/:triggerId/machine-access/machines`, for the author's
+ * `GET /api/v1/workflows/triggers/:triggerId/machine-access/machines`, for the author's
  * setup form: each private machine they paired, whether it can take the work,
  * and the facts the form re-checks as the author changes the options (the
  * bypass tick, the roots). The server's prepare re-checks all of it.
@@ -182,19 +182,19 @@ export const ExecutorStandingPolicyRowSchema = z
   .strict()
 export type ExecutorStandingPolicyRow = z.infer<typeof ExecutorStandingPolicyRowSchema>
 
-/** `GET /api/executors/:executorId/standing-policies`: every policy not yet ended whose pool names it. */
+/** `GET /api/v1/workflows/executors/:executorId/standing-policies`: every policy not yet ended whose pool names it. */
 export const ExecutorStandingPolicyListResponseSchema = z
   .object({ policies: z.array(ExecutorStandingPolicyRowSchema).max(100) })
   .strict()
 export type ExecutorStandingPolicyListResponse = z.infer<typeof ExecutorStandingPolicyListResponseSchema>
 
-/** `POST /api/standing-policies/:policyId/end`. */
+/** `POST /api/v1/workflows/standing-policies/:policyId/end`. */
 export const EndStandingPolicyResponseSchema = z.object({ ended: z.boolean() }).strict()
 export type EndStandingPolicyResponse = z.infer<typeof EndStandingPolicyResponseSchema>
 
 /**
  * What saving a ticket trigger did to its standing machine access, as
- * `PUT /api/triggers/:triggerId` answers it beside the trigger: an edit of a
+ * `PUT /api/v1/workflows/triggers/:triggerId` answers it beside the trigger: an edit of a
  * pinned field paused it until its author re-confirms (the fields named as the
  * card names them); lowering a limit moved the pinned terms down instead.
  */

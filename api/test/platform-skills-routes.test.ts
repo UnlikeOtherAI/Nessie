@@ -29,21 +29,21 @@ dbTest('platform management denies every draft/history doorway without the live 
     await prisma.user.createMany({ data: [operatorId, otherId].map((id) => ({
       id, email: `${id}@platform-routes.test`, displayName: id, superAdmin: id === operatorId,
     })) })
-    const created = await app.inject({ method: 'POST', url: '/api/platform-skills', payload: {
+    const created = await app.inject({ method: 'POST', url: '/api/v1/agents/platform-skills', payload: {
       slug: `route-${randomUUID()}`, name: 'Guide', description: 'Published product guide', category: 'Browser',
     } })
     assert.equal(created.statusCode, 200, created.body); skillId = created.json().data.id
-    const document = await app.inject({ method: 'POST', url: `/api/platform-skills/${skillId}/pages`,
+    const document = await app.inject({ method: 'POST', url: `/api/v1/agents/platform-skills/${skillId}/pages`,
       payload: { kind: 'document', title: 'SKILL.md', body: 'Draft instructions' } })
     assert.equal(document.statusCode, 200, document.body)
     const page = document.json().data
-    const root = `/api/platform-skills/${skillId}`, pageUrl = `${root}/pages/${page.id}`
+    const root = `/api/v1/agents/platform-skills/${skillId}`, pageUrl = `${root}/pages/${page.id}`
     const doorways = [
-      { method: 'GET', url: '/api/platform-skills' }, { method: 'GET', url: root },
-      { method: 'GET', url: '/api/platform-skills/categories' },
+      { method: 'GET', url: '/api/v1/agents/platform-skills' }, { method: 'GET', url: root },
+      { method: 'GET', url: '/api/v1/agents/platform-skills/categories' },
       { method: 'GET', url: `${root}/pages` }, { method: 'GET', url: pageUrl },
       { method: 'GET', url: `${pageUrl}/versions` },
-      { method: 'POST', url: '/api/platform-skills', payload: { slug: 'denied', name: 'No', description: 'No' } },
+      { method: 'POST', url: '/api/v1/agents/platform-skills', payload: { slug: 'denied', name: 'No', description: 'No' } },
       { method: 'PATCH', url: root, payload: { revision: 0, name: 'No' } },
       { method: 'POST', url: `${root}/pages`, payload: { kind: 'folder', title: 'No' } },
       { method: 'PATCH', url: pageUrl, payload: { revision: 0, body: 'No' } },
@@ -64,12 +64,12 @@ dbTest('platform management denies every draft/history doorway without the live 
       tenant: { organizationId: randomUUID(), projectId: randomUUID() },
       actionContext: { requestId: 'operator' } } as AuthorizedActionContext
     assert.equal((await app.inject({ url: `${root}/pages` })).statusCode, 200)
-    const categoryPage = await app.inject({ url: '/api/platform-skills/categories?limit=1' })
+    const categoryPage = await app.inject({ url: '/api/v1/agents/platform-skills/categories?limit=1' })
     assert.equal(categoryPage.statusCode, 200); assert.ok(Array.isArray(categoryPage.json().data))
-    const filtered = await app.inject({ url: '/api/platform-skills?category=Browser&limit=50' })
+    const filtered = await app.inject({ url: '/api/v1/agents/platform-skills?category=Browser&limit=50' })
     assert.equal(filtered.statusCode, 200)
     assert.ok(filtered.json().data.every((skill: { category: string }) => skill.category === 'Browser'))
-    assert.equal((await app.inject({ url: '/api/platform-skills/categories?limit=51' })).statusCode, 400)
+    assert.equal((await app.inject({ url: '/api/v1/agents/platform-skills/categories?limit=51' })).statusCode, 400)
     assert.equal((await app.inject({ method: 'POST', url: `${root}/pages`,
       payload: { kind: 'folder', title: 'folder', body: 'Folder content forbidden' } })).statusCode, 400)
     assert.equal((await app.inject({ method: 'POST', url: `${root}/pages`,

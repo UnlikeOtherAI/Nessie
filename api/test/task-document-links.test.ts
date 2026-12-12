@@ -30,7 +30,7 @@ dbTest('the ticket route gates reads and writes and refreshes other viewers afte
       projectId: h.ids.projectId, visibility: 'organization', name: 'Handbook', createdBy: h.ids.memberId } })
     const page = await provider.createPage({ organizationId: h.ids.organizationId, spaceId: space.id,
       title: 'Release guide', authorId: h.ids.memberId, authorType: 'user', createdBy: h.ids.memberId })
-    const url = `/api/knowledge-base/tasks/${h.ids.taskId}/links`
+    const url = `/api/v1/knowledge/tasks/${h.ids.taskId}/links`
     const added = await h.app.inject({ method: 'POST', url, payload: { pageId: page.id } })
     assert.equal(added.statusCode, 200, added.body)
     assert.equal(added.json().data.status, 'linked')

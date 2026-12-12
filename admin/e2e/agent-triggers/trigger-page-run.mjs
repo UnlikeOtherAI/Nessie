@@ -53,10 +53,10 @@ const editWarning = async (browser, { name, options }) => {
   // The field saves once, when it is left — not per keystroke — and Close keeps it.
   await general.blur()
   await page.waitForFunction((path) => window.__agentTriggersFixture.posted.some((entry) => entry.path === path),
-    `/api/triggers/${TRIGGER}`)
+    `/api/v1/workflows/triggers/${TRIGGER}`)
   await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await dialog.waitFor({ state: 'detached' })
-  const saves = (await posted(page)).filter((entry) => entry.path === `/api/triggers/${TRIGGER}`)
+  const saves = (await posted(page)).filter((entry) => entry.path === `/api/v1/workflows/triggers/${TRIGGER}`)
   assert.equal(saves.length, 1, `${name}: one PUT`)
   assert.equal(saves[0].body.config.instructions.general, 'Triage every ticket, then comment a plan and a test.')
   assert.equal(saves[0].body.config.limits, undefined)

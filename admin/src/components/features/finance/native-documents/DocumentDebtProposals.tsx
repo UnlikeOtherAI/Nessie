@@ -73,7 +73,7 @@ export function DocumentDebtProposals({ document, snapshot, canUse, proposalId, 
   const { ledgerId } = snapshot
   const proposals = useFinanceProposalReview({
     key: ['debt-adjustment-proposals', ledgerId, document.kind, document.id], proposalId,
-    listPath: withQueryParams('/api/finance/native/debt-adjustments/proposals', {
+    listPath: withQueryParams('/api/v1/finance/native/debt-adjustments/proposals', {
       ledgerId, documentId: document.id, documentKind: document.kind,
     }),
     schema: FinanceDebtAdjustmentProposalSchema,

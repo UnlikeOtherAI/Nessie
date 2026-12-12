@@ -179,7 +179,7 @@ test('registered alerts GET preserves row/paging/action references, including mi
   registerApiErrorHandler(app)
   registerAlertRoutes(app, { prisma, requireActorContext: () => admittedActor } as unknown as RouteDeps, wire.deps)
   try {
-    const response = await app.inject({ method: 'GET', url: '/api/alerts?includeTotal=true' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts?includeTotal=true' })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     const result = response.json<{ data: UserAlertRecord[]; meta: { total: number } }>()
@@ -191,7 +191,7 @@ test('registered alerts GET preserves row/paging/action references, including mi
     assert.equal(raw.metadata.inviteId, metadata.inviteId)
     for (const status of [403, 503]) {
       wire.setStatus(status)
-      const failed = await app.inject({ method: 'GET', url: '/api/alerts' })
+      const failed = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
       assert.equal(failed.statusCode, status, failed.body)
       assert.equal(failed.headers['cache-control'], 'private, no-store')
       assert.equal(failed.json<{ data?: unknown }>().data, undefined)
@@ -199,10 +199,10 @@ test('registered alerts GET preserves row/paging/action references, including mi
     }
     wire.setStatus(200)
     source.org.pending_invites = [{}]
-    const partial = await app.inject({ method: 'GET', url: '/api/alerts' })
+    const partial = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
     assert.equal(partial.statusCode, 503, partial.body)
     assert.equal(partial.headers['cache-control'], 'private, no-store')
     source.org.pending_invites = []
-    assert.equal((await app.inject({ method: 'GET', url: '/api/alerts' })).statusCode, 200)
+    assert.equal((await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })).statusCode, 200)
   } finally { await app.close() }
 })

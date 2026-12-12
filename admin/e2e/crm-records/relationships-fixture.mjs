@@ -60,7 +60,7 @@ export const createRelationshipsFixture = () => {
     setIdentical: value => { identical = value }, setForeignRows: value => { foreignRows = value },
     async respond(route, request) {
       const url = new URL(request.url())
-      if (url.pathname === '/api/comms/outbox/summary') return send(route, {
+      if (url.pathname === '/api/v1/comms/outbox/summary') return send(route, {
         counts: { to_review: 0, with_agent: 0, scheduled: 0, sent: 0, skipped: 0 }, requests: [],
       })
       if (url.pathname.includes('/crm-profiles/') && url.pathname.endsWith('/watch')) return send(route, { watch: null })
@@ -99,7 +99,7 @@ export const createRelationshipsFixture = () => {
         apply(body)
         return send(route, { state: 'done' })
       }
-      if (url.pathname === '/api/comms/crm-records/objects') return base.respond({ fulfill: answer => {
+      if (url.pathname === '/api/v1/comms/crm-records/objects') return base.respond({ fulfill: answer => {
         directoryReads.push(Object.fromEntries(url.searchParams))
         const body = JSON.parse(answer.body)
         const example = body.data.records[0]

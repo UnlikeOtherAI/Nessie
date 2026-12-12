@@ -10,13 +10,13 @@ let saved: AgentTriggerRecord | null = null
 
 /** Bounded reads behind the real rule editor; no model, agent or access write. */
 export const researchGet = (url: URL, trigger: AgentTriggerRecord): unknown => {
-  if (url.pathname === `/api/agents/${trigger.agentId}/triggers`) return saved ? [saved] : []
-  if (url.pathname === `/api/agents/${COORDINATOR}/triggers`) return [{ ...trigger,
+  if (url.pathname === `/api/v1/workflows/agents/${trigger.agentId}/triggers`) return saved ? [saved] : []
+  if (url.pathname === `/api/v1/workflows/agents/${COORDINATOR}/triggers`) return [{ ...trigger,
     id: '60000000-0000-4000-8000-000000000020', agentId: COORDINATOR, name: 'Review sourced research',
     config: { ...trigger.config, pickup: { assignOnPickup: true,
       columnIds: ['60000000-0000-4000-8000-000000000015'] } },
   }]
-  if (url.pathname === '/api/integrations/products/deep-crm/agent-tools') return {
+  if (url.pathname === '/api/v1/integrations/products/deep-crm/agent-tools') return {
     agentId: trigger.agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true,
     teams: [{ teamId: TEAM, teamName: 'Engineering', instanceId: '60000000-0000-4000-8000-000000000803',
       lastSyncedAt: '2026-11-10T09:00:00.000Z', counts: { tools: 2, enabled: 2, explicit: 0 },
@@ -44,13 +44,13 @@ const refuseResearchCreate = (params: URLSearchParams, attempts: number) => {
 export const researchPost = (path: string, body: Record<string, unknown>, params: URLSearchParams,
   state: { posted: Array<{ body: unknown; path: string }> }, trigger: AgentTriggerRecord) => {
   state.posted.push({ path, body })
-  if (path === `/api/triggers/${SAVED}/pause` || path === `/api/triggers/${SAVED}/resume`) {
+  if (path === `/api/v1/workflows/triggers/${SAVED}/pause` || path === `/api/v1/workflows/triggers/${SAVED}/resume`) {
     if (!saved) throw new Error('Create the fixture rule first.')
     const enabled = path.endsWith('/resume')
     saved = { ...saved, enabled, status: enabled ? 'active' : 'paused' }
     return saved
   }
-  if (path !== `/api/agents/${trigger.agentId}/triggers`) throw new Error(`Unexpected research fixture write: ${path}`)
+  if (path !== `/api/v1/workflows/agents/${trigger.agentId}/triggers`) throw new Error(`Unexpected research fixture write: ${path}`)
   refuseResearchCreate(params, state.posted.length)
   const config = body.config as Record<string, unknown>
   const pickup = config.pickup as { assignOnPickup: boolean; columns: Array<{ id: string }> }

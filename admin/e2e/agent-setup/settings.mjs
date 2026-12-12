@@ -157,7 +157,7 @@ export const telephoneVoice = async (harness) => {
     'unavailable providers cannot be selected')
   await harness.shoot(page, 'settings-telephone-voice')
   await voice.selectOption('alloy')
-  const path = `/api/agents/${(await fixtureState(page)).agent.id}/telephone-voice`
+  const path = `/api/v1/agents/${(await fixtureState(page)).agent.id}/telephone-voice`
   await expectEventually(async () => (await writesTo(page, path)).length, 1, 'voice choice saved')
   const [write] = await writesTo(page, path)
   assert.equal(write.path, path)

@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { AgentAccessScope } from '@prisma/client'
@@ -164,11 +165,11 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
 
   // --- The human's side. Ordinary authenticated routes. ----------------------
 
-  app.get('/api/mcp/agent-access/pending', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/pending', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { code } = request.query as { code?: string }
+    const { code } = scalarQuery.parse(request.query)
     if (!code) {
       sendApiError(reply, 400, 'USER_CODE_REQUIRED', 'A pairing code is required')
       return reply
@@ -210,7 +211,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     })
   })
 
-  app.post('/api/mcp/agent-access/decide', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/agent-access/decide', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -273,7 +274,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     return createApiResponse({ approved: body.approve })
   })
 
-  app.get('/api/mcp/agent-access/inheritance', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/inheritance', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user'
@@ -285,7 +286,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     return createApiResponse({ enabled })
   })
 
-  app.post('/api/mcp/agent-access/inheritance', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/agent-access/inheritance', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user'
@@ -302,7 +303,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     return createApiResponse({ enabled: user.mcpAccessInheritanceEnabled })
   })
 
-  app.get('/api/mcp/agent-access/credentials', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -341,11 +342,11 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     })
   })
 
-  app.post('/api/mcp/agent-access/credentials/:credentialId/revoke', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/agent-access/credentials/:credentialId/revoke', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { credentialId } = request.params as { credentialId: string }
+    const { credentialId } = routeParams(request.params, 'credentialId')
     // Your own, or anyone's if you run the organisation. An owner who can see a
     // live foothold and not take it back has a report, not a control — and the
     // moment an owner most needs this is the moment the person who paired it is
@@ -394,7 +395,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
    * token prefix is deliberately absent: an owner needs to know a credential
    * exists and be able to end it, not to tell two of somebody else's apart.
    */
-  app.get('/api/mcp/agent-access/org-credentials', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/org-credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply

@@ -38,7 +38,7 @@ const errorOf = (body: string) => (JSON.parse(body) as { error: { code: string; 
 
 test('a database being created is 409 with Retry-After: 2', async () => {
   const response = await appWith({ refusal: 'database_being_created' })
-    .inject({ method: 'GET', url: `/api/tables/${randomUUID()}` })
+    .inject({ method: 'GET', url: `/api/v1/tables/${randomUUID()}` })
   assert.equal(response.statusCode, 409)
   assert.equal(response.headers['retry-after'], '2')
   assert.equal(errorOf(response.body).code, 'database_being_created')
@@ -47,17 +47,17 @@ test('a database being created is 409 with Retry-After: 2', async () => {
 
 test('a database that cannot be opened is 503', async () => {
   const response = await appWith({ refusal: 'database_unavailable' })
-    .inject({ method: 'GET', url: `/api/tables/${randomUUID()}/history` })
+    .inject({ method: 'GET', url: `/api/v1/tables/${randomUUID()}/history` })
   assert.equal(response.statusCode, 503)
   assert.equal(errorOf(response.body).code, 'database_unavailable')
   assert.equal(response.headers['retry-after'], undefined)
 })
 
 test('Tables off, or no selected team, answers not_available before anything else', async () => {
-  const off = await appWith({ enabled: false }).inject({ method: 'GET', url: '/api/tables' })
+  const off = await appWith({ enabled: false }).inject({ method: 'GET', url: '/api/v1/tables' })
   assert.equal(off.statusCode, 404)
   assert.equal(errorOf(off.body).code, 'not_available')
-  const noTeam = await appWith({ teamId: undefined }).inject({ method: 'GET', url: `/api/tables/${randomUUID()}` })
+  const noTeam = await appWith({ teamId: undefined }).inject({ method: 'GET', url: `/api/v1/tables/${randomUUID()}` })
   assert.equal(noTeam.statusCode, 404)
   assert.equal(errorOf(noTeam.body).code, 'not_available')
 })

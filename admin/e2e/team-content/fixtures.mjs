@@ -54,21 +54,21 @@ export const createTeamContentFixture = () => {
       await barrier
       return json({ privateBody: 'RETIRED_A_RESPONSE' })
     }
-    if (path === '/api/projects') return json([{
+    if (path === '/api/v1/tasks/projects') return json([{
       id: team.projectId, organizationId: ids.org, name: `Project ${team.name}`, avatarEmoji: null,
       avatarAttachmentId: null, memberCount: 1, channelCount: 1, teamCount: 1, createdAt: timestamp,
     }])
-    if (path === '/api/teams') return json([{
+    if (path === '/api/v1/identity/teams') return json([{
       id: team.id, name: `Team ${team.name}`, projectId: team.projectId, projectIds: [team.projectId],
       memberCount: 1, callProvider: 'jitsi', createdAt: timestamp,
     }])
-    if (path === '/api/channels' || path === `/api/channels/${team.channelId}`) {
+    if (path === '/api/v1/messaging/channels' || path === `/api/v1/messaging/channels/${team.channelId}`) {
       const row = { ...channels[0], id: team.channelId, defaultThreadId: team.threadId,
         label: `Room ${team.name}`, projectId: team.projectId, projectName: `Project ${team.name}`,
         teamId: team.id, teamName: `Team ${team.name}` }
-      return json(path === '/api/channels' ? [row] : row)
+      return json(path === '/api/v1/messaging/channels' ? [row] : row)
     }
-    if (path.startsWith('/api/channels/') && !path.endsWith('/stream')) {
+    if (path.startsWith('/api/v1/messaging/channels/') && !path.endsWith('/stream')) {
       return route.fulfill({ status: 404, json: { error: { message: 'Room outside fixture team' } } })
     }
     if (path.endsWith('/messages') && !path.includes(team.threadId)) {
@@ -79,7 +79,7 @@ export const createTeamContentFixture = () => {
         content: `Private ${team.name} message`, createdAt: timestamp, reactions: [], agentId: null, rootMessageId: null }],
       meta: { hasMore: false, nextCursor: null, prevCursor: null },
     } })
-    if (['/api/agents', '/api/favorites', '/api/users'].includes(path)) return json([])
+    if (['/api/v1/agents', '/api/v1/messaging/favorites', '/api/v1/identity/users'].includes(path)) return json([])
     return fallback.respond(route)
   }
   return { respond, held, release: () => releaseHeld(), switches, initialToken: token(selected) }

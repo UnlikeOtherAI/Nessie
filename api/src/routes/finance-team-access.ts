@@ -11,7 +11,7 @@ import type { RouteDeps } from './types.js'
 export function registerFinanceTeamAccessRoutes(app: FastifyInstance, deps: RouteDeps,
   roster?: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'>) {
   const run = createFinanceNativeRouteBoundary(deps)
-  const path = '/api/finance/access'
+  const path = '/api/v1/finance/access'
   const empty = z.object({}).strict()
   app.get(path + '/payroll', (request, reply) => run(request, reply, false, async actor => {
     if (!parse(empty, request.query, reply)) return reply

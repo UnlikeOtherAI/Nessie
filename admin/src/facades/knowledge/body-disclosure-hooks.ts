@@ -8,14 +8,14 @@ export const usePublishedBodyDisclosure = (pageId: string, open: boolean) => {
     enabled: open,
     queryFn: async (api) =>
       KnowledgeBodyDisclosureReviewSchema.parse(
-        await api.get(`/api/knowledge-base/pages/${pageId}/project-body-disclosure`),
+        await api.get(`/api/v1/knowledge/pages/${pageId}/project-body-disclosure`),
       ),
     queryKey: knowledgeKeys.bodyDisclosure(pageId),
     staleTime: 0,
   })
   const share = useApiMutation({
     mutationFn: (api, current: KnowledgeBodyDisclosureReview) =>
-      api.post(`/api/knowledge-base/pages/${pageId}/project-body-disclosure`, {
+      api.post(`/api/v1/knowledge/pages/${pageId}/project-body-disclosure`, {
         versionId: current.versionId,
         projectId: current.projectId,
         contentHash: current.contentHash,
@@ -24,7 +24,7 @@ export const usePublishedBodyDisclosure = (pageId: string, open: boolean) => {
     onSuccess: () => { void review.refetch() },
   })
   const revoke = useApiMutation({
-    mutationFn: (api, grantId: string) => api.delete(`/api/disclosure-grants/${grantId}`),
+    mutationFn: (api, grantId: string) => api.delete(`/api/v1/workflows/disclosure-grants/${grantId}`),
     onSuccess: () => { void review.refetch() },
   })
   return { review, share, revoke }

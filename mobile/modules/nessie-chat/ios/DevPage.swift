@@ -72,7 +72,7 @@ struct DevWorkPage: View {
         .listRowInsets(EdgeInsets())
       }
       DevRead(
-        api: api, path: "/api/dev/work?view=" + view, loadingKey: "work.loading", errorKey: "work.loadError",
+        api: api, path: "/api/v1/executors/dev/work?view=" + view, loadingKey: "work.loading", errorKey: "work.loadError",
         revision: revision, every: { _ in view == "open" ? .seconds(10) : nil }
       ) { data in
         let items = data["items"].items
@@ -117,7 +117,7 @@ private struct DevFirstWork: View {
 
   var body: some View {
     DevRead(
-      api: api, path: "/api/dev/machines", loadingKey: "work.loading", errorKey: "work.loadError", every: { _ in nil }
+      api: api, path: "/api/v1/executors/dev/machines", loadingKey: "work.loading", errorKey: "work.loadError", every: { _ in nil }
     ) { data in
       if data["machines"].items.isEmpty {
         DevDoorway(navigate: navigate)

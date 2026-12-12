@@ -96,7 +96,7 @@ async function acquisitionFixture(t: test.TestContext) {
     return result.payload
   }
   const read = async (path: string, method = 'GET') => {
-    const response = await fetch(`${origin}/api/sms/${path}`, { method, headers: {
+    const response = await fetch(`${origin}/api/v1/comms/sms-administration/${path}`, { method, headers: {
       authorization: `Bearer ${fixture.ownerToken}`, origin: 'http://localhost:5455',
     } })
     const body = await response.json()
@@ -190,7 +190,7 @@ dbTest('paired SMS application and evidence routes enforce revision and scope ch
   assert.equal(submitted.status, 'pending')
   await use('application_verification_start', { applicationId, revision: submitted.revision },
     { refusal: 'HOSTED_IDENTITY_UNAVAILABLE' })
-  const refusedVerification = await app.inject({ method: 'POST', url: `/api/sms/applications/${applicationId}/verification`,
+  const refusedVerification = await app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${applicationId}/verification`,
     payload: { revision: submitted.revision }, headers: {
       authorization: `Bearer ${fixture.ownerToken}`, origin: 'http://localhost:5455',
     } })

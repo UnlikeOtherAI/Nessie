@@ -17,7 +17,7 @@ export const useTeamReplySpaces = (teamId: string, enabled = true) =>
       let cursor: string | null = null
       do {
         const page: ApiResponse<KnowledgeSpaceRecord[]> = await api.getPage(
-          withQueryParams('/api/knowledge-base/spaces', { limit: 200, cursor }),
+          withQueryParams('/api/v1/knowledge/spaces', { limit: 200, cursor }),
           KnowledgeSpaceResponseSchema.array(),
         )
         spaces.push(...page.data.filter((space) => space.teamId === teamId))
@@ -38,7 +38,7 @@ export const useSavedReplies = (spaceId: string, query: string) => {
     getNextPageParam: (page) => page.nextCursor,
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) => {
-      const response = await api.postPage<SavedReplyHit[]>('/api/knowledge-base/search', {
+      const response = await api.postPage<SavedReplyHit[]>('/api/v1/knowledge/search', {
         cursor: pageParam ?? undefined,
         labels: [SAVED_REPLY_LABEL],
         limit: 50,
@@ -62,7 +62,7 @@ export const useCreateSavedReply = () =>
       if (!input.space.canWrite || !input.space.teamId) {
         throw new Error('A writable team Knowledge space is required')
       }
-      return api.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${input.space.id}/pages`, {
+      return api.post<KnowledgePageRecord>(`/api/v1/knowledge/spaces/${input.space.id}/pages`, {
         ...input.page,
         labels: [...new Set([...(input.page.labels ?? []), SAVED_REPLY_LABEL])],
       })

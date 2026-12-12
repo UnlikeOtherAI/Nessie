@@ -42,7 +42,7 @@ test('the notice names who can read the conversation, in the interface’s words
   const api = {
     get: async (path: string) => path.endsWith('/supervision')
       ? { readableBySupervisors: readable }
-      : path === '/api/users' ? parents : {},
+      : path === '/api/v1/identity/users' ? parents : {},
   } as unknown as Parameters<typeof ApiClientProvider>[0]['client']
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)

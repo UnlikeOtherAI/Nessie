@@ -90,15 +90,15 @@ const page = (path: string) => {
   if (path.includes('/messages')) return { data: [], meta: { hasMore: false } }
   const hasMore = offset + limit < count
   const meta = { total: count, hasMore, nextCursor: hasMore ? String(offset + limit) : null, prevCursor: null }
-  if (path.startsWith('/api/threads/activity')) return {
+  if (path.startsWith('/api/v1/messaging/threads/activity')) return {
     data: { items: activity.slice(offset, offset + limit), hasMore, nextCursor: meta.nextCursor, unreadTotal: 0 }, meta,
   }
-  if (path.startsWith('/api/hubspot-sync')) return {
+  if (path.startsWith('/api/v1/comms/hubspot-sync')) return {
     data: { items: syncItems.slice(offset, offset + limit), nextCursor: meta.nextCursor }, meta,
   }
-  const all = path.startsWith('/api/feedback') ? feedback : path.startsWith('/api/agents') ? agents
-    : path.startsWith('/api/triggers') ? triggers : path.startsWith('/api/executors') ? computers
-    : path.startsWith('/api/projects') ? projects : pricing
+  const all = path.startsWith('/api/v1/billing-platform/feedback') ? feedback : path.startsWith('/api/v1/agents') ? agents
+    : path.startsWith('/api/v1/workflows/triggers') ? triggers : path.startsWith('/api/v1/executors') ? computers
+    : path.startsWith('/api/v1/tasks/projects') ? projects : pricing
   return { data: all.slice(offset, offset + limit), meta: {
     total: all.length, hasMore: offset + limit < all.length,
     nextCursor: offset + limit < all.length ? String(offset + limit) : null,
@@ -108,23 +108,23 @@ const page = (path: string) => {
 const client = {
   getPage: async (path: string) => page(path),
   get: async (path: string) => {
-    if (path.startsWith('/api/hubspot-sync/') && path.includes('/schema?')) return {
+    if (path.startsWith('/api/v1/comms/hubspot-sync/') && path.includes('/schema?')) return {
       groups: [{ group: 'contacts', deepcrm: [], hubspot: [], errorCode: null }],
     }
-    if (path.startsWith('/api/threads/') && path.includes('/messages/')) return { message: {
+    if (path.startsWith('/api/v1/messaging/threads/') && path.includes('/messages/')) return { message: {
       id: path.split('/').at(-1), role: 'user', authorId: id(900), content: 'A question for the team.',
-      createdAt: stamp, threadId: path.split('/')[3],
+      createdAt: stamp, threadId: path.split('/')[5],
     } }
-    if (path === '/api/agents' || path.startsWith('/api/agents?')) return agents
-    const sharing = /^\/api\/executors\/([^/]+)\/sharing\?/.exec(path)
+    if (path === '/api/v1/agents' || path.startsWith('/api/v1/agents?')) return agents
+    const sharing = /^\/api\/v1\/executors\/([^/]+)\/sharing\?/.exec(path)
     if (sharing) return {
       executorId: sharing[1], teamId: id(998), ownerUserId: id(900), everyone: false,
       people: [], projects: [], availablePeople: [], availableProjects: [],
     }
-    if (path === '/api/executors/folder-sync') return { computers: [] }
-    if (path === '/api/executors' || path.startsWith('/api/executors?')) return computers
-    if (path.startsWith('/api/teams')) return Array.from({ length: count }, (_, i) => ({ id: id(i), name: `Team ${i + 1}`, memberCount: i + 1 }))
-    if (path.startsWith('/api/statuses')) return [{ id: id(0), label: 'Working', emoji: '💼', activeNow: false, isActive: false, schedules: [] }]
+    if (path === '/api/v1/executors/folder-sync') return { computers: [] }
+    if (path === '/api/v1/executors' || path.startsWith('/api/v1/executors?')) return computers
+    if (path.startsWith('/api/v1/identity/teams')) return Array.from({ length: count }, (_, i) => ({ id: id(i), name: `Team ${i + 1}`, memberCount: i + 1 }))
+    if (path.startsWith('/api/v1/identity/statuses')) return [{ id: id(0), label: 'Working', emoji: '💼', activeNow: false, isActive: false, schedules: [] }]
     return []
   },
   delete: async (path: string) => {
@@ -135,7 +135,7 @@ const client = {
   },
   post: async (path: string, body: { title: string; body: string }) => {
     calls.push({ method: 'POST', path, body })
-    if (path === '/api/feedback') {
+    if (path === '/api/v1/billing-platform/feedback') {
       if (failWrite) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
       const record = { ...feedback[0]!, id: id(100), title: body.title, body: body.body, createdAt: stamp,
         status: 'saved', attachmentId: null, attachmentFilename: null, githubIssueNumber: null, githubIssueUrl: null }

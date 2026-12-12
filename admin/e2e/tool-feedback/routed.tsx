@@ -49,12 +49,12 @@ window.fetch = async (input) => {
       },
     } })
   }
-  if(url.pathname==='/api/organizations/current')return Response.json({data:{id:id(2),name:'Fixture',administration:{status:'allowed'}}})
-  if(url.pathname.startsWith('/api/ops/tool-feedback')) {
+  if(url.pathname==='/api/v1/identity/organizations/current')return Response.json({data:{id:id(2),name:'Fixture',administration:{status:'allowed'}}})
+  if(url.pathname.startsWith('/api/v1/billing-platform/ops/tool-feedback')) {
     calls.push(url.pathname+url.search)
     if(!superAdmin)return Response.json({error:{code:'FORBIDDEN',message:'Forbidden'}},{status:403})
     if(params.get('error')==='1')return Response.json({error:{code:'FAILED',message:'Unavailable'}},{status:500})
-    const reportId=url.pathname.split('/')[4]
+    const reportId=url.pathname.split('/')[6]
     if(reportId)return Response.json({data:rows.find(row=>row.id===reportId)})
     let reports=params.get('empty')==='1'?[]:[...rows]
     const anchor=url.searchParams.get('similarTo')

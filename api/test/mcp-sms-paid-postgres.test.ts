@@ -320,7 +320,7 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     const prepaidRead = { mode: 'prepaid', numberId }
     const balance = await invoke('sms_number_get', prepaidRead)
     assert.equal(balance.reservedCredits, '20')
-    const browserBalance = await loopbackFetch(`${origin}/api/sms/teams/${team.id}/numbers/${numberId}/prepaid`)
+    const browserBalance = await loopbackFetch(`${origin}/api/v1/comms/sms-administration/teams/${team.id}/numbers/${numberId}/prepaid`)
     assert.equal(browserBalance.status, 200)
     assert.deepEqual((await browserBalance.json()).data, balance)
     const input = { numberId, to, idempotencyKey: dispatchId }
@@ -333,7 +333,7 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     })).code, 'VOICE_CALL_NOT_CONNECTED')
     const history = await invoke('phone_call_history_get', { callId: dispatchId })
     assert.equal(history.id, dispatchId)
-    const browserHistory = await loopbackFetch(`${origin}/api/voice/telephone/calls/${dispatchId}/history`)
+    const browserHistory = await loopbackFetch(`${origin}/api/v1/comms/voice/telephone/calls/${dispatchId}/history`)
     assert.equal(browserHistory.status, 200)
     assert.deepEqual(await browserHistory.json(), history)
     assert.deepEqual(await invoke('phone_call_control', { action: 'end', callId: dispatchId }),
@@ -343,8 +343,8 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     assert.equal(ended.consumedCredits, '0.4')
     t.diagnostic('Configured the voice responder, read back 20 reserved credits and placed and ended one paid fixture call.')
 
-    const voicePath = `/api/agents/${agent.id}/telephone-voice`
-    const profilePath = '/api/voice/telephone/profile'
+    const voicePath = `/api/v1/agents/${agent.id}/telephone-voice`
+    const profilePath = '/api/v1/comms/voice/telephone/profile'
     const browser = async (path: string, init?: RequestInit) => {
       const response = await loopbackFetch(origin + path, init)
       const raw = await response.text()
@@ -368,7 +368,7 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
       ['telephone_profile_write', 'clients_write', removeProfile],
     ] as const) assert.equal((await invoke(name, args, limited)).scope, scope, name)
 
-    assert.deepEqual(await invoke('agent_telephone_models_list', {}), await browser('/api/voice/telephone/models'))
+    assert.deepEqual(await invoke('agent_telephone_models_list', {}), await browser('/api/v1/agents/voice/telephone/models'))
     assert.equal((await invoke('agent_config_get', { ...readVoice, agentId: randomUUID() })).code, 'AGENT_NOT_FOUND')
     assert.equal((await invoke('agent_telephone_voice_set', { ...selectVoice, voice: 'invalid' })).code, 'VOICE_MODEL_UNAVAILABLE')
     assert.equal((await invoke('agent_telephone_voice_set', selectVoice)).enabled, true)

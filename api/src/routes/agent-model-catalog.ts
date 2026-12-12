@@ -13,7 +13,7 @@ export const registerAgentModelCatalogRoutes = (
     | 'subscriptionSecrets' | 'config' | 'personDisplays' | 'uoaAssuranceResolver' | 'humanAuthority'>,
 ): void => {
   const { prisma, requireActorContext } = deps
-  app.get('/api/agents/models', async (request, reply) => {
+  app.get('/api/v1/agents/models', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -43,7 +43,7 @@ export const registerAgentModelCatalogRoutes = (
 
     // A person's own models only: their linked plans and the models on their
     // computers. The organisation's models are chosen by tier
-    // (`GET /api/inference/tiers`), never listed here as models.
+    // (`GET /api/v1/inference/tiers`), never listed here as models.
     const effectiveUserId = actorContext.actionContext.effectiveUserId ?? actorContext.actor.actorId
     const [subscriptions, localOptions] = await Promise.all([
       listSubscriptionModelOptions(prisma, {

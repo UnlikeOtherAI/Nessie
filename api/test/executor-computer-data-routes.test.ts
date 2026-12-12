@@ -21,7 +21,7 @@ dbTest('HTTP conversation negotiation preserves installed viewers and admits own
   const keys = generateKeyPairSync('ed25519')
   const sessionId = randomUUID()
   const ownerKey = 'sha256:' + 'a'.repeat(64)
-  const base = `/api/executors/${world.executorId}/coding-sessions/${sessionId}`
+  const base = `/api/v1/executors/${world.executorId}/coding-sessions/${sessionId}`
   const exchange = (extra: object, modern = true) => {
     const payload = { executorId: world.executorId, connectionEpoch: '1', observedAt: new Date().toISOString(),
       frames: [], ...(modern ? { conversationVersion: 1 } : {}), ...extra }
@@ -85,8 +85,8 @@ dbTest('HTTP conversation negotiation preserves installed viewers and admits own
     } }), 1, 'a retained share cannot replace current team membership')
     actor = world.holderContext
     assert.equal((await app.inject({ method: 'GET', url: base + '/view?conversation=2' })).statusCode, 400)
-    assert.equal((await app.inject({ method: 'GET', url: '/api/executors/not-a-uuid/monitor' })).statusCode, 400)
-    const monitor = await app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/monitor` })
+    assert.equal((await app.inject({ method: 'GET', url: '/api/v1/executors/not-a-uuid/monitor' })).statusCode, 400)
+    const monitor = await app.inject({ method: 'GET', url: `/api/v1/executors/${world.executorId}/monitor` })
     assert.equal(monitor.statusCode, 200, monitor.body)
     assert.equal(monitor.json().data.snapshot, null)
     assert.equal(monitor.headers['cache-control'], 'no-store')

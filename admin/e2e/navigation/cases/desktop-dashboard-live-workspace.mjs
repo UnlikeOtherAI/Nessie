@@ -21,7 +21,7 @@ export const desktopDashboardLiveWorkspace = {
     // uses the bounded projection contract.
     const compactProjection = page.waitForResponse((response) =>
       response.request().method() === 'GET'
-      && /\/api\/dashboard-widgets\/[^/]+\/data\?compact=true$/u.test(response.url()),
+      && /\/api\/v1\/integrations\/dashboard-widgets\/[^/]+\/data\?compact=true$/u.test(response.url()),
     )
     await gotoChannel(page, channel.id)
     await compactProjection
@@ -37,7 +37,7 @@ export const desktopDashboardLiveWorkspace = {
     await page.getByRole('complementary', { name: 'Dashboard workspace' }).waitFor({ state: 'visible' })
     frames.push(await shot(page, 'desktop-dashboard-live-workspace', '01-workspace-panel'))
 
-    await call(`/api/dashboards/${dashboard.id}/deltas`, {
+    await call(`/api/v1/integrations/dashboards/${dashboard.id}/deltas`, {
       body: {
         baseRevision: dashboard.revision,
         mutationId: '91f7d8c3-b2a1-4d90-8e6f-001122334455',

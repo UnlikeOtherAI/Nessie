@@ -106,7 +106,7 @@ dbTest('the HTTP control is owner and selected-team scoped, with no invented mod
   registerPersonalConnectionModelRoutes(app, { prisma: f.prisma, config: f.config,
     requireActorContext: () => actor, requireUserActor: () => true } as RouteDeps)
   t.after(() => app.close())
-  const url = '/api/local-inference/hosts/' + f.host.id + '/chatgpt-model'
+  const url = '/api/v1/inference/local/hosts/' + f.host.id + '/chatgpt-model'
   const payload = { expectedRevision: 0, modelName: f.terra.name, manifestDigest: f.terra.manifestDigest }
   for (const changed of [{ ...payload, modelName: 'invented-model' }, { ...payload, manifestDigest: 'e'.repeat(64) }]) {
     const response = await app.inject({ method: 'PUT', url, payload: changed })

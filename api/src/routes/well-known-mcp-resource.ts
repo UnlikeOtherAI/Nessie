@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { AgentAccessScope } from '@prisma/client'
 
@@ -62,7 +63,7 @@ export const registerWellKnownMcpResourceRoutes = (
     const origin = originOrRefuse(request, reply, config)
     if (!origin) return reply
 
-    const teamId = (request.params as { teamId?: string })?.teamId
+    const teamId = routeParams(request.params)?.teamId
     const chatgpt = request.routeOptions.url === chatgptMetadataPath
     const resourcePath = chatgpt ? CHATGPT_MCP_PATH : teamId ? `/mcp/teams/${encodeURIComponent(teamId)}` : '/mcp'
     return reply

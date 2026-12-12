@@ -52,7 +52,7 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
     books: { ...setup.books, id: BOOKS_ID_ALT },
   }]))
   const source = (path: string, suffix = '') => app.connections.find(connection =>
-    path === '/api/finance/books/connections/' + connection.id + suffix)?.id
+    path === '/api/v1/finance/books/connections/' + connection.id + suffix)?.id
   const fail = () => {
     const failures: Record<string, string> = { viewDenied: 'POLICY_VIEW_DENIED', private: 'CONNECTION_MISSING',
       missing: 'CREDENTIAL_MISSING', rejected: 'CREDENTIAL_REJECTED', inactive: 'CONNECTION_INACTIVE',
@@ -65,22 +65,22 @@ export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') 
   const client = {
     getPage: async (path: string) => {
       state.calls.push({ method: 'GET', path })
-      if (!path.startsWith('/api/policy/rules?')) throw Error('Unexpected synthetic paged GET ' + path)
+      if (!path.startsWith('/api/v1/workflows/policy/rules?')) throw Error('Unexpected synthetic paged GET ' + path)
       return { data: [], meta: { limit: 25, total: 0, hasMore: false, nextCursor: null, prevCursor: null } }
     },
     get: async (path: string) => {
       state.calls.push({ method: 'GET', path })
-      if (path === '/api/teams') return [{ id: me.context.teamId, name: 'Synthetic team' },
+      if (path === '/api/v1/identity/teams') return [{ id: me.context.teamId, name: 'Synthetic team' },
         ...(mode === 'teamHomonyms' ? [{ id: BOOKS_CONNECTION_ALT, name: 'Synthetic team' }] : [])]
-      if (path === '/api/apps/xero') return app
-      if (path === '/api/finance/proposals/' + proposal.id && mode === 'proposal') return structuredClone(proposal)
+      if (path === '/api/v1/integrations/apps/xero') return app
+      if (path === '/api/v1/finance/proposals/' + proposal.id && mode === 'proposal') return structuredClone(proposal)
       if (source(path, '/proposals')) return mode === 'proposal' && proposal.status === 'pending'
         ? [structuredClone(proposal)] : []
       const id = source(path)
       if (id) { fail(); const value = structuredClone(setups.get(id)!)
         if (readBarrier) await readBarrier
         return value }
-      if (path.startsWith('/api/finance/')) throw Error('Unexpected synthetic Finance GET ' + path)
+      if (path.startsWith('/api/v1/finance/')) throw Error('Unexpected synthetic Finance GET ' + path)
       if (path.includes('/agents')) return []
       return []
     },

@@ -58,7 +58,7 @@ const recruitOf = async (prisma: PrismaClient, key: string, teamId: string): Pro
 }
 
 /**
- * `GET /api/recruits` — each recruit offered in this team's interface, whether
+ * `GET /api/v1/agents/recruits` — each recruit offered in this team's interface, whether
  * this team has it, whether it can be hired, and by this reader.
  */
 export const listNessieRecruits = async (
@@ -106,7 +106,7 @@ export const listNessieRecruits = async (
 const recruitPortraitSummary = (key: string, style: AgentAvatarStyle) => {
   const stock = builtInStockPortrait(key, style)
   return stock
-    ? { backgroundColor: stock.backgroundColor, url: `/api/recruits/${key}/portrait?style=${stock.style.preset}` }
+    ? { backgroundColor: stock.backgroundColor, url: `/api/v1/agents/recruits/${key}/portrait?style=${stock.style.preset}` }
     : null
 }
 
@@ -140,7 +140,7 @@ const createRecruitTeam = async (
   throw nameTaken(recruit.lead.name)
 }
 
-/** `POST /api/recruits/:key/hire`. */
+/** `POST /api/v1/agents/recruits/:key/hire`. */
 export const hireNessieRecruit = async (
   prisma: PrismaClient,
   deps: NessieRecruitDeps,

@@ -117,7 +117,7 @@ export const useDesignerChat = (
   const chat = useChatStream<DesignerSendOptions>({
     initial: storedChat,
     request: (messages, sendOptions) => ({
-      path: '/api/designer/chat',
+      path: '/api/v1/agents/designer/chat',
       body: {
         messages,
         formState: {

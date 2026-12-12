@@ -11,7 +11,7 @@ import { familyConversationPath } from '../../navigation/family-paths'
  * every family screen that opens it: Home's Ask, the Helpers card's Chat and
  * a photo for the Shopping list. The conversation is the assistant's home;
  * only an assistant read that found none makes one
- * (`POST /api/personal-assistant/bootstrap`). A message is sent as the
+ * (`POST /api/v1/messaging/personal-assistant/bootstrap`). A message is sent as the
  * person's own, through the route the chat's composer uses
  * (`useSendMessageToThread`), before the chat opens, so it is there when it
  * does.

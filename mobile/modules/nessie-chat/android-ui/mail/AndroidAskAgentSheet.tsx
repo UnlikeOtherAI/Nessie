@@ -50,10 +50,10 @@ export function AndroidAskAgentSheet({
     let alive = true
     setLoading(true)
     Promise.allSettled([
-      api.get('/api/personal-assistant'),
-      api.get('/api/agents'),
-      api.get('/api/channels'),
-      api.get('/api/users'),
+      api.get('/api/v1/messaging/personal-assistant'),
+      api.get('/api/v1/agents'),
+      api.get('/api/v1/messaging/channels'),
+      api.get('/api/v1/identity/users'),
     ]).then(([paRes, agRes, chRes, usrRes]) => {
       if (!alive) return
       const pa = paRes.status === 'fulfilled' ? record(paRes.value) : {}
@@ -92,7 +92,7 @@ export function AndroidAskAgentSheet({
         latestSnippet ? `Preview: ${latestSnippet.slice(0, 280)}` : '',
         `Thread: ${reviewPath}`,
       ].filter(Boolean).join('\n')
-      const res = record(await api.request(`/api/agents/${encodeURIComponent(selectedAgentId)}/conversations`, 'POST', {
+      const res = record(await api.request(`/api/v1/agents/${encodeURIComponent(selectedAgentId)}/conversations`, 'POST', {
         ...(targetChannelId ? { channelId: targetChannelId } : {}),
         message: fullMessage,
         clientMessageId: newMailIdempotencyKey(),

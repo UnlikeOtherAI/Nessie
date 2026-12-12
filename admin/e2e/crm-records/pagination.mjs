@@ -80,7 +80,7 @@ const walk = async (browser, width) => {
     assert.equal(await business('026').count(), 0, 'A cursor from another team advanced the directory')
     const otherTeamRequest = page.waitForRequest((request) => {
       const url = new URL(request.url())
-      return url.pathname === '/api/comms/crm-records/businesses' && url.searchParams.get('teamId') === fixture.ids.otherTeam
+      return url.pathname === '/api/v1/comms/crm-records/businesses' && url.searchParams.get('teamId') === fixture.ids.otherTeam
     })
     await page.goto(`${adminUrl}${path}?team=${fixture.ids.otherTeam}&scope=${fixture.ids.team}&page=1&cursor=businesses%3A25`)
     assert.equal(new URL((await otherTeamRequest).url()).searchParams.has('cursor'), false)

@@ -111,7 +111,7 @@ struct ClientsCalendarAvailability: View {
   @MainActor private func load() async {
     do {
       let keys = [Self.visibilityKey, Self.hoursKey, Self.offKey].joined(separator: ",")
-      let reply = try await api.get("/api/settings/scoped?scope=user&keys=" + keys)
+      let reply = try await api.get("/api/v1/workflows/settings/scoped?scope=user&keys=" + keys)
       try Task.checkCancellation()
       let settings = reply["settings"].items
       func setting(_ key: String) -> ChatValue {
@@ -142,7 +142,7 @@ struct ClientsCalendarAvailability: View {
     Task { @MainActor in
       defer { busy = false }
       do {
-        try await api.get("/api/settings/scoped/" + key, "PUT", ["scope": "user", "value": value, "locked": false])
+        try await api.get("/api/v1/workflows/settings/scoped/" + key, "PUT", ["scope": "user", "value": value, "locked": false])
         guard api.isActive else { return }
         done()
         problem = nil

@@ -132,9 +132,9 @@ struct ClientsFormsEditor: View {
   }
   private func load() async {
     do {
-      async let listData = api.get("/api/comms/contact-lists")
-      async let senderData = api.get("/api/comms/newsletter/senders")
-      async let propertyData = api.get("/api/comms/newsletter/forms/properties")
+      async let listData = api.get("/api/v1/comms/contact-lists")
+      async let senderData = api.get("/api/v1/comms/newsletter/senders")
+      async let propertyData = api.get("/api/v1/comms/newsletter/forms/properties")
       let support = try await (listData, senderData, propertyData)
       try Task.checkCancellation()
       lists = support.0["lists"].items

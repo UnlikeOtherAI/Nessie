@@ -9,7 +9,7 @@ import { withUoaRosterSubjectAssertion, UoaRosterUnavailableError, type UoaRoste
 const TEAM_READ_CONCURRENCY = 4
 
 /**
- * The teams `GET /api/teams` returns: every non-system team in the caller's
+ * The teams `GET /api/v1/identity/teams` returns: every non-system team in the caller's
  * organisation, optionally narrowed to one project. Teams are organisation
  * structure (UOA's, and the switcher lists them), but their projects are team
  * content: only the selected team's row carries its project ids, and every

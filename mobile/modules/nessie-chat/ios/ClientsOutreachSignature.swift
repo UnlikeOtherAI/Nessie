@@ -17,7 +17,7 @@ struct ReachSignature: View {
     !template["bodyMarkdown"].text.isEmpty || !template["design"]["smallPrint"].text.isEmpty ||
       template["design"]["logo"] != .null || template["design"]["banner"] != .null
   }
-  var account: String { "/api/accounts/mailbox:" + endpoint["mailboxConnectionId"].text + "/signature" }
+  var account: String { "/api/v1/identity/accounts/mailbox:" + endpoint["mailboxConnectionId"].text + "/signature" }
   var body: some View {
     Group {
       if catalog["canChoose"].yes && !catalog["templates"].items.isEmpty {
@@ -64,12 +64,12 @@ struct ReachSignature: View {
   }
   @MainActor private func load() async {
     do {
-      async let info = api.get("/api/email-signature")
-      async let library = api.get("/api/email-signature/catalog")
+      async let info = api.get("/api/v1/comms/email-signature")
+      async let library = api.get("/api/v1/comms/email-signature/catalog")
       (overview, catalog) = try await (info, library)
       guard configured && !endpoint["mailboxConnectionId"].text.isEmpty else { settings = .null; return }
       async let options = api.get(account)
-      async let fields = api.get("/api/email-signature/values/" + api.userID)
+      async let fields = api.get("/api/v1/comms/email-signature/values/" + api.userID)
       async let person = api.get("/api/auth/me")
       let (opts, data, me) = try await (options, fields, person)
       try Task.checkCancellation()
@@ -84,7 +84,7 @@ struct ReachSignature: View {
     busy = true; defer { busy = false }
     do {
       let choice: Any = id.isEmpty ? NSNull() as Any : id
-      try await api.get("/api/email-signature/choice", "PUT", ["signatureId": choice])
+      try await api.get("/api/v1/comms/email-signature/choice", "PUT", ["signatureId": choice])
       await load()
     } catch { self.error = error.localizedDescription }
   }

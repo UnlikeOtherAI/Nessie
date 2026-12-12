@@ -72,28 +72,28 @@ const space = () => ({ id: spaceId, name: 'Project Documents', projectId, metada
 let refuse = new URLSearchParams(location.search).has('refuse')
 const get = async (path: string) => {
   const route = path.split('?')[0]
-  if (route === '/api/projects') return structuredClone(projects)
-  if (route === `/api/projects/${projectId}/boards`) return [board]
-  if (route === `/api/projects/${projectId}/boards/${boardId}/tasks`) return { tasks: [task()], truncated: false, epics: [] }
-  if (route === `/api/tasks/${taskId}`) return task()
-  if (route === `/api/tasks/${taskId}/work`) return { taskId, records: [], history: [], skipped: [] }
-  if (route === `/api/tasks/${taskId}/comments`) return { comments: [], total: 0, nextCursor: null }
-  if (route === `/api/dashboards/${dashboardId}`) return { ...dashboard, widgets: params.has('populated')
+  if (route === '/api/v1/tasks/projects') return structuredClone(projects)
+  if (route === `/api/v1/tasks/projects/${projectId}/boards`) return [board]
+  if (route === `/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`) return { tasks: [task()], truncated: false, epics: [] }
+  if (route === `/api/v1/tasks/${taskId}`) return task()
+  if (route === `/api/v1/tasks/${taskId}/work`) return { taskId, records: [], history: [], skipped: [] }
+  if (route === `/api/v1/tasks/${taskId}/comments`) return { comments: [], total: 0, nextCursor: null }
+  if (route === `/api/v1/integrations/dashboards/${dashboardId}`) return { ...dashboard, widgets: params.has('populated')
     ? [{ id: widgetId, dashboardId, sourceId, kind: 'stat', schemaVersion: 1, spec: definition, lockedAt: null }] : [] }
-  if (route === `/api/dashboard-widgets/${widgetId}/data`) return { widgetId, dashboardId, projectId,
+  if (route === `/api/v1/integrations/dashboard-widgets/${widgetId}/data`) return { widgetId, dashboardId, projectId,
     kind: 'stat', schemaVersion: 1, state: 'fresh', definition, fetchedAt: '2026-11-06T10:00:00Z',
     dataset: { schemaVersion: 1, fetchedAt: '2026-11-06T10:00:00Z',
       columns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }], rows: [{ value: 10 }] } }
-  if (route === `/api/projects/${projectId}/dashboards`) return [dashboard]
+  if (route === `/api/v1/tasks/projects/${projectId}/dashboards`) return [dashboard]
   if (route?.endsWith('/ticket-work')) return { cards: [], columns: [], delegatedCards: [] }
-  if (route === '/api/alerts/summary') return { assignedWork: { projects: {} }, knowledge: { projects: {} } }
-  if (route === '/api/knowledge-base/spaces') return [space()]
-  if (route === `/api/knowledge-base/spaces/${spaceId}`) return space()
-  if (route === `/api/knowledge-base/spaces/${spaceId}/pages`) return [page]
-  if (route === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) {
+  if (route === '/api/v1/messaging/alerts/summary') return { assignedWork: { projects: {} }, knowledge: { projects: {} } }
+  if (route === '/api/v1/knowledge/spaces') return [space()]
+  if (route === `/api/v1/knowledge/spaces/${spaceId}`) return space()
+  if (route === `/api/v1/knowledge/spaces/${spaceId}/pages`) return [page]
+  if (route === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) {
     return [KnowledgePageSummarySchema.parse({ ...page, latestVersion: { ...version, body: null } })]
   }
-  if (route === `/api/knowledge-base/pages/${pageId}`) return page
+  if (route === `/api/v1/knowledge/pages/${pageId}`) return page
   if (route?.endsWith('/document-triggers')) return { reviews: [], canCreate: false }
   return []
 }
@@ -101,8 +101,8 @@ const client = {
   get,
   getPage: async (path: string) => ({ data: await get(path), meta: { total: 1, hasMore: false } }),
   post: async (path: string) => {
-    if (path === '/api/alerts/clear') return { count: 0 }
-    if (path === `/api/knowledge-base/projects/${projectId}/documents`) return space()
+    if (path === '/api/v1/messaging/alerts/clear') return { count: 0 }
+    if (path === `/api/v1/knowledge/projects/${projectId}/documents`) return space()
     writes.push(path)
     if (refuse) { refuse = false; throw new Error('Fixture archive refusal') }
     const project = projects.find((item) => path.includes(item.id))

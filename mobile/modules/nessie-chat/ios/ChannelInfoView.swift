@@ -197,7 +197,7 @@ import SwiftUI
     loadingChannel = true
     defer { loadingChannel = false }
     do {
-      let detail = try await api.get("/api/channels/" + channelID)
+      let detail = try await api.get("/api/v1/messaging/channels/" + channelID)
       let fresh = detail["channel"].id.isEmpty ? detail : detail["channel"]
       if !fresh.id.isEmpty {
         channel = fresh
@@ -208,23 +208,23 @@ import SwiftUI
       if activeChannel.id.isEmpty { loadError = error.localizedDescription }
     } catch {}
     if !threadID.isEmpty && threadID != activeChannel["defaultThreadId"].text {
-      conversationRecord = try? await api.get("/api/threads/" + threadID + "/conversation")
+      conversationRecord = try? await api.get("/api/v1/agents/threads/" + threadID + "/conversation")
     }
-    if let members = try? await api.get("/api/channels/" + channelID + "/members") {
+    if let members = try? await api.get("/api/v1/messaging/channels/" + channelID + "/members") {
       memberCount = members.items.count
     }
     if !activeThreadID.isEmpty, activeChannel["systemChannelType"].text.isEmpty {
       await loadReminders(append: false)
     }
     if showsBrowserDoorway, !activeThreadID.isEmpty,
-      let sessions = try? await api.get("/api/threads/" + activeThreadID + "/browser-sessions?active=1")
+      let sessions = try? await api.get("/api/v1/executors/threads/" + activeThreadID + "/browser-sessions?active=1")
     {
       browserLive = !sessions["sessions"].items.isEmpty
     }
   }
 
   @MainActor private func loadReminders(append: Bool) async {
-    var path = "/api/threads/" + activeThreadID + "/reminders"
+    var path = "/api/v1/messaging/threads/" + activeThreadID + "/reminders"
     if append, let cursor = remindersCursor { path += "?cursor=" + cursor }
     do {
       let page = try await api.get(path)
@@ -241,7 +241,7 @@ import SwiftUI
     Task {
       defer { cancellingReminders.remove(id) }
       do {
-        try await api.get("/api/threads/" + activeThreadID + "/reminders/" + id, "DELETE")
+        try await api.get("/api/v1/messaging/threads/" + activeThreadID + "/reminders/" + id, "DELETE")
         reminders.removeAll { $0.id == id }
         remindersError = nil
       } catch {
@@ -270,7 +270,7 @@ import SwiftUI
         "description": desc.isEmpty ? NSNull() : desc,
       ]
       do {
-        let fresh = try await api.get("/api/channels/" + channelID, "PATCH", body)
+        let fresh = try await api.get("/api/v1/messaging/channels/" + channelID, "PATCH", body)
         applyUpdatedChannel(fresh)
         formNotice = L("Saved")
       } catch {
@@ -286,7 +286,7 @@ import SwiftUI
     Task {
       defer { visibilityBusy = false }
       do {
-        let fresh = try await api.get("/api/channels/" + channelID, "PATCH", ["visibility": next])
+        let fresh = try await api.get("/api/v1/messaging/channels/" + channelID, "PATCH", ["visibility": next])
         applyUpdatedChannel(fresh)
       } catch {
         formError = error.localizedDescription
@@ -301,7 +301,7 @@ import SwiftUI
     Task {
       defer { announcementBusy = false }
       do {
-        let fresh = try await api.get("/api/channels/" + channelID, "PATCH", [key: next])
+        let fresh = try await api.get("/api/v1/messaging/channels/" + channelID, "PATCH", [key: next])
         applyUpdatedChannel(fresh)
       } catch {
         formError = error.localizedDescription
@@ -313,7 +313,7 @@ import SwiftUI
     guard canManage, !lifecycleBusy else { return }
     lifecycleBusy = true
     formError = nil
-    let route = "/api/channels/" + channelID + (isArchived ? "/unarchive" : "/archive")
+    let route = "/api/v1/messaging/channels/" + channelID + (isArchived ? "/unarchive" : "/archive")
     Task {
       defer { lifecycleBusy = false }
       do {
@@ -333,7 +333,7 @@ import SwiftUI
     Task {
       defer { lifecycleBusy = false }
       do {
-        try await api.get("/api/channels/" + channelID, "DELETE")
+        try await api.get("/api/v1/messaging/channels/" + channelID, "DELETE")
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
         navigate("/channels")
       } catch {
@@ -349,8 +349,8 @@ import SwiftUI
     Task {
       defer { muteBusy = false }
       do {
-        _ = try await api.get("/api/channels/" + channelID + "/notifications", "PATCH", ["muted": next])
-        if let detail = try? await api.get("/api/channels/" + channelID) {
+        _ = try await api.get("/api/v1/messaging/channels/" + channelID + "/notifications", "PATCH", ["muted": next])
+        if let detail = try? await api.get("/api/v1/messaging/channels/" + channelID) {
           let fresh = detail["channel"].id.isEmpty ? detail : detail["channel"]
           if !fresh.id.isEmpty { applyUpdatedChannel(fresh) }
         }
@@ -365,7 +365,7 @@ import SwiftUI
   @MainActor private func loadWebhooks() async {
     guard isRoom, canManage else { return }
     do {
-      webhooks = try await api.get("/api/channels/" + channelID + "/webhooks").items
+      webhooks = try await api.get("/api/v1/messaging/channels/" + channelID + "/webhooks").items
       webhooksLoaded = true
       webhookProblem = nil
     } catch where !Task.isCancelled {
@@ -389,7 +389,7 @@ import SwiftUI
     Task {
       defer { webhookBusy = false }
       do {
-        let created = try await api.get("/api/channels/" + channelID + "/webhooks", "POST", ["name": String(name.prefix(80))])
+        let created = try await api.get("/api/v1/messaging/channels/" + channelID + "/webhooks", "POST", ["name": String(name.prefix(80))])
         newWebhookName = ""
         showRevealedWebhookURL(created["url"].text)
         await loadWebhooks()
@@ -409,7 +409,7 @@ import SwiftUI
       defer { webhookBusy = false }
       do {
         _ = try await api.get(
-          "/api/channels/" + channelID + "/webhooks/" + target.id, "PATCH",
+          "/api/v1/messaging/channels/" + channelID + "/webhooks/" + target.id, "PATCH",
           ["name": String(name.prefix(80))])
         renamingWebhook = nil
         renameWebhookText = ""
@@ -428,7 +428,7 @@ import SwiftUI
       defer { webhookBusy = false }
       do {
         let rotated = try await api.get(
-          "/api/channels/" + channelID + "/webhooks/" + target.id + "/new-url", "POST", [:])
+          "/api/v1/messaging/channels/" + channelID + "/webhooks/" + target.id + "/new-url", "POST", [:])
         showRevealedWebhookURL(rotated["url"].text)
         await loadWebhooks()
       } catch {
@@ -444,7 +444,7 @@ import SwiftUI
     Task {
       defer { webhookBusy = false }
       do {
-        try await api.get("/api/channels/" + channelID + "/webhooks/" + target.id, "DELETE")
+        try await api.get("/api/v1/messaging/channels/" + channelID + "/webhooks/" + target.id, "DELETE")
         await loadWebhooks()
       } catch {
         webhookProblem = error.localizedDescription

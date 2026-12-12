@@ -181,20 +181,20 @@ const client = {
   patch: async () => ({ ok: true }),
   get: async (path: string): Promise<unknown> => {
     const route = new URL(path, window.location.origin).pathname
-    if (route === '/api/agents') return agents
-    if (route === '/api/channels') return channels
-    if (route === '/api/tools') return tools
-    if (route === '/api/personal-assistant') return null
-    if (route === '/api/organizations/current') {
+    if (route === '/api/v1/agents') return agents
+    if (route === '/api/v1/messaging/channels') return channels
+    if (route === '/api/v1/integrations/tools') return tools
+    if (route === '/api/v1/messaging/personal-assistant') return null
+    if (route === '/api/v1/identity/organizations/current') {
       return {
         administration: { status: 'allowed' }, id: ORGANIZATION, logoAttachmentId: null, name: 'Fixture',
         nameManagedExternally: false, role: 'owner', stripImageMetadata: false,
       }
     }
-    if (route === `/api/workflow-runs/${RUN}`) {
+    if (route === `/api/v1/workflows/workflow-runs/${RUN}`) {
       return { run: { ...run, status: 'completed' }, steps: simulateRun(templates.get(lastRunTemplateId)!) }
     }
-    const template = /^\/api\/workflows\/([^/]+)$/.exec(route)
+    const template = /^\/api\/v1\/workflows\/([^/]+)$/.exec(route)
     if (template) {
       const found = templates.get(template[1]!)
       if (!found) throw notFound()
@@ -205,12 +205,12 @@ const client = {
   },
   post: async (path: string, body: Record<string, unknown>) => {
     writes.push({ body, method: 'POST', path })
-    if (path === '/api/workflows') {
+    if (path === '/api/v1/workflows') {
       const created = record(NEW_TEMPLATE, String(body.name), body.graph as WorkflowTemplateRecord['graph'], body.triggers)
       templates.set(created.id, created)
       return created
     }
-    const install = /^\/api\/workflows\/([^/]+)\/install$/.exec(path)
+    const install = /^\/api\/v1\/workflows\/([^/]+)\/install$/.exec(path)
     if (install) {
       lastRunTemplateId = install[1]!
       return {
@@ -255,7 +255,7 @@ const passThrough = window.fetch.bind(window)
 window.fetch = async (input, init) => {
   const route = new URL(requestUrl(input), window.location.origin).pathname
   if (route === '/api/auth/me') return Response.json({ data: me })
-  if (route === '/api/events/stream') {
+  if (route === '/api/v1/messaging/events/stream') {
     return new Response(new ReadableStream<Uint8Array>(), { headers: { 'content-type': 'text/event-stream' } })
   }
   return passThrough(input, init)

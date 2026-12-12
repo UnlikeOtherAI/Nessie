@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../../lib/request-input.js'
 import { prepareSavedActorAuthority } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
@@ -37,7 +38,7 @@ import { sendCommsChannelError } from './channel-error.js'
 export const parseProviderParam = (
   request: FastifyRequest,
 ): CommsProvider | null => {
-  const { provider } = request.params as { provider?: string }
+  const { provider } = routeParams(request.params)
   const parsed = CommsProviderSchema.safeParse(provider)
   return parsed.success ? parsed.data : null
 }
@@ -89,12 +90,12 @@ export const registerCommsOAuthRoutes = (
     return reply
   }
 
-  // ── GET /api/comms/providers ──────────────────────────────────────────────
+  // ── GET /api/v1/comms/providers ──────────────────────────────────────────────
   // What this deployment can actually finish. A surface that offers provider
   // buttons asks here first: `/start` can only refuse an unconfigured provider
   // after the click, and a refusal at that point is indistinguishable from a
   // fault to the person who clicked.
-  app.get('/api/comms/providers', async (request, reply) => {
+  app.get('/api/v1/comms/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     return createApiResponse(
@@ -111,8 +112,8 @@ export const registerCommsOAuthRoutes = (
     )
   })
 
-  // ── POST /api/comms/connections/:provider/start ───────────────────────────
-  app.post('/api/comms/connections/:provider/start', async (request, reply) => {
+  // ── POST /api/v1/comms/connections/:provider/start ───────────────────────────
+  app.post('/api/v1/comms/connections/:provider/start', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -141,11 +142,7 @@ export const registerCommsOAuthRoutes = (
     { config: { public: true } },
     async (request, reply) => {
       const provider = parseProviderParam(request)
-      const query = request.query as {
-        code?: string
-        state?: string
-        error?: string
-      }
+      const query = scalarQuery.parse(request.query)
       if (!provider) {
         return redirectToConnections(reply, { error: 'unknown_provider' })
       }

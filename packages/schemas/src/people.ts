@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { MemberRosterPermissions, TeamMemberRecord } from './uoa-roster.js'
 
 /**
- * The people read model, `GET /api/people[?team=<id>]`: the organisation's
+ * The people read model, `GET /api/v1/identity/people[?team=<id>]`: the organisation's
  * roster with each person's teams and role, or one team's roster.
  *
  * Two sources answer it, and the page says which (`source`), because what a

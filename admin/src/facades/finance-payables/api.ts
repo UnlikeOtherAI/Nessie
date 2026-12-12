@@ -7,7 +7,7 @@ import { buildQueryString } from '../../lib/url'
 import { submitCashOperation } from '../finance-cash/api'
 import { useScopedFinanceRead } from '../finance-shared/read'
 
-const path = '/api/finance/cash/payables'
+const path = '/api/v1/finance/cash/payables'
 
 export function useUnpaidBills(page: number, since: string, until: string) {
   const qs = buildQueryString({ page, since, until })

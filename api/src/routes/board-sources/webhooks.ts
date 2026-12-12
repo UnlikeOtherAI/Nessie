@@ -1,3 +1,4 @@
+import { routeParams } from '../../lib/request-input.js'
 import { createHash } from 'node:crypto'
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -73,7 +74,7 @@ export const registerBoardSourceWebhookRoutes = (
   )
 
   const handle = async (request: FastifyRequest, reply: FastifyReply) => {
-    const params = request.params as { provider: string; token?: string }
+    const params = routeParams(request.params, 'provider')
     const parsed = BoardSourceProviderSchema.safeParse(params.provider)
     // A 202 either way: telling an unauthenticated caller which providers this
     // deployment runs is information it has no reason to have.

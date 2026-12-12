@@ -36,7 +36,7 @@ export type NativeVoiceCallState = {
  * This is the *initial provisioning path only*: the SPA mints the voice-scoped
  * device credential on its ordinary session and passes it across the bridge
  * once. From then on the native side renews it against
- * `POST /api/voice/device-token/refresh`, because a locked phone has no
+ * `POST /api/v1/messaging/voice/device-token/refresh`, because a locked phone has no
  * foreground WebView to ask.
  */
 export type NativeVoiceCallProvisioning = {

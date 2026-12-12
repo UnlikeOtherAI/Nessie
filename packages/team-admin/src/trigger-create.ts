@@ -90,7 +90,7 @@ type CreateAgentTriggerInput = {
 }
 
 /**
- * Create a trigger on an agent. Shared by `POST /api/agents/:agentId/triggers`
+ * Create a trigger on an agent. Shared by `POST /api/v1/workflows/agents/:agentId/triggers`
  * and the personal assistant's `agent_trigger_create` tool: `launchOrigin` is a
  * trusted, caller-supplied argument in both, because only the surface holding a
  * live session can say which user and UOA team a future fire inherits.

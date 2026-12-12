@@ -52,7 +52,7 @@ databaseTest('human follow-ups retain their reviewed context and replay only for
       isJsonContentType: request => request.headers['content-type']?.startsWith('application/json') === true,
       parseHeaderValue: value => typeof value === 'string' ? value : undefined })
     const post = (payload = input, browserOrigin = origin) => app.inject({ method: 'POST',
-      url: `/api/comms/conversations/${conversationId}/outbox-drafts`, headers: { origin: browserOrigin }, payload })
+      url: `/api/v1/comms/conversations/${conversationId}/outbox-drafts`, headers: { origin: browserOrigin }, payload })
     try {
       assert.equal((await post(input, 'https://foreign.example')).statusCode, 403)
       assert.equal((await post({ ...input, inReplyToMessageId: randomUUID() })).statusCode, 409)

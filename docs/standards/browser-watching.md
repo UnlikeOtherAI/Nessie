@@ -31,7 +31,7 @@ the column is crowded out). Its dot unfolds into three lights:
 | Pop out (green) | Opens the pop-out window. Drawn only where one can be made. |
 
 The miniature holds no control socket. It reads frames through a watch-only
-canvas (`/api/browser-sessions/:id/canvas?watch=1`): one frame per 1.5 s,
+canvas (`/api/v1/executors/browser-sessions/:id/canvas?watch=1`): one frame per 1.5 s,
 no control-claim heartbeat, and every gesture refused with `WATCH_ONLY`. A
 preview left in a corner therefore never keeps a person's control alive
 after they closed the window they drove it from. Minimised, closed or

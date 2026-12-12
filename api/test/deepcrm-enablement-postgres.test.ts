@@ -55,7 +55,7 @@ const syncStateOf = async (s: DeepCrmSeed, teamId = s.teamId) => {
 }
 
 const deepCrmEntry = async (app: Awaited<ReturnType<typeof routeApp>>['app']): Promise<IntegratedProductResponse> => {
-  const response = await app.inject({ method: 'GET', url: '/api/integrations/products' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/integrations/products' })
   assert.equal(response.statusCode, 200)
   const entry = (response.json().data as IntegratedProductResponse[]).find((product) => product.slug === 'deep-crm')
   assert.ok(entry, 'the deep-crm product is listed')
@@ -73,7 +73,7 @@ withDeepCrmSeed('DeepCRM stays enabled when a legacy client tries to select HubS
     readTools: scriptedProbe(async () => freshList()) })
 
   const saved = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
   })
   assert.equal(saved.statusCode, 200, saved.body)
   assert.deepEqual(probe.calls[0]?.person, owner.actionContext.uoaIdentity)
@@ -118,7 +118,7 @@ withDeepCrmSeed('DeepCRM stays enabled when a legacy client tries to select HubS
 
   as(owner)
   const hubspot = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
     payload: { provider: 'hubspot', accessToken: 'a-hubspot-token-long-enough', dedicatedScopeConfirmed: true },
   })
   assert.equal(hubspot.statusCode, 400, hubspot.body)
@@ -141,7 +141,7 @@ withDeepCrmSeed('a DeepCRM probe that fails leaves no authority and no instance'
     }),
   })
   const saved = await app.inject({
-    method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
+    method: 'PUT', url: `/api/v1/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
   })
   assert.equal(saved.statusCode, 503)
   assert.equal(saved.json().error.code, 'CRM_UNAVAILABLE')
@@ -170,7 +170,7 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
   })
   registerIntegrationProductRoutes(app, deps, probe)
   const sync = (payload: Record<string, unknown> = {}) =>
-    app.inject({ method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload })
+    app.inject({ method: 'POST', url: '/api/v1/integrations/products/deep-crm/sync', payload })
 
   assert.equal((await deepCrmEntry(app)).crm?.state, 'not_synced')
 
@@ -250,7 +250,7 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
   const unavailable = routeApp(s, owner, { deepCrmMcpIdentity: null })
   registerIntegrationProductRoutes(unavailable.app, unavailable.deps, probe)
   const notConfigured = await unavailable.app.inject({
-    method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload: {},
+    method: 'POST', url: '/api/v1/integrations/products/deep-crm/sync', payload: {},
   })
   assert.equal(notConfigured.statusCode, 503)
   assert.equal(notConfigured.json().error.details.reason, 'not_configured')
@@ -275,7 +275,7 @@ withDeepCrmSeed('the products entry: crm only in a team, the live role, and no s
   assert.deepEqual(notSelected.crm?.viewer, { canConfigure: false, role: 'member', signedIn: true })
 
   as({ ...member, tenant: { organizationId: s.organizationId } } as typeof member)
-  assert.equal((await app.inject({ method: 'GET', url: '/api/integrations/products' })).statusCode, 403,
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/integrations/products' })).statusCode, 403,
     'a bound request cannot omit its admitted selected team')
 
   as((await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })))
@@ -283,7 +283,7 @@ withDeepCrmSeed('the products entry: crm only in a team, the live role, and no s
   assert.deepEqual(owner.crm?.viewer, { canConfigure: true, role: 'owner', signedIn: true })
 
   const toggle = await app.inject({
-    method: 'PATCH', url: '/api/integrations/products/deep-crm/team-enablement', payload: { enabled: true },
+    method: 'PATCH', url: '/api/v1/integrations/products/deep-crm/team-enablement', payload: { enabled: true },
   })
   assert.equal(toggle.statusCode, 409)
   assert.equal(toggle.json().error.code, 'DEEP_CRM_ENABLED_THROUGH_CRM_SETTINGS')
@@ -306,7 +306,7 @@ withDeepCrmSeed('the first Clients read links DeepCRM and prepares tools without
     readTools: probe,
     resolveProvider: async () => ({ ...await preparedProvider(), prepare: async () => { prepared += 1 } }),
   })
-  const read = () => app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  const read = () => app.inject({ method: 'GET', url: '/api/v1/comms/crm-authorities' })
   const first = await read()
   assert.equal(first.statusCode, 200, first.body)
   const authority = first.json().data.authorities[0]
@@ -333,7 +333,7 @@ withDeepCrmSeed('automatic CRM setup retries an outage without replacing the tea
       return freshList()
     }),
   })
-  const read = () => app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  const read = () => app.inject({ method: 'GET', url: '/api/v1/comms/crm-authorities' })
   assert.equal((await read()).statusCode, 503)
   const binding = await s.prisma.commsCrmAuthority.findFirstOrThrow({ where: { teamId: s.teamId } })
   assert.equal(await instanceOf(s), null)
@@ -350,7 +350,7 @@ withDeepCrmSeed('automatic linking never borrows an administrator or binds anoth
   registerCommsCustomerAuthorityRoutes(app, deps, {
     readTools: probe, resolveProvider: async () => { throw new Error('A member cannot provision the CRM schema') },
   })
-  const read = () => app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  const read = () => app.inject({ method: 'GET', url: '/api/v1/comms/crm-authorities' })
   const response = await read()
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(response.json().data.authorities[0]?.provider, 'deepcrm')
@@ -377,7 +377,7 @@ withDeepCrmSeed('a mapping failure keeps the saved fields readable for correctio
     } }),
     readTools: scriptedProbe(async () => { throw new Error('Invalid mappings cannot project tools') }),
   })
-  const response = await app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/comms/crm-authorities' })
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(response.json().data.authorities[0]?.displayNameAttribute, 'missing_name')
   assert.equal((await s.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })).provider, 'deepcrm')

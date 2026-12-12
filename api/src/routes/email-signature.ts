@@ -40,13 +40,13 @@ export const registerEmailSignatureRoutes = (
     return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
   }
 
-  app.get('/api/email-signature', async (request, reply) => {
+  app.get('/api/v1/comms/email-signature', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     return createApiResponse(await service.overview(actor, request.log))
   })
 
-  app.get('/api/email-signature/catalog', async (request, reply) => {
+  app.get('/api/v1/comms/email-signature/catalog', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     try {
@@ -54,7 +54,7 @@ export const registerEmailSignatureRoutes = (
     } catch (error) { return refused(reply, error) }
   })
 
-  app.post('/api/email-signature/templates', async (request, reply) => {
+  app.post('/api/v1/comms/email-signature/templates', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     const body = parseInput(CreateNamedSignatureBodySchema, request.body, reply)
@@ -65,7 +65,7 @@ export const registerEmailSignatureRoutes = (
     } catch (error) { return refused(reply, error) }
   })
 
-  app.put('/api/email-signature/templates/:signatureId', async (request, reply) => {
+  app.put('/api/v1/comms/email-signature/templates/:signatureId', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     const params = parseInput(SignatureParams, request.params, reply, 'params')
@@ -76,7 +76,7 @@ export const registerEmailSignatureRoutes = (
     } catch (error) { return refused(reply, error) }
   })
 
-  app.delete('/api/email-signature/templates/:signatureId', async (request, reply) => {
+  app.delete('/api/v1/comms/email-signature/templates/:signatureId', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     const params = parseInput(SignatureParams, request.params, reply, 'params')
@@ -87,7 +87,7 @@ export const registerEmailSignatureRoutes = (
     } catch (error) { return refused(reply, error) }
   })
 
-  app.put('/api/email-signature/choice', async (request, reply) => {
+  app.put('/api/v1/comms/email-signature/choice', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     const body = parseInput(SignatureChoiceSchema, request.body, reply)
@@ -97,7 +97,7 @@ export const registerEmailSignatureRoutes = (
     } catch (error) { return refused(reply, error) }
   })
 
-  app.put('/api/email-signature/template', async (request, reply) => {
+  app.put('/api/v1/comms/email-signature/template', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     try {
@@ -108,7 +108,7 @@ export const registerEmailSignatureRoutes = (
     } catch (error) { return refused(reply, error) }
   })
 
-  app.post('/api/email-signature/fields', async (request, reply) => {
+  app.post('/api/v1/comms/email-signature/fields', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     try {
@@ -119,7 +119,7 @@ export const registerEmailSignatureRoutes = (
     } catch (error) { return refused(reply, error) }
   })
 
-  app.patch('/api/email-signature/fields/:fieldId', async (request, reply) => {
+  app.patch('/api/v1/comms/email-signature/fields/:fieldId', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     try {
@@ -131,7 +131,7 @@ export const registerEmailSignatureRoutes = (
     } catch (error) { return refused(reply, error) }
   })
 
-  app.delete('/api/email-signature/fields/:fieldId', async (request, reply) => {
+  app.delete('/api/v1/comms/email-signature/fields/:fieldId', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     try {
@@ -144,7 +144,7 @@ export const registerEmailSignatureRoutes = (
   })
 
   for (const method of ['GET', 'PUT'] as const) {
-    app.route({ method, url: '/api/email-signature/values/:userId', handler: async (request, reply) => {
+    app.route({ method, url: '/api/v1/comms/email-signature/values/:userId', handler: async (request, reply) => {
       const actor = requirePerson(request, reply)
       if (!actor) return reply
       const params = parseInput(UserParams, request.params, reply, 'params')

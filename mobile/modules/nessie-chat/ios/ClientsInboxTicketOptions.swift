@@ -122,7 +122,7 @@ struct ClientsInboxTicketOptions: View {
     selection.board = ""
     boards = []
     guard !project.isEmpty else { return }
-    let root = "/api/projects/" + inboxSegment(project)
+    let root = "/api/v1/tasks/projects/" + inboxSegment(project)
     do {
       async let accountRows = api.get(root + "/members")
       let available = try await api.get(root + "/boards").items.filter { $0["managedSourceId"].text.isEmpty }
@@ -145,7 +145,7 @@ struct ClientsInboxTicketOptions: View {
     types = []
     labels = []
     guard !project.isEmpty, boards.contains(where: { $0.id == selection.board }) else { return }
-    let root = "/api/projects/" + inboxSegment(project) + "/boards/" + inboxSegment(selection.board)
+    let root = "/api/v1/tasks/projects/" + inboxSegment(project) + "/boards/" + inboxSegment(selection.board)
     do {
       async let typeRows = api.get(root + "/types")
       async let labelRows = api.get(root + "/labels")
@@ -162,7 +162,7 @@ struct ClientsInboxTicketOptions: View {
     guard !selection.board.isEmpty else { return }
     do {
       try await Task.sleep(for: .milliseconds(200))
-      let data = try await api.get(inboxPath("/api/tasks/search", ["boardId": selection.board,
+      let data = try await api.get(inboxPath("/api/v1/tasks/search", ["boardId": selection.board,
         "query": search.count < 2 ? "" : search, "isEpic": "true", "limit": "25"]))
       try Task.checkCancellation()
       epics = data.items

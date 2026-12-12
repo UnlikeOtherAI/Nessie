@@ -90,7 +90,7 @@ export const usePendingAgentAuthorization = (code: string) => {
   const trimmed = code.trim()
   return useApiQuery<PendingAgentAuthorization>({
     enabled: trimmed.length > 0,
-    path: `/api/mcp/agent-access/pending?code=${encodeURIComponent(trimmed)}`,
+    path: `/api/v1/integrations/mcp/agent-access/pending?code=${encodeURIComponent(trimmed)}`,
     queryKey: agentAccessKeys.pending(trimmed),
     retry: false,
     staleTime: 0,
@@ -100,7 +100,7 @@ export const usePendingAgentAuthorization = (code: string) => {
 export const usePendingAgentOAuthAuthorization = (requestId: string) =>
   useApiQuery<PendingAgentOAuthAuthorization>({
     enabled: requestId.length > 0,
-    path: `/api/mcp/agent-access/authorization?request=${encodeURIComponent(requestId)}`,
+    path: `/api/v1/integrations/mcp/agent-access/authorization?request=${encodeURIComponent(requestId)}`,
     queryKey: agentAccessKeys.authorization(requestId),
     retry: false,
     staleTime: 0,
@@ -116,14 +116,14 @@ export const useDecideAgentOAuthAuthorization = () =>
     teamAvatarConsent?: string
   }>({
     invalidate: [agentAccessKeys.credentials, agentAccessKeys.authorizationAll],
-    mutationFn: (api, input) => api.post('/api/mcp/agent-access/authorization/decide', input),
+    mutationFn: (api, input) => api.post('/api/v1/integrations/mcp/agent-access/authorization/decide', input),
     onError: (error, _vars, { queryClient }) => refreshChangedMailboxes(queryClient, error),
   })
 
 export const useAgentAuthorizationInProgress = (enabled: boolean) =>
   useApiQuery<{ requestId: string | null }>({
     enabled,
-    path: '/api/mcp/agent-access/authorization/in-progress',
+    path: '/api/v1/integrations/mcp/agent-access/authorization/in-progress',
     queryKey: agentAccessKeys.authorizationInProgress,
     retry: false,
     staleTime: 0,
@@ -137,22 +137,22 @@ export const useAgentAuthorizationTeamSteps = () => {
     skip?: string
   }>({
     invalidate: [agentAccessKeys.authorizationAll],
-    mutationFn: (api, input) => api.post('/api/mcp/agent-access/authorization/teams', input),
+    mutationFn: (api, input) => api.post('/api/v1/integrations/mcp/agent-access/authorization/teams', input),
     onError: (error, _vars, { queryClient }) => refreshChangedMailboxes(queryClient, error),
   })
   const finish = useApiMutation<AgentAuthorizationStep, string>({
     invalidate: settleKeys,
-    mutationFn: (api, requestId) => api.post('/api/mcp/agent-access/authorization/finish', { requestId }),
+    mutationFn: (api, requestId) => api.post('/api/v1/integrations/mcp/agent-access/authorization/finish', { requestId }),
   })
   const cancel = useApiMutation<AgentAuthorizationStep, string>({
     invalidate: settleKeys,
-    mutationFn: (api, requestId) => api.post('/api/mcp/agent-access/authorization/cancel', { requestId }),
+    mutationFn: (api, requestId) => api.post('/api/v1/integrations/mcp/agent-access/authorization/cancel', { requestId }),
   })
   return { addTeam, cancel, finish }
 }
 
 export const useMcpAccessInheritance = () => {
-  const path = '/api/mcp/agent-access/inheritance'
+  const path = '/api/v1/integrations/mcp/agent-access/inheritance'
   const queryKey = agentAccessKeys.credentialInheritance
   type Preference = { enabled: boolean }
   const preference = useApiQuery<Preference>({ path, queryKey })
@@ -165,14 +165,14 @@ export const useMcpAccessInheritance = () => {
 
 export const useAgentAccessCredentials = () =>
   useApiQuery<{ credentials: AgentAccessCredentialRecord[] }>({
-    path: '/api/mcp/agent-access/credentials',
+    path: '/api/v1/integrations/mcp/agent-access/credentials',
     queryKey: agentAccessKeys.credentials,
   })
 
 export const useOrgAgentAccessCredentials = (enabled: boolean) =>
   useApiQuery<{ credentials: OrgAgentAccessCredentialRecord[]; discoveryComplete?: boolean }>({
     enabled,
-    path: '/api/mcp/agent-access/org-credentials',
+    path: '/api/v1/integrations/mcp/agent-access/org-credentials',
     queryKey: agentAccessKeys.orgCredentials,
   })
 
@@ -186,14 +186,14 @@ export const useDecideAgentAuthorization = () =>
     userCode: string
   }>({
     invalidate: [agentAccessKeys.credentials, agentAccessKeys.pendingAll],
-    mutationFn: (api, input) => api.post('/api/mcp/agent-access/decide', input),
+    mutationFn: (api, input) => api.post('/api/v1/integrations/mcp/agent-access/decide', input),
     onError: (error, _vars, { queryClient }) => refreshChangedMailboxes(queryClient, error),
   })
 
 export const useRevokeAgentAccessCredential = () =>
   useApiMutation<unknown, string>({
     invalidate: [agentAccessKeys.credentials, agentAccessKeys.orgCredentials],
-    mutationFn: (api, credentialId) => api.post(`/api/mcp/agent-access/credentials/${credentialId}/revoke`),
+    mutationFn: (api, credentialId) => api.post(`/api/v1/integrations/mcp/agent-access/credentials/${credentialId}/revoke`),
   })
 
 export const useAgentAccessMailboxChoices = (input: {
@@ -204,7 +204,7 @@ export const useAgentAccessMailboxChoices = (input: {
   useApiQuery<AgentAccessMailboxChoice[]>({
     enabled: input.enabled && Boolean(input.teamId),
     gcTime: 0,
-    path: '/api/mcp/agent-access/mailboxes',
+    path: '/api/v1/integrations/mcp/agent-access/mailboxes',
     queryKey: agentAccessKeys.mailboxChoices(input.teamId ?? '', input.requestKey),
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -219,7 +219,7 @@ export const useAgentAccessCredentialMailboxes = (input: {
 }) =>
   useApiQuery<AgentAccessCredentialMailbox[]>({
     enabled: input.enabled && Boolean(input.teamId),
-    path: `/api/mcp/agent-access/credentials/${encodeURIComponent(input.credentialId)}/mailboxes`,
+    path: `/api/v1/integrations/mcp/agent-access/credentials/${encodeURIComponent(input.credentialId)}/mailboxes`,
     queryKey: agentAccessKeys.credentialMailboxes(input.credentialId, input.teamId ?? ''),
   })
 
@@ -230,5 +230,5 @@ export const useExpandProgramTeams = () =>
       agentAccessKeys.credentials,
       agentAccessKeys.credentialMailboxes(input.credentialId, input.teamId),
     ],
-    mutationFn: (api, { credentialId, ...body }) => api.post(`/api/mcp/agent-access/credentials/${credentialId}/teams`, body),
+    mutationFn: (api, { credentialId, ...body }) => api.post(`/api/v1/integrations/mcp/agent-access/credentials/${credentialId}/teams`, body),
   })

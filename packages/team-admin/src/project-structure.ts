@@ -20,7 +20,7 @@ import {
  * Project and team structure: the reads that resolve a name to an id, and the
  * writes that create one.
  *
- * `POST /api/projects` and `POST /api/teams` wrote their logic inline in the
+ * `POST /api/v1/tasks/projects` and `POST /api/v1/identity/teams` wrote their logic inline in the
  * route, so the Agent Designer had nothing to call — the worker cannot import
  * `api/src/services/*`. Rather than copy the board-column seeding and the owner
  * membership row into a second place, the operations live here and the routes
@@ -29,7 +29,7 @@ import {
  * Any active organisation member may create a project, in a team they are a
  * member of — `createProjectForUser` checks that placement itself (an
  * organisation owner or admin may place one in any team). Creating a team is
- * still an organisation-owner operation: `POST /api/teams` gates with
+ * still an organisation-owner operation: `POST /api/v1/identity/teams` gates with
  * `requireOrgAdmin` and `team_create` with `requireOrganizationAdminMember`, deliberately
  * outside `createTeamForUser` because bootstrap and team provisioning create
  * rows with no acting owner at all, so a new caller must state its own
@@ -118,7 +118,7 @@ export { projectInTeamWhere, projectOwningTeamId } from '@nessie/db'
  * it they are an explicit `ProjectMember` of, whatever that row's role. There
  * is no "every project" answer: an admin's reach is the team's own list.
  *
- * This is the predicate behind `GET /api/projects`, the task list, the board
+ * This is the predicate behind `GET /api/v1/tasks/projects`, the task list, the board
  * and the iterations routes, and — because every member of a project has equal
  * rights in it — `canModifyProject` too. It is here so the `project_list` tool
  * asks the same question rather than a second one that could answer
@@ -212,7 +212,7 @@ export const resolveProjectAccess = async (
     isMember: project.members.length > 0, isOrganizationAdmin: viewer.isOrganizationAdmin })
 }
 
-/** The list `GET /api/projects` returns, scoped by the entitlement above. */
+/** The list `GET /api/v1/tasks/projects` returns, scoped by the entitlement above. */
 export const listProjectsForUser = async (
   prisma: PrismaClient,
   viewer: ProjectViewer,
@@ -438,7 +438,7 @@ export const createTeamForUser = async (
     select: { externalOrgId: true },
   })
   if (organization?.externalOrgId) {
-    throw new UoaBoundOrganizationError('POST /api/teams/teams')
+    throw new UoaBoundOrganizationError('POST /api/v1/identity/teams/teams')
   }
   if (input.organizationWide) {
     const creator = await prisma.organizationMember.findUnique({

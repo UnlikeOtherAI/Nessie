@@ -9,7 +9,7 @@ import { isAdminRole } from '@nessie/schemas'
  * single-record `mapChannelRecord` and the batched `listChannelsForUser` — and
  * a client draws the control from whichever one it happened to read. It is a
  * different question from `canModifyChannel`: adding a *person* is any member
- * of the channel, while `POST` and `DELETE /api/agents/:agentId/bindings`
+ * of the channel, while `POST` and `DELETE /api/v1/agents/:agentId/bindings`
  * require an organisation OWNER or ADMIN who can see the channel, and never
  * apply to a system channel.
  *
@@ -60,7 +60,7 @@ export const canManageChannelAgents = async (
 }
 
 /**
- * What `POST` and `DELETE /api/agents/:agentId/bindings` need before they act:
+ * What `POST` and `DELETE /api/v1/agents/:agentId/bindings` need before they act:
  * the channel, and whether this caller may place an agent in it.
  *
  * It replaces `getChannelIfMember` at those two routes. That helper answers

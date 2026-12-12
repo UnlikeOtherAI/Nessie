@@ -62,7 +62,7 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
     return direct ?? (legacy.length === 1 ? legacy[0] : undefined)
   }
 
-  app.get('/api/comms/customers', async (request, reply) => {
+  app.get('/api/v1/comms/customers', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(ListQuery, request.query, reply, 'query')
@@ -96,7 +96,7 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
     }))
   })
 
-  app.get('/api/comms/customers/:provider/:teamId/:recordId', async (request, reply) => {
+  app.get('/api/v1/comms/customers/:provider/:teamId/:recordId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(CustomerParams, request.params, reply, 'params')
@@ -114,7 +114,7 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
     }
   })
 
-  app.get('/api/comms/customers/:provider/:teamId/:recordId/fields', async (request, reply) => {
+  app.get('/api/v1/comms/customers/:provider/:teamId/:recordId/fields', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(CustomerParams, request.params, reply, 'params')
@@ -133,7 +133,7 @@ export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: Rout
     }
   })
 
-  app.post('/api/comms/customers', async (request, reply) => {
+  app.post('/api/v1/comms/customers', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     if (!deps.requireUserActor(actor, reply) || !requireMailMutationRequest(request, reply, deps)) return reply

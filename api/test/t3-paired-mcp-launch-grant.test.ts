@@ -155,7 +155,7 @@ databaseTest('human approval sponsors exactly one registered paired T3 delivery'
   })
   registerMcpT3LaunchGrantRoutes(app, deps)
   registerMcpEndpointRoutes(app, deps)
-  const settings = `/api/mcp/agent-access/credentials/${primary.credential.id}/t3-launch-grants`
+  const settings = `/api/v1/integrations/mcp/agent-access/credentials/${primary.credential.id}/t3-launch-grants`
   const browser = { 'x-fixture-person': 'owner' }
   const approval = { routeKey: world.routeKey, environmentId: world.environmentId, agentId: world.agentId, teamId: world.teamId }
   const staffAssignment = await prisma.executorPrivateAssignment.findUniqueOrThrow({

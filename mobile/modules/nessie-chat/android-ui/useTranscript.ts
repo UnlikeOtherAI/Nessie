@@ -66,7 +66,7 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
 
   const refresh = useCallback(async (cursor?: string, signal?: AbortSignal) => {
     const request = cursor ? 0 : ++latest.current
-    const route = `/api/threads/${threadId}/messages`
+    const route = `/api/v1/messaging/threads/${threadId}/messages`
     const page = record(await api.page(transcriptPath(threadId, rootId, cursor)))
     const rows = records(page.data)
     const parentResult = rootId && !cursor ? record(await api.get(`${route}/${rootId}`)).message : undefined
@@ -100,7 +100,7 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
     if (!focused || !foreground) return
     const controller = new AbortController()
     const { signal } = controller
-    const surface = `/api/threads/${threadId}`
+    const surface = `/api/v1/messaging/threads/${threadId}`
     const report = (cause: unknown) => { if (!signal.aborted) setError(describeError(cause, fallback)) }
     const refreshAndAcknowledge = async () => {
       const rows = await refresh(undefined, signal)

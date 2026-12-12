@@ -30,7 +30,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     const errors = []
     try {
-      await context.route('**/api/finance/drafts/*/files/*', route => {
+      await context.route('**/api/v1/finance/drafts/*/files/*', route => {
         assert.equal(route.request().headers().authorization, 'Bearer attachment-viewer-fixture')
         return route.fulfill({ contentType: 'text/plain', body: 'PRIVATE_FINANCE_BODY_CANARY' })
       })

@@ -19,7 +19,7 @@ export type PricingProfile = {
   effectiveTo: string | null
 }
 
-/** The body `POST /api/ledger/tokens/pricing` takes: always the owner's own price. */
+/** The body `POST /api/v1/billing-platform/ledger/tokens/pricing` takes: always the owner's own price. */
 export type PricingInput = {
   provider: string
   modelPattern: string
@@ -119,7 +119,7 @@ export type RunStageAttempt = {
   memoryBudgetTokens?: number
 }
 
-/** Where one run's time went, stage by stage (`GET /api/ledger/runs/timing`). */
+/** Where one run's time went, stage by stage (`GET /api/v1/billing-platform/ledger/runs/timing`). */
 export type RunStageTiming = {
   version: 1
   triggerMessageAt: string

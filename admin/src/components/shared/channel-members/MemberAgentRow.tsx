@@ -40,7 +40,7 @@ type CurrentAgentRowProps = {
   agent: AgentRecord
   /**
    * `ChannelRecord.viewerCanManageAgents` — organisation owner or admin
-   * standing, which `DELETE /api/agents/:agentId/bindings/:channelId` requires.
+   * standing, which `DELETE /api/v1/agents/:agentId/bindings/:channelId` requires.
    * Only the removal is gated, and without the standing it is shown disabled:
    * everyone in the channel may see which agents are in it, and copying one is
    * its own, wider permission.
@@ -181,7 +181,7 @@ type AvailableAgentRowProps = {
   agent: AgentRecord
   /**
    * `ChannelRecord.viewerCanManageAgents` — organisation owner or admin
-   * standing, which `POST /api/agents/:agentId/bindings` requires. Without it
+   * standing, which `POST /api/v1/agents/:agentId/bindings` requires. Without it
    * the row stays, because the agent is worth seeing and copying it is a wider
    * permission, and "Add" is shown disabled with who can use it rather than
    * pressed into a 403.

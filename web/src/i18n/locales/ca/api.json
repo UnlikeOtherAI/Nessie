@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Límits de freqüència",
     "window": "Els límits són per finestra fixa i s'apliquen abans de llegir el cos de la petició. Una petició rebutjada és un <code>429</code> amb el codi <code>RATE_LIMITED</code> i una capçalera <code>Retry-After</code> en segons.",
-    "buckets": "La majoria de cubells es basen en la IP del client; els sensibles a les credencials —inici de sessió, renovació, nova prova de contrasenya, escriptures de credencials MCP— mantenen a més un comptador per compte i rebutgen quan <em>qualsevol dels dos</em> s'activa, de manera que tant una adreça que envia molts comptes com un compte atacat des de moltes adreces topen amb una paret. L'inici de sessió té per defecte 10 intents per IP i 5 per adreça de correu cada deu minuts; enviar un missatge, 60 per minut; les escriptures sota <code>/api/agents</code>, 60 per minut. Tots els llindars són configurables per desplegament, de manera que has de considerar-los els valors predeterminats enviats i no pas un contracte. Les comprovacions de salut i els fluxos en temps real estan exempts."
+    "buckets": "La majoria de cubells es basen en la IP del client; els sensibles a les credencials —inici de sessió, renovació, nova prova de contrasenya, escriptures de credencials MCP— mantenen a més un comptador per compte i rebutgen quan <em>qualsevol dels dos</em> s'activa, de manera que tant una adreça que envia molts comptes com un compte atacat des de moltes adreces topen amb una paret. L'inici de sessió té per defecte 10 intents per IP i 5 per adreça de correu cada deu minuts; enviar un missatge, 60 per minut; les escriptures sota <code>/api/v1/agents</code>, 60 per minut. Tots els llindars són configurables per desplegament, de manera que has de considerar-los els valors predeterminats enviats i no pas un contracte. Les comprovacions de salut i els fluxos en temps real estan exempts."
   },
   "realtime": {
     "heading": "Temps real",
     "intro": "Sondejar una llista és la manera equivocada de seguir una conversa. En canvi, hi ha tres punts finals de flux:",
-    "events": "<code>GET /api/events/stream</code> — esdeveniments enviats pel servidor per a tot el que la persona que ha iniciat sessió pot veure.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — esdeveniments enviats pel servidor per a un fil. Respecta <code>Last-Event-ID</code>, de manera que una reconnexió continua en lloc de tornar a començar.",
-    "activity": "<code>GET /api/activity</code> — un WebSocket que transporta el canal d'activitat.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — esdeveniments enviats pel servidor per a tot el que la persona que ha iniciat sessió pot veure.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — esdeveniments enviats pel servidor per a un fil. Respecta <code>Last-Event-ID</code>, de manera que una reconnexió continua en lloc de tornar a començar.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — un WebSocket que transporta el canal d'activitat.",
     "token": "Els navegadors no poden definir capçaleres en el handshake d'un WebSocket, de manera que la ruta WebSocket també accepta el testimoni d'accés com a paràmetre de consulta <code>?token=</code>. És l'únic lloc on un testimoni pertany a una URL; totes les altres rutes l'accepten a la capçalera."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Un missatge necessita algun <code>content</code> o almenys un fitxer adjunt pujat. Envia una <code>Idempotency-Key</code> i una petició reintentada es resol en el missatge que va crear el primer intent, en lloc de publicar una segona còpia.",
       "created": "Un missatge nou és un <code>201</code>:",
       "replay": "Una repetició amb la mateixa clau d'idempotència respon <code>200</code> amb el missatge original i un <code>pendingAgentInvites</code> buit, perquè el primer intent ja va fer els avisos i l'enviament que descriu la matriu.",
-      "refusals": "Val la pena gestionar explícitament dos rebutjos en aquesta ruta. El contingut que supera el límit de longitud del xat és un <code>413 MESSAGE_TOO_LARGE</code>, i la resposta adequada és pujar el text com a fitxer. El contingut que estructuralment sembla una credencial és un <code>422 SECRET_INTERCEPTED</code>: el servidor el rebutja abans que el missatge s'emmagatzemi, s'enviï o es registri, i la credencial pertany a <code>/api/secrets</code>."
+      "refusals": "Val la pena gestionar explícitament dos rebutjos en aquesta ruta. El contingut que supera el límit de longitud del xat és un <code>413 MESSAGE_TOO_LARGE</code>, i la resposta adequada és pujar el text com a fitxer. El contingut que estructuralment sembla una credencial és un <code>422 SECRET_INTERCEPTED</code>: el servidor el rebutja abans que el missatge s'emmagatzemi, s'enviï o es registri, i la credencial pertany a <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

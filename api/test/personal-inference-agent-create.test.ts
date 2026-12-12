@@ -90,7 +90,7 @@ dbTest('private draft HTTP catalogue never touches paid identity or subscription
     get subscriptionSecrets() { throw new Error('Subscription client reached from personal draft') },
   })
   try {
-    const response = await app.inject({ method: 'GET', url: '/api/agents/models?scope=private_create' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/agents/models?scope=private_create' })
     assert.equal(response.statusCode, 200, response.body)
     const models = AgentModelOptionSchema.array().parse(response.json().data)
     assert.equal(models.some(model => model.source === 'personal_plan'), true)
@@ -151,7 +151,7 @@ dbTest('actual POST private executor creation reaches no paid catalogue, avatar 
   const failures: unknown[] = []
   try {
     registerAgentRoutes(app, strictDeps)
-    const response = await app.inject({ method: 'POST', url: '/api/agents', payload: {
+    const response = await app.inject({ method: 'POST', url: '/api/v1/agents', payload: {
       name: 'Atomic private executor', visibility: 'private', systemPrompt: 'Private core instruction.',
       speakingStyle: 'Private style instruction.', executorModelSelection: {
         hostId: f.host.id, modelName: f.pin.modelName, manifestDigest: f.pin.modelDigest,

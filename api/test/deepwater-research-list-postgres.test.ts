@@ -73,13 +73,13 @@ withBriefApi('the list route pages past runs the viewer may not see, and ends wh
 
   const first = await fixture.request('GET', `${RUNS}?limit=1`)
   assert.deepEqual((first.body.data?.items as Array<{ id: string }>).map((item) => item.id), [v2?.id])
-  const meta = first.body.data?.meta as { hasMore: boolean; nextCursor: string | null }
+  const meta = first.body.meta as { hasMore: boolean; nextCursor: string | null }
   assert.equal(meta.hasMore, true)
   assert.ok(meta.nextCursor)
 
   const second = await fixture.request('GET', `${RUNS}?limit=1&cursor=${encodeURIComponent(meta.nextCursor)}`)
   assert.deepEqual((second.body.data?.items as Array<{ id: string }>).map((item) => item.id), [v1?.id])
-  assert.deepEqual(second.body.data?.meta, { hasMore: false, nextCursor: null, prevCursor: null })
+  assert.deepEqual(second.body.meta, { hasMore: false, nextCursor: null, prevCursor: null })
 
   // The requester sees all four, their briefs still being agreed included.
   fixture.actAs('requester')

@@ -31,7 +31,7 @@ dbTest('DOCX upload is editable while every version retains the authorized origi
   const bytes = await makeDocx()
   const upload = async (body: Buffer, targetSpaceId = f.space.id) => {
     const boundary = 'docx-native-test'
-    return f.app.inject({ method: 'POST', url: `/api/knowledge-base/spaces/${targetSpaceId}/files`,
+    return f.app.inject({ method: 'POST', url: `/api/v1/knowledge/spaces/${targetSpaceId}/files`,
       headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
       payload: Buffer.concat([Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="Plan.docx"\r\nContent-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document\r\n\r\n`), body,
         Buffer.from(`\r\n--${boundary}--\r\n`)]) })
@@ -48,12 +48,12 @@ dbTest('DOCX upload is editable while every version retains the authorized origi
   assert.match(page.latestVersion.body, /data:image\/png;base64,/)
   const originalId = page.latestVersion.attachmentId
   const download = (versionId: string) => f.app.inject({ method: 'GET',
-    url: `/api/knowledge-base/pages/${page.id}/versions/${versionId}/download` })
+    url: `/api/v1/knowledge/pages/${page.id}/versions/${versionId}/download` })
   const downloaded = await download(page.latestVersion.id)
   assert.equal(downloaded.statusCode, 200, downloaded.body)
   assert.deepEqual(downloaded.rawPayload, bytes)
   const editedBody = page.latestVersion.body.replace('Bold detail', 'Edited detail')
-  const edit = await f.app.inject({ method: 'PATCH', url: `/api/knowledge-base/pages/${page.id}`,
+  const edit = await f.app.inject({ method: 'PATCH', url: `/api/v1/knowledge/pages/${page.id}`,
     payload: { body: editedBody } })
   assert.equal(edit.statusCode, 200, edit.body)
   const edited = await f.provider.getPage(f.org.id, page.id)
@@ -89,7 +89,7 @@ dbTest('DOCX upload is editable while every version retains the authorized origi
   const historical = await download(page.latestVersion.id)
   assert.deepEqual(historical.rawPayload, bytes)
   // The original is referenced and cannot be replaced through the file writer.
-  const replacement = await f.app.inject({ method: 'POST', url: `/api/knowledge-base/pages/${page.id}/file-version` })
+  const replacement = await f.app.inject({ method: 'POST', url: `/api/v1/knowledge/pages/${page.id}/file-version` })
   assert.equal(replacement.statusCode, 400)
   assert.equal(replacement.json().error.code, 'NOT_A_FILE_NODE')
   f.markSuccessful()

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -18,16 +19,13 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
   registerReferenceListRoutes(app, deps)
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/threads/:threadId/messages/:messageId', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/messages/:messageId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId, messageId } = request.params as {
-      threadId: string
-      messageId: string
-    }
+    const { threadId, messageId } = routeParams(request.params, 'threadId', 'messageId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
@@ -82,7 +80,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
     })
   })
 
-  app.put('/api/threads/:threadId/messages/:messageId/follow', async (request, reply) => {
+  app.put('/api/v1/messaging/threads/:threadId/messages/:messageId/follow', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -93,10 +91,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const { threadId, messageId } = request.params as {
-      threadId: string
-      messageId: string
-    }
+    const { threadId, messageId } = routeParams(request.params, 'threadId', 'messageId')
     const thread = await findThreadForUser(
       prisma,
       threadId,

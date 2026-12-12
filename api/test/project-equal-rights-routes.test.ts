@@ -16,7 +16,7 @@ import { registerProjectRoutes } from '../src/routes/projects.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * Who may create and change a project, through the real `/api/projects` routes
+ * Who may create and change a project, through the real `/api/v1/tasks/projects` routes
  * and the real entitlement helpers, against a real database.
  *
  * The model (`docs/standards/team-model.md` → "Who may change a project or a
@@ -202,7 +202,7 @@ const withApp = async (run: (app: App, prisma: PrismaClient) => Promise<void>) =
 // A project made the way a person makes one, with a second member who holds the
 // weakest project role there is.
 const createProjectWithPeer = async (app: App, prisma: PrismaClient): Promise<string> => {
-  const created = await call(app, creatorUserId, 'POST', '/api/projects', {
+  const created = await call(app, creatorUserId, 'POST', '/api/v1/tasks/projects', {
     name: `Rights ${suite}`,
     teamId,
   })
@@ -219,7 +219,7 @@ const isProjectMember = async (prisma: PrismaClient, projectId: string, userId: 
 
 dbTest('a plain organisation member creates a project and is its first member', async () => {
   await withApp(async (app, prisma) => {
-    const created = await call(app, creatorUserId, 'POST', '/api/projects', {
+    const created = await call(app, creatorUserId, 'POST', '/api/v1/tasks/projects', {
       name: `Member made ${suite}`,
       teamId,
     })
@@ -236,12 +236,12 @@ dbTest('any project member renames it, manages its members and deletes it', asyn
   await withApp(async (app, prisma) => {
     const projectId = await createProjectWithPeer(app, prisma)
 
-    const renamed = await call(app, peerUserId, 'PATCH', `/api/projects/${projectId}`, {
+    const renamed = await call(app, peerUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, {
       name: `Renamed by a viewer ${suite}`,
     })
     assert.equal(renamed.statusCode, 200, renamed.body)
 
-    const added = await call(app, peerUserId, 'POST', `/api/projects/${projectId}/members`, {
+    const added = await call(app, peerUserId, 'POST', `/api/v1/tasks/projects/${projectId}/members`, {
       userId: newcomerUserId,
     })
     assert.equal(added.statusCode, 201, added.body)
@@ -252,12 +252,12 @@ dbTest('any project member renames it, manages its members and deletes it', asyn
       app,
       newcomerUserId,
       'DELETE',
-      `/api/projects/${projectId}/members/${creatorUserId}`,
+      `/api/v1/tasks/projects/${projectId}/members/${creatorUserId}`,
     )
     assert.equal(evicted.statusCode, 200, evicted.body)
     assert.equal(await isProjectMember(prisma, projectId, creatorUserId), false)
 
-    const deleted = await call(app, peerUserId, 'DELETE', `/api/projects/${projectId}`)
+    const deleted = await call(app, peerUserId, 'DELETE', `/api/v1/tasks/projects/${projectId}`)
     assert.equal(deleted.statusCode, 200, deleted.body)
     // A soft delete: the row stays for a future restore, and every read hides it.
     const kept = await prisma.project.findUniqueOrThrow({ where: { id: projectId } })
@@ -281,7 +281,7 @@ dbTest('a member outside a public project may read it and may not change it', as
   await withApp(async (app, prisma) => {
     const projectId = await createProjectWithPeer(app, prisma)
 
-    const read = await call(app, outsiderUserId, 'GET', `/api/projects/${projectId}`)
+    const read = await call(app, outsiderUserId, 'GET', `/api/v1/tasks/projects/${projectId}`)
     assert.equal(read.statusCode, 200, read.body)
     const entry = (read.json() as { data: { access: string; visibility: string } }).data
     // `full`, not `limited`: public means browsable without joining, so there
@@ -290,10 +290,10 @@ dbTest('a member outside a public project may read it and may not change it', as
     assert.equal(entry.visibility, 'public')
 
     const writes = await Promise.all([
-      call(app, outsiderUserId, 'PATCH', `/api/projects/${projectId}`, { name: 'Hijacked' }),
-      call(app, outsiderUserId, 'POST', `/api/projects/${projectId}/members`, { userId: outsiderUserId }),
-      call(app, outsiderUserId, 'DELETE', `/api/projects/${projectId}/members/${peerUserId}`),
-      call(app, outsiderUserId, 'DELETE', `/api/projects/${projectId}`),
+      call(app, outsiderUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, { name: 'Hijacked' }),
+      call(app, outsiderUserId, 'POST', `/api/v1/tasks/projects/${projectId}/members`, { userId: outsiderUserId }),
+      call(app, outsiderUserId, 'DELETE', `/api/v1/tasks/projects/${projectId}/members/${peerUserId}`),
+      call(app, outsiderUserId, 'DELETE', `/api/v1/tasks/projects/${projectId}`),
     ])
     assert.deepEqual(writes.map((response) => response.statusCode), [404, 404, 404, 404])
 
@@ -314,7 +314,7 @@ dbTest('a member outside a PROTECTED project can neither see nor change it', asy
     // Opening it by direct URL gives the simplified overview — protected is
     // discoverable, not invisible (decision 4) — while every write is refused
     // with the same 404 a missing project gives.
-    const read = await call(app, outsiderUserId, 'GET', `/api/projects/${projectId}`)
+    const read = await call(app, outsiderUserId, 'GET', `/api/v1/tasks/projects/${projectId}`)
     assert.equal(read.statusCode, 200, read.body)
     const overview = (read.json() as { data: Record<string, unknown> }).data
     assert.equal(overview.access, 'limited')
@@ -322,19 +322,19 @@ dbTest('a member outside a PROTECTED project can neither see nor change it', asy
     assert.equal('project' in overview, false, 'the limited overview carries no record')
 
     const responses = await Promise.all([
-      call(app, outsiderUserId, 'PATCH', `/api/projects/${projectId}`, { name: 'Hijacked' }),
-      call(app, outsiderUserId, 'POST', `/api/projects/${projectId}/members`, { userId: outsiderUserId }),
-      call(app, outsiderUserId, 'DELETE', `/api/projects/${projectId}/members/${peerUserId}`),
-      call(app, outsiderUserId, 'DELETE', `/api/projects/${projectId}`),
+      call(app, outsiderUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, { name: 'Hijacked' }),
+      call(app, outsiderUserId, 'POST', `/api/v1/tasks/projects/${projectId}/members`, { userId: outsiderUserId }),
+      call(app, outsiderUserId, 'DELETE', `/api/v1/tasks/projects/${projectId}/members/${peerUserId}`),
+      call(app, outsiderUserId, 'DELETE', `/api/v1/tasks/projects/${projectId}`),
     ])
     assert.deepEqual(responses.map((response) => response.statusCode), [404, 404, 404, 404])
 
     // It stays out of both browse listings, which is the other half of the rule.
-    const listed = await call(app, outsiderUserId, 'GET', '/api/projects')
+    const listed = await call(app, outsiderUserId, 'GET', '/api/v1/tasks/projects')
     const ids = (listed.json() as { data: Array<{ id: string }> }).data.map((row) => row.id)
     assert.equal(ids.includes(projectId), false)
 
-    const directory = await call(app, outsiderUserId, 'GET', '/api/projects/directory')
+    const directory = await call(app, outsiderUserId, 'GET', '/api/v1/tasks/projects/directory')
     const directoryIds = (directory.json() as { data: Array<{ id: string }> }).data
       .map((row) => row.id)
     assert.equal(directoryIds.includes(projectId), false)
@@ -345,17 +345,17 @@ dbTest('an organisation admin outside the project sees it and changes it', async
   await withApp(async (app, prisma) => {
     const projectId = await createProjectWithPeer(app, prisma)
 
-    const listed = await call(app, orgAdminUserId, 'GET', '/api/projects')
+    const listed = await call(app, orgAdminUserId, 'GET', '/api/v1/tasks/projects')
     const ids = (listed.json() as { data: Array<{ id: string }> }).data.map((row) => row.id)
     assert.equal(ids.includes(projectId), true, 'an admin lists a project they are not in')
-    assert.equal((await call(app, orgAdminUserId, 'GET', `/api/projects/${projectId}`)).statusCode, 200)
+    assert.equal((await call(app, orgAdminUserId, 'GET', `/api/v1/tasks/projects/${projectId}`)).statusCode, 200)
 
-    const renamed = await call(app, orgAdminUserId, 'PATCH', `/api/projects/${projectId}`, {
+    const renamed = await call(app, orgAdminUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, {
       name: `Renamed by an admin ${suite}`,
     })
     assert.equal(renamed.statusCode, 200, renamed.body)
 
-    const added = await call(app, orgAdminUserId, 'POST', `/api/projects/${projectId}/members`, {
+    const added = await call(app, orgAdminUserId, 'POST', `/api/v1/tasks/projects/${projectId}/members`, {
       userId: newcomerUserId,
     })
     assert.equal(added.statusCode, 201, added.body)
@@ -373,7 +373,7 @@ dbTest('in a UOA-bound organisation a project member still manages its members',
     // Nessie, so no local organisation membership row exists for them.
     await prisma.organizationMember.deleteMany({ where: { organizationId: orgId, userId: newcomerUserId } })
 
-    const added = await call(app, peerUserId, 'POST', `/api/projects/${projectId}/members`, {
+    const added = await call(app, peerUserId, 'POST', `/api/v1/tasks/projects/${projectId}/members`, {
       userId: newcomerUserId,
     })
     assert.equal(added.statusCode, 201, added.body)
@@ -383,7 +383,7 @@ dbTest('in a UOA-bound organisation a project member still manages its members',
       app,
       peerUserId,
       'DELETE',
-      `/api/projects/${projectId}/members/${newcomerUserId}`,
+      `/api/v1/tasks/projects/${projectId}/members/${newcomerUserId}`,
     )
     assert.equal(removed.statusCode, 200, removed.body)
     assert.equal(await isProjectMember(prisma, projectId, newcomerUserId), false)
@@ -398,7 +398,7 @@ dbTest('the anchor project of a UOA-bound team keeps its projected members read-
       data: { projectId: anchorProjectId, role: 'member', userId: creatorUserId },
     })
 
-    const added = await call(app, creatorUserId, 'POST', `/api/projects/${anchorProjectId}/members`, {
+    const added = await call(app, creatorUserId, 'POST', `/api/v1/tasks/projects/${anchorProjectId}/members`, {
       userId: orgAdminUserId,
     })
     assert.equal(added.statusCode, 409, added.body)
@@ -408,7 +408,7 @@ dbTest('the anchor project of a UOA-bound team keeps its projected members read-
       app,
       creatorUserId,
       'DELETE',
-      `/api/projects/${anchorProjectId}/members/${creatorUserId}`,
+      `/api/v1/tasks/projects/${anchorProjectId}/members/${creatorUserId}`,
     )
     assert.equal(removed.statusCode, 409, removed.body)
     assert.equal(await isProjectMember(prisma, anchorProjectId, creatorUserId), true)
@@ -423,7 +423,7 @@ dbTest('a deactivated organisation member cannot be added to a project', async (
       where: { organizationId: orgId, userId: newcomerUserId },
       data: { deactivatedAt: new Date() },
     })
-    const added = await call(app, peerUserId, 'POST', `/api/projects/${projectId}/members`, {
+    const added = await call(app, peerUserId, 'POST', `/api/v1/tasks/projects/${projectId}/members`, {
       userId: newcomerUserId,
     })
     assert.equal(added.statusCode, 404, added.body)
@@ -448,7 +448,7 @@ dbTest('a deleted project is kept, with its channels, and hidden from every read
       },
     })
 
-    const deleted = await call(app, creatorUserId, 'DELETE', `/api/projects/${projectId}`)
+    const deleted = await call(app, creatorUserId, 'DELETE', `/api/v1/tasks/projects/${projectId}`)
     assert.equal(deleted.statusCode, 200, deleted.body)
 
     const project = await prisma.project.findUniqueOrThrow({ where: { id: projectId } })
@@ -460,19 +460,19 @@ dbTest('a deleted project is kept, with its channels, and hidden from every read
     assert.equal(await isProjectMember(prisma, projectId, creatorUserId), true, 'members are kept')
 
     for (const userId of [creatorUserId, orgAdminUserId]) {
-      const listed = await call(app, userId, 'GET', '/api/projects')
+      const listed = await call(app, userId, 'GET', '/api/v1/tasks/projects')
       const ids = (listed.json() as { data: Array<{ id: string }> }).data.map((row) => row.id)
       assert.equal(ids.includes(projectId), false, userId)
-      assert.equal((await call(app, userId, 'GET', `/api/projects/${projectId}`)).statusCode, 404)
-      const directory = await call(app, userId, 'GET', '/api/projects/directory')
+      assert.equal((await call(app, userId, 'GET', `/api/v1/tasks/projects/${projectId}`)).statusCode, 404)
+      const directory = await call(app, userId, 'GET', '/api/v1/tasks/projects/directory')
       const directoryIds = (directory.json() as { data: Array<{ id: string }> }).data.map((row) => row.id)
       assert.equal(directoryIds.includes(projectId), false, userId)
     }
     assert.equal(
-      (await call(app, creatorUserId, 'PATCH', `/api/projects/${projectId}`, { name: 'Back again' })).statusCode,
+      (await call(app, creatorUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, { name: 'Back again' })).statusCode,
       404,
     )
-    assert.equal((await call(app, creatorUserId, 'DELETE', `/api/projects/${projectId}`)).statusCode, 404)
+    assert.equal((await call(app, creatorUserId, 'DELETE', `/api/v1/tasks/projects/${projectId}`)).statusCode, 404)
   })
 })
 
@@ -501,12 +501,12 @@ const WITHHELD_PROJECT_FIELDS = [
 dbTest('an outsider lists a project with only its name, description and members', async () => {
   await withApp(async (app, prisma) => {
     const projectId = await createProjectWithPeer(app, prisma)
-    const described = await call(app, creatorUserId, 'PATCH', `/api/projects/${projectId}`, {
+    const described = await call(app, creatorUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, {
       description: 'Where the launch gets planned',
     })
     assert.equal(described.statusCode, 200, described.body)
 
-    const directory = await call(app, outsiderUserId, 'GET', '/api/projects/directory')
+    const directory = await call(app, outsiderUserId, 'GET', '/api/v1/tasks/projects/directory')
     assert.equal(directory.statusCode, 200, directory.body)
     const entry = (directory.json() as { data: Array<Record<string, unknown>> }).data
       .find((row) => row.id === projectId)
@@ -537,7 +537,7 @@ dbTest('an outsider lists a project with only its name, description and members'
     // The single read gives the same outsider the `limited` arm rather than a
     // 404, because this project is public: they may know it exists and who is
     // in it. Closing it is what takes it away — covered above.
-    const single = await call(app, outsiderUserId, 'GET', `/api/projects/${projectId}`)
+    const single = await call(app, outsiderUserId, 'GET', `/api/v1/tasks/projects/${projectId}`)
     assert.equal(single.statusCode, 200, single.body)
     assert.equal((single.json() as { data: { access: string } }).data.access, 'full')
   })
@@ -547,7 +547,7 @@ dbTest('a member and an organisation admin get the full record in the directory'
   await withApp(async (app, prisma) => {
     const projectId = await createProjectWithPeer(app, prisma)
     for (const [userId, viewerIsMember] of [[peerUserId, true], [orgAdminUserId, false]] as const) {
-      const directory = await call(app, userId, 'GET', '/api/projects/directory')
+      const directory = await call(app, userId, 'GET', '/api/v1/tasks/projects/directory')
       const entry = (directory.json() as { data: Array<Record<string, unknown>> }).data
         .find((row) => row.id === projectId)
       assert.equal(entry?.access, 'full', userId)

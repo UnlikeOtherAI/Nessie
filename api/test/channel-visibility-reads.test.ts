@@ -19,8 +19,8 @@ import { joinPublicChannel, listChannelsForUser } from '../src/services/channels
 /**
  * What a person may read of ONE channel, including one they are not in.
  *
- * `GET /api/channels` lists rooms somebody participates in or may browse; these
- * are the two reads a direct URL makes — `GET /api/channels/:channelId` and its
+ * `GET /api/v1/messaging/channels` lists rooms somebody participates in or may browse; these
+ * are the two reads a direct URL makes — `GET /api/v1/messaging/channels/:channelId` and its
  * roster — which is how a protected room is reached at all, since it is
  * deliberately absent from the browse list.
  *
@@ -274,7 +274,7 @@ dbTest('the roster answers everybody who may see the room, and refuses everybody
 
 // ─── The browse listing ─────────────────────────────────────────────────────
 
-dbTest('GET /api/channels excludes a protected room from non-members, admins included', async () => {
+dbTest('GET /api/v1/messaging/channels excludes a protected room from non-members, admins included', async () => {
   await withDb(async (prisma) => {
     const listed = async (userId: string, isOrganizationAdmin = false) =>
       (await listChannelsForUser(prisma, userId, orgId, { selectedTeamId: teamId }, false, { isOrganizationAdmin }))

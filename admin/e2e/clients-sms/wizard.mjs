@@ -58,7 +58,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   assert.equal(await page.getByLabel(/^Registered in/).inputValue(), '')
   await page.getByLabel(/^Registered in/).selectOption('CZ')
   const found = page.getByRole('img', { name: 'Found in the official business register', exact: true })
-  const unknownLookup = page.waitForResponse((response) => response.url().endsWith('/api/sms/registers/CZ/DEMO-CZ-003'))
+  const unknownLookup = page.waitForResponse((response) => response.url().endsWith('/api/v1/comms/sms-administration/registers/CZ/DEMO-CZ-003'))
   for (const [label, value] of [
     ['Legal business name', 'Sample partner s.r.o.'], ['Business registration number', 'DEMO-CZ-003'],
     ['Business website', 'https://example.com'], ['Representative’s first name', 'Sam'],
@@ -78,7 +78,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.getByRole('button', { name: 'Add a note', exact: true }).click()
   await page.getByLabel('Note for the reviewer', { exact: true }).fill('Sample note for the reviewer.')
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
-  const draftRoute = '**/api/sms/applications/*/draft'
+  const draftRoute = '**/api/v1/comms/sms-administration/applications/*/draft'
   await page.route(draftRoute, (route) => route.abort(), { times: 1 })
   await page.getByLabel(/^Legal business name/).fill('Sample partner recovered s.r.o.')
   await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
@@ -242,7 +242,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await box('+44 7700 900789').click()
   await control({ takeNumber: '+44 7700 900791' })
   const pendingRead = Promise.withResolvers()
-  await page.route(/\/api\/sms\/applications\/[^/]+\/inventory(?:\?|$)/, async (route) => {
+  await page.route(/\/api\/v1\/comms\/sms-administration\/applications\/[^/]+\/inventory(?:\?|$)/, async (route) => {
     await pendingRead.promise
     await route.continue()
   }, { times: 1 })

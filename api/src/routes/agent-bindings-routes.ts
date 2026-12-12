@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { AgentRecordSchema, CreateAgentBindingBodySchema } from '../contracts/agents.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -25,7 +26,7 @@ export const registerAgentBindingsRoutes = (
     return true
   }
 
-  app.post('/api/agents/:agentId/bindings', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/bindings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -36,7 +37,7 @@ export const registerAgentBindingsRoutes = (
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     let agent
     try {
       agent = await bindAgentToChannelAsPerson(prisma, actorContext, agentId, body.channelId)
@@ -58,13 +59,13 @@ export const registerAgentBindingsRoutes = (
     return createApiResponse(AgentRecordSchema.parse(agent))
   })
 
-  app.delete('/api/agents/:agentId/bindings/:channelId', async (request, reply) => {
+  app.delete('/api/v1/agents/:agentId/bindings/:channelId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { agentId, channelId } = request.params as { agentId: string; channelId: string }
+    const { agentId, channelId } = routeParams(request.params, 'agentId', 'channelId')
     try {
       await unbindAgentFromChannelAsPerson(prisma, actorContext, agentId, channelId)
     } catch (error) {

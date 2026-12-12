@@ -76,47 +76,47 @@ dbTest('a bound person proves presence with the sign-in service\'s code, once, a
   } as unknown as RouteDeps, f.transport)
 
   const value = `obviously-fake-${randomUUID()}`
-  const created = await app.inject({ method: 'POST', url: '/api/secrets',
+  const created = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets',
     payload: { name: 'BOUND_KEY', scopeType: 'personal', value } })
   assert.equal(created.statusCode, 201, created.body)
   const reference = (created.json() as { data: { reference: string } }).data.reference
 
-  const state = await app.inject({ method: 'GET', url: '/api/secrets/reveal-verification' })
+  const state = await app.inject({ method: 'GET', url: '/api/v1/workflows/secrets/reveal-verification' })
   assert.deepEqual(state.json().data, { method: 'sso_code', verifiedUntil: null })
-  const password = await app.inject({ method: 'POST', url: '/api/secrets/reveal-verification',
+  const password = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets/reveal-verification',
     payload: { currentPassword: 'a local password' } })
   assert.equal(password.statusCode, 400, password.body)
   assert.equal(password.json().error.code, 'SECRET_REVEAL_CODE_REQUIRED', 'a bound account never signs in again with a password')
 
-  const first = await app.inject({ method: 'POST', url: '/api/secrets/reveal-verification/challenge', payload: {} })
+  const first = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets/reveal-verification/challenge', payload: {} })
   assert.equal(first.statusCode, 200, first.body)
-  const second = await app.inject({ method: 'POST', url: '/api/secrets/reveal-verification/challenge', payload: {} })
+  const second = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets/reveal-verification/challenge', payload: {} })
   assert.notEqual(challenges[0]!.actionDigest, challenges[1]!.actionDigest, 'each request has its own digest')
   const challengeId = second.json().data.challengeId as string
 
-  const wrong = await app.inject({ method: 'POST', url: '/api/secrets/reveal-verification',
+  const wrong = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets/reveal-verification',
     payload: { verification: { challengeId, code: '000000' } } })
   assert.equal(wrong.statusCode, 403, wrong.body)
   assert.equal(wrong.json().error.code, 'SECRET_REVEAL_VERIFICATION_FAILED')
-  assert.equal((await app.inject({ method: 'POST', url: `/api/secrets/${reference}/reveal`, payload: {} }))
+  assert.equal((await app.inject({ method: 'POST', url: `/api/v1/workflows/secrets/${reference}/reveal`, payload: {} }))
     .json().error.code, 'SECRET_REVEAL_VERIFICATION_REQUIRED')
 
-  const right = await app.inject({ method: 'POST', url: '/api/secrets/reveal-verification',
+  const right = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets/reveal-verification',
     payload: { verification: { challengeId, code: '424242' } } })
   assert.equal(right.statusCode, 200, right.body)
   assert.equal(verifications.at(-1)!.actionDigest, challenges[1]!.actionDigest, 'the code is checked against its own request')
-  const again = await app.inject({ method: 'POST', url: '/api/secrets/reveal-verification',
+  const again = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets/reveal-verification',
     payload: { verification: { challengeId, code: '424242' } } })
   assert.equal(again.statusCode, 409, again.body)
   assert.equal(again.json().error.code, 'SECRET_REVEAL_CHALLENGE_STALE', 'one code proves one request')
 
-  const shown = await app.inject({ method: 'POST', url: `/api/secrets/${reference}/reveal`, payload: {} })
+  const shown = await app.inject({ method: 'POST', url: `/api/v1/workflows/secrets/${reference}/reveal`, payload: {} })
   assert.equal(shown.statusCode, 200, shown.body)
   assert.equal(shown.json().data.value, value)
 
   // A session that carries no sign-in-service proof cannot be asked for a code.
   current = { ...current, actionContext: { ...current.actionContext, sessionId: 'other-session',
     uoaIdentity: { ...identity, tokenVersion: null } } } as AuthorizedActionContext
-  const none = await app.inject({ method: 'POST', url: '/api/secrets/reveal-verification/challenge', payload: {} })
+  const none = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets/reveal-verification/challenge', payload: {} })
   assert.equal(none.json().error?.code, 'SECRET_REVEAL_VERIFICATION_UNAVAILABLE', none.body)
 })

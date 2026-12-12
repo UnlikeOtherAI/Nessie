@@ -10,7 +10,7 @@ organisation is never shown, named or managed, and it has no address
 ([family addresses](../team-hosts.md#a-family-has-no-address-of-its-own)).
 
 It is created through the same door as any organisation,
-`POST /api/teams/organizations`, with `interface: "family"`; nothing in an
+`POST /api/v1/identity/teams/organizations`, with `interface: "family"`; nothing in an
 endpoint, table, column or setting is named for families. The local rows are
 still born only in materialization: the creation's audit row records the
 interface, and `materializeTeamTargetInTransaction` writes it with
@@ -47,7 +47,7 @@ its name, description and members.
 gets English): "To do"/"Úkoly", "Shopping"/"Nákup", "Parents"/"Rodiče",
 "Family notes"/"Rodinné poznámky" (`team-starting-set-words.ts`). The
 creation request carries the language (`language` on
-`POST /api/teams/organizations`, recorded on the ledger row beside the
+`POST /api/v1/identity/teams/organizations`, recorded on the ledger row beside the
 name). They are ordinary names: nothing finds an item by its name, and a
 family renames any of them. A chat's free-text name is its room's `topic`;
 the room's `label` stays the lowercase address every room has.

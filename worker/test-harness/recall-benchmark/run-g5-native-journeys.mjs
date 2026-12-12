@@ -56,22 +56,22 @@ async function fixture() {
   assert.match(dev.me.user.email, /@example\.(test|invalid)$/u)
   authorization = dev.token
   const login = { email: 'g5-' + randomUUID().slice(0, 8) + '@example.test', password: randomUUID() + 'Aa1!' }
-  await request('/api/users', { ...login, displayName: 'G5 Synthetic Evaluator', role: 'admin' })
+  await request('/api/v1/identity/users', { ...login, displayName: 'G5 Synthetic Evaluator', role: 'admin' })
   authorization = undefined
   const signedIn = await request('/api/auth/session', login)
   assert.equal(signedIn.me.user.email, login.email)
   authorization = signedIn.token
-  const teams = await request('/api/teams')
-  const projects = await request('/api/projects')
+  const teams = await request('/api/v1/identity/teams')
+  const projects = await request('/api/v1/tasks/projects')
   const team = teams.find(row => row.projectIds?.length) ?? teams[0]
   const project = projects.find(row => team.projectIds?.includes(row.id))
   assert(team && project)
-  const agent = await request('/api/agents', {
+  const agent = await request('/api/v1/agents', {
     name: 'G5 Read-only Evidence ' + randomUUID().slice(0, 8), role: 'Read-only evidence evaluator',
     effort: 'low', visibility: 'team', contextStrategy,
     systemPrompt: 'Respond briefly. Answer from applicable evidence or state that no applicable saved fact was found. Do not execute actions.',
   })
-  assert.equal((await request('/api/agents/' + agent.id + '/memory', { enabled: true }, 'PUT')).enabled, true)
+  assert.equal((await request('/api/v1/agents/' + agent.id + '/memory', { enabled: true }, 'PUT')).enabled, true)
   return { team, project, agent }
 }
 
@@ -100,14 +100,14 @@ async function absorbInterrupted(key) {
 
 async function runTurn(pair, arm, { team, project, agent }) {
   const key = `${pair.id}-${arm}`
-  const target = await request('/api/channels', {
+  const target = await request('/api/v1/messaging/channels', {
     label: `G5 ${key} ${randomUUID().slice(0, 8)}`, teamId: team.id, projectId: project.id, visibility: 'protected',
   })
-  await request(`/api/agents/${agent.id}/bindings`, { channelId: target.id })
+  await request(`/api/v1/agents/${agent.id}/bindings`, { channelId: target.id })
   const thread = await db.thread.findFirstOrThrow({ where: { channelId: target.id, agentId: null }, select: { id: true } })
   const memories = []
   for (const memory of pair.memories) {
-    const saved = await request('/api/thoughts', { content: memory.text, audienceType: 'channel',
+    const saved = await request('/api/v1/agents/thoughts', { content: memory.text, audienceType: 'channel',
       channelId: target.id, projectId: project.id, importance: 1 })
     assert(saved.content === memory.text && saved.memoryType === 'semantic' && saved.embeddingFailed === false)
     memories.push({ ...memory, id: saved.id })
@@ -118,7 +118,7 @@ async function runTurn(pair, arm, { team, project, agent }) {
   const due = new Date(+since + 5000).toISOString()
   const triggerName = 'G5 ' + key + ' ' + randomUUID().slice(0, 8)
   write(started(key), { key, triggerName, channelId: target.id, threadId: thread.id, agentId: agent.id, due })
-  const trigger = await request(`/api/agents/${agent.id}/triggers`, { type: 'scheduled', name: triggerName,
+  const trigger = await request(`/api/v1/workflows/agents/${agent.id}/triggers`, { type: 'scheduled', name: triggerName,
     visibility: 'team', targetChannelId: target.id, targetThreadId: thread.id, nextRunAt: due,
     config: { mode: 'once', at: due, cron: '* * * * *', timezone: 'UTC', prompt: query } })
   const delivery = await waitFor(() => db.agentTriggerDelivery.findFirst({

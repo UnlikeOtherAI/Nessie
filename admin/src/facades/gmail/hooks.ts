@@ -28,7 +28,7 @@ export type GmailDraftActionStatus = {
 export const useGmailDraft = (id: string | null) =>
   useApiQuery<GmailDraftView>({
     enabled: id !== null,
-    path: `/api/gmail/drafts/${id}`,
+    path: `/api/v1/comms/gmail/drafts/${id}`,
     queryKey: gmailKeys.draft(id ?? 'none'),
     retry: false,
   })
@@ -36,7 +36,7 @@ export const useGmailDraft = (id: string | null) =>
 export const useGmailDraftStatus = (id: string | null) =>
   useApiQuery<GmailDraftActionStatus>({
     enabled: id !== null,
-    path: `/api/gmail/drafts/${id}/status`,
+    path: `/api/v1/comms/gmail/drafts/${id}/status`,
     queryKey: gmailKeys.draftStatus(id ?? 'none'),
     refetchInterval: (query) => (
       ['sending', 'dispatching', 'updating'].includes(query.state.data?.state ?? '') ? 1_000 : false
@@ -50,7 +50,7 @@ export const useSendGmailDraft = () =>
     invalidate: (_data, input) => [gmailKeys.draft(input.id)],
     mutationFn: (api, input) =>
       api.post(
-        `/api/gmail/drafts/${input.id}/send`,
+        `/api/v1/comms/gmail/drafts/${input.id}/send`,
         input.expectedFingerprint ? { expectedFingerprint: input.expectedFingerprint } : {},
       ),
   })
@@ -58,13 +58,13 @@ export const useSendGmailDraft = () =>
 export const useUndoGmailSend = () =>
   useApiMutation<{ state: string }, string>({
     invalidate: (_data, id) => [gmailKeys.draft(id)],
-    mutationFn: (api, id) => api.post(`/api/gmail/drafts/${id}/undo`),
+    mutationFn: (api, id) => api.post(`/api/v1/comms/gmail/drafts/${id}/undo`),
   })
 
 export const useDiscardGmailDraft = () =>
   useApiMutation<{ state: string }, string>({
     invalidate: (_data, id) => [gmailKeys.draft(id)],
-    mutationFn: (api, id) => api.delete(`/api/gmail/drafts/${id}`),
+    mutationFn: (api, id) => api.delete(`/api/v1/comms/gmail/drafts/${id}`),
   })
 
 export type SendGrant = {
@@ -92,17 +92,17 @@ export type GrantSendInput = {
 export const useGrantSendAuthorization = () =>
   useApiMutation<{ id: string; expiresAt: string | null }, GrantSendInput>({
     invalidate: [gmailKeys.sendGrants, accountKeys.all],
-    mutationFn: (api, input) => api.post('/api/gmail/send-grants', input),
+    mutationFn: (api, input) => api.post('/api/v1/comms/gmail/send-grants', input),
   })
 
 export const useSendGrants = () =>
   useApiQuery<{ grants: SendGrant[] }>({
-    path: '/api/gmail/send-grants',
+    path: '/api/v1/comms/gmail/send-grants',
     queryKey: gmailKeys.sendGrants,
   })
 
 export const useRevokeSendGrant = () =>
   useApiMutation<{ revoked: boolean }, string>({
     invalidate: [gmailKeys.sendGrants, accountKeys.all],
-    mutationFn: (api, id) => api.delete(`/api/gmail/send-grants/${id}`),
+    mutationFn: (api, id) => api.delete(`/api/v1/comms/gmail/send-grants/${id}`),
   })

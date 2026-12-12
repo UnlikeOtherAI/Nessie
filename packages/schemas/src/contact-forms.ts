@@ -304,11 +304,11 @@ export const CONTACT_FORM_PUBLIC_PATHS = {
 
 /** The signed-in routes, under the team. */
 export const CONTACT_FORM_ROUTES = {
-  form: (formId: string) => `/api/comms/contact-forms/${formId}`,
-  forms: '/api/comms/contact-forms',
+  form: (formId: string) => `/api/v1/comms/contact-forms/${formId}`,
+  forms: '/api/v1/comms/contact-forms',
   submission: (formId: string, submissionId: string) =>
-    `/api/comms/contact-forms/${formId}/submissions/${submissionId}`,
-  submissions: (formId: string) => `/api/comms/contact-forms/${formId}/submissions`,
+    `/api/v1/comms/contact-forms/${formId}/submissions/${submissionId}`,
+  submissions: (formId: string) => `/api/v1/comms/contact-forms/${formId}/submissions`,
 } as const
 
 /** The honeypot a contact form carries, named as a signup form's is, so one embed script reads both. */

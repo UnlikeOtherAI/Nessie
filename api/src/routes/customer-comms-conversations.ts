@@ -80,7 +80,7 @@ export const registerCustomerCommsConversationRoutes = (
     ...(options.resolveProvider ? { resolveProvider: options.resolveProvider } : {}),
   })
 
-  app.get('/api/comms/conversations', async (request, reply) => {
+  app.get('/api/v1/comms/conversations', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const query = parseInput(CommsConversationListQuerySchema, request.query, reply, 'query')
@@ -123,7 +123,7 @@ export const registerCustomerCommsConversationRoutes = (
     return createApiResponse(CommsConversationListResponseSchema.parse(result.value))
   })
 
-  app.get('/api/comms/conversations/:id', async (request, reply) => {
+  app.get('/api/v1/comms/conversations/:id', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -139,7 +139,7 @@ export const registerCustomerCommsConversationRoutes = (
 
   // The Inbox menu's Lifecycle rows: open conversations per stage of their
   // contact, counted as the list filters them (conversation-stages.ts).
-  app.get('/api/comms/conversations/stage-counts', async (request, reply) => {
+  app.get('/api/v1/comms/conversations/stage-counts', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const query = parseInput(CommsConversationStageCountsQuerySchema, request.query, reply, 'query')
@@ -151,7 +151,7 @@ export const registerCustomerCommsConversationRoutes = (
     ))
   })
 
-  app.get('/api/comms/assignees', async (request, reply) => {
+  app.get('/api/v1/comms/assignees', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const query = parseInput(AssigneesQuerySchema, request.query, reply, 'query')
@@ -181,7 +181,7 @@ export const registerCustomerCommsConversationRoutes = (
     return sendApiError(reply, error.status, error.code, error.message)
   }
 
-  app.post('/api/comms/conversations/:id/notes', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/notes', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -193,7 +193,7 @@ export const registerCustomerCommsConversationRoutes = (
     } catch (error) { return sendChangeError(reply, error) }
   })
 
-  app.post('/api/comms/conversations/:id/claim', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/claim', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -205,7 +205,7 @@ export const registerCustomerCommsConversationRoutes = (
     } catch (error) { return sendChangeError(reply, error) }
   })
 
-  app.patch('/api/comms/conversations/:id', async (request, reply) => {
+  app.patch('/api/v1/comms/conversations/:id', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

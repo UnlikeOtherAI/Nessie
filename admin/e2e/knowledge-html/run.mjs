@@ -38,13 +38,13 @@ const main = async () => {
       const form = new FormData()
       form.append('file', new Blob([bytes], { type: mime }), name)
       const suffix = parentPageId ? `?parentPageId=${parentPageId}` : ''
-      return call(`/api/knowledge-base/spaces/${spaceId}/files${suffix}`, { method: 'POST', body: form })
+      return call(`/api/v1/knowledge/spaces/${spaceId}/files${suffix}`, { method: 'POST', body: form })
     }
-    const space = await call('/api/knowledge-base/spaces', {
+    const space = await call('/api/v1/knowledge/spaces', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: `HTML QA ${Date.now()}`, projectId: project.id }),
     })
-    const folder = await call(`/api/knowledge-base/spaces/${space.id}/pages`, {
+    const folder = await call(`/api/v1/knowledge/spaces/${space.id}/pages`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ title: 'assets', kind: 'folder' }),
     })
@@ -70,11 +70,11 @@ const main = async () => {
     const nextVersion = async (after) => {
       let latest
       for (let attempt = 0; attempt < 40; attempt += 1) {
-        latest = await call(`/api/knowledge-base/pages/${html.id}`)
+        latest = await call(`/api/v1/knowledge/pages/${html.id}`)
         if (latest.latestVersion.id !== after) break
         await new Promise((done) => setTimeout(done, 250))
       }
-      const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${latest.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
+      const bytes = await (await fetch(`${apiUrl}/api/v1/knowledge/pages/${html.id}/versions/${latest.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
       return { bytes, latest }
     }
     await mkdir(shots, { recursive: true })
@@ -120,7 +120,7 @@ const main = async () => {
     // Asking the designer needs a model that answers; nothing above does.
     if (process.env.NESSIE_MODEL_BASE_URL) {
       const download = async versionId => (await fetch(
-        `${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${versionId}/download`,
+        `${apiUrl}/api/v1/knowledge/pages/${html.id}/versions/${versionId}/download`,
         { headers: { authorization: `Bearer ${token}` } })).text()
       await verifyAgentEdit({ call, download, html, page, shots })
     }

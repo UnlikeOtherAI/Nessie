@@ -14,7 +14,7 @@ const start = origin + '/api/finance-journey/start'
 const discovery = await fetch(origin + '/api/auth/providers', { signal: AbortSignal.timeout(30_000) })
 assert.equal(discovery.status, 200, 'Provider discovery is available before sign-in')
 assert.deepEqual((await discovery.json()).data, [])
-const unauthenticated = await fetch(origin + '/api/finance/native/context', { signal: AbortSignal.timeout(30_000) })
+const unauthenticated = await fetch(origin + '/api/v1/finance/native/context', { signal: AbortSignal.timeout(30_000) })
 assert.equal(unauthenticated.status, 401, 'The real Finance context requires a signed session')
 const crossSiteLaunch = await fetch(start, { headers: { 'Sec-Fetch-Site': 'cross-site' },
   signal: AbortSignal.timeout(30_000) })
@@ -29,7 +29,7 @@ try {
     const fileRequests = []
     page.on('response', response => {
       const path = new URL(response.url()).pathname
-      if (path.startsWith('/api/finance/drafts/evidence')) fileRequests.push({
+      if (path.startsWith('/api/v1/finance/drafts/evidence')) fileRequests.push({
         method: response.request().method(), status: response.status(), path,
       })
     })
@@ -73,7 +73,7 @@ try {
       await page.keyboard.press('Escape')
       await viewer.waitFor({ state: 'detached' })
       const saved = page.getByText('Saved to Finance.', { exact: true })
-      const draftPath = new URL(page.url()).pathname.replace('/finance/live/', '/api/finance/')
+      const draftPath = new URL(page.url()).pathname.replace('/finance/live/', '/api/v1/finance/')
       const commit = async action => {
         const [result] = await Promise.all([
           page.waitForResponse(response => response.request().method() === 'PUT'

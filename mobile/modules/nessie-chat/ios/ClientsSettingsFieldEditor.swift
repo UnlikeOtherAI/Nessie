@@ -138,7 +138,7 @@ struct SettingsFieldEditor: View {
     recovery.receive(refreshed, refusedAccess: refusedAccess)
     if recovery.status == .changed && type == "reference" && !existing {
       let scope = settingsSegment(refreshed["provider"].text) + "/" + settingsSegment(refreshed["teamId"].text)
-      do { catalog = try await api.get("/api/comms/crm-profiles/" + scope + "/catalog") }
+      do { catalog = try await api.get("/api/v1/comms/crm-profiles/" + scope + "/catalog") }
       catch { recovery.beginRefresh(); throw error }
     }
   }

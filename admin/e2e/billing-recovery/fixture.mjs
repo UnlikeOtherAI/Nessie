@@ -64,33 +64,33 @@ export const fixtureContext = async (browser, {
     const url = new URL(route.request().url())
     const path = url.pathname
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
+    if (path === '/api/v1/identity/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
-    if (path.startsWith('/api/billing/')) state.billingRequests.push(url)
-    if (path === '/api/billing/capability') {
+    if (path.startsWith('/api/v1/billing-platform/billing/')) state.billingRequests.push(url)
+    if (path === '/api/v1/billing-platform/billing/capability') {
       if (state.capabilityError) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE' } } })
       return json({ canManageBilling: canManage, canReadTeamUsage: false, canReadStatement: canManage, scope })
     }
-    if (path === '/api/billing/credits/funding-request') {
+    if (path === '/api/v1/billing-platform/billing/credits/funding-request') {
       state.notifications.push(route.request().postDataJSON())
       return json({ delivered: true })
     }
-    if (['/api/billing/credits', '/api/billing/statement'].includes(path)) {
+    if (['/api/v1/billing-platform/billing/credits', '/api/v1/billing-platform/billing/statement'].includes(path)) {
       state.retiredReads.push(path)
       return route.fulfill({ status: 410, json: { error: { code: 'RETIRED_FIXTURE' } } })
     }
-    if (path.startsWith('/api/billing/')) {
+    if (path.startsWith('/api/v1/billing-platform/billing/')) {
       state.financialReads.push(path)
       if (!canManage) return route.fulfill({ status: 403, json: { error: { code: 'BILLING_MANAGER_REQUIRED' } } })
     }
-    if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
+    if (path === '/api/v1/billing-platform/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
       suggested_region: null, suggested_currency: null, suggested_from: null })
-    if (path === '/api/designer/chat') return route.fulfill({
+    if (path === '/api/v1/agents/designer/chat') return route.fulfill({
       contentType: 'text/event-stream',
       body: 'event: error\ndata: {"code":"CREDITS_EXHAUSTED"}\n\n',
     })
-    if (path === '/api/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
-    if (path === '/api/billing/overview') {
+    if (path === '/api/v1/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
+    if (path === '/api/v1/billing-platform/billing/overview') {
       state.reads += 1
       state.creditReadTimes.push(Date.now())
       const locale = url.searchParams.get('locale')
@@ -105,7 +105,7 @@ export const fixtureContext = async (browser, {
       }
       return json(overview)
     }
-    if (path === '/api/billing/credits/purchase-status') {
+    if (path === '/api/v1/billing-platform/billing/credits/purchase-status') {
       state.purchaseStatusReads.push({ locale: url.searchParams.get('locale'), purchaseId: url.searchParams.get('purchase_id') })
       if (state.purchaseStatusFailure) return route.fulfill({
         status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } },
@@ -129,9 +129,9 @@ export const fixtureContext = async (browser, {
         } : {}),
       })
     }
-    if (path === '/api/billing/recurring-addons') return json(url.searchParams.get('locale') === initialLocale
+    if (path === '/api/v1/billing-platform/billing/recurring-addons') return json(url.searchParams.get('locale') === initialLocale
       ? state.addons : sourceFixtures[url.searchParams.get('locale')].addons)
-    if (path.startsWith('/api/billing/credits/top-ups/')) {
+    if (path.startsWith('/api/v1/billing-platform/billing/credits/top-ups/')) {
       state.purchases += 1
       return json({
         purchase_id: 'synthetic-purchase-123',
@@ -139,7 +139,7 @@ export const fixtureContext = async (browser, {
       })
     }
     // Any unmodelled money action fails closed at the synthetic HTTP boundary.
-    if (path.startsWith('/api/billing/')) return route.fulfill({ status: 503, json: { error: { code: 'TEST_ONLY' } } })
+    if (path.startsWith('/api/v1/billing-platform/billing/')) return route.fulfill({ status: 503, json: { error: { code: 'TEST_ONLY' } } })
     return respondBillingShell(route, baseline)
   })
   await context.route('https://checkout.stripe.com/**', (route) => route.fulfill({

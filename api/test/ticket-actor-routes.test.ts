@@ -26,8 +26,8 @@ dbTest('REST task list/detail and comment/file actors omit another person’s pr
     await prisma.attachment.update({ where: { id: attachmentId }, data: { taskId: ids.taskId, removedAt: new Date(),
       removedByAgentId: agent.id, removedReason: 'PRIVATE-WORK-NOTE-SENTINEL' } })
     h.as(ids.secondMemberId)
-    for (const url of [`/api/tasks?ids=${ids.taskId}`, `/api/tasks/search?query=Ticket`, `/api/tasks/${ids.taskId}`,
-      `/api/tasks/${ids.taskId}/comments`, `/api/tasks/${ids.taskId}/attachments`]) {
+    for (const url of [`/api/v1/tasks?ids=${ids.taskId}`, `/api/v1/tasks/search?query=Ticket`, `/api/v1/tasks/${ids.taskId}`,
+      `/api/v1/tasks/${ids.taskId}/comments`, `/api/v1/tasks/${ids.taskId}/attachments`]) {
       const response = await h.app.inject({ method: 'GET', url })
       assert.equal(response.statusCode, 200, `${url}: ${response.body}`)
       assert.ok(!response.body.includes(agent.id), `${url} leaked private agent id`)
@@ -35,12 +35,12 @@ dbTest('REST task list/detail and comment/file actors omit another person’s pr
       assert.ok(!response.body.includes('PRIVATE-WORK-NOTE-SENTINEL'), `${url} leaked private removal text`)
       assert.ok(response.body.includes(ids.memberId), `${url} must attribute to the public owner`)
     }
-    const byOwner = await h.app.inject({ method: 'GET', url: `/api/tasks?assignee=${ids.memberId}` })
+    const byOwner = await h.app.inject({ method: 'GET', url: `/api/v1/tasks?assignee=${ids.memberId}` })
     assert.equal(byOwner.statusCode, 200, byOwner.body)
     assert.ok(byOwner.body.includes(ids.taskId))
     assert.ok(!byOwner.body.includes(agent.id))
     h.as(ids.memberId)
-    const owner = await h.app.inject({ method: 'GET', url: `/api/tasks/${ids.taskId}/comments` })
+    const owner = await h.app.inject({ method: 'GET', url: `/api/v1/tasks/${ids.taskId}/comments` })
     assert.ok(owner.body.includes(agent.id))
     assert.equal((await prisma.taskComment.findUniqueOrThrow({ where: { id: comment.id } })).authorAgentId, agent.id)
   } finally {

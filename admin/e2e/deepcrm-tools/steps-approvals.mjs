@@ -85,7 +85,7 @@ export const approvalCards = async (browser, viewport) => {
     await merge.getByTestId('deep-crm-approval-resolved').waitFor()
     assert.deepEqual((await writes(page)).at(-1), {
       body: { note: 'Same person — checked the email.', resolution: 'approved' },
-      method: 'POST', path: '/api/approvals/72000000-0000-4000-8000-000000000001/resolve',
+      method: 'POST', path: '/api/v1/workflows/approvals/72000000-0000-4000-8000-000000000001/resolve',
     })
     assert.match(await merge.getByTestId('deep-crm-approval-resolved').innerText(), /^Approved by Jana · /u)
     await merge.scrollIntoViewIfNeeded()

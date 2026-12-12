@@ -5,7 +5,7 @@ import { presenceKeys } from './keys'
 export const usePresenceList = (enabled: boolean) =>
   useApiQuery<PresenceListResponse>({
     enabled,
-    path: '/api/presence',
+    path: '/api/v1/identity/presence',
     queryKey: presenceKeys.all,
     refetchInterval: 20_000,
     refetchOnWindowFocus: true,
@@ -14,5 +14,5 @@ export const usePresenceList = (enabled: boolean) =>
 export const useSetManualPresence = () =>
   useApiMutation<unknown, PresenceManualState | null>({
     invalidate: [presenceKeys.all],
-    mutationFn: (apiClient, state) => apiClient.put('/api/presence/me', { state }),
+    mutationFn: (apiClient, state) => apiClient.put('/api/v1/identity/presence/me', { state }),
   })

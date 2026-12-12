@@ -46,19 +46,19 @@ export async function request(token, path, body, method = body === undefined ? '
 }
 
 export async function makeRoom(owner, base, inputs, key) {
-  const room = await request(owner, '/api/channels', { label: 'R23 ' + key + ' ' + randomUUID().slice(0, 8),
+  const room = await request(owner, '/api/v1/messaging/channels', { label: 'R23 ' + key + ' ' + randomUUID().slice(0, 8),
     teamId: base.teamId, projectId: base.projectId, visibility: 'protected' })
   const login = { email: 'r23-' + randomUUID() + '@example.test', password: randomUUID() + 'Aa1!' }
-  await request(owner, '/api/users', { ...login, displayName: 'R23 synthetic member', role: 'member', channelIds: [room.id] })
+  await request(owner, '/api/v1/identity/users', { ...login, displayName: 'R23 synthetic member', role: 'member', channelIds: [room.id] })
   const member = await request(null, '/api/auth/session', login)
   assert.equal(member.me.user.email, login.email)
   const actorId = member.me.user.id
   const membership = await db.organizationMember.findFirstOrThrow({ where: { userId: actorId, organizationId: base.organizationId } })
   assert.equal(membership.role, 'member')
-  const agent = await request(owner, '/api/agents', { name: 'R23 reader ' + randomUUID().slice(0, 8),
+  const agent = await request(owner, '/api/v1/agents', { name: 'R23 reader ' + randomUUID().slice(0, 8),
     role: 'Workspace assistant', effort: 'low', contextStrategy: 'standard', visibility: 'team' })
-  await request(owner, '/api/agents/' + agent.id + '/bindings', { channelId: room.id })
-  assert.equal((await request(owner, '/api/agents/' + agent.id + '/memory', { enabled: true }, 'PUT')).enabled, true)
+  await request(owner, '/api/v1/agents/' + agent.id + '/bindings', { channelId: room.id })
+  assert.equal((await request(owner, '/api/v1/agents/' + agent.id + '/memory', { enabled: true }, 'PUT')).enabled, true)
   const thread = await db.thread.findFirstOrThrow({ where: { channelId: room.id, agentId: null } })
   const idOf = key => memoryUuid(room.id + '/' + key)
   const idMap = new Map()

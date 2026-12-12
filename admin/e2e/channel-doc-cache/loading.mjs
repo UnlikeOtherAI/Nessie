@@ -23,23 +23,23 @@ try {
       await context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204 }))
       const { documentFixture: fixture } = await installDocumentFixtures(context, { projectDocuments: true })
       if (state === 'agent') {
-        await context.route('**/api/settings/scoped?*', route => route.fulfill({ json: { data: { settings: [] } } }))
-        await context.route('**/api/mcp/tools*', route => route.fulfill({ json: { data: [] } }))
+        await context.route('**/api/v1/workflows/settings/scoped?*', route => route.fulfill({ json: { data: { settings: [] } } }))
+        await context.route('**/api/v1/integrations/mcp/tools*', route => route.fulfill({ json: { data: [] } }))
         for (const endpoint of ['tools', 'agents/models*', 'inference/model-profiles*']) {
           await context.route(`**/api/${endpoint}`, route => route.fulfill({ json: { data: [] } }))
         }
-        await context.route(`**/api/agents/${agentId}`, route => route.fulfill({ json: {
+        await context.route(`**/api/v1/agents/${agentId}`, route => route.fulfill({ json: {
           data: AgentRecordSchema.parse({ ...agents[0], id: agentId, name: 'Researcher', channelIds: [],
             lastActivityAt: '2026-11-07T10:00:00.000Z', updatedAt: '2026-11-07T10:00:00.000Z' }),
         } }))
-        await context.route(`**/api/agents/${agentId}/docs`, route => route.fulfill({ json: { data: {
+        await context.route(`**/api/v1/agents/${agentId}/docs`, route => route.fulfill({ json: { data: {
           space: { ...fixture.visibleSpace, id: agentSpaceId, canRead: true }, coreDocuments: [],
         } } }))
-        await context.route(`**/api/agents/${agentId}/model-funding*`, route => route.fulfill({ json: { data: {
+        await context.route(`**/api/v1/agents/${agentId}/model-funding*`, route => route.fulfill({ json: { data: {
           current: null, version: null, canRevoke: false, options: [],
         } } }))
       }
-      for (const virtual of ['latest', 'shared-with-me']) await context.route(`**/api/knowledge-base/${virtual}*`, route => {
+      for (const virtual of ['latest', 'shared-with-me']) await context.route(`**/api/v1/knowledge/${virtual}*`, route => {
         const item = fixture.listedPages.find(item => item.id === plainId)
         const row = { ...item, mime: null, sizeBytes: null, indexing: { state: 'not_applicable' }, home: { spaceId,
           spaceName: fixture.visibleSpace.name, rootKind: 'project', projectId, projectName: 'Hotel operations',
@@ -50,7 +50,7 @@ try {
       let release
       const barrier = new Promise(resolve => { release = resolve })
       const pending = []
-      await context.route('**/api/knowledge-base/**', async route => {
+      await context.route('**/api/v1/knowledge/**', async route => {
         if (held) { pending.push(new URL(route.request().url()).pathname); await barrier }
         await route.fallback()
       })

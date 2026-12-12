@@ -57,7 +57,7 @@ export const parseMemberSupervisionEntry = (value: unknown, teamId: string): Mem
 export const SupervisionRefusalSchema = z.enum(['self', 'administrator', 'not_in_team', 'not_signed_in'])
 export type SupervisionRefusal = z.infer<typeof SupervisionRefusalSchema>
 
-/** `GET` and `PUT /api/people/:userId/supervision`. */
+/** `GET` and `PUT /api/v1/identity/people/:userId/supervision`. */
 export const MemberSupervisionSchema = z.object({
   userId: z.string().uuid(),
   supervised: z.boolean(),
@@ -142,7 +142,7 @@ export const SupervisedMemoryListSchema = z.object({
 })
 export type SupervisedMemoryList = z.infer<typeof SupervisedMemoryListSchema>
 
-/** `GET /api/channels/:channelId/supervision`: whether the supervisors' read reaches this room. */
+/** `GET /api/v1/identity/channels/:channelId/supervision`: whether the supervisors' read reaches this room. */
 export const ChannelSupervisionSchema = z.object({
   readableBySupervisors: z.boolean(),
   /**

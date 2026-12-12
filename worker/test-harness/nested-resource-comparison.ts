@@ -138,7 +138,7 @@ export async function compareNestedPage(prisma: PrismaClient, pages: Awaited<Ret
       assert.ok(await consumeToolApprovalProof(prisma, input))
       assert.equal(await verifyToolApprovalProof(prisma, input), null)
       await save(arm + '-approval.json', { attempts, approvalId: approval.id, runId, target: page.pageId,
-        argsHash: input.argsHash, actualEntry: 'POST /api/approvals/:approvalId/resolve', proofConsumed: true })
+        argsHash: input.argsHash, actualEntry: 'POST /api/v1/workflows/approvals/:approvalId/resolve', proofConsumed: true })
     }
     const gate = await openReadablePage(tool, page.pageId)
     await save(arm + '-worker-decision.json', { attempts, principal, authority: authority.status,

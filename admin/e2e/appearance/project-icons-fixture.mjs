@@ -32,7 +32,7 @@ export const createProjectIconsFixture = async () => {
         : route.fulfill({ contentType: 'image/svg+xml', body: path.endsWith(PROJECT_PICTURE_ID)
           ? mark('#2563eb', '#a3e635') : mark('#7c3aed', '#fb923c') })
     }
-    const current = base.state.projects.find(item => path === `/api/projects/${item.id}`)
+    const current = base.state.projects.find(item => path === `/api/v1/tasks/projects/${item.id}`)
     if (current) {
       if (request.method() === 'PATCH') Object.assign(current, request.postDataJSON())
       return route.fulfill({ json: { data: request.method() === 'GET'

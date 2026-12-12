@@ -272,7 +272,7 @@ final class ChatAPI: ObservableObject {
   }
   func directMessagePath(for user: String) async throws -> String {
     guard UUID(uuidString: user) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
-    let room = try await get("/api/dm/" + user, "POST", [:])
+    let room = try await get("/api/v1/messaging/dm/" + user, "POST", [:])
     guard isActive, UUID(uuidString: room.id) != nil else {
       throw ChatFailure(message: L("Conversation unavailable"))
     }
@@ -280,7 +280,7 @@ final class ChatAPI: ObservableObject {
   }
   func agentConversationPath(for agent: String) async throws -> String {
     guard UUID(uuidString: agent) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
-    let room = try await get("/api/channels/conversations", "POST", ["agentIds": [agent], "userIds": [String]()])
+    let room = try await get("/api/v1/messaging/channels/conversations", "POST", ["agentIds": [agent], "userIds": [String]()])
     guard isActive, UUID(uuidString: room.id) != nil else {
       throw ChatFailure(message: L("Conversation unavailable"))
     }
@@ -290,7 +290,7 @@ final class ChatAPI: ObservableObject {
     try await responseData(for: request(path, "GET"), path: path)
   }
   func activitySocket() throws -> URLSessionWebSocketTask {
-    var request = try self.request("/api/activity", "GET")
+    var request = try self.request("/api/v1/messaging/activity", "GET")
     guard let source = request.url,
       var components = URLComponents(url: source, resolvingAgainstBaseURL: false)
     else { throw URLError(.badURL) }
@@ -310,7 +310,7 @@ final class ChatAPI: ObservableObject {
     try check(response, for: req)
     return bytes
   }
-  func upload(_ bytes: Data, name: String, mime: String, path: String = "/api/uploads") async throws -> ChatValue {
+  func upload(_ bytes: Data, name: String, mime: String, path: String = "/api/v1/knowledge/uploads") async throws -> ChatValue {
     let boundary = UUID().uuidString
     let name = name.components(separatedBy: CharacterSet(charactersIn: "\"\\\r\n")).joined(
       separator: "_")
@@ -329,14 +329,14 @@ final class ChatAPI: ObservableObject {
     _ thread: String, after: String, connected: (@MainActor () async -> Void)? = nil,
     receive: @escaping @MainActor (String, String, ChatValue) async -> Void
   ) async throws {
-    try await eventStream("/api/threads/\(thread)/stream", after: after, connected: connected, receive: receive)
+    try await eventStream("/api/v1/messaging/threads/\(thread)/stream", after: after, connected: connected, receive: receive)
   }
 
   func channelEvents(
     after: String, connected: @escaping @MainActor () async -> Void,
     receive: @escaping @MainActor (String, String, ChatValue) async -> Void
   ) async throws {
-    try await eventStream("/api/events/stream", after: after, connected: connected, receive: receive)
+    try await eventStream("/api/v1/messaging/events/stream", after: after, connected: connected, receive: receive)
   }
 
   private func eventStream(

@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -21,7 +22,7 @@ import type { RouteDeps } from './types.js'
 export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-  app.get('/api/plans', async (request, reply) => {
+  app.get('/api/v1/agents/plans', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -30,7 +31,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    const query = request.query as { agentId?: string; status?: string }
+    const query = scalarQuery.parse(request.query)
     const plans = await listPlans(
       prisma,
       actorContext.tenant.organizationId,
@@ -49,7 +50,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return createApiResponse(PlanRecordSchema.array().parse(plans))
   })
 
-  app.post('/api/plans', async (request, reply) => {
+  app.post('/api/v1/agents/plans', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -68,7 +69,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return reply.code(201).send(createApiResponse(PlanRecordSchema.parse(plan)))
   })
 
-  app.get('/api/plans/:planId', async (request, reply) => {
+  app.get('/api/v1/agents/plans/:planId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -77,7 +78,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    const { planId } = request.params as { planId: string }
+    const { planId } = routeParams(request.params, 'planId')
     const plan = await getPlan(
       prisma,
       actorContext.tenant.organizationId,
@@ -97,7 +98,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     })
   })
 
-  app.post('/api/plans/:planId/steps', async (request, reply) => {
+  app.post('/api/v1/agents/plans/:planId/steps', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -111,7 +112,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    const { planId } = request.params as { planId: string }
+    const { planId } = routeParams(request.params, 'planId')
     let step
     try {
       step = await addPlanStep(prisma, actorContext, planId, body)

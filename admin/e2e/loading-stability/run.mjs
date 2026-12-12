@@ -113,7 +113,7 @@ const observeShifts = () => {
 }
 
 const routesFor = async (seed) => {
-  const agents = await call('/api/agents', { token: seed.token }).catch(() => [])
+  const agents = await call('/api/v1/agents', { token: seed.token }).catch(() => [])
   const agent = Array.isArray(agents) ? agents[0] : agents?.items?.[0]
   return [
     '/projects',

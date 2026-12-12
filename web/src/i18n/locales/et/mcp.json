@@ -7,7 +7,7 @@
     "heading": "Nessie asub mõlemal pool",
     "intro": "Seda tasub täpselt öelda, sest kaks poolt on kergesti segamini aetavad ja nad elavad tahtlikult erinevatel radadel.",
     "items": [
-      "<strong>Väljuv.</strong> Nessie on MCP <em>klient</em>. Sa ühendad servereid, mida keegi teine käitab, ja nende avatud tööriistad muutuvad tööriistadeks, mida sinu agendid saavad kasutada. Haldusliides on <code>/api/mcp/*</code>.",
+      "<strong>Väljuv.</strong> Nessie on MCP <em>klient</em>. Sa ühendad servereid, mida keegi teine käitab, ja nende avatud tööriistad muutuvad tööriistadeks, mida sinu agendid saavad kasutada. Haldusliides on <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Sissetulev.</strong> Nessie on ka MCP <em>server</em>. Mujal töötav agent — Claude Code või Codex arendaja masinas — saab pöörduda sinu tahvlite ja dokumentide poole. See lõpp-punkt on <code>POST /mcp</code>, tahtlikult väljaspool <code>/api</code>, et need kaks vastandlikku tähendust ei oleks üksteisest ühe teelõigu kaugusel."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Kataloogikirje</strong> on serveri määratlus — selle nimi, transport ja see, kuidas ta autentib. Seda kirjutatakse üks kord ja seda saab jagada.",
         "<strong>Instants</strong> on see kirje, paigaldatud ühel ulatusel koos volitusandmetega, mis sinna pääsevad. Mis tahes rakenduse jaoks saad ühendada nii palju instantse, kui vajad — eri tiimides või sama sihtrühma piires."
       ],
-      "appStore": "Kirje leidmiseks ja ühenduste haldamiseks ava <strong>Apps</strong>. Operaatorid saavad aluseks olevaid kirjeid ja eksemplare lugeda aadressidel <code>/api/mcp/catalog</code> ja <code>/api/mcp/instances</code>.",
-      "discovery": "Kui server ei ole veel kataloogis, võtab <code>POST /api/mcp/discover</code> URL-i ja loeb tagasi, mida server enda kohta ütleb, ning <code>POST /api/mcp/library/import</code> toob kirje avalikust serverite raamatukogust. Esmakordse ühenduse võib luua ka otse URL-ist <code>POST /api/apps/custom</code> abil."
+      "appStore": "Kirje leidmiseks ja ühenduste haldamiseks ava <strong>Apps</strong>. Operaatorid saavad aluseks olevaid kirjeid ja eksemplare lugeda aadressidel <code>/api/v1/integrations/mcp/catalog</code> ja <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Kui server ei ole veel kataloogis, võtab <code>POST /api/v1/integrations/mcp/discover</code> URL-i ja loeb tagasi, mida server enda kohta ütleb, ning <code>POST /api/v1/integrations/mcp/library/import</code> toob kirje avalikust serverite raamatukogust. Esmakordse ühenduse võib luua ka otse URL-ist <code>POST /api/v1/integrations/apps/custom</code> abil."
     },
     "transports": {
       "heading": "Transpordid",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Kuidas Nessie serveriga autenditakse",
       "methods": "Kataloogikirje deklareerib ühe viiest meetodist: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> või <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> on päise sisestamine ja kirje ütleb, millise päise ja millise eesliitega — nii et <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ja <code>X-Auth-Token: Token …</code> on kõik sama meetod, teisiti seadistatud. Võtme ise kleebitakse üks kord käsuga <code>POST /api/mcp/instances/:instanceId/secret</code> ja seda ei saa enam kunagi lugeda; ükski instantsi marsruutide vastus ei kanna volitusandmete viidet.",
-      "oauth": "<code>oauth2</code> tuleb kahes vormis. Serveril, millel on fikseeritud lõpp-punktid, on need tema kataloogikirjes. Server, mis avaldab standardseid metaandmeid, ei vaja midagi seadistada: Nessie loeb kaitstud ressursi ja autoriseerimisserveri dokumente ning loob ise kliendi dünaamilise kliendi registreerimise või tema enda well-known teel avaldatud kliendi-ID metaandmete dokumendi kaudu. Igal juhul on käepigistus <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, millele järgneb pakkuja suunamine tagasi <code>GET /api/mcp/oauth/callback</code> juurde. Olekutõend on ühekordne, hoitakse andmebaasis ja kehtib kümme minutit, ning PKCE-d kasutatakse alati.",
+      "apiKey": "<code>api_key</code> on päise sisestamine ja kirje ütleb, millise päise ja millise eesliitega — nii et <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ja <code>X-Auth-Token: Token …</code> on kõik sama meetod, teisiti seadistatud. Võtme ise kleebitakse üks kord käsuga <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> ja seda ei saa enam kunagi lugeda; ükski instantsi marsruutide vastus ei kanna volitusandmete viidet.",
+      "oauth": "<code>oauth2</code> tuleb kahes vormis. Serveril, millel on fikseeritud lõpp-punktid, on need tema kataloogikirjes. Server, mis avaldab standardseid metaandmeid, ei vaja midagi seadistada: Nessie loeb kaitstud ressursi ja autoriseerimisserveri dokumente ning loob ise kliendi dünaamilise kliendi registreerimise või tema enda well-known teel avaldatud kliendi-ID metaandmete dokumendi kaudu. Igal juhul on käepigistus <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, millele järgneb pakkuja suunamine tagasi <code>GET /api/mcp/oauth/callback</code> juurde. Olekutõend on ühekordne, hoitakse andmebaasis ja kehtib kümme minutit, ning PKCE-d kasutatakse alati.",
       "personal": "Üks reegel üllatab inimesi: isegi organisatsiooni omanik ei saa kellegi teise külge kinnitada isiklikku ega OAuthi tokenit. Jagatud volitusandmed on võimalikud ainult API-võtme kirjele, mis on kinnitatud sellisena; kõik muu keeldutakse. Inimesele kuuluv volitusandmed jäävad selle inimese volitusandmeteks."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Kinnitusväravad tööriistakutsetel",
-      "body": "Mõned tööriistakutsed peatuvad ja ootavad inimest. Kui nii läheb, käitus ei ebaõnnestu: kutse külmutatakse — tööriista nimi, tema argumentide räsi ja piisavalt olekut jätkamiseks — ning kinnitustaotlus ilmub aadressil <code>/api/approvals</code>, et keegi saaks vastata. Jätkamine on idempotentne, nii et dubleeritud kinnitus ei saa kutset kaks korda käivitada. Otsustaja näeb piiratud kokkuvõtet sellest, mida küsitakse; täpsed argumendid ja algne käitus jäävad serverisse.",
+      "body": "Mõned tööriistakutsed peatuvad ja ootavad inimest. Kui nii läheb, käitus ei ebaõnnestu: kutse külmutatakse — tööriista nimi, tema argumentide räsi ja piisavalt olekut jätkamiseks — ning kinnitustaotlus ilmub aadressil <code>/api/v1/workflows/approvals</code>, et keegi saaks vastata. Jätkamine on idempotentne, nii et dubleeritud kinnitus ei saa kutset kaks korda käivitada. Otsustaja näeb piiratud kokkuvõtet sellest, mida küsitakse; täpsed argumendid ja algne käitus jäävad serverisse.",
       "intro": "On kaks erinevat väravat ja neid seadistatakse erinevalt.",
       "items": [
         "<strong>Struktuurilised väravad</strong> on teatud sisseehitatud tööriistade omadus ega ole seadistatavad. Kirjade saatmine agendi enda postkastist või ühendatud postkastist, Gmaili mustandi saatmine, postkonto lahtiühendamine, kalendrisündmuse loomine, muutmine või tühistamine ning brauseritoiming, mis kirjutaks saidile, millesse brauser pole sisse logitud, on kõik nii väravatatud. Neile antakse 24-tunnine aken vastamiseks, mitte tavalised 30 minutit.",

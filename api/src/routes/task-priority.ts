@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, TaskIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
@@ -18,10 +19,10 @@ export function registerTaskPriorityRoute(
   deps: RouteDeps,
 ) {
   const { prisma, requireActorContext, requireUserActor, taskVisibilityFor } = deps
-  app.post('/api/tasks/:taskId/priority', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/priority', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const taskId = parseInput(TaskIdSchema, (request.params as { taskId: string }).taskId, reply, 'taskId')
+    const taskId = parseInput(TaskIdSchema, routeParams(request.params, 'taskId').taskId, reply, 'taskId')
     const body = taskId && parseInput(SetTaskPriorityBodySchema, request.body, reply)
     if (!taskId || !body) return reply
     const task = await getTask(prisma, taskId, actor.tenant.organizationId, await taskVisibilityFor(actor),

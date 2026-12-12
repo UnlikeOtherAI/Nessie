@@ -59,7 +59,7 @@ requirements; source implementation alone does not prove provider economics.
 `create_goal`, `get_goal` and `update_goal` are the model-facing tool contract.
 The model can report completion/blockers/waits only; user controls and admitted
 source revisions own pause, resume, replacement and amendments. The API lives
-at `/api/goals/:kind/:id`; responses carry no financial telemetry. The existing
+at `/api/v1/tasks/goals/:kind/:id`; responses carry no financial telemetry. The existing
 conversation WebSocket update invalidates entitled Goal and OutcomeJob reads.
 The UI uses no polling for goal state. Existing non-goal ticket polling is
 outside this lifecycle change.

@@ -29,7 +29,7 @@ dbTest('a step’s counts round-trip through the to-do read API', async () => {
         steps: [{ key: 'ebay', title: 'eBay orders', instructions: 'Read three years of orders.' }],
         title: 'VAT catch-up',
       },
-      url: `/api/agents/${seed.agentId}/todos`,
+      url: `/api/v1/agents/${seed.agentId}/todos`,
     })
     assert.equal(created.statusCode, 201, created.body)
     const todo = (created.json() as { data: AgentTodoRecord }).data
@@ -48,7 +48,7 @@ dbTest('a step’s counts round-trip through the to-do read API', async () => {
     })
     assert.deepEqual(counted.steps[0]?.progress, progress)
 
-    const read = await app.inject({ method: 'GET', url: `/api/agents/${seed.agentId}/todos/${todo.id}` })
+    const read = await app.inject({ method: 'GET', url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}` })
     assert.equal(read.statusCode, 200, read.body)
     assert.deepEqual((read.json() as { data: AgentTodoRecord }).data.steps[0]?.progress, progress)
 
@@ -62,14 +62,14 @@ dbTest('a step’s counts round-trip through the to-do read API', async () => {
       teamId: seed.teamId,
       todoId: todo.id,
     })
-    const again = await app.inject({ method: 'GET', url: `/api/agents/${seed.agentId}/todos/${todo.id}` })
+    const again = await app.inject({ method: 'GET', url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}` })
     const step = (again.json() as { data: AgentTodoRecord }).data.steps[0]
     assert.equal(step?.status, 'completed')
     assert.deepEqual(step?.progress, progress)
 
     const patch = (payload: Record<string, unknown>) => app.inject({
       method: 'POST', payload,
-      url: `/api/agents/${seed.agentId}/todos/${todo.id}/steps/ebay`,
+      url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/steps/ebay`,
     })
     const invalid = await patch({ status: 'completed', progress: { done: 62, total: 61 } })
     assert.equal(invalid.statusCode, 400, invalid.body)
@@ -80,7 +80,7 @@ dbTest('a step’s counts round-trip through the to-do read API', async () => {
     assert.equal(cleared.statusCode, 200, cleared.body)
     assert.equal(cleared.json().data.steps[0].progress, null)
     assert.equal(cleared.json().data.steps[0].status, 'completed')
-    const clearedRead = await app.inject({ method: 'GET', url: `/api/agents/${seed.agentId}/todos/${todo.id}` })
+    const clearedRead = await app.inject({ method: 'GET', url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}` })
     assert.equal(clearedRead.json().data.steps[0].progress, null)
     const persisted = await prisma.agentTodoStep.findUniqueOrThrow({ where: { id: todo.steps[0]!.id } })
     assert.equal(persisted.progress, null)

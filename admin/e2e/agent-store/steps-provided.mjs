@@ -43,7 +43,7 @@ export const providedSteps = async (context, viewport) => {
   await hire.getByTestId('left-to').waitFor()
   assert.equal(await leftTo(hire), `/admin/agents/${HIRED}`)
   const posted = await calls(hire)
-  assert.deepEqual(posted.map((call) => `${call.method} ${call.path}`), ['POST /api/recruits/sales-director/hire'])
+  assert.deepEqual(posted.map((call) => `${call.method} ${call.path}`), ['POST /api/v1/agents/recruits/sales-director/hire'])
   await hire.close()
 
   // Not published yet, as an ordinary member: a sentence, no button, no link.

@@ -10,7 +10,7 @@ export const useBillingAccess = () => {
   const enabled = me?.auth.providerType === 'uoa'
   const query = useQuery({
     queryKey: billingKeys.access(me?.user.id, me?.context.organizationId, me?.context.teamId, me?.session.sessionId),
-    queryFn: async () => BillingAccessSchema.parse(await api.get('/api/billing/access')),
+    queryFn: async () => BillingAccessSchema.parse(await api.get('/api/v1/billing-platform/billing/access')),
     enabled, staleTime: 0, retry: false, refetchOnWindowFocus: 'always',
     refetchInterval: 30_000, refetchIntervalInBackground: false,
   })

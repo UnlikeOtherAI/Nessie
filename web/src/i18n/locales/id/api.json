@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Batas laju",
     "window": "Batas berlaku per jendela tetap dan ditegakkan sebelum badan permintaan bahkan dibaca. Permintaan yang ditolak berupa <code>429</code> dengan kode <code>RATE_LIMITED</code> dan header <code>Retry-After</code> dalam detik.",
-    "buckets": "Sebagian besar bucket menggunakan IP klien sebagai kunci; bucket yang sensitif terhadap kredensial — masuk, pembaruan, pembuktian ulang kata sandi, penulisan kredensial MCP — juga menyimpan penghitung per akun dan menolak jika <em>salah satu</em> terpicu, sehingga satu alamat yang menyemprot banyak akun maupun satu akun yang diserang dari banyak alamat sama-sama menabrak dinding. Masuk secara default 10 percobaan per IP dan 5 per alamat email dalam sepuluh menit; memposting pesan secara default 60 per menit; penulisan di bawah <code>/api/agents</code> 60 per menit. Setiap ambang dapat dikonfigurasi per penerapan, jadi anggap angka-angka ini sebagai default yang dikirim, bukan kontrak. Pemeriksaan kesehatan dan aliran realtime dikecualikan."
+    "buckets": "Sebagian besar bucket menggunakan IP klien sebagai kunci; bucket yang sensitif terhadap kredensial — masuk, pembaruan, pembuktian ulang kata sandi, penulisan kredensial MCP — juga menyimpan penghitung per akun dan menolak jika <em>salah satu</em> terpicu, sehingga satu alamat yang menyemprot banyak akun maupun satu akun yang diserang dari banyak alamat sama-sama menabrak dinding. Masuk secara default 10 percobaan per IP dan 5 per alamat email dalam sepuluh menit; memposting pesan secara default 60 per menit; penulisan di bawah <code>/api/v1/agents</code> 60 per menit. Setiap ambang dapat dikonfigurasi per penerapan, jadi anggap angka-angka ini sebagai default yang dikirim, bukan kontrak. Pemeriksaan kesehatan dan aliran realtime dikecualikan."
   },
   "realtime": {
     "heading": "Realtime",
     "intro": "Melakukan polling daftar adalah cara yang salah untuk mengikuti percakapan. Sebagai gantinya, ada tiga endpoint streaming:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events untuk semua yang dapat dilihat orang yang sudah masuk.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events untuk satu utas. Ia menghormati <code>Last-Event-ID</code>, sehingga sambungan ulang melanjutkan, bukan mulai ulang.",
-    "activity": "<code>GET /api/activity</code> — WebSocket yang membawa umpan aktivitas.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events untuk semua yang dapat dilihat orang yang sudah masuk.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events untuk satu utas. Ia menghormati <code>Last-Event-ID</code>, sehingga sambungan ulang melanjutkan, bukan mulai ulang.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket yang membawa umpan aktivitas.",
     "token": "Peramban tidak dapat mengatur header pada handshake WebSocket, sehingga rute WebSocket juga menerima token akses sebagai parameter kueri <code>?token=</code>. Itu satu-satunya tempat token boleh berada dalam URL; setiap rute lain menerimanya lewat header."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Pesan memerlukan setidaknya beberapa <code>content</code> atau setidaknya satu lampiran yang diunggah. Kirim <code>Idempotency-Key</code>, dan permintaan yang diulang akan diselesaikan menjadi pesan yang dibuat oleh percobaan pertama, bukan memposting salinan kedua.",
       "created": "Pesan baru berupa <code>201</code>:",
       "replay": "Pengulangan dengan kunci idempotensi yang sama dijawab <code>200</code> dengan pesan asli dan <code>pendingAgentInvites</code> yang kosong, karena percobaan pertama sudah melakukan pemberitahuan dan pengiriman yang dijelaskan oleh array tersebut.",
-      "refusals": "Dua penolakan pada rute ini perlu ditangani secara eksplisit. Konten yang melewati batas panjang chat menghasilkan <code>413 MESSAGE_TOO_LARGE</code>, dan respons yang tepat adalah mengunggah teks sebagai berkas. Konten yang secara struktur tampak seperti kredensial menghasilkan <code>422 SECRET_INTERCEPTED</code> — server menolak sebelum pesan disimpan, dikirim, atau dicatat, dan kredensial itu seharusnya berada di <code>/api/secrets</code>."
+      "refusals": "Dua penolakan pada rute ini perlu ditangani secara eksplisit. Konten yang melewati batas panjang chat menghasilkan <code>413 MESSAGE_TOO_LARGE</code>, dan respons yang tepat adalah mengunggah teks sebagai berkas. Konten yang secara struktur tampak seperti kredensial menghasilkan <code>422 SECRET_INTERCEPTED</code> — server menolak sebelum pesan disimpan, dikirim, atau dicatat, dan kredensial itu seharusnya berada di <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

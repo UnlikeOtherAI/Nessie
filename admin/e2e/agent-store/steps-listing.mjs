@@ -142,7 +142,7 @@ export const listingSteps = async (context, viewport) => {
   await confirm.getByRole('button', { name: 'Withdraw from the store' }).click()
   await manage.getByTestId('listing-manage-state').getByText('Withdrawn.', { exact: false }).waitFor()
   assert.deepEqual((await calls(manage)).map((call) => `${call.method} ${call.path}`), [
-    'POST /api/agent-store/listings/refund-desk/withdraw',
+    'POST /api/v1/agents/agent-store/listings/refund-desk/withdraw',
   ])
   await manage.close()
 
@@ -183,7 +183,7 @@ export const listingSteps = async (context, viewport) => {
   assert.deepEqual(await calls(reviewer), [{
     body: { reason: 'It sends order details to a fixed address.' },
     method: 'POST',
-    path: '/api/agent-store/listings/refund-desk/remove',
+    path: '/api/v1/agents/agent-store/listings/refund-desk/remove',
   }])
   await reviewer.close()
 

@@ -209,20 +209,20 @@ const addedAgentStore = (): AgentStorePublication => {
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   const segments = url.pathname.split('/').filter(Boolean)
-  if (url.pathname === `/api/agents/${AGENT_NEW}/store`) return addedAgentStore()
+  if (url.pathname === `/api/v1/agents/${AGENT_NEW}/store`) return addedAgentStore()
   const published = answerPublishGet(url.pathname)
   if (published !== null) return published
   const reviewed = answerReviewGet(url.pathname, url.searchParams)
   if (reviewed !== null) return reviewed
-  if (url.pathname === '/api/apps') return answerApps(url.searchParams)
+  if (url.pathname === '/api/v1/integrations/apps') return answerApps(url.searchParams)
   if (segments[1] === 'apps' && segments[2]) return answerAppDetail(decodeURIComponent(segments[2]))
-  if (url.pathname === '/api/agents/models') return MODEL_OPTIONS
-  if (url.pathname === '/api/inference/tiers') return MODEL_TIERS
-  if (url.pathname === '/api/agent-store/listings') return answerList(url.searchParams)
-  if (url.pathname === '/api/recruits') return answerRecruits()
-  if (url.pathname === '/api/agent-store/mine') return { listings: MINE_ROWS }
-  if (url.pathname === '/api/agent-store/publishable-agents') return { agents: PUBLISHABLE_AGENTS }
-  // /api/agent-store/listings/:slug[/items[/:itemId] | /install-plan]
+  if (url.pathname === '/api/v1/agents/models') return MODEL_OPTIONS
+  if (url.pathname === '/api/v1/inference/tiers') return MODEL_TIERS
+  if (url.pathname === '/api/v1/agents/agent-store/listings') return answerList(url.searchParams)
+  if (url.pathname === '/api/v1/agents/recruits') return answerRecruits()
+  if (url.pathname === '/api/v1/agents/agent-store/mine') return { listings: MINE_ROWS }
+  if (url.pathname === '/api/v1/agents/agent-store/publishable-agents') return { agents: PUBLISHABLE_AGENTS }
+  // /api/v1/agents/agent-store/listings/:slug[/items[/:itemId] | /install-plan]
   if (segments[1] === 'agent-store' && segments[2] === 'listings' && segments[3]) {
     const slug = decodeURIComponent(segments[3])
     if (segments.length === 4) return answerDetail(slug)
@@ -244,31 +244,31 @@ const write = (method: string) => async (path: string, body?: unknown): Promise<
     const reconnected = answerAppReconnect(path)
     if (reconnected) return reconnected
   }
-  if (method === 'POST' && path === `/api/agents/${AGENT_NEW}/store/load-learned`) {
+  if (method === 'POST' && path === `/api/v1/agents/${AGENT_NEW}/store/load-learned`) {
     return addedAgentStore().origin
   }
   const published = answerPublishWrite(method, path, body)
   if (published !== undefined) return published
   const reviewed = answerReviewWrite(method, path, body)
   if (reviewed !== undefined) return reviewed
-  if (method === 'POST' && path === '/api/recruits/sales-director/hire') {
+  if (method === 'POST' && path === '/api/v1/agents/recruits/sales-director/hire') {
     const created = fixtureState.recruit !== 'hired'
     fixtureState.recruit = 'hired'
     return { afterImport: false, agentId: HIRED_SALES_DIRECTOR, created, name: 'Sales Director',
       setup: { items: [], recruitKey: 'sales-director' }, subAgentCount: 0 } satisfies NessieRecruitHired
   }
-  if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/install') {
+  if (method === 'POST' && path === '/api/v1/agents/agent-store/listings/refund-desk/install') {
     if (fixtureState.failInstall) {
       throw new ApiClientError('Choice invalid', 'AGENT_STORE_INSTALL_CHOICE_INVALID', 409)
     }
     const name = (body as { name: string }).name
     return { agentId: AGENT_NEW, name }
   }
-  if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/withdraw') {
+  if (method === 'POST' && path === '/api/v1/agents/agent-store/listings/refund-desk/withdraw') {
     fixtureState.manage = 'withdrawn'
     return { ok: true }
   }
-  if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/remove') return { ok: true }
+  if (method === 'POST' && path === '/api/v1/agents/agent-store/listings/refund-desk/remove') return { ok: true }
   throw new Error(`The fixture has no answer for ${method} ${path}`)
 }
 

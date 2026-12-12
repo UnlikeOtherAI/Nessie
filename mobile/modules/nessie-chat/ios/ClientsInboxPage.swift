@@ -100,7 +100,7 @@ private struct ClientsInboxQueue: View {
           Button(inboxText("sync.action")) {
             Task {
               do {
-                try await api.get("/api/comms/endpoints/" + inboxSegment(account.id) + "/sync", "POST", ["history": false])
+                try await api.get("/api/v1/comms/endpoints/" + inboxSegment(account.id) + "/sync", "POST", ["history": false])
                 await load()
               } catch { self.error = error.localizedDescription }
             }
@@ -219,7 +219,7 @@ private struct ClientsInboxQueue: View {
     let read = UUID()
     endpointRequest = read
     do {
-      let value = try await api.get("/api/comms/endpoints")["endpoints"].items
+      let value = try await api.get("/api/v1/comms/endpoints")["endpoints"].items
       guard !Task.isCancelled, read == endpointRequest, grant == revision, api.isActive else { return }
       endpoints = value
       endpointGrant = revision
@@ -255,7 +255,7 @@ private struct ClientsInboxQueue: View {
       var cursors = Set<String>()
       var following = ""
       repeat {
-        let page = try await api.get(inboxPath("/api/comms/conversations", args))
+        let page = try await api.get(inboxPath("/api/v1/comms/conversations", args))
         try Task.checkCancellation()
         guard generation == request, grant == revision, api.isActive else { return }
         next += page["conversations"].items.filter { ids.insert($0.id).inserted }

@@ -85,13 +85,13 @@ databaseTest('internal system messages stay out of search, paginated agent histo
   } as unknown as Parameters<typeof registerThreadReplyRoutes>[1])
 
   await t.test('direct reads and follows refuse system rows even to a channel member', async () => {
-    const visibleUrl = `/api/threads/${s.threadId}/messages/${visibleHuman.id}`
+    const visibleUrl = `/api/v1/messaging/threads/${s.threadId}/messages/${visibleHuman.id}`
     assert.equal((await app.inject({ method: 'GET', url: visibleUrl })).statusCode, 200)
     assert.equal((await app.inject({
       method: 'PUT', url: `${visibleUrl}/follow`, payload: { following: true },
     })).statusCode, 200)
     for (const id of hiddenIds) {
-      const url = `/api/threads/${s.threadId}/messages/${id}`
+      const url = `/api/v1/messaging/threads/${s.threadId}/messages/${id}`
       const read = await app.inject({ method: 'GET', url })
       assert.equal(read.statusCode, 404)
       assert.ok(!read.body.includes('internal instructions'))
@@ -107,7 +107,7 @@ databaseTest('internal system messages stay out of search, paginated agent histo
   await t.test('a guessed message id cannot cross threads', async () => {
     const otherThread = await prisma.thread.create({ data: { channelId: s.channelId } })
     assert.equal((await app.inject({
-      method: 'GET', url: `/api/threads/${otherThread.id}/messages/${visibleHuman.id}`,
+      method: 'GET', url: `/api/v1/messaging/threads/${otherThread.id}/messages/${visibleHuman.id}`,
     })).statusCode, 404)
   })
 
@@ -129,7 +129,7 @@ databaseTest('internal system messages stay out of search, paginated agent histo
       const message = await prisma.message.create({ data: {
         threadId: thread.id, role: 'user', userId: s.insiderId, content: 'Audience-restricted content',
       } })
-      const url = `/api/threads/${thread.id}/messages/${message.id}`
+      const url = `/api/v1/messaging/threads/${thread.id}/messages/${message.id}`
       const response = await app.inject({ method: 'GET', url })
       assert.equal(response.statusCode, shape.browsable ? 200 : 404)
       if (!shape.browsable) assert.ok(!response.body.includes(message.content))

@@ -12,7 +12,7 @@ import { commsContactListKeys } from './keys'
 
 export type { CommsContactList }
 
-const ROOT = '/api/comms/contact-lists'
+const ROOT = '/api/v1/comms/contact-lists'
 const listPath = (id: string) => `${ROOT}/${encodeURIComponent(id)}`
 const quiet = () => undefined
 

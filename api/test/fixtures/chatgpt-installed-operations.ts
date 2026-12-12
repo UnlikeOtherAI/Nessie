@@ -74,7 +74,7 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
     if (!model) return null
     // Normal owner catalogue independently checks current principal/resource/team/cloud policy.
     const catalog = AgentModelOptionSchema.array().parse(await server.ownerRequest({ method: 'GET',
-      url: '/api/agents/models?scope=private_create' }))
+      url: '/api/v1/agents/models?scope=private_create' }))
     const option = catalog.find(item => item.provider === 'executor/chatgpt' && item.localInferenceHostId === host.id
       && item.model === model.name && item.localManifestDigest === model.manifestDigest)
     return option ? { hostId: host.id, model } : null
@@ -129,7 +129,7 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
     if (input.operation === 'create') {
       const selected = await observed(input)
       const result = z.object({ id, homeChannelId: id, localInferenceBindingId: id }).parse(
-        await server.ownerRequest({ method: 'POST', url: '/api/agents', payload: {
+        await server.ownerRequest({ method: 'POST', url: '/api/v1/agents', payload: {
           name: `Installed private companion ${randomUUID().slice(0, 8)}`, visibility: 'private', effort: 'low',
           systemPrompt: 'Answer the private owner request directly using the requested language.',
           speakingStyle: 'Use a short complete answer.', executorModelSelection: {
@@ -161,7 +161,7 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
       if (!threadId) throw new Error('Agent is outside this fixture namespace')
       if (!streams.has(threadId)) streams.set(threadId, await collectInstalledThreadStream(server, threadId))
       const result = z.object({ message: z.object({ id }) }).parse(await server.ownerRequest({ method: 'POST',
-        url: `/api/threads/${threadId}/messages`, payload: { content: input.content,
+        url: `/api/v1/messaging/threads/${threadId}/messages`, payload: { content: input.content,
           clientMessageId: input.clientMessageId ?? randomUUID(),
           agentMentions: [{ type: 'agent', agentId: input.agentId }] } }))
       messages.add(result.message.id)

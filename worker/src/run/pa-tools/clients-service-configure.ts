@@ -35,7 +35,7 @@ const explain = (error: unknown): never => {
 /**
  * The Services section of a Clients channel, as the person asking
  * (docs/standards/clients-services.md): the same `@nessie/team-admin` writer
- * and authority as `PUT /api/comms/endpoints/:id/services/:serviceId`, inside
+ * and authority as `PUT /api/v1/comms/endpoints/:id/services/:serviceId`, inside
  * the run's selected team, with the person's live owner/admin standing.
  */
 export const runClientsServiceConfigureTool = async (

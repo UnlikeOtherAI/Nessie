@@ -55,7 +55,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
   const { prisma, requireActorContext } = deps
   const { buildViewer, filterReadablePages } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/shared-with-me', async (request, reply) => {
+  app.get('/api/v1/knowledge/shared-with-me', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeSharedWithMeQuerySchema, request.query, reply, 'query')

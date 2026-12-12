@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { DOCUMENT_SOURCE_MAX_BYTES } from '@nessie/schemas'
@@ -14,14 +15,14 @@ const Query = z.object({ section: z.coerce.number().int().min(0).default(0),
 
 export const registerKnowledgeDocumentContentRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const access = createKnowledgeAccess(deps)
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/contents', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/contents', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const policy = await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'read')
     if (!policy) return reply
     const query = parseInput(Query, request.query, reply)
     if (!query) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
     const organizationId = actor.tenant.organizationId
     const page = await access.provider.getPage(organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')

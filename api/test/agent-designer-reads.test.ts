@@ -17,7 +17,7 @@ import {
  * query rather than that the rule bites.
  *
  * `loadAgentToolCatalog` is the member-safe projection that replaces the
- * owner-only `GET /api/mcp/tools` for a design conversation: it must pick up a
+ * owner-only `GET /api/v1/integrations/mcp/tools` for a design conversation: it must pick up a
  * connector row the moment it exists, and must be structurally unable to emit
  * the transport, credential and grant state that row carries.
  *

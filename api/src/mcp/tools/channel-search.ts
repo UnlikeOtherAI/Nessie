@@ -32,7 +32,7 @@ import { describeWriteFailure } from './boards.js'
  * Finding rooms and messages in Channels · Inbox through the shared search
  * service (docs/plans/2026-12-10-mcp-sections-and-skills/phases.md, P8b).
  *
- * Uses the same message and channel generators as `GET /api/search`, with
+ * Uses the same message and channel generators as `GET /api/v1/messaging/search`, with
  * admission inside every candidate query and the same O-U coverage states
  * (`complete`, `partial`, `unavailable`, `not_offered`). Every cursor is sealed
  * to this credential, person and organisation so another program cannot replay

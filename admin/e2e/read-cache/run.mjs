@@ -75,7 +75,7 @@ try {
       }, true)
     })
     let activitySocket
-    await page.routeWebSocket('**/api/activity*', (ws) => {
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (ws) => {
       activitySocket = ws
       ws.onMessage((raw) => {
         const message = JSON.parse(String(raw))
@@ -103,7 +103,7 @@ try {
         await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
         const coldBounds = await coldLoading.boundingBox()
         assert(coldBounds && coldBounds.y >= 0 && coldBounds.y + coldBounds.height <= page.viewportSize().height)
-        assert(fixture.pending.includes(`/api/agents/${agents[0].id}/conversation-summaries`))
+        assert(fixture.pending.includes(`/api/v1/agents/${agents[0].id}/conversation-summaries`))
         await shot('cold-held')
         if (phase === 'cold') {
           assert.deepEqual(errors, [])
@@ -138,8 +138,8 @@ try {
               .scrollIntoViewIfNeeded()
             await shot(`restored-agent-${agents.indexOf(agent) + 1}-held`)
           }
-          for (const path of ['/api/agents', '/api/channels', ...agents.map((agent) =>
-            `/api/agents/${agent.id}/conversation-summaries`)]) {
+          for (const path of ['/api/v1/agents', '/api/v1/messaging/channels', ...agents.map((agent) =>
+            `/api/v1/agents/${agent.id}/conversation-summaries`)]) {
             assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
           }
           await visible(page, 'Jakub Rafaj').waitFor()
@@ -169,7 +169,7 @@ try {
         fixture.hold()
         await page.reload({ waitUntil: 'domcontentloaded' })
         await project(page, 'Project 25').waitFor()
-        assert(fixture.pending.includes('/api/projects/directory'))
+        assert(fixture.pending.includes('/api/v1/tasks/projects/directory'))
         assert.equal(await visible(page, profileName).count(), 0, 'no saved member labels or false empty-member claim')
         await current(page).getByRole('button', { name: 'Next page', exact: true }).waitFor()
         await shot('directory-restored-held')
@@ -276,7 +276,7 @@ try {
       await page.locator('[data-kanban-epic]').getByRole('status', { name: 'Loading…', exact: true }).waitFor()
       await shot('board-cards-restored-held')
       const detailRequested = page.waitForRequest((request) =>
-        new URL(request.url()).pathname === `/api/tasks/${task.id}`)
+        new URL(request.url()).pathname === `/api/v1/tasks/${task.id}`)
       await page.evaluate(() => { window.menuBlurOpeningTitle = true })
       await visible(page, 'Saved delivery ticket').click()
       await page.waitForURL((url) => url.searchParams.get('task') === task.id)
@@ -299,7 +299,7 @@ try {
         await titleInput.fill('Same task local title')
         const updatedAt = fixture.refreshDetail('Refreshed server title')
         const refreshed = page.waitForResponse((response) =>
-          new URL(response.url()).pathname === `/api/tasks/${task.id}`)
+          new URL(response.url()).pathname === `/api/v1/tasks/${task.id}`)
         activitySocket.send(JSON.stringify({ type: 'event', event: 'task.updated', ts: new Date().toISOString(),
           data: { taskId: task.id, status: 'inbox' } }))
         assert.equal((await (await refreshed).json()).data.updatedAt, updatedAt)
@@ -309,7 +309,7 @@ try {
         const transitionsBefore = fixture.calls.filter((path) => path.endsWith('/transition')).length
         fixture.holdPatch()
         const patchStarted = page.waitForRequest((request) => request.method() === 'PATCH'
-          && new URL(request.url()).pathname === `/api/tasks/${task.id}`)
+          && new URL(request.url()).pathname === `/api/v1/tasks/${task.id}`)
         await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
         const freshConfirmation = page.getByRole('dialog', { name: 'Cancel “Refreshed server title”?', exact: true })
         await freshConfirmation.waitFor()
@@ -322,13 +322,13 @@ try {
         assert.equal(await titleInput.inputValue(), 'Same task local title')
         assert.equal(fixture.calls.filter((path) => path.endsWith('/transition')).length, transitionsBefore)
         const savedLocalTitle = page.waitForResponse(async (response) => response.request().method() === 'GET'
-          && new URL(response.url()).pathname === `/api/tasks/${task.id}`
+          && new URL(response.url()).pathname === `/api/v1/tasks/${task.id}`
           && (await response.json()).data?.title === 'Same task local title')
         fixture.releasePatch()
         await savedLocalTitle
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
         const restoredTitle = page.waitForResponse((response) => response.request().method() === 'GET'
-          && new URL(response.url()).pathname === `/api/tasks/${task.id}`)
+          && new URL(response.url()).pathname === `/api/v1/tasks/${task.id}`)
         await titleInput.fill('Updated delivery ticket')
         await titleInput.press('Tab')
         assert.equal((await (await restoredTitle).json()).data.title, 'Updated delivery ticket')
@@ -350,7 +350,7 @@ try {
       await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
       await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
       fixture.holdTransition()
-      const transitionPath = `/api/tasks/${task.id}/transition`
+      const transitionPath = `/api/v1/tasks/${task.id}/transition`
       const started = page.waitForRequest((request) => new URL(request.url()).pathname === transitionPath)
       await page.getByRole('dialog', { name: 'Cancel “Updated delivery ticket”?', exact: true })
         .getByRole('button', { name: 'Cancel task', exact: true }).click()

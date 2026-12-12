@@ -29,6 +29,6 @@ export const useTestDeploymentModel = () => {
 
   return useMutation({
     mutationFn: (input: { model: string; provider: string }) =>
-      apiClient.post<InferenceModelTestResult>('/api/inference/models/test', input),
+      apiClient.post<InferenceModelTestResult>('/api/v1/inference/models/test', input),
   })
 }

@@ -295,7 +295,7 @@ export const terminalSessions: TerminalSession[] = [
   {
     id: 'api',
     lines: [
-      '$ curl -sS https://api.example.com/api/channels -H "Authorization: Bearer $TOKEN"',
+      '$ curl -sS https://api.example.com/api/v1/messaging/channels -H "Authorization: Bearer $TOKEN"',
       ' {',
       '   "data": [',
       '     { "label": "engineering", "visibility": "public", "unreadCount": 3 },',

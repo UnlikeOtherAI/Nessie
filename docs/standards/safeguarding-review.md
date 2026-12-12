@@ -225,10 +225,10 @@ is offered on them and the assistant is given none of the page
   `referred_to_authorities`, `closed_no_action`, a note, and whether the
   conversation is released back to the supervisors' read or kept withheld.
   Recorded once, with who and when (`409 SAFEGUARDING_CASE_DECIDED` after).
-- **Routes:** `GET /api/safeguarding/cases?status=open|decided`,
-  `GET /api/safeguarding/cases/:caseId`,
-  `GET /api/safeguarding/cases/:caseId/conversation`,
-  `POST /api/safeguarding/cases/:caseId/decision`; all `private, no-store`.
+- **Routes:** `GET /api/v1/identity/safeguarding/cases?status=open|decided`,
+  `GET /api/v1/identity/safeguarding/cases/:caseId`,
+  `GET /api/v1/identity/safeguarding/cases/:caseId/conversation`,
+  `POST /api/v1/identity/safeguarding/cases/:caseId/decision`; all `private, no-store`.
 - **Reviewers are told** by a `safeguarding_case` bell row
   (`safeguarding-case:<caseId>`) for each current reviewer outside the
   organisation, filed in the reviewer's own organisation, shown while the case

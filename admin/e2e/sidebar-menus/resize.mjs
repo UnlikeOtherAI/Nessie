@@ -112,7 +112,7 @@ try {
       activePage = page
       const errors = []
       page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
-      await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+      await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
       page.setDefaultTimeout(30_000)
       page.setDefaultNavigationTimeout(180_000)
       await page.goto(`${ADMIN_URL}${state.path}`, { waitUntil: 'domcontentloaded' })

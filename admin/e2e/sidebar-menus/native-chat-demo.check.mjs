@@ -16,7 +16,7 @@ const ctoRoom = channels.find(room => room.id === ids.ctoDm)
 const conversation = conversationId(ids.cto, 0)
 const approvalId = '00000001-0000-4000-8000-000000000302'
 const updateId = '00000001-0000-4000-8000-000000000301'
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 const product = { authorization: 'Bearer sidebar-menus-fixture' }
 const billing = { authorization: 'Bearer sidebar-menus-fixture/' + ids.billingTeam }
 // The keys DeepWaterResearchRunViewSchema and DeepWaterBriefViewSchema are strict about
@@ -61,7 +61,7 @@ const call = async (method, path, who, body) => {
   return { status: response.status, json: await response.json() }
 }
 const list = async (path, who = product) => (await call('GET', path, who)).json.data
-const messages = (target = thread) => '/api/threads/' + target + '/messages'
+const messages = (target = thread) => '/api/v1/messaging/threads/' + target + '/messages'
 const cardTextPath = (target, messageId) => messages(target) + '/' + messageId + '/card-text'
 
 describe('messages', () => {
@@ -215,7 +215,7 @@ describe('General', () => {
 
 describe('availability', () => {
   it('reports the CTO online, the Designer offline and the assistant unconfigured, for the Product team only', async () => {
-    const read = async (agent, who = product) => (await call('GET', '/api/agents/' + agent + '/availability', who)).json.data
+    const read = async (agent, who = product) => (await call('GET', '/api/v1/agents/' + agent + '/availability', who)).json.data
     const cto = await read(ids.cto)
     assert.deepEqual([cto.availability, cto.reason, cto.revision], ['online', 'ready', 1])
     assert.ok(Date.parse(cto.validUntil) > Date.parse(cto.serverTime))
@@ -224,8 +224,8 @@ describe('availability', () => {
     const assistant = await read(ids.pa)
     assert.deepEqual([assistant.availability, assistant.reason], ['offline', 'unconfigured'])
     // Another team's answer is left to the fixture's other routes: this module has none.
-    assert.deepEqual((await call('GET', '/api/agents/' + ids.cto + '/availability', billing)).json,
-      { unhandled: '/api/agents/' + ids.cto + '/availability' })
+    assert.deepEqual((await call('GET', '/api/v1/agents/' + ids.cto + '/availability', billing)).json,
+      { unhandled: '/api/v1/agents/' + ids.cto + '/availability' })
   })
 })
 
@@ -233,10 +233,10 @@ describe('DeepWater plan handoff', () => {
   const origin = { kind: 'thread', channelId: watercooler.id, threadId: thread }
 
   it('says the Product team can research and another team cannot', async () => {
-    const ready = (await list('/api/integrations/products')).find(row => row.slug === 'deep-water')
+    const ready = (await list('/api/v1/integrations/products')).find(row => row.slug === 'deep-water')
     assert.deepEqual(ready.research, { state: 'ready', viewerCanChangeTeam: true })
     assert.deepEqual(ready.surfaces, [])
-    const other = (await list('/api/integrations/products', billing)).find(row => row.slug === 'deep-water')
+    const other = (await list('/api/v1/integrations/products', billing)).find(row => row.slug === 'deep-water')
     assert.equal(other.research.state, 'team_off')
     assert.equal(other.teamEnablement.enabled, false)
   })

@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { resolveAgentMailReadiness } from '@nessie/agent-mail'
 import { AgentMailboxFilterSchema, UpdateAgentMailboxBodySchema } from '@nessie/schemas'
@@ -20,10 +21,10 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
   // first time (receiving and sending off), and is the only read that does.
   // There is no route that takes an address away: turning receiving off keeps
   // it, and deleting the agent ends its mailbox.
-  app.get('/api/agents/:agentId/mailbox', async (request, reply) => {
+  app.get('/api/v1/comms/agents/:agentId/mailbox', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const state = readiness()
     try {
       // A server without email configured allocates nothing, but a mailbox it already has stays readable.
@@ -44,16 +45,16 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
         : sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     }
   })
-  app.get('/api/agent-email/config', async (request, reply) => {
+  app.get('/api/v1/comms/agent-email/config', async (request, reply) => {
     if (!requireActorContext(request, reply)) return reply
     return reply.send(createApiResponse({ available: readiness().ready }))
   })
-  app.patch('/api/agents/:agentId/mailbox', async (request, reply) => {
+  app.patch('/api/v1/comms/agents/:agentId/mailbox', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const body = parseInput(UpdateAgentMailboxBodySchema, request.body, reply)
     if (!body) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const existing = await manageableMailboxForAgent(prisma, viewer(actor, agentId), authorityDeps(actor))
     if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     const { signature, ...fields } = body
@@ -79,26 +80,26 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
       return sendApiError(reply, 409, error.refusal.toUpperCase(), error.message)
     }
   })
-  app.get('/api/agents/:agentId/mailbox/conversations', async (request, reply) => {
+  app.get('/api/v1/comms/agents/:agentId/mailbox/conversations', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const readable = await readableMailboxForAgent(prisma, viewer(actor, agentId), authorityDeps(actor))
     if (!readable) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-    const query = request.query as { limit?: string; cursor?: string; filter?: string }
+    const query = scalarQuery.parse(request.query)
     const filter = AgentMailboxFilterSchema.safeParse(query.filter)
     const page = await listMailboxConversations(prisma, { mailboxId: readable.id, cursor: query.cursor,
       filter: filter.success ? filter.data : 'all',
       limit: Math.min(Math.max(Number(query.limit) || 25, 1), 100) })
     return reply.send(createApiResponse(page.items, page.pagination))
   })
-  app.get('/api/agents/:agentId/mailbox/conversations/:conversationId/messages', async (request, reply) => {
+  app.get('/api/v1/comms/agents/:agentId/mailbox/conversations/:conversationId/messages', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    const { agentId, conversationId } = request.params as { agentId: string; conversationId: string }
+    const { agentId, conversationId } = routeParams(request.params, 'agentId', 'conversationId')
     const readable = await readableMailboxForAgent(prisma, viewer(actor, agentId), authorityDeps(actor))
     if (!readable) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-    const filter = AgentMailboxFilterSchema.safeParse((request.query as { filter?: string }).filter)
+    const filter = AgentMailboxFilterSchema.safeParse(scalarQuery.parse(request.query).filter)
     const messages = await listConversationMessages(prisma, { conversationId, mailboxId: readable.id,
       filter: filter.success ? filter.data : 'inbox' })
     return messages ? reply.send(createApiResponse(messages)) : sendApiError(reply, 404, 'NOT_FOUND',

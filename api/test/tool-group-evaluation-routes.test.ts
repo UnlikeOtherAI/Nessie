@@ -35,7 +35,7 @@ test('evaluation HTTP routes require the ordinary human administrator session be
   const f = setup()
   t.after(() => f.app.close())
   for (const path of ['/manifest', `/trials/${f.selector().trialId}`, '/trials']) {
-    const url = `/api/inference/tool-group-evaluations${path}`
+    const url = `/api/v1/inference/tool-group-evaluations${path}`
     const method = path === '/trials' ? 'POST' : 'GET'
     const input = { method, url, ...(method === 'POST' ? { payload: f.selector() } : {}) } as const
     assert.equal((await f.app.inject({ ...input, headers: { 'x-fixture-auth': 'none' } })).statusCode, 401)
@@ -52,11 +52,11 @@ test('strict HTTP selectors refuse arbitrary messages, endpoints, schemas and in
   const f = setup()
   t.after(() => f.app.close())
   for (const extra of [{ messages: [] }, { url: 'https://other.example' }, { tools: [] }, { apiKey: 'x' }]) {
-    const response = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/trials',
+    const response = await f.app.inject({ method: 'POST', url: '/api/v1/inference/tool-group-evaluations/trials',
       payload: { ...f.selector(), ...extra } })
     assert.equal(response.statusCode, 400, response.body)
   }
-  const invalidId = await f.app.inject({ method: 'GET', url: '/api/inference/tool-group-evaluations/trials/not-a-uuid' })
+  const invalidId = await f.app.inject({ method: 'GET', url: '/api/v1/inference/tool-group-evaluations/trials/not-a-uuid' })
   assert.equal(invalidId.statusCode, 400)
   assert.equal(f.calls.length, 0)
 })
@@ -64,32 +64,32 @@ test('strict HTTP selectors refuse arbitrary messages, endpoints, schemas and in
 test('HTTP plan never spends; a fixed trial and readback return the same private no-store receipt', async t => {
   const f = setup()
   t.after(() => f.app.close())
-  const plan = await f.app.inject({ method: 'GET', url: '/api/inference/tool-group-evaluations/manifest' })
+  const plan = await f.app.inject({ method: 'GET', url: '/api/v1/inference/tool-group-evaluations/manifest' })
   assert.equal(plan.statusCode, 200, plan.body)
   assert.equal(plan.json().data.mode, 'PLAN_ONLY')
   assert.equal(f.calls.length, 0)
-  const created = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/campaigns',
+  const created = await f.app.inject({ method: 'POST', url: '/api/v1/inference/tool-group-evaluations/campaigns',
     payload: { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' } } })
   assert.equal(created.statusCode, 200, created.body)
   const campaignId = created.json().data.campaignId as string
-  const recovered = await f.app.inject({ method: 'GET', url: '/api/inference/tool-group-evaluations/campaigns?limit=1' })
+  const recovered = await f.app.inject({ method: 'GET', url: '/api/v1/inference/tool-group-evaluations/campaigns?limit=1' })
   assert.equal(recovered.statusCode, 200, recovered.body)
   assert.equal(recovered.json().data[0].campaignId, campaignId)
   assert.equal(recovered.json().meta.total, 1)
   assert.equal(recovered.headers['cache-control'], 'private, no-store')
   const invalidRecovery = await f.app.inject({ method: 'GET',
-    url: '/api/inference/tool-group-evaluations/campaigns?teamId=other' })
+    url: '/api/v1/inference/tool-group-evaluations/campaigns?teamId=other' })
   assert.equal(invalidRecovery.statusCode, 400)
   const first = await f.app.inject({ method: 'POST',
-    url: `/api/inference/tool-group-evaluations/campaigns/${campaignId}/trials`, payload: { trialId: f.selector().trialId } })
+    url: `/api/v1/inference/tool-group-evaluations/campaigns/${campaignId}/trials`, payload: { trialId: f.selector().trialId } })
   assert.equal(first.statusCode, 200, first.body)
   assert.equal(first.headers['cache-control'], 'private, no-store')
   const read = await f.app.inject({ method: 'GET',
-    url: `/api/inference/tool-group-evaluations/campaigns/${campaignId}/trials/${f.selector().trialId}` })
+    url: `/api/v1/inference/tool-group-evaluations/campaigns/${campaignId}/trials/${f.selector().trialId}` })
   assert.equal(read.statusCode, 200, read.body)
   assert.deepEqual(read.json(), first.json())
   const repeat = await f.app.inject({ method: 'POST',
-    url: `/api/inference/tool-group-evaluations/campaigns/${campaignId}/trials`, payload: { trialId: f.selector().trialId } })
+    url: `/api/v1/inference/tool-group-evaluations/campaigns/${campaignId}/trials`, payload: { trialId: f.selector().trialId } })
   assert.deepEqual(repeat.json(), first.json())
   assert.equal(f.calls.length, 1)
 })
@@ -100,7 +100,7 @@ test('typed Ledger credit refusal is a 402 before a claim; a generic provider fa
   Object.assign(f.deps.ledgerIdentity!, { requestHeaders: async () => {
     throw new ProviderHttpError('Fixture credit refusal', { statusCode: 402, creditRefusal: 'ledger' })
   } })
-  const response = await f.app.inject({ method: 'POST', url: '/api/inference/tool-group-evaluations/campaigns',
+  const response = await f.app.inject({ method: 'POST', url: '/api/v1/inference/tool-group-evaluations/campaigns',
     payload: { suiteId: 'core-v1', lineage: { kind: 'initial' }, trialIds: [f.selector().trialId], creditBudgetIntent: { limitCredits: '100' } } })
   assert.equal(response.statusCode, 402, response.body)
   assert.equal(response.json().error.code, 'CREDITS_EXHAUSTED')
@@ -128,7 +128,7 @@ test('reconciliation resolves an owned saved row, accepts only invocationId and 
     teamId: f.actor.tenant.teamId!, createdByUserId: f.actor.actor.actorId, state: 'unknown', sourceRevision: null,
     journal: [], result: null, failureCode: null, meteringStatus: 'unknown', invocationIds: [invocationId],
     usageEventIds: [], startedAt: new Date(), finishedAt: null })
-  const url = `/api/inference/tool-group-evaluations/trials/${f.selector().trialId}/reconcile`
+  const url = `/api/v1/inference/tool-group-evaluations/trials/${f.selector().trialId}/reconcile`
   for (const extra of [{ proof: {} }, { source: 'caller' }, { providerCost: '1' }, { evidenceSha256: 'a'.repeat(64) }]) {
     assert.equal((await f.app.inject({ method: 'POST', url, payload: { invocationId, ...extra } })).statusCode, 400)
   }

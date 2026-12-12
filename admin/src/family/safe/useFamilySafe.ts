@@ -11,9 +11,9 @@ export type { SafeLogin } from './safe-model'
 /**
  * The parents' project behind the Safe, found as the starting set says
  * (docs/standards/team-model/family.md → "What a family starts with"): the
- * family chat (`GET /api/channels`, `findTeamMainChat`) names the family's own
+ * family chat (`GET /api/v1/messaging/channels`, `findTeamMainChat`) names the family's own
  * project, and `findTeamAdminProject` picks the parents' project among the
- * projects this person may open (`GET /api/projects`). A parent may open every
+ * projects this person may open (`GET /api/v1/tasks/projects`). A parent may open every
  * project of the family; anybody else lists only the projects they are a
  * member of, so a grown-up a parent has not added finds no Safe at all.
  */

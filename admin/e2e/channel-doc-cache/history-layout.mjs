@@ -54,13 +54,13 @@ try {
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'history-layout-fixture' })
     const { page, errors } = await context.newPage()
     await page.addInitScript(observe)
-    await page.route('**/api/settings/scoped?*', route => route.fulfill({ json: { data: { settings: [] } } }))
+    await page.route('**/api/v1/workflows/settings/scoped?*', route => route.fulfill({ json: { data: { settings: [] } } }))
     await page.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204 }))
     await page.route('**/api/site-agent/pilot', route => route.fulfill({ json: {
       data: { enabled: false, canTeach: false },
     } }))
-    await page.route('**/api/workflow-runs*', route => route.fulfill({ json: { data: [] } }))
-    await page.routeWebSocket('**/api/activity*', socket => socket.onMessage(raw => {
+    await page.route('**/api/v1/workflows/workflow-runs*', route => route.fulfill({ json: { data: [] } }))
+    await page.routeWebSocket('**/api/v1/messaging/activity*', socket => socket.onMessage(raw => {
       const message = JSON.parse(String(raw))
       if (message.type === 'set_subscriptions') socket.send(JSON.stringify({
         type: 'subscribed', scopes: message.scopes, snapshot: { agents: [] },
@@ -71,10 +71,10 @@ try {
     let release
     const pending = new Promise(resolve => { release = resolve })
     await page.route('**/api/**', async route => {
-      if (/\/api\/messages\/[^/]+\/attachments$/.test(new URL(route.request().url()).pathname)) {
+      if (/\/api\/v1\/knowledge\/messages\/[^/]+\/attachments$/.test(new URL(route.request().url()).pathname)) {
         return route.fulfill({ json: { data: [] } })
       }
-      if (new URL(route.request().url()).pathname === `/api/threads/${channel.defaultThreadId}/messages`) {
+      if (new URL(route.request().url()).pathname === `/api/v1/messaging/threads/${channel.defaultThreadId}/messages`) {
         historyRequested = true
         await pending
         return route.fulfill({ json: { data: messages, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })

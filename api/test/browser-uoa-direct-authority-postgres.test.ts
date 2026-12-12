@@ -69,10 +69,10 @@ databaseTest('UOA direct team browser and confirmed sign-in use original custody
     secretResolver: { resolve: async () => null }, sendCloudBrowserError: () => false } as never)
   registerBrowserCloudViewerRoutes(app, deps as never)
   registerBrowserCloudControlRoutes(app, { deps, operations: {} } as never)
-  const face = (id = team.threadId) => app.inject({ method: 'GET', url: `/api/threads/${id}/browser/direct?session=team` })
-  const detail = () => app.inject({ method: 'GET', url: `/api/browser-sessions/${session.id}` })
+  const face = (id = team.threadId) => app.inject({ method: 'GET', url: `/api/v1/executors/threads/${id}/browser/direct?session=team` })
+  const detail = () => app.inject({ method: 'GET', url: `/api/v1/executors/browser-sessions/${session.id}` })
   const control = (confirmed = false) => app.inject({ method: 'POST',
-    url: `/api/browser-sessions/${session.id}/control`, payload: { sharedWithTeamConfirmed: confirmed } })
+    url: `/api/v1/executors/browser-sessions/${session.id}/control`, payload: { sharedWithTeamConfirmed: confirmed } })
   const visible = await face()
   assert.equal(visible.statusCode, 200, visible.body)
   assert.equal(visible.json().data.hasBrowser, true)

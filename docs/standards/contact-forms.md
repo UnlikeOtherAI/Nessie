@@ -195,7 +195,7 @@ Clients › Channels row while `channel` is on.
 
 ## Routes
 
-Signed in (`CONTACT_FORM_ROUTES`): `GET` and `POST /api/comms/contact-forms`;
+Signed in (`CONTACT_FORM_ROUTES`): `GET` and `POST /api/v1/comms/contact-forms`;
 `GET`, `PATCH` and `DELETE /:id`; `GET /:id/submissions` (newest first, by
 `all`, `unread` or `marketing`, `q` over the address and the typed name, a
 cursor, and the strip's counts for the whole form); `GET`

@@ -4,9 +4,9 @@ import { selectAddressableAgents } from '../../lib/channel-compose-recipients'
 /**
  * New chat (docs/plans/2026-11-17-family-teams/mockups/h-new-chat.html): pick
  * people, add helpers, name it if you like. One person or one helper opens the
- * existing one-to-one conversation (`POST /api/channels/conversations`);
+ * existing one-to-one conversation (`POST /api/v1/messaging/channels/conversations`);
  * several make a group chat, an ordinary closed room in the family's own
- * project (`POST /api/channels`, then its members and helpers).
+ * project (`POST /api/v1/messaging/channels`, then its members and helpers).
  */
 
 export type NewChatSelection = { userIds: string[]; agentIds: string[]; name: string }
@@ -39,7 +39,7 @@ export const chatsOneToOneOnly = (agent: Pick<AgentRecord, 'dmAddressable' | 'sy
 /**
  * Who New chat offers. People: everyone else in the family who still is. Helpers: the ones
  * the person may already address (`selectAddressableAgents`, the rule
- * `POST /api/channels/conversations` applies): every helper for a parent, and
+ * `POST /api/v1/messaging/channels/conversations` applies): every helper for a parent, and
  * a person's own Nessie for everybody.
  *
  * SEAM (Member rules, `family/w2-rules`): the people and helpers a supervised

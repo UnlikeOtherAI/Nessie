@@ -10,7 +10,7 @@ import { registerTeamCalendarMeetingRoutes } from '../src/routes/team-calendar-m
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * Schedule a meeting (`POST /api/calendar/meetings`) against Postgres, with
+ * Schedule a meeting (`POST /api/v1/comms/calendar/meetings`) against Postgres, with
  * each provider answered by a recorded fetch: one event on the organiser's own
  * calendar with the guests invited, the organiser's own address left out, a
  * calendar that cannot take changes refused with its remedy, and no other
@@ -103,7 +103,7 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
       location: 'Room 2',
     }
     const create = async (body: unknown) => {
-      const response = await app.inject({ method: 'POST', url: '/api/calendar/meetings', payload: body as never })
+      const response = await app.inject({ method: 'POST', url: '/api/v1/comms/calendar/meetings', payload: body as never })
       return { status: response.statusCode, body: response.json() as {
         data?: { id: string; provider: string; invited: number }
         error?: { code: string; details?: { reason?: string } }

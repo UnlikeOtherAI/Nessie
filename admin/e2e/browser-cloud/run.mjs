@@ -22,18 +22,18 @@ const json = (route, data, status = 200) => route.fulfill({
   body: JSON.stringify({ data }), contentType: 'application/json', status,
 })
 
-const createPrivateAgent = (token, name) => call('/api/agents', {
+const createPrivateAgent = (token, name) => call('/api/v1/agents', {
   body: { name, role: 'browser tester', visibility: 'private' }, method: 'POST', token,
 })
 
 const grantBrowser = async (token, agentId) => {
-  const tools = await call('/api/mcp/tools', { token })
+  const tools = await call('/api/v1/integrations/mcp/tools', { token })
   const browser = tools.find((tool) => tool.toolId === 'browser_open')
   assert.ok(browser, 'browser_open was not registered')
-  await call(`/api/mcp/tools/${browser.id}/policy-targets/${agentId}`, {
+  await call(`/api/v1/integrations/mcp/tools/${browser.id}/policy-targets/${agentId}`, {
     body: { enabled: true }, method: 'PATCH', token,
   })
-  const agents = await call('/api/agents', { token })
+  const agents = await call('/api/v1/agents', { token })
   const agent = agents.find((candidate) => candidate.id === agentId)
   assert.equal(agent?.browserEnabled, true, 'a persisted browser_open grant must project browserEnabled')
 }
@@ -58,7 +58,7 @@ const detail = (fixture, state) => ({
 })
 
 const installMediatedFixture = async (page, fixture, state) => {
-  await page.route('**/api/threads/**/browser-sessions?active=1', (route) => json(route, {
+  await page.route('**/api/v1/executors/threads/**/browser-sessions?active=1', (route) => json(route, {
     sessions: [{
       agentId: fixture.agentId, agentName: fixture.agentName,
       controlledByUserId: state.controller ? fixture.userId : null,
@@ -66,13 +66,13 @@ const installMediatedFixture = async (page, fixture, state) => {
       startedAt: '2036-09-07T11:00:00.000Z', status: 'active',
     }],
   }))
-  await page.route(`**/api/browser-sessions/${SESSION_ID}`, (route) => json(route, detail(fixture, state)))
-  await page.route(`**/api/browser-sessions/${SESSION_ID}/screenshot`, (route) => json(route, { imageDataUrl: FRAME }))
-  await page.route(`**/api/browser-sessions/${SESSION_ID}/control`, (route) => {
+  await page.route(`**/api/v1/executors/browser-sessions/${SESSION_ID}`, (route) => json(route, detail(fixture, state)))
+  await page.route(`**/api/v1/executors/browser-sessions/${SESSION_ID}/screenshot`, (route) => json(route, { imageDataUrl: FRAME }))
+  await page.route(`**/api/v1/executors/browser-sessions/${SESSION_ID}/control`, (route) => {
     if (route.request().method() === 'POST') state.controller = true
     return route.fulfill({ status: 204 })
   })
-  await page.route(`**/api/browser-sessions/${SESSION_ID}/home`, (route) => {
+  await page.route(`**/api/v1/executors/browser-sessions/${SESSION_ID}/home`, (route) => {
     state.homeRequests = (state.homeRequests ?? 0) + 1
     if (state.homeFailure) {
       return route.fulfill({
@@ -146,7 +146,7 @@ const waitForChannelRealtimeSubscription = (page, channelId, timeoutMs = 10_000)
     else resolve()
   }
   const onSocket = (socket) => {
-    if (new URL(socket.url()).pathname !== '/api/activity') return
+    if (new URL(socket.url()).pathname !== '/api/v1/messaging/activity') return
     socket.on('framereceived', ({ payload }) => {
       try {
         const message = JSON.parse(payload)
@@ -213,7 +213,7 @@ const waitForAgentBrowserProjection = (page, agentId, timeoutMs = 10_000) => new
     else resolve(agent)
   }
   const onResponse = async (response) => {
-    if (new URL(response.url()).pathname !== '/api/agents' || response.request().method() !== 'GET') return
+    if (new URL(response.url()).pathname !== '/api/v1/agents' || response.request().method() !== 'GET') return
     try {
       const body = await response.json()
       const agent = body.data?.find((candidate) => candidate.id === agentId)
@@ -276,10 +276,10 @@ const main = async () => {
       await page.waitForFunction(() =>
         [...document.querySelectorAll('button')].some((button) => button.textContent?.trim() === 'Browser'),
       null, { timeout: 10_000 })
-      await call('/api/mcp/tools', { token: seed.token }).then(async (tools) => {
+      await call('/api/v1/integrations/mcp/tools', { token: seed.token }).then(async (tools) => {
         const browserTool = tools.find((tool) => tool.toolId === 'browser_open')
         assert.ok(browserTool)
-        await call(`/api/mcp/tools/${browserTool.id}/policy-targets/${agent.id}`, {
+        await call(`/api/v1/integrations/mcp/tools/${browserTool.id}/policy-targets/${agent.id}`, {
           body: { enabled: false }, method: 'PATCH', token: seed.token,
         })
       })
@@ -348,7 +348,7 @@ const main = async () => {
         assert.ok(mobileAgent.homeChannelId, 'mobile private agent creation did not provision its home DM')
         let phoneActivitySocket = null
         page.on('websocket', (socket) => {
-          if (new URL(socket.url()).pathname === '/api/activity') phoneActivitySocket = socket
+          if (new URL(socket.url()).pathname === '/api/v1/messaging/activity') phoneActivitySocket = socket
         })
         const mobileSubscription = waitForChannelRealtimeSubscription(page, mobileAgent.homeChannelId)
         await page.goto(`${ADMIN_URL}/channels/${mobileAgent.homeChannelId}`, { waitUntil: 'domcontentloaded' })
@@ -363,7 +363,7 @@ const main = async () => {
         // thread nothing was said in, so it comes from the start door that box
         // calls first, and the page is loaded on it.
         await page.getByTestId('agent-session-home').last().waitFor()
-        const startedConversation = await call(`/api/agents/${mobileAgent.id}/conversations`, {
+        const startedConversation = await call(`/api/v1/agents/${mobileAgent.id}/conversations`, {
           body: { channelId: mobileAgent.homeChannelId }, method: 'POST', token: seed.token,
         })
         const mobileThreadId = startedConversation.conversation.id
@@ -375,7 +375,7 @@ const main = async () => {
         await page.waitForURL((url) =>
           new RegExp(`/${mobileAgent.homeChannelId}/threads/[0-9a-f-]{36}$`, 'u').test(url.pathname),
         )
-        const mobileConversation = await call(`/api/threads/${mobileThreadId}/conversation`, { token: seed.token })
+        const mobileConversation = await call(`/api/v1/agents/threads/${mobileThreadId}/conversation`, { token: seed.token })
         assert.ok(
           mobileConversation.id === mobileThreadId && mobileConversation.agentId === mobileAgent.id,
           'the phone conversation route must identify a durable conversation for this agent',

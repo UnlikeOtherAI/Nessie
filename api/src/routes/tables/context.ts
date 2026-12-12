@@ -9,7 +9,7 @@ import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 import { failTable } from './respond.js'
 
-// What every `/api/tables` route starts with: Tables are on in this
+// What every `/api/v1/tables` route starts with: Tables are on in this
 // deployment, a signed-in person, their selected team, and their viewer in
 // it. A mutation is also a person's from a permitted browser origin.
 

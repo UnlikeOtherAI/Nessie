@@ -69,7 +69,7 @@ const Fixture = () => {
       <button className="admin-button admin-button-secondary" type="button" onClick={() => openAttachment({
         ...files[0]!, filename: 'PRIVATE_FINANCE_FILENAME.txt',
         privateContent: new URLSearchParams(location.search).has('private'),
-        downloadPath: '/api/finance/drafts/10000000-0000-4000-8000-000000000001/files/' + files[0]!.id,
+        downloadPath: '/api/v1/finance/drafts/10000000-0000-4000-8000-000000000001/files/' + files[0]!.id,
       })}>Read evidence</button>
       <output data-testid="attachment-back-label">{back?.active?.label ?? ''}</output>
       {attachmentViewer}

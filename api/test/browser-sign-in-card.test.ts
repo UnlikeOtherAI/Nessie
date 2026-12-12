@@ -266,7 +266,7 @@ runDatabaseTest('Done in the person’s own browser closes it and finishes the c
   } as never)
   await app.ready()
 
-  const done = await app.inject({ method: 'DELETE', url: `/api/browser-sessions/${live.id}` })
+  const done = await app.inject({ method: 'DELETE', url: `/api/v1/executors/browser-sessions/${live.id}` })
   assert.equal(done.statusCode, 204, done.body)
   const closed = await s.prisma.cloudBrowserSession.findUniqueOrThrow({
     where: { id: live.id }, select: { status: true },

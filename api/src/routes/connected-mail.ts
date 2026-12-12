@@ -137,21 +137,21 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   }
 
-  app.get('/api/mail/accounts', async (request, reply) => {
+  app.get('/api/v1/comms/mail/accounts', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     noStore(reply)
     return createApiResponse(await listConnectedMailAccounts(prisma, resolved.mailActor))
   })
 
-  app.get('/api/mail/accounts/summary', async (request, reply) => {
+  app.get('/api/v1/comms/mail/accounts/summary', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     noStore(reply)
     return createApiResponse(await getConnectedMailSummary(deps, resolved.mailActor, serviceDeps))
   })
 
-  app.get('/api/mail/inbox/threads', async (request, reply) => {
+  app.get('/api/v1/comms/mail/inbox/threads', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const query = parseInput(ConnectedMailUnifiedThreadsQuerySchema, request.query, reply, 'query')
@@ -164,7 +164,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   })
 
-  app.get('/api/mail/accounts/:source/:accountId', async (request, reply) => {
+  app.get('/api/v1/comms/mail/accounts/:source/:accountId', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(AccountParamsSchema, request.params, reply, 'params')
@@ -182,7 +182,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     return createApiResponse(CommsMailDirectoryEntrySchema.parse({ account: rows[0] ?? null, availableMailbox }))
   })
 
-  app.get('/api/mail/accounts/:source/:accountId/folders', async (request, reply) => {
+  app.get('/api/v1/comms/mail/accounts/:source/:accountId/folders', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(AccountParamsSchema, request.params, reply, 'params')
@@ -196,7 +196,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   })
 
-  app.get('/api/mail/accounts/:source/:accountId/threads', async (request, reply) => {
+  app.get('/api/v1/comms/mail/accounts/:source/:accountId/threads', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(AccountParamsSchema, request.params, reply, 'params')
@@ -216,7 +216,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   })
 
-  app.post('/api/mail/accounts/:source/:accountId/threads/organise', async (request, reply) => {
+  app.post('/api/v1/comms/mail/accounts/:source/:accountId/threads/organise', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(AccountParamsSchema, request.params, reply, 'params')
@@ -233,7 +233,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   })
 
-  app.get('/api/mail/accounts/:source/:accountId/threads/:threadId', async (request, reply) => {
+  app.get('/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')
@@ -250,7 +250,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   })
 
-  app.post('/api/mail/accounts/:source/:accountId/threads/:threadId/read', async (request, reply) => {
+  app.post('/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/read', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')
@@ -265,7 +265,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     } catch (error) { return fail(reply, error) }
   })
 
-  app.get('/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex',
+  app.get('/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex',
     async (request, reply) => {
       const resolved = actor(request, reply)
       if (!resolved) return reply
@@ -287,7 +287,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       } catch (error) { return fail(reply, error) }
     })
 
-  app.get('/api/mail/send-actions/:actionId', async (request, reply) => {
+  app.get('/api/v1/comms/mail/send-actions/:actionId', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(FlatActionParamsSchema, request.params, reply, 'params')
@@ -300,7 +300,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     } catch (error) { return fail(reply, error) }
   })
 
-  app.get('/api/mail/accounts/:source/:accountId/send-actions/:actionId', async (request, reply) => {
+  app.get('/api/v1/comms/mail/accounts/:source/:accountId/send-actions/:actionId', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(SendActionParamsSchema, request.params, reply, 'params')
@@ -321,7 +321,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   })
 
-  app.post('/api/mail/accounts/:source/:accountId/send-actions/:actionId/undo', async (request, reply) => {
+  app.post('/api/v1/comms/mail/accounts/:source/:accountId/send-actions/:actionId/undo', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     const params = parseInput(SendActionParamsSchema, request.params, reply, 'params')
@@ -330,7 +330,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     return runUndo(resolved.mailActor, params.source, params.accountId, params.actionId, reply)
   })
 
-  app.post('/api/mail/send-actions/:actionId/undo', async (request, reply) => {
+  app.post('/api/v1/comms/mail/send-actions/:actionId/undo', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     const params = parseInput(FlatActionParamsSchema, request.params, reply, 'params')

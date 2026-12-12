@@ -25,7 +25,7 @@ export type AgentEmailConfig = {
 
 export const useAgentEmailConfig = () =>
   useApiQuery<AgentEmailConfig>({
-    path: '/api/agent-email/config',
+    path: '/api/v1/comms/agent-email/config',
     queryKey: agentMailboxKeys.config(),
     staleTime: 5 * 60_000,
   })
@@ -35,7 +35,7 @@ export const useAgentMailbox = (agentId: string | undefined) =>
     enabled: Boolean(agentId),
     queryFn: async (api) => {
       try {
-        return await api.get<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`)
+        return await api.get<AgentMailboxRecord>(`/api/v1/comms/agents/${agentId}/mailbox`)
       } catch (error) {
         if (error instanceof ApiClientError && error.status === 404) return null
         throw error
@@ -48,7 +48,7 @@ export const useMailboxConversations = (agentId: string | undefined, filter: Age
   usePagedList<EmailConversationRecord>({
     preferenceKey: 'agent-mailbox-conversations',
     enabled: Boolean(agentId),
-    path: `/api/agents/${agentId}/mailbox/conversations`,
+    path: `/api/v1/comms/agents/${agentId}/mailbox/conversations`,
     params: { filter },
     queryKey: agentMailboxKeys.conversations(agentId, filter),
     scope: agentId,
@@ -61,7 +61,7 @@ export const useMailboxConversation = (
 ) =>
   useApiQuery<EmailMessageRecord[]>({
     enabled: Boolean(agentId && conversationId),
-    path: withQueryParams(`/api/agents/${agentId}/mailbox/conversations/${conversationId}/messages`, { filter }),
+    path: withQueryParams(`/api/v1/comms/agents/${agentId}/mailbox/conversations/${conversationId}/messages`, { filter }),
     queryKey: agentMailboxKeys.conversation(agentId, conversationId, filter),
   })
 
@@ -71,20 +71,20 @@ export const useUpdateMailbox = (agentId: string | undefined) =>
       agentMailboxKeys.mailbox(agentId),
       ...(body.signature ? [emailSignatureKeys.overview] : []),
     ],
-    mutationFn: (api, body) => api.patch(`/api/agents/${agentId}/mailbox`, body),
+    mutationFn: (api, body) => api.patch(`/api/v1/comms/agents/${agentId}/mailbox`, body),
   })
 
 export const useAgentEmailSubscription = (agentId: string | undefined) =>
   useApiQuery<AgentEmailSubscriptionState>({
     enabled: Boolean(agentId),
-    path: `/api/agents/${encodeURIComponent(agentId ?? '')}/email-subscription`,
+    path: `/api/v1/comms/agents/${encodeURIComponent(agentId ?? '')}/email-subscription`,
     queryKey: agentMailboxKeys.subscription(agentId),
   })
 
 export const useSetAgentEmailSubscription = (agentId: string | undefined) =>
   useApiMutation<AgentEmailSubscriptionState, boolean>({
     mutationFn: (api, subscribed) =>
-      api.put(`/api/agents/${encodeURIComponent(agentId ?? '')}/email-subscription`, { subscribed }),
+      api.put(`/api/v1/comms/agents/${encodeURIComponent(agentId ?? '')}/email-subscription`, { subscribed }),
     onSuccess: (state, _vars, { queryClient }) => {
       queryClient.setQueryData(agentMailboxKeys.subscription(agentId), state)
     },
@@ -93,15 +93,15 @@ export const useSetAgentEmailSubscription = (agentId: string | undefined) =>
 export const useMailboxSenders = (agentId: string | undefined, enabled: boolean) =>
   useApiQuery<AgentMailboxSenders>({
     enabled: Boolean(agentId) && enabled,
-    path: `/api/agents/${agentId}/mailbox/senders`,
+    path: `/api/v1/comms/agents/${agentId}/mailbox/senders`,
     queryKey: agentMailboxKeys.senders(agentId),
   })
 
 export const useMailboxSenderChange = (agentId: string | undefined) =>
   useApiMutation<AgentMailboxSenders, AgentMailboxSenderBody & { remove?: boolean }>({
     mutationFn: (api, { remove, ...body }) => (remove
-      ? api.delete(`/api/agents/${agentId}/mailbox/senders`, body)
-      : api.post(`/api/agents/${agentId}/mailbox/senders`, body)),
+      ? api.delete(`/api/v1/comms/agents/${agentId}/mailbox/senders`, body)
+      : api.post(`/api/v1/comms/agents/${agentId}/mailbox/senders`, body)),
     onSuccess: (senders, _vars, { queryClient }) => {
       queryClient.setQueryData(agentMailboxKeys.senders(agentId), senders)
     },
@@ -114,7 +114,7 @@ export type MailSearchMatch = {
 export const useMailboxSearch = (agentId: string | undefined, query: string) =>
   useApiQuery<{ results: MailSearchMatch[] }>({
     enabled: Boolean(agentId && query.trim()),
-    path: withQueryParams(`/api/agents/${agentId}/mailbox/search`, { q: query }),
+    path: withQueryParams(`/api/v1/comms/agents/${agentId}/mailbox/search`, { q: query }),
     queryKey: agentMailboxKeys.search(agentId, query),
   })
 
@@ -124,5 +124,5 @@ export const useMailboxFolderAction = (agentId: string | undefined) =>
   useApiMutation<{ messageId: string; folder: string }, { messageId: string; action: MailboxMessageAction }>({
     waitForInvalidation: true,
     invalidate: [agentMailboxKeys.all],
-    mutationFn: (api, { messageId, action }) => api.post(`/api/agents/${agentId}/mailbox/messages/${messageId}/${action}`, {}),
+    mutationFn: (api, { messageId, action }) => api.post(`/api/v1/comms/agents/${agentId}/mailbox/messages/${messageId}/${action}`, {}),
   })

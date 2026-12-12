@@ -1,6 +1,6 @@
 # Live directory rows
 
-The admin shell subscribes to the tab's existing authenticated `/api/activity`
+The admin shell subscribes to the tab's existing authenticated `/api/v1/messaging/activity`
 WebSocket. Delivery matches structural scope ids independently of JSON object
 key order, including scopes decoded from PostgreSQL jsonb. Current entitlement
 is still checked before delivery. An agent display name is the agent's `name`, not a conversation's
@@ -18,7 +18,7 @@ a no-op metadata save stays quiet. Existing `agent.updated` policy events retain
 their targeted subresource refresh behavior.
 
 Each receiving QueryClient coalesces simultaneous subscribers into one
-`GET /api/agents/:agentId` read. That endpoint uses the list's entitlement
+`GET /api/v1/agents/:agentId` read. That endpoint uses the list's entitlement
 predicate for the selected team. A successful read replaces or inserts that
 single row in the visible and system-inclusive catalogues and updates mounted
 detail queries. System agents remain excluded from ordinary pickers. The saved
@@ -52,8 +52,8 @@ Channel/project metadata uses the same transactional id-only publisher, with
 `kind: channel | project`. Inserts, renames, archive/deletion, project/team
 moves and channel/project grant changes cover shared writers and direct storage
 mutations. The team is the owning product team's stable reference; transfers
-hint both old and new audiences. Each client reads only `/api/channels/:id` or
-`/api/projects/:id` through its viewer-specific presenter.
+hint both old and new audiences. Each client reads only `/api/v1/messaging/channels/:id` or
+`/api/v1/tasks/projects/:id` through its viewer-specific presenter.
 
 The entitled row replaces its matching cached menu row. A new row is inserted
 once; an inaccessible or archived channel is removed from the ordinary channel
@@ -82,7 +82,7 @@ also announces that content identity. Unchanged autosaves and open-version marke
 changes stay quiet.
 
 The shared team-query activity bridge coalesces listeners into one exact
-`GET /api/knowledge-base/directory/pages/:id` or `spaces/:id` metadata read.
+`GET /api/v1/knowledge/directory/pages/:id` or `spaces/:id` metadata read.
 These presenters retain selected-team, live space/share access and retained
 version-source checks. Page responses reuse the body-free summary projection;
 space responses provide one viewer-specific Finder root row. No full tree,
@@ -206,7 +206,7 @@ A stationary peer therefore takes a rename without publishing another cursor fra
 
 Each admitted team cache has one directory activity subscriber, including
 standalone document windows. A person hint reads only
-`GET /api/users/by-subject/:subject`, with the current caller's original proof
+`GET /api/v1/identity/users/by-subject/:subject`, with the current caller's original proof
 and exact selected team. It uses the existing bounded subject-filtered UOA
 roster API, never the full organisation directory for a notification. New people
 acquire only a stable local subject reference. Product grants remain separate.

@@ -15,7 +15,7 @@ const legacyReconciliationInput = ToolGroupEvaluationTrialParamsSchema.merge(Too
 
 /** Uses the normal selected-team session client. No credential, endpoint or prompt is accepted by the page tool. */
 export const createToolGroupEvaluationTransport = (api: Pick<ApiClient, 'get' | 'getPage' | 'post'>) => {
-  const base = '/api/inference/tool-group-evaluations'
+  const base = '/api/v1/inference/tool-group-evaluations'
   const campaignPath = (campaignId: string) => `${base}/campaigns/${encodeURIComponent(campaignId)}`
   const readLegacy = async (input: unknown) => {
     const { trialId } = ToolGroupEvaluationTrialParamsSchema.parse(input)

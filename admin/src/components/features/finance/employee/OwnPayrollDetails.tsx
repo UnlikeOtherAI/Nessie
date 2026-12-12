@@ -15,7 +15,7 @@ import { Money, useDateLabel } from '../payroll/shared'
 import { PayrollIdentityConfirmation } from './PayrollIdentityConfirmation'
 import { DetailRequestTable } from './PayrollDetailRequests'
 
-const detailsApi = '/api/finance/me/details'
+const detailsApi = '/api/v1/finance/me/details'
 type Employment = z.infer<typeof OwnPayrollDetailsSchema>['employments'][number]
 type Category = z.infer<typeof PayrollDetailRequestSchema>['category']
 const categories = ['name', 'tax', 'other'] as const

@@ -34,7 +34,7 @@ import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm } from './comms-cont
 
 export const AUTH_SECRET = 'newsletter-test-auth-secret'
 export const API_ORIGIN = 'https://api.example.test'
-export const ROOT = '/api/comms/newsletter'
+export const ROOT = '/api/v1/comms/newsletter'
 
 /** A real one-pixel PNG, so the file service treats it as the picture it is. */
 export const PNG = Buffer.from(

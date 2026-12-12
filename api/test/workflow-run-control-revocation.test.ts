@@ -31,7 +31,7 @@ test('a workflow control is rejected when administration is revoked after the de
   const response = await app.inject({
     method: 'POST',
     payload: {},
-    url: `/api/workflow-runs/${workflowRunId}/cancel`,
+    url: `/api/v1/workflows/workflow-runs/${workflowRunId}/cancel`,
   })
 
   assert.equal(response.statusCode, 403)

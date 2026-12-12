@@ -42,12 +42,12 @@ struct SettingsReplies: View {
   private func load() async {
     await request.run {
       loaded = false
-      team = try await api.get("/api/teams").items.first { $0.id == api.teamID } ?? .null
+      team = try await api.get("/api/v1/identity/teams").items.first { $0.id == api.teamID } ?? .null
       var rows: [ChatValue] = []
       if team != .null {
         var cursor = ""
         repeat {
-          let page = try await api.page("/api/knowledge-base/spaces?limit=200" + (cursor.isEmpty ? "" : "&cursor=" + settingsSegment(cursor)))
+          let page = try await api.page("/api/v1/knowledge/spaces?limit=200" + (cursor.isEmpty ? "" : "&cursor=" + settingsSegment(cursor)))
           rows += page["data"].items.filter { $0["teamId"].text == team.id }
           cursor = page["meta"]["nextCursor"].text
         } while !cursor.isEmpty
@@ -60,7 +60,7 @@ struct SettingsReplies: View {
   private func createSpace() {
     Task { await request.run {
       guard team.id == api.teamID else { return }
-      let space = try await api.get("/api/knowledge-base/spaces", "POST", [
+      let space = try await api.get("/api/v1/knowledge/spaces", "POST", [
         "name": name.trimmingCharacters(in: .whitespacesAndNewlines), "teamId": team.id,
         "projectId": team["projectId"].settingsJSON, "visibility": "team"])
       spaces.append(space)
@@ -89,7 +89,7 @@ private struct SettingsSpaceReplies: View {
   @State private var importHelp = false
   @State private var choosing = false
   @State private var notice = ""
-  private var path: String { "/api/knowledge-base/spaces/" + settingsSegment(space.id) }
+  private var path: String { "/api/v1/knowledge/spaces/" + settingsSegment(space.id) }
   private var docs: String { "/knowledge-base/spaces/" + settingsSegment(space.id) }
   var body: some View {
     Section {
@@ -179,7 +179,7 @@ private struct SettingsSpaceReplies: View {
     searching = true
     searchError = ""
     do {
-      let response = try await api.page("/api/knowledge-base/search", "POST", body)
+      let response = try await api.page("/api/v1/knowledge/search", "POST", body)
       guard api.isActive, !Task.isCancelled, query == filter, refresh == generation,
         request == searchGeneration, requestedCursor == cursor else { return }
       pages += response["data"].items.map { $0["page"] }.filter { $0["kind"].text == "document" }
@@ -199,7 +199,7 @@ private struct SettingsSpaceReplies: View {
           "title": title.trimmingCharacters(in: .whitespacesAndNewlines), "body": content.trimmingCharacters(in: .whitespacesAndNewlines)])
       }
       guard !unpublished["latestVersion"].id.isEmpty else { throw ChatFailure(message: replyText("replyCreateFailed")) }
-      try await api.get("/api/knowledge-base/pages/" + settingsSegment(unpublished.id) + "/publish",
+      try await api.get("/api/v1/knowledge/pages/" + settingsSegment(unpublished.id) + "/publish",
         "POST", ["expectedVersionId": unpublished["latestVersion"].id])
       notice = replyText("replyCreated").replacingOccurrences(of: "{{title}}", with: title)
       editor = false; unpublished = .null; title = ""; content = ""; refresh = UUID()

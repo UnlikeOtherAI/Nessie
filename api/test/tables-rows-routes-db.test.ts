@@ -8,13 +8,13 @@ import {
 
 import { databaseTest, tablesWorld, type TablesWorld } from './tables-routes-fixture.js'
 
-// `/api/tables/:tableId` rows, queries, the draft, views and history against
+// `/api/v1/tables/:tableId` rows, queries, the draft, views and history against
 // real Postgres. A write publishes `table.changed` with no content; a query
 // reads only through the validator; a view served after its column was
 // removed says what it dropped. docs/plans/2026-11-17-team-databases/access-and-agents.md → "API"
 
 const dbTest = databaseTest ? test : test.skip
-const ROOT = '/api/tables'
+const ROOT = '/api/v1/tables'
 
 const venues = async (w: TablesWorld) => {
   const response = await w.send('POST', ROOT, { name: 'Venues', columns: [

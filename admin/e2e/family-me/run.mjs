@@ -78,7 +78,7 @@ try {
       authorization: `Bearer ${family.token}`, ...(init.body ? { 'content-type': 'application/json' } : {}) } })
     return { status: response.status, json: await response.json().catch(() => null) }
   }
-  const stored = async (key) => (await request(`/api/settings/scoped?keys=${key}&scope=user`))
+  const stored = async (key) => (await request(`/api/v1/workflows/settings/scoped?keys=${key}&scope=user`))
     .json?.data?.settings?.find((setting) => setting.key === key)?.value ?? null
   const until = async (read, expected) => {
     for (let attempt = 0; attempt < 40 && JSON.stringify(await read()) !== JSON.stringify(expected); attempt += 1) {
@@ -113,7 +113,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no sideways scroll')
 
   // Nobody writes another person's colour, an owner included.
-  const refused = await request(`/api/settings/scoped/${COLOUR}`, { method: 'PUT',
+  const refused = await request(`/api/v1/workflows/settings/scoped/${COLOUR}`, { method: 'PUT',
     body: JSON.stringify({ scope: 'user', userId: tom.id, value: 'pink', locked: false }) })
   assert.equal(refused.status, 400)
   assert.equal(refused.json?.error?.code, 'SETTING_PERSONAL_ONLY')

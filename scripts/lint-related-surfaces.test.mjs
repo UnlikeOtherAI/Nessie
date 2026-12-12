@@ -53,12 +53,12 @@ test('the panel formatting a destination or reading a parent itself fails', () =
   assert.ok(edited(PILL, (text) => `${text}\nbuildNessieResourcePath('ticket', id)`).some((p) => p.includes('formats')))
 })
 
-test('a second caller of /api/related, a second route for the same link and the retired hook fail', () => {
+test('a second caller of /api/v1/messaging/related, a second route for the same link and the retired hook fail', () => {
   const files = base()
-  files.set('admin/src/components/features/other/Copy.tsx', "const read = () => client.get('/api/related?kind=ticket')")
-  assert.ok(relatedSurfaceProblems(files).some((problem) => problem.includes('calls /api/related')))
+  files.set('admin/src/components/features/other/Copy.tsx', "const read = () => client.get('/api/v1/messaging/related?kind=ticket')")
+  assert.ok(relatedSurfaceProblems(files).some((problem) => problem.includes('calls /api/v1/messaging/related')))
   const route = base()
-  route.set('api/src/routes/second.ts', "app.get('/api/knowledge-base/pages/:pageId/tickets', async () => [])")
+  route.set('api/src/routes/second.ts', "app.get('/api/v1/knowledge/pages/:pageId/tickets', async () => [])")
   assert.ok(relatedSurfaceProblems(route).some((problem) => problem.includes('second route')))
   const hook = base()
   hook.set('admin/src/components/features/other/Hook.tsx', 'const tickets = useDocumentLinkedTickets(pageId)')

@@ -26,7 +26,7 @@ const linksParameter = z.string().max(400).transform((value, context) => {
 })
 
 /**
- * `GET /api/related?kind=&id=&links=&limit=&cursor=`. `links` names the groups
+ * `GET /api/v1/messaging/related?kind=&id=&links=&limit=&cursor=`. `links` names the groups
  * asked for, and defaults to every group this surface offers for the seed's
  * kind. A cursor continues exactly one group.
  */

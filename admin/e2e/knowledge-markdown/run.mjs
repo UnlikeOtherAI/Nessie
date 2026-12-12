@@ -33,7 +33,7 @@ const main = async () => {
       return payload.data
     }
     const project = seed.project
-    const space = await call('/api/knowledge-base/spaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: `Markdown QA ${Date.now()}`, projectId: project.id }) })
+    const space = await call('/api/v1/knowledge/spaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: `Markdown QA ${Date.now()}`, projectId: project.id }) })
     browser = await launchBrowser()
     const openPage = async () => {
       const page = await browser.newPage()
@@ -47,7 +47,7 @@ const main = async () => {
     await page.getByText('entry.md').first().waitFor()
     let node
     for (let attempt = 0; attempt < 40 && !node; attempt += 1) {
-      node = (await call(`/api/knowledge-base/spaces/${space.id}/pages`)).find((entry) => entry.title === 'entry.md')
+      node = (await call(`/api/v1/knowledge/spaces/${space.id}/pages`)).find((entry) => entry.title === 'entry.md')
       if (!node) await new Promise((done) => setTimeout(done, 250))
     }
     assert.ok(node, 'upload creates a file node')
@@ -63,7 +63,7 @@ const main = async () => {
     }
     const latestAfter = async (predicate, label) => {
       for (let attempt = 0; attempt < 80; attempt += 1) {
-        const current = await call(`/api/knowledge-base/pages/${node.id}`)
+        const current = await call(`/api/v1/knowledge/pages/${node.id}`)
         if (predicate(current)) return current
         await new Promise((done) => setTimeout(done, 250))
       }
@@ -81,19 +81,19 @@ const main = async () => {
     await source.blur()
     let saved = await latestAfter((current) => current.latestVersion.sourceContentHash
       === hashOf('# Canonical\n\nchanged'), 'leaving the field autosaves')
-    const versions = await call(`/api/knowledge-base/pages/${node.id}/versions`)
+    const versions = await call(`/api/v1/knowledge/pages/${node.id}/versions`)
     assert.deepEqual(versions.map((version) => version.versionNumber).sort(), [1, 2],
       'one sitting\'s autosaves are one version, not one per save')
     await page.getByRole('button', { name: 'Done', exact: true }).click()
     await page.getByText('changed').waitFor()
-    saved = await call(`/api/knowledge-base/pages/${node.id}`)
+    saved = await call(`/api/v1/knowledge/pages/${node.id}`)
     assert.notEqual(saved.latestVersion.id, baseVersion, 'editor save creates a new version')
-    const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${node.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
+    const bytes = await (await fetch(`${apiUrl}/api/v1/knowledge/pages/${node.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
     assert.equal(bytes, '# Canonical\n\nchanged')
     assert.equal(saved.latestVersion.body, '<h1>Canonical</h1>\n<p>changed</p>\n')
     assert.equal(saved.latestVersion.sourceContentHash, createHash('sha256').update(bytes).digest('hex'))
     console.log('knowledge-markdown e2e: canonical bytes, body, and hash match')
-    await call(`/api/knowledge-base/pages/${node.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'renamed-without-extension', expectedRevision: saved.revision }) })
+    await call(`/api/v1/knowledge/pages/${node.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'renamed-without-extension', expectedRevision: saved.revision }) })
     await page.goto(fileRoute, { waitUntil: 'domcontentloaded' })
     await page.getByTestId('markdown-file-preview').waitFor()
     assert.equal(await page.getByTestId('markdown-file-preview').textContent(), 'Canonical\nchanged')
@@ -122,7 +122,7 @@ const main = async () => {
     }
     assert.equal(await stale.inputValue(), '# Canonical\n\nnewer version',
       'a refused save reloads the newest version into the editor')
-    const afterConflict = await call(`/api/knowledge-base/pages/${node.id}`)
+    const afterConflict = await call(`/api/v1/knowledge/pages/${node.id}`)
     assert.equal(afterConflict.latestVersion.body, '<h1>Canonical</h1>\n<p>newer version</p>\n')
     assert.equal(
       afterConflict.latestVersion.sourceContentHash,

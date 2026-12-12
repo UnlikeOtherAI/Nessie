@@ -22,7 +22,7 @@ export const reviewablePageIds = (
 const useSpaceDocumentTriggers = (spaceId: string | undefined, pageIds: string) =>
   useApiQuery<SpaceDocumentTriggersRecord>({
     enabled: Boolean(spaceId),
-    path: withQueryParams(`/api/knowledge-base/spaces/${encodeURIComponent(spaceId ?? '')}/document-triggers`, {
+    path: withQueryParams(`/api/v1/knowledge/spaces/${encodeURIComponent(spaceId ?? '')}/document-triggers`, {
       pageIds,
     }),
     placeholderData: (previousData, previousQuery) =>

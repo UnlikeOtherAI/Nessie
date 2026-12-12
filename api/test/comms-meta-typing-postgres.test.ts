@@ -46,7 +46,7 @@ const heldConversation = async (fixture: MetaFixture) => {
     where: { id: conversationId }, data: { assignedUserId: fixture.memberId, automationPausedAt: new Date() },
   })
   const typing = (typingOn: boolean) =>
-    mutation('POST', `/api/comms/conversations/${conversationId}/typing`, { streamId: stream.id, typing: typingOn })
+    mutation('POST', `/api/v1/comms/conversations/${conversationId}/typing`, { streamId: stream.id, typing: typingOn })
   return { customerId, streamId: stream.id, conversationId, typing }
 }
 

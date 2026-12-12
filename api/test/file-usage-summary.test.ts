@@ -57,7 +57,7 @@ test('file usage summary reports current storage and transfer bytes', async () =
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/ledger/files/summary',
+      url: '/api/v1/billing-platform/ledger/files/summary',
     })
 
     assert.equal(response.statusCode, 200)
@@ -92,14 +92,14 @@ test('ordinary organisation managers cannot read private operator telemetry or p
 
   try {
     for (const [method, url] of [
-      ['GET', '/api/ledger/usage'],
-      ['GET', '/api/ledger/tokens/summary'],
-      ['GET', '/api/ledger/files/summary'],
-      ['GET', '/api/ledger/tokens/pricing'],
-      ['POST', '/api/ledger/tokens/pricing/sync'],
-      ['GET', '/api/ledger/budgets'],
-      ['PUT', '/api/ledger/budget'],
-      ['DELETE', '/api/ledger/budget'],
+      ['GET', '/api/v1/billing-platform/ledger/usage'],
+      ['GET', '/api/v1/billing-platform/ledger/tokens/summary'],
+      ['GET', '/api/v1/billing-platform/ledger/files/summary'],
+      ['GET', '/api/v1/billing-platform/ledger/tokens/pricing'],
+      ['POST', '/api/v1/billing-platform/ledger/tokens/pricing/sync'],
+      ['GET', '/api/v1/billing-platform/ledger/budgets'],
+      ['PUT', '/api/v1/billing-platform/ledger/budget'],
+      ['DELETE', '/api/v1/billing-platform/ledger/budget'],
     ] as const) {
       const response = await app.inject({ method, url })
       assert.equal(response.statusCode, 403, `${method} ${url}`)
@@ -128,11 +128,11 @@ test('storage quota edits preserve private budget settings and reject another te
     requireSuperAdmin: async () => false,
   } as unknown as Parameters<typeof registerLedgerRoutes>[1])
   try {
-    const saved = await app.inject({ method: 'PUT', url: '/api/storage/quotas',
+    const saved = await app.inject({ method: 'PUT', url: '/api/v1/billing-platform/storage/quotas',
       payload: { scopeType: 'project', scopeId: projectId, limitBytes: '1073741824' } })
     assert.equal(saved.statusCode, 200)
     assert.deepEqual(writes, [{ storageLimitBytes: 1073741824n }])
-    const denied = await app.inject({ method: 'PUT', url: '/api/storage/quotas',
+    const denied = await app.inject({ method: 'PUT', url: '/api/v1/billing-platform/storage/quotas',
       payload: { scopeType: 'project', scopeId: '00000000-0000-4000-8000-000000000004',
         limitBytes: '1073741824' } })
     assert.equal(denied.statusCode, 403)

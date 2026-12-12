@@ -18,7 +18,7 @@ export type AgentModelFundingSelection =
   | { modelTier: AgentModelTier }
 
 const path = (agentId: string, teamId?: string) =>
-  `/api/agents/${encodeURIComponent(agentId)}/model-funding${teamId ? `?teamId=${encodeURIComponent(teamId)}` : ''}`
+  `/api/v1/agents/${encodeURIComponent(agentId)}/model-funding${teamId ? `?teamId=${encodeURIComponent(teamId)}` : ''}`
 export const useAgentModelFunding = (agentId: string, teamId?: string, enabled = true) => {
   const client = useApiClient()
   const content = useTeamContentContext()

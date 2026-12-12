@@ -35,7 +35,7 @@ const app: AppDetailRecord = {
 const client = {
   get: async (path: string) => {
     calls.push({ path, body: null })
-    if (path === `/api/mcp/catalog/${appId}`) return {
+    if (path === `/api/v1/integrations/mcp/catalog/${appId}`) return {
       protocol: saved(),
       defaultTransportConfig: {
         transport: saved(), url: address, headers: { Authorization: '[redacted]' },
@@ -45,7 +45,7 @@ const client = {
   },
   patch: async (path: string, body: unknown) => {
     calls.push({ path, body })
-    if (path !== `/api/mcp/catalog/${appId}/transport`) throw new Error(`Unexpected fixture PATCH: ${path}`)
+    if (path !== `/api/v1/integrations/mcp/catalog/${appId}/transport`) throw new Error(`Unexpected fixture PATCH: ${path}`)
     const request = body as { transport?: unknown }
     if (request.transport !== 'http' && request.transport !== 'sse') throw new Error('Invalid fixture transport')
     sessionStorage.setItem(storageKey, request.transport)

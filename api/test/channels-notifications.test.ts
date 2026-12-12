@@ -75,7 +75,7 @@ const makeApp = (userId: string, rows: ChannelMemberRow[], mandatoryAnnouncement
   return app
 }
 
-test('PATCH /api/channels/:channelId/notifications updates only the caller membership', async () => {
+test('PATCH /api/v1/messaging/channels/:channelId/notifications updates only the caller membership', async () => {
   const rows: ChannelMemberRow[] = [
     { id: 'member-a', channelId, organizationId, userId: userA, muted: false },
     { id: 'member-b', channelId, organizationId, userId: userB, muted: false },
@@ -84,7 +84,7 @@ test('PATCH /api/channels/:channelId/notifications updates only the caller membe
 
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/channels/${channelId}/notifications`,
+    url: `/api/v1/messaging/channels/${channelId}/notifications`,
     payload: { muted: true },
   })
 
@@ -95,7 +95,7 @@ test('PATCH /api/channels/:channelId/notifications updates only the caller membe
   await app.close()
 })
 
-test('PATCH /api/channels/:channelId/notifications returns 404 when caller is not a member', async () => {
+test('PATCH /api/v1/messaging/channels/:channelId/notifications returns 404 when caller is not a member', async () => {
   const rows: ChannelMemberRow[] = [
     { id: 'member-a', channelId, organizationId: otherOrganizationId, userId: userA, muted: false },
   ]
@@ -103,7 +103,7 @@ test('PATCH /api/channels/:channelId/notifications returns 404 when caller is no
 
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/channels/${channelId}/notifications`,
+    url: `/api/v1/messaging/channels/${channelId}/notifications`,
     payload: { muted: true },
   })
 
@@ -112,7 +112,7 @@ test('PATCH /api/channels/:channelId/notifications returns 404 when caller is no
   await app.close()
 })
 
-test('PATCH /api/channels/:channelId/notifications refuses to mute a mandatory channel', async () => {
+test('PATCH /api/v1/messaging/channels/:channelId/notifications refuses to mute a mandatory channel', async () => {
   const rows: ChannelMemberRow[] = [
     { id: 'member-a', channelId, organizationId, userId: userA, muted: false },
   ]
@@ -120,7 +120,7 @@ test('PATCH /api/channels/:channelId/notifications refuses to mute a mandatory c
 
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/channels/${channelId}/notifications`,
+    url: `/api/v1/messaging/channels/${channelId}/notifications`,
     payload: { muted: true },
   })
 

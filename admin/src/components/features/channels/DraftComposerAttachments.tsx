@@ -8,7 +8,7 @@ import type { StagedAttachment } from './useComposerAttachments'
 
 /**
  * The reply's staged files: the chat composer's own upload path
- * (`useComposerAttachments`, `POST /api/uploads`), kept in the reply draft so
+ * (`useComposerAttachments`, `POST /api/v1/knowledge/uploads`), kept in the reply draft so
  * finished uploads survive leaving the conversation, as the words do.
  */
 export const useDraftComposerAttachments = <T extends { attachments?: StagedAttachment[] }>(draft: {

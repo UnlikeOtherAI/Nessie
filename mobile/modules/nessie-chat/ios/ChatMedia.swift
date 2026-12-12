@@ -99,7 +99,7 @@ struct MessageFiles: View {
       ForEach(items, id: \.id) { ChatFile(api: api, file: $0) }
       if let error { Text(error).font(.caption).foregroundStyle(palette.danger) }
     }.task(id: messageID) {
-      do { items = try await api.get("/api/messages/" + messageID + "/attachments").items } catch {
+      do { items = try await api.get("/api/v1/knowledge/messages/" + messageID + "/attachments").items } catch {
         self.error = error.localizedDescription
       }
     }
@@ -201,7 +201,7 @@ struct ChannelDetails: View {
       return
     }
     var url = URLComponents()
-    url.path = "/api/channels/" + channel.id + (search ? "/messages/search" : "/files")
+    url.path = "/api/v1/messaging/channels/" + channel.id + (search ? "/messages/search" : "/files")
     if search {
       url.queryItems = [.init(name: "query", value: query)]
     } else if append, let cursor {
@@ -241,7 +241,7 @@ struct ChannelDetails: View {
               Task {
                 do {
                   let thread = row["threadId"].text
-                  let message = try await api.get("/api/threads/" + thread + "/messages/" + row.id)[
+                  let message = try await api.get("/api/v1/messaging/threads/" + thread + "/messages/" + row.id)[
                     "message"]
                   let root = message["rootMessageId"].text
                   let room = "/channels/" + channel.id + "/threads/" + thread

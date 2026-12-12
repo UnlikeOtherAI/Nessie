@@ -1,33 +1,13 @@
+import { routeParams } from '../lib/request-input.js'
+import { MembershipInputSchema } from '../contracts/team.js'
 import { registerTeamDirectoryRoutes } from './team-directory.js'
 import { registerTeamArchiveRoutes } from './team-archive.js'
-import type { FastifyInstance, FastifyReply } from 'fastify'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import { resolvePageLimit } from '@nessie/schemas'
-import {
-  CallLinkProviderSchema,
-  isCallLinkProviderConfigured,
-  ledgerAgentModelCatalogRequestHeaders,
-  LedgerAgentModelCatalogError,
-} from '@nessie/team-admin'
+import type { FastifyInstance } from 'fastify'
+import { CallLinkProviderSchema, isCallLinkProviderConfigured } from '@nessie/team-admin'
 import { z } from 'zod'
-
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import {
-  DeploymentModelCatalogQuerySchema,
-  DeploymentModelRecordSchema,
-  SetDeploymentModelEnabledBodySchema,
-  SetDeploymentModelsEnabledBodySchema,
-  SetDeploymentModelsEnabledResultSchema,
-} from '../contracts/inference-model-catalog.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 import { createTeamIdentityRelay } from './team-identity-relay.js'
-import {
-  TeamModelCatalogError,
-  listTeamModelCatalog,
-  setTeamModelEnabled,
-  setTeamModelsEnabled,
-} from '../services/team-inference-model-catalog.js'
-import type { PrismaClient as WidenedPrismaClient } from '../services/inference-control-plane-core.js'
 import { requireUnboundMembershipManagement } from './membership-mode-gate.js'
 import type { RouteDeps } from './types.js'
 
@@ -49,19 +29,6 @@ const UpdateTeamSettingsBodySchema = z.object({
 /** Prisma's unique-constraint refusal (P2002), read without importing the client at runtime. */
 const isUniqueViolation = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'
-
-const sendTeamModelCatalogError = (reply: FastifyReply, error: unknown): boolean => {
-  if (error instanceof LedgerAgentModelCatalogError) {
-    sendApiError(reply, 503, error.code, error.message)
-    return true
-  }
-  if (error instanceof TeamModelCatalogError) {
-    const status = error.code === 'TEAM_MODEL_CATALOG_TEAM_NOT_FOUND' ? 404 : 400
-    sendApiError(reply, status, error.code, error.message)
-    return true
-  }
-  return false
-}
 
 /**
  * `rosterDeps` is the injectable egress seam (pinned fetch + DNS) for the one
@@ -87,18 +54,18 @@ export const registerTeamRoutes = (
   registerTeamDirectoryRoutes(app, deps)
   registerTeamArchiveRoutes(app, deps, rosterDeps)
 
-  app.post('/api/teams/:teamId/members', async (request, reply) => {
+  app.post('/api/v1/identity/teams/:teamId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const { teamId } = request.params as { teamId: string }
+    const { teamId } = routeParams(request.params, 'teamId')
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
       teamId,
     })) return reply
 
-    const body = request.body as { userId?: string; role?: string } | undefined
+    const body = MembershipInputSchema.parse(request.body)
     if (!body?.userId) {
       sendApiError(reply, 400, 'USER_ID_REQUIRED', 'userId is required')
       return reply
@@ -154,10 +121,10 @@ export const registerTeamRoutes = (
       return reply
     }
 
-    return reply.code(201).send(createApiResponse({ ok: true }))
+    return reply.code(201).send(acknowledge())
   })
 
-  app.patch('/api/teams/:teamId', async (request, reply) => {
+  app.patch('/api/v1/identity/teams/:teamId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -165,7 +132,7 @@ export const registerTeamRoutes = (
     const body = parseInput(RenameTeamBodySchema, request.body, reply)
     if (!body) return reply
 
-    const { teamId } = request.params as { teamId: string }
+    const { teamId } = routeParams(request.params, 'teamId')
     const team = await prisma.team.findFirst({
       where: {
         id: teamId,
@@ -211,104 +178,7 @@ export const registerTeamRoutes = (
     return createApiResponse(updated)
   })
 
-  /**
-   * Team availability is a product setting layered under the organisation's
-   * deployment policy. `listTeamModelCatalog` verifies both the team's tenant
-   * and the live Ledger pair set before any local decision is read or written.
-   */
-  const teamModelCatalogueInput = async (
-    actorContext: AuthorizedActionContext,
-    teamId: string,
-  ) => ({
-    config: deps.config.model,
-    ...(process.env.LEDGER_PUBLIC_URL
-      ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
-      : {}),
-    organizationId: actorContext.tenant.organizationId,
-    requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
-      actorContext,
-      ledgerIdentity: deps.ledgerIdentity,
-    }),
-    teamId,
-  })
-  const widenedPrisma = prisma as WidenedPrismaClient
-
-  app.get('/api/teams/:teamId/inference/model-catalog', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
-
-    const query = parseInput(DeploymentModelCatalogQuerySchema, request.query, reply)
-    if (!query) return reply
-    const { teamId } = request.params as { teamId: string }
-
-    try {
-      const page = await listTeamModelCatalog(widenedPrisma, {
-        ...(await teamModelCatalogueInput(actorContext, teamId)),
-        ...(query.cursor ? { cursor: query.cursor } : {}),
-        ...(query.direction ? { direction: query.direction } : {}),
-        limit: resolvePageLimit(query.limit),
-        ...(query.model ? { model: query.model } : {}),
-        ...(query.provider ? { provider: query.provider } : {}),
-      })
-      return createApiResponse(
-        DeploymentModelRecordSchema.array().parse(page.data),
-        page.meta,
-      )
-    } catch (error) {
-      if (sendTeamModelCatalogError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  app.patch('/api/teams/:teamId/inference/model-catalog', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
-
-    const body = parseInput(SetDeploymentModelEnabledBodySchema, request.body, reply)
-    if (!body) return reply
-    const { teamId } = request.params as { teamId: string }
-
-    try {
-      const record = await setTeamModelEnabled(widenedPrisma, actorContext, {
-        ...(await teamModelCatalogueInput(actorContext, teamId)),
-        enabled: body.enabled,
-        model: body.model,
-        provider: body.provider,
-      })
-      return createApiResponse(DeploymentModelRecordSchema.parse(record))
-    } catch (error) {
-      if (sendTeamModelCatalogError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  app.patch('/api/teams/:teamId/inference/model-catalog/bulk', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
-
-    const body = parseInput(SetDeploymentModelsEnabledBodySchema, request.body, reply)
-    if (!body) return reply
-    const { teamId } = request.params as { teamId: string }
-
-    try {
-      const result = await setTeamModelsEnabled(widenedPrisma, actorContext, {
-        ...(await teamModelCatalogueInput(actorContext, teamId)),
-        enabled: body.enabled,
-        limit: 1,
-        ...(body.model ? { model: body.model } : {}),
-        ...(body.provider ? { provider: body.provider } : {}),
-      })
-      return createApiResponse(SetDeploymentModelsEnabledResultSchema.parse(result))
-    } catch (error) {
-      if (sendTeamModelCatalogError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  app.patch('/api/teams/:teamId/settings', async (request, reply) => {
+  app.patch('/api/v1/identity/teams/:teamId/settings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -325,7 +195,7 @@ export const registerTeamRoutes = (
       return reply
     }
 
-    const { teamId } = request.params as { teamId: string }
+    const { teamId } = routeParams(request.params, 'teamId')
     const team = await prisma.team.findFirst({
       where: {
         id: teamId,

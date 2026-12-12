@@ -107,33 +107,33 @@ const openContext = async (browser, { leases, width }) => {
     // The session provider asks who is signed in; the fixture is nobody,
     // which also keeps the shared event stream closed.
     if (path.startsWith('/api/auth/')) return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'fixture' } } })
-    if (path === '/api/executor-leases' && method === 'GET') {
+    if (path === '/api/v1/executors/executor-leases' && method === 'GET') {
       state.leaseReads.push(url.searchParams.get('threadId'))
       return respond(state.leases)
     }
-    const ending = path.match(/^\/api\/executor-leases\/([^/]+)\/end$/)
+    const ending = path.match(/^\/api\/v1\/executors\/executor-leases\/([^/]+)\/end$/)
     if (ending && method === 'POST') {
       state.ended.push(ending[1])
       state.leases = state.leases.filter((lease) => lease.id !== ending[1])
       state.machine = state.machine.filter((lease) => lease.id !== ending[1])
       return respond({ ended: true, leaseId: ending[1] })
     }
-    if (path === '/api/executor-availability') return respond({ candidates: [], explanations: [] })
-    if (path === '/api/executors') return respond([{ ...executor, viewerAccess: { kind: 'team' } }])
-    if (path === `/api/executors/${executorId}/access`) return respond(access)
-    if (path === `/api/executors/${executorId}/leases`) return respond(state.machine)
-    if (decodeURIComponent(path) === `/api/accounts/computer:${executorId}/agents`) {
+    if (path === '/api/v1/executors/executor-availability') return respond({ candidates: [], explanations: [] })
+    if (path === '/api/v1/executors') return respond([{ ...executor, viewerAccess: { kind: 'team' } }])
+    if (path === `/api/v1/executors/${executorId}/access`) return respond(access)
+    if (path === `/api/v1/executors/${executorId}/leases`) return respond(state.machine)
+    if (decodeURIComponent(path) === `/api/v1/identity/accounts/computer:${executorId}/agents`) {
       return respond({ agents: [], canManage: true, manageReason: null, rule: 'listed',
         subjectId: `computer:${executorId}`, toolsLabel: null })
     }
-    if (path === `/api/executors/${executorId}/coding-sessions`) return respond({ canClose: true, sessions: [] })
-    if (path === '/api/executor-sessions') return route.fulfill({ json: { data: [],
+    if (path === `/api/v1/executors/${executorId}/coding-sessions`) return respond({ canClose: true, sessions: [] })
+    if (path === '/api/v1/executors/executor-sessions') return route.fulfill({ json: { data: [],
       meta: { total: 0, hasMore: false, prevCursor: null, nextCursor: null } } })
-    if (path === '/api/users') return respond(users)
-    if (path === '/api/agents') return respond([])
-    if (path === '/api/local-inference/hosts') return respond({ hosts: [], meta: { total: 0 } })
+    if (path === '/api/v1/identity/users') return respond(users)
+    if (path === '/api/v1/agents') return respond([])
+    if (path === '/api/v1/inference/local/hosts') return respond({ hosts: [] })
     // Activity lists this person's own changes to review from the machine; none here.
-    if (path === '/api/executor-workspace-reviews/mine') return respond([])
+    if (path === '/api/v1/executors/executor-workspace-reviews/mine') return respond([])
     unexpected.push(`${method} ${path}`)
     return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED', message: path } } })
   })

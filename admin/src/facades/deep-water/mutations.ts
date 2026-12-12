@@ -104,5 +104,5 @@ export const useSetDeepWaterTeamEnabled = () =>
   useApiMutation<IntegratedProductResponse, boolean>({
     invalidateOnSettled: [integratedProductsKeyPrefix, deepWaterAgentAccessKeyPrefix, appKeys.all],
     mutationFn: (api, enabled) =>
-      api.patch<IntegratedProductResponse>('/api/integrations/products/deep-water/team-enablement', { enabled }),
+      api.patch<IntegratedProductResponse>('/api/v1/integrations/products/deep-water/team-enablement', { enabled }),
   })

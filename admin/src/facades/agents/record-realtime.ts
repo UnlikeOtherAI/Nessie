@@ -37,7 +37,7 @@ export const refreshAgentRecord = (
           { queryKey: agentKeys.detail(agentId, content.generation), exact: true },
         ])
         if (!isCurrentTeamContent(content)) return
-        const agent = await api.get(`/api/agents/${encodeURIComponent(agentId)}`, AgentRecordSchema)
+        const agent = await api.get(`/api/v1/agents/${encodeURIComponent(agentId)}`, AgentRecordSchema)
         if (!isCurrentTeamContent(content)) return
         cacheAgentRecord(client, agentId, agent)
       } catch (error) {

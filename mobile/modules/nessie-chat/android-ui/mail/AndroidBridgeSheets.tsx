@@ -60,7 +60,7 @@ export function AndroidCreateTicketSheet({
 
   useEffect(() => {
     let alive = true
-    void api.get('/api/projects').then(raw => {
+    void api.get('/api/v1/tasks/projects').then(raw => {
       if (!alive) return
       const list = records(raw)
       setProjects(list)
@@ -81,7 +81,7 @@ export function AndroidCreateTicketSheet({
     setBusy(true)
     setProblem(undefined)
     try {
-      const path = `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
+      const path = `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
         + `/threads/${encodeURIComponent(threadId)}/create-ticket`
       await api.request(path, 'POST', {
         ...(folder ? { folder } : {}),
@@ -169,7 +169,7 @@ export function AndroidSendToFinanceSheet({
     setBusy(true)
     setProblem(undefined)
     try {
-      const path = `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
+      const path = `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
         + `/threads/${encodeURIComponent(threadId)}/send-to-finance`
       const res = record(await api.request(path, 'POST', {
         ...(folder ? { folder } : {}),
@@ -249,7 +249,7 @@ export function AndroidShareChannelSheet({
 
   useEffect(() => {
     let alive = true
-    void api.get('/api/channels').then(raw => {
+    void api.get('/api/v1/messaging/channels').then(raw => {
       if (!alive) return
       const list = records(raw).filter(ch => text(ch.systemChannelType) !== 'client_channel')
       setChannels(list)
@@ -275,7 +275,7 @@ export function AndroidShareChannelSheet({
     setBusy(true)
     setProblem(undefined)
     try {
-      const path = `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
+      const path = `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
         + `/threads/${encodeURIComponent(threadId)}/share-channel`
       const res = record(await api.request(path, 'POST', {
         ...(folder ? { folder } : {}),

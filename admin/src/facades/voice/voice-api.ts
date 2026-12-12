@@ -47,7 +47,7 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     const cached = readCachedInstallationId(installationKey)
     if (cached) return cached
     const installation = await apiClient.post<VoiceInstallationRecord>(
-      '/api/voice/installations',
+      '/api/v1/messaging/voice/installations',
       { platform: 'web', label: describeBrowser() },
     )
     writeCachedInstallationId(installationKey, installation.id)
@@ -69,7 +69,7 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     const cached = readCachedInstallationId(nativeInstallationKey)
     if (cached) return cached
     const installation = await apiClient.post<VoiceInstallationRecord>(
-      '/api/voice/installations',
+      '/api/v1/messaging/voice/installations',
       { platform, label },
     )
     writeCachedInstallationId(nativeInstallationKey, installation.id)
@@ -84,7 +84,7 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
    * is the native side's own refresh exchange rather than another trip here.
    */
   mintDeviceToken: (installationId: string): Promise<VoiceDeviceToken> =>
-    apiClient.post<VoiceDeviceToken>('/api/voice/device-token', { installationId }),
+    apiClient.post<VoiceDeviceToken>('/api/v1/messaging/voice/device-token', { installationId }),
 
   forgetInstallation: (): void => {
     try {
@@ -98,14 +98,14 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     installationId: string,
     target?: { agentId?: string; threadId?: string; provider?: VoiceProvider; supportsFish?: boolean; sdp?: string },
   ): Promise<VoiceSessionCredential> =>
-    apiClient.post<VoiceSessionCredential>('/api/voice/sessions', { installationId, ...target }),
+    apiClient.post<VoiceSessionCredential>('/api/v1/messaging/voice/sessions', { installationId, ...target }),
 
   connectWebrtc: (
     voiceSessionId: string,
     input: { sdp: string },
   ): Promise<ConnectVoiceWebrtcResponse> =>
     apiClient.post<ConnectVoiceWebrtcResponse>(
-      `/api/voice/sessions/${voiceSessionId}/webrtc`,
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/webrtc`,
       input,
     ),
 
@@ -113,11 +113,11 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     voiceSessionId: string,
     input?: { sdp?: string },
   ): Promise<VoiceSessionRotation> =>
-    apiClient.post<VoiceSessionRotation>(`/api/voice/sessions/${voiceSessionId}/rotate`, input ?? {}),
+    apiClient.post<VoiceSessionRotation>(`/api/v1/messaging/voice/sessions/${voiceSessionId}/rotate`, input ?? {}),
 
   reportUsage: async (report: UsageReport): Promise<ReportVoiceUsageResponse> =>
     apiClient.post<ReportVoiceUsageResponse>(
-      `/api/voice/sessions/${report.voiceSessionId}/usage`,
+      `/api/v1/messaging/voice/sessions/${report.voiceSessionId}/usage`,
       {
         sequence: report.sequence,
         ...(report.ledgerSessionId ? { ledgerSessionId: report.ledgerSessionId } : {}),
@@ -133,7 +133,7 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     call: { providerCallId: string; name: string; args: Record<string, unknown> },
   ): Promise<VoiceToolCallResponse> =>
     apiClient.post<VoiceToolCallResponse>(
-      `/api/voice/sessions/${voiceSessionId}/tool-call`,
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/tool-call`,
       call,
     ),
 
@@ -144,12 +144,12 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     endedFor?: 'credits_exhausted',
   ): Promise<SubmitVoiceTranscriptResponse> =>
     apiClient.post<SubmitVoiceTranscriptResponse>(
-      `/api/voice/sessions/${voiceSessionId}/transcript`,
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/transcript`,
       { lines, durationMs, ...(endedFor ? { endedFor } : {}) },
     ),
 
   endSession: (voiceSessionId: string): Promise<void> =>
-    apiClient.post(`/api/voice/sessions/${voiceSessionId}/end`),
+    apiClient.post(`/api/v1/messaging/voice/sessions/${voiceSessionId}/end`),
 
   /**
    * Hands a request to the assistant as an ordinary typed message.
@@ -167,7 +167,7 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     providerCallId: string,
   ): Promise<VoiceSendToAssistantResponse> =>
     apiClient.post<VoiceSendToAssistantResponse>(
-      `/api/voice/sessions/${voiceSessionId}/pa-send`,
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/pa-send`,
       { text },
       // Gemini retries a call it did not see answered; its own id is what
       // keeps one spoken request from becoming two runs.
@@ -187,7 +187,7 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     afterMessageId: string,
   ): Promise<VoiceAssistantReply[]> => {
     const page = await apiClient.get<VoiceAssistantRepliesResponse>(
-      `/api/voice/sessions/${voiceSessionId}/replies`
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/replies`
       + `?after=${encodeURIComponent(afterMessageId)}`,
     )
     return page.replies

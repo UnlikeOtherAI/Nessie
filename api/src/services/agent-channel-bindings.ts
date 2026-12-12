@@ -9,8 +9,8 @@ import { checkPolicy } from './policy.js'
 
 /*
  * Placing an agent in a conversation and taking it out, as the person asking:
- * the functions behind `POST /api/agents/:agentId/bindings` and `DELETE
- * /api/agents/:agentId/bindings/:channelId`, and the MCP channel tools
+ * the functions behind `POST /api/v1/agents/:agentId/bindings` and `DELETE
+ * /api/v1/agents/:agentId/bindings/:channelId`, and the MCP channel tools
  * (docs/standards/paired-agents.md → "Agents"). A refusal is thrown as an
  * `AgentChannelBindingError` with the status, code and words both answer with.
  */

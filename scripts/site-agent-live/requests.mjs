@@ -8,8 +8,8 @@ const toolErrors = new Set(['stale_target', 'stale_page', 'invalid_arguments', '
   'help_unavailable', 'result_too_large', 'stale_capability', 'unsupported_native_schema', 'native_execution_failed'])
 const authPosts = new Set(['/api/auth/refresh', '/api/auth/debug-login/redeem', '/api/auth/debug-login/issue'])
 const backgroundPosts = new Map([
-  ['/api/presence/heartbeat', 'presence_heartbeat'],
-  ['/api/push-surfaces/heartbeat', 'push_surface_heartbeat'],
+  ['/api/v1/identity/presence/heartbeat', 'presence_heartbeat'],
+  ['/api/v1/identity/push-surfaces/heartbeat', 'push_surface_heartbeat'],
 ])
 const refusalReasons = new Set(['invalid_input', 'oversized', 'review_unavailable', 'review_malformed',
   'unsafe', 'anonymization_unavailable', 'anonymization_failed', 'privacy_not_cleared', 'invalid_route', 'procedure_conflict',
@@ -54,8 +54,8 @@ export const liveResponseReceipt = async (response) => {
   if (pathname === '/api/auth/debug-login/redeem') operation = 'login_code_redemption'
   else if (pathname.startsWith('/api/auth/')) return null
   else if (pathname === '/api/site-agent/pilot') operation = 'pilot'
-  else if (pathname === '/api/billing/capability') operation = 'billing_capability'
-  else if (pathname === '/api/billing/credits') operation = 'billing_credits'
+  else if (pathname === '/api/v1/billing-platform/billing/capability') operation = 'billing_capability'
+  else if (pathname === '/api/v1/billing-platform/billing/credits') operation = 'billing_credits'
   else operation = /^\/api\/site-agent\/embed\/[\da-f-]{36}\/(chat|page|procedures|config)$/.exec(pathname)?.[1]
   if (!operation) return null
   const receipt = { at: new Date().toISOString(), operation, method: response.request().method(), status: response.status() }

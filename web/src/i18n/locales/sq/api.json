@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Kufizimet e shpejtësisë",
     "window": "Kufijtë janë për dritare fikse dhe zbatohen përpara se të lexohet edhe trupi i kërkesës. Një kërkesë e refuzuar është <code>429</code> me kodin <code>RATE_LIMITED</code> dhe një kokë <code>Retry-After</code> në sekonda.",
-    "buckets": "Shumica e kovave lidhen me IP-në e klientit; ato të ndjeshme ndaj kredencialeve — hyrja, rinovimi, rikonfirmimi i fjalëkalimit, shkrimet e kredencialeve MCP — mbajnë edhe një numërues për llogari dhe refuzojnë kur <em>cilido</em> prej tyre tejkalohet, kështu që edhe një adresë që spam-on shumë llogari, edhe një llogari e sulmuar nga shumë adresa, përplasen me një mur. Hyrja ka si parazgjedhje 10 përpjekje për IP dhe 5 për adresë emaili çdo dhjetë minuta; postimi i një mesazhi ka si parazgjedhje 60 në minutë; shkrimet nën <code>/api/agents</code> 60 në minutë. Çdo prag është i konfigurueshëm për çdo vendosje, prandaj i merrni këto si parazgjedhjet e dërguara, jo si kontratë. Kontrollet e shëndetit dhe rrjedhat realtime përjashtohen."
+    "buckets": "Shumica e kovave lidhen me IP-në e klientit; ato të ndjeshme ndaj kredencialeve — hyrja, rinovimi, rikonfirmimi i fjalëkalimit, shkrimet e kredencialeve MCP — mbajnë edhe një numërues për llogari dhe refuzojnë kur <em>cilido</em> prej tyre tejkalohet, kështu që edhe një adresë që spam-on shumë llogari, edhe një llogari e sulmuar nga shumë adresa, përplasen me një mur. Hyrja ka si parazgjedhje 10 përpjekje për IP dhe 5 për adresë emaili çdo dhjetë minuta; postimi i një mesazhi ka si parazgjedhje 60 në minutë; shkrimet nën <code>/api/v1/agents</code> 60 në minutë. Çdo prag është i konfigurueshëm për çdo vendosje, prandaj i merrni këto si parazgjedhjet e dërguara, jo si kontratë. Kontrollet e shëndetit dhe rrjedhat realtime përjashtohen."
   },
   "realtime": {
     "heading": "Realtime",
     "intro": "Pyetja e një liste në intervale është mënyra e gabuar për të ndjekur një bisedë. Ekzistojnë tre endpoint-e rrjedhëse në vend të kësaj:",
-    "events": "<code>GET /api/events/stream</code> — ngjarje të dërguara nga serveri për gjithçka që mund ta shohë personi i kyçur.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — ngjarje të dërguara nga serveri për një fije. Respekton <code>Last-Event-ID</code>, kështu që një rilidhje vazhdon në vend që të nisë nga e para.",
-    "activity": "<code>GET /api/activity</code> — një WebSocket që mbart rrjedhën e aktivitetit.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — ngjarje të dërguara nga serveri për gjithçka që mund ta shohë personi i kyçur.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — ngjarje të dërguara nga serveri për një fije. Respekton <code>Last-Event-ID</code>, kështu që një rilidhje vazhdon në vend që të nisë nga e para.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — një WebSocket që mbart rrjedhën e aktivitetit.",
     "token": "Shfletuesit nuk mund të vendosin koka në dorëzimin e një WebSocket, prandaj rruga WebSocket pranon edhe tokenin e qasjes si parametër query <code>?token=</code>. Ky është i vetmi vend ku një token i përket një URL-je; çdo rrugë tjetër e merr në kokë."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Një mesazh kërkon ose <code>content</code>, ose të paktën një bashkëngjitje të ngarkuar. Dërgoni një <code>Idempotency-Key</code> dhe një kërkesë e riprovuar zgjidhet në mesazhin që krijoi përpjekja e parë, në vend që të postojë një kopje të dytë.",
       "created": "Një mesazh i ri është <code>201</code>:",
       "replay": "Një riprodhim me të njëjtin çelës idempotencës përgjigjet me <code>200</code> dhe mesazhin origjinal me një <code>pendingAgentInvites</code> bosh, sepse përpjekja e parë e ka bërë tashmë njoftimin dhe dërgimin që përshkruan grupi.",
-      "refusals": "Dy refuzime në këtë rrugë meritojnë trajtim të qartë. Përmbajtja mbi kufirin e gjatësisë së bisedës është <code>413 MESSAGE_TOO_LARGE</code>, dhe përgjigjja e duhur është të ngarkoni tekstin si skedar. Përmbajtja që duket strukturalisht si kredencial është <code>422 SECRET_INTERCEPTED</code> — serveri refuzon përpara se mesazhi të ruhet, dërgohet ose regjistrohet, dhe kredenciali i përket <code>/api/secrets</code>."
+      "refusals": "Dy refuzime në këtë rrugë meritojnë trajtim të qartë. Përmbajtja mbi kufirin e gjatësisë së bisedës është <code>413 MESSAGE_TOO_LARGE</code>, dhe përgjigjja e duhur është të ngarkoni tekstin si skedar. Përmbajtja që duket strukturalisht si kredencial është <code>422 SECRET_INTERCEPTED</code> — serveri refuzon përpara se mesazhi të ruhet, dërgohet ose regjistrohet, dhe kredenciali i përket <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

@@ -26,7 +26,7 @@ dbTest('authorized compose-card Edit read preserves the frozen original reply re
       resolutionValues: { to: 'sender@example.test, decisions@example.test', cc: 'colleague@example.test',
         bcc: '', subject: 'Re: Decisions', body: 'Human edited decision' },
     } })
-    const response = await app.inject({ method: 'GET', url: `/api/agent-cards/${seed.card.id}` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/agent-cards/${seed.card.id}` })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data.mailCompose, reference)
     assert.equal(response.json().data.resolution.values.cc, 'colleague@example.test')

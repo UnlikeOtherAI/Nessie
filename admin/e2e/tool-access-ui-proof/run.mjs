@@ -53,7 +53,7 @@ try {
   const url = `${adminUrl}/admin/agents/${agentId}?tab=access`
   const responses = []
   page.on('response', (response) => {
-    if (response.url().includes('/api/mcp/tools')) responses.push(`${response.status()} ${response.url()}`)
+    if (response.url().includes('/api/v1/integrations/mcp/tools')) responses.push(`${response.status()} ${response.url()}`)
   })
   await page.goto(url, { waitUntil: 'domcontentloaded' })
   await toolSearch(page).waitFor()
@@ -77,7 +77,7 @@ try {
     // A switch saves as it is pressed: a protected grant through its registry
     // row, an ordinary tool through the agent's policy. There is no Save.
     const saved = page.waitForResponse((response) => ['PATCH', 'PUT'].includes(response.request().method())
-      && (response.url().includes('/policy-targets/') || response.url().endsWith(`/api/agents/${agentId}`)))
+      && (response.url().includes('/policy-targets/') || response.url().endsWith(`/api/v1/agents/${agentId}`)))
     await toggle.click()
     await page.waitForFunction(
       (input) => document.querySelector(`[aria-label="${input.name}"]`)

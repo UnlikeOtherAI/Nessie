@@ -9,7 +9,7 @@ import { createSessionSiteAgentCapabilities } from '../src/facades/executors/ses
 const executorId = '10000000-0000-4000-8000-000000000001'
 const sessionId = '20000000-0000-4000-8000-000000000001'
 const actionId = '30000000-0000-4000-8000-000000000001'
-const base = `/api/executors/${executorId}/coding-sessions/${sessionId}`
+const base = `/api/v1/executors/${executorId}/coding-sessions/${sessionId}`
 const viewFixture = (): ExecutorSessionToolView => ({
   online: true, canInteract: true, canShare: false, screen: null,
   session: { agent: 'codex', root: 'fixture', sessionId, status: 'working', title: 'Fixture',

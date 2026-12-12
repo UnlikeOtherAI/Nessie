@@ -24,7 +24,7 @@ import type { RealtimeHub } from '../types.js'
  * committed change owes (Water plan nessie.md §7.1, §7.7).
  */
 
-export const RESEARCH_RUNS_PATH = '/api/integrations/products/deep-water/research-runs'
+export const RESEARCH_RUNS_PATH = '/api/v1/integrations/products/deep-water/research-runs'
 
 export const ResearchRunParamsSchema = z.object({ runId: z.string().uuid() }).strict()
 

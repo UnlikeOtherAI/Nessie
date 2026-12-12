@@ -134,7 +134,7 @@ const IncomingCallDialog = lazyDoorway(() =>
 const CALL_INTENTS = ['incomingCall', 'acceptCall'] as const
 
 /**
- * Rings the phone off the one shared `/api/events/stream` connection
+ * Rings the phone off the one shared `/api/v1/messaging/events/stream` connection
  * (`facades/realtime/event-stream.ts`). A replayed ring is reconciled against
  * the live call route before it can make sound; an event stream proves
  * delivery, never that a stale ring still deserves attention.
@@ -190,7 +190,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     // Delivery is only a refresh hint. Every ring, including a cold live event,
     // reads through this recipient's original authenticated selected-team session.
     void readIncomingCallDetails(event.data, currentUserId,
-      () => apiClient.get<unknown>(`/api/channels/${event.data.channelId}/call`)).then(incoming => {
+      () => apiClient.get<unknown>(`/api/v1/messaging/channels/${event.data.channelId}/call`)).then(incoming => {
       if (!isCurrentTeamContent(content) || !incoming) return
       dispatch({ type: 'event', value: { currentUserId, eventId, now: Date.now(),
         event: { event: 'call.incoming', data: incoming } } })
@@ -233,7 +233,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
       void openExternalUrl(target.meetingUri)
     }
     setPending(true)
-    void apiClient.post<CallAcceptResponse>(`/api/calls/${target.callId}/accept`, {}).then(
+    void apiClient.post<CallAcceptResponse>(`/api/v1/messaging/calls/${target.callId}/accept`, {}).then(
       (result) => setPresentedCall({ call: target, presentation: mapAcceptResponse(result.code) }),
       (error: unknown) => setPresentedCall({
         call: target,
@@ -246,7 +246,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     if (!displayedCall || pending) return
     const target = displayedCall
     setPending(true)
-    void apiClient.post<CallRecord>(`/api/calls/${target.callId}/decline`, {}).then(
+    void apiClient.post<CallRecord>(`/api/v1/messaging/calls/${target.callId}/decline`, {}).then(
       () => closeDialog(),
       (error: unknown) => setPresentedCall({
         call: target,
@@ -275,13 +275,13 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
 
     let cancelled = false
     const consumeUrlIntent = async () => {
-      const call = await apiClient.get<CallRecord | null>(`/api/channels/${channelId}/call`)
+      const call = await apiClient.get<CallRecord | null>(`/api/v1/messaging/channels/${channelId}/call`)
       if (cancelled || !call || call.id !== requestedCallId) return
       const incoming = asIncomingCall(call)
       if (!incoming) return
       if (acceptCallId) {
         try {
-          const result = await apiClient.post<CallAcceptResponse>(`/api/calls/${call.id}/accept`, {})
+          const result = await apiClient.post<CallAcceptResponse>(`/api/v1/messaging/calls/${call.id}/accept`, {})
           if (!cancelled) setPresentedCall({ call: incoming, presentation: mapAcceptResponse(result.code) })
         } catch (error) {
           if (!cancelled) setPresentedCall({

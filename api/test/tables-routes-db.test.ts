@@ -9,13 +9,13 @@ import {
 
 import { databaseTest, tablesWorld, type TablesWorld } from './tables-routes-fixture.js'
 
-// `/api/tables` for tables and columns, against real Postgres: a list never
+// `/api/v1/tables` for tables and columns, against real Postgres: a list never
 // makes a database and the first table does; who sees a project's table; the
 // bin and its emptying; another team's table is not found.
 // docs/plans/2026-11-17-team-databases/access-and-agents.md → "API"
 
 const dbTest = databaseTest ? test : test.skip
-const ROOT = '/api/tables'
+const ROOT = '/api/v1/tables'
 
 const detail = (w: TablesWorld, response: Awaited<ReturnType<TablesWorld['get']>>): TableDetailResponse => {
   assert.equal(response.statusCode, 200, response.body)

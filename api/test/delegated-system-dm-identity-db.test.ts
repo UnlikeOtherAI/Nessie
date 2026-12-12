@@ -175,7 +175,7 @@ dbTest('a card press in a global agent home DM enqueues a delegated identity', a
   const context = await seed('delegated-dm-identity')
   const { prisma } = context
   try {
-    // The exact shape `POST /api/agent-cards/:id/respond` enqueues after a
+    // The exact shape `POST /api/v1/agents/agent-cards/:id/respond` enqueues after a
     // press: a `user` turn in the Designer's home DM, waking its own agent.
     const key = `orchestrate:card:${randomUUID()}`
     await enqueueOrchestrateDecide(

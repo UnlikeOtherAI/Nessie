@@ -50,10 +50,10 @@ databaseTest('mandatory app actions check roles, membership, order and individua
     tenant: { organizationId, teamId }, actor: { actorType: 'user', actorId: userId, roles: [] }, actionContext: {},
   }) as unknown as AuthorizedActionContext } as RouteDeps)
   const put = (id: string, scopeType: string, sortOrder: number, projectId?: string) => server.inject({
-    method: 'PUT', url: '/api/apps/' + id + '/mandatory-actions', payload: { scopeType, required: true, sortOrder, projectId },
+    method: 'PUT', url: '/api/v1/integrations/apps/' + id + '/mandatory-actions', payload: { scopeType, required: true, sortOrder, projectId },
   })
   const pending = async () => {
-    const response = await server.inject({ method: 'GET', url: '/api/mandatory-actions' })
+    const response = await server.inject({ method: 'GET', url: '/api/v1/integrations/mandatory-actions' })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json().data as PendingMandatoryAction[]).map(rule => rule.targetId)
   }

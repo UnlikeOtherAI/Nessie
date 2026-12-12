@@ -122,7 +122,7 @@ test('recovery adapter uses the actual API14 read-only route with the original a
     review: async () => { throw new Error('Recovery must not request a new review') },
   })
   await gateway.recover({ ledgerId: nativeActionId(11), key: nativeActionId(20), action: 'invoice.issue' })
-  assert.deepEqual(paths, ['/api/finance/native/operations/' + nativeActionId(20)
+  assert.deepEqual(paths, ['/api/v1/finance/native/operations/' + nativeActionId(20)
     + '?ledgerId=' + nativeActionId(11) + '&action=invoice.issue'])
   assert.equal(gateway.issueInvoice, undefined)
   assert.equal(gateway.issueCredit, undefined)

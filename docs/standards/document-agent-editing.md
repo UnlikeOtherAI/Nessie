@@ -35,7 +35,7 @@ Wireframe Designer beside them, for a writer in a browser. A package opens it
 with **Edit with agent**. An HTML file shows it on the left of the file
 whenever there is room, and **Chat** in the file's bar shows or hides it. It
 is one private thread per person and document, created by
-`POST /api/knowledge-base/pages/:pageId/design-conversation` after the write check. Each send carries the document it was composed for, and
+`POST /api/v1/knowledge/pages/:pageId/design-conversation` after the write check. Each send carries the document it was composed for, and
 the designer's tools refuse any other. What it saves is shared with everyone
 who can open the document; the conversation is not
 ([wireframe packages](../plans/2026-11-04-wireframe-packages.md#private-authoring-and-shared-output)).

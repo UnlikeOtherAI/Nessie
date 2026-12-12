@@ -71,7 +71,7 @@ const LockedAppRow = ({ app, nameOf, onUnlock, pending }: LockedAppRowProps) => 
 
 /**
  * Company connections › Locked apps: every app locked for this organisation,
- * read whole (`GET /api/apps?locked=true`) — the instance administrator's
+ * read whole (`GET /api/v1/integrations/apps?locked=true`) — the instance administrator's
  * locks, which reach every organisation on this Nessie, and the
  * organisation's own. Members can no longer connect these themselves;
  * accounts already connected keep working until somebody removes them.

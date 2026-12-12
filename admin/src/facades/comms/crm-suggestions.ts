@@ -14,7 +14,7 @@ export const useCommsCrmSuggestions = (conversationId: string, enabled = true) =
     enabled,
     queryFn: async (api) =>
       CommsCrmSuggestionListResponseSchema.parse(
-        await api.get(`/api/comms/conversations/${encodeURIComponent(conversationId)}/crm-suggestions`),
+        await api.get(`/api/v1/comms/conversations/${encodeURIComponent(conversationId)}/crm-suggestions`),
       ),
     queryKey: customerCommsKeys.crmSuggestions(conversationId),
     refetchInterval: 10_000,
@@ -27,7 +27,7 @@ export const useCommsCrmSuggestionRetry = (conversationId: string) =>
     mutationFn: async (api, input?: { messageId: string }) =>
       CommsCrmSuggestionListResponseSchema.parse(
         await api.post(
-          `/api/comms/conversations/${encodeURIComponent(conversationId)}/crm-suggestions/retry`,
+          `/api/v1/comms/conversations/${encodeURIComponent(conversationId)}/crm-suggestions/retry`,
           input?.messageId ? { messageId: input.messageId } : {},
         ),
       ),
@@ -59,7 +59,7 @@ export const useCommsCrmSuggestionDecision = (conversationId: string) => {
         },
       ) =>
         CommsCrmSuggestionDecisionResponseSchema.parse(
-          await api.post(`/api/comms/crm-suggestions/${encodeURIComponent(id)}/decision`, {
+          await api.post(`/api/v1/comms/crm-suggestions/${encodeURIComponent(id)}/decision`, {
             action,
             ...(name === undefined ? {} : { name }),
             ...(target ? { target } : {}),
@@ -71,7 +71,7 @@ export const useCommsCrmSuggestionDecision = (conversationId: string) => {
     confirm: useApiMutation({
       mutationFn: async (api, { id, continuation }: { id: string; continuation: string }) =>
         CommsCrmSuggestionDecisionResponseSchema.parse(
-          await api.post(`/api/comms/crm-suggestions/${encodeURIComponent(id)}/confirm`, { continuation, confirmed: true }),
+          await api.post(`/api/v1/comms/crm-suggestions/${encodeURIComponent(id)}/confirm`, { continuation, confirmed: true }),
         ),
       onError: quiet,
       onSettled,
@@ -79,7 +79,7 @@ export const useCommsCrmSuggestionDecision = (conversationId: string) => {
     reconcile: useApiMutation({
       mutationFn: async (api, { id, recordId }: { id: string; recordId: string }) =>
         CommsCrmSuggestionDecisionResponseSchema.parse(
-          await api.post(`/api/comms/crm-suggestions/${encodeURIComponent(id)}/reconcile`, { recordId }),
+          await api.post(`/api/v1/comms/crm-suggestions/${encodeURIComponent(id)}/reconcile`, { recordId }),
         ),
       onError: quiet,
       onSettled,

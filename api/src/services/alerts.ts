@@ -323,7 +323,7 @@ export const listUserAlerts = async (
   // the cursors and, when asked for, the total (docs/standards/design-system.md
   // → "a big element is one contract from the API to the pixel"). The unread
   // count is its own fact and is served by
-  // `GET /api/alerts/summary`; returning it inside the page made this endpoint
+  // `GET /api/v1/messaging/alerts/summary`; returning it inside the page made this endpoint
   // the one list `usePagedList` could not read.
   data: UserAlertRecord[]
   meta: PaginationMeta

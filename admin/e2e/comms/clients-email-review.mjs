@@ -31,24 +31,24 @@ try {
         content: 'PREAMBLE: I will read the original email. I need approval before I can run clients_reply.',
         metadata: { approvalGate: { action: 'tool.invoke', approvalId,
           toolName: 'clients_reply', status: 'pending' } } }
-      await context.route('**/api/comms/endpoints', route => fixture.respond({ fulfill: options => {
+      await context.route('**/api/v1/comms/endpoints', route => fixture.respond({ fulfill: options => {
         const body = JSON.parse(options.body)
         body.data.endpoints = body.data.endpoints.map(endpoint =>
           endpoint.id === fixture.ids.endpoint ? { ...endpoint,
             provider: scenario === 'facebook' ? 'facebook' : 'email' } : endpoint)
         return route.fulfill({ ...options, body: JSON.stringify(body) })
       } }, route.request()))
-      await context.route(`**/api/comms/endpoints/${fixture.ids.endpoint}/activity**`, route => json(route, {
+      await context.route(`**/api/v1/comms/endpoints/${fixture.ids.endpoint}/activity**`, route => json(route, {
         label: 'Support', threadId, agentId: null,
         channel: { ...fixture.shell.channel, id: roomId, defaultThreadId: threadId, label: 'Support · agent activity',
           projectId: null, projectName: null, scope: 'clients', clientsEndpointId: fixture.ids.endpoint,
           systemChannelType: 'client_channel', viewerCanPost: false, viewerCanManage: false,
           viewerCanManageAgents: false },
       }))
-      await context.route(`**/api/channels/${roomId}/call`, route => json(route, null))
-      await context.route(`**/api/threads/${threadId}/**`, route => {
+      await context.route(`**/api/v1/messaging/channels/${roomId}/call`, route => json(route, null))
+      await context.route(`**/api/v1/messaging/threads/${threadId}/**`, route => {
         const url = new URL(route.request().url())
-        const part = url.pathname.slice(`/api/threads/${threadId}/`.length)
+        const part = url.pathname.slice(`/api/v1/messaging/threads/${threadId}/`.length)
         if (part === 'messages') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({
           data: url.searchParams.has('rootMessageId') ? [] : [message],
           meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 },
@@ -61,7 +61,7 @@ try {
         if (part === 'read') return json(route, {})
         return route.fulfill({ status: 404, body: '{}' })
       })
-      await context.route(`**/api/approvals/${approvalId}`, route => json(route, {
+      await context.route(`**/api/v1/workflows/approvals/${approvalId}`, route => json(route, {
         id: approvalId, action: 'tool.invoke', agentId: null, channelId: roomId, createdAt: '2026-10-14T07:00:00Z',
         expiresAt: '2036-10-14T07:00:00Z', status, toolName: 'clients_reply', requesterId: fixture.ids.user,
         reason: 'Review this exact reply', resolution: null, resolverId: null, resolutionNote: null,
@@ -70,12 +70,12 @@ try {
           commsConversationId: fixture.ids.conversation,
           headline: 'Review this reply', audience: 'Casey Morgan' },
       }))
-      await context.route(`**/api/approvals/${approvalId}/resolve`, route => {
+      await context.route(`**/api/v1/workflows/approvals/${approvalId}/resolve`, route => {
         resolutions.push(route.request().postDataJSON())
         status = 'rejected'
         return json(route, { id: approvalId, status })
       })
-      await context.route(`**/api/comms/approvals/${approvalId}/draft`, route => {
+      await context.route(`**/api/v1/comms/approvals/${approvalId}/draft`, route => {
         draftReads += 1
         if (scenario === 'failed') return route.fulfill({ status: 404, contentType: 'application/json',
           body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Access removed' } }) })
@@ -128,7 +128,7 @@ try {
           await page.getByRole('button', { name: 'Send email', exact: true }).waitFor({ state: 'detached' })
           assert.deepEqual(resolutions, [{ resolution: 'rejected' }])
           const reloadedApproval = page.waitForResponse(response => response.url()
-            .endsWith(`/api/approvals/${approvalId}`) && response.request().method() === 'GET')
+            .endsWith(`/api/v1/workflows/approvals/${approvalId}`) && response.request().method() === 'GET')
           await page.reload({ waitUntil: 'domcontentloaded' })
           assert.equal((await (await reloadedApproval).json()).data.status, 'rejected')
           await page.getByRole('button', { name: 'Back to agent activity', exact: true }).waitFor()
@@ -137,7 +137,7 @@ try {
           assert.doesNotMatch(await page.locator('body').innerText(), /PREAMBLE|clients_reply/)
           const writes = fixture.shell.calls.filter(call => call.method === 'POST'
             && !call.pathname.endsWith('/read')
-            && !['/api/presence/heartbeat', '/api/push-surfaces/heartbeat'].includes(call.pathname))
+            && !['/api/v1/identity/presence/heartbeat', '/api/v1/identity/push-surfaces/heartbeat'].includes(call.pathname))
             .map(call => call.pathname)
           assert.deepEqual(writes, [], `Cancel causes no extra thread or provider write: ${writes.join(', ')}`)
         }

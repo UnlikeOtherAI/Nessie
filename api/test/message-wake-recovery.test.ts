@@ -64,7 +64,7 @@ const withMessages = async (t: test.TestContext, options: {
   const send = (key: string, extras: {
     rootMessageId?: string; alsoSendToChannel?: boolean; attachmentIds?: string[]; explicitGoalIntent?: true
   } = {}) => app.inject({
-    method: 'POST', url: `/api/threads/${seed.threadId}/messages`,
+    method: 'POST', url: `/api/v1/messaging/threads/${seed.threadId}/messages`,
     payload: { clientMessageId: key, content: 'hej, mrkni prosím na ten přehled', ...extras },
   })
   const messages = (key: string) => prisma.message.findMany({

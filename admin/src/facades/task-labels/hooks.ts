@@ -38,14 +38,14 @@ export const useProjectLabels = (projectId?: string) => {
   return useQuery<LabelListResponse, Error, TaskLabelRecord[]>({
     enabled: Boolean(projectId),
     placeholderData: keepPreviousData,
-    queryFn: () => apiClient.get<LabelListResponse>(`/api/projects/${projectId}/labels`),
+    queryFn: () => apiClient.get<LabelListResponse>(`/api/v1/tasks/projects/${projectId}/labels`),
     queryKey: projectKeys.labels(projectId ?? ''),
     select: (data) => data.labels,
   })
 }
 
 const boardLabelsPath = (projectId: string, boardId: string) =>
-  `/api/projects/${projectId}/boards/${boardId}/labels`
+  `/api/v1/tasks/projects/${projectId}/boards/${boardId}/labels`
 
 export const useBoardLabels = (projectId?: string, boardId?: string | null, options: { enabled?: boolean } = {}) => {
   const apiClient = useApiClient()

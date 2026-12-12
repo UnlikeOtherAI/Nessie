@@ -18,14 +18,14 @@ import {
 /**
  * The tool catalogue a designed agent can be given, for a member.
  *
- * `GET /api/mcp/tools` is organisation-owner-or-admin — it
+ * `GET /api/v1/integrations/mcp/tools` is organisation-owner-or-admin — it
  * carries transport config, grants and review state. This is the member-safe
  * projection of the same two sources the agent page's tool picker merges
  * (`admin/src/facades/designer/tool-catalog.ts`): builtin definitions and the
  * organization's live, active connector rows keyed by registry uuid. Their
  * policy default comes from the projected descriptor's metadata.
  *
- * Leak-proof by construction, the `/api/apps` presenter discipline: an entry is
+ * Leak-proof by construction, the `/api/v1/integrations/apps` presenter discipline: an entry is
  * assembled field-by-field from a narrow selection, so there is no shape in
  * which a `credentialRef`, an endpoint URL, an auth block, a transport config or
  * a grant row can be emitted. `metadata` is read only to decide one boolean and

@@ -56,7 +56,7 @@ export function CashEffectProposals({ target, entryId, canUse, canApprove, onCom
   const requested = z.string().uuid().safeParse(params.get('proposal'))
   const proposals = useFinanceProposalReview({
     key: ['cash-effect-proposals', target, entryId],
-    listPath: withQueryParams('/api/finance/cash/effect-proposals', { kind: target, id: entryId }),
+    listPath: withQueryParams('/api/v1/finance/cash/effect-proposals', { kind: target, id: entryId }),
     proposalId: requested.success ? requested.data : undefined,
     schema: FinanceCashEffectProposalSchema, onCompleted,
     matches: ({ review: { command } }) => target === 'accounts' ? command.action === 'account'

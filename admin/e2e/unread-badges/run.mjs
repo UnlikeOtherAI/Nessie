@@ -17,7 +17,7 @@ try {
     const fixture = createUnreadFixtures('tree')
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'unread-fixture' })
     const { page, errors } = await context.newPage()
-    await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (ws) => ws.onMessage(() => {}))
     const navigate = (path) => page.evaluate(async (target) => {
       const { router } = await import('/src/router.tsx')
       await router.navigate(target)
@@ -72,7 +72,7 @@ try {
     const fixture = createUnreadFixtures('classic')
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'unread-fixture' })
     const { page, errors } = await context.newPage()
-    await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (ws) => ws.onMessage(() => {}))
     try {
       await page.goto(`${ADMIN_URL}/channels/${sidebar.dmId}`, { waitUntil: 'domcontentloaded' })
       const rows = page.getByTestId('agent-conversation-column-row')

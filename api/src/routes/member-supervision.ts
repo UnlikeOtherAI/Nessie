@@ -40,18 +40,18 @@ import type { RouteDeps } from './types.js'
 /**
  * A supervised member (docs/standards/member-supervision.md).
  *
- * - `GET|PUT /api/people/:userId/supervision`: the mark in the selected team.
+ * - `GET|PUT /api/v1/identity/people/:userId/supervision`: the mark in the selected team.
  *   A team admin marks or unmarks an ordinary member — never themselves,
  *   never an owner or admin — and every change is audited in the same
  *   transaction as the write.
- * - `GET /api/people/:userId/supervision/conversations`, `…/:threadId/messages`
+ * - `GET /api/v1/identity/people/:userId/supervision/conversations`, `…/:threadId/messages`
  *   and `…/memories`: the supervisors' read. The reader must be one of the
  *   team's admins, the member an ordinary member supervised in the team, and
  *   the conversation one the supervisors' arm reaches. These routes are the
  *   arm's only callers, so the ordinary conversation list never mixes them in.
  *   They read; nothing here writes to a conversation, and the reader gets no
  *   membership, presence or authority in it.
- * - `GET /api/channels/:channelId/supervision`: whether the room the caller is
+ * - `GET /api/v1/identity/channels/:channelId/supervision`: whether the room the caller is
  *   in is readable by its team's supervisors, which is what draws the notice.
  */
 
@@ -84,7 +84,7 @@ export const registerMemberSupervisionRoutes = (
 
   const userParams = (params: unknown, reply: FastifyReply) => parseInput(UserParamsSchema, params, reply)
 
-  app.get('/api/people/:userId/supervision', async (request, reply) => {
+  app.get('/api/v1/identity/people/:userId/supervision', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = userParams(request.params, reply)
@@ -113,7 +113,7 @@ export const registerMemberSupervisionRoutes = (
     return createApiResponse(MemberSupervisionSchema.parse(answer))
   })
 
-  app.put('/api/people/:userId/supervision', async (request, reply) => {
+  app.put('/api/v1/identity/people/:userId/supervision', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = userParams(request.params, reply)
@@ -176,7 +176,7 @@ export const registerMemberSupervisionRoutes = (
     return { organizationId: target.organizationId, teamId: target.teamId, memberUserId: target.userId }
   }
 
-  app.get('/api/people/:userId/supervision/conversations', async (request, reply) => {
+  app.get('/api/v1/identity/people/:userId/supervision/conversations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = userParams(request.params, reply)
@@ -186,7 +186,7 @@ export const registerMemberSupervisionRoutes = (
     return createApiResponse(SupervisedConversationListSchema.parse(await listSupervisedConversations(prisma, scope)))
   })
 
-  app.get('/api/people/:userId/supervision/conversations/:threadId/messages', async (request, reply) => {
+  app.get('/api/v1/identity/people/:userId/supervision/conversations/:threadId/messages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(ThreadParamsSchema, request.params, reply)
@@ -253,7 +253,7 @@ export const registerMemberSupervisionRoutes = (
     return { actorContext, scope, messageId: message?.id ?? null }
   }
 
-  app.get('/api/people/:userId/supervision/conversations/:threadId/messages/:messageId/attachments',
+  app.get('/api/v1/identity/people/:userId/supervision/conversations/:threadId/messages/:messageId/attachments',
     async (request, reply) => {
       const params = parseInput(MessageParamsSchema, request.params, reply)
       if (!params) return reply
@@ -290,7 +290,7 @@ export const registerMemberSupervisionRoutes = (
     return { actorContext: found.actorContext, attachmentId: attachment.id, fileService: deps.fileService }
   }
 
-  app.get('/api/people/:userId/supervision/conversations/:threadId/attachments/:attachmentId',
+  app.get('/api/v1/identity/people/:userId/supervision/conversations/:threadId/attachments/:attachmentId',
     async (request, reply) => {
       const startedAt = Date.now()
       const found = await supervisedAttachment(request, reply)
@@ -309,7 +309,7 @@ export const registerMemberSupervisionRoutes = (
       })
     })
 
-  app.get('/api/people/:userId/supervision/conversations/:threadId/attachments/:attachmentId/thumbnail',
+  app.get('/api/v1/identity/people/:userId/supervision/conversations/:threadId/attachments/:attachmentId/thumbnail',
     async (request, reply) => {
       const startedAt = Date.now()
       const found = await supervisedAttachment(request, reply)
@@ -328,7 +328,7 @@ export const registerMemberSupervisionRoutes = (
       })
     })
 
-  app.get('/api/people/:userId/supervision/memories', async (request, reply) => {
+  app.get('/api/v1/identity/people/:userId/supervision/memories', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = userParams(request.params, reply)
@@ -348,7 +348,7 @@ export const registerMemberSupervisionRoutes = (
     }))
   })
 
-  app.get('/api/channels/:channelId/supervision', async (request, reply) => {
+  app.get('/api/v1/identity/channels/:channelId/supervision', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(ChannelParamsSchema, request.params, reply)

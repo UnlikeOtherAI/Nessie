@@ -1,3 +1,4 @@
+import { routeParams } from '../../lib/request-input.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 
@@ -84,7 +85,7 @@ const sendTemplateSaveError = (reply: FastifyReply, error: unknown): boolean => 
 export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/workflows', async (request, reply) => {
+  app.get('/api/v1/workflows', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -102,7 +103,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
     return createApiResponse(WorkflowTemplateRecordSchema.array().parse(page.data), page.meta)
   })
 
-  app.post('/api/workflows', async (request, reply) => {
+  app.post('/api/v1/workflows', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -136,7 +137,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
     return reply.code(201).send(createApiResponse(WorkflowTemplateRecordSchema.parse(workflow)))
   })
 
-  app.get('/api/workflows/:workflowTemplateId', async (request, reply) => {
+  app.get('/api/v1/workflows/:workflowTemplateId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -145,7 +146,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
       return reply
     }
 
-    const { workflowTemplateId } = request.params as { workflowTemplateId: string }
+    const { workflowTemplateId } = routeParams(request.params, 'workflowTemplateId')
     const workflow = await getWorkflowTemplate(
       prisma,
       actorContext.tenant.organizationId,
@@ -166,7 +167,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
     return createApiResponse(WorkflowTemplateRecordSchema.parse(workflow))
   })
 
-  app.put('/api/workflows/:workflowTemplateId', async (request, reply) => {
+  app.put('/api/v1/workflows/:workflowTemplateId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -180,7 +181,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
       return reply
     }
 
-    const { workflowTemplateId } = request.params as { workflowTemplateId: string }
+    const { workflowTemplateId } = routeParams(request.params, 'workflowTemplateId')
     // The designer auto-saves, so it states the version it edited; a second
     // editor's save is refused instead of silently taking the graph over.
     const ifMatch = readIfMatchRevision(request)
@@ -227,7 +228,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
   // §5 stepSamples — owner-gated on both sides: the store is served only to
   // the role that can already read the template's bindings, and written only
   // by that same role after a designer test run completes.
-  app.get('/api/workflows/:workflowTemplateId/step-samples', async (request, reply) => {
+  app.get('/api/v1/workflows/:workflowTemplateId/step-samples', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -236,7 +237,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
       return reply
     }
 
-    const { workflowTemplateId } = request.params as { workflowTemplateId: string }
+    const { workflowTemplateId } = routeParams(request.params, 'workflowTemplateId')
     const samples = await getWorkflowTemplateStepSamples(
       prisma,
       actorContext.tenant.organizationId,
@@ -251,7 +252,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
     return createApiResponse(WorkflowStepSamplesRecordSchema.parse(samples))
   })
 
-  app.post('/api/workflows/:workflowTemplateId/step-samples', async (request, reply) => {
+  app.post('/api/v1/workflows/:workflowTemplateId/step-samples', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -265,7 +266,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
       return reply
     }
 
-    const { workflowTemplateId } = request.params as { workflowTemplateId: string }
+    const { workflowTemplateId } = routeParams(request.params, 'workflowTemplateId')
     try {
       const result = await recordWorkflowStepSamples(
         prisma,

@@ -287,7 +287,7 @@ export type TaskActivityEvent = z.infer<typeof TaskActivityEventSchema>
  * One of the recipient's own executor conversation leases was opened, used,
  * or ended. Published only on the holder's `user` scope — never a channel —
  * because a lease names a machine the rest of the room may not know about;
- * and ids only, so the client's refetch of `GET /api/executor-leases` stays
+ * and ids only, so the client's refetch of `GET /api/v1/executors/executor-leases` stays
  * the one place the lease is read.
  */
 export const ExecutorLeaseChangedEventSchema = z.object({
@@ -299,7 +299,7 @@ export type ExecutorLeaseChangedEvent = z.infer<typeof ExecutorLeaseChangedEvent
 /**
  * A conversation's title changed — the short name the model gave it after its
  * first message, or a person's rename. Content-free, on the room's channel scope:
- * the title is refetched through `GET /api/threads/:threadId/conversation`,
+ * the title is refetched through `GET /api/v1/agents/threads/:threadId/conversation`,
  * whose read is the entitlement check, and `agentId` names the list to
  * refresh. A new name inside the unchanged envelope, so an older client
  * ignores it.

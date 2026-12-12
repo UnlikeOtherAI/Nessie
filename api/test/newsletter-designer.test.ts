@@ -411,7 +411,7 @@ runDatabaseTest('the route answers a member of the selected Clients team, from t
   } as unknown as RouteDeps)
   t.after(() => app.close())
   const post = (payload: unknown, headers: Record<string, string> = { origin: ORIGIN }) =>
-    app.inject({ method: 'POST', url: '/api/comms/newsletter/designer/chat', headers, payload: payload as object })
+    app.inject({ method: 'POST', url: '/api/v1/comms/newsletter/designer/chat', headers, payload: payload as object })
   const body = { messages: [{ role: 'user', content: 'zkrať nadpis' }], document: email(), subject: 'New beans', previewText: '' }
   const code = (response: Awaited<ReturnType<typeof post>>) => response.json<{ error: { code: string } }>().error.code
 
@@ -472,7 +472,7 @@ runDatabaseTest('a member\'s request is streamed with the changes for the canvas
 
   // Over a real socket, as a browser reads it: the stream is written to the raw response.
   const address = await app.listen({ host: '127.0.0.1', port: 0 })
-  const response = await fetch(`${address}/api/comms/newsletter/designer/chat`, {
+  const response = await fetch(`${address}/api/v1/comms/newsletter/designer/chat`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: ORIGIN },
     body: JSON.stringify({

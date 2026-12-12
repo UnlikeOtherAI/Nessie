@@ -133,7 +133,7 @@ put a "create an agent" card in a private conversation. `useChannelTab`
 decides both from one `resolveConversationAgent`, and holds `?tab=` unchanged
 until the channel, agent and Personal-Assistant reads have landed — otherwise
 a deep link to a conversation's To-dos is rewritten to Messages before the
-facts that justify it arrive. The agent reads are two: `GET /api/agents` omits
+facts that justify it arrive. The agent reads are two: `GET /api/v1/agents` omits
 every system-managed row, so a global agent (the Agent Designer, the Dashboard
 Designer) arrives only with the `scope=all` read, and
 `useChannelPlaceableAgents` reports that one as `systemAgentsPending`. Leaving

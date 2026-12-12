@@ -157,7 +157,7 @@ export async function checkPublicationOrder({
   assert.equal((await request('GET', endpoint)).authorized, false)
   const range = { from: new Date(+firstWednesday - 168 * 3600_000).toISOString(), to: firstWednesday.toISOString() }
   assert.ok((await request('GET', calendarWeek(range))).calendars.some(calendar => calendar.id === f.calendarId))
-  const path = '/api/threads/' + destination.threadId + '/messages'
+  const path = '/api/v1/messaging/threads/' + destination.threadId + '/messages'
   setActor(f.cy)
   assertHidden(await request('GET', calendarWeek(range)))
   const retained = (await request('GET', path)).map(({ id, content }) => ({ id, content }))

@@ -29,7 +29,7 @@ import type { ContactRouteHelpers } from './contacts.js'
  * Contact lists (docs/standards/comms-contact-lists.md): the selected team's
  * named sets of the people in its CRM. Any live member of the team reads and
  * changes them; every change is a person's, from a permitted browser origin.
- * A list's members are read through `GET /api/comms/contacts?listId=`.
+ * A list's members are read through `GET /api/v1/comms/contacts?listId=`.
  */
 
 const IdParams = z.object({ id: z.string().uuid() }).strict()
@@ -52,7 +52,7 @@ export const registerCommsContactListRoutes = (
     return scope
   }
 
-  app.get('/api/comms/contact-lists', async (request, reply) => {
+  app.get('/api/v1/comms/contact-lists', async (request, reply) => {
     const actor = helpers.actorFor(request, reply)
     if (!actor) return reply
     // A person outside every Clients team has no lists, which is an empty answer, not a refusal.
@@ -62,7 +62,7 @@ export const registerCommsContactListRoutes = (
     }))
   })
 
-  app.get('/api/comms/contact-lists/:id', async (request, reply) => {
+  app.get('/api/v1/comms/contact-lists/:id', async (request, reply) => {
     const actor = helpers.actorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const teams = actor && params && await visibleCommsTeamIds(prisma, actor)
@@ -78,7 +78,7 @@ export const registerCommsContactListRoutes = (
     }
   })
 
-  app.post('/api/comms/contact-lists', async (request, reply) => {
+  app.post('/api/v1/comms/contact-lists', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const body = actor && parseInput(CommsContactListInputSchema, request.body, reply)
     const scope = actor && body && await scopeFor(actor, reply)
@@ -92,7 +92,7 @@ export const registerCommsContactListRoutes = (
     }
   })
 
-  app.patch('/api/comms/contact-lists/:id', async (request, reply) => {
+  app.patch('/api/v1/comms/contact-lists/:id', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactListInputSchema, request.body, reply)
@@ -108,7 +108,7 @@ export const registerCommsContactListRoutes = (
     }
   })
 
-  app.delete('/api/comms/contact-lists/:id', async (request, reply) => {
+  app.delete('/api/v1/comms/contact-lists/:id', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactListDeleteInputSchema, request.body, reply)
@@ -124,7 +124,7 @@ export const registerCommsContactListRoutes = (
   })
 
   for (const [method, change] of [['post', addContactListRecords], ['delete', removeContactListRecords]] as const) {
-    app[method]('/api/comms/contact-lists/:id/members', async (request, reply) => {
+    app[method]('/api/v1/comms/contact-lists/:id/members', async (request, reply) => {
       const actor = helpers.mutatorFor(request, reply)
       const params = actor && parseInput(IdParams, request.params, reply, 'params')
       const body = params && parseInput(CommsContactListMembersInputSchema, request.body, reply)

@@ -136,7 +136,7 @@ export const admitRunJob = async (
       context.run.triggerDeliveryId = refreshed.triggerDeliveryId
     }
   }
-  // Run admission for a soft-deleted agent. `DELETE /api/agents/:agentId`
+  // Run admission for a soft-deleted agent. `DELETE /api/v1/agents/:agentId`
   // cancels everything queued and asks every running loop to stop, but a job
   // already in flight in the queue can still arrive here afterwards — and the
   // agent row deliberately still exists, so nothing else refuses it.

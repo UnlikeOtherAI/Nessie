@@ -6,7 +6,7 @@ export const EMAIL_REPLY_DURATIONS = ['10m', 'today', '30d', 'forever'] as const
 export type EmailReplyDuration = (typeof EMAIL_REPLY_DURATIONS)[number]
 export const DEFAULT_EMAIL_REPLY_DURATION: EmailReplyDuration = '30d'
 
-const consentPath = (triggerId: string) => `/api/triggers/${triggerId}/email-replies`
+const consentPath = (triggerId: string) => `/api/v1/workflows/triggers/${triggerId}/email-replies`
 
 export const useEmailReplyConsent = (triggerId: string) =>
   useApiQuery({

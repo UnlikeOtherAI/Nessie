@@ -63,7 +63,7 @@ for (const [device, options] of Object.entries({
     }
     return page.screenshot({ path: resolve(output, `${device}-${state}.png`) })
   }
-  const threadPath = `/api/threads/${conversation(agents[0], 0).id}/messages`
+  const threadPath = `/api/v1/messaging/threads/${conversation(agents[0], 0).id}/messages`
   const row = () => page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first()
   let clockNow = Date.now()
   const advanceCooldown = async () => {

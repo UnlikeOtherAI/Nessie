@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { Readable } from 'node:stream'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { attributionFromActorContext } from '@nessie/runtime'
@@ -69,14 +70,14 @@ export const registerKnowledgeBaseFileRoutes = (
   }
 
   // ─── Create a file node in a space ────────────────────────────────────────
-  app.post('/api/knowledge-base/spaces/:spaceId/files', async (request, reply) => {
+  app.post('/api/v1/knowledge/spaces/:spaceId/files', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(CreateFileNodeQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await buildViewer(actorContext)
     const destination = await resolveKnowledgeSpaceWrite(provider, actorContext.tenant.organizationId, spaceId, viewer)
     if (destination.kind === 'missing') return sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
@@ -113,12 +114,12 @@ export const registerKnowledgeBaseFileRoutes = (
   })
 
   // ─── Upload a new version of a file node ──────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/file-version', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/file-version', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     if (page.kind !== 'file') {
@@ -204,13 +205,13 @@ export const registerKnowledgeBaseFileRoutes = (
   })
 
   // ─── Download a specific version's file ───────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/download', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/download', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -242,12 +243,12 @@ export const registerKnowledgeBaseFileRoutes = (
   })
 
   // ─── List the contents of a zip file node (no extraction to disk) ─────────
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/zip', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/zip', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -275,14 +276,14 @@ export const registerKnowledgeBaseFileRoutes = (
   })
 
   // ─── Peek a single text entry inside a zip ────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/zip/entry', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/zip/entry', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
     const query = parseInput(ZipEntryQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)

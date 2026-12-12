@@ -62,7 +62,7 @@ export async function prepareChatBulkViews(t: TestContext, s: Fixture, api: Api,
       const result = await api.observeRead(page.id)
       assert.equal(result.status, allowed ? 200 : 403, result.body)
       assert.equal(result.body.includes(marker), allowed)
-      const control = allowed ? result : await api.observeSignedResource('GET', '/api/knowledge-base/pages/' + page.id,
+      const control = allowed ? result : await api.observeSignedResource('GET', '/api/v1/knowledge/pages/' + page.id,
         undefined, authorId)
       assert.equal(control.status, 200, control.body)
       const { data } = JSON.parse(control.body)

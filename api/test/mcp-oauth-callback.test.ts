@@ -98,10 +98,10 @@ test('global authentication hook leaves only the OAuth callback public', async (
 
   const start = await app.inject({
     method: 'POST',
-    url: '/api/mcp/instances/instance-1/oauth/start',
+    url: '/api/v1/integrations/mcp/instances/instance-1/oauth/start',
   })
   assert.equal(start.statusCode, 401)
-  assert.deepEqual(authenticatedRequests, ['/api/mcp/instances/:instanceId/oauth/start'])
+  assert.deepEqual(authenticatedRequests, ['/api/v1/integrations/mcp/instances/:instanceId/oauth/start'])
   await app.close()
 })
 

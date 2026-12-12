@@ -25,18 +25,18 @@ limitations and a link to review evidence. A catalog entry without current
 approval says so on its detail page. No extra curator screen is added.
 
 Library and personal-assistant discovery query the same authorized projection.
-`GET /api/mcp/library?search=...` makes no upstream Registry request.
+`GET /api/v1/integrations/mcp/library?search=...` makes no upstream Registry request.
 `curatedOnly=true` selects current Nessie approvals. Search results include the
 stable operational `catalogEntryId`; selection uses
-`POST /api/mcp/library/import { catalogEntryId }` and resolves it server-side.
+`POST /api/v1/integrations/mcp/library/import { catalogEntryId }` and resolves it server-side.
 It reuses the global row, retaining its provenance and current endorsement.
 Unknown fields, including caller-supplied endorsement flags, are refused.
 Explicit pasted-URL discovery and private/custom creation remain available.
 
 Source maintenance lives in the public repository's README and PRs. Runtime
 refresh controls are deliberately machine-only: the existing `sync:registry`
-CLI, `POST /api/admin/mcp-registry/sync {}` and
-`GET /api/admin/mcp-registry/sync-status`. Both global API controls require
+CLI, `POST /api/v1/integrations/admin/mcp-registry/sync {}` and
+`GET /api/v1/integrations/admin/mcp-registry/sync-status`. Both global API controls require
 platform super-admin authority; organization administration does not grant it.
 
 ## Publication and transport admission

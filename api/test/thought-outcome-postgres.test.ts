@@ -112,7 +112,7 @@ dbTest('a signed-in member settles pending reasoning only on the thought visible
   const deniedThought = await prisma.thought.findUniqueOrThrow({ where: { id: denied } })
   const headers = { authorization: 'Bearer ' + session.token }
   const outcome = { outcome: 'successful', outcomeNotes: 'Confirmed in the current audience' }
-  const update = (id: string) => app.inject({ method: 'PUT', url: '/api/thoughts/' + id + '/outcome',
+  const update = (id: string) => app.inject({ method: 'PUT', url: '/api/v1/agents/thoughts/' + id + '/outcome',
     headers, payload: outcome })
 
   const accepted = await update(allowed)
@@ -142,7 +142,7 @@ dbTest('a signed-in member settles pending reasoning only on the thought visible
   assert.deepEqual(await rows(denied), originalDenied)
   assert.deepEqual(await audits(denied), [])
 
-  const read = await app.inject({ method: 'POST', url: '/api/thoughts/search', headers,
+  const read = await app.inject({ method: 'POST', url: '/api/v1/agents/thoughts/search', headers,
     payload: { query, mode: 'lexical', threshold: 0, includeReasoning: true } })
   assert.equal(read.statusCode, 200, read.body)
   const results = read.json().data as {
@@ -168,7 +168,7 @@ dbTest('a signed-in member settles pending reasoning only on the thought visible
     } })
     const visible = await save(a)
     await save(b)
-    const response = await app.inject({ method: 'POST', url: '/api/thoughts/search', headers,
+    const response = await app.inject({ method: 'POST', url: '/api/v1/agents/thoughts/search', headers,
       payload: { query: marker, mode: 'lexical', threshold: 0 } })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data.map((row: { id: string }) => row.id), [visible.id])

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { EntitySearchCursorError, searchEntities } from '@nessie/retrieval'
@@ -21,7 +22,7 @@ export const registerSearchRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     prefix: 'esc1.',
     secret: deps.authSecret,
   }
-  app.get('/api/search', async (request, reply) => {
+  app.get('/api/v1/messaging/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
@@ -60,13 +61,13 @@ export const registerSearchRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   })
 
   // Search inside one room (the channel header and the phone apps), through the
-  // same message generator as `GET /api/search`, narrowed to that room.
-  app.get('/api/channels/:channelId/messages/search', async (request, reply) => {
+  // same message generator as `GET /api/v1/messaging/search`, narrowed to that room.
+  app.get('/api/v1/messaging/channels/:channelId/messages/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(MessageSearchQuerySchema, request.query ?? {}, reply)
     if (!query) return reply
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
 
     const mode = query.mode ?? 'fulltext'
     const queryEmbedding = mode === 'semantic'

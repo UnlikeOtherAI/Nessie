@@ -33,7 +33,7 @@ export function MandatoryActionsDialog() {
     <ul className="divide-y divide-[color:var(--sep)]">
       {sorted.map(row => <li key={row.kind + ':' + row.targetId} className="flex items-center justify-between gap-3 py-2">
         <span className="flex min-w-0 items-center gap-2">
-          <AppIcon displayName={row.title} iconUrl={'/api/apps/' + encodeURIComponent(row.targetId) + '/icon'} size={24} />
+          <AppIcon displayName={row.title} iconUrl={'/api/v1/integrations/apps/' + encodeURIComponent(row.targetId) + '/icon'} size={24} />
           <span className="truncate">{row.title}</span>
         </span>
         <button type="button" className="admin-button admin-button-primary"

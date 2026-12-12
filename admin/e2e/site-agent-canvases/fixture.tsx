@@ -46,7 +46,7 @@ const Fixture = () => {
     get: async () => [],
     post: async (path: string, body: { parentTaskId?: string | null }) => {
       calls.push({ path, body })
-      const taskId = path.split('/')[3]
+      const taskId = path.split('/')[4]
       if (path.endsWith('/group')) {
         const parentTaskId = body.parentTaskId == null ? null : TaskIdSchema.parse(body.parentTaskId)
         setTasks((current) => current.map((task) => task.id === taskId ? { ...task, parentTaskId } : task))

@@ -60,7 +60,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
   const queryKey = billingKeys.creditBudgets(scopeKey)
   const budgets = useQuery<BillingCreditBudgetListV1>({
     queryKey,
-    queryFn: () => api.get('/api/billing/credit-budgets'),
+    queryFn: () => api.get('/api/v1/billing-platform/billing/credit-budgets'),
     retry: false,
   })
 
@@ -73,7 +73,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
   const autosave = useAutosave<Record<string, BudgetWrite>>(async (patch) => {
     for (const write of Object.values(patch)) {
       if (write.kind === 'delete') {
-        await api.delete(`/api/billing/credit-budgets/${encodeURIComponent(write.budget.policy_id)}`,
+        await api.delete(`/api/v1/billing-platform/billing/credit-budgets/${encodeURIComponent(write.budget.policy_id)}`,
           { expected_version: write.budget.version })
         await queryClient.invalidateQueries({ queryKey })
         continue
@@ -82,7 +82,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
       const budget = queryClient.getQueryData<BillingCreditBudgetListV1>(queryKey)?.budgets
         .find((row) => row.policy_id === write.policyId)
       if (!budget) continue
-      const list = await api.put<BillingCreditBudgetListV1>('/api/billing/credit-budgets', {
+      const list = await api.put<BillingCreditBudgetListV1>('/api/v1/billing-platform/billing/credit-budgets', {
         scope_type: budget.scope_type,
         scope_id: budget.scope_type === 'project' || budget.scope_type === 'run' ? budget.scope_id : undefined,
         period: budget.period,

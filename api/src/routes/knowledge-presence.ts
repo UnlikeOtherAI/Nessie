@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import { randomUUID } from 'node:crypto'
 
 import type { FastifyInstance } from 'fastify'
@@ -96,13 +97,13 @@ export const registerKnowledgePresenceRoutes = (
   const { requireActorContext, realtimeHub } = deps
   const { presence, openPage } = context
 
-  app.post('/api/knowledge-base/pages/:pageId/presence', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/presence', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
     const body = parseInput(PresenceBodySchema, request.body, reply)
     if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const opened = await openPage(actorContext, pageId, 'read', reply)
     if (!opened) return reply
     const surface = collabSurfaceForPage(opened.page)
@@ -123,12 +124,12 @@ export const registerKnowledgePresenceRoutes = (
     }
   })
 
-  app.delete('/api/knowledge-base/pages/:pageId/presence', async (request, reply) => {
+  app.delete('/api/v1/knowledge/pages/:pageId/presence', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const { pageId } = request.params as { pageId: string }
-    const { clientId } = request.query as { clientId?: string }
+    const { pageId } = routeParams(request.params, 'pageId')
+    const { clientId } = scalarQuery.parse(request.query)
     if (!clientId) return sendApiError(reply, 400, 'CLIENT_ID_REQUIRED', 'A clientId is required')
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     // Whose leave it is comes from the session, so it can only ever take the
@@ -142,11 +143,11 @@ export const registerKnowledgePresenceRoutes = (
     return createApiResponse({ left: true })
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/presence', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/presence', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     const organizationId = actorContext.tenant.organizationId
     // Its own client id, so its request is answered by every pane, including

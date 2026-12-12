@@ -12,13 +12,13 @@ const IdParams = z.object({ id: z.string().uuid() }).strict()
 export const registerSalesLifecycleRoutes = (app: FastifyInstance, deps: RouteDeps,
   access = outboxRouteAccess(deps)) => {
   const { actorFor, mutatorFor, fail } = access
-  app.get('/api/comms/outbox/lifecycle', async (request, reply) => {
+  app.get('/api/v1/comms/outbox/lifecycle', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     try { return createApiResponse(SalesRulesSchema.parse(await salesLifecycleSettings(deps, actor))) }
     catch (error) { return fail(reply, error) }
   })
-  app.patch('/api/comms/outbox/lifecycle', async (request, reply) => {
+  app.patch('/api/v1/comms/outbox/lifecycle', async (request, reply) => {
     const actor = mutatorFor(request, reply)
     const changes = actor && parseInput(SalesRulesUpdateSchema, request.body, reply)
     if (!actor || !changes) return reply
@@ -26,7 +26,7 @@ export const registerSalesLifecycleRoutes = (app: FastifyInstance, deps: RouteDe
     catch (error) { return fail(reply, error) }
   })
 
-  const assignment = '/api/comms/conversations/:id/lifecycle'
+  const assignment = '/api/v1/comms/conversations/:id/lifecycle'
   app.get(assignment, async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')

@@ -9,6 +9,6 @@ export const useTools = (enabled = true) => {
   return useQuery<ToolDescriptor[]>({
     enabled,
     queryKey: toolKeys.all,
-    queryFn: () => apiClient.get('/api/tools'),
+    queryFn: () => apiClient.get('/api/v1/integrations/tools'),
   })
 }

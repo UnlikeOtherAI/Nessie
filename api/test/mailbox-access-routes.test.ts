@@ -37,7 +37,7 @@ for (const action of ['claim', 'deliver']) {
       prisma, requireActorContext: () => actor, requireOrgAdmin: () => true,
     } as never)
     try {
-      const response = await app.inject({ method: 'POST', url: `/api/mailbox/${messageId}/${action}` })
+      const response = await app.inject({ method: 'POST', url: `/api/v1/comms/mailbox/${messageId}/${action}` })
       assert.equal(response.statusCode, 404, response.body)
       assert.equal(response.json().error.code, 'MAILBOX_MESSAGE_NOT_FOUND')
       assert.equal(mutationCount, 0)
@@ -53,7 +53,7 @@ test('mailbox list fails closed without a selected team', async () => {
     requireOrgAdmin: () => true,
   } as never)
   try {
-    const response = await app.inject({ method: 'GET', url: '/api/mailbox' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/comms/mailbox' })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, [])
   } finally { await app.close() }

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -62,7 +63,7 @@ export const registerMailboxConnectionRoutes = (
   const { prisma, requireActorContext, requireUserActor, encryptionKeyRing } = deps
   // Classification alone must never promise an OAuth button that this process
   // cannot complete. `isCommsProviderConnectable` is the same question the
-  // OAuth start route and `/api/comms/providers` ask, so discovery cannot
+  // OAuth start route and `/api/v1/comms/providers` ask, so discovery cannot
   // offer a provider those two would refuse.
   const discovery = createMailboxDiscoveryService({
     capabilities: {
@@ -157,11 +158,11 @@ export const registerMailboxConnectionRoutes = (
     return undefined
   }
 
-  // ── POST /api/mailbox-connections/discover ───────────────────────────────
+  // ── POST /api/v1/comms/mailbox-connections/discover ───────────────────────────────
   // Address-first discovery is deliberately read-only: it has no credential,
   // creates no row, and leaves an undiscoverable mailbox as a normal manual
   // result rather than surfacing network probe failures to a person.
-  app.post('/api/mailbox-connections/discover', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox-connections/discover', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DiscoverMailboxConnectionBodySchema, request.body, reply)
@@ -192,8 +193,8 @@ export const registerMailboxConnectionRoutes = (
     }
   })
 
-  // ── GET /api/mailbox-connections ──────────────────────────────────────────
-  app.get('/api/mailbox-connections', async (request, reply) => {
+  // ── GET /api/v1/comms/mailbox-connections ──────────────────────────────────────────
+  app.get('/api/v1/comms/mailbox-connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const connections = await listMailboxConnectionsForUser(prisma, {
@@ -203,10 +204,10 @@ export const registerMailboxConnectionRoutes = (
     return reply.send(createApiResponse({ connections }))
   })
 
-  // ── POST /api/mailbox-connections ─────────────────────────────────────────
+  // ── POST /api/v1/comms/mailbox-connections ─────────────────────────────────────────
   // Connecting tests both legs first, so a typo is a message on the form rather
   // than a mailbox that fails halfway through somebody's task later.
-  app.post('/api/mailbox-connections', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox-connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const body = parseInput(CreateMailboxConnectionBodySchema, request.body, reply)
@@ -250,17 +251,17 @@ export const registerMailboxConnectionRoutes = (
     }
   })
 
-  // ── POST /api/mailbox-connections/:id/adopt ───────────────────────────────
+  // ── POST /api/v1/comms/mailbox-connections/:id/adopt ───────────────────────────────
   // A member takes the address they connected for Clients only as their private
   // mailbox too. Who holds a mailbox is a person's decision: no program's credential.
-  app.post('/api/mailbox-connections/:id/adopt', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox-connections/:id/adopt', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     if (actorContext.actionContext.agentCredentialId) {
       sendApiError(reply, 403, 'USER_REQUIRED', 'Take a mailbox as your own in your own session.')
       return reply
     }
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     try {
       const connection = await adoptClientsMailboxAsPrivate(prisma, {
         actor: actingMember(actorContext), connectionId: id, organizationId: actorContext.tenant.organizationId,
@@ -279,13 +280,13 @@ export const registerMailboxConnectionRoutes = (
     }
   })
 
-  // ── GET /api/mailbox-connections/:id ──────────────────────────────────────
+  // ── GET /api/v1/comms/mailbox-connections/:id ──────────────────────────────────────
   // What the edit form starts from, for the people who may save it: a Clients
   // address is edited by its channel's manager, who has no other read of it.
-  app.get('/api/mailbox-connections/:id', async (request, reply) => {
+  app.get('/api/v1/comms/mailbox-connections/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     try {
       return reply.send(createApiResponse(await readEditableMailboxConnection(prisma, {
         actor: actingMember(actorContext), connectionId: id, organizationId: actorContext.tenant.organizationId,
@@ -295,13 +296,13 @@ export const registerMailboxConnectionRoutes = (
     }
   })
 
-  // ── PATCH /api/mailbox-connections/:id ────────────────────────────────────
+  // ── PATCH /api/v1/comms/mailbox-connections/:id ────────────────────────────────────
   // Edit in place: a rename is saved as it stands, and anything that changes
   // the sign-in is proved against the mail servers before it is stored.
-  app.patch('/api/mailbox-connections/:id', async (request, reply) => {
+  app.patch('/api/v1/comms/mailbox-connections/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const body = parseInput(UpdateMailboxConnectionBodySchema, request.body, reply)
     if (!body) return reply
     try {
@@ -313,11 +314,11 @@ export const registerMailboxConnectionRoutes = (
     }
   })
 
-  // ── POST /api/mailbox-connections/:id/test ────────────────────────────────
-  app.post('/api/mailbox-connections/:id/test', async (request, reply) => {
+  // ── POST /api/v1/comms/mailbox-connections/:id/test ────────────────────────────────
+  app.post('/api/v1/comms/mailbox-connections/:id/test', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     try {
       const connection = await loadManageableMailboxConnection(prisma, {
         actor: actingMember(actorContext),
@@ -334,11 +335,11 @@ export const registerMailboxConnectionRoutes = (
     }
   })
 
-  // ── DELETE /api/mailbox-connections/:id ───────────────────────────────────
-  app.delete('/api/mailbox-connections/:id', async (request, reply) => {
+  // ── DELETE /api/v1/comms/mailbox-connections/:id ───────────────────────────────────
+  app.delete('/api/v1/comms/mailbox-connections/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     try {
       const connection = await loadManageableMailboxConnection(prisma, {
         actor: actingMember(actorContext),
@@ -360,13 +361,13 @@ export const registerMailboxConnectionRoutes = (
     }
   })
 
-  // ── POST /api/mailbox-connections/:id/agent-access ────────────────────────
+  // ── POST /api/v1/comms/mailbox-connections/:id/agent-access ────────────────────────
   // Which agent may use this mailbox. A per-pair decision, because a tool grant
   // is keyed by tool id and cannot name a mailbox.
-  app.post('/api/mailbox-connections/:id/agent-access', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox-connections/:id/agent-access', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const body = parseInput(SetMailboxAgentAccessBodySchema, request.body, reply)
     if (!body) return reply
 

@@ -23,15 +23,15 @@ const texts = (items: { text: string }[]) => items.map((item) => item.text)
 
 test('the connection says it is not set up, and Check connection says so for both legs', async t => {
   const { app } = await harness(t, { configured: false })
-  const status = await app.inject({ method: 'GET', url: '/api/memory/connection' })
+  const status = await app.inject({ method: 'GET', url: '/api/v1/agents/memory/connection' })
   assert.deepEqual(status.json().data, { configured: false, identityReady: true, service: null })
-  const check = (await app.inject({ method: 'POST', url: '/api/memory/connection/check' })).json().data
+  const check = (await app.inject({ method: 'POST', url: '/api/v1/agents/memory/connection/check' })).json().data
   assert.deepEqual([check.read, check.write], [{ failure: 'not_configured', ok: false }, { failure: 'not_configured', ok: false }])
 })
 
 test('Check connection proves a read and a write as the person, each through the source callback', async t => {
   const { app, stub } = await harness(t)
-  const check = (await app.inject({ method: 'POST', url: '/api/memory/connection/check' })).json().data
+  const check = (await app.inject({ method: 'POST', url: '/api/v1/agents/memory/connection/check' })).json().data
   assert.deepEqual([check.read, check.write], [{ failure: null, ok: true }, { failure: null, ok: true }])
   const byEndpoint = Object.fromEntries(stub.requests.map((request) => [request.endpoint, request]))
   assert.equal(byEndpoint.health?.binding?.operation, 'memory.read')
@@ -44,10 +44,10 @@ test('Check connection proves a read and a write as the person, each through the
 
 test('a memory service that does not share this Nessie\'s secret is not paired, and nothing is asked of it', async t => {
   const { app, stub } = await harness(t, { paired: false })
-  const check = (await app.inject({ method: 'POST', url: '/api/memory/connection/check' })).json().data
+  const check = (await app.inject({ method: 'POST', url: '/api/v1/agents/memory/connection/check' })).json().data
   assert.deepEqual([check.read, check.write], [{ failure: 'not_paired', ok: false }, { failure: 'not_paired', ok: false }])
   assert.deepEqual(stub.callbacks, [], 'an unverified request never reaches the source check')
-  const list = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?scope=personal` })
+  const list = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories?scope=personal` })
   assert.equal(list.statusCode, 502)
   assert.equal(list.json().error.code, 'MEMORY_NOT_PAIRED')
 })
@@ -100,7 +100,7 @@ test('a probe grant never opens a memory: it is refused the moment it names a pe
 test('the personal list leads with the card and continues with what was learned, inside the readable places', async t => {
   const { app, stub } = await harness(t)
   seed(stub)
-  const list = (await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?scope=personal` })).json().data
+  const list = (await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories?scope=personal` })).json().data
   assert.deepEqual(texts(list.card.slots), ['Call me Ana.'])
   assert.equal(list.card.slots[0].slot, 'form_of_address')
   assert.deepEqual(texts(list.card.entries), ['Prefers answers as tables.'])
@@ -114,7 +114,7 @@ test('the personal list leads with the card and continues with what was learned,
 test('the shared list hides a memory learned where the person cannot look, and another team\'s', async t => {
   const { app, stub } = await harness(t)
   seed(stub)
-  const list = (await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?scope=shared` })).json().data
+  const list = (await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories?scope=shared` })).json().data
   assert.equal(list.card, null)
   assert.deepEqual(texts(list.records).sort(), ['Deploy with the release checklist.', 'To publish a doc: draft, link the ticket.'])
   assert.equal(list.records.find((item: { text: string }) => item.text.startsWith('To publish')).otherAgent, true)
@@ -123,18 +123,18 @@ test('the shared list hides a memory learned where the person cannot look, and a
 test('inspecting names the places a memory was learned, and who may change it', async t => {
   const { app, stub } = await harness(t)
   const memories = seed(stub)
-  const detail = (await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories/${memories.deploy.revisionId}` })).json().data
+  const detail = (await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories/${memories.deploy.revisionId}` })).json().data
   assert.equal(detail.markdown, 'Deploy with the release checklist.')
   assert.deepEqual(detail.sources, [{ count: 1, href: `/channels/${chanA}`, kind: 'channel', label: 'general' }])
   assert.deepEqual([detail.canEdit, detail.canForget, detail.otherAgent], [true, true, false])
-  const lesson = (await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories/${memories.procedure.revisionId}` })).json().data
+  const lesson = (await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories/${memories.procedure.revisionId}` })).json().data
   assert.deepEqual([lesson.canEdit, lesson.otherAgent], [false, true], 'another agent\'s lesson is changed through that agent')
 })
 
 test('a memory from a place the person cannot open does not exist for them', async t => {
   const { app, stub } = await harness(t)
   const memories = seed(stub)
-  const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories/${memories.secret.revisionId}` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories/${memories.secret.revisionId}` })
   assert.equal(response.statusCode, 404)
   assert.equal(response.json().error.code, 'MEMORY_NOT_FOUND')
   assert.deepEqual(stub.callbacks.at(-1)?.decision?.allowedRevisionIds, [])
@@ -146,7 +146,7 @@ test('editing saves a draft revision of the version the person read; the agent k
   const response = await app.inject({
     method: 'POST',
     payload: { markdown: 'Prefers answers as short tables.', requestId: randomUUID() },
-    url: `/api/agents/${agentId}/memories/${memories.entry.revisionId}/revisions`,
+    url: `/api/v1/agents/${agentId}/memories/${memories.entry.revisionId}/revisions`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(response.json().data.state, 'draft')
@@ -172,19 +172,19 @@ test('a memory shared with the team changes only with the agent page\'s Save aut
   const { app, authority, stub } = await harness(t)
   const memories = seed(stub)
   authority.canEdit = false
-  const detail = (await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories/${memories.deploy.revisionId}` })).json().data
+  const detail = (await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories/${memories.deploy.revisionId}` })).json().data
   assert.deepEqual([detail.canEdit, detail.canForget], [false, false])
   const edit = await app.inject({
     method: 'POST',
     payload: { markdown: 'Deploy on Fridays.', requestId: randomUUID() },
-    url: `/api/agents/${agentId}/memories/${memories.deploy.revisionId}/revisions`,
+    url: `/api/v1/agents/${agentId}/memories/${memories.deploy.revisionId}/revisions`,
   })
   assert.equal(edit.statusCode, 403)
   assert.equal(stub.requests.some((request) => request.endpoint === 'admit'), false)
   const ownEdit = await app.inject({
     method: 'POST',
     payload: { markdown: 'Call me Ana, please.', requestId: randomUUID() },
-    url: `/api/agents/${agentId}/memories/${memories.slot.revisionId}/revisions`,
+    url: `/api/v1/agents/${agentId}/memories/${memories.slot.revisionId}/revisions`,
   })
   assert.equal(ownEdit.statusCode, 200, 'a person\'s own memory is theirs to correct')
 })
@@ -193,28 +193,28 @@ test('forgetting removes the memory; a shared one needs the Save authority, at N
   const { app, authority, stub } = await harness(t)
   const memories = seed(stub)
   authority.canEdit = false
-  const refused = await app.inject({ method: 'POST', url: `/api/agents/${agentId}/memories/${memories.deploy.revisionId}/forget` })
+  const refused = await app.inject({ method: 'POST', url: `/api/v1/agents/${agentId}/memories/${memories.deploy.revisionId}/forget` })
   assert.equal(refused.statusCode, 403)
-  const own = await app.inject({ method: 'POST', url: `/api/agents/${agentId}/memories/${memories.learned.revisionId}/forget` })
+  const own = await app.inject({ method: 'POST', url: `/api/v1/agents/${agentId}/memories/${memories.learned.revisionId}/forget` })
   assert.equal(own.statusCode, 200)
   assert.equal(stub.forgotten.has(memories.learned.recordId), true)
   authority.canEdit = true
-  const sharedForget = await app.inject({ method: 'POST', url: `/api/agents/${agentId}/memories/${memories.deploy.revisionId}/forget` })
+  const sharedForget = await app.inject({ method: 'POST', url: `/api/v1/agents/${agentId}/memories/${memories.deploy.revisionId}/forget` })
   assert.equal(sharedForget.statusCode, 200)
   assert.equal(stub.callbacks.at(-1)?.decision?.mayForget, true)
-  const after = (await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?scope=shared` })).json().data
+  const after = (await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories?scope=shared` })).json().data
   assert.equal(texts(after.records).includes('Deploy with the release checklist.'), false)
 })
 
 test('the per-agent switch follows the Save authority', async t => {
   const { app, authority, updates } = await harness(t)
-  const settings = (await app.inject({ method: 'GET', url: `/api/agents/${agentId}/memory` })).json().data
+  const settings = (await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memory` })).json().data
   assert.deepEqual([settings.enabled, settings.canChange, settings.connection.configured], [false, true, true])
-  const on = await app.inject({ method: 'PUT', payload: { enabled: true }, url: `/api/agents/${agentId}/memory` })
+  const on = await app.inject({ method: 'PUT', payload: { enabled: true }, url: `/api/v1/agents/${agentId}/memory` })
   assert.equal(on.json().data.enabled, true)
   assert.deepEqual(updates, [{ data: { memoryEnabled: true }, where: { id: agentId } }])
   authority.canEdit = false
-  const refused = await app.inject({ method: 'PUT', payload: { enabled: false }, url: `/api/agents/${agentId}/memory` })
+  const refused = await app.inject({ method: 'PUT', payload: { enabled: false }, url: `/api/v1/agents/${agentId}/memory` })
   assert.equal(refused.statusCode, 403)
   assert.equal(refused.json().error.message, 'Only its owner can change it.')
 })
@@ -223,12 +223,12 @@ test('team B never sees team A\'s memories, even from a memory service that retu
   const h = await harness(t, { leak: true })
   seed(h.stub)
   h.actor = h.actorFor(teamB, EXT_B)
-  const list = (await h.app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?scope=shared` })).json().data
+  const list = (await h.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories?scope=shared` })).json().data
   assert.deepEqual(texts(list.records), ['Team B roadmap: ship billing.'])
   const discover = h.stub.requests.find((request) => request.endpoint === 'discover')!
   assert.deepEqual((discover.body.filters as { scopeKeys: string[] }).scopeKeys, readableFor(teamB))
   assert.equal(discover.binding?.teamId, EXT_B)
-  const personalList = (await h.app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?scope=personal` })).json().data
+  const personalList = (await h.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories?scope=personal` })).json().data
   const everything = [...personalList.card.slots, ...personalList.card.entries, ...personalList.records]
   assert.deepEqual(texts(everything), [],
     'the person\'s own team A memories, the card included, stay in team A')
@@ -320,27 +320,27 @@ test('learned history passes a bounded limit and cursor to Remember without disc
     cohort: shared(EXT_A), markdown: `Team lesson ${index}`, scopeKeys: [`channel:${chanA}`],
   }))
   h.stub.add(revisionOf({ cohort: shared(EXT_B), markdown: 'Foreign team lesson', scopeKeys: [`channel:${chanB}`] }))
-  const first = (await h.app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?scope=shared&limit=10` })).json()
+  const first = (await h.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories?scope=shared&limit=10` })).json()
   assert.equal(first.data.records.length, 10)
   assert.equal(first.meta.total, undefined)
   assert.equal(first.meta.hasMore, true)
   const cursor = encodeURIComponent(first.meta.nextCursor)
   const second = (await h.app.inject({ method: 'GET',
-    url: `/api/agents/${agentId}/memories?scope=shared&limit=10&cursor=${cursor}` })).json()
+    url: `/api/v1/agents/${agentId}/memories?scope=shared&limit=10&cursor=${cursor}` })).json()
   assert.equal(second.data.records.length, 10)
   assert.equal(second.data.records[0].text, 'Team lesson 10')
   const last = (await h.app.inject({ method: 'GET',
-    url: `/api/agents/${agentId}/memories?scope=shared&limit=10&cursor=${encodeURIComponent(second.meta.nextCursor)}` })).json()
+    url: `/api/v1/agents/${agentId}/memories?scope=shared&limit=10&cursor=${encodeURIComponent(second.meta.nextCursor)}` })).json()
   assert.equal(last.data.records.length, 3)
   assert.equal(last.meta.hasMore, false)
   assert.equal(h.stub.requests.filter(request => request.endpoint === 'discover').at(-1)!.body.limit, 10)
   assert.equal(h.stub.requests.filter(request => request.endpoint === 'discover').at(-1)!.body.offset, 20)
   for (const suffix of ['limit=101', 'limit=0', 'cursor=memory-offset:NaN', 'direction=backward']) {
-    assert.equal((await h.app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?${suffix}` })).statusCode, 400)
+    assert.equal((await h.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/memories?${suffix}` })).statusCode, 400)
   }
   h.actor = h.actorFor(teamB, EXT_B)
   const switched = (await h.app.inject({ method: 'GET',
-    url: `/api/agents/${agentId}/memories?scope=shared&limit=10&cursor=${cursor}` })).json()
+    url: `/api/v1/agents/${agentId}/memories?scope=shared&limit=10&cursor=${cursor}` })).json()
   assert.deepEqual(switched.data.records, [], 'the previous team cursor never admits its records')
 })
 
@@ -370,12 +370,12 @@ test('Reliable uses the source-authorized Remember lifecycle receipt, with no pr
   const { app, stub, authority } = await harness(t)
   const revision = stub.add(revisionOf({ cohort: shared(EXT_A), markdown: 'Read the current report.',
     role: 'procedure', state: 'candidate', scopeKeys: [`channel:${chanA}`] }))
-  const url = `/api/agents/${agentId}/memories/${revision.revisionId}/reliable`
+  const url = `/api/v1/agents/${agentId}/memories/${revision.revisionId}/reliable`
   authority.canEdit = false
   assert.equal((await app.inject({ method: 'PUT', url, payload: { reliable: true } })).statusCode, 403)
   assert.equal(revision.state, 'candidate')
   const deniedLearning = (await app.inject({ method: 'GET',
-    url: `/api/agents/${agentId}/memories/${revision.revisionId}` })).json().data.learning
+    url: `/api/v1/agents/${agentId}/memories/${revision.revisionId}` })).json().data.learning
   assert.equal(deniedLearning.canSetReliable, false)
   assert.equal(deniedLearning.reliableRefusal, 'write_denied')
   authority.canEdit = true
@@ -394,7 +394,7 @@ test('consequential procedures require trials for activation while an active one
   const { app, stub } = await harness(t)
   const revision = stub.add({ ...revisionOf({ cohort: shared(EXT_A), markdown: 'Dispatch after current proof.',
     role: 'procedure', state: 'candidate', scopeKeys: [`channel:${chanA}`] }), risk: 'consequential_write' })
-  const url = `/api/agents/${agentId}/memories/${revision.revisionId}`
+  const url = `/api/v1/agents/${agentId}/memories/${revision.revisionId}`
   const learning = (await app.inject({ method: 'GET', url })).json().data.learning
   assert.equal(learning.canSetReliable, false)
   assert.equal(learning.reliableRefusal, 'requires_trials')

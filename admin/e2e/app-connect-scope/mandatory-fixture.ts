@@ -10,10 +10,10 @@ export function mandatoryFixture(base: AppDetailRecord, role: string | null) {
   const completed = new Set<string>(JSON.parse(sessionStorage.getItem('mandatory-fixture-completed') ?? '[]'))
   return {
     get(path: string) {
-      if (path === '/api/mandatory-actions') return apps.filter(app => !completed.has(app.targetId))
+      if (path === '/api/v1/integrations/mandatory-actions') return apps.filter(app => !completed.has(app.targetId))
       if (path.endsWith('/mandatory-actions')) return { manageTeam: role === 'team' || role === 'organization',
         manageOrganization: role === 'organization', rules: [...rules] }
-      const app = apps.find(a => path === '/api/apps/' + a.targetId)
+      const app = apps.find(a => path === '/api/v1/integrations/apps/' + a.targetId)
       if (app) return { ...base, displayName: app.title, slug: app.title.toLowerCase(), id: app.targetId,
         authMethod: 'none', connections: [], connectionCount: 0, state: 'available' }
     },
@@ -25,7 +25,7 @@ export function mandatoryFixture(base: AppDetailRecord, role: string | null) {
       return { required: body.required }
     },
     connect(path: string) {
-      const app = apps.find(a => path === '/api/apps/' + a.title.toLowerCase() + '/connect')
+      const app = apps.find(a => path === '/api/v1/integrations/apps/' + a.title.toLowerCase() + '/connect')
       if (!app) throw new Error('Unexpected fixture connection')
       completed.add(app.targetId)
       sessionStorage.setItem('mandatory-fixture-completed', JSON.stringify([...completed]))

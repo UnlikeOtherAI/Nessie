@@ -60,7 +60,7 @@ export const registerConnectedMailComposeRoutes = (
     serviceDeps,
   })
 
-  app.post('/api/mail/accounts/:source/:accountId/drafts', async (request, reply) => {
+  app.post('/api/v1/comms/mail/accounts/:source/:accountId/drafts', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(AccountParamsSchema, request.params, reply, 'params')
@@ -122,7 +122,7 @@ export const registerConnectedMailComposeRoutes = (
     }
   })
 
-  app.patch('/api/mail/accounts/:source/:accountId/drafts/:draftId', async (request, reply) => {
+  app.patch('/api/v1/comms/mail/accounts/:source/:accountId/drafts/:draftId', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(DraftParamsSchema, request.params, reply, 'params')
@@ -181,7 +181,7 @@ export const registerConnectedMailComposeRoutes = (
     }
   })
 
-  app.get('/api/mail/accounts/:source/:accountId/drafts/:draftId', async (request, reply) => {
+  app.get('/api/v1/comms/mail/accounts/:source/:accountId/drafts/:draftId', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(DraftParamsSchema, request.params, reply, 'params')
@@ -209,7 +209,7 @@ export const registerConnectedMailComposeRoutes = (
     }
   })
 
-  app.delete('/api/mail/accounts/:source/:accountId/drafts/:draftId', async (request, reply) => {
+  app.delete('/api/v1/comms/mail/accounts/:source/:accountId/drafts/:draftId', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     const params = parseInput(DraftParamsSchema, request.params, reply, 'params')
@@ -229,7 +229,7 @@ export const registerConnectedMailComposeRoutes = (
     }
   })
 
-  app.post('/api/mail/accounts/:source/:accountId/send', async (request, reply) => {
+  app.post('/api/v1/comms/mail/accounts/:source/:accountId/send', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(AccountParamsSchema, request.params, reply, 'params')

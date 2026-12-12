@@ -10,7 +10,7 @@ import { registerSearchRoutes } from '../src/routes/search.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * A person's message searches (`GET /api/search` and the in-channel search)
+ * A person's message searches (`GET /api/v1/messaging/search` and the in-channel search)
  * admit exactly the threads the conversation reads admit: the one thread rule
  * (`resolveMessageThreadAdmission`, `@nessie/team-admin`), applied inside every
  * candidate query, before the limit.
@@ -153,14 +153,14 @@ dbTest('a person\'s message searches admit only the threads their conversation r
 
   const search = async (as: AuthorizedActionContext, params: Record<string, string>) => {
     current = as
-    const response = await app.inject({ method: 'GET', url: `/api/search?${new URLSearchParams(params)}` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/search?${new URLSearchParams(params)}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: EntitySearchResponse }).data
   }
   const inRoom = async (as: AuthorizedActionContext, channelId: string, params: Record<string, string>) => {
     current = as
     const response = await app.inject({ method: 'GET',
-      url: `/api/channels/${channelId}/messages/search?${new URLSearchParams(params)}` })
+      url: `/api/v1/messaging/channels/${channelId}/messages/search?${new URLSearchParams(params)}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: { id: string; snippet: string }[] }).data
   }
@@ -179,7 +179,7 @@ dbTest('a person\'s message searches admit only the threads their conversation r
     for (const key of HIDDEN) {
       const found = await finds(w.actor(w.quinn.id), key)
       for (const [entry, leaked] of Object.entries(found)) {
-        console.log(`# leak-table person (Quinn) | ${entry === 'global' ? 'GET /api/search' : 'in-channel'} | ${key}`
+        console.log(`# leak-table person (Quinn) | ${entry === 'global' ? 'GET /api/v1/messaging/search' : 'in-channel'} | ${key}`
           + ` | ${leaked ? 'LEAKS' : 'refused'}`)
         if (leaked) leaks.push(`${entry} ${key}`)
       }

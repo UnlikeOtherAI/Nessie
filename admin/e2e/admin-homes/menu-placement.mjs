@@ -44,11 +44,11 @@ try {
     await context.route('**/api/**', async route => {
       const path = new URL(route.request().url()).pathname
       reads.push(path)
-      if (path === '/api/themes') return route.fulfill({ json: { data: { themes: [], teamDefault: null,
+      if (path === '/api/v1/identity/themes') return route.fulfill({ json: { data: { themes: [], teamDefault: null,
         organizationDefault: null, effectiveDefault: 'daylight', canManageOrganization: false, canManageTeam: false } } })
       if (path.endsWith('/archive/access')) return route.fulfill({ json: { data: { visible: true, canArchive: true } } })
-      if (path === '/api/mcp/tools') return route.fulfill({ json: { data: tools } })
-      if (path === '/api/mcp/tools/status') {
+      if (path === '/api/v1/integrations/mcp/tools') return route.fulfill({ json: { data: tools } })
+      if (path === '/api/v1/integrations/mcp/tools/status') {
         writes.push(route.request().postDataJSON())
         return route.fulfill(failMutation ? { status: 500, json: { error: 'Review unavailable' } }
           : { json: { data: { updated: 2 } } })
@@ -152,7 +152,7 @@ try {
       reads.length = 0
       await page.reload()
       await page.getByTestId('team-danger-delete').waitFor()
-      assert.equal(reads.includes('/api/mcp/tools'), false)
+      assert.equal(reads.includes('/api/v1/integrations/mcp/tools'), false)
       if (!before) {
         await open('/admin')
         await page.getByRole('link', { name: 'Super users', exact: true }).first().click()

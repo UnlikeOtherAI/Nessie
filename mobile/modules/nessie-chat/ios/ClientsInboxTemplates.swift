@@ -43,7 +43,7 @@ struct ClientsInboxTemplates: View {
       .toolbar { Button(inboxText("close")) { dismiss() } }
       .task {
         do {
-          let data = try await api.get(inboxPath("/api/comms/outreach/templates", ["channel": channel]))
+          let data = try await api.get(inboxPath("/api/v1/comms/outreach/templates", ["channel": channel]))
           templates = data["templates"].items.filter { $0["archivedAt"].text.isEmpty }.sorted { $0.label < $1.label }
         } catch { self.error = error.localizedDescription }
         loading = false

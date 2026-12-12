@@ -230,7 +230,7 @@ export function cashExportDocument(snapshot: FinanceCashExportSnapshot) {
     originalSource: source.reversesId ? cashPath + '/transactions/' + source.reversesId : null,
   })), statements: snapshot.statements.map(statement => ({
     ...statement, source: cashPath + '/reconciliation/' + statement.id + '?tab=statements',
-    originalSource: statement.filename ? '/api/finance/cash/statements/' + statement.id + '/original' : null,
+    originalSource: statement.filename ? '/api/v1/finance/cash/statements/' + statement.id + '/original' : null,
   })), receivables: snapshot.receivables && {
     ...snapshot.receivables, invoices: snapshot.receivables.invoices.map(invoice => ({
       ...invoice, source: '/finance/live/invoices/' + invoice.id,

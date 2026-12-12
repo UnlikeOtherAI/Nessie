@@ -5,7 +5,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RouteDeps } from '../src/routes/types.js'
 import { registerT3ExecutionIssuerRoutes } from '../src/routes/executor-t3-execution-issuers.js'
 
-const path = '/api/t3/execution/issuer-enrollments'
+const path = '/api/v1/executors/t3/execution/issuer-enrollments'
 const id = 'a'.repeat(64)
 const actorId = '11111111-1111-4111-8111-111111111111'
 const human = { actor: { actorType: 'user', actorId }, tenant: { organizationId: actorId, teamId: actorId },
@@ -42,7 +42,7 @@ test('execution issuer enrollment requires authenticated human ingress on every 
     }
     for (const resource of ['issuer-offers', 'issuer-enrollments']) {
       const response = await app.inject({ method: 'GET',
-        url: `/api/t3/execution/${resource}?executorId=${actorId}` })
+        url: `/api/v1/executors/t3/execution/${resource}?executorId=${actorId}` })
       assert.equal(response.statusCode, status, response.body)
       assert.match(response.headers['cache-control'] ?? '', /no-store/u)
     }
@@ -54,7 +54,7 @@ test('human enrollment refuses supplied identity, key and local approval asserti
   t.after(() => app.close())
   for (const resource of ['issuer-offers', 'issuer-enrollments']) {
     for (const query of ['', '?executorId=invalid', `?executorId=${actorId}&actor=${actorId}`]) {
-      const response = await app.inject({ method: 'GET', url: `/api/t3/execution/${resource}${query}` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/executors/t3/execution/${resource}${query}` })
       assert.equal(response.statusCode, 400, response.body)
     }
   }

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 
 export async function checkActivity({ read, request }) {
-  const account = (await read('/api/comms/endpoints')).endpoints.find(row => row.label === 'Studio archive')
+  const account = (await read('/api/v1/comms/endpoints')).endpoints.find(row => row.label === 'Studio archive')
   assert.ok(account.canRead && !account.canReply && !account.canManage && !account.canDisconnect)
-  assert.deepEqual((await read('/api/comms/conversations?endpoint=' + account.id)).conversations, [])
-  const path = '/api/comms/endpoints/' + account.id
+  assert.deepEqual((await read('/api/v1/comms/conversations?endpoint=' + account.id)).conversations, [])
+  const path = '/api/v1/comms/endpoints/' + account.id
   assert.equal((await request(path + '/disconnect', 'POST', { confirm: true })).status, 403)
   const history = await (await request(path + '/activity/threads')).json()
   assert.equal(history.meta.total, 1)
@@ -13,7 +13,7 @@ export async function checkActivity({ read, request }) {
   const room = await read(path + '/activity?thread=' + thread.id)
   assert.equal(room.channel.viewerCanPost, false)
   assert.equal(room.channel.clientsEndpointId, account.id)
-  const messages = '/api/threads/' + room.threadId + '/messages'
+  const messages = '/api/v1/messaging/threads/' + room.threadId + '/messages'
   const [root] = await read(messages)
   assert.equal(root.replyCount, 1)
   assert.equal((await read(messages + '/' + root.id)).message.content, root.content)
@@ -23,8 +23,8 @@ export async function checkActivity({ read, request }) {
 }
 
 export async function checkRecordTask({ read, request }, teamId, userId) {
-  const tasks = '/api/comms/tasks'
-  const [location] = (await read('/api/comms/crm-records/objects?role=location&teamId=' + teamId + '&query=Inland')).records
+  const tasks = '/api/v1/comms/tasks'
+  const [location] = (await read('/api/v1/comms/crm-records/objects?role=location&teamId=' + teamId + '&query=Inland')).records
   const { provider, objectId, id: recordId } = location
   const ref = { provider, teamId, objectId, recordId }
   const input = { clientReference: ref, assigneeUserId: userId, title: 'Approve the colours',
@@ -48,7 +48,7 @@ export async function checkRecordTask({ read, request }, teamId, userId) {
 }
 
 export async function checkNewsletterDraft({ read, request }) {
-  const campaigns = '/api/comms/newsletter/campaigns'
+  const campaigns = '/api/v1/comms/newsletter/campaigns'
   const [summary] = (await read(campaigns)).campaigns
   const path = campaigns + '/' + summary.id
   const draft = await read(path)

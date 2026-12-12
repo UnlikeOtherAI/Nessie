@@ -22,7 +22,7 @@ struct ChatTranscriptPage {
   let cursor: String?
 
   static func read(_ api: ChatAPI, thread: String, root: String?, before: String? = nil) async throws -> Self {
-    let base = "/api/threads/" + thread + "/messages"
+    let base = "/api/v1/messaging/threads/" + thread + "/messages"
     var components = URLComponents()
     var query: [URLQueryItem] = []
     if let root { query.append(.init(name: "rootMessageId", value: root)) }
@@ -153,7 +153,7 @@ struct ChatConversation: View {
       to: channel, viewerID: api.userID, ownAssistant: L("Personal Assistant"),
       policy: ChatComposerPolicy.forSession(me))
   }
-  private var base: String { "/api/threads/" + thread }
+  private var base: String { "/api/v1/messaging/threads/" + thread }
   private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
   private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
   /// The send this conversation's composer holds, while the transcript has no row of its own for it.
@@ -180,7 +180,7 @@ struct ChatConversation: View {
     guard channel["viewerIsMember"] != .flag(false), api.isActive else { return }
     var count = 0
     if root == nil {
-      count = (try? await api.get("/api/channels/" + channel.id))?["unreadCount"].count ?? 0
+      count = (try? await api.get("/api/v1/messaging/channels/" + channel.id))?["unreadCount"].count ?? 0
     } else {
       count = parent?["unreadReplyCount"].count ?? 0
     }
@@ -608,7 +608,7 @@ struct ChatConversation: View {
     live.markStopping(run.id, true)
     work {
       do {
-        try await api.get("/api/runs/" + run.id + "/cancel", "POST", [:])
+        try await api.get("/api/v1/agents/runs/" + run.id + "/cancel", "POST", [:])
       } catch {
         live.markStopping(run.id, false)
         throw error
@@ -616,7 +616,7 @@ struct ChatConversation: View {
     }
   }
   private func pause(_ run: ChatLiveRun) {
-    work { try await api.get("/api/runs/" + run.id + "/pause", "POST", [:]) }
+    work { try await api.get("/api/v1/agents/runs/" + run.id + "/pause", "POST", [:]) }
   }
 
   @ViewBuilder private func transcriptStack<Content: View>(
@@ -944,7 +944,7 @@ struct ThoughtLog: View {
               let encodedRun = run.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? run
               do {
                 try await api.get(
-                  "/api/runs/" + encodedRun + "/steer", "POST",
+                  "/api/v1/agents/runs/" + encodedRun + "/steer", "POST",
                   ["content": steer, "id": UUID().uuidString])
                 steer = ""
               } catch { self.error = error.localizedDescription }
@@ -964,7 +964,7 @@ struct ThoughtLog: View {
         let encodedThread = thread.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? thread
         let encodedRun = run.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? run
         do {
-          let next = try await api.get("/api/threads/" + encodedThread + "/runs/" + encodedRun + "/thinking")
+          let next = try await api.get("/api/v1/messaging/threads/" + encodedThread + "/runs/" + encodedRun + "/thinking")
           guard !Task.isCancelled else { return }
           record = next
           error = nil

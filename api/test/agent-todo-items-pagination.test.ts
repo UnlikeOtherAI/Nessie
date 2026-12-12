@@ -38,7 +38,7 @@ dbTest('combined agent to-do catalogue pages across kinds and moves backward on 
   await withDatabase(async (prisma, seed) => {
     const app = createAgentTodoRouteApp(prisma, seed, 'owner')
     const outsider = createAgentTodoRouteApp(prisma, seed, 'outsider')
-    const prefix = `/api/agents/${seed.agentId}`
+    const prefix = `/api/v1/agents/${seed.agentId}`
     try {
       const templateIds: string[] = []
       for (const name of ['Alpha template', 'Archived template']) {

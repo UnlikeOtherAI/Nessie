@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { TeamRecordSchema } from './team-records.js'
 
-/** GET /api/teams adds deployment capability facts to the domain record. */
+/** GET /api/v1/identity/teams adds deployment capability facts to the domain record. */
 export const TeamDirectoryRecordSchema = TeamRecordSchema.extend({
   memberCount: z.number().int().nonnegative().nullable(),
   externallyManaged: z.boolean(),

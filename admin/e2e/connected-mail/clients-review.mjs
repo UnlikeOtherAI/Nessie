@@ -19,7 +19,7 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       const path = new URL(request.url()).pathname
       if (path === `/api/attachments/${fileId}`) return route.fulfill({ contentType: 'text/plain',
         body: 'Controlled approval attachment' })
-      if (path === `/api/comms/conversations/${fixture.ids.conversation}/draft-approval`) {
+      if (path === `/api/v1/comms/conversations/${fixture.ids.conversation}/draft-approval`) {
         if (resolution === 'unavailable') return route.fulfill({ status: 404, contentType: 'application/json',
           body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Draft not found' } }) })
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {
@@ -36,7 +36,7 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
             width: null, height: null, fetch: null }],
         } }) })
       }
-      if (path === `/api/approvals/${approvalId}/resolve`) {
+      if (path === `/api/v1/workflows/approvals/${approvalId}/resolve`) {
         writes.push(request.postDataJSON())
         if (resolution === 'approved' && writes.length === 1) return route.fulfill({ status: 503,
           contentType: 'application/json', body: JSON.stringify({ error: { code: 'AUTHORITY_UNAVAILABLE',

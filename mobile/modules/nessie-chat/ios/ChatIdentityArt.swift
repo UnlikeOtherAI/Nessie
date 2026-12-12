@@ -71,11 +71,14 @@ struct ChatAvatarSpec: Equatable {
     guard parts.first == "", parts.count >= 4, parts[1] == "api",
       !path.contains("?"), !path.contains("#") else { return false }
     let identifier: String
-    switch (parts.count, parts[2], parts.last) {
-    case (4, "attachments", _): identifier = parts[3]
-    case (5, "users", "avatar"): identifier = parts[3]
-    case (6, "team", "avatar") where parts[3] == "members": identifier = parts[4]
-    default: return false
+    if parts.count == 4, parts[2] == "attachments" {
+      identifier = parts[3]
+    } else {
+      let prefix = parts.dropLast(2)
+      guard parts.last == "avatar",
+        prefix.elementsEqual(["", "api", "v1", "identity", "users"])
+          || prefix.elementsEqual(["", "api", "v1", "identity", "team", "members"]) else { return false }
+      identifier = parts[parts.count - 2]
     }
     guard let id = identifier.removingPercentEncoding else { return false }
     return !id.isEmpty && !id.contains("/") && id != "." && id != ".."
@@ -115,11 +118,11 @@ struct ChatAvatarSpec: Equatable {
   ) -> String? {
     var paths: [String] = []
     if !id.isEmpty, let encodedID = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) {
-      paths.append("/api/users/" + encodedID + "/avatar")
+      paths.append("/api/v1/identity/users/" + encodedID + "/avatar")
     } else if !uoaSub.isEmpty,
       let encodedSub = uoaSub.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
     {
-      paths.append("/api/team/members/" + encodedSub + "/avatar")
+      paths.append("/api/v1/identity/team/members/" + encodedSub + "/avatar")
     }
     if !attachment.isEmpty,
       let encodedAttachment = attachment.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)

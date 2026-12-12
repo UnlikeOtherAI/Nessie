@@ -72,7 +72,7 @@ Pass `--matrix-quote-only` to replay the two channel quote keys. The real decisi
 
 ## Task owner editing the weekly hour
 
-Pass `--cadence-only` to reproduce the existing member’s attempt to move her own weekly task from Wednesday 09:00 to 10:00 in Europe/London. Ada owns the calendar and the task in the protected Weekly review room. The editor saves through `PUT /api/triggers/:triggerId`. At product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4`, that route requires an organisation owner or admin. Ada’s signed request returned HTTP 403, `FORBIDDEN`, with the message “Owner or admin access required”.
+Pass `--cadence-only` to reproduce the existing member’s attempt to move her own weekly task from Wednesday 09:00 to 10:00 in Europe/London. Ada owns the calendar and the task in the protected Weekly review room. The editor saves through `PUT /api/v1/workflows/triggers/:triggerId`. At product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4`, that route requires an organisation owner or admin. Ada’s signed request returned HTTP 403, `FORBIDDEN`, with the message “Owner or admin access required”.
 
 The signed consent reads before and after the refusal returned the same authorised 09:00 scope. The scheduler kept publishing under the original grant. PostgreSQL retained the first message, including its original commit timestamp of `2026-12-11T05:35:39.035457Z`. The refused save left no 10:00 occurrence or new consent scope to exercise.
 
@@ -151,7 +151,7 @@ Builderella timed out before accepting the submission. The local run used read-o
 
 ### Concurrent signed calendar operations
 
-The same command now starts all 52 member drivers together in each phase. The fixture issues their enrolled sessions during setup. For each owner's first signed `POST /api/calendars`, a test hook waits after authentication until all 52 requests have arrived, then releases them to the ordinary handler. The check matches distinct authenticated owners, request IDs and attempt IDs, and requires at least 50 overlapping server arrival-to-response intervals. Later signed requests run freely. Each member's own operations remain sequential, and every scheduler sweep waits for the preceding phase to finish.
+The same command now starts all 52 member drivers together in each phase. The fixture issues their enrolled sessions during setup. For each owner's first signed `POST /api/v1/comms/calendars`, a test hook waits after authentication until all 52 requests have arrived, then releases them to the ordinary handler. The check matches distinct authenticated owners, request IDs and attempt IDs, and requires at least 50 overlapping server arrival-to-response intervals. Later signed requests run freely. Each member's own operations remain sequential, and every scheduler sweep waits for the preceding phase to finish.
 
 Minis ran fixture `b1018d824bfec62c82bb980893a5091a5c3406fe` on integration base `4064a1f9cd`. All five driver phases, including final verification before and after repeat, reached 52 active drivers. All 52 initial signed creates overlapped at ingress. After preparation, the server also observed 52 simultaneous requests without the hook. The run completed 769 signed requests across 52 distinct owner/task cases. It added zero formal permission keys. A preliminary run without the hook reached 52 active drivers but only 10 overlapping initial creates and failed the ingress assertion.
 

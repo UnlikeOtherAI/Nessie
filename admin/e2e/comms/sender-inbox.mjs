@@ -20,7 +20,7 @@ const capture = async (fixture, path) => {
 const senderFixture = async () => {
   const fixture = createCommsFixtures()
   const { ids } = fixture
-  const original = await capture(fixture, `/api/comms/conversations/${ids.conversation}`)
+  const original = await capture(fixture, `/api/v1/comms/conversations/${ids.conversation}`)
   const me = await capture(fixture, '/api/auth/me')
   const source = original.conversation
   const messages = Array.from({ length: 12 }, (_, index) => ({
@@ -44,12 +44,12 @@ const senderFixture = async () => {
     const url = new URL(request.url())
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/me/preferences') return json(route, { ...me, user: { ...me.user,
       preferences: { ...me.user.preferences, pushEnabled: false } } })
-    if (url.pathname.startsWith('/api/threads/') && url.pathname.endsWith('/stream')) threadStreams.push(url.pathname)
-    if (url.pathname === '/api/comms/conversations') return json(route, { conversations: [{
+    if (url.pathname.startsWith('/api/v1/messaging/threads/') && url.pathname.endsWith('/stream')) threadStreams.push(url.pathname)
+    if (url.pathname === '/api/v1/comms/conversations') return json(route, { conversations: [{
       ...source, senderIdentityId: ids.identity, conversationCount: 3, endpointCount: 1,
       latestMessage: { kind: 'inbound', preview: messages.at(-1).body.slice(0, 120), occurredAt: messages.at(-1).occurredAt },
     }] })
-    if (url.pathname === `/api/comms/conversations/${ids.conversation}/sender`) return json(route, {
+    if (url.pathname === `/api/v1/comms/conversations/${ids.conversation}/sender`) return json(route, {
       identityId: ids.identity, emailCount: messages.length + arrival, sources: [source],
       messages: url.searchParams.has('before') ? messages.slice(0, 2) : liveMessages,
       ...(url.searchParams.has('before') ? {} : { nextCursor: 'earlier-emails' }),
@@ -68,7 +68,7 @@ const senderFixture = async () => {
       if (loseResponse) { loseResponse = false; return route.abort('failed') }
       return json(route, { threadId, messageId: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1' })
     }
-    if (url.pathname.startsWith('/api/comms/approvals/') && url.pathname.endsWith('/draft')) {
+    if (url.pathname.startsWith('/api/v1/comms/approvals/') && url.pathname.endsWith('/draft')) {
       const draft = await capture(fixture.shell, url.pathname)
       return json(route, { ...draft, mailboxAddress: 'support@example.com', to: ['casey@acme.example'], cc: [], bcc: [],
         subject: 'Re: Launch questions', text: 'Here is the combined answer to your three questions.',
@@ -77,7 +77,7 @@ const senderFixture = async () => {
           conversationId: message.conversationId, subject: `Launch question ${index + 1}`,
           occurredAt: message.occurredAt, replyTarget: index === 0 })) })
     }
-    const activityId = threadIds.find((id) => url.pathname === `/api/threads/${id}/messages`)
+    const activityId = threadIds.find((id) => url.pathname === `/api/v1/messaging/threads/${id}/messages`)
     if (activityId) {
       readThreads.add(activityId)
       if (activityId !== threadId) return json(route, [])

@@ -5,7 +5,7 @@ import { purchaseNumbers } from './purchase-steps.mjs'
 
 const applicationId = 'b4360372-a950-4de6-8d08-f0e2763777d6'
 const applicationPath = '/admin/phone-numbers/applications/' + applicationId + '?step=requirements'
-const directory = async (page, origin) => (await (await page.request.get(origin + '/api/sms/directory')).json()).data
+const directory = async (page, origin) => (await (await page.request.get(origin + '/api/v1/comms/sms-administration/directory')).json()).data
 const barrier = () => {
   let release
   const promise = new Promise((resolve, reject) => {
@@ -24,7 +24,7 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
     await page.goto(origin + applicationPath)
     await page.getByLabel(/^Legal business name/).fill('Earlier edit')
     const dispatched = barrier(), release = barrier(), completed = barrier()
-    await page.route('**/api/sms/applications/' + applicationId + '/draft', async (route) => {
+    await page.route('**/api/v1/comms/sms-administration/applications/' + applicationId + '/draft', async (route) => {
       const response = await route.fetch()
       dispatched.release()
       await release.promise
@@ -46,7 +46,7 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
       .map(([, value]) => JSON.parse(value).fields.business_name), applicationId)
     assert.deepEqual(await localName(), ['Newer recovered edit'], 'New edits are persisted before the old save resolves')
     // Keep the new save unavailable so the reload proves local recovery, not a server echo.
-    await page.route('**/api/sms/applications/' + applicationId + '/draft', (route) => route.abort())
+    await page.route('**/api/v1/comms/sms-administration/applications/' + applicationId + '/draft', (route) => route.abort())
     release.release()
     await completed.promise
     await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
@@ -54,7 +54,7 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
     await page.reload()
     await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
     assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Newer recovered edit')
-    await page.unroute('**/api/sms/applications/' + applicationId + '/draft')
+    await page.unroute('**/api/v1/comms/sms-administration/applications/' + applicationId + '/draft')
     await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
     await page.getByRole('button', { name: 'Retry saving', exact: true }).click()
     await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
@@ -71,7 +71,7 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
     const uploadStarted = barrier(), finishUpload = barrier()
     const uploads = []
     const bothUploaded = barrier()
-    await page.route('**/api/sms/applications/' + applicationId + '/documents', async (route) => {
+    await page.route('**/api/v1/comms/sms-administration/applications/' + applicationId + '/documents', async (route) => {
       if (!uploads.length) { uploadStarted.release(); await finishUpload.promise }
       const response = await route.fetch()
       assert.equal(response.status(), 200)
@@ -92,7 +92,7 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
     // Each requirement shows the document it now uses, by name, as one row.
     await first.getByText('Business registration', { exact: true }).waitFor()
     await second.getByText('Government-issued ID', { exact: true }).waitFor()
-    await page.unroute('**/api/sms/applications/' + applicationId + '/documents')
+    await page.unroute('**/api/v1/comms/sms-administration/applications/' + applicationId + '/documents')
     await page.screenshot({ path: join(artifacts, 'queued-evidence-' + width + '.png'), fullPage: true })
 
     await control({ reset: true, scenario: 'payment' })

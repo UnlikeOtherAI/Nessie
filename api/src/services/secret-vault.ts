@@ -20,7 +20,7 @@ export type SecretVault = {
   replace(input: Written): Promise<void>
   remove(input: Located): Promise<void>
   /**
-   * The value at exactly the stored location, for `POST /api/secrets/:reference/reveal`
+   * The value at exactly the stored location, for `POST /api/v1/workflows/secrets/:reference/reveal`
    * and nothing else. A row whose stored location is not this vault's answer
    * for its namespace is refused, never looked up somewhere else.
    */

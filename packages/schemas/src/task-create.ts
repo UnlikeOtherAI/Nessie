@@ -7,7 +7,7 @@ import { TaskPrioritySchema, type TaskPriority } from './task-records.js'
 /**
  * Creating a ticket: the one input schema of the verb.
  *
- * Three doors take these arguments — `POST /api/tasks`, the Personal
+ * Three doors take these arguments — `POST /api/v1/tasks`, the Personal
  * Assistant's `ticket_create` and the paired `nessie_task_create` — and each
  * spelled them out by hand (the builtin twice: the schema a model reads and the
  * one its handler parses). The four drifted. A field a schema had not spelled
@@ -24,7 +24,7 @@ import { TaskPrioritySchema, type TaskPriority } from './task-records.js'
  *
  * Not arguments of the verb on any door: custom field values and the column a
  * ticket starts in. Both are set once the ticket exists, through
- * `PATCH /api/tasks/:taskId` and `POST /api/tasks/:taskId/move`.
+ * `PATCH /api/v1/tasks/:taskId` and `POST /api/v1/tasks/:taskId/move`.
  */
 export const createTicketFields = {
   /** The ticket's title, trimmed; blank is refused. */

@@ -18,7 +18,7 @@ dbTest('receipt recovery preserves exact publication, provenance and published p
   const created = await f.create(key, original)
   assert.equal(created.statusCode, 201, created.body)
   const page = created.json().data
-  const publishUrl = `/api/knowledge-base/pages/${page.id}/publish`
+  const publishUrl = `/api/v1/knowledge/pages/${page.id}/publish`
   assert.equal((await f.app.inject({ method: 'POST', url: publishUrl, payload: {} })).statusCode, 400,
     'the normal publish menu must still name the exact reviewed version')
   const publish = (revision: number) => f.app.inject({ method: 'POST', url: publishUrl,
@@ -39,7 +39,7 @@ dbTest('receipt recovery preserves exact publication, provenance and published p
   assert.equal(stored.authorId, f.user.id)
   assert.equal(stored.authorType, 'user')
   assert.equal(stored.body, original.body)
-  const releaseUrl = `/api/knowledge-base/pages/${page.id}/project-body-disclosure`
+  const releaseUrl = `/api/v1/knowledge/pages/${page.id}/project-body-disclosure`
   const review = await f.app.inject({ method: 'GET', url: releaseUrl })
   assert.equal(review.statusCode, 200, review.body)
   const { versionId, projectId, contentHash, basisHash } = review.json().data

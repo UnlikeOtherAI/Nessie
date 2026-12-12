@@ -44,27 +44,27 @@ export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options }
     const url = new URL(route.request().url())
     const path = url.pathname
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/agents' || path === '/api/agents/all') {
+    if (path === '/api/v1/agents' || path === '/api/v1/agents/all') {
       return json(includeEmptyAssistant ? [...agents.slice(0, -1), emptyAssistant] : agents)
     }
-    if (path === '/api/channels') {
+    if (path === '/api/v1/messaging/channels') {
       return json([...channels, ...(includeEmptyAssistant ? [...rooms.slice(0, -1), assistantRoom] : rooms)])
     }
-    if (includeEmptyAssistant && path === '/api/personal-assistant') {
+    if (includeEmptyAssistant && path === '/api/v1/messaging/personal-assistant') {
       return json({ agent: emptyAssistant, channel: assistantRoom })
     }
-    if (includeEmptyAssistant && path === `/api/channels/${assistantRoom.id}`) {
+    if (includeEmptyAssistant && path === `/api/v1/messaging/channels/${assistantRoom.id}`) {
       return json({ access: 'full', channel: assistantRoom, viewerIsMember: true })
     }
-    if (path === '/api/favorites') return json([])
-    if (path === `/api/agents/${agents[0].id}/availability`) {
+    if (path === '/api/v1/messaging/favorites') return json([])
+    if (path === `/api/v1/agents/${agents[0].id}/availability`) {
       availabilityRequests.push(path)
       if (availabilityHeld) await availabilityHeld
       return route.fulfill({ status: 404, json: {
         error: { code: 'AGENT_NOT_FOUND', message: 'Agent not found' },
       } })
     }
-    const summary = /^\/api\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
+    const summary = /^\/api\/v1\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
     if (summary) {
       const record = { agentId: summary[1], cursor: url.searchParams.get('cursor'), settled: false }
       requests.push(record)
@@ -83,7 +83,7 @@ export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options }
         hasMore, nextCursor: hasMore ? String(offset + limit) : null, prevCursor: null,
       } } })
     }
-    const standing = /^\/api\/threads\/([^/]+)\/conversation$/u.exec(path)
+    const standing = /^\/api\/v1\/agents\/threads\/([^/]+)\/conversation$/u.exec(path)
     if (standing) {
       const row = agents.flatMap((agent) => Array.from({ length: 20 }, (_, i) => conversation(agent, i)))
         .find((item) => item.id === standing[1])
@@ -91,7 +91,7 @@ export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options }
         startedByUserId: ids.user, lastMessagePreview: null,
         activeRun: null, lastRunOutcome: null })
     }
-    const messages = /^\/api\/threads\/([^/]+)\/messages$/u.exec(path)
+    const messages = /^\/api\/v1\/messaging\/threads\/([^/]+)\/messages$/u.exec(path)
     if (messages && messages[1] === conversation(agents[0], 0).id) return route.fulfill({ json: {
       data: [{ id: uuid(900), threadId: messages[1], role: 'user', userId: ids.user,
         content: 'CTO detail message', createdAt: at, reactions: [], agentId: null, rootMessageId: null }],

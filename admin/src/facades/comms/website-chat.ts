@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { customerCommsKeys } from './keys'
 
-const widgetPath = (endpointId: string) => `/api/comms/website-chat/${encodeURIComponent(endpointId)}`
+const widgetPath = (endpointId: string) => `/api/v1/comms/website-chat/${encodeURIComponent(endpointId)}`
 
 export const WebsiteChatFolderCandidatesSchema = z.object({
   spaces: z.array(z.object({
@@ -45,7 +45,7 @@ export const useCreateWebsiteChat = () =>
     waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpoints()],
     mutationFn: async (api, input: WebsiteChatCreateInput) =>
-      WebsiteChatCreateResponseSchema.parse(await api.post('/api/comms/website-chat', input)),
+      WebsiteChatCreateResponseSchema.parse(await api.post('/api/v1/comms/website-chat', input)),
   })
 
 export const usePatchWebsiteChat = (endpointId: string) =>

@@ -59,7 +59,7 @@ const seedPlanStep = async (prisma: PrismaClient, seed: Seed) => {
 }
 
 // The two producers, as they write their rows: the workflow engine's agent_task
-// step (`worker/src/control/workflows.ts`) and `POST /api/mailbox` with plan ids.
+// step (`worker/src/control/workflows.ts`) and `POST /api/v1/comms/mailbox` with plan ids.
 const queueStepMail = (prisma: PrismaClient, seed: Seed, body: string, link: {
   planId?: string; planStepId?: string; workflowRunId?: string; workflowStepRunId?: string
 }) => prisma.$transaction(async tx => {

@@ -13,7 +13,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { customerCommsKeys } from './keys'
 
-const agentsPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}/agents`
+const agentsPath = (id: string) => `/api/v1/comms/endpoints/${encodeURIComponent(id)}/agents`
 const SetAgentResponseSchema = z.object({ agentId: z.string().uuid(), mode: CommsAgentModeSchema })
 const RemovedSchema = z.object({ removed: z.literal(true) })
 
@@ -40,7 +40,7 @@ export const useCommsEndpointAgentCandidates = (id: string, enabled: boolean) =>
   useApiQuery({
     enabled,
     queryFn: async (api) =>
-      CommsEndpointAgentCandidatesSchema.parse(await api.get(`/api/comms/endpoints/${encodeURIComponent(id)}/agent-candidates`)),
+      CommsEndpointAgentCandidatesSchema.parse(await api.get(`/api/v1/comms/endpoints/${encodeURIComponent(id)}/agent-candidates`)),
     queryKey: customerCommsKeys.endpointAgentCandidates(id),
   })
 
@@ -80,7 +80,7 @@ export const useAgentClientsChannels = (agentId: string) => {
   const { me } = useAuthSession()
   return useApiQuery({
     queryFn: async (api) =>
-      AgentClientsChannelsSchema.parse(await api.get(`/api/agents/${encodeURIComponent(agentId)}/clients-channels`)),
+      AgentClientsChannelsSchema.parse(await api.get(`/api/v1/comms/agents/${encodeURIComponent(agentId)}/clients-channels`)),
     queryKey: customerCommsKeys.agentChannels(agentId, me?.context.teamId ?? null),
   })
 }
@@ -90,7 +90,7 @@ export const useCommsAccountActivity = (id: string | undefined, threadId: string
     enabled: Boolean(id),
     queryFn: async (api) =>
       CommsAccountActivitySchema.parse(
-        await api.get(withQueryParams(`/api/comms/endpoints/${encodeURIComponent(id!)}/activity`, { thread: threadId })),
+        await api.get(withQueryParams(`/api/v1/comms/endpoints/${encodeURIComponent(id!)}/activity`, { thread: threadId })),
       ),
     queryKey: customerCommsKeys.accountActivity(id, threadId),
   })

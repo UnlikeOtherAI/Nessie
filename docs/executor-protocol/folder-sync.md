@@ -236,13 +236,13 @@ operation key.
 
 Session-authenticated, for the admin's Sync tab
 (`api/src/routes/executor-folder-sync.ts`), under
-`/api/executors/:executorId/folder-sync`: `GET` (`FolderSyncStatusResponse`,
+`/api/v1/executors/:executorId/folder-sync`: `GET` (`FolderSyncStatusResponse`,
 `?conflictsCursor=` for the next 50 rows), `POST …/confirm`
 (`FolderSyncConfirmRequest`), `…/pause`, `…/resume`, `…/disable`,
 `…/reauthorize` (an empty `FolderSyncTransitionRequest`),
 `…/held-deletes/confirm` and `…/held-deletes/restore` (`{ batchId }`), and
 `…/conflicts/:conflictId/resolve` (`{ resolution, expectedOccurredAt }`,
-answering `{ conflict }`); plus `GET /api/executors/folder-sync`
+answering `{ conflict }`); plus `GET /api/v1/executors/folder-sync`
 (`FolderSyncComputersResponse`, the caller's own computers in the selected
 team). Who may call which is in
 [the standard](../standards/folder-sync.md#person-routes-and-nessies-surfaces).

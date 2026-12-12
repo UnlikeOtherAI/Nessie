@@ -22,7 +22,7 @@ export const TeamDangerContent = () => {
   return <TeamDangerSection teamId={teamId} teamName={team.label}
     onArchive={async requestId => {
       const prepared = await api.post<{ ticket: string }>(
-        `/api/teams/${encodeURIComponent(teamId)}/archive/prepare`, { requestId },
+        `/api/v1/identity/teams/${encodeURIComponent(teamId)}/archive/prepare`, { requestId },
       )
       storePendingTeamArchive({ ticket: prepared.ticket, teamId, teamName: team.label,
         userId: me.user.id })

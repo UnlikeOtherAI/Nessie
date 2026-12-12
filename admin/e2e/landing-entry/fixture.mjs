@@ -234,7 +234,7 @@ export const installLandingFixture = async ({ context, scenario, before, proxy }
         url: url.searchParams.get('teamId') === SOURCE.teamId ? `${SOURCE_TENANT}/unlikeotherai` : `${TENANT}/rafiki` })
       if (headers.authorization === `Bearer ${TOKEN_B}`) counters.unrelatedReads++
       const owner = new URL(request.frame().url()).origin
-      if (/\/api\/(channels|projects|threads)/.test(path) && (owner === APP
+      if (/\/api\/v1\/(?:messaging\/(channels|threads)|tasks\/projects)/.test(path) && (owner === APP
         || (owner === TENANT && serverTeam !== 'target')
         || (owner === SOURCE_TENANT && serverTeam !== 'source'))) counters.wrongTeamReads++
       return product.respond({ request: () => request, fulfill: options => route.fulfill({

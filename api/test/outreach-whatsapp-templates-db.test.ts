@@ -122,7 +122,7 @@ const world = async (t: test.TestContext, options: { runtime?: boolean } = {}) =
     templateId: template.id, ...data } })
   const submit = (variantId: string, body: unknown = { category: 'utility' }, templateId = template.id) =>
     app.inject({ headers: { origin: ORIGIN }, method: 'POST', payload: body as object,
-      url: `/api/comms/outreach/templates/${templateId}/variants/${variantId}/submit` })
+      url: `/api/v1/comms/outreach/templates/${templateId}/variants/${variantId}/submit` })
   const deliver = (raw: string) => app.inject({ headers: { 'content-type': 'text/plain; charset=UTF-8' },
     method: 'POST', payload: raw, url: WHATSAPP_EVENTS_PATH })
   const read = (id: string) => prisma.messageTemplateVariant.findUniqueOrThrow({ where: { id } })

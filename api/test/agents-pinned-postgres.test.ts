@@ -15,7 +15,7 @@ import { registerAgentsPinnedRoutes } from '../src/routes/agents-pinned.js'
 import { countedAgentWhere } from '../src/services/agent-model-pins.js'
 
 /**
- * `GET /api/agents/pinned` — the agents behind a disabled model row's "Still
+ * `GET /api/v1/agents/pinned` — the agents behind a disabled model row's "Still
  * used by N agents". Against a real database because the answer is the
  * caller's agent entitlement (bindings, privacy) cut to one exact pair: it
  * lists what the Agents page would show this person, never another person's
@@ -132,7 +132,7 @@ const withApp = async (
   }
 }
 
-const pinned = (fields: Record<string, string>) => `/api/agents/pinned?${new URLSearchParams(fields).toString()}`
+const pinned = (fields: Record<string, string>) => `/api/v1/agents/pinned?${new URLSearchParams(fields).toString()}`
 
 dbTest('an owner sees the agents on the pair they may see, and nothing the count leaves out', async () => {
   // Inside the selected team only: Sales's Gamma is that team's.

@@ -220,7 +220,7 @@ enum ChatComposerLimits {
         draft.attempt = attempt
         draft.flush()
       }
-      let base = "/api/threads/" + threadID + "/messages"
+      let base = "/api/v1/messaging/threads/" + threadID + "/messages"
       let result = try await api.get(base, "POST", ChatSendReconciliation.requestBody(attempt))
       guard draft.attempt?.clientMessageId == attempt.clientMessageId else { return }
       track(result, context)
@@ -250,12 +250,12 @@ enum ChatComposerLimits {
   }
 
   private func sendDirect(_ copy: ChatSendAttempt.DirectCopy, content: String) async throws {
-    let room = try await api.get("/api/dm/" + copy.userId, "POST", [:])
+    let room = try await api.get("/api/v1/messaging/dm/" + copy.userId, "POST", [:])
     guard UUID(uuidString: room["defaultThreadId"].text) != nil else {
       throw ChatFailure(message: L("Conversation unavailable"))
     }
     try await api.get(
-      "/api/threads/" + room["defaultThreadId"].text + "/messages", "POST",
+      "/api/v1/messaging/threads/" + room["defaultThreadId"].text + "/messages", "POST",
       ["content": content, "clientMessageId": copy.clientMessageId, "directTextRecipientId": copy.userId])
   }
 

@@ -76,28 +76,28 @@ const settleTaskMove = (queryClient: QueryClient, id: string) => {
 export const useTasks = (projectId?: string) =>
   useApiQuery<TaskRecord[]>({
     keepPrevious: true,
-    path: withQueryParams('/api/tasks', { project: projectId }),
+    path: withQueryParams('/api/v1/tasks', { project: projectId }),
     queryKey: taskKeys.forProject(projectId),
   })
 
 export const useTaskAssignees = (options?: { enabled?: boolean }) =>
   useApiQuery<AssignableUser[]>({
     enabled: options?.enabled ?? true,
-    path: '/api/tasks/assignees',
+    path: '/api/v1/tasks/assignees',
     queryKey: taskKeys.assignees,
   })
 
 export const useCreateTask = () =>
   useApiMutation({
     mutationFn: (api, input: CreateTaskInput) =>
-      observeProductOperation('task_create', () => api.post<TaskRecord>('/api/tasks', input)),
+      observeProductOperation('task_create', () => api.post<TaskRecord>('/api/v1/tasks', input)),
     invalidate: (_task, input) =>
       input.parentTaskId ? [taskKeys.all, taskKeys.presented(input.parentTaskId)] : [taskKeys.all],
   })
 
 export const useUpdateTask = () =>
   useApiMutation<TaskRecord, UpdateTaskInput>({
-    mutationFn: (api, { id, ...fields }) => api.patch(`/api/tasks/${id}`, fields),
+    mutationFn: (api, { id, ...fields }) => api.patch(`/api/v1/tasks/${id}`, fields),
     invalidate: taskWithIterations,
   })
 
@@ -105,27 +105,27 @@ export const useArchiveDoneTasks = () =>
   useApiMutation({
     invalidate: [taskKeys.all, iterationKeys.all],
     mutationFn: (api, input: { projectId: string; boardId?: string; olderThanDays?: number | null }) =>
-      api.post<{ count: number }>('/api/tasks/archive-done', input),
+      api.post<{ count: number }>('/api/v1/tasks/archive-done', input),
   })
 
 export const useSetTaskIteration = () =>
   useApiMutation<TaskRecord, { id: string; iterationId: string | null }>({
     mutationFn: (api, input) =>
-      api.post(`/api/tasks/${input.id}/iteration`, { iterationId: input.iterationId }),
+      api.post(`/api/v1/tasks/${input.id}/iteration`, { iterationId: input.iterationId }),
     invalidate: taskWithIterations,
   })
 
 export const useUpdateTaskPoints = () =>
   useApiMutation<TaskRecord, { id: string; storyPoints: number | null }>({
     mutationFn: (api, input) =>
-      api.patch(`/api/tasks/${input.id}`, { storyPoints: input.storyPoints }),
+      api.patch(`/api/v1/tasks/${input.id}`, { storyPoints: input.storyPoints }),
     invalidate: taskWithIterations,
   })
 
 export const useAssignTask = () =>
   useApiMutation({
     mutationFn: (api, input: { id: string; assigneeUserId?: string | null; assigneeAgentId?: string | null }) =>
-      api.post<TaskRecord>(`/api/tasks/${input.id}/assign`, {
+      api.post<TaskRecord>(`/api/v1/tasks/${input.id}/assign`, {
         assigneeUserId: input.assigneeUserId ?? null,
         assigneeAgentId: input.assigneeAgentId ?? null,
       }),
@@ -135,7 +135,7 @@ export const useAssignTask = () =>
 export const useMoveTask = () =>
   useApiMutation<TaskRecord, { id: string; columnId: string; position?: number }>({
     mutationFn: (api, input) =>
-      api.post<TaskRecord>(`/api/tasks/${input.id}/move`, { columnId: input.columnId, position: input.position }),
+      api.post<TaskRecord>(`/api/v1/tasks/${input.id}/move`, { columnId: input.columnId, position: input.position }),
     onSettled: (_task, _error, input, { queryClient }) => settleTaskMove(queryClient, input.id),
   })
 
@@ -144,7 +144,7 @@ export const useTransitionTask = () => {
   const queryClient = useQueryClient()
   return useMutation<TaskRecord, Error, { id: string; status: TaskStatus }, TaskStatusReceipt[]>({
     mutationFn: (input) =>
-      apiClient.post<TaskRecord>(`/api/tasks/${input.id}/transition`, { status: input.status }),
+      apiClient.post<TaskRecord>(`/api/v1/tasks/${input.id}/transition`, { status: input.status }),
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: taskKeys.all })
       return patchOptimisticTaskStatus(queryClient, input.id, input.status)
@@ -160,7 +160,7 @@ export const readListedTasks = async (client: ApiClient, ids: readonly string[])
   const tasks: TaskRecord[] = []
   for (let i = 0; i < ids.length; i += 50) {
     const batch = ids.slice(i, i + 50).map(encodeURIComponent).join(',')
-    tasks.push(...await client.get<TaskRecord[]>(`/api/tasks?ids=${batch}`))
+    tasks.push(...await client.get<TaskRecord[]>(`/api/v1/tasks?ids=${batch}`))
   }
   return tasks
 }
@@ -185,7 +185,7 @@ export const useSetTicketPriority = () =>
         expectedRevision: string
         expectedPriority: TaskPriority
       },
-    ) => api.post<{ id: string; priority: TaskPriority; updatedAt: string }>(`/api/tasks/${id}/priority`, change),
+    ) => api.post<{ id: string; priority: TaskPriority; updatedAt: string }>(`/api/v1/tasks/${id}/priority`, change),
     onSettled: async (_result, _error, { id }, { queryClient }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: taskKeys.all }),
@@ -198,7 +198,7 @@ export const useSetTicketPriority = () =>
 export const usePresentedTask = (taskId?: string) =>
   useApiQuery<PresentedTask>({
     enabled: Boolean(taskId),
-    path: `/api/tasks/${taskId}`,
+    path: `/api/v1/tasks/${taskId}`,
     queryKey: taskKeys.presented(taskId),
     refetchOnMount: 'always',
     retry: false,

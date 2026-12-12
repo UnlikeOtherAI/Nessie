@@ -1,3 +1,4 @@
+import { requestRecord, routeParams } from '../lib/request-input.js'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -165,7 +166,7 @@ export const registerExecutorDaemonSyncRoutes = (
   })
 
   const pathId = (request: FastifyRequest, name: string): string => {
-    const parsed = UUID.safeParse((request.params as Record<string, string>)[name])
+    const parsed = UUID.safeParse(requestRecord.parse(request.params)[name])
     if (!parsed.success) throw new FolderSyncError('EXECUTOR_FOLDER_SYNC_ENVELOPE_INVALID', `The ${name} is not an id.`)
     return parsed.data
   }
@@ -284,7 +285,7 @@ export const registerExecutorDaemonSyncRoutes = (
       (_request, body, done) => done(null, body))
     scope.put('/api/executor-daemon/sync/uploads/:uploadId/parts/:partNumber',
       { bodyLimit: PART_BODY_LIMIT, config: { public: true } }, async (request, reply) => {
-        const partNumber = Number((request.params as { partNumber: string }).partNumber)
+        const partNumber = Number(routeParams(request.params, 'partNumber').partNumber)
         if (!Number.isSafeInteger(partNumber) || partNumber < 1 || !Buffer.isBuffer(request.body)) {
           return sendApiError(reply, 400, 'EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID', 'Send one part as application/octet-stream.')
         }

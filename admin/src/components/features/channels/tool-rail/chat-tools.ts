@@ -58,7 +58,7 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   {
     // This is the API's projection of the explicit `browser_open` grant. A
     // missing grant is an unavailable capability, never a browser read that
-    // failed. And a browser column is one agent's screen — `GET /api/threads/
+    // failed. And a browser column is one agent's screen — `GET /api/v1/messaging/threads/
     // :id/browser-sessions` is filtered by agent id — so in a room with
     // several agents it is withheld rather than guessed at.
     available: (agents) => agents.length === 1 && agents[0]?.browserEnabled === true,

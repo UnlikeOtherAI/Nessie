@@ -114,7 +114,7 @@ export const documentForm = async (browser, { name, options }) => {
   const creates = await posted(page)
   assert.equal(creates.length, 2, 'one refused create, one accepted')
   const { body, path } = creates[1]
-  assert.equal(path, `/api/agents/${AGENT_ID}/triggers`)
+  assert.equal(path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
   assert.equal(body.type, 'document_changed')
   assert.equal(body.targetChannelId, CHANNEL_ID, 'the public channel, never the protected one')
   assert.equal(body.nextRunAt, undefined, 'a document trigger has no schedule')
@@ -182,7 +182,7 @@ export const documentsFinder = async (browser, { name, options }) => {
   assert.equal(await row(page, RELEASE_NOTES).getByTestId('document-review-badge').getAttribute('data-review-thread'),
     null, `${name}: a review the viewer may not open is text`)
   const recorded = (await fixtureState(page)).reads
-  assert.equal(recorded.filter(path => path.startsWith('/api/knowledge-base/spaces?')).length, 1,
+  assert.equal(recorded.filter(path => path.startsWith('/api/v1/knowledge/spaces?')).length, 1,
     `${name}: one paged space index read`)
   const reads = recorded.filter(path => path.startsWith(`${DOCS_SPACE}?`)).sort()
   assert.deepEqual(reads, [

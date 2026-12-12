@@ -10,7 +10,7 @@ import { runTicketCreateTool } from '../../src/run/pa-tools/tickets.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
 // `ticket_create` against the one input schema of creating a ticket
-// (packages/schemas/src/task-create.ts), which `POST /api/tasks` and
+// (packages/schemas/src/task-create.ts), which `POST /api/v1/tasks` and
 // `nessie_task_create` parse too. The handler used to spell its own arguments,
 // so a story's points, the route's name for an epic and a sprint were dropped
 // without a word and a cleared due date was stored as 1970. Each now reaches

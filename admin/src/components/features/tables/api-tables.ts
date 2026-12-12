@@ -14,7 +14,7 @@ import { isTablesGettingReady } from './refusals'
 // (`TableDetailResponse`), so the page that made the change shows it at once.
 // docs/plans/2026-11-17-team-databases/access-and-agents.md → "API"
 
-export const tablePath = (tableId: string): string => `/api/tables/${encodeURIComponent(tableId)}`
+export const tablePath = (tableId: string): string => `/api/v1/tables/${encodeURIComponent(tableId)}`
 const columnPath = (tableId: string, columnId: string): string =>
   `${tablePath(tableId)}/columns/${encodeURIComponent(columnId)}`
 
@@ -30,7 +30,7 @@ export const useTablesList = (enabled = true) => {
   return useQuery({
     enabled,
     queryKey: tableKeys.list,
-    queryFn: () => api.get('/api/tables', TableListResponseSchema),
+    queryFn: () => api.get('/api/v1/tables', TableListResponseSchema),
     refetchInterval: (query) => query.state.data?.database === 'creating' ? 2_000 : false,
   })
 }
@@ -66,7 +66,7 @@ export const useCreateTable = () => {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (request: TableCreateRequest) =>
-      api.post('/api/tables', request, undefined, TableDetailResponseSchema),
+      api.post('/api/v1/tables', request, undefined, TableDetailResponseSchema),
     ...GETTING_READY_RETRY,
     onSuccess: (detail) => settleDetail(client, detail),
     onSettled: () => client.invalidateQueries({ queryKey: tableKeys.list }),
@@ -192,7 +192,7 @@ export const useReorderColumns = (tableId: string) => {
 /** Deleted tables, and per live table its removed columns and deleted rows. */
 export const useTablesBin = () => {
   const api = useApiClient()
-  return useQuery({ queryKey: tableKeys.bin, queryFn: () => api.get('/api/tables/bin', TableBinResponseSchema) })
+  return useQuery({ queryKey: tableKeys.bin, queryFn: () => api.get('/api/v1/tables/bin', TableBinResponseSchema) })
 }
 
 /** Delete everything in the bin for good: a person's, asked twice in the interface. */
@@ -200,7 +200,7 @@ export const useEmptyTablesBin = () => {
   const api = useApiClient()
   const client = useQueryClient()
   return useMutation({
-    mutationFn: () => api.post('/api/tables/bin/empty'),
+    mutationFn: () => api.post('/api/v1/tables/bin/empty'),
     onSuccess: () => client.invalidateQueries({ queryKey: tableKeys.all }),
   })
 }

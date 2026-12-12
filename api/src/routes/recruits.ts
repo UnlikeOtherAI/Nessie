@@ -64,7 +64,7 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     },
   })
 
-  app.get('/api/recruits', async (request, reply) => {
+  app.get('/api/v1/agents/recruits', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     return createApiResponse(NessieRecruitsResponseSchema.parse(await listNessieRecruits(prisma, actor)))
@@ -72,7 +72,7 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
   // The pre-drawn portrait a hire in the caller's team would receive. The
   // query's style only busts caches; the team's own style decides the picture.
-  app.get('/api/recruits/:key/portrait', async (request, reply) => {
+  app.get('/api/v1/agents/recruits/:key/portrait', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
@@ -93,7 +93,7 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       .send(opened.stream)
   })
 
-  app.post('/api/recruits/:key/hire', async (request, reply) => {
+  app.post('/api/v1/agents/recruits/:key/hire', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
@@ -102,7 +102,7 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!body) return reply
     try {
       // The instruction documents that follow attribute their inference to
-      // this person, as `POST /api/agents` and a store install arrange.
+      // this person, as `POST /api/v1/agents` and a store install arrange.
       enterKnowledgeInferenceActorContext(actor)
       const hired = await hireNessieRecruit(prisma,
         { ...recruits, models: agentModelTierSourcesFor(deps, actor) }, actor, params.key)
@@ -124,7 +124,7 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
   // One access the recruit's job needs, given later or taken away, by a person
   // who could do it by hand (`setNessieRecruitAccess`). Answers the new list.
-  app.put('/api/recruits/agents/:agentId/access/:access', async (request, reply) => {
+  app.put('/api/v1/agents/recruits/agents/:agentId/access/:access', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(AccessParamsSchema, request.params, reply, 'params')
@@ -143,7 +143,7 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
   })
 
-  app.get('/api/recruits/agents/:agentId/setup', async (request, reply) => {
+  app.get('/api/v1/agents/recruits/agents/:agentId/setup', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(AgentParamsSchema, request.params, reply, 'params')

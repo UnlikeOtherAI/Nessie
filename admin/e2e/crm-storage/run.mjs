@@ -20,10 +20,10 @@ const fixture = (empty = false, mode = 'ready') => {
   const writes = []
   return { ...base, writes, respond: async (route, request) => {
     const path = new URL(request.url()).pathname
-    if (path === '/api/comms/providers') return json(route, { providers: [] })
-    if (path === '/api/accounts') return json(route, { accounts: [] })
+    if (path === '/api/v1/comms/providers') return json(route, { providers: [] })
+    if (path === '/api/v1/identity/accounts') return json(route, { accounts: [] })
     if (request.method() !== 'GET') writes.push({ path, method: request.method() })
-    if (path === '/api/comms/crm-authorities') return json(route, {
+    if (path === '/api/v1/comms/crm-authorities') return json(route, {
       catalogEntryId: base.ids.endpoint, deepCrmAvailable: true,
       teams: [{ id: base.ids.team, name: 'Support', externalOrgId: 'uoa-org',
         externalTeamId: mode === 'unbound' ? null : 'uoa-team', canConfigure: mode !== 'member' }],
@@ -31,12 +31,12 @@ const fixture = (empty = false, mode = 'ready') => {
         teamId: base.ids.team, externalOrgId: 'uoa-org', externalTeamId: 'uoa-team', provider: 'deepcrm',
         providerAccountId: null, objectType: 'person', displayNameAttribute: 'name', emailAttribute: 'emails', phoneAttribute: 'phones' }],
     })
-    if (path === '/api/integrations/products') return json(route, [{ slug: 'deep-crm', name: 'DeepCRM', surfaces: [],
+    if (path === '/api/v1/integrations/products') return json(route, [{ slug: 'deep-crm', name: 'DeepCRM', surfaces: [],
       crm: { state: 'ready', crmSettingsPath: '/comms/crm-settings', toolCount: 75, explicitCount: 28, groupCount: 8,
         health: { at: '2026-11-04T10:00:00Z', reason: null, state: 'ok' }, lastSyncedAt: '2026-11-04T10:00:00Z',
         viewer: { canConfigure: mode !== 'member', role: mode === 'member' ? 'member' : 'owner', signedIn: true } },
     }])
-    if (empty && path === '/api/comms/endpoints') return json(route, { endpoints: [], availableMailboxes: [] })
+    if (empty && path === '/api/v1/comms/endpoints') return json(route, { endpoints: [], availableMailboxes: [] })
     if (path === '/api/auth/me') return base.respond({ fulfill: (response) => {
       const body = JSON.parse(response.body)
       body.data.user.superAdmin = true

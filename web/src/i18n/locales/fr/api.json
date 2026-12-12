@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Limites de débit",
     "window": "Les limites s’appliquent par fenêtre fixe et sont imposées avant même la lecture du corps de la requête. Une requête rejetée reçoit le statut <code>429</code> avec le code <code>RATE_LIMITED</code> et un en-tête <code>Retry-After</code> exprimé en secondes.",
-    "buckets": "La plupart des compartiments sont indexés par adresse IP du client ; les compartiments sensibles aux identifiants — connexion, renouvellement, nouvelle preuve du mot de passe, écritures d’identifiants MCP — conservent en plus un compteur par compte et rejettent la requête dès que <em>l’un ou l’autre</em> seuil est atteint : ainsi, une adresse qui arrose de nombreux comptes et un compte attaqué depuis de nombreuses adresses se heurtent tous deux à un mur. La connexion est limitée par défaut à 10 tentatives par IP et à 5 par adresse e-mail toutes les dix minutes ; la publication d’un message par défaut à 60 par minute ; les écritures sous <code>/api/agents</code> à 60 par minute. Chaque seuil est configurable par déploiement : traitez donc ces valeurs comme les réglages par défaut livrés, et non comme un contrat. Les contrôles de santé et les flux temps réel sont exemptés."
+    "buckets": "La plupart des compartiments sont indexés par adresse IP du client ; les compartiments sensibles aux identifiants — connexion, renouvellement, nouvelle preuve du mot de passe, écritures d’identifiants MCP — conservent en plus un compteur par compte et rejettent la requête dès que <em>l’un ou l’autre</em> seuil est atteint : ainsi, une adresse qui arrose de nombreux comptes et un compte attaqué depuis de nombreuses adresses se heurtent tous deux à un mur. La connexion est limitée par défaut à 10 tentatives par IP et à 5 par adresse e-mail toutes les dix minutes ; la publication d’un message par défaut à 60 par minute ; les écritures sous <code>/api/v1/agents</code> à 60 par minute. Chaque seuil est configurable par déploiement : traitez donc ces valeurs comme les réglages par défaut livrés, et non comme un contrat. Les contrôles de santé et les flux temps réel sont exemptés."
   },
   "realtime": {
     "heading": "Temps réel",
     "intro": "Interroger une liste en boucle n’est pas la bonne façon de suivre une conversation. Trois points de terminaison de diffusion existent à la place :",
-    "events": "<code>GET /api/events/stream</code> — événements envoyés par le serveur pour tout ce que la personne connectée peut voir.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — événements envoyés par le serveur pour un seul fil. Il respecte <code>Last-Event-ID</code> : une reconnexion reprend au lieu de recommencer.",
-    "activity": "<code>GET /api/activity</code> — une WebSocket qui transporte le fil d’activité.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — événements envoyés par le serveur pour tout ce que la personne connectée peut voir.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — événements envoyés par le serveur pour un seul fil. Il respecte <code>Last-Event-ID</code> : une reconnexion reprend au lieu de recommencer.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — une WebSocket qui transporte le fil d’activité.",
     "token": "Les navigateurs ne peuvent pas définir d’en-têtes lors de la poignée de main WebSocket ; la route WebSocket accepte donc aussi le jeton d’accès sous forme de paramètre de requête <code>?token=</code>. C’est le seul endroit où un jeton doit figurer dans une URL ; toutes les autres routes acceptent l’en-tête."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Un message doit comporter soit du <code>content</code>, soit au moins une pièce jointe téléversée. Envoyez une <code>Idempotency-Key</code> : une requête relancée aboutit alors au message créé par la première tentative, au lieu d’en publier une deuxième copie.",
       "created": "Un nouveau message donne <code>201</code> :",
       "replay": "Une relecture avec la même clé d’idempotence répond <code>200</code> avec le message d’origine et un tableau <code>pendingAgentInvites</code> vide, car la première tentative a déjà effectué les alertes et l’envoi que ce tableau décrit.",
-      "refusals": "Deux refus de cette route méritent un traitement explicite. Un contenu qui dépasse la limite de longueur du chat donne <code>413 MESSAGE_TOO_LARGE</code>, et la bonne réponse consiste à téléverser le texte sous forme de fichier. Un contenu qui ressemble structurellement à un identifiant donne <code>422 SECRET_INTERCEPTED</code> : le serveur refuse avant que le message ne soit enregistré, envoyé ou journalisé, et l’identifiant doit être placé dans <code>/api/secrets</code>."
+      "refusals": "Deux refus de cette route méritent un traitement explicite. Un contenu qui dépasse la limite de longueur du chat donne <code>413 MESSAGE_TOO_LARGE</code>, et la bonne réponse consiste à téléverser le texte sous forme de fichier. Un contenu qui ressemble structurellement à un identifiant donne <code>422 SECRET_INTERCEPTED</code> : le serveur refuse avant que le message ne soit enregistré, envoyé ou journalisé, et l’identifiant doit être placé dans <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

@@ -17,7 +17,7 @@ export const sidebarConversationsInfiniteQueryOptions = (
   queryFn: ({ pageParam }): Promise<SummaryPage> => {
     const search = new URLSearchParams({ channelId, limit: String(pageSize) })
     if (pageParam) search.set('cursor', pageParam)
-    return apiClient.getPage(`/api/agents/${encodeURIComponent(agentId)}/conversation-summaries?${search}`, AgentConversationSummarySchema.array())
+    return apiClient.getPage(`/api/v1/agents/${encodeURIComponent(agentId)}/conversation-summaries?${search}`, AgentConversationSummarySchema.array())
   },
 })
 

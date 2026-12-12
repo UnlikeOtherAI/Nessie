@@ -112,12 +112,12 @@ export class ChatSession {
   get(path: string) { return this.request(path, 'GET') }
   async directMessagePath(userId: string): Promise<string> {
     if (!uuid.test(userId)) throw new Error()
-    const channel: Row | null = await this.request('/api/dm/' + encodeURIComponent(userId), 'POST', {})
+    const channel: Row | null = await this.request('/api/v1/messaging/dm/' + encodeURIComponent(userId), 'POST', {})
     if (typeof channel?.id !== 'string' || !uuid.test(channel.id)) throw new Error()
     return '/channels/' + encodeURIComponent(channel.id)
   }
   async upload(file: { uri: string; name: string; mimeType: string }) {
-    const value = await this.perform({ ...file, path: '/api/uploads', kind: 'upload', method: 'POST' })
+    const value = await this.perform({ ...file, path: '/api/v1/knowledge/uploads', kind: 'upload', method: 'POST' })
     return JSON.parse(value).data
   }
   async download(path: string, name: string, mimeType?: string, disposition: 'preview' | 'open' = 'preview') {
@@ -176,11 +176,11 @@ export class ChatSession {
   }
   stream(thread: string, after: string, receive: (event: string, cursor: string, data: unknown) => void,
     signal: AbortSignal) {
-    return this.eventStream('/api/threads/' + encodeURIComponent(thread) + '/stream', after, receive, signal)
+    return this.eventStream('/api/v1/messaging/threads/' + encodeURIComponent(thread) + '/stream', after, receive, signal)
   }
   channelEvents(after: string, receive: (event: string, cursor: string, data: unknown) => void,
     signal: AbortSignal) {
-    return this.eventStream('/api/events/stream', after, receive, signal)
+    return this.eventStream('/api/v1/messaging/events/stream', after, receive, signal)
   }
   private async eventStream(path: string, after: string,
     receive: (event: string, cursor: string, data: unknown) => void,

@@ -28,7 +28,7 @@ const inviteMetadata = (
  * organisation would create a row nobody could ever see. The invitation's own
  * organisation travels in the metadata (`organizationId`) and is
  * what the switcher, bell and `/alerts` name on the row; acceptance posts that
- * organisation to `/api/team/invitations/:inviteId/accept`, which never reads
+ * organisation to `/api/v1/identity/team/invitations/:inviteId/accept`, which never reads
  * the session's active organisation.
  *
  * This is product-owned attention state containing stable references only.

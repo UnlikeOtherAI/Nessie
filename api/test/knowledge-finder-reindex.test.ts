@@ -137,7 +137,7 @@ dbTest('reindex retries an exhausted job and refuses what it cannot help', async
 
   const reindex = (pageId: string) => app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/pages/${pageId}/reindex`,
+    url: `/api/v1/knowledge/pages/${pageId}/reindex`,
   })
 
   // A folder has nothing to index, and an image never will be searchable.
@@ -168,12 +168,12 @@ dbTest('reindex retries an exhausted job and refuses what it cannot help', async
   assert.equal(jobs[1]?.idempotencyKey.endsWith(':retry:4'), true, jobs[1]?.idempotencyKey)
   assert.equal(jobs[1]?.status, 'pending')
   assert.equal(jobs[1]?.topic, DOCUMENT_INDEX_TOPIC)
-  const contentPath = `/api/knowledge-base/pages/${notes.id}/versions/${notesVersionId}/contents`
+  const contentPath = `/api/v1/knowledge/pages/${notes.id}/versions/${notesVersionId}/contents`
   const preview = await app.inject({ method: 'GET', url: contentPath })
   assert.equal(preview.statusCode, 200, preview.body)
   assert.equal(preview.json().data.status, 'queued')
   const missing = await app.inject({ method: 'GET', url:
-    `/api/knowledge-base/pages/${notes.id}/versions/${randomUUID()}/contents` })
+    `/api/v1/knowledge/pages/${notes.id}/versions/${randomUUID()}/contents` })
   assert.equal(missing.statusCode, 404, missing.body)
   const otherTeam = actorContext.tenant.teamId
   actorContext.tenant.teamId = randomUUID() as typeof otherTeam

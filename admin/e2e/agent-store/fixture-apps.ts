@@ -129,7 +129,7 @@ const ORDER: AppCategory[] = ['communication', 'files_documents', 'development',
 let recoveredAccount = false
 
 export const answerAppReconnect = (path: string) => {
-  if (path !== `/api/app-connections/${id(999)}/reconnect`) return null
+  if (path !== `/api/v1/integrations/app-connections/${id(999)}/reconnect`) return null
   recoveredAccount = true
   return { status: 'connected', connectionId: id(999) }
 }
@@ -176,7 +176,7 @@ const counted = (apps: readonly AppSummaryRecord[]): AppListResponse['categories
     }))
     .filter((entry) => entry.count > 0)
 
-/** `GET /api/apps` as the store's server answers it: narrowed and counted there, never here. */
+/** `GET /api/v1/integrations/apps` as the store's server answers it: narrowed and counted there, never here. */
 export const answerApps = (search: URLSearchParams): AppListResponse => {
   const query = (search.get('query') ?? '').trim().toLowerCase()
   const category = search.get('category') as AppCategory | null

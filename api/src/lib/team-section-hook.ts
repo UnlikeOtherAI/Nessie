@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { allowedTeamSections, type ConfigurableTeamSection } from '@nessie/schemas'
 import { canUseTeamSection, readTeamSectionPolicy } from '@nessie/db'
+import { apiResourceTemplate } from './api-resource.js'
 import { sendApiError } from './api.js'
 
 // Classify the registered template after routing, including parameterised detail and mutation routes.
@@ -22,7 +23,8 @@ const resources: Record<ConfigurableTeamSection, readonly string[]> = {
 const resourceSections = new Map(Object.entries(resources).flatMap(([section, names]) =>
   names.map(name => [name, section as ConfigurableTeamSection] as const)))
 
-export const sectionForApiRoute = (template: string, method = 'GET') => {
+export const sectionForApiRoute = (url: string, method = 'GET') => {
+  const template = apiResourceTemplate(url)
   const [, prefix, resource] = template.split('/')
   if (prefix !== 'api') return undefined
   if (resource === 'executors' && /\/(?:coding-sessions?|t3)(?:[-/]|$)/.test(template)) return 'dev'
@@ -47,7 +49,7 @@ export function registerTeamSectionHook(app: FastifyInstance, prisma: PrismaClie
     const section = sectionForApiRoute(template, request.method)
     const actor = request.actorContext
     if (!section || !actor || reply.sent) return
-    const clientFinance = template.startsWith('/api/finance/clients')
+    const clientFinance = template.startsWith('/api/v1/finance/clients')
     if (clientFinance) {
       const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
       const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId

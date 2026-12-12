@@ -23,7 +23,7 @@ export const installTransport = async (context) => {
     state.curation.candidate.reviewCurrent = true
     state.curation.candidate.canApply = result === 'clean'
   }
-  await context.route('**/api/apps**', async (route) => {
+  await context.route('**/api/v1/integrations/apps**', async (route) => {
     const request = route.request(), url = new URL(request.url()), path = url.pathname
     const method = request.method(), body = request.postDataJSON()
     const send = (data) => route.fulfill({ json: { data } })
@@ -55,8 +55,8 @@ export const installTransport = async (context) => {
         canApply: !check && JSON.stringify(next) === JSON.stringify(state.curation.fields) }
       return send(state.curation)
     }
-    if (path === `/api/apps/${state.app.slug}`) return send({ ...state.app, canCurate: state.superAdmin })
-    if (path === '/api/apps') return send({ items: [state.app], categories: [], total: 1, hasMore: false, nextOffset: null })
+    if (path === `/api/v1/integrations/apps/${state.app.slug}`) return send({ ...state.app, canCurate: state.superAdmin })
+    if (path === '/api/v1/integrations/apps') return send({ items: [state.app], categories: [], total: 1, hasMore: false, nextOffset: null })
     return error(404)
   })
   return state

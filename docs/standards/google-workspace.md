@@ -208,8 +208,8 @@ installation offers only the capabilities its operator has approved:
   unapproved capability with `CAPABILITY_NOT_APPROVED` before an account is
   read (`packages/team-admin/src/comms-account-selection.ts`), and the worker
   answers in words with no card, because there is nothing to connect or grant.
-  `POST /api/comms/connections/google/start` refuses one with 400
-  `CAPABILITY_NOT_APPROVED`, and `GET /api/comms/providers` publishes the list
+  `POST /api/v1/comms/connections/google/start` refuses one with 400
+  `CAPABILITY_NOT_APPROVED`, and `GET /api/v1/comms/providers` publishes the list
   (`approvedCapabilities`).
 - **Shown** by the shared `CapabilityPicker` and an account's Permissions: an
   unapproved capability reads **Not available yet** with one sentence that the

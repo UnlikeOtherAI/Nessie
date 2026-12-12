@@ -27,7 +27,7 @@ export const useWikilinkSuggestions = (query: string, enabled: boolean) => {
   return useApiQuery<KnowledgeSearchHit[]>({
     enabled: enabled && trimmed.length > 0,
     queryFn: (api) =>
-      api.post<KnowledgeSearchHit[]>('/api/knowledge-base/search', {
+      api.post<KnowledgeSearchHit[]>('/api/v1/knowledge/search', {
         query: trimmed,
         mode: 'keyword',
         limit: WIKILINK_SUGGESTION_LIMIT,

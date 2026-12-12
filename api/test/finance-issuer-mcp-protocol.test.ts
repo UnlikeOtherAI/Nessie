@@ -60,7 +60,7 @@ test('paired issuer and series approval retains the exact native operation over 
   assert.equal(proposal.status, 'pending')
   assert.equal(new URL(opened.value.page, f.adminOrigin).searchParams.get('proposal'), proposal.id)
   assert.deepEqual((await propose(intent)).value.proposal, proposal)
-  const list = await f.person('GET', '/api/finance/native/issuer/proposals')
+  const list = await f.person('GET', '/api/v1/finance/native/issuer/proposals')
   assert.equal(list.status, 200)
   assert.deepEqual(list.body?.data, [proposal])
   const verify = (action: string, key: string) => run('operation_get', { mode: 'native', ledgerId: f.ledgerId, key, action })
@@ -75,7 +75,7 @@ test('paired issuer and series approval retains the exact native operation over 
   assert.equal(crossed.error, true)
   assert.equal(crossed.value.canonical, undefined)
   const decide = (id: string, intentHash: string, decision = 'approved') =>
-    f.person('POST', `/api/finance/proposals/${id}/decision`, { decision, intentHash })
+    f.person('POST', `/api/v1/finance/proposals/${id}/decision`, { decision, intentHash })
   assert.equal((await verify(intent.action, intent.command.key)).value.receipt, null)
   const accepted = await decide(proposal.id, proposal.intentHash)
   assert.equal(accepted.status, 200, JSON.stringify(accepted.body))

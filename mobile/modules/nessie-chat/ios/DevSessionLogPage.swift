@@ -18,7 +18,7 @@ struct DevSessionLogPage: View {
   @State private var olderPending = false
   @State private var olderFailed = false
 
-  private var path: String { "/api/dev/sessions/" + ClientsLink.segment(sessionID) + "/log" }
+  private var path: String { "/api/v1/executors/dev/sessions/" + ClientsLink.segment(sessionID) + "/log" }
 
   var body: some View {
     List {

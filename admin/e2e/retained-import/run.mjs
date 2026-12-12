@@ -57,7 +57,7 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no page overflow')
     // A transport outage must remove cached approval controls. No canned
     // successful source data is installed; recovery reads the real server again.
-    const pattern = `**/api/retained-t3-import${statusPath}`
+    const pattern = `**/api/v1/executors/retained-t3-import${statusPath}`
     await page.route(pattern, route => route.abort('failed'))
     await page.getByRole('dialog').getByRole('button', { name: 'Refresh status', exact: true }).click()
     await page.getByRole('dialog').getByText('Retained history is unavailable.', { exact: false }).waitFor()

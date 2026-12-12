@@ -7,7 +7,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
 export const registerExecutorMonitorRoute = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/executors/:executorId/monitor', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/monitor', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(z.object({ executorId: z.string().uuid() }).strict(), request.params, reply)

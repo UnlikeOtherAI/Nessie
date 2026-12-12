@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -20,7 +21,7 @@ const ReleaseResourceLockBodySchema = z.object({
 export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-  app.get('/api/resource-locks', async (request, reply) => {
+  app.get('/api/v1/workflows/resource-locks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -29,14 +30,14 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
-    const query = request.query as { agentId?: string }
+    const query = scalarQuery.parse(request.query)
     const locks = await listResourceLocks(prisma, actorContext.tenant.organizationId, {
       ...query, teamId: selectedTeamIdOf(actorContext.tenant),
     })
     return createApiResponse(ResourceLockRecordSchema.array().parse(locks))
   })
 
-  app.post('/api/resource-locks/acquire', async (request, reply) => {
+  app.post('/api/v1/workflows/resource-locks/acquire', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -68,7 +69,7 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
     return reply.code(201).send(createApiResponse(ResourceLockRecordSchema.parse(lock)))
   })
 
-  app.post('/api/resource-locks/:lockId/release', async (request, reply) => {
+  app.post('/api/v1/workflows/resource-locks/:lockId/release', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -77,7 +78,7 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
-    const { lockId } = request.params as { lockId: string }
+    const { lockId } = routeParams(request.params, 'lockId')
     // The holder is named, not inferred. A lock belongs to the agent that
     // acquired it; the organisation alone is not an entitlement to drop it.
     const body = parseInput(ReleaseResourceLockBodySchema, request.body, reply)

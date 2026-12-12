@@ -113,7 +113,7 @@ const pend = async (
   return message.id
 }
 
-// What a person typed into a run's thought process (`POST /api/runs/:runId/steer`).
+// What a person typed into a run's thought process (`POST /api/v1/agents/runs/:runId/steer`).
 const thoughtSteer = async (
   prisma: PrismaClient,
   input: { content: string; createdAt?: Date; runId: string; userId: string },

@@ -18,7 +18,7 @@ try {
     const { context, page } = await createCommsPage(browser, fixture, width, 1000)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
-    await context.route('**/api/comms/crm-records/**', (route) => route.fulfill({
+    await context.route('**/api/v1/comms/crm-records/**', (route) => route.fulfill({
       status: 403, contentType: 'application/json', body: JSON.stringify({ error: {
         code: 'ACCESS_DENIED', message: 'The fixture deliberately denies this provider record.',
       } }),

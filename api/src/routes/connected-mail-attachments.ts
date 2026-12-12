@@ -83,7 +83,7 @@ export const registerConnectedMailAttachmentRoutes = (
   const knowledgeAccess = createKnowledgeAccess(deps)
 
   app.post(
-    '/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex/save-to-docs',
+    '/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex/save-to-docs',
     async (request, reply) => {
       const resolved = actor(request, reply)
       if (!resolved || !requireMutation(request, reply)) return reply
@@ -166,7 +166,7 @@ export const registerConnectedMailAttachmentRoutes = (
   )
 
   app.get(
-    '/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments.zip',
+    '/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments.zip',
     async (request, reply) => {
       const resolved = actor(request, reply)
       if (!resolved) return reply

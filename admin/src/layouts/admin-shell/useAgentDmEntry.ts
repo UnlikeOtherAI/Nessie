@@ -39,7 +39,7 @@ export const useAgentDmEntry = (input: {
     }
     // The preference belongs to this reader and may have changed in another
     // viewport. Read it now instead of trusting the menu's prior channels list.
-    apiClient.get('/api/channels', ChannelRecordSchema.array()).then(
+    apiClient.get('/api/v1/messaging/channels', ChannelRecordSchema.array()).then(
       (channels) => {
         if (pressRef.current !== press || locationKeyRef.current !== originKey) return
         if (channels.find((channel) => channel.id === channelId)?.startWithLatestConversation !== true) {

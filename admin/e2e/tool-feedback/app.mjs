@@ -20,34 +20,34 @@ export const verifyApp = async (directory) => {
       })
       let superAdmin = true
       const reads = []
-      await context.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+      await context.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         let data = undefined
-        if (['/api/projects','/api/teams','/api/channels','/api/agents','/api/users','/api/favorites','/api/presence','/api/agents/all','/api/integrations/products','/api/workflow-runs','/api/auth/providers','/api/auth/accounts','/api/alerts','/api/mcp/tools'].includes(path)) data = []
+        if (['/api/v1/tasks/projects','/api/v1/identity/teams','/api/v1/messaging/channels','/api/v1/agents','/api/v1/identity/users','/api/v1/messaging/favorites','/api/v1/identity/presence','/api/v1/agents/all','/api/v1/integrations/products','/api/v1/workflows/workflow-runs','/api/auth/providers','/api/auth/accounts','/api/v1/messaging/alerts','/api/v1/integrations/mcp/tools'].includes(path)) data = []
         if (path === '/api/auth/accounts') data = {accounts: []}
-        if (path === '/api/news') data = { articles: [], unreadCount: 0, notificationsMuted: false }
-        if (path === '/api/announcements/banner' || path === '/api/personal-assistant') data = null
-        if (path.startsWith('/api/users/') && path.endsWith('/avatar')) return route.fulfill({status:204})
+        if (path === '/api/v1/billing-platform/news') data = { articles: [], unreadCount: 0, notificationsMuted: false }
+        if (path === '/api/v1/billing-platform/announcements/banner' || path === '/api/v1/messaging/personal-assistant') data = null
+        if (path.startsWith('/api/v1/identity/users/') && path.endsWith('/avatar')) return route.fulfill({status:204})
         if (path === '/api/auth/me' || path === '/api/auth/me/preferences') data = {
           auth: { providerId: 'local', providerType: 'local-bootstrap', autoRedirectToSso: false },
           context: { bootstrapMode: false, organizationId: id(2), teamId: id(3), projectId: null, channelId: null },
           session: { issuedAt: '2026-10-12T00:00:00Z', sessionId: id(9) },
           user: { id: id(5), displayName: 'Fixture', email: 'fixture@example.test', roleIds: ['owner'], superAdmin },
         }
-        if (path === '/api/organizations/current') data = { id: id(2), name: 'Fixture',
+        if (path === '/api/v1/identity/organizations/current') data = { id: id(2), name: 'Fixture',
           administration: { status: 'allowed' }, settings: {} }
         if (path === '/api/hosts/resolve') data = null
-        if (path === '/api/alerts/summary') data = { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
-        if (path === '/api/direct-messages/unread') data = { items: [] }
-        if (path === '/api/threads/activity') data = { items: [], hasMore: false, nextCursor: null, unreadTotal: 0 }
-        if (path === '/api/themes') data = { themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'dark', canManageOrganization: false, canManageTeam: false }
-        if (['/api/presence/heartbeat','/api/push-surfaces/heartbeat'].includes(path)) data = {}
-        if (path === '/api/alerts/presence') data = []
-        if (path === '/api/events/stream') return route.fulfill({body:'',contentType:'text/event-stream'})
-        if (path === '/api/billing/capability') data = { canManageBilling: false }
-        if (path === '/api/ops/tool-feedback') { reads.push(path); data = { reports: [report], total: 1, semanticAvailable: true } }
-        if (path === `/api/ops/tool-feedback/${report.id}`) { reads.push(path); data = report }
+        if (path === '/api/v1/messaging/alerts/summary') data = { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
+        if (path === '/api/v1/messaging/direct-messages/unread') data = { items: [] }
+        if (path === '/api/v1/messaging/threads/activity') data = { items: [], hasMore: false, nextCursor: null, unreadTotal: 0 }
+        if (path === '/api/v1/identity/themes') data = { themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'dark', canManageOrganization: false, canManageTeam: false }
+        if (['/api/v1/identity/presence/heartbeat','/api/v1/identity/push-surfaces/heartbeat'].includes(path)) data = {}
+        if (path === '/api/v1/messaging/alerts/presence') data = []
+        if (path === '/api/v1/messaging/events/stream') return route.fulfill({body:'',contentType:'text/event-stream'})
+        if (path === '/api/v1/billing-platform/billing/capability') data = { canManageBilling: false }
+        if (path === '/api/v1/billing-platform/ops/tool-feedback') { reads.push(path); data = { reports: [report], total: 1, semanticAvailable: true } }
+        if (path === `/api/v1/billing-platform/ops/tool-feedback/${report.id}`) { reads.push(path); data = report }
         if (data === undefined) { console.log('Unmatched shell request',route.request().method(),path); return route.fulfill({status:404,json:{error:{code:'NOT_IN_FIXTURE',message:'Endpoint outside this evaluation'}}}) }
         await route.fulfill({ json: { data } })
       })

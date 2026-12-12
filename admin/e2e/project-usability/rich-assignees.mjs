@@ -98,9 +98,9 @@ const installFixture = async ({ board, page, projectId, viewer }) => {
       contentType: 'image/svg+xml',
     })
   }
-  const assigneesPath = '**/api/tasks/assignees'
-  const tasksPath = `**/api/projects/${projectId}/boards/${board.id}/tasks`
-  const avatarsPath = '**/api/users/*/avatar'
+  const assigneesPath = '**/api/v1/tasks/assignees'
+  const tasksPath = `**/api/v1/tasks/projects/${projectId}/boards/${board.id}/tasks`
+  const avatarsPath = '**/api/v1/identity/users/*/avatar'
   await context.route(assigneesPath, assigneesRoute)
   await context.route(tasksPath, tasksRoute)
   await context.route(avatarsPath, avatarsRoute)

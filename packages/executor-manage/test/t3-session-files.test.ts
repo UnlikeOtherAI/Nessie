@@ -43,7 +43,7 @@ test('unbound signed transport refuses without reading bytes or treating metadat
 
 test('resource handles cannot become absolute-path or arbitrary-URL tunnels', () => {
   assert.equal(sessionFileResourcePath(address, 'a'.repeat(32)),
-    `/api/executors/${address.executorId}/coding-sessions/${address.sessionId}/files/resources/${'a'.repeat(32)}`)
+    `/api/v1/executors/${address.executorId}/coding-sessions/${address.sessionId}/files/resources/${'a'.repeat(32)}`)
   for (const value of ['../private', 'C:\\secrets', 'https://untrusted.invalid/file', '%2e%2e', 'a'.repeat(257)]) {
     assert.throws(() => sessionFileResourcePath(address, value), SessionFilesError)
   }

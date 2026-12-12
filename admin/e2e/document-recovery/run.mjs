@@ -21,24 +21,24 @@ try {
   const spaceId = created.documents.space.id
   const form = new FormData()
   form.set('file', new Blob([markdown], { type: 'text/markdown' }), filename)
-  const upload = await fetch(`${API_URL}/api/knowledge-base/spaces/${spaceId}/files`, {
+  const upload = await fetch(`${API_URL}/api/v1/knowledge/spaces/${spaceId}/files`, {
     method: 'POST', headers: { authorization: `Bearer ${seed.token}` }, body: form,
   })
   assert.equal(upload.status, 201)
   saved = (await upload.json()).data
-  saved = await call(`/api/knowledge-base/pages/${saved.id}/publish`, {
+  saved = await call(`/api/v1/knowledge/pages/${saved.id}/publish`, {
     body: { expectedVersionId: saved.latestVersion.id }, method: 'POST', token: seed.token,
   })
   assert.equal(saved.status, 'published')
   const canonical = `/knowledge-base/spaces/${spaceId}?pageId=${saved.id}`
   const previousLink = `/knowledge-base/pages/${saved.id}`
-  const bytes = await fetch(`${API_URL}/api/knowledge-base/pages/${saved.id}/versions/${saved.publishedVersionId}/download`, {
+  const bytes = await fetch(`${API_URL}/api/v1/knowledge/pages/${saved.id}/versions/${saved.publishedVersionId}/download`, {
     headers: { authorization: `Bearer ${seed.token}` },
   })
   assert.equal(bytes.status, 200)
   assert.equal(await bytes.text(), markdown)
   assert.equal(decodeURIComponent(bytes.headers.get('content-disposition').split("filename*=UTF-8''")[1]), filename)
-  const sent = await call(`/api/threads/${seed.channels[0].defaultThreadId}/messages`, {
+  const sent = await call(`/api/v1/messaging/threads/${seed.channels[0].defaultThreadId}/messages`, {
     body: { content: `[Open saved research](${canonical})` }, method: 'POST', token: seed.token,
   })
   message = sent.message
@@ -91,9 +91,9 @@ try {
   try {
     await browser?.close()
     const paths = [
-      message && `/api/threads/${seed.channels[0].defaultThreadId}/messages/${message.id}`,
-      saved && `/api/knowledge-base/pages/${saved.id}`,
-      created && `/api/agents/${created.agent.id}`,
+      message && `/api/v1/messaging/threads/${seed.channels[0].defaultThreadId}/messages/${message.id}`,
+      saved && `/api/v1/knowledge/pages/${saved.id}`,
+      created && `/api/v1/agents/${created.agent.id}`,
     ].filter(Boolean)
     const cleanupErrors = []
     for (const path of paths) {

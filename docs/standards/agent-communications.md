@@ -28,7 +28,7 @@ retained source permissions. An administrator does not bypass a private
 conversation's audience. A cursor grants nothing. Revocation applies again on
 the next read, including a direct link previously opened by the person.
 
-Opening a private agent through `POST /api/channels/conversations` consumes
+Opening a private agent through `POST /api/v1/messaging/channels/conversations` consumes
 the original request actor through `prepareAgentEntitlementScope`, just as
 the Agents list does. Its owner resolves the existing home inside the selected
 team, including immediately after creation. UOA-bound ownership never depends
@@ -46,7 +46,7 @@ repeats the selected-team, room, participation and explicit search predicates;
 the requested and foreign agents' visibility is checked again before returning
 metadata. Candidate keys never preserve access revoked between those reads.
 
-The old `/api/mailbox` read, claim and deliver routes retain their administrative
+The old `/api/v1/comms/mailbox` read, claim and deliver routes retain their administrative
 gate and also apply conversation, selected-team and source access. Unbound or
 malformed records fail closed.
 
@@ -137,7 +137,7 @@ saved authorizer cannot acquire somebody's personal access.
   make private material public.
 - `message_search`, `team_search` and `authored_message_search` admit the
   threads `message_history` admits, each inside its own reach, and so do a
-  person's `GET /api/search` and the in-channel search. The rule's answer (the
+  person's `GET /api/v1/messaging/search` and the in-channel search. The rule's answer (the
   rooms, whether a room's own threads count, the readable agents'
   conversations and the readable mailboxes' mail) goes into every candidate
   query of the shared message search (`createMessageSearchGenerator`): the

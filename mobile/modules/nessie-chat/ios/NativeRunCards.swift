@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Continue (`metadata.runStop`) and Restart (`metadata.runRestart`) under a run's stop notice.
-/// Both are one press on `POST /api/runs/:runId/{continue|restart}`; the API says why it refuses.
+/// Both are one press on `POST /api/v1/agents/runs/:runId/{continue|restart}`; the API says why it refuses.
 struct NativeRunActionCard: View {
   enum Kind { case continueRun, restartRun }
   let api: ChatAPI
@@ -32,7 +32,7 @@ struct NativeRunActionCard: View {
     Task {
       defer { busy = false }
       do {
-        try await api.get("/api/runs/" + run + (kind == .continueRun ? "/continue" : "/restart"), "POST", [:])
+        try await api.get("/api/v1/agents/runs/" + run + (kind == .continueRun ? "/continue" : "/restart"), "POST", [:])
         done = true
         changed()
       } catch {

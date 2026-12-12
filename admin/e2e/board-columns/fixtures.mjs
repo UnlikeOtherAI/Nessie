@@ -51,10 +51,10 @@ export const createBoardSettingsFixtures = (connected = false) => {
       user: { displayName: 'Alex Example', email: 'alex@example.test', id: ids.user,
         roleIds: ['owner'], preferences: { theme: 'sandstone' } },
     })
-    if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
+    if (path === '/api/v1/identity/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'sandstone', canManageOrganization: true, canManageTeam: true })
-    if (path === `/api/projects/${ids.project}/boards`) return json([{ ...board, columns: ordered(board.columns) }])
-    if (path === `/api/projects/${ids.project}/boards/${board.id}/sharing`) {
+    if (path === `/api/v1/tasks/projects/${ids.project}/boards`) return json([{ ...board, columns: ordered(board.columns) }])
+    if (path === `/api/v1/tasks/projects/${ids.project}/boards/${board.id}/sharing`) {
       if (method === 'GET') return json({ teams: sharingTeams, canEdit: true })
       const { teamId, organizationId, access, previousAccess } = request.postDataJSON()
       const target = sharingTeams.find(team => team.teamId === teamId && team.organizationId === organizationId)
@@ -62,7 +62,7 @@ export const createBoardSettingsFixtures = (connected = false) => {
       target.access = access
       return json({ ok: true })
     }
-    if (path === `/api/projects/${ids.project}/sources`) return json(sources)
+    if (path === `/api/v1/tasks/projects/${ids.project}/sources`) return json(sources)
     const column = board.columns.find(item => path.endsWith(`/columns/${item.id}`))
     const type = types.find(item => path.endsWith(`/types/${item.id}`))
     if (method === 'PATCH' && (column || type)) {

@@ -24,7 +24,7 @@ const state = (person: Person) => {
 export function useTime(own: boolean, params: URLSearchParams, enabled = true) {
   const api = useApiClient(),
     admission = useFinancePageAdmission()
-  const endpoint = own ? '/api/finance/me/time' : '/api/finance/payroll/time'
+  const endpoint = own ? '/api/v1/finance/me/time' : '/api/v1/finance/payroll/time'
   const filters = new URLSearchParams()
   for (const key of ['period', 'person', 'department'])
     if (params.has(key)) filters.set(key, params.get(key)!)

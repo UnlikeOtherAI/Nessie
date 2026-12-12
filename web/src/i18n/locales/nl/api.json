@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Snelheidslimieten",
     "window": "Limieten gelden per vast venster en worden afgedwongen voordat de requestbody zelfs wordt gelezen. Een afgewezen verzoek is <code>429</code> met de code <code>RATE_LIMITED</code> en een header <code>Retry-After</code> in seconden.",
-    "buckets": "De meeste buckets zijn gekoppeld aan het client-IP; de gevoelige voor inloggegevens — aanmelden, verlengen, wachtwoord opnieuw bewijzen, schrijfacties op MCP-credentials — houden daarnaast een teller per account bij en wijzen af wanneer <em>een van beide</em> wordt bereikt, zodat zowel één adres dat veel accounts bespeelt als één account dat vanaf veel adressen wordt aangevallen tegen een muur oploopt. Aanmelden staat standaard op 10 pogingen per IP en 5 per e-mailadres per tien minuten; een bericht plaatsen op 60 per minuut; schrijfacties onder <code>/api/agents</code> op 60 per minuut. Elke drempel is per implementatie instelbaar, dus behandel deze als de standaardwaarden die bij de levering zijn meegegeven, niet als een contract. Gezondheidscontroles en de realtime-streams zijn vrijgesteld."
+    "buckets": "De meeste buckets zijn gekoppeld aan het client-IP; de gevoelige voor inloggegevens — aanmelden, verlengen, wachtwoord opnieuw bewijzen, schrijfacties op MCP-credentials — houden daarnaast een teller per account bij en wijzen af wanneer <em>een van beide</em> wordt bereikt, zodat zowel één adres dat veel accounts bespeelt als één account dat vanaf veel adressen wordt aangevallen tegen een muur oploopt. Aanmelden staat standaard op 10 pogingen per IP en 5 per e-mailadres per tien minuten; een bericht plaatsen op 60 per minuut; schrijfacties onder <code>/api/v1/agents</code> op 60 per minuut. Elke drempel is per implementatie instelbaar, dus behandel deze als de standaardwaarden die bij de levering zijn meegegeven, niet als een contract. Gezondheidscontroles en de realtime-streams zijn vrijgesteld."
   },
   "realtime": {
     "heading": "Realtime",
     "intro": "Een lijst pollen is de verkeerde manier om een gesprek te volgen. Er bestaan in plaats daarvan drie streamingendpoints:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events voor alles wat de ingelogde persoon kan zien.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events voor één thread. Het respecteert <code>Last-Event-ID</code>, zodat een herverbinding hervat in plaats van opnieuw begint.",
-    "activity": "<code>GET /api/activity</code> — een WebSocket die de activiteitenfeed draagt.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events voor alles wat de ingelogde persoon kan zien.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events voor één thread. Het respecteert <code>Last-Event-ID</code>, zodat een herverbinding hervat in plaats van opnieuw begint.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — een WebSocket die de activiteitenfeed draagt.",
     "token": "Browsers kunnen geen headers instellen bij een WebSocket-handshake, daarom accepteert de WebSocket-route het toegangstoken ook als queryparameter <code>?token=</code>. Dat is de enige plek waar een token in een URL hoort; elke andere route neemt de header."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Een bericht heeft ofwel wat <code>content</code> nodig of minstens één geüploade bijlage. Stuur een <code>Idempotency-Key</code> mee, dan wordt een herhaald verzoek opgelost naar het bericht dat de eerste poging maakte, in plaats van een tweede exemplaar te plaatsen.",
       "created": "Een nieuw bericht is <code>201</code>:",
       "replay": "Een herhaling met dezelfde idempotentiesleutel antwoordt <code>200</code> met het oorspronkelijke bericht en een lege <code>pendingAgentInvites</code>, omdat de eerste poging de meldingen en verzending die de array beschrijft al heeft gedaan.",
-      "refusals": "Twee weigeringen op deze route verdienen expliciete afhandeling. Inhoud die de lengtelimiet van de chat overschrijdt, is <code>413 MESSAGE_TOO_LARGE</code>, en het juiste antwoord is de tekst als bestand uploaden. Inhoud die structureel op een credential lijkt, is <code>422 SECRET_INTERCEPTED</code> — de server weigert vóórdat het bericht wordt opgeslagen, verzonden of gelogd, en het credential hoort in <code>/api/secrets</code>."
+      "refusals": "Twee weigeringen op deze route verdienen expliciete afhandeling. Inhoud die de lengtelimiet van de chat overschrijdt, is <code>413 MESSAGE_TOO_LARGE</code>, en het juiste antwoord is de tekst als bestand uploaden. Inhoud die structureel op een credential lijkt, is <code>422 SECRET_INTERCEPTED</code> — de server weigert vóórdat het bericht wordt opgeslagen, verzonden of gelogd, en het credential hoort in <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

@@ -66,7 +66,7 @@ export const parseListingCounts = (value: unknown): AgentListingCounts => AgentL
 
 /** The listing's picture, served under the listing's own visibility. */
 export const listingAvatarPath = (slug: string): string =>
-  `/api/agent-store/listings/${encodeURIComponent(slug)}/avatar`
+  `/api/v1/agents/agent-store/listings/${encodeURIComponent(slug)}/avatar`
 
 export const presentListingSummary = (
   row: ListingRecordRow,
@@ -110,7 +110,7 @@ export type ListingDetailParts = {
 
 /** A submission's picture, for a reviewer: the version's own copy, before any listing carries it. */
 export const submissionAvatarPath = (versionId: string): string =>
-  `/api/agent-store/review/${encodeURIComponent(versionId)}/avatar`
+  `/api/v1/agents/agent-store/review/${encodeURIComponent(versionId)}/avatar`
 
 /**
  * A submitted version shown as an installer will see its listing — the

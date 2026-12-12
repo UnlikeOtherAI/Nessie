@@ -37,7 +37,7 @@ try {
       }
     }
     for (const source of ['All', 'T3', 'Codex', 'Claude']) {
-      const response = page.waitForResponse(response => response.url().includes('/api/executor-sessions/catalog')
+      const response = page.waitForResponse(response => response.url().includes('/api/v1/executors/executor-sessions/catalog')
         && new URL(response.url()).searchParams.get('source') === source.toLowerCase())
       // All may already be cached; reload after selecting to inspect a real response.
       await pick(source)

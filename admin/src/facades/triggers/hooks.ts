@@ -48,7 +48,7 @@ const invalidateTriggerViews = (client: QueryClient, changedTriggerId?: string) 
 export const useTriggers = (enabled = true) =>
   useApiQuery<AgentTriggerRecord[]>({
     enabled,
-    path: '/api/triggers',
+    path: '/api/v1/workflows/triggers',
     queryKey: triggerKeys.all,
   })
 
@@ -56,7 +56,7 @@ export const useTrigger = (triggerId?: string, enabled = true) =>
   useApiQuery<AgentTriggerRecord>({
     enabled: enabled && Boolean(triggerId),
     keepPrevious: true,
-    path: `/api/triggers/${triggerId}`,
+    path: `/api/v1/workflows/triggers/${triggerId}`,
     queryKey: triggerKeys.detail(triggerId),
   })
 
@@ -64,7 +64,7 @@ export const useAgentTriggers = (agentId?: string, enabled = true) =>
   useApiQuery<AgentTriggerRecord[]>({
     enabled: enabled && Boolean(agentId),
     keepPrevious: true,
-    path: `/api/agents/${agentId}/triggers?state=live`,
+    path: `/api/v1/workflows/agents/${agentId}/triggers?state=live`,
     queryKey: agentKeys.triggers(agentId),
   })
 
@@ -76,7 +76,7 @@ export const useAgentDoneTriggers = (
     enabled: (options.enabled ?? true) && Boolean(agentId),
     paramPrefix: 'done-',
     params: options.threadId ? { threadId: options.threadId } : {},
-    path: `/api/agents/${agentId}/triggers/done`,
+    path: `/api/v1/workflows/agents/${agentId}/triggers/done`,
     preferenceKey: 'agent-done-triggers',
     queryKey: triggerKeys.agentDone(agentId),
     schema: AgentDoneTriggerRecordSchema.array(),
@@ -93,7 +93,7 @@ export const useAgentTriggerActivity = (agentId?: string, enabled = true) =>
   useApiQuery<AgentTriggerActivityRecord[]>({
     enabled: enabled && Boolean(agentId),
     keepPrevious: true,
-    path: `/api/agents/${agentId}/triggers/activity?state=live`,
+    path: `/api/v1/workflows/agents/${agentId}/triggers/activity?state=live`,
     queryKey: agentKeys.triggerActivity(agentId),
     refetchInterval: (query) =>
       hasRunningTriggers(query.state.data ?? []) ? TRIGGER_ACTIVITY_RUNNING_POLL_MS : TRIGGER_ACTIVITY_IDLE_POLL_MS,
@@ -103,14 +103,14 @@ export const useTriggerHistory = (triggerId?: string, limit = 10) =>
   useApiQuery<AgentTriggerDeliveryRecord[]>({
     enabled: Boolean(triggerId),
     keepPrevious: true,
-    path: `/api/triggers/${triggerId}/history?limit=${limit}`,
+    path: `/api/v1/workflows/triggers/${triggerId}/history?limit=${limit}`,
     queryKey: triggerKeys.history(triggerId, limit),
   })
 
 export const useTriggerDeliveries = (triggerId?: string) =>
   usePagedList<AgentTriggerDeliveryRecord>({
     enabled: Boolean(triggerId),
-    path: `/api/triggers/${triggerId}/history`,
+    path: `/api/v1/workflows/triggers/${triggerId}/history`,
     queryKey: triggerKeys.history(triggerId, 0),
     scope: triggerId,
     preferenceKey: 'trigger-deliveries',
@@ -133,7 +133,7 @@ export const useCreateAgentTrigger = () =>
         targetThreadId?: string
         visibility?: AgentTriggerRecord['visibility']
       },
-    ) => api.post<AgentTriggerRecord>(`/api/agents/${agentId}/triggers`, body),
+    ) => api.post<AgentTriggerRecord>(`/api/v1/workflows/agents/${agentId}/triggers`, body),
     onSuccess: (_data, variables, { queryClient }) => {
       invalidateTriggerViews(queryClient)
       void queryClient.invalidateQueries({ queryKey: agentKeys.triggers(variables.agentId) })
@@ -142,7 +142,7 @@ export const useCreateAgentTrigger = () =>
 
 const useTriggerAction = (action: 'pause' | 'resume') =>
   useApiMutation({
-    mutationFn: (api, triggerId: string) => api.post(`/api/triggers/${triggerId}/${action}`),
+    mutationFn: (api, triggerId: string) => api.post(`/api/v1/workflows/triggers/${triggerId}/${action}`),
     onSuccess: (_saved, triggerId, { queryClient }) => invalidateTriggerViews(queryClient, triggerId),
   })
 
@@ -152,7 +152,7 @@ export const useResumeTrigger = () => useTriggerAction('resume')
 export const useReauthorizeTrigger = () =>
   useApiMutation({
     mutationFn: (api, input: { takeOver?: boolean; triggerId: string }) =>
-      api.post(`/api/triggers/${input.triggerId}/reauthorize`, {
+      api.post(`/api/v1/workflows/triggers/${input.triggerId}/reauthorize`, {
         ...(input.takeOver === undefined ? {} : { takeOver: input.takeOver }),
       }),
     onSuccess: (_saved, input, { queryClient }) => invalidateTriggerViews(queryClient, input.triggerId),
@@ -160,7 +160,7 @@ export const useReauthorizeTrigger = () =>
 
 export const useIssueWebhookSecret = () =>
   useApiMutation({
-    mutationFn: (api, triggerId: string) => api.post<{ secret: string }>(`/api/triggers/${triggerId}/webhook-secret`),
+    mutationFn: (api, triggerId: string) => api.post<{ secret: string }>(`/api/v1/workflows/triggers/${triggerId}/webhook-secret`),
     onSuccess: (_issued, triggerId, { queryClient }) => invalidateTriggerViews(queryClient, triggerId),
   })
 
@@ -181,7 +181,7 @@ export const useUpdateTrigger = () =>
         targetThreadId?: string | null
         visibility?: AgentTriggerRecord['visibility']
       },
-    ) => api.put<SavedAgentTrigger>(`/api/triggers/${triggerId}`, body),
+    ) => api.put<SavedAgentTrigger>(`/api/v1/workflows/triggers/${triggerId}`, body),
     onSuccess: (saved, _v, { queryClient }) => {
       invalidateTriggerViews(queryClient, saved.id)
       void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
@@ -191,7 +191,7 @@ export const useUpdateTrigger = () =>
 
 export const useDeleteTrigger = () =>
   useApiMutation({
-    mutationFn: (api, triggerId: string) => api.delete(`/api/triggers/${triggerId}`),
+    mutationFn: (api, triggerId: string) => api.delete(`/api/v1/workflows/triggers/${triggerId}`),
     onSuccess: (_deleted, triggerId, { queryClient }) => invalidateTriggerViews(queryClient, triggerId),
   })
 
@@ -208,14 +208,14 @@ export const useCreateWorkflowInstallationTrigger = () =>
         config?: Record<string, unknown>
         nextRunAt?: string
       },
-    ) => api.post<AgentTriggerRecord>(`/api/workflow-installations/${installationId}/triggers`, body),
+    ) => api.post<AgentTriggerRecord>(`/api/v1/workflows/workflow-installations/${installationId}/triggers`, body),
     invalidate: (_d, variables) => [triggerKeys.all, workflowKeys.installationTriggers(variables.installationId)],
   })
 
 export const useFireTrigger = () =>
   useApiMutation({
     mutationFn: (api, input: { payload?: unknown; prompt?: string; triggerId: string }) =>
-      api.post(`/api/triggers/${input.triggerId}/fire`, {
+      api.post(`/api/v1/workflows/triggers/${input.triggerId}/fire`, {
         dedupeKey: crypto.randomUUID(),
         payload: input.payload,
         prompt: input.prompt,

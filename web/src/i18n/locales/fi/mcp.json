@@ -7,7 +7,7 @@
     "heading": "Nessie on molemmilla puolilla",
     "intro": "Tästä kannattaa olla tarkka, koska kaksi puolta on helppo sekoittaa, ja ne asuvat tarkoituksella eri poluilla.",
     "items": [
-      "<strong>Ulospäin.</strong> Nessie on MCP-<em>asiakas</em>. Yhdistät palvelimia, joita joku muu ylläpitää, ja niiden tarjoamat työkalut tulevat agenttiesi käytettävissä oleviksi työkaluiksi. Hallintapinta on <code>/api/mcp/*</code>.",
+      "<strong>Ulospäin.</strong> Nessie on MCP-<em>asiakas</em>. Yhdistät palvelimia, joita joku muu ylläpitää, ja niiden tarjoamat työkalut tulevat agenttiesi käytettävissä oleviksi työkaluiksi. Hallintapinta on <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Sisäänpäin.</strong> Nessie on myös MCP-<em>palvelin</em>. Muualla toimiva agentti — Claude Code tai Codex kehittäjän koneella — voi kutsua taulujasi ja dokumenttejasi. Tuo päätepiste on <code>POST /mcp</code>, tarkoituksella <code>/api</code>-polun ulkopuolella, jotta kaksi vastakkaista merkitystä eivät ole yhden polkusegmentin päässä toisistaan."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Luettelomerkintä</strong> on palvelimen määritelmä — sen nimi, kuljetus ja se, miten se todentaa. Se kirjoitetaan kerran, ja sitä voi jakaa.",
         "<strong>Ilmentymä</strong> on tuo merkintä asennettuna yhdelle laajuudelle, ja sen tavoittamiseen tarvittavat tunnistetiedot. Voit yhdistää minkä tahansa sovelluksen osalta niin monta ilmentymää kuin tarvitset — eri tiimeihin tai samalle yleisölle."
       ],
-      "appStore": "Avaa <strong>Sovellukset</strong> löytääksesi tiedot ja hallinnoidaksesi niiden yhteyksiä. Operaattorit voivat lukea taustalla olevat merkinnät ja esiintymät osoitteesta <code>/api/mcp/catalog</code> ja <code>/api/mcp/instances</code>.",
-      "discovery": "Jos palvelinta ei ole vielä luettelossa, <code>POST /api/mcp/discover</code> ottaa URL-osoitteen ja palauttaa, mitä palvelin kertoo itsestään, ja <code>POST /api/mcp/library/import</code> hakee merkinnän julkisesta palvelinkirjastosta. Ensimmäisen käyttökerran yhteyden voi luoda suoraan URL-osoitteesta myös kutsulla <code>POST /api/apps/custom</code>."
+      "appStore": "Avaa <strong>Sovellukset</strong> löytääksesi tiedot ja hallinnoidaksesi niiden yhteyksiä. Operaattorit voivat lukea taustalla olevat merkinnät ja esiintymät osoitteesta <code>/api/v1/integrations/mcp/catalog</code> ja <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Jos palvelinta ei ole vielä luettelossa, <code>POST /api/v1/integrations/mcp/discover</code> ottaa URL-osoitteen ja palauttaa, mitä palvelin kertoo itsestään, ja <code>POST /api/v1/integrations/mcp/library/import</code> hakee merkinnän julkisesta palvelinkirjastosta. Ensimmäisen käyttökerran yhteyden voi luoda suoraan URL-osoitteesta myös kutsulla <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Kuljetukset",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Miten Nessie todentaa palvelimelle",
       "methods": "Luettelomerkintä ilmoittaa yhden viidestä menetelmästä: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> tai <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> on otsikon lisäämistä, ja merkintä kertoo, mikä otsikko ja mikä etuliite — joten <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ja <code>X-Auth-Token: Token …</code> ovat kaikki sama menetelmä eri asetuksin. Avain liitetään kerran kutsulla <code>POST /api/mcp/instances/:instanceId/secret</code>, eikä sitä voi koskaan lukea uudelleen; mikään ilmentymäreittien vastaus ei sisällä tunnistetietoviitettä.",
-      "oauth": "<code>oauth2</code> on kahdessa muodossa. Palvelimella, jolla on kiinteät päätepisteet, ne ovat sen luettelomerkinnässä. Palvelin, joka julkaisee vakiometatiedot, ei tarvitse mitään asetettavaa: Nessie lukee suojatun resurssin ja valtuutuspalvelimen asiakirjat ja luo itselleen asiakkaan joko dynaamisen asiakasrekisteröinnin tai asiakastunnus-metatietoasiakirjan kautta, jonka se julkaisee omalla well-known-polullaan. Kummassakin tapauksessa kättely on <code>POST /api/mcp/instances/:instanceId/oauth/start</code> ja sen jälkeen palveluntarjoajan uudelleenohjaus takaisin osoitteeseen <code>GET /api/mcp/oauth/callback</code>. Tilatunniste on kertakäyttöinen, tallennettu tietokantaan ja voimassa kymmenen minuuttia, ja PKCE on aina käytössä.",
+      "apiKey": "<code>api_key</code> on otsikon lisäämistä, ja merkintä kertoo, mikä otsikko ja mikä etuliite — joten <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ja <code>X-Auth-Token: Token …</code> ovat kaikki sama menetelmä eri asetuksin. Avain liitetään kerran kutsulla <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code>, eikä sitä voi koskaan lukea uudelleen; mikään ilmentymäreittien vastaus ei sisällä tunnistetietoviitettä.",
+      "oauth": "<code>oauth2</code> on kahdessa muodossa. Palvelimella, jolla on kiinteät päätepisteet, ne ovat sen luettelomerkinnässä. Palvelin, joka julkaisee vakiometatiedot, ei tarvitse mitään asetettavaa: Nessie lukee suojatun resurssin ja valtuutuspalvelimen asiakirjat ja luo itselleen asiakkaan joko dynaamisen asiakasrekisteröinnin tai asiakastunnus-metatietoasiakirjan kautta, jonka se julkaisee omalla well-known-polullaan. Kummassakin tapauksessa kättely on <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> ja sen jälkeen palveluntarjoajan uudelleenohjaus takaisin osoitteeseen <code>GET /api/mcp/oauth/callback</code>. Tilatunniste on kertakäyttöinen, tallennettu tietokantaan ja voimassa kymmenen minuuttia, ja PKCE on aina käytössä.",
       "personal": "Yksi sääntö yllättää ihmiset: edes organisaation omistaja ei voi liittää henkilökohtaista tai OAuth-tunnusta jollekulle toiselle. Jaettu tunnistetieto on mahdollinen vain API-avainmerkinnälle, joka on validoitu sellaiseksi; kaikki muu evätään. Henkilölle kuuluva tunnistetieto pysyy henkilölle kuuluvana."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Hyväksyntäportit työkalukutsuissa",
-      "body": "Jotkin työkalukutsut pysähtyvät ja odottavat henkilöä. Kun niin käy, ajo ei epäonnistu: kutsu jäädytetään — työkalun nimi, sen argumenttien tiiviste ja tarpeeksi tilaa jatkamiseen — ja hyväksyntäpyyntö ilmestyy osoitteeseen <code>/api/approvals</code>, jotta joku voi vastata siihen. Jatkaminen on idempotenttia, joten kahdennettu hyväksyntä ei voi ajaa kutsua kahdesti. Päättävä henkilö näkee rajatun yhteenvedon siitä, mitä kysytään; tarkat argumentit ja alkuperäinen ajo pysyvät palvelimella.",
+      "body": "Jotkin työkalukutsut pysähtyvät ja odottavat henkilöä. Kun niin käy, ajo ei epäonnistu: kutsu jäädytetään — työkalun nimi, sen argumenttien tiiviste ja tarpeeksi tilaa jatkamiseen — ja hyväksyntäpyyntö ilmestyy osoitteeseen <code>/api/v1/workflows/approvals</code>, jotta joku voi vastata siihen. Jatkaminen on idempotenttia, joten kahdennettu hyväksyntä ei voi ajaa kutsua kahdesti. Päättävä henkilö näkee rajatun yhteenvedon siitä, mitä kysytään; tarkat argumentit ja alkuperäinen ajo pysyvät palvelimella.",
       "intro": "On kaksi selvästi erillistä porttia, ja ne määritetään eri tavalla.",
       "items": [
         "<strong>Rakenteelliset portit</strong> ovat tiettyjen sisäänrakennettujen työkalujen ominaisuus, eikä niitä voi määrittää. Agentin oman postilaatikon tai yhdistetyn postilaatikon kautta lähetettävä posti, Gmail-luonnoksen lähettäminen, postitilin irrottaminen, kalenteritapahtuman luominen, muuttaminen tai peruminen sekä selaintoiminto, joka kirjoittaisi sivustolle, johon selain ei ole kirjautunut, ovat kaikki porttien takana. Niille on 24 tunnin ikkuna vastata tavallisen 30 minuutin sijaan.",

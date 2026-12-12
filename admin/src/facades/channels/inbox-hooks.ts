@@ -52,7 +52,7 @@ export const useChannelsInboxUnread = ({ enabled = true }: { enabled?: boolean }
   })
   return useApiQuery<ChannelsInboxUnreadResponse>({
     enabled,
-    path: '/api/channels/inbox/unread',
+    path: '/api/v1/messaging/channels/inbox/unread',
     queryKey: channelKeys.inboxUnread,
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
@@ -72,7 +72,7 @@ export const useChannelsInboxThreads = ({
 } = {}) =>
   useApiQuery<ChannelsInboxThreadsPage>({
     enabled,
-    path: withQueryParams('/api/channels/inbox/threads', { cursor, unread: unread ? 'true' : undefined }),
+    path: withQueryParams('/api/v1/messaging/channels/inbox/threads', { cursor, unread: unread ? 'true' : undefined }),
     queryKey: channelKeys.inboxThreads({ cursor, unread }),
     staleTime: 10_000,
   })
@@ -121,7 +121,7 @@ export const useMarkChannelsInboxRead = () => {
     { previous?: ChannelsInboxUnreadResponse }
   >({
     mutationFn: (input) =>
-      apiClient.post<{ ok?: boolean }>('/api/channels/inbox/mark-read', ChannelsInboxMarkReadInputSchema.parse(input)),
+      apiClient.post<{ ok?: boolean }>('/api/v1/messaging/channels/inbox/mark-read', ChannelsInboxMarkReadInputSchema.parse(input)),
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: channelKeys.inboxUnread })
       const previous = queryClient.getQueryData<ChannelsInboxUnreadResponse>(channelKeys.inboxUnread)

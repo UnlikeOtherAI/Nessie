@@ -16,7 +16,7 @@ runDatabaseTest('attachment routes link only the caller\'s uploads and remove by
     await h.close()
     await prisma.$disconnect()
   })
-  const base = `/api/tasks/${h.ids.taskId}/attachments`
+  const base = `/api/v1/tasks/${h.ids.taskId}/attachments`
   const mine = await h.upload(h.ids.memberId)
   const theirs = await h.upload(h.ids.secondMemberId)
 

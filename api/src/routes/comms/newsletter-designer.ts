@@ -24,7 +24,7 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
     teamHostBaseDomain,
   } = deps
 
-  app.post('/api/comms/newsletter/designer/chat', async (request, reply) => {
+  app.post('/api/v1/comms/newsletter/designer/chat', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

@@ -52,7 +52,7 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
     isJsonContentType: () => true } as unknown as RouteDeps
   registerEmployeeReceiptRoutes(app, deps)
   registerOwnPayrollRoutes(app, deps)
-  const me = '/api/finance/me/receipts', queue = '/api/finance/expense-review', pay = '/api/finance/me/payslips'
+  const me = '/api/v1/finance/me/receipts', queue = '/api/v1/finance/expense-review', pay = '/api/v1/finance/me/payslips'
   const post = (url: string, payload: object) => app.inject({ method: 'POST', url, headers: { origin: 'https://finance.test' }, payload })
   const source = { filename: 'train.pdf', mime: 'application/pdf', original: Buffer.from('%PDF-1.4 synthetic').toString('base64') }
   const facts = { money: { currency: 'EUR', amount: '12.00' }, label: 'Train', date: '2026-10-16',
@@ -207,7 +207,7 @@ test('payroll details and correction history require current employee proof or s
   registerOwnPayrollRoutes(app, { prisma: db, requireActorContext: () => actor, requireUserActor: () => true,
     config: { mode: 'local' }, allowedCorsOrigins: new Set(['https://finance.test']), parseHeaderValue: (value: unknown) => value,
     isJsonContentType: () => true } as unknown as RouteDeps)
-  const own = '/api/finance/me/details', inbox = '/api/finance/payroll/detail-requests'
+  const own = '/api/v1/finance/me/details', inbox = '/api/v1/finance/payroll/detail-requests'
   const post = (url: string, payload: object) => app.inject({ method: 'POST', url, payload, headers: { origin: 'https://finance.test' } })
   const request = { key: randomUUID(), employeeId: worker.id, category: 'name', correction: 'Correct the spelling used on my payslip', effectiveOn: '2026-12-01' }
   const masked = await app.inject(own)

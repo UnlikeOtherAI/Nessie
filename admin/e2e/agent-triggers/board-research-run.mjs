@@ -78,8 +78,8 @@ try {
     await row.getByRole('button', { name: 'Resume', exact: true }).click()
     await row.getByRole('button', { name: 'Pause', exact: true }).waitFor()
     assert.deepEqual((await posted(page)).slice(2).map(write => write.path), [
-      '/api/triggers/60000000-0000-4000-8000-000000000003/pause',
-      '/api/triggers/60000000-0000-4000-8000-000000000003/resume',
+      '/api/v1/workflows/triggers/60000000-0000-4000-8000-000000000003/pause',
+      '/api/v1/workflows/triggers/60000000-0000-4000-8000-000000000003/resume',
     ])
     assert.deepEqual(errors, [])
     await context.close()

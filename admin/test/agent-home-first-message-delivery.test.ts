@@ -70,7 +70,7 @@ test('a first message keeps its words through a failed start and a lost answer, 
     const posts: unknown[] = []
     const apiClient = {
       delete: async () => undefined,
-      get: async (path: string) => path === '/api/billing/capability'
+      get: async (path: string) => path === '/api/v1/billing-platform/billing/capability'
         ? { scope: { organisationId: 'org', teamId: 'team', tokenVersion: 1, userId: 'user' } }
         : [],
       patch: async () => undefined,

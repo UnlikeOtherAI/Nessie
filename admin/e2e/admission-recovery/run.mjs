@@ -79,7 +79,7 @@ try {
     email: `admission-${suffix}@example.com`,
     password: `admission-${suffix}-password`,
   }
-  const { id: memberId } = await call('/api/users', {
+  const { id: memberId } = await call('/api/v1/identity/users', {
     body: { ...member, role: 'member' },
     method: 'POST',
     token: seed.token,

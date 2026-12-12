@@ -13,7 +13,7 @@ let browser
 
 const go = (tab, state) => tab.goto(`${origin}/e2e/email-media/index.html?state=${state}`, { timeout: 300_000 })
 const itemView = (tab) => tab.evaluate(async () => {
-  const response = await fetch('/api/comms/outbox/items/00000000-0000-4000-8000-0000000000c1')
+  const response = await fetch('/api/v1/comms/outbox/items/00000000-0000-4000-8000-0000000000c1')
   return (await response.json()).data
 })
 const button = (scope, name) => scope.getByRole('button', { name, exact: true })

@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Ograničenja broja zahteva",
     "window": "Ograničenja važe po fiksnom prozoru i primenjuju se pre nego što se telo zahteva uopšte pročita. Odbijen zahtev je <code>429</code> sa kodom <code>RATE_LIMITED</code> i zaglavljem <code>Retry-After</code> u sekundama.",
-    "buckets": "Većina brojača je vezana za IP adresu klijenta; osetljivi na akreditive — prijava, obnavljanje, ponovna provera lozinke, upisi MCP akreditiva — dodatno vode brojač po nalogu i odbijaju kada se <em>bilo koji</em> aktivira, pa i jedna adresa koja šalje spam na mnogo naloga i jedan nalog napadnut sa mnogo adresa udaraju u zid. Prijava podrazumevano dozvoljava 10 pokušaja po IP adresi i 5 po imejl adresi u deset minuta; slanje poruke podrazumevano 60 u minuti; upisi pod <code>/api/agents</code> 60 u minuti. Svaki prag se može podesiti po instalaciji, pa ove vrednosti tretirajte kao podrazumevane vrednosti koje se isporučuju, a ne kao ugovor. Provere zdravlja i tokovi u realnom vremenu su izuzeti."
+    "buckets": "Većina brojača je vezana za IP adresu klijenta; osetljivi na akreditive — prijava, obnavljanje, ponovna provera lozinke, upisi MCP akreditiva — dodatno vode brojač po nalogu i odbijaju kada se <em>bilo koji</em> aktivira, pa i jedna adresa koja šalje spam na mnogo naloga i jedan nalog napadnut sa mnogo adresa udaraju u zid. Prijava podrazumevano dozvoljava 10 pokušaja po IP adresi i 5 po imejl adresi u deset minuta; slanje poruke podrazumevano 60 u minuti; upisi pod <code>/api/v1/agents</code> 60 u minuti. Svaki prag se može podesiti po instalaciji, pa ove vrednosti tretirajte kao podrazumevane vrednosti koje se isporučuju, a ne kao ugovor. Provere zdravlja i tokovi u realnom vremenu su izuzeti."
   },
   "realtime": {
     "heading": "U realnom vremenu",
     "intro": "Učitavanje liste uzastopnim proverama nije pravi način da se prati razgovor. Umesto toga postoje tri krajnje tačke za strimovanje:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events za sve što prijavljena osoba može da vidi.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events za jednu nit. Poštuje <code>Last-Event-ID</code>, pa se ponovno povezivanje nastavlja, a ne počinje ispočetka.",
-    "activity": "<code>GET /api/activity</code> — WebSocket koji prenosi feed aktivnosti.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events za sve što prijavljena osoba može da vidi.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events za jednu nit. Poštuje <code>Last-Event-ID</code>, pa se ponovno povezivanje nastavlja, a ne počinje ispočetka.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket koji prenosi feed aktivnosti.",
     "token": "Pregledači ne mogu da postave zaglavlja u WebSocket rukovanju, pa WebSocket ruta takođe prihvata pristupni token kao parametar upita <code>?token=</code>. To je jedino mesto gde token pripada u URL-u; svaka druga ruta ga uzima iz zaglavlja."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Poruka treba ili neki <code>content</code> ili bar jedan otpremljen prilog. Pošaljite <code>Idempotency-Key</code>, pa ponovljen zahtev vraća poruku koju je stvorio prvi pokušaj, umesto da objavi drugu kopiju.",
       "created": "Nova poruka je <code>201</code>:",
       "replay": "Ponavljanje istog ključa idempotentnosti odgovara sa <code>200</code> i izvornom porukom i praznim nizom <code>pendingAgentInvites</code>, jer je prvi pokušaj već obavio obaveštavanje i slanje koje taj niz opisuje.",
-      "refusals": "Vredi eksplicitno obraditi dva odbijanja na ovoj ruti. Sadržaj iznad dozvoljene dužine poruke daje <code>413 MESSAGE_TOO_LARGE</code>, a odgovarajući odgovor je da otpremite tekst kao fajl. Sadržaj koji strukturno liči na akreditiv daje <code>422 SECRET_INTERCEPTED</code> — server odbija pre nego što se poruka sačuva, pošalje ili zabeleži, a akreditiv pripada u <code>/api/secrets</code>."
+      "refusals": "Vredi eksplicitno obraditi dva odbijanja na ovoj ruti. Sadržaj iznad dozvoljene dužine poruke daje <code>413 MESSAGE_TOO_LARGE</code>, a odgovarajući odgovor je da otpremite tekst kao fajl. Sadržaj koji strukturno liči na akreditiv daje <code>422 SECRET_INTERCEPTED</code> — server odbija pre nego što se poruka sačuva, pošalje ili zabeleži, a akreditiv pripada u <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

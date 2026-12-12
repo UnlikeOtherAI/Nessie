@@ -70,19 +70,19 @@ activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId
 const api = {
   get: async (path: string) => {
     const url = new URL(path, location.origin)
-    if (url.pathname === '/api/settings/scoped') {
+    if (url.pathname === '/api/v1/workflows/settings/scoped') {
       const scope = (url.searchParams.get('scope') ?? 'user') as Scope
       return { settings: (url.searchParams.get('keys') ?? '').split(',').filter(Boolean)
         .map((key) => resolved(key, scope)) }
     }
-    if (path === '/api/teams') return [{ ...team }]
-    if (path === '/api/organizations/current') return { ...organization }
-    if (path === '/api/themes') return { themes: [], organizationDefault: null, teamDefault: null,
+    if (path === '/api/v1/identity/teams') return [{ ...team }]
+    if (path === '/api/v1/identity/organizations/current') return { ...organization }
+    if (path === '/api/v1/identity/themes') return { themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'blckwhte', canManageOrganization: true, canManageTeam: true }
     throw new Error(`Unexpected fixture read: ${path}`)
   },
   put: async (path: string, body: { scope: Scope; value: unknown; teamId?: string }) => {
-    const key = decodeURIComponent(path.replace('/api/settings/scoped/', ''))
+    const key = decodeURIComponent(path.replace('/api/v1/workflows/settings/scoped/', ''))
     writes.push({ key, body })
     const levelsOfKey = store[key] ?? (store[key] = {})
     if (body.value === null) delete levelsOfKey[body.scope]

@@ -22,8 +22,8 @@ const protectedPaths = ['super-users', 'access-rules', 'announcements', 'pricing
   `tool-feedback/${id}`, 'agent-store-review', `agent-store-review/${id}`, 'safeguarding', `safeguarding/${id}`,
   'agent-templates', 'agent-templates/researcher', 'agent-templates/researcher/agents/researcher', 'push', 'debug']
   .map(path => `/admin/advanced/${path}`)
-const protectedApiPrefixes = ['/api/platform', '/api/policy/rules', '/api/ops', '/api/agent-store/review', '/api/safeguarding',
-  '/api/agent-templates',
+const protectedApiPrefixes = ['/api/v1/billing-platform/platform', '/api/v1/workflows/policy/rules', '/api/v1/billing-platform/ops', '/api/v1/agents/agent-store/review', '/api/v1/identity/safeguarding',
+  '/api/v1/agents/agent-templates',
   '/api/model-tiers', '/api/telemetry', '/api/auth/debug-login/admin-issue']
 const tool = { id, toolId: 'documents_read', label: 'Read a document', description: 'Read a shared document.',
   source: 'builtin', transport: 'internal', tags: [], status: 'active', builtin: true, grants: [],
@@ -59,12 +59,12 @@ try {
       await context.route('**/api/**', async route => {
         const path = new URL(route.request().url()).pathname
         reads.push(path)
-        if (path === '/api/themes') return route.fulfill({ json: { data: { themes: [], teamDefault: null,
+        if (path === '/api/v1/identity/themes') return route.fulfill({ json: { data: { themes: [], teamDefault: null,
           organizationDefault: null, effectiveDefault: 'daylight', canManageOrganization: false, canManageTeam: false } } })
         if (path.endsWith('/archive/access')) return route.fulfill({ json: { data: {
           visible: isUoa && ['owner', 'admin', 'team-admin'].includes(organizationRole),
           canArchive: isUoa && ['owner', 'admin'].includes(organizationRole) } } })
-        if (path === '/api/mcp/tools') return route.fulfill({ json: { data: [tool] } })
+        if (path === '/api/v1/integrations/mcp/tools') return route.fulfill({ json: { data: [tool] } })
         return fixture.respond(route)
       })
       const page = await context.newPage()
@@ -126,7 +126,7 @@ try {
             reads.length = 0
             await page.reload()
             if (canArchive) await page.getByTestId('team-danger-delete').waitFor()
-            assert.equal(reads.includes('/api/mcp/tools'), false)
+            assert.equal(reads.includes('/api/v1/integrations/mcp/tools'), false)
             if (canArchive) {
               await page.getByTestId('team-danger-delete').click()
               await page.getByRole('button', { name: 'Keep team', exact: true }).click()
@@ -145,7 +145,7 @@ try {
             await page.getByText('Sign in to this team with UnlikeOtherAI as an organisation owner or admin to archive it.', { exact: true }).waitFor()
             assert.equal(await page.getByTestId('team-danger-delete').count(), 0)
           }
-          assert.equal(reads.includes('/api/mcp/tools'), false)
+          assert.equal(reads.includes('/api/v1/integrations/mcp/tools'), false)
           assert.equal(reads.some(path => path.includes('/archive') && !path.endsWith('/archive/access')), false)
           assert.deepEqual(errors, [])
           if (!allowed) {

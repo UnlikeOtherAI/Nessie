@@ -169,7 +169,7 @@ export const createSyncFixture = (input = {}) => {
     const url = new URL(request.url()),
       pathname = url.pathname,
       method = request.method()
-    if (pathname.startsWith('/api/hubspot-sync') || pathname === '/api/auth/me')
+    if (pathname.startsWith('/api/v1/comms/hubspot-sync') || pathname === '/api/auth/me')
       calls.push({ pathname, method, body: request.postData(), search: url.search })
     if (pathname === '/api/auth/me')
       return json(route, {
@@ -190,10 +190,10 @@ export const createSyncFixture = (input = {}) => {
           superAdmin: input.superAdmin ?? true,
         },
       })
-    if (pathname === '/api/comms/contacts/counts') return json(route, { all: 0, unlinked: 0, suggestions: 0 })
-    if (pathname === '/api/comms/overview/lifecycle')
+    if (pathname === '/api/v1/comms/contacts/counts') return json(route, { all: 0, unlinked: 0, suggestions: 0 })
+    if (pathname === '/api/v1/comms/overview/lifecycle')
       return json(route, { state: 'not_configured' })
-    if (pathname === '/api/comms/crm-authorities')
+    if (pathname === '/api/v1/comms/crm-authorities')
       return json(route, {
         catalogEntryId: 'deepcrm',
         teams: [
@@ -207,13 +207,13 @@ export const createSyncFixture = (input = {}) => {
         ],
         authorities: [],
       })
-    if (!pathname.startsWith('/api/hubspot-sync')) return base.respond(route, request)
+    if (!pathname.startsWith('/api/v1/comms/hubspot-sync')) return base.respond(route, request)
     if (refusal && method !== 'GET') {
       const code = refusal
       refusal = null
       return failure(route, code)
     }
-    if (pathname === '/api/hubspot-sync')
+    if (pathname === '/api/v1/comms/hubspot-sync')
       return json(route, { teams: [team(ids.team, 'Sales'), team(ids.otherTeam, 'Support')] })
     if (pathname.endsWith('/connection')) {
       connected = method !== 'DELETE'

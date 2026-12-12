@@ -17,7 +17,7 @@ import { WORKING_HOURS_SETTING_KEY, WorkingWeekSchema } from './working-hours.js
 /**
  * Settings that exist only at the person's own level: no organisation or team
  * row, no lock, and only a value its schema accepts (or null, to clear it).
- * The writer (`writeScopedSetting`) and the route (`PUT /api/settings/scoped/:key`)
+ * The writer (`writeScopedSetting`) and the route (`PUT /api/v1/workflows/settings/scoped/:key`)
  * both refuse anything else; each reader reads the personal rows alone.
  */
 const PERSONAL_ONLY_SETTINGS: Record<string, { schema: z.ZodType<unknown>; personal: string; invalid: string }> = {

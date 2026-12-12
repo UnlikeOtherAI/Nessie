@@ -83,7 +83,7 @@ is accounted to the team that keeps the file (`storeIn`).
 
 `Agent.avatarOrigin` is `generated`, `stock` or `uploaded`;
 `Agent.avatarStyle` is the style the portrait was drawn in. A confirmed
-preview names its style in `PATCH /api/agents/:id/avatar` (`avatarStyle`);
+preview names its style in `PATCH /api/v1/agents/:id/avatar` (`avatarStyle`);
 a picture confirmed without one is the person's own upload. A portrait older
 than these columns has a null origin and is treated as a possible upload,
 except by the one-off redraw.
@@ -92,7 +92,7 @@ except by the one-off redraw.
 
 - **Recruits** ship one portrait per house style with their tile colour in
   `RECRUIT_PORTRAITS`. The shelf shows the one a hire in the
-  reader's team style would receive (`GET /api/recruits/:key/portrait`).
+  reader's team style would receive (`GET /api/v1/agents/recruits/:key/portrait`).
 - **Family helpers** ([Nessie recruits](nessie-recruits.md#audience)) ship
   one portrait each, `portrait.webp`, a copy of
   `admin/public/family/helpers/<key>-512.webp`; the registry test fails when
@@ -116,12 +116,12 @@ so a drain loses only the portrait in hand and a retry redraws only that.
 Jobs allow two attempts. An agent job writes only over the portrait it read,
 so a picture set meanwhile wins.
 
-- `GET|POST /api/agent-portraits/redraw` — an organisation owner or admin in
+- `GET|POST /api/v1/agents/agent-portraits/redraw` — an organisation owner or admin in
   the selected team, as for the team's setting. Covers the agents they may
   edit (`canEditAgent`); uploaded pictures and portraits already in the style
   are kept; a shop agent with stock in the style takes a free copy; the rest
   are drawn and billed to the team.
-- `GET|POST /api/super/agent-portraits/redraw` — a platform super-admin, freshly
+- `GET|POST /api/v1/agents/super/agent-portraits/redraw` — a platform super-admin, freshly
   read. Every ordinary agent in its own team's style, including untracked
   portraits, plus every listed listing's missing stock.
 

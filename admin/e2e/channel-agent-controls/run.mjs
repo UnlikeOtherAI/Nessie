@@ -10,7 +10,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * A control is usable only by somebody the server would let use it, and is
  * shown to somebody who could with more standing — disabled, saying who can.
  *
- * `POST`/`DELETE /api/agents/:agentId/bindings` require organisation OWNER or
+ * `POST`/`DELETE /api/v1/agents/:agentId/bindings` require organisation OWNER or
  * ADMIN standing, while adding a person is any member of the channel. The old
  * members popup drew the agent Add and Remove for everybody, so an ordinary
  * member had two buttons whose only outcome was 403 `POLICY_DENIED`; it then
@@ -21,7 +21,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * controls, because management is not participation and placing an agent must
  * not silently make them a member. The third case below is that person, as the
  * server answers for them: the agent controls live, and adding a person too —
- * `POST /api/channels/:id/members` is `canModifyChannel`, which admits an
+ * `POST /api/v1/messaging/channels/:id/members` is `canModifyChannel`, which admits an
  * organisation admin. What they lack is the composer, which is participation
  * and the visibility-affordances suite's.
  */

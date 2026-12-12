@@ -76,7 +76,7 @@ test('ticket reminder uses its retained claimant and current board scope for pro
   await issueRefreshToken(prisma, { ...session, sessionId: issued.sessionId, ttlSeconds: 3600 })
   const read = async (id: string) => {
     observedRequestId = undefined
-    const response = await app.inject({ method: 'GET', url: '/api/tasks/' + id,
+    const response = await app.inject({ method: 'GET', url: '/api/v1/tasks/' + id,
       headers: { authorization: 'Bearer ' + issued.token } })
     assert.ok(observedRequestId, 'authenticated task handler observation')
     return { status: response.statusCode, body: response.body, requestId: observedRequestId }

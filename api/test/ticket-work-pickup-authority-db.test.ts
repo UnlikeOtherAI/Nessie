@@ -86,7 +86,7 @@ databaseTest('bound board pickup recovery uses the editor’s selected-team auth
       eventType: 'column_entered', originKind: 'token', outcome: 'skipped', skipReason: 'token_origin' } } })
 
   const read = async () => {
-    const response = await app.inject({ method: 'GET', url: `/api/tasks/${task.id}/work` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/tasks/${task.id}/work` })
     assert.equal(response.statusCode, 200, response.body)
     return response.json<{ data: TaskTicketWorkRecord }>().data
   }
@@ -161,22 +161,22 @@ databaseTest('bound board entry assigns the pickup agent only for an admitted hu
 
   await t.test('dragging from Review to In progress', async () => {
     const ticket = await reviewTicket('Move this ticket')
-    await post(`/api/tasks/${ticket.id}/move`, { columnId: doing.id })
+    await post(`/api/v1/tasks/${ticket.id}/move`, { columnId: doing.id })
     await assertAssignment(ticket.id, 'in_progress', { assigneeAgentId: agent.id })
   })
   await t.test('changing status to In progress', async () => {
     const ticket = await reviewTicket('Change this status')
-    await post(`/api/tasks/${ticket.id}/transition`, { status: 'in_progress' })
+    await post(`/api/v1/tasks/${ticket.id}/transition`, { status: 'in_progress' })
     await assertAssignment(ticket.id, 'in_progress', { assigneeAgentId: agent.id })
   })
   await t.test('creating a ticket directly in Intake', async () => {
-    const id = await post('/api/tasks', { title: 'New intake ticket', boardId: board.id, projectId }, 201)
+    const id = await post('/api/v1/tasks', { title: 'New intake ticket', boardId: board.id, projectId }, 201)
     await assertAssignment(id, 'assigned', { assigneeAgentId: agent.id })
   })
   await t.test('moving an assigned ticket keeps its assignee', async () => {
     const reviewer = await prisma.agent.create({ data: { organizationId, teamId, name: 'Reviewer', visibility: 'team' } })
     const ticket = await reviewTicket('Assigned to reviewer', reviewer.id)
-    await post(`/api/tasks/${ticket.id}/move`, { columnId: doing.id })
+    await post(`/api/v1/tasks/${ticket.id}/move`, { columnId: doing.id })
     await assertAssignment(ticket.id, 'in_progress', { assigneeAgentId: reviewer.id })
   })
 

@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Limite de rată",
     "window": "Limitele se aplică pe ferestre fixe și sunt impuse înainte ca corpul cererii să fie citit. O cerere respinsă primește <code>429</code> cu codul <code>RATE_LIMITED</code> și un antet <code>Reîncearcă-After</code>, în secunde.",
-    "buckets": "Majoritatea bucket-urilor se bazează pe adresa IP a clientului; cele sensibile la credențiale — autentificarea, reînnoirea, reconfirmarea parolei, scrierile de credențiale MCP — păstrează și un contor pe cont și resping cererea când se atinge <em>oricare</em> dintre ele, astfel încât atât o adresă care pulverizează multe conturi, cât și un cont atacat de pe multe adrese dau de un zid. Autentificarea are implicit 10 încercări pe IP și 5 pe adresa de e-mail la zece minute; trimiterea unui mesaj are implicit 60 pe minut; scrierile sub <code>/api/agents</code> au 60 pe minut. Fiecare prag este configurabil pe fiecare implementare, așa că tratați aceste valori ca fiind implicitele livrate, nu ca un contract. Verificările de sănătate și fluxurile în timp real sunt exceptate."
+    "buckets": "Majoritatea bucket-urilor se bazează pe adresa IP a clientului; cele sensibile la credențiale — autentificarea, reînnoirea, reconfirmarea parolei, scrierile de credențiale MCP — păstrează și un contor pe cont și resping cererea când se atinge <em>oricare</em> dintre ele, astfel încât atât o adresă care pulverizează multe conturi, cât și un cont atacat de pe multe adrese dau de un zid. Autentificarea are implicit 10 încercări pe IP și 5 pe adresa de e-mail la zece minute; trimiterea unui mesaj are implicit 60 pe minut; scrierile sub <code>/api/v1/agents</code> au 60 pe minut. Fiecare prag este configurabil pe fiecare implementare, așa că tratați aceste valori ca fiind implicitele livrate, nu ca un contract. Verificările de sănătate și fluxurile în timp real sunt exceptate."
   },
   "realtime": {
     "heading": "Timp real",
     "intro": "Interogarea periodică a unei liste este modul greșit de a urmări o conversație. Există în schimb trei endpoint-uri de streaming:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events pentru tot ce poate vedea persoana autentificată.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events pentru un singur fir. Respectă <code>Last-Eveniment-ID</code>, deci o reconectare reia, nu începe de la capăt.",
-    "activity": "<code>GET /api/activity</code> — un WebSocket care transportă fluxul de activitate.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events pentru tot ce poate vedea persoana autentificată.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events pentru un singur fir. Respectă <code>Last-Eveniment-ID</code>, deci o reconectare reia, nu începe de la capăt.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — un WebSocket care transportă fluxul de activitate.",
     "token": "Răsfoițirele nu pot seta antete la handshake-ul WebSocket, așa că ruta WebSocket acceptă și tokenul de acces ca parametru de interogare <code>?token=</code>. Acesta este singurul loc în care un token aparține unui URL; toate celelalte rute îl primesc în antet."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Un mesaj are nevoie fie de ceva <code>content</code>, fie de cel puțin un atașament încărcat. Trimiteți un <code>Idempotency-Key</code>, iar o cerere reîncercată se rezolvă în mesajul creat de prima încercare, în loc să posteze o a doua copie.",
       "created": "Un mesaj nou primește <code>201</code>:",
       "replay": "O reluare cu aceeași cheie de idempotență răspunde cu <code>200</code>, cu mesajul original și cu un <code>pendingAgentInvites</code> gol, deoarece prima încercare a făcut deja alertarea și expedierea pe care le descrie tabloul.",
-      "refusals": "Două refuzuri ale acestei rute merită tratate explicit. Un conținut care depășește limita de lungime a chatului primește <code>413 MESSAGE_TOO_LARGE</code>, iar răspunsul potrivit este să încărcați textul ca fișier. Un conținut care arată structural ca o credențială primește <code>422 SECRET_INTERCEPTED</code> — serverul refuză înainte ca mesajul să fie stocat, expediat sau înregistrat, iar credențiala aparține <code>/api/secrets</code>."
+      "refusals": "Două refuzuri ale acestei rute merită tratate explicit. Un conținut care depășește limita de lungime a chatului primește <code>413 MESSAGE_TOO_LARGE</code>, iar răspunsul potrivit este să încărcați textul ca fișier. Un conținut care arată structural ca o credențială primește <code>422 SECRET_INTERCEPTED</code> — serverul refuză înainte ca mesajul să fie stocat, expediat sau înregistrat, iar credențiala aparține <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

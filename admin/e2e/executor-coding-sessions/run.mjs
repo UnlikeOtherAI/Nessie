@@ -140,7 +140,7 @@ const openContext = async (browser, {
     const path = url.pathname
     const method = route.request().method()
     const respond = (data, status = 200) => route.fulfill({ status, json: { data } })
-    const sessionBase = `/api/executors/${executorId}/coding-sessions/${viewSession.sessionId}`
+    const sessionBase = `/api/v1/executors/${executorId}/coding-sessions/${viewSession.sessionId}`
     if (path === sessionBase + '/view') {
       if (state.revoked) return respond(null, 404)
       const session = { ...viewSession }
@@ -162,7 +162,7 @@ const openContext = async (browser, {
       state.viewers = []
       return respond({ success: true })
     }
-    if (path === '/api/executor-sessions') {
+    if (path === '/api/v1/executors/executor-sessions') {
       const limit = Number(url.searchParams.get('limit') ?? 25)
       const cursor = Number(url.searchParams.get('cursor') ?? 0)
       const offset = url.searchParams.get('direction') === 'backward' ? Math.max(0, cursor - limit) : cursor
@@ -177,9 +177,9 @@ const openContext = async (browser, {
         prevCursor: offset > 0 ? String(offset) : null,
       } } })
     }
-    if (path === '/api/executors') return respond([{ ...executor, viewerAccess: { kind: 'owner' } }])
-    if (path === `/api/executors/${executorId}/access`) return respond(accessView)
-    if (path === `/api/executors/${executorId}/coding-sessions` && method === 'GET') {
+    if (path === '/api/v1/executors') return respond([{ ...executor, viewerAccess: { kind: 'owner' } }])
+    if (path === `/api/v1/executors/${executorId}/access`) return respond(accessView)
+    if (path === `/api/v1/executors/${executorId}/coding-sessions` && method === 'GET') {
       state.reads += 1
       return respond(ExecutorCodingSessionListResponseSchema.parse({
         canClose,
@@ -189,7 +189,7 @@ const openContext = async (browser, {
         })),
       }))
     }
-    if (path === `/api/executors/${executorId}/coding-sessions/close` && method === 'POST') {
+    if (path === `/api/v1/executors/${executorId}/coding-sessions/close` && method === 'POST') {
       const body = ExecutorCodingSessionCloseBodySchema.parse(route.request().postDataJSON())
       state.posted.push(body)
       if (refuse.includes(body.sessionId)) {
@@ -201,15 +201,15 @@ const openContext = async (browser, {
       state.closing.add(body.sessionId)
       return respond({ closing: true, sessionId: body.sessionId }, 202)
     }
-    if (path === '/api/local-inference/hosts') return respond({ hosts: [], meta: { total: 0 } })
+    if (path === '/api/v1/inference/local/hosts') return respond({ hosts: [] })
     // The rest of the computer's page, read beside its sessions: nothing of note here.
-    if (decodeURIComponent(path) === `/api/accounts/computer:${executorId}/agents`) {
+    if (decodeURIComponent(path) === `/api/v1/identity/accounts/computer:${executorId}/agents`) {
       return respond({ agents: [], canManage: true, manageReason: null, rule: 'listed',
         subjectId: `computer:${executorId}`, toolsLabel: null })
     }
-    if (path === `/api/executors/${executorId}/leases`) return respond([])
-    if (path === '/api/executor-workspace-reviews/mine') return respond([])
-    if (path === '/api/users' || path === '/api/agents') return respond([])
+    if (path === `/api/v1/executors/${executorId}/leases`) return respond([])
+    if (path === '/api/v1/executors/executor-workspace-reviews/mine') return respond([])
+    if (path === '/api/v1/identity/users' || path === '/api/v1/agents') return respond([])
     unexpected.push(`${method} ${path}`)
     return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED', message: path } } })
   })
@@ -314,7 +314,7 @@ try {
   // while a Close waits, and the row leaves Running now without anyone reloading.
   const readsBefore = owner.state.reads
   const refreshed = owner.page.waitForResponse((response) =>
-    response.url().endsWith(`/api/executors/${executorId}/coding-sessions`)
+    response.url().endsWith(`/api/v1/executors/${executorId}/coding-sessions`)
       && response.request().method() === 'GET', { timeout: 30_000 })
   owner.dropClosing()
   await refreshed

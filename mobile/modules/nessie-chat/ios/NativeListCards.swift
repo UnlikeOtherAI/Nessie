@@ -15,7 +15,7 @@ struct TicketsCard: View {
     let current = min(page, pages - 1)
     let slice = Array(ids[(current * ticketPageSize)..<min(ids.count, (current + 1) * ticketPageSize)])
     ChatCardResource(
-      api: card.api, path: "/api/tasks?ids=" + slice.joined(separator: ","), twin: card.twin
+      api: card.api, path: "/api/v1/tasks?ids=" + slice.joined(separator: ","), twin: card.twin
     ) { tasks in
       TicketRows(card: card, ids: slice, tasks: tasks.items, page: current, pages: pages) { page = $0 }
     }.id(current)
@@ -102,7 +102,7 @@ struct RecordListCard: View {
   @State private var selected: String?
   private static let pageSize = 5
 
-  private var base: String { "/api/messages/" + card.message.id + "/reference-list" }
+  private var base: String { "/api/v1/messaging/messages/" + card.message.id + "/reference-list" }
 
   private var heading: String {
     switch card.metadata["referenceList"]["kind"].text {
@@ -188,7 +188,7 @@ struct SpecialistsCard: View {
     let reference = card.metadata["specialistTeamRef"]
     ChatCardResource(
       api: card.api,
-      path: "/api/agents/" + reference["rootAgentId"].text + "/specialists?revision="
+      path: "/api/v1/agents/" + reference["rootAgentId"].text + "/specialists?revision="
         + chatCardQuery(reference["revision"].text),
       twin: card.twin
     ) { graph in

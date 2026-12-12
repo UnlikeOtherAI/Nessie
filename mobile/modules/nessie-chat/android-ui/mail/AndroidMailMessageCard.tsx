@@ -58,14 +58,14 @@ export function AndroidMailMessageCard({
   const externalWarn = isExternalImpersonation(message.from, people)
   const timestamp = formatMailTimestamp(message.receivedAt ?? message.arrivedAt, palette.language)
   const zipPath = message.downloadZipPath ?? (message.attachments.length > 1
-    ? `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
+    ? `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
       + `/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(message.id)}/attachments.zip`
       + (folder ? `?folder=${encodeURIComponent(folder)}` : '')
     : undefined)
 
   const attachmentPath = (att: ConnectedMailAttachment): string =>
     att.downloadPath
-    || `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
+    || `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
       + `/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(message.id)}`
       + `/attachments/${att.index}${folder ? `?folder=${encodeURIComponent(folder)}` : ''}`
 
@@ -136,7 +136,7 @@ export function AndroidMailMessageCard({
     setRsvpBusy(true)
     setRsvpError('')
     try {
-      const path = `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
+      const path = `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
         + `/threads/${encodeURIComponent(threadId)}/calendar-rsvp`
       const res = await api.request(path, 'POST', {
         ...(folder ? { folder } : {}),

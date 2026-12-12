@@ -123,7 +123,7 @@ const verifyStockRows = async (page, dialog, width) => {
 
 const verifySummaryRecovery = async (page, origin) => {
   let failed = true
-  const france = '**/api/sms/countries/FR/choices'
+  const france = '**/api/v1/comms/sms-administration/countries/FR/choices'
   await page.route(france, (route) => failed
     ? route.fulfill({ status: 503, json: { error: { code: 'SMS_OPERATION_UNAVAILABLE', message: 'Unavailable' } } })
     : route.continue())
@@ -145,7 +145,7 @@ const verifySummaryRecovery = async (page, origin) => {
     await countryOption(page, 'FR').waitFor()
   } finally { await page.unroute(france) }
 
-  const germany = '**/api/sms/countries/DE/choices'
+  const germany = '**/api/v1/comms/sms-administration/countries/DE/choices'
   const reads = []
   const hold = Promise.withResolvers()
   await page.route(germany, async (route) => {
@@ -176,7 +176,7 @@ export const verifyCountryPicker = async ({ page, origin, artifacts, control }) 
     await control({ reset: true, scenario: 'country-picker' })
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     const dialog = await openDialog(page, origin)
-    const reads = async () => (await control({})).calls.filter((call) => call.path.startsWith('/api/sms/countries/'))
+    const reads = async () => (await control({})).calls.filter((call) => call.path.startsWith('/api/v1/comms/sms-administration/countries/'))
     assert.equal((await reads()).filter((call) => call.path.endsWith('/choices')).length, 0)
     const input = numberCountry(dialog)
     await input.click()
@@ -207,7 +207,7 @@ export const verifyCountryPicker = async ({ page, origin, artifacts, control }) 
     const paths = calls.filter((call) => call.path.endsWith('/choices')).map((call) => call.path)
     assert.equal(new Set(paths).size, paths.length, 'One summary per country while switching filters and businesses')
     assert.deepEqual(calls.filter((call) => call.path.endsWith('/numbers')).map((call) => call.path),
-      ['/api/sms/countries/SE/numbers', '/api/sms/countries/SK/numbers'])
+      ['/api/v1/comms/sms-administration/countries/SE/numbers', '/api/v1/comms/sms-administration/countries/SK/numbers'])
   }
   await verifySummaryRecovery(page, origin)
   const phone = await page.context().browser().newContext({ viewport: { width: 390, height: 844 }, isMobile: true,

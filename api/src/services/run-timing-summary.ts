@@ -65,7 +65,7 @@ const stringOrNull = (value: unknown): string | null =>
 const payloadOf = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 
-/** `GET /api/ledger/runs/timing`: the newest `limit` runs, or the one run named. */
+/** `GET /api/v1/billing-platform/ledger/runs/timing`: the newest `limit` runs, or the one run named. */
 export const RunTimingQuerySchema = z.object({
   limit: z.string().optional(),
   runId: z.string().uuid().optional(),

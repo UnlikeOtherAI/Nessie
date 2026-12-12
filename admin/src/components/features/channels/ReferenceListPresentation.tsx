@@ -39,7 +39,7 @@ const ReferenceList = ({ kind, messageId, generation }: {
   const navigate = useOpenRoute()
   const [requestedPage, setPage] = useTranscriptRowState(`references:${generation}:page`, 0)
   const [selected, setSelected] = useState<string | null>(null)
-  const url = `/api/messages/${encodeURIComponent(messageId)}/reference-list`
+  const url = `/api/v1/messaging/messages/${encodeURIComponent(messageId)}/reference-list`
   const queryKey = referenceListKeys.list(generation, kind, messageId)
   const list = useQuery({ queryKey, queryFn: () => api.get<ReferenceListRow[]>(url),
     gcTime: 0, staleTime: 0, retry: false, refetchOnMount: 'always' })

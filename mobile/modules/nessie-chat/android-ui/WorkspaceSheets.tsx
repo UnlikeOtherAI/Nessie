@@ -51,7 +51,7 @@ export function AndroidAccountSheet({ api, palette, action }: WorkspaceProps) {
     setPending(true)
     try {
       const [identity, presence, statuses] = await Promise.all([
-        api.get('/api/auth/me'), api.get('/api/presence'), api.get('/api/statuses'),
+        api.get('/api/auth/me'), api.get('/api/v1/identity/presence'), api.get('/api/v1/identity/statuses'),
       ])
       if (request.current !== id) return
       const me = record(identity)
@@ -146,7 +146,7 @@ export function AndroidAccountSheet({ api, palette, action }: WorkspaceProps) {
                 style={[styles.segment, selected && { backgroundColor: theme.selection }]}
                 onPress={() => {
                   if (selected) return
-                  void mutate(() => api.request('/api/presence/me', 'PUT', { state: value === 'auto' ? null : value }))
+                  void mutate(() => api.request('/api/v1/identity/presence/me', 'PUT', { state: value === 'auto' ? null : value }))
                 }}>
                 <Text style={[styles.segmentLabel, { color: theme.ink },
                   selected && styles.selectedSegment]}>{t(availabilityLabels[value])}</Text>
@@ -159,8 +159,8 @@ export function AndroidAccountSheet({ api, palette, action }: WorkspaceProps) {
         {profile.statuses.map(status => <ChatButton key={byId(status)} palette={palette}
           title={[text(status.emoji), label(status)].filter(Boolean).join(' ')} row
           selected={status.activeNow === true} disabled={saving} onPress={() => {
-            void mutate(() => status.activeNow === true ? api.request('/api/statuses/active', 'DELETE')
-              : api.request('/api/statuses/' + urlId(status.id) + '/activate', 'POST', {}))
+            void mutate(() => status.activeNow === true ? api.request('/api/v1/identity/statuses/active', 'DELETE')
+              : api.request('/api/v1/identity/statuses/' + urlId(status.id) + '/activate', 'POST', {}))
           }} />)}
       </>}
       <View style={[workspaceStyles.pad, styles.pair, rule]}>
@@ -219,12 +219,12 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
     setPending(form !== 'project')
     try {
       if (form === 'message') {
-        const [users, roster] = await Promise.all([api.get('/api/users'), api.get('/api/agents')])
+        const [users, roster] = await Promise.all([api.get('/api/v1/identity/users'), api.get('/api/v1/agents')])
         if (read.current !== id) return
         setPeople(records(users))
         setAgents(records(roster))
       } else if (form === 'channel') {
-        const directory = await api.get('/api/projects/directory')
+        const directory = await api.get('/api/v1/tasks/projects/directory')
         if (read.current !== id) return
         setProjects(records(directory))
       }
@@ -250,7 +250,7 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
     setBusy(true)
     setWriteProblem(undefined)
     try {
-      const endpoint = message ? '/api/channels/conversations' : channel ? '/api/channels' : '/api/projects'
+      const endpoint = message ? '/api/v1/messaging/channels/conversations' : channel ? '/api/v1/messaging/channels' : '/api/v1/tasks/projects'
       const body = message ? { agentIds: [...selectedAgents], userIds: [...selectedPeople] } : {
         teamId: api.teamId, visibility,
         ...(channel ? { label: name.trim(), ...(project ? { projectId: project } : { scope: 'standalone' }) }

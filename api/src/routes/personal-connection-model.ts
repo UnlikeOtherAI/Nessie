@@ -9,7 +9,7 @@ const Body = z.object({ expectedRevision: z.number().int().nonnegative(),
   modelName: z.string().trim().min(1).max(200), manifestDigest: z.string().regex(/^[a-f0-9]{64}$/) }).strict()
 
 export const registerPersonalConnectionModelRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.put('/api/local-inference/hosts/:hostId/chatgpt-model', async (request, reply) => {
+  app.put('/api/v1/inference/local/hosts/:hostId/chatgpt-model', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(z.object({ hostId: z.string().uuid() }), request.params, reply, 'params')

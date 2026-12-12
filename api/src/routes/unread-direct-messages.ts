@@ -9,7 +9,7 @@ import { z } from 'zod'
 
 import { ListThreadActivityQuerySchema, ThreadActivityResponseSchema } from '../contracts/thread-activity.js'
 import { publishBulkRead } from './publish-bulk-read.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listThreadActivity, ThreadActivityReadChangedError } from '../services/thread-activity.js'
 import {
   listChannelsInboxUnread,
@@ -30,7 +30,7 @@ const MarkMessagesReadBodySchema = z.strictObject({
 })
 
 export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/channels/unread', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/unread', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
@@ -47,7 +47,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
     return createApiResponse(UnreadMessagesResponseSchema.parse({ items }))
   })
 
-  app.post('/api/channels/unread/read', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/unread/read', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     const scope = parseInput(MarkMessagesReadBodySchema, request.body ?? {}, reply)
@@ -61,10 +61,10 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       userId: actorContext.actor.actorId,
     }, scope)
     await publishBulkRead(deps, actorContext, changed)
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
-  app.get('/api/direct-messages/unread', async (request, reply) => {
+  app.get('/api/v1/messaging/direct-messages/unread', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
@@ -79,7 +79,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
     return createApiResponse(UnreadDirectMessagesResponseSchema.parse({ items }))
   })
 
-  app.get('/api/channels/inbox/unread', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/inbox/unread', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
 
@@ -93,7 +93,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
     return createApiResponse(ChannelsInboxUnreadResponseSchema.parse(summary))
   })
 
-  app.get('/api/channels/inbox/threads', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/inbox/threads', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     const query = parseInput(ListThreadActivityQuerySchema, request.query ?? {}, reply)
@@ -121,7 +121,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
     }
   })
 
-  app.post('/api/channels/inbox/mark-read', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/inbox/mark-read', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     const body = parseInput(ChannelsInboxMarkReadInputSchema, request.body ?? {}, reply)
@@ -135,6 +135,6 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       userId: actorContext.actor.actorId,
     }, body)
     await publishBulkRead(deps, actorContext, changed)
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 }

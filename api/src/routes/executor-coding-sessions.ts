@@ -29,7 +29,7 @@ export const registerExecutorCodingSessionRoutes = (app: FastifyInstance, deps: 
     return parsed.success ? parsed.data : null
   }
 
-  app.get('/api/executors/:executorId/coding-sessions', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/coding-sessions', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const executorId = executorIdOf(request.params)
@@ -46,7 +46,7 @@ export const registerExecutorCodingSessionRoutes = (app: FastifyInstance, deps: 
     }
   })
 
-  app.post('/api/executors/:executorId/coding-sessions/close', async (request, reply) => {
+  app.post('/api/v1/executors/:executorId/coding-sessions/close', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const executorId = executorIdOf(request.params)

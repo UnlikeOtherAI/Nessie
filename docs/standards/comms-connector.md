@@ -130,7 +130,7 @@ operator turns it on:
   set in `run-setup-toolset.ts`), and a call that reaches the tool anyway is
   refused with one sentence: the Nessie operator has to enable posting first.
   The three read tools are unaffected.
-- **Shown** at request time: `GET /api/comms/providers` publishes it
+- **Shown** at request time: `GET /api/v1/comms/providers` publishes it
   (`slackPosting`), and while it is off the Slack page (`aboutUntilEnabled` in
   `admin/src/pages/admin/integrations/integrations.ts`) and its Verified shelf
   card say posting is not available yet. The Slack row on Apps comes from

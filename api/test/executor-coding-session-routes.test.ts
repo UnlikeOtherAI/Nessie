@@ -35,7 +35,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const list = async (world: World, userId: string) => {
   world.as(userId)
-  return world.app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/coding-sessions` })
+  return world.app.inject({ method: 'GET', url: `/api/v1/executors/${world.executorId}/coding-sessions` })
 }
 
 const listed = async (world: World, userId: string) => {
@@ -46,7 +46,7 @@ const listed = async (world: World, userId: string) => {
 
 const close = (world: World, userId: string, payload: Record<string, unknown>) => {
   world.as(userId)
-  return world.app.inject({ method: 'POST', payload, url: `/api/executors/${world.executorId}/coding-sessions/close` })
+  return world.app.inject({ method: 'POST', payload, url: `/api/v1/executors/${world.executorId}/coding-sessions/close` })
 }
 
 dbTest('the list is the last report’s open sessions, naming only agents the reader could see', async () => {
@@ -178,7 +178,7 @@ dbTest('a machine that has not asked its bridge lists nothing, and says who may 
 
 const access = async (world: World, userId: string) => {
   world.as(userId)
-  const response = await world.app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/access` })
+  const response = await world.app.inject({ method: 'GET', url: `/api/v1/executors/${world.executorId}/access` })
   assert.equal(response.statusCode, 200, response.body)
   return ExecutorAccessViewSchema.parse(response.json().data)
 }
@@ -220,7 +220,7 @@ dbTest('both management endpoints admit session metadata separately from compute
     assert.equal((await list(world, world.outsiderId)).statusCode, 404,
       'a share or organization role grants no computer management')
     world.as(world.outsiderId)
-    assert.equal((await world.app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/access` })).statusCode, 404)
+    assert.equal((await world.app.inject({ method: 'GET', url: `/api/v1/executors/${world.executorId}/access` })).statusCode, 404)
     const foreign = { ...actor, tenant: { ...actor.tenant, teamId: randomUUID() } }
     assert.equal(await getExecutorAccessView(world.prisma, foreign, world.executorId), null)
   })
@@ -287,7 +287,7 @@ dbTest('both endpoints recheck session grants after management admission and bef
         prisma: revoking, requireActorContext: () => world.contextFor(world.coadminId), requireUserActor: () => true,
       } as unknown as RouteDeps)
       try {
-        const response = await app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/${endpoint}` })
+        const response = await app.inject({ method: 'GET', url: `/api/v1/executors/${world.executorId}/${endpoint}` })
         assert.equal(response.statusCode, 200, response.body)
         const data = response.json().data
         assert.deepEqual(endpoint === 'access' ? summaries(data.localMcp) : data.sessions, [])
@@ -327,7 +327,7 @@ dbTest('a viewer withdrawn during either management read receives no session met
       registerExecutorRoutes(app, { config: { storage: { maxUploadBytes: 1024 } }, prisma: revoking,
         requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps)
       try {
-        const response = await app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/${endpoint}` })
+        const response = await app.inject({ method: 'GET', url: `/api/v1/executors/${world.executorId}/${endpoint}` })
         assert.equal(response.statusCode, 200, response.body)
         assert.equal(withdrawals, 1)
         const data = response.json().data
@@ -350,7 +350,7 @@ dbTest('both management endpoints hide a computer outside the selected team', as
       requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps)
     try {
       for (const endpoint of ['coding-sessions', 'access']) {
-        assert.equal((await app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/${endpoint}` })).statusCode, 404)
+        assert.equal((await app.inject({ method: 'GET', url: `/api/v1/executors/${world.executorId}/${endpoint}` })).statusCode, 404)
       }
     } finally { await app.close() }
   })

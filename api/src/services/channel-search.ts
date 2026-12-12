@@ -126,7 +126,7 @@ const channelPassage = (row: AdmittedChannelRow, terms: readonly string[]): Sear
   }
 }
 
-/** Rooms in the shared search (`GET /api/search`): one admitted statement per request. */
+/** Rooms in the shared search (`GET /api/v1/messaging/search`): one admitted statement per request. */
 export const createChannelSearchGenerator = (prisma: PrismaClient): EntitySearchGenerator<'channel'> => ({
   kind: 'channel',
   authority: 'local',

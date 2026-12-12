@@ -53,7 +53,7 @@ export const useProjectInsights = (projectId?: string) =>
   useApiQuery<ProjectInsights>({
     enabled: Boolean(projectId),
     keepPrevious: true,
-    path: `/api/projects/${projectId}/insights`,
+    path: `/api/v1/tasks/projects/${projectId}/insights`,
     queryKey: projectKeys.insights(projectId ?? ''),
   })
 
@@ -61,7 +61,7 @@ export const useIterations = (projectId?: string) =>
   useApiQuery<Iteration[]>({
     enabled: Boolean(projectId),
     keepPrevious: true,
-    path: `/api/projects/${projectId}/iterations`,
+    path: `/api/v1/tasks/projects/${projectId}/iterations`,
     queryKey: iterationKeys.forProject(projectId ?? ''),
   })
 
@@ -69,7 +69,7 @@ export const useCreateIteration = (projectId: string) =>
   useApiMutation<Iteration, CreateIterationInput>({
     waitForInvalidation: true,
     invalidate: [iterationKeys.forProject(projectId)],
-    mutationFn: (api, input) => api.post(`/api/projects/${projectId}/iterations`, input),
+    mutationFn: (api, input) => api.post(`/api/v1/tasks/projects/${projectId}/iterations`, input),
     onError: (error, _vars, { queryClient }) =>
       refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
   })
@@ -77,7 +77,7 @@ export const useCreateIteration = (projectId: string) =>
 export const useUpdateIteration = (projectId: string) =>
   useApiMutation<Iteration, { id: string } & UpdateIterationInput>({
     invalidate: [iterationKeys.forProject(projectId), taskKeys.all],
-    mutationFn: (api, { id, ...body }) => api.patch(`/api/iterations/${id}`, body),
+    mutationFn: (api, { id, ...body }) => api.patch(`/api/v1/tasks/iterations/${id}`, body),
     onError: (error, _vars, { queryClient }) =>
       refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
   })
@@ -85,7 +85,7 @@ export const useUpdateIteration = (projectId: string) =>
 export const useDeleteIteration = (projectId: string) =>
   useApiMutation<{ ok: true }, string>({
     invalidate: [iterationKeys.forProject(projectId), taskKeys.all],
-    mutationFn: (api, iterationId) => api.delete(`/api/iterations/${iterationId}`),
+    mutationFn: (api, iterationId) => api.delete(`/api/v1/tasks/iterations/${iterationId}`),
     onError: (error, _vars, { queryClient }) =>
       refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
   })

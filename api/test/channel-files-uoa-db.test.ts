@@ -111,7 +111,7 @@ databaseTest('a UOA team member sees an agent’s file built on a source they ma
   registerApiErrorHandler(app)
   registerChannelFileRoutes(app, { prisma, requireActorContext: () => actor, requireUserActor: () => true } as
     unknown as Parameters<typeof registerChannelFileRoutes>[1])
-  const page = await app.inject({ url: `/api/channels/${channel.id}/files` })
+  const page = await app.inject({ url: `/api/v1/messaging/channels/${channel.id}/files` })
   assert.equal(page.statusCode, 200, page.body)
   assert.deepEqual(page.json().data.map((file: { filename: string }) => file.filename), ['team-report.txt'],
     'the file built on the reader’s own team is listed, the private one is not')

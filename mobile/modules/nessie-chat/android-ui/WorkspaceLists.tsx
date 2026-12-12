@@ -37,7 +37,7 @@ export function AndroidInbox({ api, directory, palette, action, unreadMessages }
   const [markError, setMarkError] = useState<unknown>()
   const [marking, setMarking] = useState<ReadonlySet<string>>(new Set())
   const inFlight = useRef(new Set<string>())
-  const path = unreadMessages ? '/api/channels/unread' : '/api/threads/activity' + (unreadOnly ? '?unread=true' : '')
+  const path = unreadMessages ? '/api/v1/messaging/channels/unread' : '/api/v1/messaging/threads/activity' + (unreadOnly ? '?unread=true' : '')
   const feed = useWorkspaceFeed(api, path, false, unreadMessages ? byChannel : byRoot)
 
   const markRead = async (row: ChatRecord) => {
@@ -48,7 +48,7 @@ export function AndroidInbox({ api, directory, palette, action, unreadMessages }
     setMarkError(undefined)
     try {
       const lastReadMessageId = byId(record(row.latestReply))
-      await api.request('/api/threads/' + urlId(row.threadId) + '/read', 'POST', {
+      await api.request('/api/v1/messaging/threads/' + urlId(row.threadId) + '/read', 'POST', {
         rootMessageId: root, ...(lastReadMessageId ? { lastReadMessageId } : {}),
       })
       await feed.load()
@@ -138,7 +138,7 @@ export function AndroidChannelDetails({ api, channel, kind, palette, action }: W
   const t = (key: string) => chatText(palette, key)
   const [query, setQuery] = useState('')
   const [jumpError, setJumpError] = useState<unknown>()
-  const channelPath = '/api/channels/' + urlId(channel.id)
+  const channelPath = '/api/v1/messaging/channels/' + urlId(channel.id)
   const search = kind === 'search'
   const activeQuery = query.trim()
   const path = kind === 'info' || (search && !activeQuery) ? null
@@ -154,7 +154,7 @@ export function AndroidChannelDetails({ api, channel, kind, palette, action }: W
     jumpRequest.current = request
     setJumpError(undefined)
     try {
-      const data = await api.get('/api/threads/' + thread + '/messages/' + id)
+      const data = await api.get('/api/v1/messaging/threads/' + thread + '/messages/' + id)
       if (jumpRequest.current !== request) return
       const root = urlId(record(record(data).message).rootMessageId)
       const target = roomThreadPath(urlId(channel.id), thread, root)

@@ -49,32 +49,32 @@ const api = { get: async (path: string) => {
     }
     return response.json()
   }
-  if (path === '/api/users') return [{ id: identity.userId, displayName: 'Fixture owner',
+  if (path === '/api/v1/identity/users') return [{ id: identity.userId, displayName: 'Fixture owner',
     email: 'owner@example.test', role: 'owner', roleIds: ['owner'] }]
-  if (path === '/api/agents?scope=all') return []
-  if (path === '/api/site-agents') return [record]
-  if (path === `/api/site-agents/${record.id}`) return { ...record }
+  if (path === '/api/v1/agents?scope=all') return []
+  if (path === '/api/v1/comms/site-agents') return [record]
+  if (path === `/api/v1/comms/site-agents/${record.id}`) return { ...record }
   if (path === '/api/site-agent/pilot') return { enabled: true, canTeach: true, installationPublicId: publicId,
     apiOrigin: location.origin, frameOrigin: location.origin }
   throw new Error(`Unexpected fixture read: ${path}`)
 }, getPage: async (path: string) => {
-  if (path.startsWith('/api/people?')) return page([], { addMember: true,
+  if (path.startsWith('/api/v1/identity/people?')) return page([], { addMember: true,
     changeMemberRole: true, removeMember: true, deactivateMember: true, reactivateMember: true,
     viewMemberEmail: true, teamRoleOptions: ['admin', 'member'], orgRoleOptions: ['admin', 'member'] })
-  if (path.startsWith('/api/team/invitations?')) return page(invited.map((entry, index) => ({
+  if (path.startsWith('/api/v1/identity/team/invitations?')) return page(invited.map((entry, index) => ({
     inviteId: `invite-${index}`, email: entry.email, name: entry.name, status: 'pending',
     team: { id: identity.teamId, name: 'Journey team' },
   })), { addMember: true, viewPendingInvitations: true })
   throw new Error(`Unexpected fixture page read: ${path}`)
 }, post: async (path: string, input: { email: string; name?: string }) => {
-  if (path.startsWith('/api/team/invitations?')) {
+  if (path.startsWith('/api/v1/identity/team/invitations?')) {
     writes.push(`POST ${path}`)
     invited.push(input)
     return { ok: true, invitedTeamIds: [identity.teamId], failedTeamIds: [] }
   }
   return hostPost(path, input)
 }, patch: async (path: string, input: Partial<SiteAgentInstallation>) => {
-  if (path !== `/api/site-agents/${record.id}`) throw new Error('Unexpected fixture write')
+  if (path !== `/api/v1/comms/site-agents/${record.id}`) throw new Error('Unexpected fixture write')
   writes.push(`PATCH ${path}`)
   Object.assign(record, input)
   return { ...record }

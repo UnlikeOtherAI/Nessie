@@ -43,7 +43,7 @@ export const useMarkConnectedMailRead = () => {
       { address, threadId, messageIds }: { address: MailAddress; threadId: string; messageIds: string[] }
     ) => {
       await client.post(
-        `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}/read`,
+        `/api/v1/comms/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}/read`,
         ConnectedMailMarkReadInputSchema.parse({ messageIds, folder: address.folder }),
       )
     },

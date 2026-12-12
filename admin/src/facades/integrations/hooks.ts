@@ -37,7 +37,7 @@ export const useIntegratedProducts = () => {
   const scope = useIntegrationQueryScope()
   return useApiQuery<IntegratedProductResponse[]>({
     enabled: scope !== null,
-    path: '/api/integrations/products',
+    path: '/api/v1/integrations/products',
     queryKey: scope ? integratedProductsKey(scope) : [...integratedProductsKeyPrefix, 'signed-out'],
   })
 }
@@ -46,7 +46,7 @@ export const useIntegrationPluginManifest = (productSlug?: string) =>
   useApiQuery<IntegrationPluginManifest>({
     enabled: Boolean(productSlug),
     keepPrevious: true,
-    path: `/api/integrations/products/${productSlug}/manifest`,
+    path: `/api/v1/integrations/products/${productSlug}/manifest`,
     queryKey: integrationManifestKey(productSlug),
   })
 
@@ -88,7 +88,7 @@ export const useDeepWaterAgentAccess = (enabled = true) => {
   const scope = useIntegrationQueryScope()
   return useApiQuery<DeepWaterAgentAccessResponse>({
     enabled: enabled && scope !== null,
-    path: '/api/integrations/products/deep-water/agent-access',
+    path: '/api/v1/integrations/products/deep-water/agent-access',
     queryKey: scope ? deepWaterAgentAccessKey(scope) : [...deepWaterAgentAccessKeyPrefix, 'signed-out'],
   })
 }
@@ -100,5 +100,5 @@ export const useSyncExternalAgentChannel = () =>
     invalidate: (result, input) =>
       result.imported > 0 && input.threadId ? [threadKeys.messages(input.threadId)] : [],
     mutationFn: (apiClient, input) =>
-      apiClient.post<ExternalAgentSyncResponse>(`/api/channels/${input.channelId}/external-sync`),
+      apiClient.post<ExternalAgentSyncResponse>(`/api/v1/integrations/channels/${input.channelId}/external-sync`),
   })

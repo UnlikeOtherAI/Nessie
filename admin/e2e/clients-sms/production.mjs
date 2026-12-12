@@ -44,10 +44,10 @@ const shot = async (page, name) => {
   await page.screenshot({ path: join(artifacts, name + '.png'), fullPage: true, animations: 'disabled' })
 }
 try {
-  const status = await read('/api/sms/status', metadata.ownerToken)
+  const status = await read('/api/v1/comms/sms-administration/status', metadata.ownerToken)
   assert.equal(status.configured, true)
   assert.equal(status.quotation, 'unavailable', 'No production quote authority is fabricated')
-  const directory = await read('/api/sms/directory', metadata.ownerToken)
+  const directory = await read('/api/v1/comms/sms-administration/directory', metadata.ownerToken)
   const number = directory.numbers[0]
   assert.ok(number)
   for (const width of [390, 1280]) {
@@ -69,7 +69,7 @@ try {
       assert.equal(await dialog.getByText(/€\s?[0-9]|EUR [0-9]/).count(), 0)
       await shot(page, 'production-quotes-unavailable-' + width)
       // An assigned number that was never set up sets up its messaging by itself once.
-      const current = (await read('/api/sms/directory', metadata.ownerToken)).numbers.find((row) => row.id === number.id)
+      const current = (await read('/api/v1/comms/sms-administration/directory', metadata.ownerToken)).numbers.find((row) => row.id === number.id)
       const routed = current.teamId && !current.routingReady ? page.waitForResponse((response) =>
         response.url().endsWith('/numbers/' + number.id + '/routing')) : null
       await page.goto(origin + '/admin/phone-numbers/' + number.id)
@@ -96,7 +96,7 @@ try {
       await shot(page, 'production-number-' + width)
       results.push(width + ': real owner routes, mobile wizard, missing quote blocks purchase, saved number survives reload')
       const applicationId = await verifyActualLegalApplication({ page, origin, width, shot })
-      const savedDirectory = await read('/api/sms/directory', metadata.ownerToken)
+      const savedDirectory = await read('/api/v1/comms/sms-administration/directory', metadata.ownerToken)
       const application = savedDirectory.applications.find((row) => row.id === applicationId)
       assert.equal(application.status, 'pending')
       assert.equal(application.contactEmail, 'applications@example.test')
@@ -106,7 +106,7 @@ try {
       results.push(width + ': real application, address, synthetic file, persisted contact and provider submission')
       if (width === 1280) {
         await verifyActualAgentAssignment({ page, origin, metadata, shot })
-        const team = await read('/api/sms/teams/' + metadata.teamId, metadata.ownerToken)
+        const team = await read('/api/v1/comms/sms-administration/teams/' + metadata.teamId, metadata.ownerToken)
         assert.equal(team.numbers.find((row) => row.id === metadata.numberId).agentId, null)
         results.push('Without UOA’s SMS authority a responsible agent is refused, said so, and nothing is half-saved')
       }

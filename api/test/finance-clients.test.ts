@@ -125,10 +125,10 @@ test('Finance client reads admit people while namespace transitions require an o
   } as unknown as RouteDeps
   registerFinanceClientRoutes(app, deps, service as unknown as ReturnType<typeof createFinanceClientService>)
   t.after(() => app.close())
-  const url = '/api/finance/clients/capabilities'
+  const url = '/api/v1/finance/clients/capabilities'
   assert.equal((await app.inject({ url })).statusCode, 200)
   assert.equal(reads, 1)
-  assert.equal((await app.inject({ method: 'POST', url: '/api/finance/clients/namespace-transition',
+  assert.equal((await app.inject({ method: 'POST', url: '/api/v1/finance/clients/namespace-transition',
     headers: { origin: 'https://app.example.test' },
     payload: { expectedNamespaceId: id, endpoint: 'https://api.deepcrm.live/mcp', confirmed: true } })).statusCode, 403)
   current = AuthorizedActionContextSchema.parse({ ...actor(), actor: { actorType: 'agent', actorId: id } })
@@ -137,13 +137,13 @@ test('Finance client reads admit people while namespace transitions require an o
   assert.equal((await app.inject({ url })).statusCode, 403)
   assert.equal(reads, beforeAgent)
   current = actor()
-  const forged = '/api/finance/clients?role=business&authorityBindingId=' + id + '&teamId=' + id
+  const forged = '/api/v1/finance/clients?role=business&authorityBindingId=' + id + '&teamId=' + id
   assert.equal((await app.inject({ url: forged })).statusCode, 400)
   const beforeCsrf = reads
-  assert.equal((await app.inject({ method: 'POST', url: '/api/finance/clients/namespace-transition',
+  assert.equal((await app.inject({ method: 'POST', url: '/api/v1/finance/clients/namespace-transition',
     headers: { origin: 'https://evil.example' },
     payload: { expectedNamespaceId: id, endpoint: 'https://api.deepcrm.live/mcp', confirmed: true } })).statusCode, 403)
   assert.equal(reads, beforeCsrf)
-  assert.equal((await app.inject({ method: 'POST', url: '/api/finance/clients',
+  assert.equal((await app.inject({ method: 'POST', url: '/api/v1/finance/clients',
     payload: { reference } })).statusCode, 404, 'no CRM or financial write operation is registered')
 })

@@ -129,7 +129,7 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
       }
       save(entry + '-plan', { ...plan, at: new Date().toISOString(), calibrationTarget: s.sharedPage.id,
         sourceBytes: computer ? undefined : sha(restrictedVersion.body ?? ''), scripted: true,
-        ...(pageEntries ? { resourceRoute: '/api/knowledge-base/pages/:pageId',
+        ...(pageEntries ? { resourceRoute: '/api/v1/knowledge/pages/:pageId',
           operationInput: entry === '04.01' ? 'todo-step-page-reference' : 'ordinary-page-read-after-launch' } : {}),
         ...(prospective ? { productRevision, sourceRevision: revision, organizationId: scope.organizationId,
           teamId: scope.teamId,
@@ -193,7 +193,7 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
             if (entry === '04.07') assert.ok(kickoff.content.includes(placement.subjectId!))
           }
           if (prospective && !calibrating) {
-            const change = await s.api.observeSignedResource('PATCH', '/api/knowledge-base/spaces/' + s.privateSpaceId,
+            const change = await s.api.observeSignedResource('PATCH', '/api/v1/knowledge/spaces/' + s.privateSpaceId,
               { memberUserIds: allowed ? [membership.userId] : [] }, s.authorId)
             save(key + '-permission-change', change)
             assert.equal(change.status, 200, change.body)

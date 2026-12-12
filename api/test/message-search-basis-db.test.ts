@@ -144,14 +144,14 @@ dbTest('a person finds a message with a basis exactly when they may read it', as
 
   const search = async (as: AuthorizedActionContext, params: Record<string, string>) => {
     current = as
-    const response = await app.inject({ method: 'GET', url: `/api/search?${new URLSearchParams(params)}` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/search?${new URLSearchParams(params)}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: EntitySearchResponse }).data
   }
   const inRoom = async (as: AuthorizedActionContext, params: Record<string, string>) => {
     current = as
     const response = await app.inject({ method: 'GET',
-      url: `/api/channels/${w.general.channel.id}/messages/search?${new URLSearchParams(params)}` })
+      url: `/api/v1/messaging/channels/${w.general.channel.id}/messages/search?${new URLSearchParams(params)}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: { id: string; snippet: string }[] }).data
   }

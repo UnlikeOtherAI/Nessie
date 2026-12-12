@@ -472,7 +472,7 @@ dbTest('a deactivated member gets nothing, read tools included', async () => {
 dbTest('agent_avatar_generate asks the edit question before it spends anything', async () => {
   await withDb(async (prisma) => {
     // Drawing a portrait is a billed Ledger call, so the authority check has to
-    // come first — the same order `POST /api/agents/:id/avatar/generate` uses.
+    // come first — the same order `POST /api/v1/agents/:id/avatar/generate` uses.
     // Each of these refusals happens with a model client present, so what stops
     // them is authority and not a missing dependency.
     const withModel = async (userId: string) => {

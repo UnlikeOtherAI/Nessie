@@ -78,21 +78,21 @@ const setup = async (authenticated, signedOutEarlier = false, holdRedemption = f
         session: { ...me.session, sessionId: `recipient-${serial}` } }
       return reply({ token: jwt(currentMe.session.sessionId), me: currentMe })
     }
-    if (path === '/api/organizations/current' || path === '/api/personal-assistant'
-      || path === '/api/announcements/banner') return reply(null)
-    if (path === '/api/direct-messages/unread') return reply({ items: [] })
-    if (path === '/api/threads/activity') return reply({ hasMore: false, items: [], unreadTotal: 0 })
-    if (path === '/api/news') return reply({ articles: [], notificationsMuted: false, unreadCount: 0 })
-    if (path === '/api/alerts/summary') return reply({ assignedWork: { projects: {}, total: 0 },
+    if (path === '/api/v1/identity/organizations/current' || path === '/api/v1/messaging/personal-assistant'
+      || path === '/api/v1/billing-platform/announcements/banner') return reply(null)
+    if (path === '/api/v1/messaging/direct-messages/unread') return reply({ items: [] })
+    if (path === '/api/v1/messaging/threads/activity') return reply({ hasMore: false, items: [], unreadTotal: 0 })
+    if (path === '/api/v1/billing-platform/news') return reply({ articles: [], notificationsMuted: false, unreadCount: 0 })
+    if (path === '/api/v1/messaging/alerts/summary') return reply({ assignedWork: { projects: {}, total: 0 },
       knowledge: { projects: {}, total: 0 }, unreadCount: 0 })
-    if (path === '/api/announcements/unread') return reply({ unreadCount:0, notificationsMuted:false })
-    if (path === '/api/teams') return reply([{id:ids.team,name:'Debug Team',projectId:ids.project,organizationId:ids.org}])
-    if (path === '/api/projects') return reply([{id:ids.project,name:'Debug Project',teamId:ids.team,organizationId:ids.org}])
+    if (path === '/api/v1/billing-platform/announcements/unread') return reply({ unreadCount:0, notificationsMuted:false })
+    if (path === '/api/v1/identity/teams') return reply([{id:ids.team,name:'Debug Team',projectId:ids.project,organizationId:ids.org}])
+    if (path === '/api/v1/tasks/projects') return reply([{id:ids.project,name:'Debug Project',teamId:ids.team,organizationId:ids.org}])
     if (path === '/api/preferences') return reply({})
     return reply([])
   })
   const page = await context.newPage()
-  await page.routeWebSocket('**/api/activity*', socket => socket.onMessage(() => {}))
+  await page.routeWebSocket('**/api/v1/messaging/activity*', socket => socket.onMessage(() => {}))
   page.on('pageerror', e => pageErrors.push(e.message))
   page.on('console', e => { if (e.type() === 'error') consoleErrors.push(e.text()) })
   return { context, page, releaseRedemption, redemptionStarted }

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { resolveAgentMailReadiness } from '@nessie/agent-mail'
 import { agentInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
@@ -47,21 +48,21 @@ export const registerAgentEmailSubscriptionRoutes = (app: FastifyInstance, deps:
     })
   const notFound = (reply: FastifyReply) => sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
 
-  app.get('/api/agents/:agentId/email-subscription', async (request, reply) => {
+  app.get('/api/v1/comms/agents/:agentId/email-subscription', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const agent = await agentFor(actor, agentId)
     if (!agent) return notFound(reply)
     return createApiResponse(AgentEmailSubscriptionStateSchema.parse(await stateOf(actor, agent)))
   })
 
-  app.put('/api/agents/:agentId/email-subscription', async (request, reply) => {
+  app.put('/api/v1/comms/agents/:agentId/email-subscription', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const body = parseInput(UpdateAgentEmailSubscriptionBodySchema, request.body, reply)
     if (!body) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const agent = await agentFor(actor, agentId)
     if (!agent) return notFound(reply)
     const current = await stateOf(actor, agent)

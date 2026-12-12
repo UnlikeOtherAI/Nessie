@@ -16,7 +16,7 @@ import { Refusal, created, deleted, parse, route, type MockRoute } from './mock-
 import { signupsFor, type SignupState } from './mock-signup-state'
 import { nextId, type MockState } from './mock-state'
 
-const ROOT = '/api/comms/newsletter/forms'
+const ROOT = '/api/v1/comms/newsletter/forms'
 const one = (tail = '') => new RegExp(`^${ROOT}/([^/]+)${tail}$`)
 
 /**
@@ -66,7 +66,7 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
 
   return [
     // A new form may name a new list in the same dialog; Contacts' own route answers it.
-    route('POST', /^\/api\/comms\/contact-lists$/, ({ body }) => {
+    route('POST', /^\/api\/v1\/comms\/contact-lists$/, ({ body }) => {
       const input = parse(CommsContactListInputSchema, body, 'List create')
       const list = { consentRequired: false, count: 0, createdAt: NOW_ISO, id: nextId(state, '5'), name: input.name }
       state.lists = [...state.lists, list]
@@ -74,7 +74,7 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
     }),
     route('GET', new RegExp(`^${ROOT}$`), () => ({ forms: signup.forms })),
     // The Channels page: one email account, beside which the installed forms stand as websites.
-    route('GET', /^\/api\/comms\/endpoints$/, () => ({
+    route('GET', /^\/api\/v1\/comms\/endpoints$/, () => ({
       availableMailboxes: [],
       endpoints: [{
         activatedAt: '2026-03-01T09:00:00.000Z', address: 'hello@acmecoffee.cz', canDisconnect: false, canManage: true,

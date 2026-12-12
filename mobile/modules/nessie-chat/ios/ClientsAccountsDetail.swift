@@ -10,7 +10,7 @@ struct AccountsDetail: View {
     List {
       AccountsLoad(load: {
         async let all = api.get(accountsAPI)
-        async let numbers = try? api.get("/api/comms/sms/numbers?audience=personal")
+        async let numbers = try? api.get("/api/v1/comms/sms/numbers?audience=personal")
         let (directory, personal) = try await (all, numbers)
         if let number = personal?.items.first(where: { $0["endpointId"].text == id }) {
           return .object(["number": number])
@@ -82,7 +82,7 @@ struct AccountsChannel: View {
       } else {
         if provider == "email" && live && endpoint["connection"]["status"].text == "needs_reauthorization" {
           Text(accountsText("accounts.sharedMail.needsReconnecting"))
-          AccountsLoad(load: { try await api.get("/api/accounts?scope=me") }) { result in
+          AccountsLoad(load: { try await api.get("/api/v1/identity/accounts?scope=me") }) { result in
             if let account = result["accounts"].items.first(where: { $0["kind"].text == "comms" && $0["service"].text == "google"
               && $0.label.caseInsensitiveCompare(endpoint["address"].text) == .orderedSame }) {
               Button(accountsText("accounts.meta.reconnect")) { navigate("/settings/google/" + account.id) }
@@ -93,7 +93,7 @@ struct AccountsChannel: View {
         if provider == "whatsapp" {
           // Templates belong to the selected team. Match WhatsAppTemplatesLine's
           // channel-filtered read and its Templates tab destination.
-          AccountsLoad(load: { (try? await api.get("/api/comms/outreach/templates?channel=whatsapp")) ?? .null }) { result in
+          AccountsLoad(load: { (try? await api.get("/api/v1/comms/outreach/templates?channel=whatsapp")) ?? .null }) { result in
             if result != .null {
               if result["templates"].items.isEmpty { Text(accountsText("templates.channelLine.none")) }
               Button(accountsText("templates.channelLine.open")) { navigate("/comms/outreach?tab=templates") }
@@ -106,7 +106,7 @@ struct AccountsChannel: View {
               get: { endpoint["repliesEnabled"].yes }, set: { update("/replies", ["enabled": $0]) }))
               .disabled(endpoint["connection"]["status"].text != "active")
             Text(accountsText("accounts.replies.window"))
-            AccountsLoad(load: { try await api.get("/api/comms/meta/status") }) { status in
+            AccountsLoad(load: { try await api.get("/api/v1/comms/meta/status") }) { status in
               if status["humanAgentWindow"].yes { Text(accountsText("accounts.replies.humanWindow")) }
             }
             if endpoint["connection"]["status"].text != "active" { Text(accountsText("accounts.replies.reconnectFirst")) }
@@ -193,7 +193,7 @@ struct AccountsSharePhone: View {
             action.run {
               var payload: [String: Any] = ["id": source.id, "address": source["address"].text, "teamId": team.id]
               if provider == "sms" { payload["revision"] = source["revision"].count }
-              let result = try await api.get("/api/comms/" + provider + "/share", "POST", payload)
+              let result = try await api.get("/api/v1/comms/" + provider + "/share", "POST", payload)
               try Task.checkCancellation()
               navigate(accountsHome + "/" + result["endpointId"].text)
             }
@@ -217,7 +217,7 @@ struct AccountsPersonalSMS: View {
     Text(accountsText("smsChannel.privateHistory"))
     AccountsSharePhone(api: api, source: number, provider: "sms", navigate: navigate)
     AccountsLoad(load: {
-      try await api.get(accountsURL("/api/comms/sms/numbers/" + number["endpointId"].text + "/messages", query))
+      try await api.get(accountsURL("/api/v1/comms/sms/numbers/" + number["endpointId"].text + "/messages", query))
     }) { page in
       let rows = previous + page["items"].items
       if rows.isEmpty { Text(accountsText("smsChannel.empty")) }

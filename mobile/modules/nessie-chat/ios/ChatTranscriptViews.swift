@@ -19,9 +19,9 @@ struct ChatIdentity: Hashable {
   var paths: [String] {
     var result: [String] = []
     if !userID.isEmpty, let encoded = userID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) {
-      result.append("/api/users/" + encoded + "/avatar")
+      result.append("/api/v1/identity/users/" + encoded + "/avatar")
     } else if !uoaSub.isEmpty, let encoded = uoaSub.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) {
-      result.append("/api/team/members/" + encoded + "/avatar")
+      result.append("/api/v1/identity/team/members/" + encoded + "/avatar")
     }
     if !attachment.isEmpty, let encoded = attachment.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) {
       result.append("/api/attachments/" + encoded)
@@ -341,7 +341,7 @@ struct ChatWaitingBanner: View {
   @State private var expanded = false
 
   private func load() async {
-    var path = "/api/threads/" + thread + "/waiting-card?channelId=" + channel
+    var path = "/api/v1/agents/threads/" + thread + "/waiting-card?channelId=" + channel
     if let root { path += "&rootMessageId=" + root }
     guard let found = try? await api.get(path)["card"], found["cardId"].isUUID, found["messageId"].isUUID,
       found["rootMessageId"].text.isEmpty || found["rootMessageId"].isUUID,
@@ -357,7 +357,7 @@ struct ChatWaitingBanner: View {
       waiting = next
       expanded = false
     }
-    let card = try? await api.get("/api/agent-cards/" + next.card)
+    let card = try? await api.get("/api/v1/agents/agent-cards/" + next.card)
     guard api.isActive, !Task.isCancelled, waiting == next else { return }
     if let card, NativeAgentCardModel(card: card).matches(id: next.card, message: next.messageReference(channel: channel, thread: thread)) {
       presenter = card

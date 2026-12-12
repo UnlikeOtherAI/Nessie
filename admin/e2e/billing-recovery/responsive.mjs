@@ -32,7 +32,7 @@ const assertLayout = async (page, touch, description) => {
 }
 
 const denyPrivateTelemetry = async (context) => {
-  await context.route('**/api/ledger/**', (route) => {
+  await context.route('**/api/v1/billing-platform/ledger/**', (route) => {
     throw new Error(`Customer billing must not read private telemetry: ${route.request().url()}`)
   })
 }

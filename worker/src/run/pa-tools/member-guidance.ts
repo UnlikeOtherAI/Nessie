@@ -13,7 +13,7 @@ import { resolveLiveActingMember } from './access.js'
  * `member_guidance_add` (docs/standards/member-agent-rules.md → "From the
  * Personal Assistant"): the Add button of Admin › People › a member › Guidance,
  * said to the asking admin's own assistant. It asks exactly what
- * `POST /api/people/:userId/guidance` asks — the requester is one of the run's
+ * `POST /api/v1/identity/people/:userId/guidance` asks — the requester is one of the run's
  * team's admins by their live role, the member an ordinary member of that team
  * from live authority, never the requester and never another admin — and then
  * calls the same `addGuidanceLine`, which writes and audits the line. The

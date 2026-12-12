@@ -105,7 +105,7 @@ struct ChannelsHomeData {
   }
 
   static func readAvailability(of agent: ChatValue, _ api: ChatAPI) async -> Availability? {
-    guard let value = try? await api.get("/api/agents/" + agent.id + "/availability") else { return nil }
+    guard let value = try? await api.get("/api/v1/agents/" + agent.id + "/availability") else { return nil }
     // A built-in agent has a dot only once it runs on somebody's computer.
     guard runsLocally(agent) || !value["inference"]["provider"].text.isEmpty else { return nil }
     guard let until = chatDate(value["validUntil"].text) else {
@@ -116,21 +116,21 @@ struct ChannelsHomeData {
 
   static func read(_ api: ChatAPI) async throws -> Self {
     async let me = api.get("/api/auth/me")
-    async let channels = api.get("/api/channels")
-    async let projects = api.get("/api/projects")
-    async let users = api.get("/api/users")
-    async let agents = api.get("/api/agents?scope=all")
+    async let channels = api.get("/api/v1/messaging/channels")
+    async let projects = api.get("/api/v1/tasks/projects")
+    async let users = api.get("/api/v1/identity/users")
+    async let agents = api.get("/api/v1/agents?scope=all")
     // Parts the menu can draw without: a failed read leaves its badge or row out.
-    async let favorites = try? api.get("/api/favorites")
-    async let assistant = try? api.get("/api/personal-assistant")
-    async let locked = try? api.get("/api/channels/locked")
-    async let attention = try? api.get("/api/alerts/summary")
-    async let activity = try? api.get("/api/threads/activity?unread=true")
-    async let mailAccounts = try? api.get("/api/mail/accounts")
-    async let mailSummary = try? api.get("/api/mail/accounts/summary")
-    async let inboxUnread = try? api.get("/api/channels/inbox/unread")
-    async let presence = try? api.get("/api/presence")
-    async let products = try? api.get("/api/integrations/products")
+    async let favorites = try? api.get("/api/v1/messaging/favorites")
+    async let assistant = try? api.get("/api/v1/messaging/personal-assistant")
+    async let locked = try? api.get("/api/v1/messaging/channels/locked")
+    async let attention = try? api.get("/api/v1/messaging/alerts/summary")
+    async let activity = try? api.get("/api/v1/messaging/threads/activity?unread=true")
+    async let mailAccounts = try? api.get("/api/v1/comms/mail/accounts")
+    async let mailSummary = try? api.get("/api/v1/comms/mail/accounts/summary")
+    async let inboxUnread = try? api.get("/api/v1/messaging/channels/inbox/unread")
+    async let presence = try? api.get("/api/v1/identity/presence")
+    async let products = try? api.get("/api/v1/integrations/products")
     var data = Self()
     data.me = try await me
     data.channels = try await channels.items

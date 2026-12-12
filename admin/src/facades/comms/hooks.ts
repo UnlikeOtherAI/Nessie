@@ -44,7 +44,7 @@ export type CommsReplyInput = {
 export const useCommsEndpoints = (enabled = true) =>
   useApiQuery({
     enabled,
-    queryFn: async (api) => CommsEndpointListResponseSchema.parse(await api.get('/api/comms/endpoints')),
+    queryFn: async (api) => CommsEndpointListResponseSchema.parse(await api.get('/api/v1/comms/endpoints')),
     queryKey: customerCommsKeys.endpoints(),
     refetchInterval: (query) =>
       query.state.data?.endpoints.some((endpoint) => endpoint.syncHealthCode === 'catching_up') ? 15_000 : 60_000,
@@ -54,7 +54,7 @@ export const useSyncCommsEndpoint = () =>
   useApiMutation({
     waitForInvalidation: true,
     invalidate: [customerCommsKeys.all],
-    mutationFn: (api, id: string) => api.post(`/api/comms/endpoints/${encodeURIComponent(id)}/sync`, { history: false }),
+    mutationFn: (api, id: string) => api.post(`/api/v1/comms/endpoints/${encodeURIComponent(id)}/sync`, { history: false }),
   })
 
 export const useCommsConversations = (filters: Record<string, string>) => {
@@ -66,7 +66,7 @@ export const useCommsConversations = (filters: Record<string, string>) => {
     getNextPageParam: (page: CommsConversationListResponse) => page.nextCursor,
     queryFn: async ({ pageParam }) =>
       CommsConversationListResponseSchema.parse(
-        await api.get(withQueryParams('/api/comms/conversations', { ...filters, cursor: pageParam })),
+        await api.get(withQueryParams('/api/v1/comms/conversations', { ...filters, cursor: pageParam })),
       ),
   })
 }
@@ -77,7 +77,7 @@ export const useCommsConversation = (id: string | undefined) => {
     enabled: Boolean(id),
     queryFn: async (api) => {
       const detail = CommsConversationDetailSchema.parse(
-        await api.get(`/api/comms/conversations/${encodeURIComponent(id ?? '')}`),
+        await api.get(`/api/v1/comms/conversations/${encodeURIComponent(id ?? '')}`),
       )
       void client.invalidateQueries({ queryKey: customerCommsKeys.accountAttention })
       client.setQueriesData<InfiniteData<CommsConversationListResponse>>(
@@ -100,7 +100,7 @@ export const useCommsEarlierMessages = (id: string, firstCursor: string | undefi
     getNextPageParam: (page: CommsMessageListResponse) => page.nextCursor,
     queryFn: async ({ pageParam }) =>
       CommsMessageListResponseSchema.parse(
-        await api.get(`/api/comms/conversations/${encodeURIComponent(id)}/messages?before=${encodeURIComponent(pageParam)}`),
+        await api.get(`/api/v1/comms/conversations/${encodeURIComponent(id)}/messages?before=${encodeURIComponent(pageParam)}`),
       ),
   })
 }
@@ -110,7 +110,7 @@ export const useCommsAssignees = (id: string | undefined, enabled: boolean) =>
     enabled: Boolean(id && enabled),
     queryFn: async (api) =>
       CommsAssigneeListResponseSchema.parse(
-        await api.get(`/api/comms/assignees?conversationId=${encodeURIComponent(id ?? '')}`),
+        await api.get(`/api/v1/comms/assignees?conversationId=${encodeURIComponent(id ?? '')}`),
       ),
     queryKey: customerCommsKeys.assignees(id ?? ''),
   })
@@ -120,7 +120,7 @@ export const useRetryCommsFiles = () =>
     waitForInvalidation: true,
     invalidate: [customerCommsKeys.all],
     mutationFn: (api, messageId: string) =>
-      api.post<{ retried: number }>(`/api/comms/messages/${encodeURIComponent(messageId)}/attachments/retry`, {}),
+      api.post<{ retried: number }>(`/api/v1/comms/messages/${encodeURIComponent(messageId)}/attachments/retry`, {}),
   })
 
 export const useCommsMutation = (id: string) => {
@@ -130,7 +130,7 @@ export const useCommsMutation = (id: string) => {
   ) => {
     await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
   }
-  const base = `/api/comms/conversations/${encodeURIComponent(id)}`
+  const base = `/api/v1/comms/conversations/${encodeURIComponent(id)}`
   return {
     reply: useApiMutation({
       waitForInvalidation: true,
@@ -145,7 +145,7 @@ export const useCommsMutation = (id: string) => {
       mutationFn: (api, { messageId, expectedRevision, reverse }: {
         messageId: string; expectedRevision: number; reverse: boolean
       }) => {
-        const path = `/api/comms/messages/${encodeURIComponent(messageId)}/no-reply-needed`
+        const path = `/api/v1/comms/messages/${encodeURIComponent(messageId)}/no-reply-needed`
         const body = { expectedRevision }
         return reverse ? api.delete(path, body) : api.post(path, body)
       },
@@ -181,7 +181,7 @@ export const useCommsMutation = (id: string) => {
 export const useCommsTypingSignal = (conversationId: string) => {
   const api = useApiClient()
   return useCallback((input: CommsTypingInput) => {
-    void api.post(`/api/comms/conversations/${encodeURIComponent(conversationId)}/typing`, input)
+    void api.post(`/api/v1/comms/conversations/${encodeURIComponent(conversationId)}/typing`, input)
       .catch(() => undefined)
   }, [api, conversationId])
 }
@@ -189,7 +189,7 @@ export const useCommsTypingSignal = (conversationId: string) => {
 export const useStartSmsConversation = () =>
   useApiMutation({
     mutationFn: async (api, input: { endpointId: string; to: string; body: string; idempotencyKey: string }) =>
-      SmsConversationStartResultSchema.parse(await api.post('/api/comms/sms/conversations', input)),
+      SmsConversationStartResultSchema.parse(await api.post('/api/v1/comms/sms/conversations', input)),
     onError: () => undefined,
     onSettled: async (_d, _e, _v, { queryClient }) => {
       await queryClient.invalidateQueries({ queryKey: customerCommsKeys.all })
@@ -200,7 +200,7 @@ export const useStartEmailConversation = () =>
   useApiMutation({
     mutationFn: async (api, input: {
       endpointId: string; to: string; subject: string; body: string; attachmentIds: string[]; idempotencyKey: string
-    }) => CommsConversationStartResultSchema.parse(await api.post('/api/comms/email/conversations', input)),
+    }) => CommsConversationStartResultSchema.parse(await api.post('/api/v1/comms/email/conversations', input)),
     onError: () => undefined,
     onSettled: async (_d, _e, _v, { queryClient }) => {
       await queryClient.invalidateQueries({ queryKey: customerCommsKeys.all })
@@ -212,7 +212,7 @@ export const useCommsDraftApproval = (conversationId: string) =>
     gcTime: 0,
     placeholderData: undefined,
     queryFn: async (api) =>
-      EmailDraftPreviewSchema.parse(await api.get(`/api/comms/conversations/${conversationId}/draft-approval`)),
+      EmailDraftPreviewSchema.parse(await api.get(`/api/v1/comms/conversations/${conversationId}/draft-approval`)),
     queryKey: customerCommsKeys.draftApproval(conversationId),
     retry: false,
     staleTime: 0,

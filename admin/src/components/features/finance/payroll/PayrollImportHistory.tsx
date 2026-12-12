@@ -21,7 +21,7 @@ function History({ runId, selected, hours }: Props) {
   const { t, i18n } = useTranslation('payrollImport')
   const api = useApiClient(), open = useOpenRoute()
   const [busy, setBusy] = useState(false), [error, setError] = useState(false)
-  const target = (hours ? 'hours-' : '') + (runId ?? 'people'), path = '/api/finance/payroll/imports/' + target
+  const target = (hours ? 'hours-' : '') + (runId ?? 'people'), path = '/api/v1/finance/payroll/imports/' + target
   const read = useFinancePageRead(['payroll-imports', target], async () =>
     receiptSchema.array().parse(await api.get(path + '/history')), true)
   const records = read.canUse() ? read.data : undefined

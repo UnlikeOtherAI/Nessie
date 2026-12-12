@@ -56,14 +56,14 @@ databaseTest('replies toggle the channel, advance the fence and record who did i
     const { conversation } = await conversationFor(fixture)
     const app = endpointApp(fixture)
     try {
-      const off = await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.facebookEndpointId}/replies`, {
+      const off = await app.inject(mutation('POST', `/api/v1/comms/endpoints/${fixture.facebookEndpointId}/replies`, {
         enabled: false,
       }))
       assert.equal(off.statusCode, 200, off.body)
       assert.deepEqual(off.json().data, { repliesEnabled: false, status: 'read_only' })
       const fenced = await fixture.prisma.commsConversation.findUniqueOrThrow({ where: { id: conversation.id } })
       assert.equal(fenced.sendFenceRevision, conversation.sendFenceRevision + 1)
-      const on = await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.facebookEndpointId}/replies`, {
+      const on = await app.inject(mutation('POST', `/api/v1/comms/endpoints/${fixture.facebookEndpointId}/replies`, {
         enabled: true,
       }))
       assert.deepEqual(on.json().data, { repliesEnabled: true, status: 'active' })
@@ -76,8 +76,8 @@ databaseTest('replies toggle the channel, advance the fence and record who did i
       await fixture.prisma.commsMetaPageConnection.update({
         where: { id: fixture.connectionId }, data: { status: 'needs_reauthorization' },
       })
-      await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.facebookEndpointId}/replies`, { enabled: false }))
-      const refused = await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.facebookEndpointId}/replies`, {
+      await app.inject(mutation('POST', `/api/v1/comms/endpoints/${fixture.facebookEndpointId}/replies`, { enabled: false }))
+      const refused = await app.inject(mutation('POST', `/api/v1/comms/endpoints/${fixture.facebookEndpointId}/replies`, {
         enabled: true,
       }))
       assert.equal(refused.json().error.code, 'CONNECTION_NOT_ACTIVE')
@@ -93,14 +93,14 @@ databaseTest('disconnecting the last channel of a Page deletes its credential an
     const meta = fakeMetaRuntime()
     const app = endpointApp(fixture, meta)
     try {
-      const first = await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.facebookEndpointId}/disconnect`, {
+      const first = await app.inject(mutation('POST', `/api/v1/comms/endpoints/${fixture.facebookEndpointId}/disconnect`, {
         confirm: true,
       }))
       assert.equal(first.statusCode, 200, first.body)
       assert.ok(await fixture.prisma.commsMetaPageCredential.findUnique({ where: { connectionId: fixture.connectionId } }),
         'the Instagram channel still uses the Page token')
       assert.equal(meta.callsTo('unsubscribePage').length, 0)
-      await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.instagramEndpointId}/disconnect`, { confirm: true }))
+      await app.inject(mutation('POST', `/api/v1/comms/endpoints/${fixture.instagramEndpointId}/disconnect`, { confirm: true }))
       assert.equal(await fixture.prisma.commsMetaPageCredential.count({ where: { connectionId: fixture.connectionId } }), 0)
       const connection = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({ where: { id: fixture.connectionId } })
       assert.equal(connection.status, 'disconnected')
@@ -124,13 +124,13 @@ databaseTest('a Meta channel refuses the email handover, and its sync queues rec
   await withMetaFixture(async (fixture) => {
     const app = endpointApp(fixture)
     try {
-      const activate = await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.facebookEndpointId}/activate`, {
+      const activate = await app.inject(mutation('POST', `/api/v1/comms/endpoints/${fixture.facebookEndpointId}/activate`, {
         priorSenderStoppedAt: new Date(Date.now() - 60_000).toISOString(),
         handoverReference: 'Switched off Meta Business Suite auto-replies',
       }))
       assert.equal(activate.statusCode, 409)
       assert.equal(activate.json().error.code, 'PROVIDER_UNSUPPORTED')
-      const sync = await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.facebookEndpointId}/sync`, {
+      const sync = await app.inject(mutation('POST', `/api/v1/comms/endpoints/${fixture.facebookEndpointId}/sync`, {
         history: true,
       }))
       assert.equal(sync.statusCode, 200, sync.body)
@@ -140,7 +140,7 @@ databaseTest('a Meta channel refuses the email handover, and its sync queues rec
       assert.equal(await fixture.prisma.queueJob.count({
         where: { topic: 'comms.meta.history', idempotencyKey: { startsWith: `comms-meta-history:${endpoint.id}:manual:` } },
       }), 1)
-      const email = await app.inject(mutation('POST', `/api/comms/endpoints/${fixture.facebookEndpointId}/replies`, {
+      const email = await app.inject(mutation('POST', `/api/v1/comms/endpoints/${fixture.facebookEndpointId}/replies`, {
         enabled: 'yes',
       }))
       assert.equal(email.statusCode, 400)
@@ -165,15 +165,15 @@ databaseTest('the reply route sends a Facebook reply, maps a refusal to its code
         body: 'Sí, lo tenemos. ¿Se lo reservamos?',
         ...overrides,
       })
-      const tooLong = await app.inject(mutation('POST', `/api/comms/conversations/${target.conversation.id}/replies`,
+      const tooLong = await app.inject(mutation('POST', `/api/v1/comms/conversations/${target.conversation.id}/replies`,
         body({ body: 'x'.repeat(2001) })))
       assert.deepEqual([tooLong.statusCode, tooLong.json().error.code], [422, 'MESSAGE_TOO_LONG'])
       const input = body()
-      const sent = await app.inject(mutation('POST', `/api/comms/conversations/${target.conversation.id}/replies`, input))
+      const sent = await app.inject(mutation('POST', `/api/v1/comms/conversations/${target.conversation.id}/replies`, input))
       assert.equal(sent.statusCode, 200, sent.body)
       assert.equal(sent.json().data.deliveryState, 'sent')
       assert.equal(meta.callsTo('sendText').length, 1)
-      const replay = await app.inject(mutation('POST', `/api/comms/conversations/${target.conversation.id}/replies`, input))
+      const replay = await app.inject(mutation('POST', `/api/v1/comms/conversations/${target.conversation.id}/replies`, input))
       assert.deepEqual(replay.json().data, sent.json().data, 'Check delivery replays the same key without sending')
       assert.equal(meta.callsTo('sendText').length, 1)
     } finally {
@@ -193,7 +193,7 @@ databaseTest('the seen route tells Meta once per batch, and only for the person 
     try {
       const target = await conversationFor(fixture, 'bonjour, vous livrez en Belgique ?')
       const seen = (on: typeof app, messageId: string) =>
-        on.inject(mutation('POST', `/api/comms/conversations/${target.conversation.id}/seen`, { messageId }))
+        on.inject(mutation('POST', `/api/v1/comms/conversations/${target.conversation.id}/seen`, { messageId }))
       const nobody = await seen(unconfigured, target.inboundId)
       assert.deepEqual([nobody.statusCode, nobody.json().data], [200, { marked: false }], 'no Meta app, nobody to tell')
       const outsider = await seen(outsiderApp, target.inboundId)
@@ -205,7 +205,7 @@ databaseTest('the seen route tells Meta once per batch, and only for the person 
         pageId: fixture.pageId, pageToken: fixture.pageToken, customerId: target.customerId, action: 'mark_seen',
       }])
       assert.deepEqual((await seen(app, target.inboundId)).json().data, { marked: false }, 'once per batch')
-      const unknown = await app.inject(mutation('POST', `/api/comms/conversations/${target.conversation.id}/seen`, {
+      const unknown = await app.inject(mutation('POST', `/api/v1/comms/conversations/${target.conversation.id}/seen`, {
         messageId: target.inboundId, extra: true,
       }))
       assert.equal(unknown.statusCode, 400, 'the body is exactly the message id')

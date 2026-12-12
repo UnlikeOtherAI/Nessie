@@ -7,7 +7,7 @@ import { createSidebarChat } from './native-chat-demo.mjs'
 
 const channel = channels.find(room => room.id === ids.watercooler)
 const thread = channel.defaultThreadId
-const messagesPath = '/api/threads/' + thread + '/messages'
+const messagesPath = '/api/v1/messaging/threads/' + thread + '/messages'
 const basic = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'
 const gate = {
   approvalId: '00000001-0000-4000-8000-000000000303', action: 'knowledge.page.publish', status: 'pending',
@@ -87,7 +87,7 @@ const server = await createServer({
         const selected = authorization === 'Bearer sidebar-menus-fixture'
           ? ids.team : /^Bearer sidebar-menus-fixture\/([\w-]+)$/.exec(authorization ?? '')?.[1]
         const product = selected === ids.team
-        const approvalPath = '/api/approvals/' + gate.approvalId
+        const approvalPath = '/api/v1/workflows/approvals/' + gate.approvalId
         const approvalRoutes = [approvalPath, approvalPath + '/resolve', messagesPath + '/' + approval.id]
         if (!product && approvalRoutes.includes(url.pathname)) {
           return fulfill({ status: 404, json: { error: { message: 'Approval not found' } } })
@@ -98,7 +98,7 @@ const server = await createServer({
           headers: req.headers, product })
         if (chatted) return fulfill(chatted)
         if (req.method === 'GET') {
-          if (url.pathname === '/api/threads/' + thread) {
+          if (url.pathname === '/api/v1/messaging/threads/' + thread) {
             return fulfill({ json: { data: { id: thread, channelId: channel.id } } })
           }
           if (url.pathname === approvalPath) return fulfill({ json: { data: approvalRecord } })
@@ -162,16 +162,17 @@ const server = await createServer({
           }
           return fulfill({ json: { data: { token: 'sidebar-menus-fixture/' + target.teamId, me: session(me, target.teamId) } } })
         }
-        if (req.method === 'POST' && url.pathname === '/api/team/invitations/' + invite.inviteId + '/accept') {
+        if (req.method === 'POST' && url.pathname === '/api/v1/identity/team/invitations/' + invite.inviteId + '/accept') {
           return fulfill({ status: 409, json: { error: 'The demo invitation has expired.' } })
         }
         const fixture = fixtures.get(selected) ?? fixtures.get(ids.team)
         // Stars made in the native app stay starred for the life of the demo.
-        const favorite = /^\/api\/favorites\/(channel|user|agent|project)\/([0-9a-f-]{36})$/.exec(url.pathname)
-        if (url.pathname === '/api/favorites' || favorite) {
+        const favorite =
+          /^\/api\/v1\/messaging\/favorites\/(channel|user|agent|project)\/([0-9a-f-]{36})$/.exec(url.pathname)
+        if (url.pathname === '/api/v1/messaging/favorites' || favorite) {
           if (!favoriteState) {
             favoriteState = await new Promise(done => fixture.respond({ request: () => ({
-              url: () => new URL('/api/favorites', url).href, method: () => 'GET', postDataJSON: () => undefined,
+              url: () => new URL('/api/v1/messaging/favorites', url).href, method: () => 'GET', postDataJSON: () => undefined,
             }), fulfill: ({ json }) => done(json?.data ?? []) }))
           }
           if (favorite) {

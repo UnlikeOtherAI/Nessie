@@ -34,7 +34,7 @@ dbTest('BuildMe handoff starts once while linked and refuses a new start after u
   const link = await prisma.productAccountLink.create({ data: {
     organizationId, userId: memberId, productSlug: 'buildme', status: 'linked',
   } })
-  const post = () => h.app.inject({ method: 'POST', url: '/api/integrations/products/buildme/project-handoff', payload: {} })
+  const post = () => h.app.inject({ method: 'POST', url: '/api/v1/integrations/products/buildme/project-handoff', payload: {} })
   const allowed = await post()
   assert.equal(allowed.statusCode, 202, allowed.body)
   const { thread, message } = allowed.json().data

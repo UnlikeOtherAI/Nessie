@@ -165,22 +165,22 @@ const openCase = async (browser, surface, contextOptions) => {
       state.bytes.push(path)
       return route.fulfill({ body: PNG, contentType: 'image/png', status: 200 })
     }
-    if (path === `/api/threads/${THREAD_ID}/runs/${RUN_ID}/thinking`) {
+    if (path === `/api/v1/messaging/threads/${THREAD_ID}/runs/${RUN_ID}/thinking`) {
       state.logReads += 1
       return route.fulfill({ json: { data: thinkingLog(state.returned) } })
     }
-    if (path === `/api/agents/${AGENT_ID}/activity`) return route.fulfill({ json: { data: activity } })
-    if (path === `/api/agents/${AGENT_ID}/status`) {
+    if (path === `/api/v1/agents/${AGENT_ID}/activity`) return route.fulfill({ json: { data: activity } })
+    if (path === `/api/v1/agents/${AGENT_ID}/status`) {
       return route.fulfill({
         json: { data: { activeSubAgents: [], agentId: AGENT_ID, lastActivityAt: T0, since: T0, status: 'idle' } },
       })
     }
-    if (path === `/api/agents/${AGENT_ID}/children`) return route.fulfill({ json: { data: [] } })
-    if (path === `/api/agents/${AGENT_ID}/run-failures`) return route.fulfill({ json: { data: { failures: [] } } })
-    if (path === `/api/agents/${AGENT_ID}/messages`) return route.fulfill({ json: pagedEmpty })
-    if (path === `/api/agents/${AGENT_ID}/conversations`) return route.fulfill({ json: pagedEmpty })
+    if (path === `/api/v1/agents/${AGENT_ID}/children`) return route.fulfill({ json: { data: [] } })
+    if (path === `/api/v1/agents/${AGENT_ID}/run-failures`) return route.fulfill({ json: { data: { failures: [] } } })
+    if (path === `/api/v1/agents/${AGENT_ID}/messages`) return route.fulfill({ json: pagedEmpty })
+    if (path === `/api/v1/agents/${AGENT_ID}/conversations`) return route.fulfill({ json: pagedEmpty })
     // The agent has no email address: the Activity tab reads that as no Mailbox section.
-    if (path === `/api/agents/${AGENT_ID}/mailbox`) {
+    if (path === `/api/v1/comms/agents/${AGENT_ID}/mailbox`) {
       return route.fulfill({ json: { error: { code: 'MAILBOX_NOT_FOUND', message: 'No mailbox' } }, status: 404 })
     }
     state.unexpected.push(`GET ${path}`)

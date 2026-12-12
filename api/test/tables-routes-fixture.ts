@@ -15,7 +15,7 @@ import { sendApiError } from '../src/lib/api.js'
 import { registerTablesRoutes } from '../src/routes/tables/index.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
-// `/api/tables` against a real Postgres: an organisation of its own with two
+// `/api/v1/tables` against a real Postgres: an organisation of its own with two
 // teams, a protected and a public project in the first, people in each role,
 // and the team databases it made dropped afterwards. Exports nothing global.
 

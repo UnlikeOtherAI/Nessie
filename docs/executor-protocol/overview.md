@@ -502,13 +502,13 @@ for the local-apps pair only, by a later message of their own in the same
 conversation while their lease is live, under the structural definition in
 [conversation-leases.md](conversation-leases.md). Each such run is bound afresh
 and every check runs again. The user-facing launch endpoint
-`POST /api/threads/:threadId/executor-runs` creates the human message, pending
+`POST /api/v1/executors/threads/:threadId/executor-runs` creates the human message, pending
 run, task, bindings, and `run.execute` job in one transaction for one selected
 bound channel agent. It accepts an agent id, one opaque candidate handle,
 content, and a small exact operation bundle—but never an executor id. Every
 operation is independently rechecked and bound before the candidate is
 consumed, so a failed member rolls back the complete bundle. The older
-`POST /api/runs/:runId/executor-bind` route is limited to binding one
+`POST /api/v1/executors/runs/:runId/executor-bind` route is limited to binding one
 already-created non-browser run operation. Both paths, and a lease's carry, use the same
 fenced binding helper; the schema carries no executor id (a carry takes its machine from
 the lease row, never from a request), and dispatch only sees that binding.

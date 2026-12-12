@@ -19,7 +19,7 @@ try {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
       await installDocumentFixtures(context, { projectDocuments: true })
       const uploads = []
-      await context.route('**/api/knowledge-base/spaces/*/files?*', async route => {
+      await context.route('**/api/v1/knowledge/spaces/*/files?*', async route => {
         uploads.push({ url: new URL(route.request().url()), body: route.request().postDataBuffer() })
         // Keep the selected file visible as a retryable failure without inventing a saved document.
         await route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try again' } } })

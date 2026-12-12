@@ -19,7 +19,7 @@ import {
  *
  * One connection per open pane, keyed by a `clientId` the pane mints, because
  * the server needs to name exactly the pane that went away when a socket
- * closes. That is the one way this lane differs from `/api/events/stream`,
+ * closes. That is the one way this lane differs from `/api/v1/messaging/events/stream`,
  * which is shared process-wide: two panes on the same page are two peers, not
  * one subscriber counted twice.
  *
@@ -30,7 +30,7 @@ import {
  * docs/standards/collaboration-presence.md
  */
 
-const base = '/api/knowledge-base'
+const base = '/api/v1/knowledge'
 
 /**
  * The lane's own path. Deliberately *not* a `*Keys` family: this is a socket,
@@ -94,7 +94,7 @@ export type DocumentLaneListener = (event: DocumentSseEvent) => void
  *
  * The retry ladder is the repo's one policy (`../threads/stream-retry`), so a
  * drained replica hands this lane's clients back spread out rather than in
- * lockstep — the same reason the thread stream and `/api/events/stream` share
+ * lockstep — the same reason the thread stream and `/api/v1/messaging/events/stream` share
  * it. `onOpen` / `onClose` are how the sync engine learns to catch up and to
  * start queueing, and how presence learns to re-join; every frame is validated
  * against the lane's own union and an event this build has never heard of is

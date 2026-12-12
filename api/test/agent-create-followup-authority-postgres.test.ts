@@ -67,10 +67,10 @@ databaseTest('a newly created private UOA agent opens its home and store details
   registerChannelRoutes(app, deps)
   // These reads do not touch files, providers or models. The agent has no document home yet.
   registerAgentStoreRoutes(app, deps, { canReadAgentDocumentsHome: async () => true } as AgentStoreDeps)
-  const conversation = () => app.inject({ method: 'POST', url: '/api/channels/conversations',
+  const conversation = () => app.inject({ method: 'POST', url: '/api/v1/messaging/channels/conversations',
     payload: { agentIds: [agent.id], userIds: [] } })
-  const publication = () => app.inject({ method: 'GET', url: `/api/agents/${agent.id}/store` })
-  const publishable = () => app.inject({ method: 'GET', url: '/api/agent-store/publishable-agents' })
+  const publication = () => app.inject({ method: 'GET', url: `/api/v1/agents/${agent.id}/store` })
+  const publishable = () => app.inject({ method: 'GET', url: '/api/v1/agents/agent-store/publishable-agents' })
   const count = () => prisma.channel.count({ where: { organizationId: organization.id } })
   const before = await count()
   for (let retry = 0; retry < 2; retry++) {

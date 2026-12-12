@@ -78,7 +78,7 @@ async function confirmationPeople(refusals: boolean) {
       unseen: before.unseen.map((entry) => ({ ...entry, displayName: null })),
     })
     await React.act(async () => { button('Remind unconfirmed').click(); await flush() })
-    assert.deepEqual(writes, [{ path: `/api/messages/${messageId}/remind-unconfirmed`, body: {} }])
+    assert.deepEqual(writes, [{ path: `/api/v1/messaging/messages/${messageId}/remind-unconfirmed`, body: {} }])
     assert(dom.window.document.body.textContent?.includes('Reminders queued for eligible people.'))
     assert(![...dom.window.document.querySelectorAll('button')].some((item) => item.textContent === 'Remind unconfirmed'))
   } finally {

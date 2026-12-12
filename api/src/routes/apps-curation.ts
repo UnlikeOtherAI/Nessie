@@ -28,14 +28,14 @@ export const registerAppCurationRoutes = (app: FastifyInstance, deps: AppCuratio
         throw error
       }
     }
-    scoped.get('/api/apps/:appId/curation', async (request, reply) => {
+    scoped.get('/api/v1/integrations/apps/:appId/curation', async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)
       const params = parseInput(AppParams, request.params, reply, 'params')
       if (!params || !actor) return reply
       return attempt(reply, () => getAppCuration(deps.prisma, actor, params.appId))
     })
     for (const check of [false, true]) {
-      scoped.post(`/api/apps/:appId/curation${check ? '/check' : ''}`, async (request, reply) => {
+      scoped.post(`/api/v1/integrations/apps/:appId/curation${check ? '/check' : ''}`, async (request, reply) => {
         const actor = deps.requireActorContext(request, reply)
         const params = parseInput(AppParams, request.params, reply, 'params')
         const body = parseInput(AppCurationWriteSchema, request.body, reply)
@@ -43,7 +43,7 @@ export const registerAppCurationRoutes = (app: FastifyInstance, deps: AppCuratio
         return attempt(reply, () => saveAppCuration(deps.prisma, actor, params.appId, body, check))
       })
     }
-    scoped.post('/api/apps/:appId/curation/:revisionId/apply', async (request, reply) => {
+    scoped.post('/api/v1/integrations/apps/:appId/curation/:revisionId/apply', async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)
       const params = parseInput(AppCurationRevisionParamsSchema, request.params, reply, 'params')
       const body = parseInput(ApplyBody, request.body, reply)

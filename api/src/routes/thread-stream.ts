@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -16,13 +17,13 @@ import type { RouteDeps } from './types.js'
 export const registerThreadStreamRoute = (app: FastifyInstance, deps: RouteDeps): void => {
   const { config, allowedCorsOrigins, prisma, realtimeHub, requireActorContext, teamHostBaseDomain } = deps
 
-  app.get('/api/threads/:threadId/stream', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/stream', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const thread = await findThreadForUser(
       prisma,
       threadId,

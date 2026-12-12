@@ -276,7 +276,7 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
   const response = await app.inject({
     method: 'POST',
     payload: { confirmationToken: world.confirmationToken, currentPassword: PASSWORD },
-    url: `/api/executor-workspace-promotions/${world.promotionId}/confirm`,
+    url: `/api/v1/executors/executor-workspace-promotions/${world.promotionId}/confirm`,
   })
   assert.equal(response.statusCode, 200, response.body)
   const body = JSON.parse(response.body) as { data: Record<string, unknown> }

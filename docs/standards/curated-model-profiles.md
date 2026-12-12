@@ -7,7 +7,7 @@ The Designer discovers eligible profiles; a job's chat details and Sub-agents
 view show the selected route, revision and guidance.
 
 Use `InferenceRoutingProfile` and the existing owner-or-admin
-`/api/inference/routing-profiles` routes. There is no second provider catalogue
+`/api/v1/inference/routing-profiles` routes. There is no second provider catalogue
 or credential store. A profile describes suitability; it cannot grant tools,
 create model capabilities or authorize use of a person's subscription.
 The first cooperation implementation executes single-stage executor profiles.
@@ -23,7 +23,7 @@ meets the offered profiles in their model pickers instead: the agent model
 picker (`ModelCombobox`, through `AgentModelField` on the agent page, Simple
 setup and Agent Store install) lists them in their own **Purpose profiles**
 section, after a person's own models and before the organisation's. The
-read behind it is `GET /api/inference/routing-profiles/offered`, open to any
+read behind it is `GET /api/v1/inference/routing-profiles/offered`, open to any
 member: enabled, standard-exposure, published, single-model profiles only.
 A picker lists a profile only when its model is among the models it already
 offers, so availability stays the one authorization. Choosing a profile sets

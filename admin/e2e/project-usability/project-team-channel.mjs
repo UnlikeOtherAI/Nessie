@@ -64,7 +64,7 @@ const createProjectThroughSidebar = async ({ mobilePage, name, page, captureVali
   await page.locator('#sidebar-nav-projects').getByRole('button', { name, exact: true }).waitFor()
 }
 
-// `DELETE /api/channels/:id` deliberately archives recoverable conversation
+// `DELETE /api/v1/messaging/channels/:id` deliberately archives recoverable conversation
 // history. This disposable test must then remove its one channel before it can
 // prove project deletion's empty-project guard, so teardown uses the scoped id
 // it just created. Every creation and assertion above remains on the live API.
@@ -79,7 +79,7 @@ const removeFixtureChannel = async (channelId) => {
 
 const main = async () => {
   const seed = await seedTeam({ output: () => '' })
-  const teams = await call('/api/teams', { token: seed.token })
+  const teams = await call('/api/v1/identity/teams', { token: seed.token })
   const team = teams.find((candidate) => candidate.projectIds.includes(seed.project.id))
   assert.ok(team, 'the local fixture provides the existing team that owns its initial project')
 
@@ -109,13 +109,13 @@ const main = async () => {
       name: firstProjectName, page: page.page })
     await createProjectThroughSidebar({ name: secondProjectName, page: page.page })
 
-    const projects = await api('/api/projects', { token: seed.token })
+    const projects = await api('/api/v1/tasks/projects', { token: seed.token })
     const firstProject = projects.find((project) => project.name === firstProjectName)
     const secondProject = projects.find((project) => project.name === secondProjectName)
     assert.ok(firstProject && secondProject, 'both sidebar-created projects are returned by the live projects API')
     createdProjects = [firstProject, secondProject]
 
-    const refreshedTeam = (await call('/api/teams', { token: seed.token }))
+    const refreshedTeam = (await call('/api/v1/identity/teams', { token: seed.token }))
       .find((candidate) => candidate.id === team.id)
     assert.ok(refreshedTeam, 'the fixture team remains visible after creating projects')
     assert.ok(
@@ -128,7 +128,7 @@ const main = async () => {
     const channelDialog = page.page.getByRole('dialog', { name: 'Create a channel' })
     await channelDialog.getByRole('textbox', { name: 'Name' }).fill(channelName)
     const channelResponse = page.page.waitForResponse((response) =>
-      response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/channels',
+      response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/messaging/channels',
     )
     await channelDialog.getByRole('button', { name: 'Create channel' }).click()
     const creationResponse = await channelResponse
@@ -151,7 +151,7 @@ const main = async () => {
     await channelDialog.waitFor({ state: 'hidden' })
     await page.page.waitForURL(new RegExp('/channels/[0-9a-f-]{36}$', 'u'))
 
-    createdChannel = (await api('/api/channels', { token: seed.token }))
+    createdChannel = (await api('/api/v1/messaging/channels', { token: seed.token }))
       .find((channel) => channel.label === channelName)
     assert.ok(createdChannel, 'the live channels API returns the channel created from the sidebar')
     assert.equal(createdChannel.projectId, secondProject.id, 'the new channel belongs to the selected second project')
@@ -200,7 +200,7 @@ const main = async () => {
     if (browser) await browser.close()
     if (createdChannel) await removeFixtureChannel(createdChannel.id)
     for (const project of createdProjects.reverse()) {
-      await api(`/api/projects/${project.id}`, { method: 'DELETE', token: seed.token })
+      await api(`/api/v1/tasks/projects/${project.id}`, { method: 'DELETE', token: seed.token })
     }
   }
 }

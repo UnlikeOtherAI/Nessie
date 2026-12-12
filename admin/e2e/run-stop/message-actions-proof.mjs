@@ -34,8 +34,8 @@ const open = async (browser, options) => {
   await context.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/auth/me') return route.fulfill({ json: { data: me } })
-    if (path === '/api/projects') return route.fulfill({ json: { data: [] } })
-    if (path === '/api/threads/message-actions-fixture/read' && route.request().method() === 'POST') {
+    if (path === '/api/v1/tasks/projects') return route.fulfill({ json: { data: [] } })
+    if (path === '/api/v1/messaging/threads/message-actions-fixture/read' && route.request().method() === 'POST') {
       assert.deepEqual(route.request().postDataJSON(), {
         rootMessageId: 'first', lastReadMessageId: 'first', unread: true,
       })

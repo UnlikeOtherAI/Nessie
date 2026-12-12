@@ -9,17 +9,17 @@ const empty = z.object({}).strict()
 
 export function registerFinanceBankProposalRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
-  app.get('/api/finance/cash/statements/:id/proposals', (request, reply) => run(request, reply, false, async actor => {
+  app.get('/api/v1/finance/cash/statements/:id/proposals', (request, reply) => run(request, reply, false, async actor => {
     const params = parse(record, request.params, reply)
     if (!params || !parse(empty, request.query, reply)) return undefined
     return listFinanceStatementProposals(deps.prisma, actor, params.id)
   }))
-  app.get('/api/finance/cash/bank-lines/:id/proposals', (request, reply) => run(request, reply, false, async actor => {
+  app.get('/api/v1/finance/cash/bank-lines/:id/proposals', (request, reply) => run(request, reply, false, async actor => {
     const params = parse(record, request.params, reply)
     if (!params || !parse(empty, request.query, reply)) return undefined
     return bankMatchProposals.list(deps.prisma, actor, { path: ['intent', 'command', 'lineId'], equals: params.id })
   }))
-  app.get('/api/finance/cash/statement-import-proposals', (request, reply) => run(request, reply, false, async actor => {
+  app.get('/api/v1/finance/cash/statement-import-proposals', (request, reply) => run(request, reply, false, async actor => {
     if (!parse(empty, request.query, reply)) return undefined
     return listFinanceStatementProposals(deps.prisma, actor)
   }))

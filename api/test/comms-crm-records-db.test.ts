@@ -185,11 +185,11 @@ dbTest(
       await prisma.organization.delete({ where: { id: org.id } })
       await prisma.$disconnect()
     })
-    const path = `/api/comms/crm-records/businesses/deepcrm/${team.id}`
+    const path = `/api/v1/comms/crm-records/businesses/deepcrm/${team.id}`
     const headers = { origin: 'https://app.example.test' }
     const revision = { authorityVersion: authority.updatedAt.toISOString(), schemaVersion: 'schema-1' }
     const directory = await app.inject({
-      url: '/api/comms/crm-records/businesses?direction=forward&limit=25',
+      url: '/api/v1/comms/crm-records/businesses?direction=forward&limit=25',
     })
     assert.equal(directory.statusCode, 200)
     assert.deepEqual(
@@ -200,7 +200,7 @@ dbTest(
     for (const reference of [team.id, team.externalTeamId!]) {
       for (const suffix of ['', '/fields']) {
         assert.equal(
-          (await app.inject({ url: `/api/comms/customers/deepcrm/${reference}/record-1${suffix}` }))
+          (await app.inject({ url: `/api/v1/comms/customers/deepcrm/${reference}/record-1${suffix}` }))
             .statusCode,
           200,
         )
@@ -211,8 +211,8 @@ dbTest(
       'Canonical and legacy base reads must resolve the entitled team',
     )
     for (const url of [
-      `/api/comms/crm-records/businesses/deepcrm/${hidden.id}/schema`,
-      `/api/comms/crm-records/businesses/hubspot/${team.id}/schema`,
+      `/api/v1/comms/crm-records/businesses/deepcrm/${hidden.id}/schema`,
+      `/api/v1/comms/crm-records/businesses/hubspot/${team.id}/schema`,
     ]) {
       assert.equal((await app.inject({ url })).statusCode, 404)
     }
@@ -344,13 +344,13 @@ dbTest(
     // resolves inside it and the other team's authority is never a candidate.
     for (const suffix of ['', '/fields']) {
       assert.equal(
-        (await app.inject({ url: `/api/comms/customers/deepcrm/${team.externalTeamId}/record-1${suffix}` }))
+        (await app.inject({ url: `/api/v1/comms/customers/deepcrm/${team.externalTeamId}/record-1${suffix}` }))
           .statusCode,
         200,
       )
       const beforeSibling = readTeams.length
       assert.equal(
-        (await app.inject({ url: `/api/comms/customers/deepcrm/${peer.id}/record-1${suffix}` })).statusCode,
+        (await app.inject({ url: `/api/v1/comms/customers/deepcrm/${peer.id}/record-1${suffix}` })).statusCode,
         404,
       )
       assert.equal(readTeams.length, beforeSibling, 'another team’s read never enters a provider')
@@ -467,8 +467,8 @@ dbTest(
       assert.equal((await app.inject({ url: `${path}/records/record-1` })).statusCode, 404)
       assert.equal((await app.inject({ url: `${path}/records/record-1?includeDeleted=true` })).json().data.record.deletedAt,
         deletedAt, 'fresh include-deleted read recovers the original id')
-      assert.equal((await app.inject({ url: `/api/comms/crm-records/businesses?teamId=${team.id}` })).json().data.records.length, 0)
-      assert.equal((await app.inject({ url: `/api/comms/crm-records/businesses?teamId=${team.id}&recordState=deleted` }))
+      assert.equal((await app.inject({ url: `/api/v1/comms/crm-records/businesses?teamId=${team.id}` })).json().data.records.length, 0)
+      assert.equal((await app.inject({ url: `/api/v1/comms/crm-records/businesses?teamId=${team.id}&recordState=deleted` }))
         .json().data.records[0].id, 'record-1')
       assert.equal((await mutate('restore')).statusCode, 200)
       assert.equal(deletedAt, null)

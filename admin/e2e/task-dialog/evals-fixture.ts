@@ -4,7 +4,7 @@ import { taskEvalProgress, type TaskEvalRecord, type TaskEvalsRecord } from '@ne
 export const createEvalsFixture = (taskId: string) => {
   let evals: TaskEvalRecord[] = []
   let count = 0
-  const path = `/api/tasks/${taskId}/evals`
+  const path = `/api/v1/tasks/${taskId}/evals`
   const read = (): TaskEvalsRecord => ({
     taskId: taskId as TaskEvalsRecord['taskId'],
     evals: evals.map((entry) => ({ ...entry, links: entry.links.map((link) => ({ ...link })) })),

@@ -119,9 +119,9 @@ dbTest('the owner\'s host list names the engine and why it is not offered', asyn
   await w.prisma.localInferenceHost.update({ where: { id: hostId },
     data: { inventory: [codexModel()], inventoryObservedAt: new Date(), lastSeenAt: new Date() } })
   const list = async () => {
-    const response = await w.app.inject({ method: 'GET', url: '/api/local-inference/hosts' })
+    const response = await w.app.inject({ method: 'GET', url: '/api/v1/inference/local/hosts' })
     assert.equal(response.statusCode, 200, response.body)
-    return LocalInferenceHostListViewSchema.parse(response.json().data).hosts
+    return LocalInferenceHostListViewSchema.parse({ ...response.json().data, meta: response.json().meta }).hosts
   }
   const [online] = await list()
   assert.equal(online?.role, 'local_cli')

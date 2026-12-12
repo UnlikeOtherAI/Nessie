@@ -10,7 +10,7 @@ import { useFullTeamRoster } from '../users/team-members'
 import { teamCalendarKeys } from './keys'
 
 /**
- * Schedule a meeting (`POST /api/calendar/meetings`): one event on the
+ * Schedule a meeting (`POST /api/v1/comms/calendar/meetings`): one event on the
  * organiser's own calendar, the guests invited by the provider. It is the
  * function agents' `calendar_event_create` calls
  * (docs/standards/team-calendar.md → "A meeting for a group"). Never retried:
@@ -20,7 +20,7 @@ export const useScheduleMeeting = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (meeting: MeetingCreate) => apiClient.post<MeetingCreated>('/api/calendar/meetings', meeting),
+    mutationFn: (meeting: MeetingCreate) => apiClient.post<MeetingCreated>('/api/v1/comms/calendar/meetings', meeting),
     // The new event is on the organiser's row at the next read.
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: teamCalendarKeys.all }) },
     retry: false,

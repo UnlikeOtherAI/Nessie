@@ -64,7 +64,7 @@ export const registerIntegrationHandoffRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.post('/api/integrations/products/:productSlug/security-handoff', async (request, reply) => {
+  app.post('/api/v1/integrations/products/:productSlug/security-handoff', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -126,7 +126,7 @@ export const registerIntegrationHandoffRoutes = (
     return sendHandoffResponse(reply, handoff)
   })
 
-  app.post('/api/integrations/products/:productSlug/project-handoff', async (request, reply) => {
+  app.post('/api/v1/integrations/products/:productSlug/project-handoff', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

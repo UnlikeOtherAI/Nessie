@@ -63,7 +63,7 @@ test('a screenshot captured before a browser grant revoke is never returned', as
   } as never)
   await app.ready()
   try {
-    const response = app.inject({ method: 'GET', url: `/api/browser-sessions/${sessionId}/screenshot` })
+    const response = app.inject({ method: 'GET', url: `/api/v1/executors/browser-sessions/${sessionId}/screenshot` })
     await started.promise
     grantActive = false
     capture.release('data:image/png;base64,private-frame')
@@ -102,7 +102,7 @@ test('a screenshot captured before its bearer is revoked is never returned', asy
   } as never)
   await app.ready()
   try {
-    const response = app.inject({ method: 'GET', url: `/api/browser-sessions/${sessionId}/screenshot` })
+    const response = app.inject({ method: 'GET', url: `/api/v1/executors/browser-sessions/${sessionId}/screenshot` })
     await started.promise
     revoked = true
     capture.release('data:image/png;base64,private-frame')
@@ -127,7 +127,7 @@ test('the removed HTTP input endpoint is not an alternate control path', async (
     const result = await app.inject({
       method: 'POST',
       payload: { type: 'reload' },
-      url: `/api/browser-sessions/${sessionId}/human-input`,
+      url: `/api/v1/executors/browser-sessions/${sessionId}/human-input`,
     })
     assert.equal(result.statusCode, 404)
   } finally {
@@ -189,7 +189,7 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
   } as never)
   await app.listen({ host: '127.0.0.1', port: 0 })
   const { port } = app.server.address() as AddressInfo
-  const socket = new WebSocket(`ws://127.0.0.1:${port}/api/browser-sessions/${sessionId}/canvas`)
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/api/v1/executors/browser-sessions/${sessionId}/canvas`)
   try {
     await once(socket, 'open')
     const [frame] = await once(socket, 'message') as [{ data: string }]
@@ -251,7 +251,7 @@ test('a watch-only canvas frames the browser but never claims or drives it', asy
   } as never)
   await app.listen({ host: '127.0.0.1', port: 0 })
   const { port } = app.server.address() as AddressInfo
-  const socket = new WebSocket(`ws://127.0.0.1:${port}/api/browser-sessions/${sessionId}/canvas?watch=1`)
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/api/v1/executors/browser-sessions/${sessionId}/canvas?watch=1`)
   try {
     await once(socket, 'open')
     const [frame] = await once(socket, 'message') as [{ data: string }]

@@ -283,9 +283,9 @@ const withApp = async (run: (call: Call, context: Harness) => Promise<void>) => 
   }
 }
 
-const SETTINGS = '/api/inference/model-tiers/settings'
-const INSTALLATION = '/api/inference/model-tiers/installation'
-const EFFECTIVE = '/api/inference/model-tiers'
+const SETTINGS = '/api/v1/inference/model-tiers/settings'
+const INSTALLATION = '/api/v1/inference/model-tiers/installation'
+const EFFECTIVE = '/api/v1/inference/model-tiers'
 const orgSettings = `${SETTINGS}?scope=organization`
 const teamSettings = (teamId: string) => `${SETTINGS}?scope=team&teamId=${teamId}`
 const tier = (level: number, provider: string, model: string, label: string | null = null) =>
@@ -305,7 +305,7 @@ const converted = (tiers: Tier[], enabled = false) =>
 const pairs = (choices: Array<{ model: string; provider: string }> | null) =>
   (choices ?? []).map((choice) => `${choice.provider}/${choice.model}`).sort()
 
-/** What `GET /api/inference/model-tiers` answers for a value in force. */
+/** What `GET /api/v1/inference/model-tiers` answers for a value in force. */
 const effectiveOf = (value: { enabled: boolean; tiers: Tier[] } | null) => {
   const sorted = [...(value?.tiers ?? [])].sort((a, b) => a.level - b.level)
   return {
@@ -554,14 +554,14 @@ dbTest('a write is audited as policy, without model names', async () => {
 
 dbTest('the generic settings route refuses to write the key, and still reads it', async () => {
   await withApp(async (call) => {
-    const refused = await call(owner, 'PUT', '/api/settings/scoped/inference.modelTiers', {
+    const refused = await call(owner, 'PUT', '/api/v1/workflows/settings/scoped/inference.modelTiers', {
       locked: false, scope: 'organization', value: ladder(tier(1, ANTHROPIC, 'claude-haiku')),
     })
     assert.equal(refused.status, 400)
     assert.equal(refused.body.error.code, 'SETTING_KEY_RESERVED')
 
     await call(owner, 'PUT', SETTINGS, { scope: 'organization', value: ladder(tier(1, OPENAI, 'gpt-5-nano')) })
-    const read = await call(owner, 'GET', '/api/settings/scoped?keys=inference.modelTiers&scope=organization')
+    const read = await call(owner, 'GET', '/api/v1/workflows/settings/scoped?keys=inference.modelTiers&scope=organization')
     assert.equal(read.status, 200)
     assert.deepEqual(read.body.data.settings[0]?.value, ladder(tier(1, OPENAI, 'gpt-5-nano')))
   })

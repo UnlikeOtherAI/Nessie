@@ -63,7 +63,7 @@ databaseTest('bound page shares use the real sharer roster and recipient product
     requireActorContext: () => current,
   } as unknown as KnowledgeRouteDeps)
   const share = (userId: string) => app.inject({ method: 'POST',
-    url: `/api/knowledge-base/pages/${page.id}/shares`, payload: { granteeUserId: userId } })
+    url: `/api/v1/knowledge/pages/${page.id}/shares`, payload: { granteeUserId: userId } })
   const restricted = await share(recipient.id)
   assert.equal(restricted.statusCode, 403, restricted.body)
   assert.equal(restricted.json().error.code, 'SHARE_SOURCE_RESTRICTED')

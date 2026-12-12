@@ -40,10 +40,10 @@ try {
       page.on('pageerror', (error) => errors.push(error.message))
       await context.route('**/api/**', async (route) => {
         const request = route.request(), path = new URL(request.url()).pathname
-        if (request.method() === 'GET' && path === `/api/messages/${MESSAGE}/confirmation`) {
+        if (request.method() === 'GET' && path === `/api/v1/messaging/messages/${MESSAGE}/confirmation`) {
           return route.fulfill({ json: { data: own } })
         }
-        if (request.method() === 'GET' && path === `/api/messages/${MESSAGE}/confirmation-status`) {
+        if (request.method() === 'GET' && path === `/api/v1/messaging/messages/${MESSAGE}/confirmation-status`) {
           if (refusal) return route.fulfill({ status: refusal,
             json: { error: { code: 'UNAVAILABLE', message: 'Confirmation read unavailable' } } })
           const data = status(); statusReads.push(data)
@@ -51,9 +51,9 @@ try {
         }
         if (request.method() === 'POST') {
           writes.push({ path, body: request.postDataJSON() })
-          if (path === `/api/messages/${MESSAGE}/seen`) own.seen = true
-          else if (path === `/api/messages/${MESSAGE}/acknowledge`) { own.seen = true; own.acknowledged = true }
-          else if (path === `/api/messages/${MESSAGE}/remind-unconfirmed`) {
+          if (path === `/api/v1/messaging/messages/${MESSAGE}/seen`) own.seen = true
+          else if (path === `/api/v1/messaging/messages/${MESSAGE}/acknowledge`) { own.seen = true; own.acknowledged = true }
+          else if (path === `/api/v1/messaging/messages/${MESSAGE}/remind-unconfirmed`) {
             reminderPending = true; return route.fulfill({ json: { data: { queued: 1 } } })
           } else unexpected.push(path)
           return route.fulfill({ json: { data: {} } })

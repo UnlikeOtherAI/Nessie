@@ -126,11 +126,11 @@ try {
     await org.getByLabel('Who can choose Low in Studio').selectOption('admins')
     await countWrites(org, 5)
     assert.deepEqual(await writesOf(org), [
-      { body: { scope: 'organization', value: 'us' }, path: '/api/inference/residency' },
-      { body: { required: true }, path: '/api/inference/residency/required' },
-      { body: { required: false }, path: '/api/inference/residency/required' },
-      { body: { access: 'admins', scope: 'organization', tier: 'max' }, path: '/api/inference/level-access' },
-      { body: { access: 'admins', scope: 'team', teamId: TEAM_ID, tier: 'low' }, path: '/api/inference/level-access' },
+      { body: { scope: 'organization', value: 'us' }, path: '/api/v1/inference/residency' },
+      { body: { required: true }, path: '/api/v1/inference/residency/required' },
+      { body: { required: false }, path: '/api/v1/inference/residency/required' },
+      { body: { access: 'admins', scope: 'organization', tier: 'max' }, path: '/api/v1/inference/level-access' },
+      { body: { access: 'admins', scope: 'team', teamId: TEAM_ID, tier: 'low' }, path: '/api/v1/inference/level-access' },
     ])
     await org.getByText('Low in Studio: Admins only.').waitFor()
     await shoot(org, `${viewport.name}-residency-organisation-us`)

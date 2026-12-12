@@ -13,7 +13,7 @@ import { MailboxSignatureSection } from './MailboxSignatureSection'
 
 /**
  * The account page's signature section, for a connected mailbox or Gmail
- * account: reads and writes `GET|PUT /api/accounts/:accountId/signature` and
+ * account: reads and writes `GET|PUT /api/v1/identity/accounts/:accountId/signature` and
  * hands the questions to the one shared section — the same one the hosted
  * agent mailbox draws, so the two surfaces cannot drift.
  */

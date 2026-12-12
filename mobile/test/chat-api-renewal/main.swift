@@ -5,7 +5,7 @@ import Foundation
 struct ChatAPIRenewalCheck {
   static func main() async throws {
     let origin = CommandLine.arguments[1]
-    let mailbox = "/api/mail/accounts/mailbox/10000000-0000-4000-8000-000000000001"
+    let mailbox = "/api/v1/comms/mail/accounts/mailbox/10000000-0000-4000-8000-000000000001"
     let grant = [
       "owner": "transport-fixture", "path": "/channels/inbox/mail/mailbox/10000000-0000-4000-8000-000000000001",
       "generation": "team-grant", "userId": "fixture-user", "organizationId": "fixture-org",
@@ -46,14 +46,14 @@ struct ChatAPIRenewalCheck {
     }
     for await _ in writeRenewals {}
     precondition(api.credentialRevision == 2, "The refused write must still request renewal")
-    let nextRead = try await api.get("/api/mail/accounts")
+    let nextRead = try await api.get("/api/v1/comms/mail/accounts")
     precondition(nextRead["proof"].text == "renewed-write")
 
     api.authorizationFailed = {
       api.renew(grant.merging(["token": "still-rejected"]) { _, next in next }, origin)
     }
     do {
-      _ = try await api.get("/api/comms/overview/queue")
+      _ = try await api.get("/api/v1/comms/overview/queue")
       preconditionFailure("A second 401 must remain a failure")
     } catch let failure as ChatFailure {
       precondition(failure.status == 401 && api.credentialRevision == 3)

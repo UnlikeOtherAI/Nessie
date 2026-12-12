@@ -78,7 +78,7 @@ export const AgentTemplateDetailSchema = z.object({
 }).strict()
 export type AgentTemplateDetail = z.infer<typeof AgentTemplateDetailSchema>
 
-/** `POST /api/agent-templates/import`: the template the upload became, and what else the upload did. */
+/** `POST /api/v1/agents/agent-templates/import`: the template the upload became, and what else the upload did. */
 export const AgentTemplateImportResponseSchema = z.object({
   template: AgentTemplateDetailSchema,
   report: AgentPackageImportReportSchema,

@@ -34,7 +34,7 @@ export function SettlementProposals({ ledgerId, proposalId, filter, canRecord, o
   const { t: common } = useTranslation('common')
   const review = useFinanceProposalReview({
     key: ['settlement-proposals', ledgerId, filter], proposalId,
-    listPath: withQueryParams('/api/finance/native/settlements/proposals', { ledgerId }),
+    listPath: withQueryParams('/api/v1/finance/native/settlements/proposals', { ledgerId }),
     schema: FinanceNativeSettlementProposalSchema,
     matches: row => row.review.ledgerId === ledgerId
       && (!filter || sameFinanceReference(filter.client, row.review.debtor)),

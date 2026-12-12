@@ -14,7 +14,7 @@ const id = 'cccccccc-cccc-4ccc-accc-cccccccccccc'
 const current = 'dddddddd-dddd-4ddd-addd-dddddddddddd'
 const saved = 'eeeeeeee-eeee-4eee-aeee-eeeeeeeeeeee'
 const folderId = 'ffffffff-ffff-4fff-afff-ffffffffffff'
-const base = '/api/knowledge-base'
+const base = '/api/v1/knowledge'
 const path = `${base}/pages/${id}`
 const token = 'test-team-token'
 const page = (kind, version = current, body = null) => ({

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { registerWeeklyProjection } from './trigger-weekly-projection.js'
 import { registerTriggerReadRoutes } from './trigger-reads.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
@@ -79,13 +80,13 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return true
   }
 
-  app.post('/api/agents/:agentId/triggers', async (request, reply) => {
+  app.post('/api/v1/workflows/agents/:agentId/triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     try {
       const holder = await admitAgentTriggerCreate(deps, actorContext, agentId)
       const body = parseInput(CreateAgentTriggerBodySchema, request.body, reply)
@@ -100,13 +101,13 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
   })
 
-  app.put('/api/triggers/:triggerId', async (request, reply) => {
+  app.put('/api/v1/workflows/triggers/:triggerId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { triggerId } = request.params as { triggerId: string }
+    const { triggerId } = routeParams(request.params, 'triggerId')
     try {
       const admitted = await admitAgentTriggerChange(deps, actorContext, triggerId)
       const body = parseInput(UpdateAgentTriggerBodySchema, request.body, reply)
@@ -131,11 +132,11 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
   })
 
-  app.post('/api/triggers/:triggerId/webhook-secret', async (request, reply) => {
+  app.post('/api/v1/workflows/triggers/:triggerId/webhook-secret', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { triggerId } = request.params as { triggerId: string }
+    const { triggerId } = routeParams(request.params, 'triggerId')
     try {
       const admitted = await admitAgentTriggerChange(deps, actorContext, triggerId)
       const issued = await issueWebhookSecret(prisma, admitted.scope)
@@ -166,13 +167,13 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
   })
 
-  app.delete('/api/triggers/:triggerId', async (request, reply) => {
+  app.delete('/api/v1/workflows/triggers/:triggerId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { triggerId } = request.params as { triggerId: string }
+    const { triggerId } = routeParams(request.params, 'triggerId')
     try {
       const { scope, trigger } = await admitAgentTriggerChange(deps, actorContext, triggerId)
       await deleteAgentTriggerAsPerson(deps, actorContext, scope)
@@ -185,7 +186,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
   })
 
-  app.post('/api/triggers/:triggerId/fire', async (request, reply) => {
+  app.post('/api/v1/workflows/triggers/:triggerId/fire', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -195,7 +196,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    const { triggerId } = request.params as { triggerId: string }
+    const { triggerId } = routeParams(request.params, 'triggerId')
     const scope = triggerOperationScope(actorContext, triggerId)
     const revision = await prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope, withoutManualStarts) })
     if (!revision) {

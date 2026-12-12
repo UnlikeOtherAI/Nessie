@@ -42,7 +42,7 @@ export function LegalEvidenceProposals({ detail, canManage, canUse, onRecorded }
   const review = useFinanceProposalReview({
     key: ['document-evidence-proposals', ledgerId, kind, documentId],
     proposalId: proposal.data?.toLowerCase(), schema: FinanceNativeEvidenceProposalSchema,
-    listPath: withQueryParams('/api/finance/native/document-evidence-proposals', { kind, documentId }),
+    listPath: withQueryParams('/api/v1/finance/native/document-evidence-proposals', { kind, documentId }),
     matches: row => row.review.ledgerId === ledgerId && row.review.target.documentId === documentId
       && row.review.target.documentKind === kind && row.review.target.evidenceHash === target.evidenceHash,
     onCompleted: onRecorded,

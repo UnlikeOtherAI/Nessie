@@ -16,7 +16,7 @@ export const useCurrentOrganization = (enabled = true) => {
   return useQuery<OrganizationSummary>({
     enabled: enabled && sessionState === 'authenticated' && startupSettled !== false,
     queryKey: organizationKeys.current,
-    queryFn: () => apiClient.get('/api/organizations/current'),
+    queryFn: () => apiClient.get('/api/v1/identity/organizations/current'),
   }, queryClient)
 }
 
@@ -31,7 +31,7 @@ const usePatchOrganization = <TVariables,>(
 ) => {
   const sessionClient = useSessionQueryClient()
   return useApiMutation<OrganizationSummary, TVariables>({
-    mutationFn: (apiClient, value) => apiClient.patch<OrganizationSummary>('/api/organizations/current', body(value)),
+    mutationFn: (apiClient, value) => apiClient.patch<OrganizationSummary>('/api/v1/identity/organizations/current', body(value)),
     onSuccess: () => {
       void sessionClient.invalidateQueries({ queryKey: organizationKeys.current })
       if (alsoInvalidateAdmin) {

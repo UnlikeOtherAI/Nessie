@@ -10,7 +10,7 @@ import { openExternalAuthorizationUrl } from '../../lib/open-external-url'
 import { organizationKeys } from './keys'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 
-const endpoint = '/api/organizations/current/sso'
+const endpoint = '/api/v1/identity/organizations/current/sso'
 
 export const organizationSsoQueryOptions = (api: ApiClient, allowed: boolean,
   organizationId?: string, userId?: string, sessionId?: string) => ({

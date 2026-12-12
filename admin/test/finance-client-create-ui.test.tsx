@@ -38,7 +38,7 @@ const mount = async (decision: FinanceClientCreateAdmission['create'] = 'allowed
   let hold: Promise<void> | null = null; let release = () => {}; let fail = false
   const calls: string[] = []
   const api = { get: async (path: string) => {
-    assert.ok(path.startsWith('/api/finance/clients/create-admission?'))
+    assert.ok(path.startsWith('/api/v1/finance/clients/create-admission?'))
     calls.push(path); const snapshot = structuredClone(reply); const barrier = hold
     if (barrier) await barrier
     if (fail) throw new Error('Native admission unavailable')

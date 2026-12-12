@@ -46,7 +46,7 @@ import type { RouteDeps } from '../types.js'
  * the revision they saw.
  */
 
-const ROOT = '/api/comms/outbox'
+const ROOT = '/api/v1/comms/outbox'
 const IdParams = z.object({ id: z.string().uuid() }).strict()
 
 export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,

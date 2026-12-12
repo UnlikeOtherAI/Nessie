@@ -67,7 +67,7 @@ export * from './app-connect-errors.js'
 // Annotated on the binding: only then does TypeScript narrow after a call.
 const appNotFound: () => never = () => {
   // An app hidden by tenancy, moderation or trust answers exactly as one that
-  // never existed — the same silence `GET /api/apps/:slug` keeps.
+  // never existed — the same silence `GET /api/v1/integrations/apps/:slug` keeps.
   throw new AppConnectError(APP_CONNECT_ERROR_CODES.APP_NOT_FOUND, 'App not found')
 }
 
@@ -216,7 +216,7 @@ export const runConnectHandshake = async (
   // `oauth` mints a credential for the caller's own identity — all that reaching a
   // connection authorises. A probe is a shared *write* (`testInstance` rewrites the
   // account's state and tool rows), so it takes the manage right of
-  // `POST /api/mcp/instances/:id/test`: a member must not flip a shared connector
+  // `POST /api/v1/integrations/mcp/instances/:id/test`: a member must not flip a shared connector
   // to `error` by connecting while the upstream is down.
   if (step === 'probe' && !(await canManageAppConnectionScope(ctx, instance.scopeType, instance.scopeId))) {
     forbidden('You do not have permission to verify this connected account')

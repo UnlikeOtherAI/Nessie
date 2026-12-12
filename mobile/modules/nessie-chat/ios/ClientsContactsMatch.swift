@@ -22,7 +22,7 @@ struct ContactsMatch: View {
   @State private var searched = false
   var merging: Bool { action == "merge" || action.hasPrefix("review:") }
   var team: String { contact["teamId"].text }
-  var base: String { "/api/comms/contacts/" + contactsID(contact.id) }
+  var base: String { "/api/v1/comms/contacts/" + contactsID(contact.id) }
   var suggestion: ChatValue? { contact["suggestions"].items.first { "review:" + $0.id == action } }
   var objectID: String { catalog["mapping"]["objects"][targetKind].text }
   var body: some View {
@@ -90,7 +90,7 @@ struct ContactsMatch: View {
     .task {
       do {
         if action == "assign" {
-          catalog = try await api.get("/api/comms/crm-profiles/" + contactsID(authority["provider"].text) + "/" + contactsID(team) + "/catalog")
+          catalog = try await api.get("/api/v1/comms/crm-profiles/" + contactsID(authority["provider"].text) + "/" + contactsID(team) + "/catalog")
         }
         if let suggestion {
           let peer = suggestion["contact"].id == contact.id ? suggestion["other"] : suggestion["contact"]
@@ -113,18 +113,18 @@ struct ContactsMatch: View {
     if !more { results = []; cursor = "" }
     searched = true
     if merging {
-      results = try await api.get(contactsURL("/api/comms/contacts/search", ["teamId":team,"q":q]))["contacts"].items.filter { $0.id != contact.id }
+      results = try await api.get(contactsURL("/api/v1/comms/contacts/search", ["teamId":team,"q":q]))["contacts"].items.filter { $0.id != contact.id }
     } else if action == "link" {
-      let page = try await api.get(contactsURL("/api/comms/customers", ["teamId":team,"query":q,"cursor":cursor]))
+      let page = try await api.get(contactsURL("/api/v1/comms/customers", ["teamId":team,"query":q,"cursor":cursor]))
       results += page["records"].items; cursor = page["nextCursor"].text
     } else {
       let kind = targetKind == "person" ? "contacts" : targetKind == "business" ? "businesses" : "objects"
-      let page = try await api.get(contactsURL("/api/comms/crm-records/" + kind, ["query":q,"teamId":team,"objectId":targetKind == "location" ? objectID : "","limit":"10","cursor":cursor]))
+      let page = try await api.get(contactsURL("/api/v1/comms/crm-records/" + kind, ["query":q,"teamId":team,"objectId":targetKind == "location" ? objectID : "","limit":"10","cursor":cursor]))
       results += page["records"].items; cursor = page["nextCursor"].text
     }
   }
   func loadPeer(_ id: String) async throws {
-    let row = try await api.get("/api/comms/contacts/" + contactsID(id))["contact"]
+    let row = try await api.get("/api/v1/comms/contacts/" + contactsID(id))["contact"]
     guard row != .null && row.id != contact.id else { throw ChatFailure(message: contactsText("merge.alreadyMerged")) }
     other = row
     let older = (contact["identities"].items.map { $0["firstSeenAt"].text }.min() ?? "") <= (row["identities"].items.map { $0["firstSeenAt"].text }.min() ?? "")
@@ -156,7 +156,7 @@ struct ContactsMatch: View {
     var body: [String: Any] = ["mergedContactId":merged.id,"mergedRevision":merged["revision"].count,"survivorRevision":survivor["revision"].count]
     if let suggestion { body["suggestionId"] = suggestion.id }
     if conflict { body["crm"] = ["keepRecordOf":keepRecord,"mergeRecords":combine] as [String:Any] }
-    let survivorPath = "/api/comms/contacts/" + contactsID(survivor.id)
+    let survivorPath = "/api/v1/comms/contacts/" + contactsID(survivor.id)
     do {
       let result = try await api.get(survivorPath + "/merge", "POST", body)
       close("/comms/customers/" + contactsID(result["survivorId"].text))
@@ -165,7 +165,7 @@ struct ContactsMatch: View {
       // Reconcile both identities without sending another merge.
       let original = error
       let old = Set(survivor["merges"].items.map(\.id))
-      let gone = try await api.get("/api/comms/contacts/" + contactsID(merged.id))
+      let gone = try await api.get("/api/v1/comms/contacts/" + contactsID(merged.id))
       guard gone["status"].text == "merged" && gone["survivorId"].text == survivor.id else { throw original }
       let fresh = try await api.get(survivorPath)["contact"]
       guard fresh["teamId"].text == api.teamID && fresh["merges"].items.contains(where:{

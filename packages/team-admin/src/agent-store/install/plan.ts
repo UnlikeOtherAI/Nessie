@@ -72,7 +72,7 @@ export const resolveRecommendedTier = async (
   return await isModelLevelAdmin(prisma, { ...place, ...installer }) ? tier : null
 }
 
-/** `GET /api/agent-store/listings/:slug/install-plan` — sees it. */
+/** `GET /api/v1/agents/agent-store/listings/:slug/install-plan` — sees it. */
 export const buildInstallPlan = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,

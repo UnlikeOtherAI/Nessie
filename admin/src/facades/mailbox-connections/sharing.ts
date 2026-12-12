@@ -21,7 +21,7 @@ export const useMailboxShareReview = (source: PrivateMailSource, enabled: boolea
   return useApiQuery({
     queryKey: mailboxConnectionKeys.shareReview(kind, source.id),
     enabled,
-    queryFn: (api) => api.get(`/api/mailbox-shares/${kind}/${encodeURIComponent(source.id)}`, reviewSchema),
+    queryFn: (api) => api.get(`/api/v1/comms/mailbox-shares/${kind}/${encodeURIComponent(source.id)}`, reviewSchema),
     staleTime: 0,
     refetchOnWindowFocus: true,
   })
@@ -34,7 +34,7 @@ type Change = { action: 'stage'; source: PrivateMailSource; password: string }
 export const useMailboxShares = () =>
   useApiQuery({
     queryKey: mailboxConnectionKeys.shares,
-    queryFn: (api) => api.get('/api/mailbox-shares', state),
+    queryFn: (api) => api.get('/api/v1/comms/mailbox-shares', state),
     staleTime: 0,
     refetchOnWindowFocus: true,
   })
@@ -45,16 +45,16 @@ export const useChangeMailboxShare = () => {
   return useMutation({ gcTime: 0, mutationFn: async (input: Change) => {
     if (input.action === 'google') {
       const { teamId, address, revision } = input.review
-      return api.post<{ endpointId: string }>(`/api/mailbox-shares/google/${encodeURIComponent(input.id)}`,
+      return api.post<{ endpointId: string }>(`/api/v1/comms/mailbox-shares/google/${encodeURIComponent(input.id)}`,
         { teamId, address, revision, shareExistingAndFutureMail: true })
     }
     if (input.action === 'approve') {
-      return api.post<{ endpointId: string }>(`/api/mailbox-shares/${encodeURIComponent(input.id)}/approve`, {})
+      return api.post<{ endpointId: string }>(`/api/v1/comms/mailbox-shares/${encodeURIComponent(input.id)}/approve`, {})
     }
     if (input.action === 'stage') {
-      await api.post('/api/mailbox-shares', { id: input.source.id, kind: input.source.kind,
+      await api.post('/api/v1/comms/mailbox-shares', { id: input.source.id, kind: input.source.kind,
         password: input.password, shareExistingAndFutureMail: true })
-    } else await api.post(`/api/mailbox-shares/${input.id}/${input.action}`, {})
+    } else await api.post(`/api/v1/comms/mailbox-shares/${input.id}/${input.action}`, {})
   }, onSuccess: () => Promise.all([
     cache.invalidateQueries({ queryKey: mailboxConnectionKeys.shares }),
     cache.invalidateQueries({ queryKey: mailboxConnectionKeys.list }),

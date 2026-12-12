@@ -11,11 +11,11 @@ export const mailAccountIds = {
   operations: '10000000-0000-4000-8000-000000000002',
   finance: '10000000-0000-4000-8000-000000000003',
 }
-const mail = `/api/mail/accounts/mailbox/${mailAccountIds.operations}`
+const mail = `/api/v1/comms/mail/accounts/mailbox/${mailAccountIds.operations}`
 const thread = mail + '/threads/studio-proof'
 const attachment = thread + '/messages/studio-message/attachments/0'
 const bytes = 'The studio approved the printed proof.'
-const outbox = '/api/comms/outbox/items'
+const outbox = '/api/v1/comms/outbox/items'
 const draftID = 'a0000000-0000-4000-8000-000000000001'
 
 export function createClientJourneys() {
@@ -41,7 +41,7 @@ export function createClientJourneys() {
     const method = request.method()
     const json = data => route.fulfill({ json: { data } })
     const error = (status, code) => route.fulfill({ status, json: { error: { code, message: code } } })
-    if (pathname === '/api/comms/crm-records/objects' && params.get('role') === 'location') {
+    if (pathname === '/api/v1/comms/crm-records/objects' && params.get('role') === 'location') {
       if (params.get('teamId') !== base.ids.team) return error(403, 'CRM_SCOPE_NOT_FOUND')
       const limit = Number(params.get('limit') ?? 25)
       const cursor = params.get('cursor')
@@ -55,13 +55,13 @@ export function createClientJourneys() {
         return { records: rows.slice(start, start + limit), scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor }], nextCursor }
       })
     }
-    if (pathname === '/api/comms/contact-assignments' && params.get('teamId') === base.ids.team
+    if (pathname === '/api/v1/comms/contact-assignments' && params.get('teamId') === base.ids.team
       && params.get('provider') === 'hubspot' && params.get('kind') === 'location'
       && params.get('objectId') === base.objects.location && params.get('recordId') === 'quay-26') {
       return json({ identities: [{ id: base.ids.identity, contactId: base.ids.contact, provider: 'email',
         senderKey: 'casey@acme.example', senderLabel: 'Casey Morgan' }] })
     }
-    if (pathname === '/api/comms/contacts/' + base.ids.contact && method === 'GET') return shared(data => ({
+    if (pathname === '/api/v1/comms/contacts/' + base.ids.contact && method === 'GET') return shared(data => ({
       ...data, contact: { ...data.contact, identities: data.contact.identities.map(identity => ({
         ...identity, assignment: { provider: 'hubspot', kind: 'location', objectId: base.objects.location,
           recordId: 'quay-26', status: 'ready', label: 'Quay studio 26' },
@@ -73,7 +73,7 @@ export function createClientJourneys() {
         { id: folder, name: folder, role: 'custom', unreadCount: markedRead ? 0 : 1, selectable: true },
       ],
     })
-    if (decodeURIComponent(pathname) === `/api/accounts/mailbox:${mailAccountIds.operations}/mail-automation`) return json({
+    if (decodeURIComponent(pathname) === `/api/v1/identity/accounts/mailbox:${mailAccountIds.operations}/mail-automation`) return json({
       canManage: true, defaultAction: 'inherit', folderActions: {}, agents: [],
       folders: ['INBOX', folder].map(id => ({ id, name: id, excluded: false })),
     })
@@ -104,7 +104,7 @@ export function createClientJourneys() {
       }] })
     }
     if (pathname === mail + '/send') return error(403, 'FIXTURE_SEND_DISABLED')
-    if (pathname === '/api/comms/outbox/summary') return shared(data => ({ ...data, counts: { ...data.counts, to_review: 1 } }))
+    if (pathname === '/api/v1/comms/outbox/summary') return shared(data => ({ ...data, counts: { ...data.counts, to_review: 1 } }))
     if (pathname === outbox) return json({ truncated: false, items: params.get('view') === 'to_review'
       && !params.has('conversationId') ? [item] : [] })
     if (pathname === outbox + '/' + draftID) {

@@ -55,7 +55,7 @@ const closeEditor = async (dialog) => {
 }
 
 const savedEdits = async (page, id, count) => {
-  const path = `/api/triggers/${id}`
+  const path = `/api/v1/workflows/triggers/${id}`
   await page.waitForFunction(({ path, count }) => window.__agentTriggersFixture.posted
     .filter(row => row.path === path).length >= count, { path, count })
   return (await posted(page)).filter(row => row.path === path).map(row => row.body)
@@ -91,7 +91,7 @@ const create = async (browser, { name, options }) => {
   await page.screenshot({ path: resolve(SHOTS, `visibility-private-webhook-${width}.png`) })
   await createTrigger(dialog)
   const [created] = await posted(page)
-  assert.equal(created.path, `/api/agents/${AGENT_ID}/triggers`)
+  assert.equal(created.path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
   assert.equal(created.body.type, 'webhook')
   assert.equal(created.body.visibility, 'private', `${name}: the create posts the choice`)
   assert.deepEqual(errors, [], `${name} create: no page errors`)

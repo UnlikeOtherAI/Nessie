@@ -455,7 +455,7 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
 
 ### The API is safe to auto-save against
 
-- **`POST /api/threads/:threadId/messages` takes a client idempotency key.**
+- **`POST /api/v1/messaging/threads/:threadId/messages` takes a client idempotency key.**
   Body field `clientMessageId` (the `Idempotency-Key` request header is
   accepted as the transport spelling; the body field wins). It is stored on
   `Message.clientMessageId`, unique per thread
@@ -477,9 +477,9 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   warning while awaiting its response. An uncertain result displays that
   recovery notice alone; sign-in and access refusals still explain why a
   replay cannot proceed.
-- **`If-Match` on the conditional writes.** `PUT /api/dashboards/:id/layout`
-  (`Dashboard.revision`), `PUT /api/workflows/:workflowTemplateId`
-  (`WorkflowTemplate.version`) and `PATCH /api/knowledge-base/pages/:pageId`
+- **`If-Match` on the conditional writes.** `PUT /api/v1/integrations/dashboards/:id/layout`
+  (`Dashboard.revision`), `PUT /api/v1/workflows/:workflowTemplateId`
+  (`WorkflowTemplate.version`) and `PATCH /api/v1/knowledge/pages/:pageId`
   (`KnowledgePage.revision`, added in migration
   `20260902130000_knowledge_page_revision`) accept the revision the caller
   edited — bare, quoted, or weak — and answer **409** with

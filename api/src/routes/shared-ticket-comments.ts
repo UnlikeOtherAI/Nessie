@@ -18,7 +18,7 @@ export const registerSharedTicketComments = (app: FastifyInstance, deps: RouteDe
   for (const method of ['GET', 'POST'] as const) {
     app.route({
       method,
-      url: '/api/shared-boards/:shareId/tickets/:taskId/comments',
+      url: '/api/v1/tasks/shared-boards/:shareId/tickets/:taskId/comments',
       handler: async (request, reply) => {
         reply.header('Cache-Control', 'private, no-store')
         const params = parseInput(paramsSchema, request.params, reply)

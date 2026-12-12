@@ -19,7 +19,7 @@ const CategoryRow = ({ category, categories, onRename }: {
   const { t } = useTranslation('platformSkills'), mutation = usePlatformSkillMutation()
   const [name, setName] = useState(category.name), [moveToCategoryId, setDestination] = useState('')
   const archive = () => void mutation.mutateAsync({ method: 'patch',
-    path: `/api/platform-skills/categories/${category.id}`, result: 'category',
+    path: `/api/v1/agents/platform-skills/categories/${category.id}`, result: 'category',
     body: { name: category.name, revision: category.revision, archive: true,
       ...(moveToCategoryId ? { moveToCategoryId } : {}) },
   }).catch(() => undefined)
@@ -62,7 +62,7 @@ export const SkillCategoriesDialog = ({ categories,
   const [nameError, setNameError] = useState<string | undefined>()
   const autosave = useAutosave<Record<string, { name: string; revision: number }>>(async (patch) => {
     for (const [id, rename] of Object.entries(patch)) {
-      await renaming.mutateAsync({ method: 'patch', path: `/api/platform-skills/categories/${id}`, result: 'category',
+      await renaming.mutateAsync({ method: 'patch', path: `/api/v1/agents/platform-skills/categories/${id}`, result: 'category',
         body: { name: rename.name, revision: rename.revision, archive: false } })
     }
   }, (_patch, failure) => setRefusal(failure instanceof ApiClientError && failure.status === 409
@@ -83,7 +83,7 @@ export const SkillCategoriesDialog = ({ categories,
           return
         }
         setNameError(undefined)
-        void mutation.mutateAsync({ method: 'post', path: '/api/platform-skills/categories', result: 'category',
+        void mutation.mutateAsync({ method: 'post', path: '/api/v1/agents/platform-skills/categories', result: 'category',
           body: { name: name.trim() } }).then(() => setName('')).catch(() => undefined)
       }}><FormField error={nameError} label={t('newCategory')}><Input maxLength={120} value={name}
         onChange={event => { setName(event.target.value); setNameError(undefined) }} /></FormField>

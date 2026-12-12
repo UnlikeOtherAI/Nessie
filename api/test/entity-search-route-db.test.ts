@@ -10,7 +10,7 @@ import { registerSearchRoutes } from '../src/routes/search.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * `GET /api/search` with tickets, the one kind wired end to end in step 2's
+ * `GET /api/v1/messaging/search` with tickets, the one kind wired end to end in step 2's
  * contract change (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md).
  *
  * Team A holds Work (Ada and Ben) and Secret (Ada only); team B holds
@@ -139,7 +139,7 @@ dbTest('the shared search admits every ticket inside its query, for the person a
 
   const search = async (as: AuthorizedActionContext, params: Record<string, string>) => {
     current = as
-    const response = await app.inject({ method: 'GET', url: `/api/search?${new URLSearchParams(params)}` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/search?${new URLSearchParams(params)}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: EntitySearchResponse }).data
   }
@@ -225,7 +225,7 @@ dbTest('the shared search admits every ticket inside its query, for the person a
     assert.equal(second.hits.length, 2)
     assert.equal(new Set([...ids(first), ...ids(second)]).size, 4)
     current = w.actor(w.ada.id, w.teamA.id)
-    const replay = await app.inject({ method: 'GET', url: `/api/search?${new URLSearchParams({
+    const replay = await app.inject({ method: 'GET', url: `/api/v1/messaging/search?${new URLSearchParams({
       query: 'rounding drift', kinds: 'ticket', limit: '2', cursor: first.next! })}` })
     assert.equal(replay.statusCode, 400)
     assert.equal((replay.json() as { error: { code: string } }).error.code, 'SEARCH_CURSOR_INVALID')

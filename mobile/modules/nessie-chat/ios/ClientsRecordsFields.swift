@@ -172,7 +172,7 @@ struct RecordsPicker: View {
     navigate(paging.filtering(["reference_scope":pickerScope(object, search)]))
   }
   private var path: String {
-    recordsURL("/api/comms/crm-records/objects", ["teamId":scope.team,"objectId":objectID,
+    recordsURL("/api/v1/comms/crm-records/objects", ["teamId":scope.team,"objectId":objectID,
       "query":search,"cursor":paging.cursor,"limit":String(paging.limit)])
   }
   var body: some View {

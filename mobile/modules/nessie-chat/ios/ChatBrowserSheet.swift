@@ -4,7 +4,7 @@ import SwiftUI
 /// conversation's messages, see what those browsers are doing for this conversation, stop it, and open the page
 /// that manages them. The choice rides on each message as its browser, and clears when the screen closes.
 /// Everything is read through the selected team's own access: the lists, the Stop and the settings page are the
-/// ones the web composer uses (`/api/kelpie/devices`, `/api/kelpie/jobs`, Settings → Accounts → Browsers).
+/// ones the web composer uses (`/api/v1/integrations/kelpie/devices`, `/api/v1/integrations/kelpie/jobs`, Settings → Accounts → Browsers).
 @MainActor struct ChatBrowserSheet: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
@@ -81,13 +81,13 @@ import SwiftUI
     while !Task.isCancelled && api.isActive {
       var problem = false
       do {
-        devices = try await api.get("/api/kelpie/devices").items
+        devices = try await api.get("/api/v1/integrations/kelpie/devices").items
       } catch where !Task.isCancelled {
         problem = true
       } catch {}
       if hasActivity {
         do {
-          jobs = try await api.get("/api/kelpie/jobs?threadId=" + thread).items
+          jobs = try await api.get("/api/v1/integrations/kelpie/jobs?threadId=" + thread).items
         } catch where !Task.isCancelled {
           problem = true
         } catch {}
@@ -105,8 +105,8 @@ import SwiftUI
     Task {
       defer { stopping.remove(job.id) }
       do {
-        try await api.get("/api/kelpie/jobs/" + job.id, "DELETE")
-        jobs = try await api.get("/api/kelpie/jobs?threadId=" + thread).items
+        try await api.get("/api/v1/integrations/kelpie/jobs/" + job.id, "DELETE")
+        jobs = try await api.get("/api/v1/integrations/kelpie/jobs?threadId=" + thread).items
       } catch where api.isActive && !(error is CancellationError) {
         actionError = L("Could not complete this action. Try again.")
       } catch {}

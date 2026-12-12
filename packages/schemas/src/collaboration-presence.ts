@@ -6,7 +6,7 @@ import type { SpreadsheetPresenceEvent } from './spreadsheet.js'
 
 // Collaboration presence: who is in a document or spreadsheet, and where.
 // A broadcast of ephemeral facts on the per-page live lane, never a roster —
-// nothing here is persisted anywhere. Not to be confused with `/api/presence`
+// nothing here is persisted anywhere. Not to be confused with `/api/v1/identity/presence`
 // (a person's online / away state), which shares no symbol with this file.
 //
 // docs/standards/collaboration-presence.md

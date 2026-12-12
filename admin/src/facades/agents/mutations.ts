@@ -39,7 +39,7 @@ export const useRestoreAgentCoreDocument = (agentId: string) =>
   useApiMutation<void, z.infer<typeof RestoreAgentCoreDocumentBodySchema>>({
     waitForInvalidation: true,
     invalidate: [agentKeys.documents(agentId)],
-    mutationFn: (apiClient, input) => apiClient.post<void>(`/api/agents/${agentId}/core-documents/restore`, input),
+    mutationFn: (apiClient, input) => apiClient.post<void>(`/api/v1/agents/${agentId}/core-documents/restore`, input),
     onError: () => undefined,
   })
 
@@ -56,7 +56,7 @@ export const useCreateAgent = () => {
       visibility?: AgentRecord['visibility']
     }
   >({
-    mutationFn: (api, input) => api.post<AgentRecord>('/api/agents', input, undefined, AgentRecordSchema),
+    mutationFn: (api, input) => api.post<AgentRecord>('/api/v1/agents', input, undefined, AgentRecordSchema),
     onSuccess: (agent, _input, { queryClient }) =>
       refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined),
   })
@@ -76,7 +76,7 @@ export const useUpdateAgent = () => {
     }
   >({
     mutationFn: (api, { agentId, ...body }) =>
-      api.put<AgentRecord>(`/api/agents/${agentId}`, body, undefined, AgentRecordSchema),
+      api.put<AgentRecord>(`/api/v1/agents/${agentId}`, body, undefined, AgentRecordSchema),
     onSuccess: (agent, input, { queryClient }) => {
       if (input.systemPrompt !== undefined || input.speakingStyle !== undefined || input.instructionsVersion) {
         void queryClient.invalidateQueries({ queryKey: agentKeys.documents(agent.id), exact: true })
@@ -94,7 +94,7 @@ export const useUpdateAgentAvatar = () =>
     invalidate: [agentKeys.all],
     mutationFn: (api, input) =>
       api.patch<AgentRecord>(
-        `/api/agents/${input.agentId}/avatar`,
+        `/api/v1/agents/${input.agentId}/avatar`,
         {
           avatarAttachmentId: input.avatarAttachmentId,
           ...(input.avatarBackgroundColor ? { avatarBackgroundColor: input.avatarBackgroundColor } : {}),
@@ -112,14 +112,14 @@ export const useGenerateAgentAvatar = () =>
       style?: AgentAvatarStyle; systemPrompt?: string
     }
   >({
-    mutationFn: (api, { agentId, ...body }) => api.post(`/api/agents/${agentId}/avatar/generate`, body),
+    mutationFn: (api, { agentId, ...body }) => api.post(`/api/v1/agents/${agentId}/avatar/generate`, body),
   })
 
 export const useBindAgent = () =>
   useApiMutation<unknown, { agentId: string; channelId: string; triggerMessageId?: string }>({
     invalidate: [agentKeys.all],
     mutationFn: (api, input) =>
-      api.post(`/api/agents/${input.agentId}/bindings`, {
+      api.post(`/api/v1/agents/${input.agentId}/bindings`, {
         channelId: input.channelId,
         ...(input.triggerMessageId ? { triggerMessageId: input.triggerMessageId } : {}),
       }),
@@ -128,7 +128,7 @@ export const useBindAgent = () =>
 export const useUnbindAgent = () =>
   useApiMutation<unknown, { agentId: string; channelId: string }>({
     invalidate: [agentKeys.all],
-    mutationFn: (api, input) => api.delete(`/api/agents/${input.agentId}/bindings/${input.channelId}`),
+    mutationFn: (api, input) => api.delete(`/api/v1/agents/${input.agentId}/bindings/${input.channelId}`),
   })
 
 export type StartAgentConversationResult = {
@@ -143,7 +143,7 @@ export const useStartAgentConversation = () =>
     { agentId: string; channelId?: string; clientMessageId?: string; message?: string; title?: string }
   >({
     mutationFn: (api, { agentId, ...body }) =>
-      api.post<StartAgentConversationResult>(`/api/agents/${encodeURIComponent(agentId)}/conversations`, body),
+      api.post<StartAgentConversationResult>(`/api/v1/agents/${encodeURIComponent(agentId)}/conversations`, body),
     onSuccess: (result, input, { queryClient }) => {
       if (result.message) cacheSentThreadMessage(queryClient, result.message)
       void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(input.agentId) })
@@ -155,12 +155,12 @@ export const useStartAgentConversation = () =>
 export const useCloneAgent = () =>
   useApiMutation<AgentRecord, string>({
     invalidate: [agentKeys.all],
-    mutationFn: (api, agentId) => api.post<AgentRecord>(`/api/agents/${agentId}/clone`, undefined, undefined, AgentRecordSchema),
+    mutationFn: (api, agentId) => api.post<AgentRecord>(`/api/v1/agents/${agentId}/clone`, undefined, undefined, AgentRecordSchema),
   })
 
 export const useDeleteAgent = () =>
   useApiMutation<void, string>({
     waitForInvalidation: true,
     invalidate: [agentKeys.all, channelKeys.all, knowledgeKeys.spaces, knowledgeKeys.rootNavigation],
-    mutationFn: (api, agentId) => api.delete<void>(`/api/agents/${agentId}?deleteDocuments=true`),
+    mutationFn: (api, agentId) => api.delete<void>(`/api/v1/agents/${agentId}?deleteDocuments=true`),
   })

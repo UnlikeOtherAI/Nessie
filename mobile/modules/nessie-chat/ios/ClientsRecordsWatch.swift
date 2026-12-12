@@ -76,7 +76,7 @@ struct RecordsWatch: View {
     agentError = ""; agents = []
     do {
       let eligible = try await api.get(path + "/targets")["agentIds"].items
-      agents = try await api.get("/api/agents").items.filter {
+      agents = try await api.get("/api/v1/agents").items.filter {
         $0["agentKind"].text == "shared" && eligible.contains($0["id"])
       }
     } catch { if !Task.isCancelled { self.agentError = error.localizedDescription } }
@@ -122,7 +122,7 @@ struct RecordsTasks: View {
     ["provider":scope.provider, "objectId":scope.object, "recordId":recordID]
   }
   private var path: String {
-    recordsURL("/api/comms/tasks", reference.merging(["assignee":assignee,"state":state,"cursor":paging.cursor,"limit":String(paging.limit)]) { _,v in v })
+    recordsURL("/api/v1/comms/tasks", reference.merging(["assignee":assignee,"state":state,"cursor":paging.cursor,"limit":String(paging.limit)]) { _,v in v })
   }
   var body: some View {
     Section {
@@ -152,7 +152,7 @@ struct RecordsTasks: View {
       RecordsPager(paging: paging, next: page["meta"]["nextCursor"].text, navigate: navigate)
     }
     .task(id: path) { await load() }
-    .task { do { people = try await api.get("/api/comms/tasks/people").items }
+    .task { do { people = try await api.get("/api/v1/comms/tasks/people").items }
       catch { if !Task.isCancelled { self.error = recordsError(error) } } }
   }
   @MainActor private func load() async {

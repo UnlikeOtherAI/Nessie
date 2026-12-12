@@ -195,7 +195,7 @@ export type RunThinkingEntry = z.infer<typeof RunThinkingEntrySchema>
 
 // ─── Thought steers ─────────────────────────────────────────────────────────
 // A thought steer is typed into a working run's thought process and addressed
-// to that run alone (`POST /api/runs/:runId/steer`); it is never a chat
+// to that run alone (`POST /api/v1/agents/runs/:runId/steer`); it is never a chat
 // message. The row is kept with its outcome: waiting until the run reads it,
 // then `taken` with the chunk it was read as, or `dropped` with why the run
 // ended first. Both thinking reads return the viewer's own inputs.
@@ -272,7 +272,7 @@ export const CreateThreadMessageBodySchema = z
     // Optional: an attachment-only post (drag-drop / paperclip with no text) is
     // a valid message. The refine below keeps "neither text nor files" out.
     content: z.string().max(CHAT_MESSAGE_MAX_CHARS).optional(),
-    // Attachments are uploaded first via POST /api/uploads; the returned ids are
+    // Attachments are uploaded first via POST /api/v1/knowledge/uploads; the returned ids are
     // linked to the message after it is created (uploader-scoped, see the route).
     attachmentIds: z.array(z.string().uuid()).max(MESSAGE_ATTACHMENT_LIMIT).optional(),
     // Reply threads (#233): when set, the message is a reply under this root

@@ -16,7 +16,7 @@ export const useExecutorSharing = (executorId: string, teamId?: string) =>
     // A list row reads this to decide whether the viewer may edit sharing.
     retry: (count, error) => !(error instanceof ApiClientError && error.status === 403) && count < 2,
     queryFn: (client) => client.get(
-      withQueryParams(`/api/executors/${executorId}/sharing`, { teamId }),
+      withQueryParams(`/api/v1/executors/${executorId}/sharing`, { teamId }),
       ExecutorSharingViewSchema,
     ),
   })
@@ -27,7 +27,7 @@ export const useUpdateExecutorSharing = () => {
   return useMutation({
     mutationKey: executorKeys.sharingUpdate,
     mutationFn: ({ executorId, ...body }: { executorId: string; teamId: string; change: ExecutorSharingChange }) =>
-      client.put(`/api/executors/${executorId}/sharing`, body),
+      client.put(`/api/v1/executors/${executorId}/sharing`, body),
     onSuccess: () => cache.invalidateQueries({ queryKey: executorKeys.all }),
   })
 }
@@ -51,5 +51,5 @@ export const useRenameExecutor = () =>
     waitForInvalidation: true,
     invalidate: [executorKeys.all],
     mutationFn: (client, { executorId, label }: { executorId: string; label: string }) =>
-      client.patch(`/api/executors/${executorId}`, { label }, undefined, ExecutorRenameSchema),
+      client.patch(`/api/v1/executors/${executorId}`, { label }, undefined, ExecutorRenameSchema),
   })

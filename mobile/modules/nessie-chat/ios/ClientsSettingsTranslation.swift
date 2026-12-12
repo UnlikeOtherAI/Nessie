@@ -11,7 +11,7 @@ struct SettingsTranslation: View {
   @State private var refusedTeam: [String: Any]?
   @State private var savedPersonal = false
   @State private var savedTeam = false
-  private let path = "/api/comms/translation/settings"
+  private let path = "/api/v1/comms/translation/settings"
   private let choices = "ar bn cs da de el en en-GB en-US es fi fr he hi hu id it ja ko ms nl no pl pt pt-BR ro ru sk sv th tr uk ur vi zh zh-CN zh-TW".components(separatedBy: " ")
   private var languages: [String] { preferences["clientsSpokenLanguages"].items.map(\.text) }
   private var target: String {

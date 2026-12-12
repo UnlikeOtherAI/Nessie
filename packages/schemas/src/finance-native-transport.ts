@@ -12,7 +12,7 @@ import { FinanceNativeReadSnapshotSchema, FinanceNativeReadPointSchema,
 import { FinanceNativeSettlementInventorySchema, FinanceNativeSettlementDetailSchema } from './finance-native-settlement.js'
 
 /** Browser/API-only DTOs. Policy observations never grant an effect or represent legal readiness. */
-export const FINANCE_NATIVE_API_BASE = '/api/finance/native' as const
+export const FINANCE_NATIVE_API_BASE = '/api/v1/finance/native' as const
 export const FinanceNativeTransportRequirementSchema = z.discriminatedUnion('resourceType', [
   z.object({ resourceType: z.literal('finance_issuer'), action: z.enum(['view', 'admin']) }).strict(),
   z.object({ resourceType: z.literal('finance_invoice'), action: z.enum(['view', 'create', 'assign', 'edit']) }).strict(),

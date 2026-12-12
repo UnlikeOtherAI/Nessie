@@ -32,12 +32,12 @@ try {
       let refuseMove = true
       let downloads = 0
       let refuseDownload = false
-      await context.route(`**/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/download`, route => {
+      await context.route(`**/api/v1/knowledge/pages/${archiveId}/versions/${archiveId}/download`, route => {
         assert.ok(route.request().headers().authorization)
         return route.fulfill(refuseDownload ? { status: 403, body: 'Refused' }
           : { contentType: 'application/octet-stream', body: 'original upload bytes' })
       })
-      await context.route('**/api/knowledge-base/pages/*', async route => {
+      await context.route('**/api/v1/knowledge/pages/*', async route => {
         if (route.request().method() !== 'DELETE') return route.fallback()
         const id = new URL(route.request().url()).pathname.split('/').at(-1)
         deletes.push(id)
@@ -49,7 +49,7 @@ try {
         const [page] = documentFixture.listedPages.splice(index, 1)
         await route.fulfill({ json: { data: { ...page, status: 'archived' } } })
       })
-      await context.route('**/api/knowledge-base/pages/*/move', async route => {
+      await context.route('**/api/v1/knowledge/pages/*/move', async route => {
         const id = new URL(route.request().url()).pathname.split('/').at(-2)
         const body = route.request().postDataJSON()
         moves.push({ id, parentPageId: body.parentPageId })
@@ -62,7 +62,7 @@ try {
         page.revision++
         await route.fulfill({ json: { data: page } })
       })
-      await context.route('**/api/knowledge-base/directory/pages/*', route => {
+      await context.route('**/api/v1/knowledge/directory/pages/*', route => {
         const id = new URL(route.request().url()).pathname.split('/').at(-1)
         const row = documentFixture.listedPages.find(page => page.id === id)
         if (!row) return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Deleted' } } })
@@ -177,11 +177,11 @@ try {
   readerFixture.listedPages.push({ ...readerFixture.listedPages.find(page => page.id === plainId),
     id: packageId, kind: 'package', title: 'Room layout' })
   const wireframeBytes = await new JSZip().file('manifest.json', '{"type":"wireframe"}').generateAsync({ type: 'nodebuffer' })
-  await readOnlyContext.route(`**/api/knowledge-base/pages/${packageId}/package/download`, route => {
+  await readOnlyContext.route(`**/api/v1/knowledge/pages/${packageId}/package/download`, route => {
     assert.ok(route.request().headers().authorization)
     return route.fulfill({ contentType: 'application/zip', body: wireframeBytes })
   })
-  await readOnlyContext.route(`**/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/download`,
+  await readOnlyContext.route(`**/api/v1/knowledge/pages/${archiveId}/versions/${archiveId}/download`,
     route => route.fulfill({ body: 'original upload bytes' }))
   const readOnlyPage = await readOnlyContext.newPage()
   await readOnlyPage.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}/items/${folderId}?view=columns`)

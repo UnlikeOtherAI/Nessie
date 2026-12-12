@@ -30,7 +30,7 @@ import Observation
     if revalidate && queuePath == path { queuePath = ""; order = [] }
     let original = queuePath
     let grant = ClientsGrant(api)
-    if let page = try? await api.get(reachURL("/api/comms/outbox/items", criteria)), !Task.isCancelled,
+    if let page = try? await api.get(reachURL("/api/v1/comms/outbox/items", criteria)), !Task.isCancelled,
        queuePath == original, grant == ClientsGrant(api), api.isActive {
       remember(page["items"].items.map(\.id), criteria: criteria)
     }

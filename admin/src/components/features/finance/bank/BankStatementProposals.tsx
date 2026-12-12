@@ -31,8 +31,8 @@ export function BankStatementProposals({
   const { t: permission } = useTranslation('emailTriggerReplies')
   const proposals = useFinanceProposalReview({
     key: ['statement-proposals', statementId ?? 'import', accountId],
-    listPath: statementId ? `/api/finance/cash/statements/${statementId}/proposals`
-      : '/api/finance/cash/statement-import-proposals',
+    listPath: statementId ? `/api/v1/finance/cash/statements/${statementId}/proposals`
+      : '/api/v1/finance/cash/statement-import-proposals',
     proposalId, schema: FinanceCashStatementProposalSchema,
     matches: row => (row.review.action === 'statementImport' ? undefined : row.review.statementId) === statementId,
     onCompleted,

@@ -58,7 +58,7 @@ export const registerAgentPortraitRoutes = (app: FastifyInstance, deps: RouteDep
     teamId,
   })
 
-  app.get('/api/agent-portraits/redraw', async (request, reply) => {
+  app.get('/api/v1/agents/agent-portraits/redraw', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const teamId = await teamOf(actor, reply)
@@ -66,7 +66,7 @@ export const registerAgentPortraitRoutes = (app: FastifyInstance, deps: RouteDep
     return createApiResponse(AgentPortraitRedrawSummarySchema.parse((await plan(actor, teamId)).summary))
   })
 
-  app.post('/api/agent-portraits/redraw', async (request, reply) => {
+  app.post('/api/v1/agents/agent-portraits/redraw', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const teamId = await teamOf(actor, reply)
@@ -87,14 +87,14 @@ export const registerAgentPortraitRoutes = (app: FastifyInstance, deps: RouteDep
     ))
   })
 
-  app.get('/api/super/agent-portraits/redraw', async (request, reply) => {
+  app.get('/api/v1/agents/super/agent-portraits/redraw', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !(await deps.requireSuperAdmin(actor, reply))) return reply
     const { agents, kept, listingPortraits } = await planPlatformPortraitRedraw(prisma)
     return createApiResponse(AgentPortraitPlatformRedrawSchema.parse({ agents, kept, listingPortraits }))
   })
 
-  app.post('/api/super/agent-portraits/redraw', async (request, reply) => {
+  app.post('/api/v1/agents/super/agent-portraits/redraw', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !(await deps.requireSuperAdmin(actor, reply))) return reply
     const teamId = actor.tenant.teamId

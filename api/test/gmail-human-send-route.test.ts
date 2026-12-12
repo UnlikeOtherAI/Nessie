@@ -17,7 +17,7 @@ for (const kind of ['agent', 'agent_credential'] as const) {
     } as never)
     try {
       const response = await app.inject({ method: 'POST',
-        url: '/api/gmail/drafts/33333333-3333-4333-8333-333333333333/send', payload: {} })
+        url: '/api/v1/comms/gmail/drafts/33333333-3333-4333-8333-333333333333/send', payload: {} })
       assert.equal(response.statusCode, 403, response.body)
     } finally { await app.close() }
   })
@@ -35,7 +35,7 @@ test('the Mail account Gmail Send route also refuses agent-credential authority'
   } as never)
   try {
     const response = await app.inject({ method: 'POST', headers: { origin: 'https://app.example.test' },
-      url: '/api/mail/accounts/gmail/22222222-2222-4222-8222-222222222222/send',
+      url: '/api/v1/comms/mail/accounts/gmail/22222222-2222-4222-8222-222222222222/send',
       payload: { draftId: '33333333-3333-4333-8333-333333333333', expectedFingerprint: 'fingerprint' } })
     assert.equal(response.statusCode, 403, response.body)
     assert.equal(response.json().error.code, 'USER_REQUIRED', 'the human-send guard must own the refusal')

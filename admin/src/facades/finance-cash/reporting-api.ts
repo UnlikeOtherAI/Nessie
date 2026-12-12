@@ -8,7 +8,7 @@ import { buildQueryString } from '../../lib/url'
 import { useScopedFinanceRead } from '../finance-shared/read'
 import { submitCashOperation } from './api'
 
-const base = '/api/finance/cash/preferences'
+const base = '/api/v1/finance/cash/preferences'
 
 export function useReportingPreferences(query: FinanceReportingQuery) {
   const qs = buildQueryString({ page: query.page, from: query.from, to: query.to, date: query.date })

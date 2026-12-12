@@ -78,7 +78,7 @@ shows the app's own translated words while those still describe it
 (`appCopy`), and the template's words otherwise.
 
 `addSubAgentTemplate` (`sub-agent-templates/add.ts`) is the one function behind
-the tab's button (`POST /api/agents/:agentId/specialists/templates/:key`), the
+the tab's button (`POST /api/v1/agents/:agentId/specialists/templates/:key`), the
 Designer's `agent_specialists_hire`, an agent's own `agent_specialist_hire` and
 the MCP tool `nessie_agent_sub_agent_hire`.
 
@@ -172,7 +172,7 @@ refuses `parentAgentId`; only internal worker creation writes ancestry.
 
 The REST surface is:
 
-| Route under `/api/agents/:agentId/specialists` | Meaning |
+| Route under `/api/v1/agents/:agentId/specialists` | Meaning |
 | --- | --- |
 | `GET /` | Current graph; optional `revision` or `rootRunId` projection |
 | `GET /candidates` | Existing agents the caller can enlist |
@@ -287,7 +287,7 @@ distinction between scripted execution tests and live-model acceptance.
 ## Reading the exchange
 
 An agent's existing conversation list also shows its authorized exchanges.
-`GET /api/agents/:agentId/communications` pages summaries from the existing
+`GET /api/v1/agents/:agentId/communications` pages summaries from the existing
 `AgentDelegation` and agent-to-agent mailbox records; its detail route returns
 only the full stored brief, result or update with the sending agent. Hidden
 system transcript rows and injected execution instructions stay hidden. The

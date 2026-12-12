@@ -40,7 +40,7 @@ struct ContactsImport: View {
   @State private var pause = false
   @State private var error = ""
   @State private var discard = false
-  let root = "/api/comms/customer-imports"
+  let root = "/api/v1/comms/customer-imports"
   var path: String { root + "/" + contactsID(batch.id) }
   var state: String { batch["state"].text }
   var terminal: Bool { ["completed","expired","cancelled"].contains(state) }
@@ -87,7 +87,7 @@ struct ContactsImport: View {
       list = location["list"]
       run {
         if !location["importId"].isEmpty { try await restore() }
-        else { options = try await api.get("/api/comms/import-sources"); try await readDocuments(false) }
+        else { options = try await api.get("/api/v1/comms/import-sources"); try await readDocuments(false) }
       }
     }
     .onDisappear { pause = true; work?.cancel() }
@@ -125,7 +125,7 @@ struct ContactsImport: View {
       }
     }.disabled(busy).onChange(of:source) { _ in
       session = ""; authorized = false; externalID = ""; accounts = []
-      if source == "hubspot" { run { accounts = try await api.get("/api/comms/import-sources/hubspot/lists")["choices"].items } }
+      if source == "hubspot" { run { accounts = try await api.get("/api/v1/comms/import-sources/hubspot/lists")["choices"].items } }
     }
     if source == "file" {
       Button(contactsText("add.file.title")) { picking = true }.disabled(busy)
@@ -141,7 +141,7 @@ struct ContactsImport: View {
       if source != "hubspot" && !authorized {
         Button(contactsText("add.sources." + source)) {
           run {
-            let auth = try await api.get("/api/comms/import-sources/" + source + "/connect","POST",[:])
+            let auth = try await api.get("/api/v1/comms/import-sources/" + source + "/connect","POST",[:])
             guard let url = URL(string:auth["authorizeUrl"].text), url.scheme == "https" else { throw ChatFailure(message:contactsText("contacts.unavailable")) }
             session = auth["sessionId"].text
             openURL(url)
@@ -167,7 +167,7 @@ struct ContactsImport: View {
     }
   }
   func checkSession() async throws {
-    let path = "/api/comms/import-sources/sessions/" + contactsID(session)
+    let path = "/api/v1/comms/import-sources/sessions/" + contactsID(session)
     let result = try await api.get(path)
     try Task.checkCancellation()
     if result["status"].text == "pending" { return }

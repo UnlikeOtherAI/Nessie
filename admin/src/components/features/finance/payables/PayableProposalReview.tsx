@@ -15,7 +15,7 @@ export function PayableProposalReview({ supplierId, billId, proposalId, write, o
   const open = useOpenRoute()
   const proposals = useFinanceProposalReview({
     key: ['payable-proposals', supplierId, billId],
-    listPath: withQueryParams('/api/finance/cash/payables/proposals', { supplierId, billId }),
+    listPath: withQueryParams('/api/v1/finance/cash/payables/proposals', { supplierId, billId }),
     proposalId, schema: FinancePayableProposalSchema, onCompleted,
     matches: row => row.review.supplier.id === supplierId && row.review.bill?.id === billId,
   })

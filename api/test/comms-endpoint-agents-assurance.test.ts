@@ -48,12 +48,12 @@ const fixture = async (t: TestContext) => {
     humanAuthority: f.deps.humanAuthority, uoaAssuranceResolver: instanceResolver,
     requireActorContext: () => original.actor,
   })
-  const candidates = await app.inject({ method: 'GET', url: `/api/comms/endpoints/${f.endpoint.id}/agent-candidates` })
+  const candidates = await app.inject({ method: 'GET', url: `/api/v1/comms/endpoints/${f.endpoint.id}/agent-candidates` })
   assert.equal(candidates.statusCode, 200, candidates.body)
   assert.ok(candidates.json().data.agents.some((agent: { agentId: string }) => agent.agentId === f.agent.id),
     'the supported channel candidate route must expose the shared agent before testing its save')
   const save = (agentId = f.agent.id) => app.inject(mutation('PUT',
-    `/api/comms/endpoints/${f.endpoint.id}/agents/${agentId}`, { mode: 'on_request' }))
+    `/api/v1/comms/endpoints/${f.endpoint.id}/agents/${agentId}`, { mode: 'on_request' }))
   return { ...f, original, manager, mailbox, app, save, resolverCalls: () => resolverCalls }
 }
 
@@ -68,7 +68,7 @@ databaseTest('a shared email agent role saves with the instance original UOA ass
       endpointId_agentId: { endpointId: f.endpoint.id, agentId: f.agent.id } } })
     assert.equal(row.mode, 'on_request')
     assert.equal(row.grantedByUserId, f.manager.id)
-    const list = await f.app.inject({ method: 'GET', url: `/api/comms/endpoints/${f.endpoint.id}/agents` })
+    const list = await f.app.inject({ method: 'GET', url: `/api/v1/comms/endpoints/${f.endpoint.id}/agents` })
     assert.equal(list.statusCode, 200, list.body)
     assert.equal(list.json().data.agents[0].authorized, true)
     assert.equal(list.json().data.agents[0].mode, 'on_request')

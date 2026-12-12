@@ -13,12 +13,12 @@ const calls: string[] = []
 const client = {
   get: async (path: string) => {
     calls.push(`GET ${path}`)
-    if (path !== '/api/apps/sentry-fixture') throw new Error(`Unexpected GET: ${path}`)
+    if (path !== '/api/v1/integrations/apps/sentry-fixture') throw new Error(`Unexpected GET: ${path}`)
     return { connections: [{ id: connectionId, status: connected ? 'connected' : 'error' }] }
   },
   post: async (path: string) => {
     calls.push(`POST ${path}`)
-    if (path !== `/api/app-connections/${connectionId}/reconnect`) {
+    if (path !== `/api/v1/integrations/app-connections/${connectionId}/reconnect`) {
       throw new Error(`Unexpected POST: ${path}`)
     }
     return { authorizationUrl, connectionId, status: 'authorize' }

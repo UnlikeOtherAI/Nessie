@@ -21,7 +21,7 @@ export type AppListFilters = {
 export const APPS_QUERY_KEY = appKeys.all
 
 const appsPath = (filters: AppListFilters): string =>
-  withQueryParams('/api/apps', {
+  withQueryParams('/api/v1/integrations/apps', {
     query: filters.query,
     category: filters.category,
     installed: filters.installed,

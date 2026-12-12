@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
   agentCoreTokenBudget,
@@ -35,11 +36,11 @@ export const registerAgentDocumentRoutes = (
   const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
   const { provider, buildViewer, canReadVersion } = createKnowledgeAccess(deps)
 
-  app.get('/api/agents/:agentId/docs', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/docs', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply

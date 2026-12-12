@@ -34,7 +34,7 @@ const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
     .replaceAll('\r\n', '\n')
 
-/** What `GET /api/settings/scoped` answers with, for the level being viewed. */
+/** What `GET /api/v1/workflows/settings/scoped` answers with, for the level being viewed. */
 const resolved = (overrides: Partial<ResolvedSetting>): ResolvedSetting => ({
   canEdit: true,
   key: SETTING_KEYS.browserHomepage,

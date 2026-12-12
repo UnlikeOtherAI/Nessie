@@ -89,7 +89,7 @@ export const verifyQuoteConsent = async ({ page, origin, artifacts }) => {
     if (mode === 'expired') body.data.monthlyQuote.expiresAt = '2020-01-01T00:00:00.000Z'
     await request.fulfill({ response, json: body })
   }
-  await page.route(/\/api\/sms\/applications\/[^/]+\/inventory(?:\?|$)/, route)
+  await page.route(/\/api\/v1\/comms\/sms-administration\/applications\/[^/]+\/inventory(?:\?|$)/, route)
   try {
     await page.goto(origin + '/admin/phone-numbers/new?country=GB'
       + '&application=9e90726b-163e-4bd9-869f-c986ae966e5e&step=chooseNumber')
@@ -124,5 +124,7 @@ export const verifyQuoteConsent = async ({ page, origin, artifacts }) => {
     assert.equal(await dialog.getByRole('button', { name: /^Add \d+ numbers? ·/ }).count(), 0)
     assert.equal(await dialog.getByText(/€\s?[0-9]|EUR [0-9]/).count(), 0)
     await page.screenshot({ path: join(artifacts, 'quote-unavailable.png'), fullPage: true })
-  } finally { await page.unroute(/\/api\/sms\/applications\/[^/]+\/inventory(?:\?|$)/, route) }
+  } finally {
+    await page.unroute(/\/api\/v1\/comms\/sms-administration\/applications\/[^/]+\/inventory(?:\?|$)/, route)
+  }
 }

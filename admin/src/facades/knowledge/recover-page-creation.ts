@@ -52,7 +52,7 @@ export const recoverPageCreation = async ({ api, spaceId, recovery, values, publ
   api: Pick<ApiClient, 'get' | 'post' | 'patch'>; spaceId: string; recovery: PageCreationRecovery
   values: SavePageInput; publish: boolean; store: Store
 }): Promise<KnowledgePageRecord> => {
-  const receiptPath = `/api/knowledge-base/spaces/${spaceId}/page-creations/${recovery.key}`
+  const receiptPath = `/api/v1/knowledge/spaces/${spaceId}/page-creations/${recovery.key}`
   const stored = store.read()
   let state = stored === null ? undefined : StateSchema.parse(stored)
   const persist = (next: State) => {
@@ -62,7 +62,7 @@ export const recoverPageCreation = async ({ api, spaceId, recovery, values, publ
   let receipt: Receipt
   try { receipt = await api.get<Receipt>(receiptPath) } catch (error) {
     if (!(error instanceof ApiClientError) || error.code !== 'KNOWLEDGE_CREATION_NOT_FOUND' || state) throw error
-    await api.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${spaceId}/pages`, recovery.originalInput,
+    await api.post<KnowledgePageRecord>(`/api/v1/knowledge/spaces/${spaceId}/pages`, recovery.originalInput,
       { 'Idempotency-Key': recovery.key })
     receipt = await api.get<Receipt>(receiptPath)
   }
@@ -100,7 +100,7 @@ export const recoverPageCreation = async ({ api, spaceId, recovery, values, publ
   const execute = async (kind: 'update' | 'move' | 'publish', nextValues: SavePageInput) => {
     const ack = state!.ack
     persist({ ack, pending: { kind, values: nextValues } })
-    const path = `/api/knowledge-base/pages/${ack.pageId}`
+    const path = `/api/v1/knowledge/pages/${ack.pageId}`
     const headers = { 'If-Match': String(ack.revision) }
     if (kind === 'update') {
       const body = { ...nextValues }

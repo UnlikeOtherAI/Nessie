@@ -24,7 +24,7 @@ each other. Nothing is created without the person.
 
 ## Draft
 
-`POST /api/comms/conversations/:id/ticket-draft`
+`POST /api/v1/comms/conversations/:id/ticket-draft`
 (`api/src/services/comms/conversation-ticket-draft.ts`) writes nothing.
 
 - **Context** (`conversation-ticket-context.ts`), read as the person: the
@@ -48,7 +48,7 @@ each other. Nothing is created without the person.
 
 ## Create
 
-`POST /api/comms/conversations/:id/tickets`
+`POST /api/v1/comms/conversations/:id/tickets`
 (`api/src/services/comms/conversation-tickets.ts`):
 
 1. `canNote` on the conversation, in the selected team.

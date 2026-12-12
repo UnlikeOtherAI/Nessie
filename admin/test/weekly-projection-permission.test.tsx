@@ -27,15 +27,15 @@ test('a member can review, grant, reopen and withdraw weekly consent from the ag
   const host = dom.window.document.querySelector('main')!
   const root = createRoot(host)
   const button = () => host.querySelector<HTMLButtonElement>('[role="switch"]')
-  const url = '/api/triggers/rule/weekly-projection'
+  const url = '/api/v1/workflows/triggers/rule/weekly-projection'
   let view = { eligible: true, authorized: false, canWithdraw: false, expectedScope: 'review-1',
     channel: 'Planning', cadence: { cron: '0 9 * * 3', timezone: 'Europe/London' } }
   const submitted: unknown[] = []
   let finish: (() => void) | undefined
   const api = {
     get: async (path: string) => {
-      if (path === '/api/agents/reporter/managed-run-sources') return []
-      if (path === '/api/agents/reporter/weekly-projections') {
+      if (path === '/api/v1/workflows/agents/reporter/managed-run-sources') return []
+      if (path === '/api/v1/workflows/agents/reporter/weekly-projections') {
         return view.eligible || view.canWithdraw ? [{ id: 'rule', taskName: 'Weekly review', ...view }] : []
       }
       assert.equal(path, url)

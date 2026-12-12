@@ -16,7 +16,7 @@ const AgentIdentityContext = createContext<AgentIdentityContextValue | null>(nul
  * The directory that answers "what does this agent look like" from an id alone.
  *
  * It exists because the picture and the list were resolved by different
- * queries. `GET /api/agents` deliberately omits `systemManaged` agents, so the
+ * queries. `GET /api/v1/agents` deliberately omits `systemManaged` agents, so the
  * Personal Assistant was absent from the `agentMap` every message row consults
  * — and `AgentAvatar` fell through to its `⚡` placeholder for the one agent
  * almost every person talks to, while the sidebar (fed by the PA facade) showed

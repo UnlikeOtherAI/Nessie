@@ -10,7 +10,7 @@ const error = (status: number) => new Response(JSON.stringify({ error: {
 } }), { status, headers: { 'content-type': 'application/json' } })
 
 export const answerGithubCi = (url: string, init?: RequestInit): unknown => {
-  if (!url.startsWith('/api/dev/github-ci/')) return undefined
+  if (!url.startsWith('/api/v1/executors/dev/github-ci/')) return undefined
   const body: unknown = init?.body ? JSON.parse(String(init.body)) : null
   githubCiFixture.reads.push({ path: url, body })
   if (githubCiFixture.error) return error(githubCiFixture.error)

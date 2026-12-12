@@ -95,7 +95,7 @@ test('member Deep Water access GET exposes PA readiness but strips shared agents
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 200)
@@ -113,7 +113,7 @@ test('member Deep Water access PATCH is owner-only', async () => {
     const response = await app.inject({
       method: 'PATCH',
       payload: { enabled: true, target: 'personal_assistant' },
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 403)
@@ -164,7 +164,7 @@ test('disabled integration still reports a retained bundle as revocable', async 
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 200)
@@ -350,7 +350,7 @@ test('owner grant bootstraps the Personal Assistant and grants the exact bundle'
     const response = await state.app.inject({
       method: 'PATCH',
       payload: { enabled: true, target: 'personal_assistant' },
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 200, response.body)

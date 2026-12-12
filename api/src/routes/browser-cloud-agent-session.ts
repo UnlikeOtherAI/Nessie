@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
 import { createUoaAssuranceResolver } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -54,11 +55,11 @@ export const registerBrowserCloudAgentSessionRoutes = (
  * tabs are never listed here. Readable by whoever can read the conversation
  * the agent is in, which is the audience its browser already belongs to.
  */
-app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, reply) => {
+app.get('/api/v1/executors/threads/:threadId/agents/:agentId/browser/tabs', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
 
-  const { threadId, agentId } = request.params as { threadId: string; agentId: string }
+  const { threadId, agentId } = routeParams(request.params, 'threadId', 'agentId')
   const organizationId = actorContext.tenant.organizationId
   const reach = await agentInThread(prisma, {
     uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
@@ -140,16 +141,13 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
  * another run", which is the one-live-session-per-browser rule doing its job.
  */
 app.post(
-  "/api/threads/:threadId/agents/:agentId/browser/resume",
+  "/api/v1/executors/threads/:threadId/agents/:agentId/browser/resume",
   async (request, reply) => {
     const actorContext = requireActorContext(request, reply);
     if (!actorContext) return reply;
     if (!requireUserActor(actorContext, reply)) return reply;
 
-    const { threadId, agentId } = request.params as {
-      threadId: string;
-      agentId: string;
-    };
+    const { threadId, agentId } = routeParams(request.params, 'threadId', 'agentId');
     const organizationId = actorContext.tenant.organizationId;
     const reach = await agentInThread(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
@@ -297,12 +295,12 @@ app.post(
  * browser stops billing now, rather than when the idle window closes it.
  * Only for a session a person opened — a run's session is its run's to end.
  */
-app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
+app.delete("/api/v1/executors/browser-sessions/:sessionId", async (request, reply) => {
   const actorContext = requireActorContext(request, reply);
   if (!actorContext) return reply;
   if (!requireUserActor(actorContext, reply)) return reply;
 
-  const { sessionId } = request.params as { sessionId: string };
+  const { sessionId } = routeParams(request.params, 'sessionId');
   const session = await loadViewableSession(prisma, { actorContext, sessionId });
   if (!session || session.runId !== null) {
     sendApiError(

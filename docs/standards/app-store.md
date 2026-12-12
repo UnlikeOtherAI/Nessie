@@ -23,16 +23,16 @@ file is the rule**.
   because re-scoring the server's answer in the browser silently drops the
   fuzzy matches only the index can find. The prefix term for a word still being
   typed is the last word in any script (the shared search's `searchTerms`), and
-  the shared search (`GET /api/search`) offers apps through this same ranked
+  the shared search (`GET /api/v1/messaging/search`) offers apps through this same ranked
   search (`createAppSearchGenerator`) only where the team allows the Admin
   section. `search_vector` is trigger-maintained
   rather than a generated column — `array_to_string` is only STABLE and
-  Postgres refuses it (`42P17`). Every `/api/apps` response goes through a
+  Postgres refuses it (`42P17`). Every `/api/v1/integrations/apps` response goes through a
   presenter that cannot emit a `credentialRef`, auth/transport config, endpoint
   URL, or a raw upstream icon URL, and `listAgentsWithAppAccess` imports
   `buildAccessibleChannelWhere` from `@nessie/team-admin` rather than
   restating it, so a member-readable surface can never name an agent
-  `GET /api/agents` would withhold. Spec:
+  `GET /api/v1/agents` would withhold. Spec:
   `docs/plans/2026-08-29-apps-catalogue/overview.md`.
   The custom Manage decision separately reads only owner, organisation and
   source, never connector configuration. Its boolean is the sole addition to
@@ -81,7 +81,7 @@ file is the rule**.
   The UI and focused gates are described in
   [app curation verification](../testing/app-curation.md).
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is
-  never a second stack.** `POST /api/apps/:slug/connect` sequences
+  never a second stack.** `POST /api/v1/integrations/apps/:slug/connect` sequences
   `createInstance` → probe → `startOAuth`. PKCE must be present on BOTH legs —
   sending `code_challenge` without returning `code_verifier` makes any RFC 7636
   §4.6 server reject the exchange, and the completion tests that used an
@@ -301,14 +301,14 @@ file is the rule**.
   change (`lockScopes`) and `canLock`, so Manage › Lock says "Locked for every
   organisation on this Nessie" or "Locked for your organisation", offers the
   caller's own control, and keeps anybody else's on screen inert with who can
-  lift it. `GET /api/apps?locked=true` (organisation owners and admins, the
+  lift it. `GET /api/v1/integrations/apps?locked=true` (organisation owners and admins, the
   audience of Company connections) returns every app the store lists that is
   locked for the caller's organisation, whole, in the same shape
   (`LockedAppRecordSchema`).
 - **Verified by Nessie lists every app Nessie supports.** Its groups of
   Integrations cards are hand-written (`integrations-shelf.ts`, slugs from
   `INTEGRATION_SLUGS`) and stay setup doorways; one more group, **Every app
-  Nessie supports**, comes from the store: `GET /api/apps?vouched=true` is the
+  Nessie supports**, comes from the store: `GET /api/v1/integrations/apps?vouched=true` is the
   store's own flat list narrowed to the rows of Nessie's manifest
   (`nessieAppKind` set, `nessie-apps/listing.ts`), built-ins and the apps with
   an Integrations card included, so a search for Gmail finds Gmail there too.
@@ -415,16 +415,16 @@ Facts not restated there:
   A catalogue app can hold unlimited connection rows across any scope (including
   the same scope), with an optional `accountLabel` for any app; identical
   display names in one app receive stable creation-ordered ordinals without
-  leaking endpoint URLs. `POST /api/apps/:slug/connect` creates a new connection
+  leaking endpoint URLs. `POST /api/v1/integrations/apps/:slug/connect` creates a new connection
   row (and rolls back that new row if the initial handshake fails) unless
   `connectionId` is provided to continue an existing connection; when
   `connectionId` is provided, body `scopeType`, `customAudience`, and
   `accountLabel` are ignored and the persisted instance scope is audited.
-  `PUT /api/app-connections/:id/audience` accepts an optional `accountLabel`
+  `PUT /api/v1/integrations/app-connections/:id/audience` accepts an optional `accountLabel`
   (`""` clears it) and preserves `requiresExplicitToolGrant` on a label-only
   rename. Host-derived custom apps auto-suffix (`(2)`, etc., within the 64-char
   machine-name limit) if a different endpoint already uses that host name.
-  `POST /api/app-connections/:id/reconnect` reauthorizes an existing row without
+  `POST /api/v1/integrations/app-connections/:id/reconnect` reauthorizes an existing row without
   creating another, or probes a newly saved secret when called with
   `{ verify: true }`. A typed provider 401 during an ordinary probe likewise
   offers OAuth reauthorization (or a replacement key for key-based auth). HTTP 403 remains an access denial,

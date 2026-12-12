@@ -61,7 +61,7 @@ dbTest('a listing the reader may not see answers 404 on every route that names i
     ]
     for (const [person, { itemId, listing }] of cases) {
       harness.as(person)
-      const base = `/api/agent-store/listings/${listing.slug}`
+      const base = `/api/v1/agents/agent-store/listings/${listing.slug}`
       for (const url of [base, `${base}/items`, `${base}/items/${itemId}`, `${base}/avatar`, `${base}/install-plan`]) {
         const { body, status } = await get(harness, url)
         assert.deepEqual([status, body.error?.code], [404, 'AGENT_STORE_LISTING_NOT_FOUND'], `${person}: GET ${url}`)
@@ -77,16 +77,16 @@ dbTest('no catalogue response carries an original, the source, the creator, anot
   await withHarness(async (harness) => {
     harness.as('stranger')
     const { itemId, listing } = harness.listings.everyone
-    const base = `/api/agent-store/listings/${listing.slug}`
+    const base = `/api/v1/agents/agent-store/listings/${listing.slug}`
     const reads: Array<[string, { parse: (value: unknown) => unknown }]> = [
-      ['/api/agent-store/listings', AgentStoreListResponseSchema],
-      [`/api/agent-store/listings?query=${encodeURIComponent('Refund')}`, AgentStoreListResponseSchema],
+      ['/api/v1/agents/agent-store/listings', AgentStoreListResponseSchema],
+      [`/api/v1/agents/agent-store/listings?query=${encodeURIComponent('Refund')}`, AgentStoreListResponseSchema],
       [base, AgentListingDetailSchema],
       [`${base}/items`, AgentListingItemsResponseSchema],
       [`${base}/items/${itemId}`, AgentListingItemTextSchema],
       [`${base}/install-plan`, AgentInstallPlanSchema],
-      ['/api/agent-store/mine', AgentStoreMineResponseSchema],
-      ['/api/agent-store/publishable-agents', AgentStorePublishableAgentsResponseSchema],
+      ['/api/v1/agents/agent-store/mine', AgentStoreMineResponseSchema],
+      ['/api/v1/agents/agent-store/publishable-agents', AgentStorePublishableAgentsResponseSchema],
     ]
     const forbidden = [ORIGINAL_TEXT, JUDGE_REASON, harness.ids.steward, harness.people.owner.id, harness.ids.organizationId]
     for (const [url, schema] of reads) {
@@ -105,21 +105,21 @@ dbTest('no catalogue response carries an original, the source, the creator, anot
 dbTest('an agent’s store read and the review queue answer to who is asking', async () => {
   await withHarness(async (harness) => {
     harness.as('owner')
-    const store = await get(harness, `/api/agents/${harness.ids.steward}/store`)
+    const store = await get(harness, `/api/v1/agents/${harness.ids.steward}/store`)
     assert.equal(store.status, 200)
     const publication = AgentStorePublicationSchema.parse(store.body.data)
     assert.equal(publication.listing?.slug, harness.listings.team.listing.slug)
     assert.equal(publication.origin, null, 'an agent nobody added from the store')
 
     harness.as('sibling')
-    const elsewhere = await get(harness, `/api/agents/${harness.ids.steward}/store`)
+    const elsewhere = await get(harness, `/api/v1/agents/${harness.ids.steward}/store`)
     assert.deepEqual([elsewhere.status, elsewhere.body.error?.code], [404, 'AGENT_NOT_FOUND'], 'an agent of another team')
 
     harness.as('admin')
-    const refused = await get(harness, '/api/agent-store/review')
+    const refused = await get(harness, '/api/v1/agents/agent-store/review')
     assert.equal(refused.status, 403, 'an organisation admin is no reviewer')
     harness.as('reviewer')
-    const queue = await get(harness, '/api/agent-store/review?status=decided')
+    const queue = await get(harness, '/api/v1/agents/agent-store/review?status=decided')
     assert.equal(queue.status, 200)
     AgentStoreReviewListResponseSchema.parse(queue.body.data)
   })

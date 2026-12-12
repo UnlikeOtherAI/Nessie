@@ -30,7 +30,7 @@ try {
     bind(state.credits, 'display-A')
     let stale = true
     const posts = []
-    await context.route('**/api/billing/credits/top-ups/*', async (route) => {
+    await context.route('**/api/v1/billing-platform/billing/credits/top-ups/*', async (route) => {
       posts.push(route.request().postDataJSON())
       if (stale) {
         bind(state.credits, 'display-B')

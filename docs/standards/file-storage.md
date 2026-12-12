@@ -131,7 +131,7 @@ the operation owner and preserves its public exports.
 
 ## A conversation's files
 
-`GET /api/channels/:channelId/files?cursor=&limit=` lists the files attached to
+`GET /api/v1/messaging/channels/:channelId/files?cursor=&limit=` lists the files attached to
 a conversation's messages, newest first by the time their message was sent, for
 the Files tab beside its messages (`ChannelFilesPanel`). It is a reader for a
 person's screen: it has no agent tool and no MCP mirror, and nothing is pushed

@@ -83,9 +83,9 @@ export function registerFinanceJourneyBrowser(app: FastifyInstance, f: Fixture,
     })
   })
   app.get('/api/auth/providers', { config: { public: true } }, () => createApiResponse([]))
-  app.get('/api/themes', () => createApiResponse({ themes: [], organizationDefault: null, teamDefault: null,
+  app.get('/api/v1/identity/themes', () => createApiResponse({ themes: [], organizationDefault: null, teamDefault: null,
     effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false }))
-  app.get('/api/organizations/current', () => createApiResponse(null))
+  app.get('/api/v1/identity/organizations/current', () => createApiResponse(null))
   app.get('/api/health', () => createApiResponse({ ok: true }))
 
 }
@@ -108,7 +108,7 @@ export const installJourneySession = async (app: FastifyInstance, f: Fixture, al
       : repeat && token === repeat.session.token ? repeat.authenticate : authenticate
     if (!await admit(request, reply)) return
     request.authenticatedWith = 'session'
-    if (request.url.startsWith('/api/tasks') && !['GET', 'HEAD'].includes(request.method)) {
+    if (request.url.startsWith('/api/v1/tasks') && !['GET', 'HEAD'].includes(request.method)) {
       return reply.code(405).send()
     }
   })

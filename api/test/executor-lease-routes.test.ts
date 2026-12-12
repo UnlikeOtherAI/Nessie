@@ -171,7 +171,7 @@ const launchAsHolder = async (world: World): Promise<string> => {
   const candidate = availability.candidates[0]
   assert.ok(candidate, JSON.stringify(availability.explanations))
   const response = await world.app.inject({
-    method: 'POST', url: `/api/threads/${world.threadId}/executor-runs`,
+    method: 'POST', url: `/api/v1/executors/threads/${world.threadId}/executor-runs`,
     payload: { agentId: world.agentId, candidateHandle: candidate.handle, content: 'Open staging', operationKeys: LOCAL_APPS },
   })
   assert.equal(response.statusCode, 201, response.body)
@@ -192,7 +192,7 @@ const assertHolderNotice = (world: World, notice: Published | undefined, leaseId
 
 const own = async (world: World, userId: string, query = `?threadId=${world.threadId}`) => {
   world.as(userId)
-  return world.app.inject({ method: 'GET', url: `/api/executor-leases${query}` })
+  return world.app.inject({ method: 'GET', url: `/api/v1/executors/executor-leases${query}` })
 }
 
 dbTest('the conversation read answers only the viewer’s own lease, and End is the holder’s', async () => {
@@ -226,12 +226,12 @@ dbTest('the conversation read answers only the viewer’s own lease, and End is 
 
     // Another member cannot end it, and learns nothing from trying.
     world.as(world.memberId)
-    const refused = await world.app.inject({ method: 'POST', url: `/api/executor-leases/${leaseId}/end` })
+    const refused = await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${leaseId}/end` })
     assert.equal(refused.statusCode, 404)
     assert.equal(refused.json().error.code, 'EXECUTOR_NOT_FOUND')
-    assert.equal((await world.app.inject({ method: 'POST', url: '/api/executor-leases/nope/end' })).statusCode, 404)
+    assert.equal((await world.app.inject({ method: 'POST', url: '/api/v1/executors/executor-leases/nope/end' })).statusCode, 404)
     assert.equal(
-      (await world.app.inject({ method: 'POST', url: `/api/executor-leases/${randomUUID()}/end` })).statusCode,
+      (await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${randomUUID()}/end` })).statusCode,
       404,
     )
     const unchangedLease = await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })
@@ -239,7 +239,7 @@ dbTest('the conversation read answers only the viewer’s own lease, and End is 
 
     const noticesBefore = leaseNotices(world).length
     world.as(world.holderId)
-    const ended = await world.app.inject({ method: 'POST', url: `/api/executor-leases/${leaseId}/end` })
+    const ended = await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${leaseId}/end` })
     assert.equal(ended.statusCode, 200, ended.body)
     assert.deepEqual(ended.json().data, { ended: true, leaseId })
     const after = await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })
@@ -251,7 +251,7 @@ dbTest('the conversation read answers only the viewer’s own lease, and End is 
 
     // Pressing End again is not an error, and tells nobody anything new.
     world.as(world.holderId)
-    const again = await world.app.inject({ method: 'POST', url: `/api/executor-leases/${leaseId}/end` })
+    const again = await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${leaseId}/end` })
     assert.equal(again.statusCode, 200)
     assert.deepEqual(again.json().data, { ended: false, leaseId })
     assert.equal(leaseNotices(world).length, noticesBefore + 1)
@@ -261,7 +261,7 @@ dbTest('the conversation read answers only the viewer’s own lease, and End is 
 dbTest('the machine list is for its administrators, who may End a lease the holder then hears about', async () => {
   await withWorld(async (world) => {
     const leaseId = await launchAsHolder(world)
-    const url = `/api/executors/${world.executorId}/leases`
+    const url = `/api/v1/executors/${world.executorId}/leases`
 
     for (const userId of [world.holderId, world.memberId]) {
       world.as(userId)
@@ -269,7 +269,7 @@ dbTest('the machine list is for its administrators, who may End a lease the hold
       assert.equal(refused.statusCode, 404, 'only someone who manages the machine reads its leases')
     }
     world.as(world.adminId)
-    assert.equal((await world.app.inject({ method: 'GET', url: '/api/executors/nope/leases' })).statusCode, 404)
+    assert.equal((await world.app.inject({ method: 'GET', url: '/api/v1/executors/nope/leases' })).statusCode, 404)
     const listed = await world.app.inject({ method: 'GET', url })
     assert.equal(listed.statusCode, 200, listed.body)
     const [row, ...rest] = listed.json().data
@@ -287,7 +287,7 @@ dbTest('the machine list is for its administrators, who may End a lease the hold
       { channelId, label: 'launch-room', threadId: world.threadId },
     )
 
-    const ended = await world.app.inject({ method: 'POST', url: `/api/executor-leases/${leaseId}/end` })
+    const ended = await world.app.inject({ method: 'POST', url: `/api/v1/executors/executor-leases/${leaseId}/end` })
     assert.equal(ended.statusCode, 200, ended.body)
     assert.deepEqual(ended.json().data, { ended: true, leaseId })
     const after = await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })
@@ -307,7 +307,7 @@ dbTest('pausing the machine ends the lease and tells only its holder, without sa
     assert.equal(prepared.requiresFreshVerification, false)
     const noticesBefore = leaseNotices(world).length
     const confirmed = await world.app.inject({
-      method: 'POST', url: `/api/executor-access-changes/${prepared.accessChangeId}/confirm`,
+      method: 'POST', url: `/api/v1/executors/executor-access-changes/${prepared.accessChangeId}/confirm`,
       payload: { confirmationToken: prepared.confirmationToken },
     })
     assert.equal(confirmed.statusCode, 200, confirmed.body)

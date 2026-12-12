@@ -8,7 +8,7 @@ import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 import { resolveExternalOrgId, requireOrganizationAdministrator } from './automatic-membership-access.js'
 import type { RouteDeps } from './types.js'
 
-const endpoint = '/api/team/custom-domain'
+const endpoint = '/api/v1/identity/team/custom-domain'
 const input = z.object({ hostname: z.string().min(1).max(254) }).strict()
 
 export function registerCustomDomainRoutes(app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps) {

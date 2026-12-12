@@ -192,7 +192,7 @@ export const useTriggersPageState = (): TriggersPageState => {
     ...(searchQuery ? { search: searchQuery } : {}),
   }
   const list = usePagedList<AgentTriggerRecord>({ preferenceKey: 'triggers',
-    path: '/api/triggers', queryKey: triggerKeys.all, schema: AgentTriggerRecordSchema.array(),
+    path: '/api/v1/workflows/triggers', queryKey: triggerKeys.all, schema: AgentTriggerRecordSchema.array(),
     params, enabled: isOrganizationAdmin, scope: JSON.stringify(params),
   })
   const agentOptions = directory.agents.map((agent) => ({ value: agent.id, label: agent.name }))

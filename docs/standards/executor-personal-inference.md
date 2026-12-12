@@ -266,13 +266,13 @@ custodian. Availability is an eligibility projection, never a substitute for the
 queued admission or independent native runtime activation proof.
 
 
-Private custom creation uses `POST /api/agents` with `visibility: private` and
+Private custom creation uses `POST /api/v1/agents` with `visibility: private` and
 `executorModelSelection: {hostId, modelName, manifestDigest}`. Provider, model
 and non-null subscription fields cannot accompany that selection. The API
 prepares the current owned observation and activates it in the same transaction
 as the agent and private home. Failure publishes none of them. This path omits
 optional deployment avatar/style work and never queries the paid catalogue.
-`GET /api/agents/models?scope=private_create` reads only the actual human's
+`GET /api/v1/agents/models?scope=private_create` reads only the actual human's
 selected-team executor observations and already cached own subscription model
 metadata before an agent exists; it needs no Ledger
 catalogue or UOA billing session. Existing-agent and draft scopes are exclusive.
@@ -367,7 +367,7 @@ Local unattended consent is advertised as `personalBackgroundConsentRevision` on
 
 Personal results and terminations always pass through original signed receipt custody before encrypted journal/termination intent deletion, including live sessions. The read-only `/api/local-inference/daemon/receipts/status` authenticates a typed original recovery receipt using historical result authority and returns only `{acknowledged:true,resultDigest:string|null}` from that exact stored attempt. It neither settles the recovery body nor reads prompt/result bytes, admits work, renews a profile or dispatches inference. Retained origins whose live ACK lost local custody state recover automatically from this server proof and resubmit their exact original termination; no usage or provider-stop proof is invented.
 
-Per-automation product grants are explicit owner actions at `POST /api/triggers/:triggerId/personal-inference-authorization` with `{authorize, expectedRevision}`. Grants bind the current private scheduled trigger definition, exact owner/team/principal, observed source/model/binding and local background consent. Revocation increments the retained revision and removes the grant. No creator identity, admin status or model-authored tool call grants permission. Unattended inference is default-deny and requires both current local consent and the exact owner grant at dispatch and acceptance. The grant control lives on the existing saved private automation detail page
+Per-automation product grants are explicit owner actions at `POST /api/v1/workflows/triggers/:triggerId/personal-inference-authorization` with `{authorize, expectedRevision}`. Grants bind the current private scheduled trigger definition, exact owner/team/principal, observed source/model/binding and local background consent. Revocation increments the retained revision and removes the grant. No creator identity, admin status or model-authored tool call grants permission. Unattended inference is default-deny and requires both current local consent and the exact owner grant at dispatch and acceptance. The grant control lives on the existing saved private automation detail page
 as one switch named for the agent. Pressed while local background consent is
 still missing, it waits — the status is read again every five seconds and the
 page says “Waiting for you to allow it on Studio Mac” with the computer's name —
@@ -427,7 +427,7 @@ verification covers withdrawal, fresh authorization and preserved foreground use
 signed Windows/macOS installed activation remains separately gated.
 
 The automation status read is shared with the grant writer's private-target and
-live-source checks. `GET /api/triggers/:triggerId/personal-inference-authorization`
+live-source checks. `GET /api/v1/workflows/triggers/:triggerId/personal-inference-authorization`
 returns only eligibility, current permission state and revision; it cannot issue
 a grant or expose the source principal, provider registration or task prompt.
 The existing trigger detail owns its Allow/Turn off controls, reached from the

@@ -22,13 +22,13 @@ const call = async (path, init = {}) => {
   return payload.data
 }
 const create = (path, body) => call(path, { method: 'POST', body: JSON.stringify(body) })
-const [project] = await call('/api/projects')
+const [project] = await call('/api/v1/tasks/projects')
 assert.ok(project, 'fixture has a project')
-const space = await create('/api/knowledge-base/spaces', {
+const space = await create('/api/v1/knowledge/spaces', {
   name: `Backlinks QA ${Date.now()}`,
   projectId: project.id,
 })
-const pagePath = `/api/knowledge-base/spaces/${space.id}/pages`
+const pagePath = `/api/v1/knowledge/spaces/${space.id}/pages`
 const about = await create(pagePath, { title: 'About', body: '<p>About this project.</p>' })
 await create(pagePath, {
   title: '7_Powers (2) (1).pdf',
@@ -38,8 +38,8 @@ await create(pagePath, {
   title: 'Related note',
   body: `<p><a data-kb-page-id="${about.id}">About</a></p>`,
 })
-const ticket = await create('/api/tasks', { title: `Refresh the About page ${Date.now()}`, projectId: project.id })
-const link = await create(`/api/knowledge-base/tasks/${ticket.id}/links`, { pageId: about.id })
+const ticket = await create('/api/v1/tasks', { title: `Refresh the About page ${Date.now()}`, projectId: project.id })
+const link = await create(`/api/v1/knowledge/tasks/${ticket.id}/links`, { pageId: about.id })
 assert.equal(link.status, 'linked', 'the ticket links the document in place')
 const shots = process.env.NESSIE_KNOWLEDGE_BACKLINKS_SHOTS ?? '/private/tmp'
 

@@ -128,7 +128,7 @@ const thinkingLogAs = async (harness: Harness, userId: string) => {
   harness.as(userId)
   return harness.app.inject({
     method: 'GET',
-    url: `/api/threads/${harness.world.threadId}/runs/${harness.world.runId}/thinking`,
+    url: `/api/v1/messaging/threads/${harness.world.threadId}/runs/${harness.world.runId}/thinking`,
   })
 }
 

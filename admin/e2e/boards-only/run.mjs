@@ -26,7 +26,7 @@ try {
       route: async (route, request) => {
         const path = new URL(request.url()).pathname
         const json = (data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
-        if (path === `/api/projects/${ids.project}/boards`) {
+        if (path === `/api/v1/tasks/projects/${ids.project}/boards`) {
           if (request.method() === 'POST') {
             writes.push(request.postDataJSON())
             if (failCreate) {
@@ -38,12 +38,12 @@ try {
           }
           return json([board])
         }
-        if (path === `/api/projects/${ids.project}/boards/${ids.localBoard}` && request.method() === 'PATCH') {
+        if (path === `/api/v1/tasks/projects/${ids.project}/boards/${ids.localBoard}` && request.method() === 'PATCH') {
           writes.push(request.postDataJSON())
           Object.assign(board, request.postDataJSON())
           return json(board)
         }
-        if (path === `/api/projects/${ids.project}/sources`) return json([])
+        if (path === `/api/v1/tasks/projects/${ids.project}/sources`) return json([])
         return base.respond(route, request)
       } })
     try {

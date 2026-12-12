@@ -5,7 +5,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useIsSuperAdmin } from '../auth/hooks'
 import { opsHealthKeys } from './keys'
 
-const ROUTE = '/api/super/agent-portraits/redraw'
+const ROUTE = '/api/v1/agents/super/agent-portraits/redraw'
 const planKey = [...opsHealthKeys.all, 'agent-portrait-redraw'] as const
 
 /** What the operator's one-off redraw of every agent portrait would draw. */

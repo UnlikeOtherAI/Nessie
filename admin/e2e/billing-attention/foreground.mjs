@@ -70,7 +70,7 @@ const openFixture = async (browser, {
       }
       return json(base)
     }
-    if (url.pathname === '/api/billing/capability') {
+    if (url.pathname === '/api/v1/billing-platform/billing/capability') {
       counts.capability += 1
       if (!availability.capability) {
         return route.fulfill({ status: 503, json: { error: { code: 'TEST_UNAVAILABLE' } } })
@@ -79,18 +79,18 @@ const openFixture = async (browser, {
         organisationId: ids.org, teamId: ids.team, tokenVersion: 4, userId: ids.user,
       } })
     }
-    if (url.pathname === '/api/billing/credits' && request.method() === 'GET') {
+    if (url.pathname === '/api/v1/billing-platform/billing/credits' && request.method() === 'GET') {
       counts.credits += 1
       return json(sourceCredits)
     }
-    if (url.pathname === '/api/alerts/summary') {
+    if (url.pathname === '/api/v1/messaging/alerts/summary') {
       counts.alertSummary += 1
       return json({
         assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 },
         unreadCount: counts.credits ? 1 : 0,
       })
     }
-    if (url.pathname === '/api/alerts') {
+    if (url.pathname === '/api/v1/messaging/alerts') {
       counts.alertList += 1
       return json(counts.credits ? [makeAlert()] : [])
     }
@@ -179,7 +179,7 @@ export const runForegroundBillingAttention = async () => {
     const capabilityAttempts = capabilityRecovery.counts.capability
     capabilityRecovery.availability.capability = true
     const authorizedResponse = capabilityRecovery.page.waitForResponse(
-      (response) => new URL(response.url()).pathname === '/api/billing/capability' && response.status() === 200,
+      (response) => new URL(response.url()).pathname === '/api/v1/billing-platform/billing/capability' && response.status() === 200,
     )
     await capabilityRecovery.page.clock.runFor(60_000)
     await (await authorizedResponse).finished()

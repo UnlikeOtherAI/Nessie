@@ -30,7 +30,7 @@ export const registerStorageQuotaRoutes = (
     ]
   }
 
-  app.get('/api/storage/quotas', async (request, reply) => {
+  app.get('/api/v1/billing-platform/storage/quotas', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     if (!requireOrgAdmin(actor, reply)) return reply
@@ -55,7 +55,7 @@ export const registerStorageQuotaRoutes = (
     return createApiResponse({ quotas })
   })
 
-  app.put('/api/storage/quotas', async (request, reply) => {
+  app.put('/api/v1/billing-platform/storage/quotas', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     if (!requireOrgAdmin(actor, reply)) return reply

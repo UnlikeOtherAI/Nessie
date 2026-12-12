@@ -93,7 +93,7 @@ export function useMailWorkspaceController({
   }, [initialRoute])
 
   useEffect(() => {
-    void api.get('/api/mail/accounts').then(raw => {
+    void api.get('/api/v1/comms/mail/accounts').then(raw => {
       const list = parseMailAccounts(raw)
       setAccounts(list)
       if (initialRoute.kind === 'compose' && !composeInitRef.current) {
@@ -131,8 +131,8 @@ export function useMailWorkspaceController({
       const isAccount = scope === 'account' && source && accountId
       if (isAccount && folder) params.set('folder', folder)
       const endpoint = isAccount
-        ? `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}/threads`
-        : '/api/mail/inbox/threads'
+        ? `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}/threads`
+        : '/api/v1/comms/mail/inbox/threads'
       const raw = await api.get(`${endpoint}?${params.toString()}`)
       const parsed = parseMailThreads(raw)
       setNextCursor(parsed.nextCursor)
@@ -184,7 +184,7 @@ export function useMailWorkspaceController({
     const activeSrc = source ?? accounts[0]?.source
     const activeAcc = accountId ?? accounts[0]?.id
     if (!activeSrc || !activeAcc) return
-    void api.get(`/api/mail/accounts/${encodeURIComponent(activeSrc)}/${encodeURIComponent(activeAcc)}/folders`)
+    void api.get(`/api/v1/comms/mail/accounts/${encodeURIComponent(activeSrc)}/${encodeURIComponent(activeAcc)}/folders`)
       .then(raw => setFolders(parseMailFolders(raw)))
       .catch(() => undefined)
   }, [accountId, accounts, api, source])
@@ -196,7 +196,7 @@ export function useMailWorkspaceController({
     const verifySettlement = async () => {
       if (verifying) return
       verifying = true
-      const actionPath = `/api/mail/send-actions/${encodeURIComponent(heldSend.actionId)}`
+      const actionPath = `/api/v1/comms/mail/send-actions/${encodeURIComponent(heldSend.actionId)}`
       for (let attempt = 0; attempt < 15 && !cancelled; attempt += 1) {
         try {
           const res = record(await api.get(actionPath))
@@ -282,7 +282,7 @@ export function useMailWorkspaceController({
     }
     try {
       for (const group of grouped.values()) {
-        const url = `/api/mail/accounts/${encodeURIComponent(group.source)}`
+        const url = `/api/v1/comms/mail/accounts/${encodeURIComponent(group.source)}`
           + `/${encodeURIComponent(group.accountId)}/threads/organise`
         await api.request(url, 'POST', {
           ...(group.folder ? { folder: group.folder } : {}),
@@ -352,7 +352,7 @@ export function useMailWorkspaceController({
     const item = heldSend
     setHeldSend(null)
     try {
-      await api.request(`/api/mail/send-actions/${encodeURIComponent(item.actionId)}/undo`, 'POST', {})
+      await api.request(`/api/v1/comms/mail/send-actions/${encodeURIComponent(item.actionId)}/undo`, 'POST', {})
       setBannerText(t('Send cancelled — draft restored'))
       setComposeDraft({ ...item.snapshot, idempotencyKey: newMailIdempotencyKey() })
     } catch {

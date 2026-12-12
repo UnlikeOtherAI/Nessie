@@ -319,7 +319,7 @@ against the team's 200 lists like any other.
 
 ### Routes
 
-Signed in, under `/api/comms/newsletter`, through the newsletter route
+Signed in, under `/api/v1/comms/newsletter`, through the newsletter route
 context: `GET` and `POST /forms`; `GET /forms/properties`; `GET`, `PATCH`
 and `DELETE /forms/:id`; `GET /forms/:id/signups` (newest first, by state,
 `q` over the address and the typed name, paged by when they signed up);

@@ -138,7 +138,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
           </p> : null}
           <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
             <CopyField label={t(sentryWebhook ? 'sentry.endpoint' : 'facts.endpoint')}
-              value={`${webhookBaseUrl}/api/triggers/${signedWebhook ? `${trigger.id}/` : ''}webhook`} />
+              value={`${webhookBaseUrl}/api/v1/workflows/triggers/${signedWebhook ? `${trigger.id}/` : ''}webhook`} />
             {signedWebhook || !canManage ? null : (
               <WebhookSecretControl hasSecret={trigger.hasWebhookApiKey === true} key={trigger.id}
                 triggerId={trigger.id} />

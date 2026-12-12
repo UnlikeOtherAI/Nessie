@@ -85,11 +85,11 @@ export const createServicesFixtures = () => {
     const { pathname } = url
     const method = request.method()
     const body = request.postData()
-    if (pathname.startsWith('/api/comms/')) calls.push({ method, pathname, body })
-    if (pathname === '/api/comms/outreach/batches' && method === 'GET') {
+    if (pathname.startsWith('/api/v1/comms/')) calls.push({ method, pathname, body })
+    if (pathname === '/api/v1/comms/outreach/batches' && method === 'GET') {
       return json(route, { rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } })
     }
-    if (pathname === '/api/comms/outreach/templates' && method === 'GET') {
+    if (pathname === '/api/v1/comms/outreach/templates' && method === 'GET') {
       const template = { id: svcIds.book, name: 'Service update', purpose: 'service',
         defaultLanguage: 'en', mergeFields: [{ key: 'reference', label: 'Reference', source: 'custom' }],
         archivedAt: null, createdAt: NOW, updatedAt: NOW, variants: [{ id: svcIds.order, channel: 'email',
@@ -105,18 +105,18 @@ export const createServicesFixtures = () => {
       })
       return json(route, { templates: [template, ...details] })
     }
-    if (pathname === '/api/comms/endpoints' && method === 'GET') {
+    if (pathname === '/api/v1/comms/endpoints' && method === 'GET') {
       const answer = await capture(web, request)
       return json(route, { ...answer.data, endpoints: answer.data.endpoints.map((endpoint) => endpoint.id === emailId
         ? { ...endpoint, canManageAgents: true, roomChannelId: svcIds.room } : endpoint) })
     }
-    if (pathname === `/api/comms/endpoints/${emailId}/agents` && method === 'GET') {
+    if (pathname === `/api/v1/comms/endpoints/${emailId}/agents` && method === 'GET') {
       return json(route, { agents: [host], roomChannelId: svcIds.room })
     }
-    if (pathname === `/api/comms/endpoints/${emailId}/agent-candidates` && method === 'GET') {
+    if (pathname === `/api/v1/comms/endpoints/${emailId}/agent-candidates` && method === 'GET') {
       return json(route, { agents: [] })
     }
-    const servicePath = pathname.match(/^\/api\/comms\/endpoints\/([^/]+)\/services(?:\/([^/]+))?(?:\/(pause))?$/)
+    const servicePath = pathname.match(/^\/api\/v1\/comms\/endpoints\/([^/]+)\/services(?:\/([^/]+))?(?:\/(pause))?$/)
     if (servicePath && services[servicePath[1]]) {
       const [, endpointId, serviceId, pause] = servicePath
       const list = services[endpointId]
@@ -140,7 +140,7 @@ export const createServicesFixtures = () => {
         return json(route, { removed: true })
       }
     }
-    if (pathname === `/api/comms/conversations/${ids.conversation}/service-requests` && method === 'GET') {
+    if (pathname === `/api/v1/comms/conversations/${ids.conversation}/service-requests` && method === 'GET') {
       return json(route, { requests })
     }
     return web.respond(route, request)

@@ -88,12 +88,12 @@ databaseTest('safeguarding review: withheld at once, nothing for the team, only 
     userId: users.child, supervised: true, ageBand: '13-15', updatedByUserId: users.admin })
 
   const conversations = async (actor: AuthorizedActionContext) => {
-    const response = await call(prisma, actor, 'GET', `/api/people/${users.child}/supervision/conversations`)
+    const response = await call(prisma, actor, 'GET', `/api/v1/identity/people/${users.child}/supervision/conversations`)
     assert.equal(response.status, 200, JSON.stringify(response.body))
     return new Set(SupervisedConversationListSchema.parse(response.body.data).items.map((item) => item.threadId))
   }
   const memories = async () => SupervisedMemoryListSchema.parse((await call(prisma, actors.admin, 'GET',
-    `/api/people/${users.child}/supervision/memories`)).body.data).items.map((item) => item.id)
+    `/api/v1/identity/people/${users.child}/supervision/memories`)).body.data).items.map((item) => item.id)
   const teamPeople = [...Object.values(users), owner.id]
   const bell = async () => Object.fromEntries(await Promise.all(teamPeople.map(async (userId) => [userId,
     await prisma.userAlert.count({ where: visibleUserAlertWhere({ organizationId: fixture.organizationId, userId,
@@ -131,7 +131,7 @@ databaseTest('safeguarding review: withheld at once, nothing for the team, only 
     // The other conversations stay readable.
     assert.ok((await conversations(actors.admin)).has(rooms.group.threadId))
     const messages = await call(prisma, actors.admin, 'GET',
-      `/api/people/${users.child}/supervision/conversations/${threadId}/messages`)
+      `/api/v1/identity/people/${users.child}/supervision/conversations/${threadId}/messages`)
     assert.equal(messages.status, 404)
     assert.equal(messages.body.error?.code, 'THREAD_NOT_FOUND')
     assert.equal((await memories()).includes(fixture.memoryIds.memory), false)
@@ -143,27 +143,27 @@ databaseTest('safeguarding review: withheld at once, nothing for the team, only 
     // The member's own room still says it can be read; nothing changed for them, and the
     // notice carries no field about the case. `guidanceForYou` is the member rules' own
     // (docs/standards/member-agent-rules.md): this member has no guidance.
-    const notice = await call(prisma, actors.child, 'GET', `/api/channels/${rooms.childWithAgent.channelId}/supervision`)
+    const notice = await call(prisma, actors.child, 'GET', `/api/v1/identity/channels/${rooms.childWithAgent.channelId}/supervision`)
     assert.deepEqual(notice.body.data, { readableBySupervisors: true, guidanceForYou: false })
   })
 
   await t.test('a team admin, an organisation owner and a super user without the flag are refused', async () => {
     for (const actor of [actors.admin, asOwner, actors.child,
       actorOf(plainSuper, platform.id, platformTeam.id, 'owner'), actorOf(flagOnly, platform.id, platformTeam.id, 'owner')]) {
-      const list = await call(prisma, actor, 'GET', '/api/safeguarding/cases')
+      const list = await call(prisma, actor, 'GET', '/api/v1/identity/safeguarding/cases')
       assert.equal(list.status, 403, actor.actor.actorId)
       assert.equal(list.body.error?.code, 'SAFEGUARDING_REVIEWER_REQUIRED')
     }
     const caseId = (await prisma.safeguardingCase.findFirstOrThrow({ where: { threadId } })).id
-    for (const path of [`/api/safeguarding/cases/${caseId}`, `/api/safeguarding/cases/${caseId}/conversation`]) {
+    for (const path of [`/api/v1/identity/safeguarding/cases/${caseId}`, `/api/v1/identity/safeguarding/cases/${caseId}/conversation`]) {
       assert.equal((await call(prisma, asOwner, 'GET', path)).status, 403)
     }
-    assert.equal((await call(prisma, asOwner, 'POST', `/api/safeguarding/cases/${caseId}/decision`,
+    assert.equal((await call(prisma, asOwner, 'POST', `/api/v1/identity/safeguarding/cases/${caseId}/decision`,
       { decision: 'closed_no_action', note: 'x', conversation: 'release' })).status, 403)
   })
 
   await t.test('the reviewer reads the case and the member’s own words, every read recorded', async () => {
-    const list = await call(prisma, asReviewer, 'GET', '/api/safeguarding/cases')
+    const list = await call(prisma, asReviewer, 'GET', '/api/v1/identity/safeguarding/cases')
     assert.equal(list.status, 200)
     assert.equal(list.cache, 'private, no-store')
     const items = SafeguardingCaseListSchema.parse(list.body.data).items
@@ -171,10 +171,10 @@ databaseTest('safeguarding review: withheld at once, nothing for the team, only 
     assert.ok(listed)
     assert.equal(listed.ageBand, '13-15')
     const detail = SafeguardingCaseDetailSchema.parse((await call(prisma, asReviewer, 'GET',
-      `/api/safeguarding/cases/${listed.id}`)).body.data)
+      `/api/v1/identity/safeguarding/cases/${listed.id}`)).body.data)
     assert.equal(detail.withheld, true)
     const conversation = SafeguardingCaseConversationSchema.parse((await call(prisma, asReviewer, 'GET',
-      `/api/safeguarding/cases/${listed.id}/conversation`)).body.data)
+      `/api/v1/identity/safeguarding/cases/${listed.id}/conversation`)).body.data)
     const first = conversation.items.find((item) => item.content.startsWith('What is seven times eight?'))
     assert.deepEqual(first?.speaker, { kind: 'member' })
     assert.ok(conversation.items.some((item) => item.speaker.kind === 'agent'))
@@ -190,21 +190,21 @@ databaseTest('safeguarding review: withheld at once, nothing for the team, only 
   await t.test('a reviewer who belongs to the member’s organisation cannot open the case', async () => {
     await prisma.organizationMember.create({ data: { organizationId: fixture.organizationId, userId: reviewer, role: 'member' } })
     const caseId = (await prisma.safeguardingCase.findFirstOrThrow({ where: { threadId } })).id
-    assert.equal((await call(prisma, asReviewer, 'GET', `/api/safeguarding/cases/${caseId}`)).status, 404)
-    assert.equal(SafeguardingCaseListSchema.parse((await call(prisma, asReviewer, 'GET', '/api/safeguarding/cases'))
+    assert.equal((await call(prisma, asReviewer, 'GET', `/api/v1/identity/safeguarding/cases/${caseId}`)).status, 404)
+    assert.equal(SafeguardingCaseListSchema.parse((await call(prisma, asReviewer, 'GET', '/api/v1/identity/safeguarding/cases'))
       .body.data).items.some((item) => item.id === caseId), false)
     await prisma.organizationMember.deleteMany({ where: { organizationId: fixture.organizationId, userId: reviewer } })
   })
 
   await t.test('the decision is recorded once, and a release brings the conversation back', async () => {
     const caseId = (await prisma.safeguardingCase.findFirstOrThrow({ where: { threadId } })).id
-    const decided = await call(prisma, asReviewer, 'POST', `/api/safeguarding/cases/${caseId}/decision`,
+    const decided = await call(prisma, asReviewer, 'POST', `/api/v1/identity/safeguarding/cases/${caseId}/decision`,
       { decision: 'tell_unaccused_supervisor', note: 'Spoke with the mother.', conversation: 'release' })
     assert.equal(decided.status, 200, JSON.stringify(decided.body))
     const detail = SafeguardingCaseDetailSchema.parse(decided.body.data)
     assert.equal(detail.decision, 'tell_unaccused_supervisor')
     assert.equal(detail.withheld, false)
-    const again = await call(prisma, asReviewer, 'POST', `/api/safeguarding/cases/${caseId}/decision`,
+    const again = await call(prisma, asReviewer, 'POST', `/api/v1/identity/safeguarding/cases/${caseId}/decision`,
       { decision: 'closed_no_action', note: 'Again.', conversation: 'keep_withheld' })
     assert.equal(again.status, 409)
     assert.ok((await conversations(actors.admin)).has(threadId))

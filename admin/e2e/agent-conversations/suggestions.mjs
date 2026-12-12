@@ -71,7 +71,7 @@ try {
   const started = page.waitForResponse((response) => response.request().method() === 'POST'
     && response.url().endsWith(`/agents/${fixture.agent.id}/conversations`))
   const said = page.waitForResponse((response) => response.request().method() === 'POST'
-    && /^\/api\/threads\/[0-9a-f-]{36}\/messages$/u.test(new URL(response.url()).pathname))
+    && /^\/api\/v1\/messaging\/threads\/[0-9a-f-]{36}\/messages$/u.test(new URL(response.url()).pathname))
   await button.click()
   const response = await started
   assert.equal(response.status(), 201)
@@ -92,7 +92,7 @@ try {
   await page.getByTestId('agent-session-home').getByRole('button', { name: questions[0], exact: true }).waitFor()
   assert.equal(plan.suggestionCalls, 1, 'new conversation and completion respect cooldown')
   const outsider = await tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
-  const denied = await fetch(`${API_URL}/api/agents/${fixture.agent.id}/conversation-suggestions?channelId=${fixture.dmRoom.id}`, {
+  const denied = await fetch(`${API_URL}/api/v1/agents/${fixture.agent.id}/conversation-suggestions?channelId=${fixture.dmRoom.id}`, {
     headers: { authorization: `Bearer ${outsider}` },
   })
   assert.equal(denied.status, 404)

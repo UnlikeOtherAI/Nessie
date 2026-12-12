@@ -39,7 +39,7 @@ databaseTest('an unbound local installation keeps its live membership browser av
   t.after(() => disconnectPrismaClient())
   registerBrowserCloudConnectionRoutes(app, { prisma, requireActorContext: () => actor,
     requireUserActor: authorityChecks.requireUserActor, requireSuperAdmin: authorityChecks.requireSuperAdmin } as unknown as RouteDeps)
-  const response = await app.inject({ method: 'GET', url: '/api/browser-cloud/availability' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/executors/browser-cloud/availability' })
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(response.json().data.available, false)
   const agent = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
@@ -49,7 +49,7 @@ databaseTest('an unbound local installation keeps its live membership browser av
     organizationId: organization.id, userId: user.id,
   } } })
   assert.equal(await isAgentAccessibleToActor(prisma, actor, agent.id), false)
-  assert.equal((await app.inject({ method: 'GET', url: '/api/browser-cloud/availability' })).statusCode, 500)
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/executors/browser-cloud/availability' })).statusCode, 500)
 })
 
 databaseTest('a listed UOA agent opens with original authority; copied, revoked and foreign-team reads stay closed', async t => {
@@ -111,10 +111,10 @@ databaseTest('a listed UOA agent opens with original authority; copied, revoked 
     organizationId: organization.id, scope: 'team', teamId: otherTeam.id,
     createdByUserId: user.id, apiKeyRef: `fixture-${randomUUID()}`,
   } })
-  const browsers = () => app.inject({ method: 'GET', url: '/api/browser-cloud/availability' })
-  const read = (id: string) => app.inject({ method: 'GET', url: `/api/agents/${id}` })
-  const browser = (id: string) => app.inject({ method: 'GET', url: `/api/agents/${id}/browser` })
-  const listed = await app.inject({ method: 'GET', url: '/api/agents?listTab=shared' })
+  const browsers = () => app.inject({ method: 'GET', url: '/api/v1/executors/browser-cloud/availability' })
+  const read = (id: string) => app.inject({ method: 'GET', url: `/api/v1/agents/${id}` })
+  const browser = (id: string) => app.inject({ method: 'GET', url: `/api/v1/executors/agents/${id}/browser` })
+  const listed = await app.inject({ method: 'GET', url: '/api/v1/agents?listTab=shared' })
   assert.equal(listed.statusCode, 200, listed.body)
   assert.deepEqual(listed.json().data.map((row: { id: string }) => row.id), [agent.id])
   const detail = await read(agent.id)
@@ -142,13 +142,13 @@ databaseTest('a listed UOA agent opens with original authority; copied, revoked 
   const connections = await browsers()
   assert.equal(connections.statusCode, 200, connections.body)
   assert.equal(connections.json().data.available, false, 'legacy team keys never make the platform available')
-  assert.equal((await app.inject({ method: 'GET', url: '/api/browser-cloud/connections' })).statusCode, 403,
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/executors/browser-cloud/connections' })).statusCode, 403,
     'an organisation administrator cannot manage provider credentials')
   assert.ok(!connections.body.includes('apiKeyRef'), 'connection discovery never returns stored credential references')
   assert.equal((await read(privateAgent.id)).statusCode, 200, 'the original owner can open their private agent')
   assert.equal((await read(foreignAgent.id)).statusCode, 404, 'administrator access stays inside the selected team')
   assert.equal((await read(randomUUID())).statusCode, 404)
-  assert.equal((await app.inject({ method: 'GET', url: '/api/agents/not-a-uuid' })).statusCode, 400)
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/agents/not-a-uuid' })).statusCode, 400)
   actor = JSON.parse(JSON.stringify(actor))
   const copiedBrowser = await browser(agent.id)
   assert.equal(copiedBrowser.statusCode, 503, copiedBrowser.body)

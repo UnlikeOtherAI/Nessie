@@ -9,7 +9,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { submitFinanceOperation } from '../finance-cash/api'
 import { useFinanceGetRead, useScopedFinanceRead } from '../finance-shared/read'
 
-export const payrollApi = '/api/finance/payroll'
+export const payrollApi = '/api/v1/finance/payroll'
 export const payrollPath = '/finance/live/payroll'
 export const personPath = (id: string) => payrollPath + '/people/' + encodeURIComponent(id)
 export const runPath = (id: string) => payrollPath + '/runs/' + encodeURIComponent(id)

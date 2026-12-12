@@ -6,7 +6,7 @@ import { taskKeys } from '../tasks/keys'
 /** Owner-only discovery uses the source's original anchor, including from a routed board. */
 export const useLinearBoardSetup = (projectId: string, sourceId: string) =>
   useApiQuery<LinearBoardSetupRecord>({
-    path: `/api/projects/${projectId}/sources/${sourceId}/linear-boards`,
+    path: `/api/v1/tasks/projects/${projectId}/sources/${sourceId}/linear-boards`,
     queryKey: projectKeys.linearBoardSetup(projectId, sourceId),
     // Discovery and authority must be current when the setup is opened.
     refetchOnMount: 'always',
@@ -19,5 +19,5 @@ export const usePutLinearBoardSetup = (projectId: string, sourceId: string) =>
     waitForInvalidation: true,
     invalidate: [projectKeys.all, taskKeys.all],
     mutationFn: (apiClient, body: PutLinearBoardConfigBody) =>
-      apiClient.put<LinearBoardConfig>(`/api/projects/${projectId}/sources/${sourceId}/linear-boards`, body),
+      apiClient.put<LinearBoardConfig>(`/api/v1/tasks/projects/${projectId}/sources/${sourceId}/linear-boards`, body),
   })

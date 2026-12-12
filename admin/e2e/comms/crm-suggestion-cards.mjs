@@ -82,13 +82,13 @@ const createFixture = () => {
       const path = new URL(request.url()).pathname
       const url = new URL(request.url())
       const method = request.method()
-      if (path.startsWith('/api/comms/crm-profiles/') && path.endsWith('/catalog')) {
+      if (path.startsWith('/api/v1/comms/crm-profiles/') && path.endsWith('/catalog')) {
         const catalog = contactCrmCatalog(base.ids.team)
         return reply(route, { ...catalog,
           objects: [...catalog.objects, { id: '0-2', key: 'businesses', label: 'Businesses', nameField: 'name' }],
           mapping: { ...catalog.mapping, objects: { ...catalog.mapping.objects, business: '0-2' } } })
       }
-      if (path === '/api/comms/crm-records/objects' && method === 'GET') {
+      if (path === '/api/v1/comms/crm-records/objects' && method === 'GET') {
         const objectId = url.searchParams.get('objectId')
         const records = objectId === '0-2'
           ? [{ id: 'business-1', displayName: 'Harbour Holdings' }]
@@ -99,9 +99,9 @@ const createFixture = () => {
           authorityVersion: '1' })),
         scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor: null }], nextCursor: null })
       }
-      if (path === `/api/comms/conversations/${base.ids.conversation}/crm-suggestions`
+      if (path === `/api/v1/comms/conversations/${base.ids.conversation}/crm-suggestions`
         && method === 'GET') return reply(route, { suggestions: [...suggestions.values()], reviewStatus })
-      if (path === `/api/comms/conversations/${base.ids.conversation}/crm-suggestions/retry`
+      if (path === `/api/v1/comms/conversations/${base.ids.conversation}/crm-suggestions/retry`
         && method === 'POST') {
         writes.push({ operation: 'retry', body: request.postDataJSON() })
         if (failRetry) {
@@ -118,7 +118,7 @@ const createFixture = () => {
         }
         return reply(route, { suggestions: [...suggestions.values()], reviewStatus })
       }
-      const match = path.match(/^\/api\/comms\/crm-suggestions\/([^/]+)\/(decision|confirm)$/)
+      const match = path.match(/^\/api\/v1\/comms\/crm-suggestions\/([^/]+)\/(decision|confirm)$/)
       if (match && method === 'POST') {
         const [, id, operation] = match
         const item = suggestions.get(id)
@@ -143,7 +143,7 @@ const createFixture = () => {
         suggestions.set(id, next)
         return reply(route, { state: 'done', suggestion: next })
       }
-      if (path === `/api/comms/conversations/${base.ids.conversation}` && method === 'GET') {
+      if (path === `/api/v1/comms/conversations/${base.ids.conversation}` && method === 'GET') {
         return base.respond({ fulfill: (answer) => {
           const response = JSON.parse(answer.body)
           // The conversation's contact is linked to Casey Morgan, its likeliest owner of a number.

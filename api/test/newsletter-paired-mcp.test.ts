@@ -40,7 +40,7 @@ dbTest('paired uploads and saved reply imports use the real Documents and Client
     'KNOWLEDGE_SPACE_NOT_FOUND')
   const pictures = await call('assets_list', { kind: 'pictures' })
   assert.ok(pictures.pictures.some((entry: { id: string }) => entry.id === picture.pageId), JSON.stringify(pictures))
-  const file = await f.get(`/api/knowledge-base/pages/${picture.pageId}`)
+  const file = await f.get(`/api/v1/knowledge/pages/${picture.pageId}`)
   assert.equal(file.statusCode, 200, file.body)
   assert.equal(file.json().data.latestVersion.attachmentId, picture.attachmentId)
 
@@ -50,7 +50,7 @@ dbTest('paired uploads and saved reply imports use the real Documents and Client
   const firstImports = await Promise.all([callTool(tool, input), callTool(tool, input)])
   assert.ok(firstImports.some(result => result.created === 1), JSON.stringify(firstImports))
   assert.ok(firstImports.some(result => result.unchanged === 1), JSON.stringify(firstImports))
-  const readback = `/api/knowledge-base/spaces/${space.id}/saved-reply-import`
+  const readback = `/api/v1/knowledge/spaces/${space.id}/saved-reply-import`
   const replay = await f.send('POST', readback, { exportJson: input.exportJson })
   assert.equal(replay.statusCode, 200, replay.body)
   assert.deepEqual(replay.json().data, { created: 0, updated: 0, unchanged: 1 })

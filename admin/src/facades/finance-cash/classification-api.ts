@@ -6,8 +6,8 @@ import {
 import { useScopedFinanceRead } from '../finance-shared/read'
 import { submitCashOperation } from './api'
 
-const labelsPath = '/api/finance/cash/labels'
-const classificationPath = (entryId: string) => '/api/finance/cash/transactions/' + encodeURIComponent(entryId) + '/classification'
+const labelsPath = '/api/v1/finance/cash/labels'
+const classificationPath = (entryId: string) => '/api/v1/finance/cash/transactions/' + encodeURIComponent(entryId) + '/classification'
 
 export const useCashLabels = (enabled = true) => useScopedFinanceRead(
   ['cash-labels'], labelsPath, FinanceCashLabelsSchema, { enabled, scopeError: 'Cash labels scope mismatch' },

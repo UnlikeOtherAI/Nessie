@@ -41,15 +41,15 @@ try {
     method: 'PATCH',
     token: seed.token,
   })
-  const initialRoot = await call('/api/knowledge-base/root', { token: seed.token })
+  const initialRoot = await call('/api/v1/knowledge/root', { token: seed.token })
   if (initialRoot.agentHomes.length === 0) await seedKnowledgeAgent(seed)
   admin = captureBaseline && !startBaselineServers ? null : await startAdmin({ reuseExisting: false })
-  const root = await call('/api/knowledge-base/root', { token: seed.token })
+  const root = await call('/api/v1/knowledge/root', { token: seed.token })
   const projectRoot = root.projects.find(({ projectId }) => projectId === seed.project.id)
   assert.ok(projectRoot, 'project root is visible')
   assert.ok(root.agentHomes.length > 0, 'fixture includes an agent document home')
   const suffix = Date.now().toString(36)
-  const folder = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const folder = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     body: { kind: 'folder', title: `Tree transition ${suffix}` },
     method: 'POST',
     token: seed.token,
@@ -61,7 +61,7 @@ try {
   )
   const imageForm = new FormData()
   imageForm.set('file', new Blob([imageBytes], { type: 'image/png' }), imageTitle)
-  const imageResponse = await fetch(`${API_URL}/api/knowledge-base/spaces/${projectRoot.space.spaceId}/files`, {
+  const imageResponse = await fetch(`${API_URL}/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/files`, {
     body: imageForm,
     headers: { authorization: `Bearer ${seed.token}` },
     method: 'POST',
@@ -100,7 +100,7 @@ try {
       body: JSON.stringify({ error: 'Fixture blocks empty space' }),
     })
   }
-  await page.route('**/api/knowledge-base/spaces', preventEmptySpace)
+  await page.route('**/api/v1/knowledge/spaces', preventEmptySpace)
   const originalViewport = page.viewportSize()
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
@@ -121,7 +121,7 @@ try {
   }
   if (!captureBaseline) assert.equal(blockedSpace, 0, 'invalid space name never posts a space')
   if (originalViewport) await page.setViewportSize(originalViewport)
-  await page.unroute('**/api/knowledge-base/spaces', preventEmptySpace)
+  await page.unroute('**/api/v1/knowledge/spaces', preventEmptySpace)
 
   await page.getByRole('button', { name: 'Create new' }).first().click()
   const createMenu = page.getByRole('menu', { name: 'Create' })
@@ -173,7 +173,7 @@ try {
   assert.equal(await page.locator('[data-column-browser-track]').count(), 0)
   assert.equal(await tree.count(), 1, 'agent home does not create a second tree column')
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-agents-tree.png', fullPage: true })
-  const agentPages = await call(`/api/knowledge-base/spaces/${home.spaceId}/pages`, { token: seed.token })
+  const agentPages = await call(`/api/v1/knowledge/spaces/${home.spaceId}/pages`, { token: seed.token })
   for (const entry of agentPages.filter(({ parentPageId }) => !parentPageId)) {
     await row(entry.id).first().waitFor()
     const matches = await row(entry.id).evaluateAll((elements) => elements.map((element) => ({
@@ -187,7 +187,7 @@ try {
   await go(projectPath)
   await row(projectRoot.space.spaceId).waitFor()
   await row(folder.id).waitFor()
-  await page.route(`**/api/knowledge-base/spaces/${root.myDocuments.spaceId}/page-summaries`, async (route) => {
+  await page.route(`**/api/v1/knowledge/spaces/${root.myDocuments.spaceId}/page-summaries`, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 900))
     await route.continue()
   })
@@ -310,7 +310,7 @@ try {
       body: JSON.stringify({ error: 'Fixture blocks invalid create' }),
     })
   }
-  await page.route(`**/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, preventInvalidCreate)
+  await page.route(`**/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, preventInvalidCreate)
   await createActions.getByRole('button', { name: 'Publish' }).click()
   if (!captureBaseline) {
     const title = page.getByRole('textbox', { name: 'Document title' })
@@ -323,7 +323,7 @@ try {
       path: resolve(artifacts, `knowledge-document-create-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
   }
   if (!captureBaseline) assert.equal(blockedCreate, 0, 'invalid title never posts a document')
-  await page.unroute(`**/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, preventInvalidCreate)
+  await page.unroute(`**/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, preventInvalidCreate)
   await page.setViewportSize({ width: 1440, height: 900 })
   await createActions.getByRole('button', { name: 'Cancel' }).click()
   await page.getByRole('button', { name: 'Create new' }).first().click()
@@ -335,7 +335,7 @@ try {
   await page.getByRole('heading', { name: publishedTitle, exact: true }).last().waitFor()
   assert.equal(await page.getByRole('button', { name: `Back from ${publishedTitle}` }).count(), 0,
     'Tree document detail uses the adjacent hierarchy instead of a Back button')
-  const publishedPages = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const publishedPages = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     token: seed.token,
   })
   const published = publishedPages.find(({ title }) => title === publishedTitle)
@@ -376,7 +376,7 @@ try {
       body: JSON.stringify({ error: 'Fixture blocks invalid edit' }),
     })
   }
-  await page.route(`**/api/knowledge-base/pages/${published.id}`, preventInvalidEdit)
+  await page.route(`**/api/v1/knowledge/pages/${published.id}`, preventInvalidEdit)
   const editingTitle = page.getByRole('textbox', { name: 'Document title' })
   await editingTitle.fill('')
   await editingTitle.blur()
@@ -390,7 +390,7 @@ try {
       path: resolve(artifacts, `knowledge-document-edit-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
   }
   if (!captureBaseline) assert.equal(blockedEdit, 0, 'invalid title never patches a document')
-  await page.unroute(`**/api/knowledge-base/pages/${published.id}`, preventInvalidEdit)
+  await page.unroute(`**/api/v1/knowledge/pages/${published.id}`, preventInvalidEdit)
   await page.setViewportSize({ width: 1440, height: 900 })
   await editingTitle.fill(publishedTitle)
   await editingTitle.blur()
@@ -445,7 +445,7 @@ try {
   await page.getByRole('textbox', { name: 'Document title' }).fill(draftTitle)
   await page.getByRole('button', { name: 'Save as draft' }).click()
   await page.getByRole('heading', { name: draftTitle, exact: true }).last().waitFor()
-  const draftPages = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const draftPages = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     token: seed.token,
   })
   const draft = draftPages.find(({ title }) => title === draftTitle)
@@ -455,7 +455,7 @@ try {
   await page.locator('[data-testid="knowledge-detail-action-bar"]:visible').last()
     .getByRole('button', { name: 'Publish' }).click()
   await row(draft.id).getByText('Draft', { exact: true }).waitFor({ state: 'hidden' })
-  const publishedDraft = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const publishedDraft = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     token: seed.token,
   })
   assert.equal(publishedDraft.find(({ id }) => id === draft.id)?.status, 'published',
@@ -474,7 +474,7 @@ try {
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-label-editor.png', fullPage: true })
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await page.getByRole('heading', { name: labelTitle, exact: true }).last().waitFor()
-  const labelPages = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const labelPages = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     token: seed.token,
   })
   assert.deepEqual(labelPages.find(({ title }) => title === labelTitle)?.labels?.toSorted(), ['keep', 'last'],

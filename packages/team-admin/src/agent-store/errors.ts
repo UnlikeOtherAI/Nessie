@@ -2,7 +2,7 @@ import type { AgentStoreErrorCode } from '@nessie/schemas'
 
 /**
  * The code an agent the caller cannot reach answers with on the store's
- * `/api/agents/:agentId/store…` routes — the same 404 `/api/agents/:agentId`
+ * `/api/v1/agents/:agentId/store…` routes — the same 404 `/api/v1/agents/:agentId`
  * itself answers, so an agent of another team, or another person's private
  * agent, reads exactly as a missing one wherever it is asked about. The
  * contract's codes name a listing, a version and an item, never an agent.

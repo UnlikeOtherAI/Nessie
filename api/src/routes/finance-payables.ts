@@ -11,7 +11,7 @@ import type { RouteDeps } from './types.js'
 
 export function registerFinancePayableRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
-  const base = '/api/finance/cash/payables'
+  const base = '/api/v1/finance/cash/payables'
   app.get(base, (request, reply) => run(request, reply, false, actor => {
     const query = parse(FinancePayableQuerySchema, request.query, reply)
     return query ? readFinancePayables(deps.prisma, actor, query) : Promise.resolve()

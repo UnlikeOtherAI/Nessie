@@ -130,7 +130,7 @@ export const SignatureCatalogSchema = SignatureChoiceSchema.extend({
 }).strict()
 export type SignatureCatalog = z.infer<typeof SignatureCatalogSchema>
 
-/** GET /api/email-signature — readable by every signed-in member of the organisation. */
+/** GET /api/v1/comms/email-signature — readable by every signed-in member of the organisation. */
 export const SignatureOverviewSchema = z
   .object({
     template: SignatureTemplateSchema,
@@ -146,7 +146,7 @@ export const SignatureOverviewSchema = z
   .strict()
 export type SignatureOverview = z.infer<typeof SignatureOverviewSchema>
 
-/** PUT /api/email-signature/template (admin). */
+/** PUT /api/v1/comms/email-signature/template (admin). */
 export const UpdateSignatureTemplateBodySchema = z
   .object({
     bodyMarkdown: z.string().max(20000),
@@ -157,7 +157,7 @@ export const UpdateSignatureTemplateBodySchema = z
 export type UpdateSignatureTemplateBody = z.infer<typeof UpdateSignatureTemplateBodySchema>
 
 /**
- * POST /api/email-signature/fields (admin). The server derives the key from
+ * POST /api/v1/comms/email-signature/fields (admin). The server derives the key from
  * the label (uppercased ASCII, diacritics folded, runs of other characters
  * collapsed to `_`), suffixing `_2`, `_3`… when taken; `key` pins it instead.
  */
@@ -169,7 +169,7 @@ export const CreateSignatureFieldBodySchema = z
   .strict()
 export type CreateSignatureFieldBody = z.infer<typeof CreateSignatureFieldBodySchema>
 
-/** PATCH /api/email-signature/fields/:fieldId (admin). The key never changes — templates carry it. */
+/** PATCH /api/v1/comms/email-signature/fields/:fieldId (admin). The key never changes — templates carry it. */
 export const UpdateSignatureFieldBodySchema = z
   .object({
     label: NonEmptyStringSchema.max(120).optional(),
@@ -179,7 +179,7 @@ export const UpdateSignatureFieldBodySchema = z
 export type UpdateSignatureFieldBody = z.infer<typeof UpdateSignatureFieldBodySchema>
 
 /**
- * GET/PUT /api/email-signature/values/:userId — the fill-in form. A person
+ * GET/PUT /api/v1/comms/email-signature/values/:userId — the fill-in form. A person
  * reads and writes their own; an organisation owner/admin anyone's in the
  * organisation. Values are plain text, keyed by field key; an absent or empty
  * value drops its template line.
@@ -203,7 +203,7 @@ export type SignatureAgentIdentity = z.infer<typeof SignatureAgentIdentitySchema
 
 /**
  * One mailbox's signature settings — the same shape for a connected mailbox
- * or Gmail account (`GET/PUT /api/accounts/:accountId/signature`) and for a
+ * or Gmail account (`GET/PUT /api/v1/identity/accounts/:accountId/signature`) and for a
  * hosted agent mailbox (carried on the agent-mailbox read and PATCH).
  */
 export const MailboxSignatureSettingsSchema = z

@@ -49,6 +49,10 @@ export const assertTicketPublicationBasis = (
     : permitted.get(scope.scopeType) !== scope.scopeId)) throw ticketPublicationRefused()
 }
 
+const privatePath = (value: string) =>
+  /\/api\/(?:attachments|executors|runs|threads)/i.test(value)
+  || /\/api\/v1\/(?:executors|agents\/(?:threads|runs)|messaging\/threads)/i.test(value)
+
 /** Only exact approved attachment paths may be substituted into the outgoing Markdown. */
 export const rewriteTicketPublicationBody = (
   body: string, files: readonly TicketPublicationFile[], target: (file: TicketPublicationFile) => string,
@@ -57,7 +61,7 @@ export const rewriteTicketPublicationBody = (
   const paths = new Set(files.map((file) => inlineAttachmentPath(file.originalId)))
   const markdown = inspectPublicationMarkdown(body)
   if (markdown.hasHtml || markdown.images.some((src) => !paths.has(src))) throw ticketPublicationRefused()
-  if (markdown.links.some((href) => /\/api\/(?:attachments|executors|runs|threads)/i.test(href)
+  if (markdown.links.some((href) => privatePath(href)
     && !paths.has(href))) throw ticketPublicationRefused()
   if ([...paths].some((path) => body.includes(path)
     && !markdown.images.includes(path) && !markdown.links.includes(path))) throw ticketPublicationRefused()
@@ -68,7 +72,7 @@ export const rewriteTicketPublicationBody = (
   // Bare paths, absolute private URLs, thumbnails, encoded paths and private
   // executor URLs must never escape just because the inline parser ignored them.
   const withoutApproved = files.reduce((text, file) => text.split(target(file)).join(''), rewritten)
-  if (/\/api\/(?:attachments|executors|runs|threads)|(?:%2f|%252f)api(?:%2f|%252f)/i.test(withoutApproved)) {
+  if (privatePath(withoutApproved) || /(?:%2f|%252f)api(?:%2f|%252f)/i.test(withoutApproved)) {
     throw ticketPublicationRefused()
   }
   const finalMarkdown = inspectPublicationMarkdown(rewritten)

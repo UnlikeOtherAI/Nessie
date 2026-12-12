@@ -29,7 +29,7 @@ export const callbackPage = (ok: boolean, detail: string, adminOrigin: string | 
       done(false)
     }
     var redeem = function (proof) {
-      return fetch('/api/board-sources/connections/trello/redeem', {
+      return fetch('/api/v1/tasks/board-sources/connections/trello/redeem', {
         method: 'POST', credentials: 'omit', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ state: state, token: token, proof: proof })
       }).then(function (response) {

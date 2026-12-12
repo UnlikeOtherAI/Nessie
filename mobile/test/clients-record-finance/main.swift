@@ -51,24 +51,24 @@ final class ChatAPI {
       "catalogSchemaVersion": change == "catalog" ? "2" : "1",
       "observedAt": String(financeRequests)].mapValues(ChatValue.string))
     let schema = change == "schema" ? "2" : "1"
-    if path == "/api/finance/clients/capabilities" {
+    if path == "/api/v1/finance/clients/capabilities" {
       let role = ChatValue.object(["role": role, "state": "ready", "nativeObjectId": record.objectId,
         "schemaVersion": schema].mapValues(ChatValue.string))
       return .object(["state": .string("ready"), "binding": .object(binding.mapValues(ChatValue.string)),
         "roles": .array([role]), "provenance": provenance])
     }
-    if path.hasPrefix("/api/finance/clients/resolve?") {
+    if path.hasPrefix("/api/v1/finance/clients/resolve?") {
       let reference = ["organizationId": org, "teamId": team, "provider": record.provider,
         "authorityBindingId": bindingID, "nativeObjectId": record.objectId, "nativeRecordId": record.recordId]
       return .object(["binding": .object(binding.mapValues(ChatValue.string)), "provenance": provenance,
         "client": .object(["reference": .object(reference.mapValues(ChatValue.string)), "role": .string(role),
           "schemaVersion": .string(schema), "redactedKeys": .array([]), "contactFields": .array([])])])
     }
-    if path == "/api/finance/drafts/capabilities" {
+    if path == "/api/v1/finance/drafts/capabilities" {
       return .object(["organizationId": .string(org), "teamId": .string(team), "contractVersion": .number(1),
         "actions": .object(["edit": .flag(change != "draftRights"), "revoke": .flag(false), "create": .flag(false)])])
     }
-    if path == "/api/finance/native/context" {
+    if path == "/api/v1/finance/native/context" {
       return .object(["organizationId": .string(org), "teamId": .string(team), "contractVersion": .number(1),
         "ledger": .object(["id": .string(change == "ledger" ? id(9) : id(7))]), "effects": .string("unavailable"),
         "customerAvailability": .string("not_asserted"), "admittedActions": .array(change == "permission" ? [] :
@@ -76,7 +76,7 @@ final class ChatAPI {
             .object(["resourceType": .string($0), "action": .string("view")])
           })])
     }
-    precondition(["invoices", "credits", "settlements"].contains { path == "/api/finance/native/\($0)/query" }, path)
+    precondition(["invoices", "credits", "settlements"].contains { path == "/api/v1/finance/native/\($0)/query" }, path)
     if !heldFirstLedgerPage {
       heldFirstLedgerPage = true
       await barrier.hold()

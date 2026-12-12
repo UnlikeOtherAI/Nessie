@@ -162,7 +162,7 @@ for (const phase of ['read', 'prepare'] as const) {
         await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
         ui.holdPrepare(); await ui.click('Review ownership')
         await ui.waitFor(() => ui.state.calls.some(call => call.path.endsWith('/prepare')))
-      } else await ui.waitFor(() => ui.state.calls.some(call => call.path.includes('/api/finance/books/')))
+      } else await ui.waitFor(() => ui.state.calls.some(call => call.path.includes('/api/v1/finance/books/')))
       now += 30_001
       if (phase === 'read') ui.releaseRead(); else ui.releasePrepare()
       await ui.waitFor(() => !ui.text().includes('Checking books and access')
@@ -290,7 +290,7 @@ test('an app without connections uses the existing Connect doorway without a boo
     ui.app.connections = []; ui.app.connectionCount = 0
     await ui.render()
     await ui.click('Connect'); assert.deepEqual(ui.opened, ['connect'])
-    assert.equal(ui.state.calls.some(call => call.path.includes('/api/finance/')), false)
+    assert.equal(ui.state.calls.some(call => call.path.includes('/api/v1/finance/')), false)
     assert.ok(ui.text().includes('Native Finance does not require a Xero connection.'))
   } finally { await ui.close() }
 })

@@ -145,18 +145,18 @@ const client = {
   delete: async (path: string) => { calls.push({ method: 'DELETE', path }) },
   get: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path === '/api/local-inference/hosts') return {
-      hosts: hosts.map(host => ({ ...host, models: [...host.models] })), meta: { total: hosts.length },
+    if (path === '/api/v1/inference/local/hosts') return {
+      hosts: hosts.map(host => ({ ...host, models: [...host.models] })),
     }
-    if (path.startsWith('/api/inference/tiers')) return { referenceCredits: null, residency: 'global', tiers: [] }
-    if (path === '/api/executors') return []
+    if (path.startsWith('/api/v1/inference/tiers')) return { referenceCredits: null, residency: 'global', tiers: [] }
+    if (path === '/api/v1/executors') return []
     if (path.includes('/model-funding')) return { current: personalOption,
       currentLocalBindingId: 'binding-chatgpt', options: [], canRevoke: true, version: null }
     if (path.includes('/availability')) {
       if (availabilityMode === 'unavailable') throw new Error('Fixture authority unavailable')
-      return availability(path.split('/')[3] ?? '')
+      return availability(path.split('/')[4] ?? '')
     }
-    if (path.startsWith('/api/settings/scoped?')) {
+    if (path.startsWith('/api/v1/workflows/settings/scoped?')) {
       const params = new URLSearchParams(path.split('?')[1])
       const scope = params.get('scope')
       const setting = scope === 'team'
@@ -213,7 +213,7 @@ const Designer = () => {
       agentId: 'agent-exact', hostId: option.localInferenceHostId ?? '',
       manifestDigest: option.localManifestDigest ?? '', modelName: option.model,
     })
-    await client.patch('/api/agents/agent-exact', { localInferenceBindingId: prepared.bindingId })
+    await client.patch('/api/v1/agents/agent-exact', { localInferenceBindingId: prepared.bindingId })
     setSavedBinding(prepared.bindingId)
   }
   return (

@@ -9,13 +9,13 @@ export function useAppleBusinessChannel({ teamId, enabled, onConnected }: {
 }) {
   const status = useApiQuery({
     enabled: enabled && Boolean(teamId),
-    queryFn: (api) => api.get('/api/comms/apple-business/status', z.object({ label: z.string().nullable() })),
+    queryFn: (api) => api.get('/api/v1/comms/apple-business/status', z.object({ label: z.string().nullable() })),
     queryKey: customerCommsKeys.appleBusiness(teamId),
   })
   const connect = useApiMutation({
     waitForInvalidation: true,
     invalidate: [customerCommsKeys.all],
-    mutationFn: (api) => api.post('/api/comms/apple-business/connect', {}, undefined, z.object({ id: z.string().uuid() })),
+    mutationFn: (api) => api.post('/api/v1/comms/apple-business/connect', {}, undefined, z.object({ id: z.string().uuid() })),
     onSuccess: ({ id }) => { onConnected(id) },
   })
   return { label: status.data?.label, connect }

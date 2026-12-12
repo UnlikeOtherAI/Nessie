@@ -39,7 +39,7 @@ test('payroll role changes isolate members, scope approvals and revoke only mana
   registerFinanceTeamAccessRoutes(app, { prisma: db, requireActorContext: () => session.actor,
     requireUserActor: () => true, parseHeaderValue: (value: string) => value, isJsonContentType: () => true,
     allowedCorsOrigins: new Set(['https://test.nessie.test']), config: { mode: 'local' } } as unknown as RouteDeps)
-  const url = '/api/finance/access/payroll'
+  const url = '/api/v1/finance/access/payroll'
   const put = (payload: Record<string, unknown>) => app.inject({ method: 'PUT', url, payload,
     headers: { origin: 'https://test.nessie.test' } })
   const userId = member.actor.actorId

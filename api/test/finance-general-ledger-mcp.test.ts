@@ -8,7 +8,7 @@ import { GENERAL_LEDGER_PATH, GeneralLedgerProposalSchema, GeneralLedgerReportSc
 import { FinanceLedgerActivitySchema, FinanceLedgerStatementSchema } from '@nessie/schemas/finance-general-ledger-statements'
 import { openFinanceMcpFixture, financeMcpDbAvailable } from './fixtures/finance-mcp-journey.js'
 
-const api = '/api/finance/general-ledger'
+const api = '/api/v1/finance/general-ledger'
 const propose = 'nessie_finance_ledger_propose'
 const read = 'nessie_finance_ledger_get'
 const get = 'nessie_finance_proposal_get'
@@ -56,7 +56,7 @@ test('paired ledger proposals use the signed decision and return the exact poste
     return row
   }
   const decide = async (row: ReturnType<typeof GeneralLedgerProposalSchema.parse>, decision: 'approved' | 'declined') => {
-    const response = await fixture.person('POST', `/api/finance/proposals/${row.id}/decision`,
+    const response = await fixture.person('POST', `/api/v1/finance/proposals/${row.id}/decision`,
       { decision, intentHash: row.intentHash })
     assert.equal(response.status, 200, JSON.stringify(response.body))
     return GeneralLedgerProposalSchema.parse(response.body?.data)
@@ -139,7 +139,7 @@ test('paired ledger proposals use the signed decision and return the exact poste
     expectedSourceCoverage: coverage.data.hash, expectedThroughSequence: '5' } as const
   const close = await open(closeCommand)
   assert.equal(close.review.closeCoverage?.hash, coverage.data.hash)
-  const laterSource = await fixture.person('POST', '/api/finance/cash', { key: randomUUID(), command: {
+  const laterSource = await fixture.person('POST', '/api/v1/finance/cash', { key: randomUUID(), command: {
     action: 'entry', accountId: fixture.accountId, date: '2026-02-16', description: 'New cutoff source', amount: '-9.00',
     supplierId: null, receiptId: null,
   } })
@@ -149,7 +149,7 @@ test('paired ledger proposals use the signed decision and return the exact poste
   const signedCandidates = await fixture.person('GET', api + '/sources/cash_entry/' + cashEntry + '/counterparts')
   assert.equal(signedCandidates.status, 200)
   assert.deepEqual(candidates.data, signedCandidates.body?.data)
-  const stale = await fixture.person('POST', `/api/finance/proposals/${close.id}/decision`,
+  const stale = await fixture.person('POST', `/api/v1/finance/proposals/${close.id}/decision`,
     { decision: 'approved', intentHash: close.intentHash })
   assert.equal(stale.status, 409)
   assert.equal((await workspace()).book?.closedThrough, null)

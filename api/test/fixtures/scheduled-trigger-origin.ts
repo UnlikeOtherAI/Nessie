@@ -47,7 +47,7 @@ export const assertScheduledTriggerOriginal = async (): Promise<void> => {
       isTriggerTargetWritableByActor: async () => true,
       resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
     } as unknown as Parameters<typeof registerTriggerRoutes>[1])
-    const response = await app.inject({ method: 'POST', url: `/api/agents/${agent.id}/triggers`, payload: {
+    const response = await app.inject({ method: 'POST', url: `/api/v1/workflows/agents/${agent.id}/triggers`, payload: {
       type: 'interval', targetThreadId: thread.id,
       config: { interval_minutes: 60, createdByUserId: randomUUID(), createdViaTool: true,
         launchOrigin: { organizationId: randomUUID(), teamId: randomUUID(), userId: randomUUID() } },

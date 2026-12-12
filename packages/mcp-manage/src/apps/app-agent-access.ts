@@ -139,9 +139,9 @@ const callableRowsByInstance = (
 
 /**
  * The channels this caller may see an agent working in, from the one predicate
- * that decides it for `GET /api/agents` and the Agents page.
+ * that decides it for `GET /api/v1/agents` and the Agents page.
  *
- * Imported rather than restated on purpose: `/api/apps/:slug` is
+ * Imported rather than restated on purpose: `/api/v1/integrations/apps/:slug` is
  * member-readable and must not name an agent the agents list would withhold,
  * so if that rule ever changes this surface has to change with it. A copy here
  * would drift silently and leak exactly the agents the original started hiding.
@@ -161,7 +161,7 @@ const visibleChannelWhere = (
  * grants app access to: shared agents plus the one system-managed personal
  * assistant (sub-agents and other system-managed records are not).
  *
- * Entitlement is `GET /api/agents`' rule, not the owner-only tool-policy
+ * Entitlement is `GET /api/v1/agents`' rule, not the owner-only tool-policy
  * target list: an agent is reachable through a channel the caller can see it
  * working in, and an owner additionally reaches unbound agents. Nothing
  * narrows by the session's project; every ordinary agent stays in the selected team.
@@ -179,7 +179,7 @@ const accessCandidateWhere = (
     AND: [
       agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
       // The app detail is member-readable, so it must compose the same private
-      // visibility fence as GET /api/agents. In particular, an org owner can
+      // visibility fence as GET /api/v1/agents. In particular, an org owner can
       // reach every channel but never another member's private agent.
       buildAgentVisibilityWhere({
         organizationId: actorContext.tenant.organizationId,

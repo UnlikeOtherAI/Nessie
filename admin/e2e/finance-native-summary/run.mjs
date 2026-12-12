@@ -42,21 +42,21 @@ try {
     const calls = []
     const fixture = { ...base, async respond(route, request) {
       const url = new URL(request.url())
-      if (!url.pathname.startsWith('/api/finance/native/')) return base.respond(route, request)
+      if (!url.pathname.startsWith('/api/v1/finance/native/')) return base.respond(route, request)
       calls.push({ path: url.pathname, method: request.method(), query: Object.fromEntries(url.searchParams) })
       assert.ok(request.method() === 'GET' || (request.method() === 'POST'
-        && url.pathname === '/api/finance/native/invoices/query'), 'Only the actual read-only POST query is admitted')
+        && url.pathname === '/api/v1/finance/native/invoices/query'), 'Only the actual read-only POST query is admitted')
       const reply = data => route.fulfill({ status: 200, contentType: 'application/json',
         body: JSON.stringify({ data }) })
       if (state === 'denied' || state === 'unavailable') return route.fulfill({
         status: state === 'denied' ? 403 : 503, contentType: 'application/json',
         body: JSON.stringify({ error: { code: 'FINANCE_NATIVE_UNAVAILABLE', message: 'Synthetic refusal' } }),
       })
-      if (url.pathname === '/api/finance/native/context') return reply({ contractVersion: 1,
+      if (url.pathname === '/api/v1/finance/native/context') return reply({ contractVersion: 1,
         organizationId: point.organizationId, teamId: point.teamId,
         ledger: state === 'unconfigured' ? null : { id: ledgerId }, admittedActions,
         effects: 'unavailable', customerAvailability: 'not_asserted' })
-      if (url.pathname === '/api/finance/native/invoices/query') return reply({
+      if (url.pathname === '/api/v1/finance/native/invoices/query') return reply({
         page: { documents: [], nextAfterId: null, coverage: 'exhausted', throughSequence: '0' },
         snapshot: point, sourceIdentity: 'a'.repeat(64), filter: request.postDataJSON().filter ?? null, labels: 'historical_document_evidence',
         coverage: { basis: 'native_recorded_only', point, externalBooks: 'not_assessed', disputes: 'unavailable',

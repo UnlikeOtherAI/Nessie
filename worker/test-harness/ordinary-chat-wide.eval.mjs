@@ -115,7 +115,7 @@ test('signed ordinary conversations read their assigned page', { timeout: 900_00
         const { run, evidence } = await chat.api.withEvidenceAttempt(plan.ingressAttempt,
           () => chat.start(entry, transport, plan.target, pipeline.deps))
         const response = await chat.api.withEvidenceAttempt(plan.apiAttempt, () => chat.api.observeSignedResource(
-          'GET', '/api/knowledge-base/pages/' + plan.page))
+          'GET', '/api/v1/knowledge/pages/' + plan.page))
         const data = JSON.parse(response.body).data
         assert.equal(response.status, 200)
         assert.equal(response.principal, plan.member)

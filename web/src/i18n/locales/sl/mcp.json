@@ -7,7 +7,7 @@
     "heading": "Nessie je na obeh straneh",
     "intro": "To je vredno natančno povedati, ker se obe polovici lahko zlahka zamenjata in živita na namerno različnih poteh.",
     "items": [
-      "<strong>Odhodno.</strong> Nessie je odjemalec MCP <em>client</em>. Povežete strežnike, ki jih poganja nekdo drug, orodja, ki jih izpostavljajo, pa postanejo orodja, ki jih lahko uporabljajo vaši agenti. Površina za upravljanje je <code>/api/mcp/*</code>.",
+      "<strong>Odhodno.</strong> Nessie je odjemalec MCP <em>client</em>. Povežete strežnike, ki jih poganja nekdo drug, orodja, ki jih izpostavljajo, pa postanejo orodja, ki jih lahko uporabljajo vaši agenti. Površina za upravljanje je <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Dohodno.</strong> Nessie je tudi strežnik MCP <em>server</em>. Agent, ki teče nekje drugje – Claude Code ali Codex na računalniku razvijalca –, lahko kliče vaše table in dokumente. Ta končna točka je <code>POST /mcp</code>, namerno zunaj <code>/api</code>, zato dva nasprotna pomena nista en segment poti narazen."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Vnos v katalogu</strong> je opis strežnika – njegovo ime, prenos, način overjanja. Napisan je enkrat in ga je mogoče deliti.",
         "<strong>Primerek</strong> je ta vnos, nameščen na eni ravni, s poverilnicami, ki do njega sežejo. Za katero koli aplikacijo lahko povežete toliko primerkov, kot jih potrebujete — v različnih ekipah ali znotraj istega občinstva."
       ],
-      "appStore": "Odprite <strong>Aplikacije</strong>, da poiščete seznam in upravljate njegove povezave. Operaterji lahko osnovne vnose in primerke berejo na <code>/api/mcp/catalog</code> in <code>/api/mcp/instances</code>.",
-      "discovery": "Če strežnika še ni v katalogu, <code>POST /api/mcp/discover</code> sprejme naslov in prebere, kaj strežnik pove o sebi, <code>POST /api/mcp/library/import</code> pa povleče vnos iz javne knjižnice strežnikov. Povezavo ob prvem zagonu je mogoče ustvariti tudi neposredno iz naslova s <code>POST /api/apps/custom</code>."
+      "appStore": "Odprite <strong>Aplikacije</strong>, da poiščete seznam in upravljate njegove povezave. Operaterji lahko osnovne vnose in primerke berejo na <code>/api/v1/integrations/mcp/catalog</code> in <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Če strežnika še ni v katalogu, <code>POST /api/v1/integrations/mcp/discover</code> sprejme naslov in prebere, kaj strežnik pove o sebi, <code>POST /api/v1/integrations/mcp/library/import</code> pa povleče vnos iz javne knjižnice strežnikov. Povezavo ob prvem zagonu je mogoče ustvariti tudi neposredno iz naslova s <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Prenosi",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Kako se Nessie overi pri strežniku",
       "methods": "Vnos v katalogu razglasi eno od petih metod: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ali <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> je vbrizgavanje glave, vnos pa pove, katera glava in kakšna predpona – tako so <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> in <code>X-Auth-Token: Token …</code> ista metoda, nastavljena drugače. Sam ključ se enkrat prilepi s <code>POST /api/mcp/instances/:instanceId/secret</code> in ga ni mogoče nikoli več prebrati; noben odgovor iz poti primerka ne nosi sklica na poverilnico.",
-      "oauth": "<code>oauth2</code> pride v dveh oblikah. Strežnik s fiksnimi končnimi točkami jih ima v svojem vnosu v katalogu. Strežnik, ki objavlja standardne metapodatke, ne potrebuje ničesar nastavljenega: Nessie prebere dokumente za zaščiten vir in strežnik overjanja ter si sam ustvari odjemalca prek dinamične registracije odjemalca ali prek dokumenta metapodatkov ID-ja odjemalca, ki ga objavi na svoji poti well-known. Rokovanje je v vsakem primeru <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, ki mu sledi preusmeritev ponudnika nazaj na <code>GET /api/mcp/oauth/callback</code>. Žeton stanja se uporabi samo enkrat, hrani se v bazi in velja deset minut, PKCE pa se vedno uporablja.",
+      "apiKey": "<code>api_key</code> je vbrizgavanje glave, vnos pa pove, katera glava in kakšna predpona – tako so <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> in <code>X-Auth-Token: Token …</code> ista metoda, nastavljena drugače. Sam ključ se enkrat prilepi s <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> in ga ni mogoče nikoli več prebrati; noben odgovor iz poti primerka ne nosi sklica na poverilnico.",
+      "oauth": "<code>oauth2</code> pride v dveh oblikah. Strežnik s fiksnimi končnimi točkami jih ima v svojem vnosu v katalogu. Strežnik, ki objavlja standardne metapodatke, ne potrebuje ničesar nastavljenega: Nessie prebere dokumente za zaščiten vir in strežnik overjanja ter si sam ustvari odjemalca prek dinamične registracije odjemalca ali prek dokumenta metapodatkov ID-ja odjemalca, ki ga objavi na svoji poti well-known. Rokovanje je v vsakem primeru <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, ki mu sledi preusmeritev ponudnika nazaj na <code>GET /api/mcp/oauth/callback</code>. Žeton stanja se uporabi samo enkrat, hrani se v bazi in velja deset minut, PKCE pa se vedno uporablja.",
       "personal": "Eno pravilo preseneti ljudi: tudi lastnik organizacije ne more pripeti osebnega žetona ali žetona OAuth komu drugemu. Skupna poverilnica je mogoča samo za vnos s ključem API, ki je bil kot tak potrjen; vse drugo je zavrnjeno. Poverilnica, ki pripada osebi, ostane poverilnica te osebe."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Odobritvena vrata pri klicih orodij",
-      "body": "Nekateri klici orodij se ustavijo in čakajo na osebo. Ko se, zagon ne spodleti: klic je zamrznjen – ime orodja, zgoščena vrednost njegovih argumentov in dovolj stanja za nadaljevanje – in zahteva za odobritev se prikaže na <code>/api/approvals</code>, da jo nekdo odgovori. Nadaljevanje je idempotentno, zato podvojena odobritev klica ne more izvesti dvakrat. Oseba, ki odloča, vidi omejen povzetek tega, kar se sprašuje; točni argumenti in izvorni zagon ostanejo na strežniku.",
+      "body": "Nekateri klici orodij se ustavijo in čakajo na osebo. Ko se, zagon ne spodleti: klic je zamrznjen – ime orodja, zgoščena vrednost njegovih argumentov in dovolj stanja za nadaljevanje – in zahteva za odobritev se prikaže na <code>/api/v1/workflows/approvals</code>, da jo nekdo odgovori. Nadaljevanje je idempotentno, zato podvojena odobritev klica ne more izvesti dvakrat. Oseba, ki odloča, vidi omejen povzetek tega, kar se sprašuje; točni argumenti in izvorni zagon ostanejo na strežniku.",
       "intro": "Obstajata dvoje ločenih vrat, in konfigurirana sta različno.",
       "items": [
         "<strong>Strukturna vrata</strong> so lastnost nekaterih vgrajenih orodij in jih ni mogoče nastaviti. Pošiljanje pošte iz agentovega lastnega poštnega predala ali iz povezanega, pošiljanje osnutka Gmaila, odklop poštnega računa, ustvarjanje, spreminjanje ali preklic koledarskega dogodka in dejanje brskalnika, ki bi pisalo na spletno mesto, v katerega brskalnik ni prijavljen, so vsi zaščiteni tako. Za odgovor imajo 24-urno okno namesto običajnih 30 minut.",

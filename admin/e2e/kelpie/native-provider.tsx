@@ -48,7 +48,7 @@ export const KelpieNativeFixtureProvider = ({ children }: { children: ReactNode 
   } as unknown as AuthSessionContextValue
   const api = { get: async (path: string) => {
     const url = new URL(path, location.origin)
-    if (url.pathname !== '/api/kelpie/presentations') throw new Error('Unexpected fixture read')
+    if (url.pathname !== '/api/v1/integrations/kelpie/presentations') throw new Error('Unexpected fixture read')
     const fixture = window.__kelpieFixture
     fixture.presentationClient = url.searchParams.get('clientId') ?? undefined
     return { requests: fixture.presentationEnabled && !fixture.acknowledged ? [{
@@ -56,13 +56,13 @@ export const KelpieNativeFixtureProvider = ({ children }: { children: ReactNode 
       threadId: url.searchParams.get('threadId'), expiresAt: new Date(Date.now() + 15_000).toISOString(),
     }] : [] }
   }, post: async (path: string, body?: unknown) => {
-    if (path.startsWith('/api/kelpie/presentations/')) {
+    if (path.startsWith('/api/v1/integrations/kelpie/presentations/')) {
       const fixture = window.__kelpieFixture
       fixture.acknowledgements.push(body)
       fixture.acknowledged = (body as { status: string }).status === 'failed' || fixture.acknowledgements.length > 1
       return { acknowledged: fixture.acknowledged }
     }
-    if (path !== '/api/kelpie/session') throw new Error('Unexpected fixture request')
+    if (path !== '/api/v1/integrations/kelpie/session') throw new Error('Unexpected fixture request')
     window.__kelpieFixture.grants += 1
     const state = scenario
     if (state === 'grant-error') throw new Error('Fixture grant unavailable')

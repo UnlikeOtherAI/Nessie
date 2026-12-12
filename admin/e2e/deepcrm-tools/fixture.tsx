@@ -84,7 +84,7 @@ const AccessTab = ({ agent }: { agent: AgentRecord }) => {
 /** The agent as the page reads it, so a save that moves its policy is read back. */
 const AccessScenario = () => {
   const agent = useQuery({
-    queryFn: () => client.get<AgentRecord>(`/api/agents/${agentId}`),
+    queryFn: () => client.get<AgentRecord>(`/api/v1/agents/${agentId}`),
     queryKey: [...agentKeys.all, 'deepcrm-fixture', agentId],
   })
   return agent.data ? <AccessTab agent={agent.data} /> : null

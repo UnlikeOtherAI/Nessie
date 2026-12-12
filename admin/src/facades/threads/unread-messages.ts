@@ -13,7 +13,7 @@ export const useUnreadMessages = (channelId?: string) => {
     queryKey: channelId ? threadKeys.unreadMessagesInChannel(channelId) : threadKeys.unreadMessages,
     queryFn: async () => {
       const response = await apiClient.get<{ items: UnreadMessageRecord[] }>(
-        channelId ? `/api/channels/unread?channelId=${encodeURIComponent(channelId)}` : '/api/channels/unread',
+        channelId ? `/api/v1/messaging/channels/unread?channelId=${encodeURIComponent(channelId)}` : '/api/v1/messaging/channels/unread',
       )
       return response.items
     },

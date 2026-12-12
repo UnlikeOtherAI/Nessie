@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { KnowledgePageCreationReceipt } from '@prisma/client'
 import type { AuthorizedActionContext, PolicyDecision } from '@nessie/schemas'
@@ -39,10 +40,10 @@ export const registerKnowledgePageCreationRoutes = (
     return parseInput(KnowledgePageCreationKeySchema, raw, reply, 'idempotency-key')
   }
 
-  app.get('/api/knowledge-base/spaces/:spaceId/page-creations/:key', async (request, reply) => {
+  app.get('/api/v1/knowledge/spaces/:spaceId/page-creations/:key', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    const { spaceId, key: rawKey } = request.params as { spaceId: string; key: string }
+    const { spaceId, key: rawKey } = routeParams(request.params, 'spaceId', 'key')
     const key = parseInput(KnowledgePageCreationKeySchema, rawKey, reply, 'key')
     if (!key) return reply
     const decision = await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'view')
@@ -52,7 +53,7 @@ export const registerKnowledgePageCreationRoutes = (
     return sendReceipt(actor, receipt, decision, reply)
   })
 
-  app.post('/api/knowledge-base/spaces/:spaceId/pages', async (request, reply) => {
+  app.post('/api/v1/knowledge/spaces/:spaceId/pages', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const body = parseInput(CreateKnowledgePageBodySchema, request.body, reply)
@@ -61,7 +62,7 @@ export const registerKnowledgePageCreationRoutes = (
     if (key === null) return reply
     const decision = await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     if (key) {
       const existing = await findKnowledgeCreationReceipt(prisma, actor, spaceId, key)
       if (existing) return sendReceipt(actor, existing, decision, reply, body)

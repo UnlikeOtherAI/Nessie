@@ -121,16 +121,16 @@ dbTest('REST validates schemas/origin and GET stays read-only; field permission 
   registerCommsCustomerImportRoutes(app, deps, f.deps)
   registerCommsCustomerReadRoutes(app, deps, async () => f.provider)
   const headers = { origin: 'https://app.example.test' }
-  const denied = await app.inject({ method: 'POST', url: '/api/comms/customer-imports', payload: f.upload('Name,Email\nAlice,a@example.test'), headers: { origin: 'https://evil.example.test' } })
+  const denied = await app.inject({ method: 'POST', url: '/api/v1/comms/customer-imports', payload: f.upload('Name,Email\nAlice,a@example.test'), headers: { origin: 'https://evil.example.test' } })
   assert.equal(denied.statusCode, 403)
-  const created = await app.inject({ method: 'POST', url: '/api/comms/customer-imports', payload: f.upload('Name,Email\nAlice,a@example.test'), headers })
+  const created = await app.inject({ method: 'POST', url: '/api/v1/comms/customer-imports', payload: f.upload('Name,Email\nAlice,a@example.test'), headers })
   assert.equal(created.statusCode, 201)
   const batch = CommsCustomerImportBatchSchema.parse(created.json().data)
-  const progress = await app.inject({ method: 'GET', url: `/api/comms/customer-imports/${batch.id}` })
+  const progress = await app.inject({ method: 'GET', url: `/api/v1/comms/customer-imports/${batch.id}` })
   assert.equal(progress.statusCode, 200); assert.equal(f.writes.length, 0)
-  const cancel = await app.inject({ method: 'POST', url: `/api/comms/customer-imports/${batch.id}/cancel`, headers, payload: {} })
+  const cancel = await app.inject({ method: 'POST', url: `/api/v1/comms/customer-imports/${batch.id}/cancel`, headers, payload: {} })
   assert.equal(cancel.statusCode, 200); assert.equal(cancel.json().data.state, 'cancelled')
-  const path = `/api/comms/customers/deepcrm/${f.team.externalTeamId}/record-1`
+  const path = `/api/v1/comms/customers/deepcrm/${f.team.externalTeamId}/record-1`
   f.provider.import!.readFields = async () => { throw new CustomerProviderError('UNAUTHORIZED', 'Live fields require CRM property-read permission.') }
   const detail = await app.inject({ method: 'GET', url: path })
   assert.equal(detail.statusCode, 200); assert.equal(detail.json().data.displayName, 'Fixture')

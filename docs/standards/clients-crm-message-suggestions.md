@@ -79,17 +79,17 @@ polling does not retry that failure; explicit Retry does.
 all visible messages were evaluated, and `deferred` when no lawful origin or
 runnable job exists. The conversation says nothing while a review is pending;
 a deferred review is one small line with Retry. A person can press Retry, which calls
-`POST /api/comms/conversations/:id/crm-suggestions/retry` with the current
+`POST /api/v1/comms/conversations/:id/crm-suggestions/retry` with the current
 session. A content-free `comms.updated` hint refreshes an open stream after
 new proposals and decisions.
 
-The card API is `GET /api/comms/conversations/:id/crm-suggestions`; it includes
+The card API is `GET /api/v1/comms/conversations/:id/crm-suggestions`; it includes
 the source message ID, evidence, kind, proposed values, and separate `canAct`
 (CRM write) and `canCancel` (proposal dismissal). `actionReason` distinguishes
 no CRM, no access, missing person name, missing linked target, unsupported
 address shape, and an uncertain provider outcome. A Cc email is never silently
 used as a person's name: Create can carry an editable `{name}` and the first
-name alone is enough. `POST /api/comms/crm-suggestions/:id/decision` accepts
+name alone is enough. `POST /api/v1/comms/crm-suggestions/:id/decision` accepts
 Create or Cancel. Create checks the viewer's live selected-team CRM authority
 and writable schema. A contact-point proposal updates its linked person with
 the live record version, or its evidenced business when the business is the
@@ -107,7 +107,7 @@ business record ID; a sole current affiliation can establish the sender's
 business. Multiple current affiliations cannot establish one default company.
 
 DeepCRM confirmation returns `state: confirmation` with its provider message
-and opaque continuation. `POST /api/comms/crm-suggestions/:id/confirm` resumes
+and opaque continuation. `POST /api/v1/comms/crm-suggestions/:id/confirm` resumes
 it as the same signed-in person. The prompt and continuation persist on the
 suggestion and reappear on GET only for that person after reload. Another
 viewer sees that confirmation is pending but cannot use its continuation.
@@ -117,7 +117,7 @@ atomically claims the suggestion as `unknown`. Concurrent presses cannot call
 the provider twice. A successful outcome persists the record ID and `created`
 state; a confirmation returns it to `open` until the user confirms. A process
 crash or uncertain provider error stays `unknown`, and Create cannot be retried
-blindly. `POST /api/comms/crm-suggestions/:id/reconcile` accepts an exact live
+blindly. `POST /api/v1/comms/crm-suggestions/:id/reconcile` accepts an exact live
 provider `{recordId}` from an authorized agent (the conversation no longer
 takes a pasted record link: an unknown outcome reads "Jessica · couldn't
 confirm it was added" with **Open records**); it verifies the

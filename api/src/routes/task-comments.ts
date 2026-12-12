@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -46,8 +47,8 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (teamId) await publishTaskActivity(realtimeHub, { organizationId, taskId, projectId, teamId, changes })
   }
 
-  app.get('/api/tasks/:taskId/comments', async (request, reply) => {
-    const { taskId } = request.params as { taskId: string }
+  app.get('/api/v1/tasks/:taskId/comments', async (request, reply) => {
+    const { taskId } = routeParams(request.params, 'taskId')
     const query = parseInput(ListQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
     const access = await gate(request, reply, taskId)
@@ -61,8 +62,8 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       await projectTicketComments(prisma, result.comments, display(access)) }))
   })
 
-  app.post('/api/tasks/:taskId/comments', async (request, reply) => {
-    const { taskId } = request.params as { taskId: string }
+  app.post('/api/v1/tasks/:taskId/comments', async (request, reply) => {
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(CreateTaskCommentBodySchema, request.body, reply)
     if (!body) return reply
     const access = await gate(request, reply, taskId)
@@ -82,8 +83,8 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       (await projectTicketComments(prisma, [result.comment], display(access)))[0])))
   })
 
-  app.patch('/api/tasks/:taskId/comments/:commentId', async (request, reply) => {
-    const { taskId, commentId } = request.params as { taskId: string; commentId: string }
+  app.patch('/api/v1/tasks/:taskId/comments/:commentId', async (request, reply) => {
+    const { taskId, commentId } = routeParams(request.params, 'taskId', 'commentId')
     const body = parseInput(UpdateTaskCommentBodySchema, request.body, reply)
     if (!body) return reply
     const access = await gate(request, reply, taskId)
@@ -100,8 +101,8 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       (await projectTicketComments(prisma, [result.comment], display(access)))[0]))
   })
 
-  app.delete('/api/tasks/:taskId/comments/:commentId', async (request, reply) => {
-    const { taskId, commentId } = request.params as { taskId: string; commentId: string }
+  app.delete('/api/v1/tasks/:taskId/comments/:commentId', async (request, reply) => {
+    const { taskId, commentId } = routeParams(request.params, 'taskId', 'commentId')
     const access = await gate(request, reply, taskId)
     if (!access) return reply
     const result = await deleteTaskComment(prisma, access.actor, { taskId, commentId }, {

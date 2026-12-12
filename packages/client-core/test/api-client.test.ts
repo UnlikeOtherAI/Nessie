@@ -47,7 +47,7 @@ test('a GET 401 retries with the replacement access token and the original reque
         },
       })
       assert.deepEqual(
-        await client.get('/api/billing/statement', undefined, { 'x-example-contract': '2' }),
+        await client.get('/api/v1/billing-platform/billing/statement', undefined, { 'x-example-contract': '2' }),
         { remainingCredits: 12_500 },
       )
     },
@@ -58,12 +58,12 @@ test('a GET 401 retries with the replacement access token and the original reque
     {
       authorization: 'Bearer expired-access-token',
       contract: '2',
-      url: 'https://api.nessie.works/api/billing/statement',
+      url: 'https://api.nessie.works/api/v1/billing-platform/billing/statement',
     },
     {
       authorization: 'Bearer renewed-access-token',
       contract: '2',
-      url: 'https://api.nessie.works/api/billing/statement',
+      url: 'https://api.nessie.works/api/v1/billing-platform/billing/statement',
     },
   ])
 })
@@ -89,7 +89,7 @@ test('a rejected renewal surfaces the original 401 without retrying', async () =
         },
       })
       await assert.rejects(
-        client.post('/api/billing/top-ups', { credits: 50_000 }),
+        client.post('/api/v1/billing-platform/billing/top-ups', { credits: 50_000 }),
         /Session renewal required/,
       )
     },
@@ -110,7 +110,7 @@ test('a provider-auth dependency failure does not renew or replay the request', 
   }, async () => {
     const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 'valid',
       onUnauthorized: async () => { refreshCalls += 1; return 'renewed' } })
-    await assert.rejects(client.post('/api/mcp/instances/id/test', {}),
+    await assert.rejects(client.post('/api/v1/integrations/mcp/instances/id/test', {}),
       /The connected app rejected this sign-in/)
   })
   assert.equal(requests, 1)
@@ -138,7 +138,7 @@ test('a second 401 is terminal and never starts a renewal loop', async () => {
         },
       })
       await assert.rejects(
-        client.get('/api/billing/statement'),
+        client.get('/api/v1/billing-platform/billing/statement'),
         /Session was revoked/,
       )
     },
@@ -185,7 +185,7 @@ test('rejects a malformed successful response envelope', async () => {
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
       await assert.rejects(
-        client.get('/api/channels', ChannelRecordSchema.array()),
+        client.get('/api/v1/messaging/channels', ChannelRecordSchema.array()),
         (error: unknown) => error instanceof ApiClientError
           && error.code === 'INVALID_RESPONSE'
           && error.status === 200,
@@ -232,7 +232,7 @@ test('rejects a record that omits an authoritative required field', async () => 
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
       await assert.rejects(
-        client.get('/api/channels', ChannelRecordSchema.array()),
+        client.get('/api/v1/messaging/channels', ChannelRecordSchema.array()),
         (error: unknown) => error instanceof ApiClientError
           && error.code === 'INVALID_RESPONSE',
       )
@@ -248,7 +248,7 @@ test('accepts additive fields when a canonical record schema parses a response',
     }),
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
-      const page = await client.getPage('/api/channels', ChannelRecordSchema.array())
+      const page = await client.getPage('/api/v1/messaging/channels', ChannelRecordSchema.array())
 
       assert.equal(page.data[0]?.id, channelRecord.id)
       assert.equal('futureServerField' in (page.data[0] ?? {}), false)
@@ -266,7 +266,7 @@ test('getPage keeps the envelope, because a list lives in its meta', async () =>
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
 
-      const page = await client.getPage<Array<{ id: string }>>('/api/audit-log?limit=25')
+      const page = await client.getPage<Array<{ id: string }>>('/api/v1/workflows/audit-log?limit=25')
       assert.deepEqual(page.data, [{ id: 'a' }, { id: 'b' }])
       assert.deepEqual(page.meta, {
         hasMore: true,
@@ -275,7 +275,7 @@ test('getPage keeps the envelope, because a list lives in its meta', async () =>
         total: 134,
       })
 
-      const unwrapped = await client.get<Array<{ id: string }>>('/api/audit-log?limit=25')
+      const unwrapped = await client.get<Array<{ id: string }>>('/api/v1/workflows/audit-log?limit=25')
       assert.deepEqual(unwrapped, [{ id: 'a' }, { id: 'b' }], 'get still unwraps, unchanged')
     },
   )
@@ -290,7 +290,7 @@ test('postPage retains the cursor for a paged Knowledge search', async () => {
     },
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
-      const page = await client.postPage<Array<{ id: string }>>('/api/knowledge-base/search', {
+      const page = await client.postPage<Array<{ id: string }>>('/api/v1/knowledge/search', {
         labels: ['comms-saved-reply'], cursor: 'c1',
       })
       assert.equal(page.meta?.nextCursor, 'c2')
@@ -314,7 +314,7 @@ test('getPage renews and retries on a 401 like every other method', async () => 
         token: 'expired',
       })
 
-      const page = await client.getPage<Array<{ id: string }>>('/api/audit-log')
+      const page = await client.getPage<Array<{ id: string }>>('/api/v1/workflows/audit-log')
       assert.equal(calls, 2, 'the request is retried once after renewal')
       assert.equal(page.meta?.total, 134, 'the retry still returns the envelope')
     },
@@ -344,7 +344,7 @@ test('a caller can abort an in-flight post without bypassing session auth', asyn
     },
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
-      await client.post('/api/voice/transcriptions', { audioBase64: 'AAAA' }, undefined, undefined, {
+      await client.post('/api/v1/messaging/voice/transcriptions', { audioBase64: 'AAAA' }, undefined, undefined, {
         signal: controller.signal,
       })
     },
@@ -366,8 +366,8 @@ test('a DELETE carries a JSON body when one is given, and none otherwise', async
     },
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
-      await client.delete('/api/tasks/t-1/attachments/a-1', { reason: 'Superseded by v2' })
-      await client.delete('/api/tasks/t-1/attachments/a-2')
+      await client.delete('/api/v1/tasks/t-1/attachments/a-1', { reason: 'Superseded by v2' })
+      await client.delete('/api/v1/tasks/t-1/attachments/a-2')
     },
   )
   assert.deepEqual(requests, [
@@ -397,14 +397,14 @@ test('a pre-flight renewal sends the renewed bearer instead of paying a 401 firs
           return token === 'expired-access-token' ? renewal : null
         },
       })
-      const first = client.get('/api/channels')
-      const second = client.get('/api/projects')
+      const first = client.get('/api/v1/messaging/channels')
+      const second = client.get('/api/v1/tasks/projects')
       await new Promise((resolve) => setTimeout(resolve, 0))
       assert.deepEqual(authorizations, [], 'nothing is sent with the expired bearer')
       resolveRenewal('renewed-access-token')
       await Promise.all([first, second])
       // A later request carries the renewed bearer and is not held at all.
-      await client.get('/api/agents')
+      await client.get('/api/v1/agents')
     },
   )
   assert.deepEqual(asked, ['expired-access-token', 'expired-access-token', 'renewed-access-token'])
@@ -425,7 +425,7 @@ test('a pre-flight renewal that finds nothing sends the original bearer', async 
         baseUrl: 'https://api.nessie.works', token: 'current-token',
         renewBeforeRequest: async () => null,
       })
-      await client.get('/api/channels')
+      await client.get('/api/v1/messaging/channels')
     },
   )
   assert.deepEqual(authorizations, ['Bearer current-token'])
@@ -440,7 +440,7 @@ test('DELETE forwards cancellation through the authenticated client', async () =
     return new Response(null, { status: 204 })
   }, async () => {
     const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 'current-token' })
-    await client.delete('/api/retained-t3-import/grants/synthetic', undefined, { signal: controller.signal })
+    await client.delete('/api/v1/executors/retained-t3-import/grants/synthetic', undefined, { signal: controller.signal })
   })
 })
 
@@ -451,7 +451,7 @@ test('a mutation retired during bearer renewal never reaches fetch', async () =>
   await withMockFetch(async () => { throw new Error('Retired mutation must not dispatch') }, async () => {
     const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 'old-token',
       renewBeforeRequest: () => renewal })
-    const pending = client.delete('/api/retained-t3-import/grants/synthetic', undefined,
+    const pending = client.delete('/api/v1/executors/retained-t3-import/grants/synthetic', undefined,
       { signal: controller.signal })
     controller.abort()
     finish('renewed-token')

@@ -144,7 +144,7 @@ const buildApp = async (input: {
   // A public route the table says nothing about: it gets the floor.
   app.post('/api/comms/webhooks/unknown-provider', { config: { public: true } }, async () => ({ ok: true }))
   // A public route the table names: it gets that bucket instead.
-  app.post('/api/threads/:threadId/messages', { config: { public: true } }, async () => ({ ok: true }))
+  app.post('/api/v1/messaging/threads/:threadId/messages', { config: { public: true } }, async () => ({ ok: true }))
   // Neither public nor named: no limiter is consulted at all.
   app.get('/api/health', { config: { public: true } }, async () => ({ ok: true }))
 
@@ -183,8 +183,8 @@ test('a route the table names counts against its own bucket, not the floor', asy
   const store = new FakeRateLimitStore()
   const { app } = await buildApp({ store })
 
-  assert.equal((await post(app, '/api/threads/t1/messages')).statusCode, 200)
-  assert.equal((await post(app, '/api/threads/t1/messages')).statusCode, 429)
+  assert.equal((await post(app, '/api/v1/messaging/threads/t1/messages')).statusCode, 200)
+  assert.equal((await post(app, '/api/v1/messaging/threads/t1/messages')).statusCode, 429)
   assert.deepEqual([...new Set(store.buckets)], ['api.thread_message.ip'])
 
   await app.close()
@@ -194,9 +194,9 @@ test('a rejected request is never body-parsed: the limiter runs at onRequest', a
   const store = new FakeRateLimitStore()
   const { app, parsedBodies } = await buildApp({ store, threadMessageMax: 1 })
 
-  await post(app, '/api/threads/t1/messages')
+  await post(app, '/api/v1/messaging/threads/t1/messages')
   assert.equal(parsedBodies.length, 1)
-  const limited = await post(app, '/api/threads/t1/messages')
+  const limited = await post(app, '/api/v1/messaging/threads/t1/messages')
   assert.equal(limited.statusCode, 429)
   // Still one: the 429 was decided before the JSON parser ever saw the bytes.
   assert.equal(parsedBodies.length, 1)
@@ -214,11 +214,11 @@ test('a route with no bucket and no public flag consults no limiter', async () =
     prisma: {} as never,
     rateLimiter,
   })
-  app.get('/api/dashboards', async () => ({ ok: true }))
+  app.get('/api/v1/integrations/dashboards', async () => ({ ok: true }))
   await app.ready()
 
   for (let index = 0; index < 5; index += 1) {
-    await app.inject({ method: 'GET', url: '/api/dashboards' })
+    await app.inject({ method: 'GET', url: '/api/v1/integrations/dashboards' })
   }
   assert.equal(rateLimiter.snapshot().checks, 0)
 

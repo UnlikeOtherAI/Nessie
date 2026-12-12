@@ -35,7 +35,7 @@ const refusal = (reply: FastifyReply, error: unknown) => {
 }
 
 export const registerLinearBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const path = '/api/projects/:projectId/sources/:sourceId/linear-boards'
+  const path = '/api/v1/tasks/projects/:projectId/sources/:sourceId/linear-boards'
   const load = async (actor: AuthorizedActionContext, projectId: string, sourceId: string) => {
     if (actor.actor.actorType !== 'user') throw new Error('CONNECTION_NOT_OWNED')
     const source = await deps.prisma.boardSource.findFirst({ where: { id: sourceId, projectId,

@@ -152,7 +152,7 @@ const isTemplateVersionPinViolation = (error: unknown) =>
   error instanceof Error
   && error.message.includes('agent_todos_template_version_pin_chk')
 
-dbTest('POST /api/agents persists todosEnabled through the route', async () => {
+dbTest('POST /api/v1/agents persists todosEnabled through the route', async () => {
   await withDatabase(async (prisma, value) => {
     const storagePath = await mkdtemp(join(tmpdir(), 'nessie-agent-todos-'))
     const actorContext: AuthorizedActionContext = {
@@ -184,7 +184,7 @@ dbTest('POST /api/agents persists todosEnabled through the route', async () => {
           name: 'Route-created to-do agent',
           todosEnabled: true,
         },
-        url: '/api/agents',
+        url: '/api/v1/agents',
       })
 
       assert.equal(response.statusCode, 201)

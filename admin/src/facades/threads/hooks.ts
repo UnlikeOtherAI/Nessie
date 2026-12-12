@@ -60,7 +60,7 @@ export const useLocateThreadMessage = () => {
 export const useRenameThread = () =>
   useApiMutation<AgentConversationRecord, { threadId: string } & RenameThreadBody>({
     mutationFn: (apiClient, { threadId, ...body }) =>
-      apiClient.patch<AgentConversationRecord>(`/api/threads/${encodeURIComponent(threadId)}`, body),
+      apiClient.patch<AgentConversationRecord>(`/api/v1/agents/threads/${encodeURIComponent(threadId)}`, body),
     onSuccess: (conversation, _input, { queryClient }) => {
       queryClient.setQueryData(threadKeys.conversation(conversation.id), conversation)
       void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(conversation.agentId) })
@@ -74,7 +74,7 @@ export const useMarkThreadRead = (threadId?: string) =>
     { rootMessageId?: string; lastReadMessageId?: string; threadId: string; unread?: true; preserveUnreadMarks?: true }
   >({
     mutationFn: (apiClient, input) =>
-      apiClient.post(`/api/threads/${input.threadId}/read`, {
+      apiClient.post(`/api/v1/messaging/threads/${input.threadId}/read`, {
         ...(input.rootMessageId && { rootMessageId: input.rootMessageId, lastReadMessageId: input.lastReadMessageId }),
         ...(input.unread && { unread: true }),
         ...(input.preserveUnreadMarks && { preserveUnreadMarks: true }),

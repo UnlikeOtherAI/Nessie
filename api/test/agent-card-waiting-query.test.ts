@@ -25,7 +25,7 @@ databaseTest('a card forty replies back belongs to its respondents and disappear
   await prisma.message.createMany({ data: Array.from({ length: 40 }, (_, i) => ({
     role: 'user' as const, userId: seed.user.id, content: String(i), threadId: seed.thread.id, rootMessageId: rootId,
   })) })
-  const url = `/api/threads/${seed.thread.id}/waiting-card?channelId=${seed.channel.id}`
+  const url = `/api/v1/agents/threads/${seed.thread.id}/waiting-card?channelId=${seed.channel.id}`
   const reply = url + '&rootMessageId=' + rootId
   const lookup = async (app: typeof asker, path: string) => {
     const result = await app.inject({ method: 'GET', url: path })
@@ -59,7 +59,7 @@ databaseTest('disclosure, expiry and the selected team apply before returning a 
     await cleanupWaitingCard(prisma, seed)
     await prisma.$disconnect()
   })
-  const url = `/api/threads/${seed.thread.id}/waiting-card?channelId=${seed.channel.id}`
+  const url = `/api/v1/agents/threads/${seed.thread.id}/waiting-card?channelId=${seed.channel.id}`
   await prisma.messageBasisScope.create({ data: {
     messageId: seed.card.messageId, organizationId: seed.organization.id, scopeType: 'user', scopeId: seed.other.id,
   } })

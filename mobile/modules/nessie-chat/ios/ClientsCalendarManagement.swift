@@ -20,7 +20,7 @@ struct ClientsCalendarManagement: View {
   var body: some View {
     Section(calendarText("nessie.title")) {
       if !hasProvider && !calendars.contains(where: { $0["mine"].yes }) {
-        Button(calendarText("nessie.keepOwn")) { run("/api/calendars", "POST", ["kind": "person"]) }
+        Button(calendarText("nessie.keepOwn")) { run("/api/v1/comms/calendars", "POST", ["kind": "person"]) }
       }
       ForEach(calendars, id: \.id) { calendar in
         HStack {
@@ -47,7 +47,7 @@ struct ClientsCalendarManagement: View {
         Button(calendarText("nessie.create")) {
           var body = ["name": name.trimmingCharacters(in: .whitespacesAndNewlines), "kind": project.isEmpty ? "team" : "project"]
           if !project.isEmpty { body["projectId"] = project }
-          run("/api/calendars", "POST", body) { name = "" }
+          run("/api/v1/comms/calendars", "POST", body) { name = "" }
         }.disabled(!valid(name))
       }
       if let problem { Text(problem).foregroundStyle(.red) }
@@ -55,13 +55,13 @@ struct ClientsCalendarManagement: View {
     .disabled(busy)
     .alert(calendarText("nessie.rename"), isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } }), presenting: rename) { calendar in
       TextField(calendarText("nessie.name"), text: $replacement)
-      Button(calendarText("nessie.save")) { run("/api/calendars/" + calendar.id, "PATCH", ["name": replacement]) }
+      Button(calendarText("nessie.save")) { run("/api/v1/comms/calendars/" + calendar.id, "PATCH", ["name": replacement]) }
         .disabled(!valid(replacement))
       Button(calendarText("nessie.cancel"), role: .cancel) {}
     }
     .confirmationDialog(calendarText("nessie.removeAsk", ["name": remove.map(calendarName) ?? ""]),
       isPresented: Binding(get: { remove != nil }, set: { if !$0 { remove = nil } }), titleVisibility: .visible, presenting: remove) { calendar in
-      Button(calendarText("nessie.removeConfirm"), role: .destructive) { run("/api/calendars/" + calendar.id, "DELETE", nil) }
+      Button(calendarText("nessie.removeConfirm"), role: .destructive) { run("/api/v1/comms/calendars/" + calendar.id, "DELETE", nil) }
     }
     .task { await loadProjects() }
   }
@@ -70,7 +70,7 @@ struct ClientsCalendarManagement: View {
   }
   @MainActor private func loadProjects() async {
     do {
-      projects = try await api.get("/api/projects").items.filter { $0["archivedAt"] == .null }
+      projects = try await api.get("/api/v1/tasks/projects").items.filter { $0["archivedAt"] == .null }
       projectError = false
     } catch { projectError = true }
   }

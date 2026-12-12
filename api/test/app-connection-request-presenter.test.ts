@@ -43,7 +43,7 @@ const requestRow = {
       capabilityCount: 67,
       catalogEntryId: appId,
       displayName: 'Linear',
-      iconUrl: '/api/apps/icons/linear',
+      iconUrl: '/api/v1/integrations/apps/icons/linear',
       shortDescription: 'Project planning and issue tracking',
       trustLevel: 'verified',
     }],

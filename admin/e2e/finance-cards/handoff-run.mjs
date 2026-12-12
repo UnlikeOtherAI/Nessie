@@ -39,7 +39,7 @@ export const runHandoffChecks = async ({ browser, shot }) => {
   await host.getByText('99999999-9999-4999-8999-000000000001').waitFor()
   assert.deepEqual(
     await page.evaluate(() => window.__financeCalls),
-    ['/api/threads/55555555-5555-4555-8555-555555555555/agents/88888888-8888-4888-8888-888888888888/browser/resume'],
+    ['/api/v1/executors/threads/55555555-5555-4555-8555-555555555555/agents/88888888-8888-4888-8888-888888888888/browser/resume'],
     'one resume of the agent\'s browser, in its own conversation',
   )
   const location = page.getByTestId('location')

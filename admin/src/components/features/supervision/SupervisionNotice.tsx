@@ -6,7 +6,7 @@ import { useMemberRulesCopy } from '../member-rules/member-rules-copy'
 /**
  * The notice every conversation the supervisors' read reaches shows to
  * everyone in it, from its start (docs/standards/member-supervision.md). The
- * server decides whether the room is one (`GET /api/channels/:id/supervision`);
+ * server decides whether the room is one (`GET /api/v1/identity/channels/:id/supervision`);
  * this only draws it. In a family it names the parents by the names the family
  * shows for them, and says "Parents" when it has none to name. Below it, for
  * the reader alone, it says when the team's admins wrote guidance that an

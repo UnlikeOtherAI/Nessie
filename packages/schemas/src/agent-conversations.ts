@@ -137,7 +137,7 @@ export const AgentConversationRecordSchema = z.object({
 export type AgentConversationRecord = z.infer<typeof AgentConversationRecordSchema>
 
 /**
- * `POST /api/agents/:agentId/conversations`.
+ * `POST /api/v1/agents/:agentId/conversations`.
  *
  * Every field is optional and every one is `undefined`-or-present, never
  * `null`: `.strict().optional()` rejects an explicit `null`, so a client that
@@ -153,14 +153,14 @@ export const StartAgentConversationBodySchema = z.object({
 }).strict()
 export type StartAgentConversationBody = z.infer<typeof StartAgentConversationBodySchema>
 
-/** `PATCH /api/threads/:threadId` — renaming a conversation. */
+/** `PATCH /api/v1/agents/threads/:threadId` — renaming a conversation. */
 export const RenameThreadBodySchema = z.object({
   title: z.string().trim().min(1).max(CONVERSATION_TITLE_MAX_CHARS),
 }).strict()
 export type RenameThreadBody = z.infer<typeof RenameThreadBodySchema>
 
 /**
- * `PATCH /api/channels/:channelId/conversation-start` — whether pressing this
+ * `PATCH /api/v1/agents/channels/:channelId/conversation-start` — whether pressing this
  * agent DM's entry opens its latest conversation instead of its home. The
  * reader's own, per DM (`channel_members.start_with_latest_conversation`).
  */

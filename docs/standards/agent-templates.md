@@ -127,8 +127,8 @@ desktop adds beside the files (`__MACOSX/`, `.DS_Store`).
 `exportAgentPackage` (`agent-templates/export.ts`) makes a package from a
 team's own agent: **Advanced → Download as a package** on its page, or
 `nessie_agent_package_export`. The dialog first shows what the download would
-hold and what would stay behind (`GET /api/agents/:agentId/package/summary`),
-then downloads the ZIP (`GET /api/agents/:agentId/package`).
+hold and what would stay behind (`GET /api/v1/agents/:agentId/package/summary`),
+then downloads the ZIP (`GET /api/v1/agents/:agentId/package`).
 
 - **Authority.** `resolveAgentPublishAuthority`, the Agent Store's own: the
   agent is in the selected team, the person may change it and read its
@@ -197,7 +197,7 @@ audited in `CatalogCurationAudit` under `agent_template`.
 
 | Operation | Route | What it does |
 | --- | --- | --- |
-| List, read | `GET /api/agent-templates`, `GET …/:key` | Built-ins in shelf order, then what was added here; the working copy, what teams get, the check, each skill's publication and the template's pictures. |
+| List, read | `GET /api/v1/agents/agent-templates`, `GET …/:key` | Built-ins in shelf order, then what was added here; the working copy, what teams get, the check, each skill's publication and the template's pictures. |
 | Save | `PUT …/:key` | Writes the whole package as the working copy under the revision it was read at. A stale revision is `409 AGENT_TEMPLATE_CHANGED`. The first save of a built-in makes its row. |
 | Import | `POST …/import` (multipart ZIP) | The package becomes its key's working copy and **its safety check starts in the same transaction**. Its skills go into the skill library and its pictures are kept. The answer says what was done with each. |
 | Check | `POST …/:key/check` | Asks for the safety check of the working copy as it stands. |

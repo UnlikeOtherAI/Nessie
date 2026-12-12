@@ -56,12 +56,12 @@ export function createNativeClientsFixture() {
     const { ids } = base
     const json = data => route.fulfill({ json: { data } })
     const error = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
-    const isProtected = pathname === '/api/auth/me' || /^\/api\/(accounts|comms|calendars?|mail|threads)(\/|$)/.test(pathname)
+    const isProtected = pathname === '/api/auth/me' || /^\/api\/v1\/(?:identity\/accounts|comms|messaging\/threads)(\/|$)/.test(pathname)
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
     // Count the native team's projection separately from the embedded admin's fetches.
-    if (method === 'GET' && pathname === '/api/comms/overview/queue' && searchParams.get('teamId') === ids.team
+    if (method === 'GET' && pathname === '/api/v1/comms/overview/queue' && searchParams.get('teamId') === ids.team
       && !request.headers()['sec-fetch-mode'] && !request.headers().referer) {
       dashboardQueueReads++
       if (failNextDashboardQueue) {
@@ -73,9 +73,9 @@ export function createNativeClientsFixture() {
       const { data } = JSON.parse(options.body)
       return json(transform(data))
     } }, request)
-    if (pathname === '/api/comms/email/conversations') return method === 'POST'
+    if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
       ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
-    if (firstEmail.active() && pathname === '/api/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
     if (await journeys.handle(route, request, shared) !== false) return
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context
@@ -87,8 +87,8 @@ export function createNativeClientsFixture() {
             { teamId, teamName: 'Support and Studio Operations', interface: 'work' },
           ] }] }] }
     })
-    if (pathname === '/api/statuses') return json([])
-    if (pathname === '/api/comms/outbox/lifecycle' && method === 'GET') return json({
+    if (pathname === '/api/v1/identity/statuses') return json([])
+    if (pathname === '/api/v1/comms/outbox/lifecycle' && method === 'GET') return json({
       canManage: true, version: 1, stages: [
         { key: 'uncontacted', label: 'New enquiry', instruction: 'The team has not reached out.',
           mark: 'uncontacted', color: '#829b9e' },
@@ -96,28 +96,28 @@ export function createNativeClientsFixture() {
           mark: 'cold', color: '#598ead' },
       ],
     })
-    if (pathname === '/api/calendar/team-week' && method === 'GET') {
+    if (pathname === '/api/v1/comms/calendar/team-week' && method === 'GET') {
       const roster = [{ userId: ids.user, displayName: 'Alex Example', self: true, colour: null },
         { userId: ids.colleague, displayName: 'Sofia Rossi', self: false, colour: null }]
       return json({ from: searchParams.get('from'), to: searchParams.get('to'), roster,
         people: roster.map(person => ({ ...person, sharing: 'busy', calendar: 'not_connected', events: [],
           workingHours: null, timeOff: [] })), items: [], calendars: [] })
     }
-    if (pathname === '/api/comms/contact-forms' && method === 'GET') return denied
+    if (pathname === '/api/v1/comms/contact-forms' && method === 'GET') return denied
       ? error(403, 'FORBIDDEN', 'Access to contact forms was denied') : json({ forms: [form] })
-    if (pathname === '/api/comms/contact-lists' && method === 'GET') return json({
+    if (pathname === '/api/v1/comms/contact-lists' && method === 'GET') return json({
       lists: [{ id: form.listId, name: form.name, count: 0, consentRequired: true, createdAt: timestamp }],
     })
-    if (pathname === '/api/comms/newsletter/settings' && method === 'GET') return json({
+    if (pathname === '/api/v1/comms/newsletter/settings' && method === 'GET') return json({
       brand: { industry: null, ownPictures: {}, socialLinks: [] }, challenge: null, followUp: { byList: {}, defaultAgentId: null },
       picturesFolder: null, postalAddress: 'Studio House',
     })
-    if (method === 'GET' && ['/api/comms/newsletter/agents', '/api/comms/newsletter/subscriber-alerts/agents'].includes(pathname)) return json({ agents: [] })
-    if (method === 'GET' && pathname === '/api/comms/newsletter/senders') return json({ senders: [] })
-    if (method === 'GET' && pathname === '/api/comms/newsletter/subscriber-alerts') return json({
+    if (method === 'GET' && ['/api/v1/comms/newsletter/agents', '/api/v1/comms/newsletter/subscriber-alerts/agents'].includes(pathname)) return json({ agents: [] })
+    if (method === 'GET' && pathname === '/api/v1/comms/newsletter/senders') return json({ senders: [] })
+    if (method === 'GET' && pathname === '/api/v1/comms/newsletter/subscriber-alerts') return json({
       agentId: null, channel: 'off', cadence: 'daily', timezone: 'Europe/London', agentUnavailable: false, emailUnavailable: false,
     })
-    const reader = '/api/comms/conversations/' + ids.conversation
+    const reader = '/api/v1/comms/conversations/' + ids.conversation
     if (pathname === reader && method === 'GET') return shared(data => ({
       ...data, messages: data.messages.map(row => row.id === ids.inbound
         ? { ...row, body: 'Fixture receipt ' + marker } : row),

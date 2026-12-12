@@ -72,7 +72,7 @@ export const registerHubSpotSyncRoutes = (
     deepCrm: deepCrmConnectionFor(deps),
     ...overrides,
   }
-  app.get('/api/hubspot-sync', async (request, reply) => {
+  app.get('/api/v1/comms/hubspot-sync', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
     try {
@@ -81,7 +81,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.post('/api/hubspot-sync/:teamId/connection', async (request, reply) => {
+  app.post('/api/v1/comms/hubspot-sync/:teamId/connection', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Team, request.params, reply, 'params')
@@ -94,7 +94,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.delete('/api/hubspot-sync/:teamId/connection', async (request, reply) => {
+  app.delete('/api/v1/comms/hubspot-sync/:teamId/connection', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     const params = parseInput(Team, request.params, reply, 'params')
@@ -106,7 +106,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.put('/api/hubspot-sync/:teamId/config', async (request, reply) => {
+  app.put('/api/v1/comms/hubspot-sync/:teamId/config', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Team, request.params, reply, 'params')
@@ -123,7 +123,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.get('/api/hubspot-sync/:teamId/schema', async (request, reply) => {
+  app.get('/api/v1/comms/hubspot-sync/:teamId/schema', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(Team, request.params, reply, 'params')
     const query = parseInput(GroupQuery, request.query, reply, 'query')
@@ -142,7 +142,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.post('/api/hubspot-sync/:teamId/prepare', async (request, reply) => {
+  app.post('/api/v1/comms/hubspot-sync/:teamId/prepare', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Team, request.params, reply, 'params')
@@ -160,7 +160,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.post('/api/hubspot-sync/:teamId/runs', async (request, reply) => {
+  app.post('/api/v1/comms/hubspot-sync/:teamId/runs', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     const params = parseInput(Team, request.params, reply, 'params')
@@ -172,7 +172,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.post('/api/hubspot-sync/:teamId/runs/:runId/step', async (request, reply) => {
+  app.post('/api/v1/comms/hubspot-sync/:teamId/runs/:runId/step', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     const params = parseInput(Run, request.params, reply, 'params')
@@ -190,7 +190,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.post('/api/hubspot-sync/:teamId/runs/:runId/action', async (request, reply) => {
+  app.post('/api/v1/comms/hubspot-sync/:teamId/runs/:runId/action', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Run, request.params, reply, 'params')
@@ -208,7 +208,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.get('/api/hubspot-sync/:teamId/runs/:runId/items', async (request, reply) => {
+  app.get('/api/v1/comms/hubspot-sync/:teamId/runs/:runId/items', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(Run, request.params, reply, 'params')
     const query = parseInput(ItemsQuery, request.query, reply, 'query')
@@ -227,7 +227,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.post('/api/hubspot-sync/:teamId/runs/:runId/items/:itemId/decision', async (request, reply) => {
+  app.post('/api/v1/comms/hubspot-sync/:teamId/runs/:runId/items/:itemId/decision', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Item, request.params, reply, 'params')
@@ -246,7 +246,7 @@ export const registerHubSpotSyncRoutes = (
       return sendSyncFailure(reply, error)
     }
   })
-  app.get('/api/hubspot-sync/:teamId/runs/:runId/items/:itemId/candidates', async (request, reply) => {
+  app.get('/api/v1/comms/hubspot-sync/:teamId/runs/:runId/items/:itemId/candidates', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(Item, request.params, reply, 'params')
     const query = parseInput(Search, request.query, reply, 'query')

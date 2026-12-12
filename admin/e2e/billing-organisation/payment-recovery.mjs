@@ -43,11 +43,11 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         const json = (data) => route.fulfill({ json: { data } })
-        if (path === '/api/billing/capability') return json({ canManageBilling: true,
+        if (path === '/api/v1/billing-platform/billing/capability') return json({ canManageBilling: true,
           canReadTeamUsage: false, canReadStatement: true,
           scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
-        if (path === '/api/billing/recurring-addons') return json(organisationAddons(subject, 'sandbox', token).recurring_addons)
-        if (path === '/api/billing/overview') {
+        if (path === '/api/v1/billing-platform/billing/recurring-addons') return json(organisationAddons(subject, 'sandbox', token).recurring_addons)
+        if (path === '/api/v1/billing-platform/billing/overview') {
           const overview = organisationOverview({ credits, statement, subject, billingContext: token })
           if (scenario === 'stale-automatic') disableAutomaticTopUpFixture(overview.sections.funding.data.automatic_top_up)
           if (scenario === 'automatic-denied') overview.sections.funding.data.capabilities.can_manage_automatic_top_up = false
@@ -65,32 +65,32 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
           }
           return json(overview)
         }
-        if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
+        if (path === '/api/v1/billing-platform/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
           suggested_region: null, suggested_currency: null, suggested_from: null })
-        if (path.startsWith('/api/billing/credits/auto-top-up/options/') && path.endsWith('/select')) {
+        if (path.startsWith('/api/v1/billing-platform/billing/credits/auto-top-up/options/') && path.endsWith('/select')) {
           writes.push({ path, body: route.request().postDataJSON() })
           return route.fulfill({ status: 204, body: '' })
         }
-        if (path === '/api/billing/credits/auto-top-up/disable') {
+        if (path === '/api/v1/billing-platform/billing/credits/auto-top-up/disable') {
           writes.push({ path, body: route.request().postDataJSON() })
           disabled = true
           return route.fulfill({ status: 204, body: '' })
         }
-        if (path === '/api/billing/actions/portal') {
+        if (path === '/api/v1/billing-platform/billing/actions/portal') {
           writes.push({ path, body: route.request().postDataJSON() })
           return json({ redirect_url: 'https://billing.stripe.com/p/session/fixture' })
         }
-        if (path === '/api/billing/cancellation/preview') {
+        if (path === '/api/v1/billing-platform/billing/cancellation/preview') {
           writes.push({ path, body: route.request().postDataJSON() })
           return json(actions.cancellation_preview)
         }
-        if (path === '/api/billing/cancellation/confirm') {
+        if (path === '/api/v1/billing-platform/billing/cancellation/confirm') {
           writes.push({ path, body: route.request().postDataJSON() })
           return route.fulfill({ status: 409, json: { error: { code: 'BILLING_CANCELLATION_STALE',
             message: 'This cancellation preview expired. Review it again.' } } })
         }
-        if (path.startsWith('/api/billing/credits/top-ups/')
-          || (path.startsWith('/api/billing/credits/auto-top-up/options/') && path.endsWith('/setup'))) {
+        if (path.startsWith('/api/v1/billing-platform/billing/credits/top-ups/')
+          || (path.startsWith('/api/v1/billing-platform/billing/credits/auto-top-up/options/') && path.endsWith('/setup'))) {
           writes.push({ path, body: route.request().postDataJSON() })
           if (!rejected) {
             rejected = true
@@ -121,7 +121,7 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
         token = freshToken
         // Simulate returning to a visible tab: the ordinary foreground refresh
         // must not replace the offers/binding already displayed in this dialog.
-        const refreshed = page.waitForResponse((response) => response.url().includes('/api/billing/overview'))
+        const refreshed = page.waitForResponse((response) => response.url().includes('/api/v1/billing-platform/billing/overview'))
         await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
         await refreshed
         await submit().click()
@@ -151,7 +151,7 @@ export const verifyPaymentRecovery = async ({ browser, device, width, output, cr
         await dialog.getByRole('button', { name: 'Turn off automatic top-up', exact: true }).click()
         await dialog.waitFor({ state: 'hidden' })
         await page.getByText('Automatic top-up is off', { exact: false }).waitFor()
-        assert.deepEqual(writes, [{ path: '/api/billing/credits/auto-top-up/disable', body: { billing_context: oldToken } }])
+        assert.deepEqual(writes, [{ path: '/api/v1/billing-platform/billing/credits/auto-top-up/disable', body: { billing_context: oldToken } }])
         assert.equal(new URL(page.url()).pathname, '/admin/billing', 'disable uses no hosted payment or quote')
       } else if (scenario === 'automatic-update') {
         await page.getByRole('button', { name: 'Automatic top-up', exact: true }).click()

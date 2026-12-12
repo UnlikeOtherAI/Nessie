@@ -75,11 +75,11 @@ const createTicketPage = async (width, height, { failFirstDraft = false } = {}) 
   const tickets = []
   let failNext = failFirstDraft
   // The ticket dialog's other project reads (fields, labels, iterations, members): none here.
-  await context.route(`**/api/projects/${ids.project}/**`, (route) => json(route, []))
-  await context.route('**/api/projects', (route) => json(route, [project]))
-  await context.route(`**/api/projects/${ids.project}/boards`, (route) => json(route, [board]))
-  await context.route(`**/api/projects/${ids.project}/boards/${ids.board}/types`, (route) => json(route, { types }))
-  await context.route('**/api/comms/conversations/*/ticket-draft', (route, request) => {
+  await context.route(`**/api/v1/tasks/projects/${ids.project}/**`, (route) => json(route, []))
+  await context.route('**/api/v1/tasks/projects', (route) => json(route, [project]))
+  await context.route(`**/api/v1/tasks/projects/${ids.project}/boards`, (route) => json(route, [board]))
+  await context.route(`**/api/v1/tasks/projects/${ids.project}/boards/${ids.board}/types`, (route) => json(route, { types }))
+  await context.route('**/api/v1/comms/conversations/*/ticket-draft', (route, request) => {
     drafts.push(request.postDataJSON())
     if (failNext) {
       failNext = false
@@ -87,7 +87,7 @@ const createTicketPage = async (width, height, { failFirstDraft = false } = {}) 
     }
     return json(route, draftAnswer)
   })
-  await context.route('**/api/comms/conversations/*/tickets', (route, request) => {
+  await context.route('**/api/v1/comms/conversations/*/tickets', (route, request) => {
     if (request.method() === 'GET') return json(route, { tickets, hidden: 1 })
     const body = request.postDataJSON()
     creates.push(body)

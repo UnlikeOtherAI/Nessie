@@ -21,20 +21,20 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('/@vite/client'))
   browser = await launchBrowser()
   const seed = await seedTeam(api)
-  const agents = await call('/api/agents', { token: seed.token })
+  const agents = await call('/api/v1/agents', { token: seed.token })
   const agent = agents.find(row => row.name === 'The Sales Guy')
-    ?? await call('/api/agents', { token: seed.token, method: 'POST',
+    ?? await call('/api/v1/agents', { token: seed.token, method: 'POST',
       body: { name: 'The Sales Guy', role: 'Sales research', visibility: 'team' } })
   if (agent.browserEnabled) {
-    const tools = await call('/api/mcp/tools', { token: seed.token })
+    const tools = await call('/api/v1/integrations/mcp/tools', { token: seed.token })
     const entry = tools.find(row => row.toolId === 'browser_open')
     assert.ok(entry)
-    await call(`/api/mcp/tools/${entry.id}/policy-targets/${agent.id}`, {
+    await call(`/api/v1/integrations/mcp/tools/${entry.id}/policy-targets/${agent.id}`, {
       token: seed.token, method: 'PATCH', body: { enabled: false },
     })
   }
   const me = await call('/api/auth/me', { token: seed.token })
-  const self = await call(`/api/dm/${me.user.id}`, { token: seed.token, method: 'POST', body: {} })
+  const self = await call(`/api/v1/messaging/dm/${me.user.id}`, { token: seed.token, method: 'POST', body: {} })
   assert.ok(self.defaultThreadId)
   for (const [device, width, height] of [['desktop', 1280, 900], ['phone', 390, 844]]) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height } })
@@ -99,7 +99,7 @@ try {
       : page.getByRole('button', { name: 'Browser', exact: true })
     await browserDoor.click()
     const directRead = page.waitForResponse(response => response.request().method() === 'GET'
-      && response.url().includes(`/api/threads/${self.defaultThreadId}/browser/direct?session=team`))
+      && response.url().includes(`/api/v1/executors/threads/${self.defaultThreadId}/browser/direct?session=team`))
     await page.getByRole('radio', { name: 'Team', exact: true }).click()
     assert.ok((await directRead).ok(), 'the selected team browser is readable in the person’s own conversation')
     await page.getByText('The team browser. Sites you sign in to here are shared with the whole team:',

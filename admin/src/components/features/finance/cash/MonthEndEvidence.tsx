@@ -35,7 +35,7 @@ export function MonthEndEvidence({ month, canUse }: { month: string; canUse: () 
     setBusy(true)
     try {
       await runInAdmittedTeamContent(context, async () => {
-        const row = receipt.parse(await api.post('/api/finance/cash/reports/month-end/' + month + '/evidence',
+        const row = receipt.parse(await api.post('/api/v1/finance/cash/reports/month-end/' + month + '/evidence',
           { attachmentId, ticketId }))
         if (row.month !== month || row.attachmentId !== attachmentId || row.teamId !== scope.teamId
           || row.organizationId !== scope.organizationId || !canUse()) throw new Error('Evidence unavailable')

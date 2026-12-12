@@ -48,10 +48,10 @@ try {
       })
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
-        if (path === '/api/agent-store/listings') return route.fulfill({ json: { data: {
+        if (path === '/api/v1/agents/agent-store/listings') return route.fulfill({ json: { data: {
           audienceCounts: { all: 0, global: 0, organization: 0, team: 0 }, categories: [], listings: [],
         } } })
-        if (path === '/api/agent-store/mine') return route.fulfill({ json: { data: { listings: [] } } })
+        if (path === '/api/v1/agents/agent-store/mine') return route.fulfill({ json: { data: { listings: [] } } })
         return fixture.respond(route)
       })
       const page = await context.newPage()

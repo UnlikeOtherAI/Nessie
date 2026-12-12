@@ -6,7 +6,7 @@ import Observation
 /// English dictation is ready and turned on, the whole dictation runs there through `ChatDictationBridge`: nothing
 /// is uploaded, it works offline, and Stop hands back the joined text once. Otherwise, and only when the person
 /// chose it (or turned local dictation off), 16 kHz mono PCM is cut into short segments while they talk, each
-/// recognised by the team's voice model (`POST /api/voice/transcriptions`). Only the open segment is held in memory;
+/// recognised by the team's voice model (`POST /api/v1/messaging/voice/transcriptions`). Only the open segment is held in memory;
 /// no audio is stored. The text goes into the composer that asked, never into a send.
 private enum ChatDictationFormat {
   static let sampleRate = 16_000.0
@@ -162,7 +162,7 @@ private enum ChatDictationFormat {
 
   private func capability() async -> Capability {
     do {
-      return try await api.get("/api/voice/capability")["available"].yes ? .available : .unavailable
+      return try await api.get("/api/v1/messaging/voice/capability")["available"].yes ? .available : .unavailable
     } catch {
       return Self.offline(error) ? .offline : .unavailable
     }
@@ -420,7 +420,7 @@ extension ChatDictation {
 
   nonisolated private static func recognise(_ audio: Data, api: ChatAPI) async throws -> String {
     let result = try await api.get(
-      "/api/voice/transcriptions", "POST",
+      "/api/v1/messaging/voice/transcriptions", "POST",
       ["audioBase64": audio.base64EncodedString(), "idempotencyKey": UUID().uuidString,
        "locale": Locale.current.identifier(.bcp47)])
     return result["transcript"].text

@@ -155,9 +155,9 @@ test('actual transport grants never enable effects while canonical context says 
   const context = SettlementContextSchema.parse(await adapter.context())
   assert.equal(context.effects, 'unavailable')
   assert.equal(context.issuer, null)
-  assert.deepEqual(paths, ['/api/finance/native/context'])
+  assert.deepEqual(paths, ['/api/v1/finance/native/context'])
   await assert.rejects(async () => adapter.reviewFinanceNativeSettlement(buildSettlementRecord(f.buffer, f.context)))
-  assert.deepEqual(paths, ['/api/finance/native/context'], 'No invented review endpoint or raw-record fallback')
+  assert.deepEqual(paths, ['/api/v1/finance/native/context'], 'No invented review endpoint or raw-record fallback')
 })
 
 test('settlement review exposes selected facts and action state without serializing the attempt', async () => {
@@ -197,8 +197,8 @@ test('scoped issuer and settlement capabilities can load together without accept
   const read = adapter.context()
   await new Promise<void>(resolve => setImmediate(resolve))
   try {
-    assert.deepEqual(calls, ['/api/finance/native/context',
-      '/api/finance/native/issuer?ledgerId=' + f.ledgerId, 'capabilities'])
+    assert.deepEqual(calls, ['/api/v1/finance/native/context',
+      '/api/v1/finance/native/issuer?ledgerId=' + f.ledgerId, 'capabilities'])
   } finally { releaseIssuer() }
   const admitted = SettlementContextSchema.parse(await read)
   assert.deepEqual(admitted.actions, ['allocation.create'])

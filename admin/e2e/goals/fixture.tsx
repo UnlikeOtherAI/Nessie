@@ -32,7 +32,7 @@ const mentionRef = createRef<MentionInputHandle>()
 const client = {
   get: async (path: string) => {
     if (path.endsWith('/graph')) return null
-    if (path.startsWith('/api/outcome-jobs/')) return { id, title: 'Explain eclipses', outcome: 'Old objective',
+    if (path.startsWith('/api/v1/agents/outcome-jobs/')) return { id, title: 'Explain eclipses', outcome: 'Old objective',
       status: 'working', goal: goals.get(id), accessBlocks: [], artifacts: [], profileDetails: [],
       canSaveTeam: false, canFinish: false, canStop: true }
     return goals.get(path.split('/').at(-1)!)

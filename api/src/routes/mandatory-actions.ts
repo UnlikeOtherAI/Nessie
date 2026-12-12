@@ -33,7 +33,7 @@ async function standing(prisma: PrismaClient, actor: AuthorizedActionContext, re
 }
 
 export function registerMandatoryActionsRoutes(app: FastifyInstance, { prisma, requireActorContext }: RouteDeps) {
-  app.get('/api/mandatory-actions', async (request, reply) => {
+  app.get('/api/v1/integrations/mandatory-actions', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const who = await standing(prisma, actor, reply)
@@ -71,7 +71,7 @@ export function registerMandatoryActionsRoutes(app: FastifyInstance, { prisma, r
     return createApiResponse(pending)
   })
 
-  app.get('/api/apps/:id/mandatory-actions', async (request, reply) => {
+  app.get('/api/v1/integrations/apps/:id/mandatory-actions', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     const params = parseInput(appParams, request.params, reply, 'params')
     if (!actor || !params) return reply
@@ -90,7 +90,7 @@ export function registerMandatoryActionsRoutes(app: FastifyInstance, { prisma, r
     return createApiResponse({ manageTeam, manageOrganization, rules })
   })
 
-  app.put('/api/apps/:id/mandatory-actions', async (request, reply) => {
+  app.put('/api/v1/integrations/apps/:id/mandatory-actions', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(appParams, request.params, reply, 'params')

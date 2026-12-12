@@ -129,7 +129,7 @@ export const useMessageAttachments = (messageId: string | null): FeedAttachment[
       return
     }
     apiClient
-      .get(source ? source.listPath(messageId) : `/api/messages/${messageId}/attachments`, AttachmentRecordSchema.array())
+      .get(source ? source.listPath(messageId) : `/api/v1/knowledge/messages/${messageId}/attachments`, AttachmentRecordSchema.array())
       .then((records) => {
         if (cancelled) return
         setAttachments(source ? records.map((record) => ({

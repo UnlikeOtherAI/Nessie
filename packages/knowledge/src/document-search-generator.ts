@@ -90,7 +90,7 @@ export type DocumentSearchPage = {
 /**
  * One page of documents through the shared search, for a caller with its own
  * presentation: the same tokenizer, exact references, query vector and
- * admission as `GET /api/search`, and the admitted page behind each hit.
+ * admission as `GET /api/v1/messaging/search`, and the admitted page behind each hit.
  */
 export const searchDocumentsOnce = async (
   prisma: PrismaClient,

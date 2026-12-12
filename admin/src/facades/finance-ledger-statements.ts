@@ -7,7 +7,7 @@ import { useFinancePageAdmission, useFinancePageRead } from './finance-page-read
 import { readTeamContentContext, runInAdmittedTeamContent } from '../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../lib/uploads'
 
-const base = '/api/finance/general-ledger/reports'
+const base = '/api/v1/finance/general-ledger/reports'
 const suffix = ({ from, until, bookId, throughSequence }: FinanceLedgerStatementQuery) =>
   new URLSearchParams({ from, until, ...(bookId && throughSequence !== undefined && { bookId, throughSequence }) })
 

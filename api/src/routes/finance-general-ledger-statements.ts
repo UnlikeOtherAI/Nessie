@@ -10,7 +10,7 @@ import { readFinanceLedgerActivity, readFinanceLedgerStatement } from '../servic
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'
 
-const path = '/api/finance/general-ledger/reports'
+const path = '/api/v1/finance/general-ledger/reports'
 const view = [{ resourceType: 'finance_cash', action: 'view' }] as const
 const accountParams = z.object({ id: z.string().uuid() }).strict()
 const exportParams = z.object({ format: z.enum(['csv', 'json']) }).strict()

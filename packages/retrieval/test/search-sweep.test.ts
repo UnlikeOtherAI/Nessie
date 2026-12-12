@@ -51,8 +51,8 @@ test('no message search reads the english configuration or keeps its own SQL', (
 })
 
 test('the global message search route is gone and channel search admits before its limit', () => {
-  assert.deepEqual(offenders(/['"`]\/api\/messages\/search['"`]/), [])
-  assert.doesNotMatch(read('web/src/pages/api.tsx'), /\/api\/messages\/search/)
+  assert.deepEqual(offenders(/['"`]\/api\/v1\/messaging\/messages\/search['"`]/), [])
+  assert.doesNotMatch(read('web/src/pages/api.tsx'), /\/api\/v1\/messaging\/messages\/search/)
   const directory = read('api/src/services/channel-directory.ts')
   const search = directory.slice(directory.indexOf('export const searchChannelsForViewer'))
   assert.doesNotMatch(search, /readChannelForViewer\(/)

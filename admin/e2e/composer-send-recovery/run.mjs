@@ -146,7 +146,7 @@ try {
     acceptedCount: 0, acceptedMessages: {}, channelCreates: [], channelsByRecipients: {}, messageRequests: [],
   })))
 
-  await page.route('**/api/uploads', (route) => route.fulfill({ status: 201, json: { data: {
+  await page.route('**/api/v1/knowledge/uploads', (route) => route.fulfill({ status: 201, json: { data: {
     id: '80000000-0000-4000-8000-000000000001',
     organizationId: '10000000-0000-4000-8000-000000000001', hasThumbnail: false, filename: 'notes.txt', kind: 'file', mime: 'text/plain',
     sizeBytes: '9', createdAt: '2026-10-05T08:00:00.000Z',

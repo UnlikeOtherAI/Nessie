@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { isAdminActor } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
@@ -50,11 +51,11 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     ticketDisplayViewer(prisma, actorContext, deps.personDisplays)
 
   /** The chip in the ticket dialog: each trigger's newest work, and the last skip worth saying. */
-  app.get('/api/tasks/:taskId/work', async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId/work', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const task = await getTask(
       prisma,
       taskId,
@@ -80,11 +81,11 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     })))
   })
 
-  app.post('/api/tasks/:taskId/work/start/:triggerId', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/work/start/:triggerId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const origin = taskEventOriginFor(request)
-    const { taskId, triggerId } = request.params as { taskId: string; triggerId: string }
+    const { taskId, triggerId } = routeParams(request.params, 'taskId', 'triggerId')
     const organizationId = actorContext.tenant.organizationId
     const viewerUserId = actorContext.actor.actorId
     const teamId = selectedTeamIdOf(actorContext.tenant)
@@ -136,11 +137,11 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
    * can move the ticket and steer its work — asked live, with this request's
    * own role; anyone else who reads the ticket sees the reminder and no door.
    */
-  app.delete('/api/tasks/:taskId/work/reminders/:reminderId', async (request, reply) => {
+  app.delete('/api/v1/tasks/:taskId/work/reminders/:reminderId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    const { taskId, reminderId } = request.params as { taskId: string; reminderId: string }
+    const { taskId, reminderId } = routeParams(request.params, 'taskId', 'reminderId')
     const organizationId = actorContext.tenant.organizationId
     const task = await getTask(
       prisma,
@@ -181,11 +182,11 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
   })
 
   /** The board's column badges, card dots, and whether its column menu offers "Start work with an agent…". */
-  app.get('/api/projects/:projectId/boards/:boardId/ticket-work', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/boards/:boardId/ticket-work', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    const { projectId, boardId } = request.params as { projectId: string; boardId: string }
+    const { projectId, boardId } = routeParams(request.params, 'projectId', 'boardId')
     const project = await isProjectAccessibleToActor(actorContext, projectId)
       ? await prisma.project.findFirst({
           where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
@@ -210,11 +211,11 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
   })
 
   /** Whether a thread is a ticket's work thread, and whether the viewer may write in it. */
-  app.get('/api/threads/:threadId/ticket-work', async (request, reply) => {
+  app.get('/api/v1/tasks/threads/:threadId/ticket-work', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const gate = await loadTicketWorkThreadGate(prisma, {
       threadId,
       organizationId: actorContext.tenant.organizationId,

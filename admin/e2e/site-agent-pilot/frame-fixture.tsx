@@ -44,7 +44,7 @@ const FrameFixture = () => {
   const network = createApiClient({ baseUrl: location.origin,
     token: authenticated ? `frame-fixture-${fixtureAuth.teamId}` : null })
   const get: typeof network.get = (path, schema) =>
-    (path.startsWith('/api/site-agent/') || path.startsWith('/api/billing/')) ? network.get(path, schema)
+    (path.startsWith('/api/site-agent/') || path.startsWith('/api/v1/billing-platform/billing/')) ? network.get(path, schema)
     : Promise.resolve((path === '/api/auth/providers' ? [] : null) as never)
   const client = { ...network, get }
   return <AuthSessionContext.Provider value={session}>

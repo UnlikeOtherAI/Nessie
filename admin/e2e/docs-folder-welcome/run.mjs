@@ -23,7 +23,7 @@ try {
         { readOnly, projectDocuments: true })
       // Desktop also proves a populated folder gets useful next steps. Phone keeps its file list.
       if (width < 1024) state.listedPages.splice(2)
-      await context.route('**/api/knowledge-base/directory/pages/*', async route => {
+      await context.route('**/api/v1/knowledge/directory/pages/*', async route => {
         const id = new URL(route.request().url()).pathname.split('/').at(-1)
         const row = state.listedPages.find(page => page.id === id)
         assert.ok(row)
@@ -33,7 +33,7 @@ try {
             parentPath: [{ id: folderId, title: 'Hotel operations' }, { id: nestedId, title: 'Laundry' }] } } } })
       })
       const writes = []
-      await context.route('**/api/knowledge-base/spaces/*/files*', async route => {
+      await context.route('**/api/v1/knowledge/spaces/*/files*', async route => {
         const url = new URL(route.request().url())
         const filename = /filename="([^"]+)"/.exec(route.request().postData() ?? '')?.[1]
         writes.push({ parent: url.searchParams.get('parentPageId'), filename })
@@ -43,14 +43,14 @@ try {
         await route.fulfill({ json: { data: page } })
       })
       const imports = []
-      await context.route('**/api/knowledge-base/spaces/*/spreadsheets/import*', async route => {
+      await context.route('**/api/v1/knowledge/spaces/*/spreadsheets/import*', async route => {
         imports.push(new URL(route.request().url()).searchParams.get('parentPageId'))
         const page = { ...state.listedPages[0], id: `00000000-0000-4000-8000-${String(300 + imports.length).padStart(12, '0')}`,
           kind: 'spreadsheet', title: 'Imported table', parentPageId: nestedId, latestVersion: null, metadata: {} }
         state.listedPages.push(page)
         await route.fulfill({ json: { data: { page, warnings: [{ kind: 'chart', detail: 'A chart could not be imported.' }] } } })
       })
-      await context.route('**/api/knowledge-base/pages/*/spreadsheet', route => {
+      await context.route('**/api/v1/knowledge/pages/*/spreadsheet', route => {
         const pageId = new URL(route.request().url()).pathname.split('/').at(-2)
         return route.fulfill({ json: { data: { pageId, title: 'Imported table', revision: 1,
           engineVersion: '0.8.3', headSeq: 1, snapshot: { seq: 1, bytes: 'AQ==' }, batches: [], sheets: [],

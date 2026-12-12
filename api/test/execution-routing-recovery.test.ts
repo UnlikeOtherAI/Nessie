@@ -35,7 +35,7 @@ databaseTest('execution routes coalesce live requests and retry an unverified te
     organizationId: org.id, createdByActorId: actor.actor.actorId, createdByActorType: 'user',
     mode: 'container', provider: 'docker', name: 'Fixture template',
   } })
-  const response = await app.inject({ method: 'POST', url: '/api/execution-environment-instances',
+  const response = await app.inject({ method: 'POST', url: '/api/v1/executors/execution-environment-instances',
     payload: { templateId: template.id } })
   assert.equal(response.statusCode, 202, response.body)
   const id = response.json().data.id as string
@@ -74,7 +74,7 @@ databaseTest('execution routes coalesce live requests and retry an unverified te
     await prisma.executionEnvironmentInstance.update({ where: { id }, data: { status: 'ready', startedAt: new Date(Date.now() - 60_000),
       providerInstanceRef: 'synthetic-container', metadata: { runnerLabel: runner.label, dockerDaemonId: daemonId } } })
   }), 1)
-  const stop = () => app.inject({ method: 'POST', url: `/api/execution-environment-instances/${id}/terminate` })
+  const stop = () => app.inject({ method: 'POST', url: `/api/v1/executors/execution-environment-instances/${id}/terminate` })
   assert.equal((await stop()).statusCode, 202)
   const topic = 'execution.environment.terminate'
   assert.equal(await runClaim('other', topic), 0)

@@ -42,14 +42,14 @@ export const registerTelephoneProfileRoutes = (
     sendApiError(reply, 429, 'RATE_LIMITED', 'Too many requests')
     return false
   }
-  app.get('/api/voice/telephone/profile', async (request, reply) => {
+  app.get('/api/v1/comms/voice/telephone/profile', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     reply.header('cache-control', 'private, no-store')
     try { return createApiResponse(await readTelephoneProfile(deps, sms, actor)) }
     catch (error) { return profileError(reply, error) }
   })
-  app.post('/api/voice/telephone/profile/start', async (request, reply) => {
+  app.post('/api/v1/comms/voice/telephone/profile/start', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const body = parseInput(NumberBody, request.body, reply)
@@ -59,7 +59,7 @@ export const registerTelephoneProfileRoutes = (
     try { return createApiResponse(await startTelephoneVerification(deps, sms, actor, body.number)) }
     catch (error) { return profileError(reply, error) }
   })
-  app.post('/api/voice/telephone/profile', async (request, reply) => {
+  app.post('/api/v1/comms/voice/telephone/profile', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const body = parseInput(NumberBody, request.body, reply)
@@ -69,7 +69,7 @@ export const registerTelephoneProfileRoutes = (
       { action: 'set', number: body.number })) }
     catch (error) { return profileError(reply, error) }
   })
-  app.post('/api/voice/telephone/profile/verify', async (request, reply) => {
+  app.post('/api/v1/comms/voice/telephone/profile/verify', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const body = parseInput(CodeBody, request.body, reply)
@@ -80,7 +80,7 @@ export const registerTelephoneProfileRoutes = (
       { action: 'verify', ...body })) }
     catch (error) { return profileError(reply, error) }
   })
-  app.post('/api/voice/telephone/profile/visibility', async (request, reply) => {
+  app.post('/api/v1/comms/voice/telephone/profile/visibility', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const body = parseInput(VisibilityBody, request.body, reply)
@@ -90,7 +90,7 @@ export const registerTelephoneProfileRoutes = (
       { action: 'visibility', ...body })) }
     catch (error) { return profileError(reply, error) }
   })
-  app.delete('/api/voice/telephone/profile', async (request, reply) => {
+  app.delete('/api/v1/comms/voice/telephone/profile', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     reply.header('cache-control', 'private, no-store')

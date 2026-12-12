@@ -9,9 +9,9 @@ import type { RouteDeps } from './types.js'
 
 const Params = z.object({ executorId: z.string().uuid() }).strict()
 
-/** `POST /api/executors/:executorId/owner-confirmation` — the pairing owner restores a computer's owner proof. */
+/** `POST /api/v1/executors/:executorId/owner-confirmation` — the pairing owner restores a computer's owner proof. */
 export const registerExecutorOwnerConfirmationRoute = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.post('/api/executors/:executorId/owner-confirmation', async (request, reply) => {
+  app.post('/api/v1/executors/:executorId/owner-confirmation', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(Params, request.params, reply)

@@ -171,7 +171,7 @@ try {
   report('signed_in', { selectedTeamVerified: true })
 
   stage = 'installation_setup'
-  const loaded = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/site-agents'
+  const loaded = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/v1/comms/site-agents'
     && response.request().method() === 'GET').catch(() => null)
   await page.goto(`${origin}/admin/site-agents`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: labels('siteAgents', 'title') }).waitFor()

@@ -92,7 +92,7 @@ const journey = async (page, token, steps) => {
       throw error
     }
   }
-  const tables = async () => call('/api/tables', { token })
+  const tables = async () => call('/api/v1/tables', { token })
   await step('first-time', async () => {
     await page.goto(`${ADMIN_URL}/tables`)
     await see(page, "Keep your team's lists in tables")
@@ -119,7 +119,7 @@ const journey = async (page, token, steps) => {
   const more = listed.tables.find((table) => table.key === 'more_venues')
   await step('headingless-kept-first-row', async () => {
     assert.equal(more?.rowCount, 40, 'the first row of a file without headings is a row')
-    const first = await call(`/api/tables/${more.id}/query`, { method: 'POST', token, body: { version: '0',
+    const first = await call(`/api/v1/tables/${more.id}/query`, { method: 'POST', token, body: { version: '0',
       mode: 'records', from: 'more_venues', take: 1,
       where: { kind: 'predicate', field: 'column_1', op: 'eq', value: 'Venue 1001' } } })
     assert.equal(first.total, 1, 'Venue 1001, the file\'s first row, is in the table')
@@ -163,7 +163,7 @@ const journey = async (page, token, steps) => {
     await editor.fill('Quayside Rooms')
     await editor.press('Enter')
     await cell(page, 0, 0).getByText('Quayside Rooms').waitFor()
-    const read = await call(`/api/tables/${venues.id}/query`, { method: 'POST', token, body: { version: '0',
+    const read = await call(`/api/v1/tables/${venues.id}/query`, { method: 'POST', token, body: { version: '0',
       mode: 'records', from: 'venues', take: 5, where: { kind: 'predicate', field: 'name', op: 'eq',
         value: 'Quayside Rooms' } } })
     assert.equal(read.total, 1, 'the edit is in the database')

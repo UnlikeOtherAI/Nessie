@@ -62,9 +62,9 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
     if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
-    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+    if (url.pathname === '/api/v1/identity/themes') return jsonResponse({ themes: [], organizationDefault: null,
       teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
-    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
+    if (url.pathname === '/api/v1/identity/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
       return new Response(null, { status: 401 })
     }
@@ -173,9 +173,9 @@ test('a native SSO launch releases the login button after posting to the shell',
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
     if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
-    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+    if (url.pathname === '/api/v1/identity/themes') return jsonResponse({ themes: [], organizationDefault: null,
       teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
-    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
+    if (url.pathname === '/api/v1/identity/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
       return new Response(null, { status: 401 })
     }
@@ -267,9 +267,9 @@ test('expired and malformed native callbacks settle silently to login without a 
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
     if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
-    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+    if (url.pathname === '/api/v1/identity/themes') return jsonResponse({ themes: [], organizationDefault: null,
       teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
-    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
+    if (url.pathname === '/api/v1/identity/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
       return new Response(null, { status: 401 })
     }
@@ -416,9 +416,9 @@ test('a failed provider discovery explains the failure and lets the person retry
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
     if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
-    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+    if (url.pathname === '/api/v1/identity/themes') return jsonResponse({ themes: [], organizationDefault: null,
       teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
-    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
+    if (url.pathname === '/api/v1/identity/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
       return new Response(null, { status: 401 })
     }
@@ -516,9 +516,9 @@ test('cancelled native sign-in stays silent and a real failure renders once on n
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
     if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
-    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+    if (url.pathname === '/api/v1/identity/themes') return jsonResponse({ themes: [], organizationDefault: null,
       teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
-    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
+    if (url.pathname === '/api/v1/identity/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
       return new Response(null, { status: 401 })
     }
@@ -625,9 +625,9 @@ test('LoginPage omits notices for expired or signed-out sessions and keeps them 
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
     if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
-    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+    if (url.pathname === '/api/v1/identity/themes') return jsonResponse({ themes: [], organizationDefault: null,
       teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
-    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
+    if (url.pathname === '/api/v1/identity/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/providers') {
       return jsonResponse([{
         autoRedirect: false, enabled: true, label: 'Sign in with SSO', providerId: 'uoa', type: 'uoa',

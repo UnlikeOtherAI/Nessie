@@ -214,24 +214,24 @@ const hostedModel = { displayName: 'Fixture model', model: 'fixture-model', prov
 const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
-    if (path === '/api/agents?scope=all' || path === '/api/agents') return [agent]
-    if (path === `/api/agents/${agentId}`) {
+    if (path === '/api/v1/agents?scope=all' || path === '/api/v1/agents') return [agent]
+    if (path === `/api/v1/agents/${agentId}`) {
       if (detailMissing) throw new ApiClientError('Agent not found', 'AGENT_NOT_FOUND', 404)
       if (detailFailsOnce && detailReadFailures++ === 0) throw new Error('Fixture detail read failed once')
       return agent
     }
     // Generic activity status deliberately refuses built-in blueprints.
-    if (path === `/api/agents/${agentId}/status`) {
+    if (path === `/api/v1/agents/${agentId}/status`) {
       await new Promise(resolve => setTimeout(resolve, 1_500))
       throw new ApiClientError('Agent not found', 'AGENT_NOT_FOUND', 404)
     }
-    if (path === '/api/voice/telephone/models') return { protocolVersion: 'fixture', models: [], unavailable: [] }
-    if (path === `/api/agents/${agentId}/telephone-voice`) return {
+    if (path === '/api/v1/agents/voice/telephone/models') return { protocolVersion: 'fixture', models: [], unavailable: [] }
+    if (path === `/api/v1/agents/${agentId}/telephone-voice`) return {
       enabled: false, provider: null, model: null, voice: null,
     }
-    if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
-    if (path === '/api/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
-    if (path === `/api/agents/${agentId}/triggers`) return []
+    if (path.startsWith('/api/v1/workflows/settings/scoped?')) return { settings: [] }
+    if (path === '/api/v1/messaging/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
+    if (path === `/api/v1/workflows/agents/${agentId}/triggers`) return []
     if (path.includes('/model-funding')) return { current: null, version: null, canRevoke: false, options: [] }
     if (path.includes('/models?')) return [hostedModel]
     if (path.includes('/model-tiers?')) return { enabled: false, tiers: [] }
@@ -245,7 +245,7 @@ const client = {
       const id = path.split('/').at(-1)
       return store.todos.find((todo) => todo.id === id)
     }
-    if (/\/api\/todos\//.test(path)) {
+    if (/\/api\/v1\/agents\/todos\//.test(path)) {
       const id = path.split('/').at(-1)
       return store.todos.find((todo) => todo.id === id)
     }
@@ -253,7 +253,7 @@ const client = {
   },
   getPage: async (path: string) => {
     requests.push(`GET_PAGE ${path}`)
-    if (path.startsWith('/api/agents?')) return { data: [agent], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } }
+    if (path.startsWith('/api/v1/agents?')) return { data: [agent], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } }
     return responseList(path)
   },
   post: async (path: string, body: Record<string, unknown> = {}) => {

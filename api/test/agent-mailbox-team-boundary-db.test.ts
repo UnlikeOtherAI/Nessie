@@ -82,7 +82,7 @@ for (const role of ['admin', 'owner'] as const) {
       requireOrgAdmin: () => true,
     } as never)
     const call = (method: 'GET' | 'PATCH', agentId: string, payload?: object) =>
-      app.inject({ method, payload, url: `/api/agents/${agentId}/mailbox` })
+      app.inject({ method, payload, url: `/api/v1/comms/agents/${agentId}/mailbox` })
     const sameAsMissing = (refused: LightMyRequestResponse, missing: LightMyRequestResponse, what: string) => {
       assert.equal(refused.statusCode, 404, `${what} reached a Team A agent from Team B: ${refused.statusCode}`)
       assert.deepEqual(refused.json(), missing.json(), `${what}: a sibling team's agent answers as an unknown one`)

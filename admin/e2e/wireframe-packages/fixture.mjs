@@ -66,7 +66,7 @@ export const installWireframeFixture = async (context, state,
   await context.route('**/api/**', async (route, request) => {
     const path = new URL(request.url()).pathname
     const json = data => route.fulfill({ json: { data } })
-    if (path === `/api/knowledge-base/spaces/${spaceId}/pages` && request.method() === 'POST') {
+    if (path === `/api/v1/knowledge/spaces/${spaceId}/pages` && request.method() === 'POST') {
       const input = request.postDataJSON()
       if (input.kind !== 'package') throw new Error('Expected a package creation')
       state.content = parseDocumentPackage(input.body)
@@ -76,34 +76,34 @@ export const installWireframeFixture = async (context, state,
       for (const listing of state.listings) listing.push(state.page)
       return json(state.page)
     }
-    if (path === `/api/knowledge-base/pages/${documentId}`) return json(state.page)
-    if (path === `/api/knowledge-base/pages/${deniedSiblingId}/package/routes`) {
+    if (path === `/api/v1/knowledge/pages/${documentId}`) return json(state.page)
+    if (path === `/api/v1/knowledge/pages/${deniedSiblingId}/package/routes`) {
       return route.fulfill({ status: 403, json: { error: { code: 'POLICY_DENIED', message: 'Access denied' } } })
     }
-    if (path === `/api/knowledge-base/pages/${siblingId}/package/routes`) {
+    if (path === `/api/v1/knowledge/pages/${siblingId}/package/routes`) {
       state.siblingRouteReads++
       return json({ spaceId, parentPageId: state.sibling.parentPageId,
         routes: [{ id: 'sklad', file: 'content/pages/sklad.yaml' }] })
     }
-    if (path === `/api/knowledge-base/pages/${documentId}/package/routes`) {
+    if (path === `/api/v1/knowledge/pages/${documentId}/package/routes`) {
       return json({ spaceId, parentPageId: state.page.parentPageId,
         routes: [{ id: 'home', file: 'content/pages/home.yaml' }, { id: 'about', file: 'content/pages/about.yaml' }] })
     }
-    if (path === `/api/knowledge-base/pages/${siblingId}`) {
+    if (path === `/api/v1/knowledge/pages/${siblingId}`) {
       state.siblingBodyReads++
       return json(state.sibling)
     }
-    if (path === `/api/knowledge-base/directory/pages/${siblingId}`) return json({
+    if (path === `/api/v1/knowledge/directory/pages/${siblingId}`) return json({
       page: documentListing([state.sibling])[0], listInSpace: true, shared: null,
       home: { spaceId, spaceName: 'My Documents', rootKind: 'project', projectId,
         projectName: 'Hotel operations', ownerAgentId: null, parentPath: [] },
     })
-    if (path === `/api/knowledge-base/directory/pages/${documentId}`) return json({
+    if (path === `/api/v1/knowledge/directory/pages/${documentId}`) return json({
       page: documentListing([state.page])[0], listInSpace: true, shared: null,
       home: { spaceId, spaceName: 'My Documents', rootKind: 'project', projectId,
         projectName: 'Hotel operations', ownerAgentId: null, parentPath: [] },
     })
-    if (path === `/api/knowledge-base/pages/${documentId}/package` && request.method() === 'PATCH') {
+    if (path === `/api/v1/knowledge/pages/${documentId}/package` && request.method() === 'PATCH') {
       const delta = request.postDataJSON()
       if (state.conflictNext || delta.revision !== state.page.revision) {
         state.conflictNext = false
@@ -118,21 +118,21 @@ export const installWireframeFixture = async (context, state,
       await publishPackage(state)
       return
     }
-    if (path === `/api/knowledge-base/pages/${documentId}/design-conversation`) {
+    if (path === `/api/v1/knowledge/pages/${documentId}/design-conversation`) {
       return json({ agentId, channelId: ids.channel, threadId: ids.thread })
     }
-    if (path === `/api/channels/${ids.channel}`) return json(channelEntry)
-    if (path === '/api/channels') return json([channel])
-    if (path === '/api/agents' || path === '/api/agents/all') return json([agent])
-    if (path === `/api/agents/${agentId}/conversations`) return route.fulfill({
+    if (path === `/api/v1/messaging/channels/${ids.channel}`) return json(channelEntry)
+    if (path === '/api/v1/messaging/channels') return json([channel])
+    if (path === '/api/v1/agents' || path === '/api/v1/agents/all') return json([agent])
+    if (path === `/api/v1/agents/${agentId}/conversations`) return route.fulfill({
       json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } },
     })
-    if (path === `/api/threads/${ids.thread}/conversation`) return json({
+    if (path === `/api/v1/agents/threads/${ids.thread}/conversation`) return json({
       id: ids.thread, agentId, title: 'Website', titleIsDefault: false, isGeneral: false,
       channel, startedByUserId: ids.user, lastActivityAt: stamp, lastMessagePreview: null,
       unreadCount: 0, activeRun: null, lastRunOutcome: null, createdAt: stamp,
     })
-    if (path === `/api/threads/${ids.thread}/messages`) {
+    if (path === `/api/v1/messaging/threads/${ids.thread}/messages`) {
       if (request.method() === 'POST') {
         const input = request.postDataJSON()
         state.posts.push(input)
@@ -143,7 +143,7 @@ export const installWireframeFixture = async (context, state,
       }
       return json(state.messages)
     }
-    if (path === `/api/channels/${ids.channel}/members`) return json([])
+    if (path === `/api/v1/messaging/channels/${ids.channel}/members`) return json([])
     return route.fallback()
   })
   return { baseline, posts, fixture }

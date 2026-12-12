@@ -32,7 +32,7 @@ func reachCount(_ key: String, _ count: Int) -> String {
   return reachText(key + form, ["count": String(count)])
 }
 
-let reachRoot = "/api/comms/outreach"
+let reachRoot = "/api/v1/comms/outreach"
 let reachHome = "/comms/outreach"
 let reachBox = "/comms/outbox"
 let reachChannels = ["email", "sms", "whatsapp"]
@@ -48,7 +48,7 @@ struct ReachRights {
   }
 
   static func read(_ api: ChatAPI) async throws -> Self {
-    async let channels = api.get("/api/comms/endpoints")
+    async let channels = api.get("/api/v1/comms/endpoints")
     async let session = api.get("/api/auth/me")
     return try await Self(endpoints: channels["endpoints"].items,
       admin: session["user"]["roleIds"].items.contains { ["owner", "admin"].contains($0.text) })

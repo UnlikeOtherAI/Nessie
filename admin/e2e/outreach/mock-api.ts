@@ -34,7 +34,7 @@ export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', '
   'loading', 'failing'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
-const ROOT = '/api/comms/outreach'
+const ROOT = '/api/v1/comms/outreach'
 
 class Refusal extends Error {
   constructor(readonly status: number, readonly code: OutreachErrorCode | 'NOT_FOUND' | 'VALIDATION_ERROR') {
@@ -260,8 +260,8 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       row.submittedAt = NOW_ISO
       return { variant: row }
     }),
-    route('GET', /^\/api\/approvals\/[^/]+$/, () => approval),
-    route('POST', /^\/api\/approvals\/[^/]+\/resolve$/, ({ body }) => {
+    route('GET', /^\/api\/v1\/workflows\/approvals\/[^/]+$/, () => approval),
+    route('POST', /^\/api\/v1\/workflows\/approvals\/[^/]+\/resolve$/, ({ body }) => {
       const input = body as { resolution: string; outreachReview?: { expectedRevision: number } }
       const batch = replaceReview(find(BATCH.proposed))
       if (input.resolution === 'approved') {
@@ -275,13 +275,13 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       approval = { ...approval, status: input.resolution, resolution: input.resolution }
       return approval
     }),
-    route('GET', /^\/api\/comms\/endpoints$/, () => ({ availableMailboxes: [], endpoints: ENDPOINTS
+    route('GET', /^\/api\/v1\/comms\/endpoints$/, () => ({ availableMailboxes: [], endpoints: ENDPOINTS
       .filter((row) => new URLSearchParams(window.location.search).get('channels') !== 'none' || row.provider !== 'whatsapp')
       .map((row) => ({
       ...row, canManage: new URLSearchParams(window.location.search).get('role') !== 'reader',
     })) })),
-    route('GET', /^\/api\/comms\/contact-lists$/, () => ({ lists: LISTS })),
-    route('GET', /^\/api\/comms\/newsletter\/records\/([^/]+)$/, () => ({
+    route('GET', /^\/api\/v1\/comms\/contact-lists$/, () => ({ lists: LISTS })),
+    route('GET', /^\/api\/v1\/comms\/newsletter\/records\/([^/]+)$/, () => ({
       consent: { at: NOW_ISO, source: 'manual', state: 'confirmed' }, recent: [], skipped: [] })),
   ]
   const network = window.fetch.bind(window)

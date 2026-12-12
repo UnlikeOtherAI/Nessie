@@ -11,9 +11,9 @@ test('the selected supported language is forwarded without region guessing', () 
 })
 
 test('billing URLs preserve an existing query and append a single selected locale', () => {
-  assert.equal(billingApiUrl('/api/billing/credits', 'cs'), '/api/billing/credits?locale=cs')
+  assert.equal(billingApiUrl('/api/v1/billing-platform/billing/credits', 'cs'), '/api/v1/billing-platform/billing/credits?locale=cs')
   assert.equal(
-    billingApiUrl('/api/billing/credits/purchase-status?purchase_id=p%2F1', 'en-GB'),
-    '/api/billing/credits/purchase-status?purchase_id=p%2F1&locale=en-GB',
+    billingApiUrl('/api/v1/billing-platform/billing/credits/purchase-status?purchase_id=p%2F1', 'en-GB'),
+    '/api/v1/billing-platform/billing/credits/purchase-status?purchase_id=p%2F1&locale=en-GB',
   )
 })

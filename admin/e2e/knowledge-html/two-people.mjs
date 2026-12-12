@@ -43,8 +43,8 @@ export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, s
   const file = await uploadFileNode({ bytes: FILE, filename: 'launch.html', mime: 'text/html', spaceId,
     token: ownerToken })
   const latest = async () => {
-    const page = await call(`/api/knowledge-base/pages/${file.id}`, { token: ownerToken })
-    const response = await fetch(`${API_URL}/api/knowledge-base/pages/${file.id}/versions/${page.latestVersion.id}/download`,
+    const page = await call(`/api/v1/knowledge/pages/${file.id}`, { token: ownerToken })
+    const response = await fetch(`${API_URL}/api/v1/knowledge/pages/${file.id}/versions/${page.latestVersion.id}/download`,
       { headers: { authorization: `Bearer ${ownerToken}` } })
     return { ...page.latestVersion, text: await response.text() }
   }

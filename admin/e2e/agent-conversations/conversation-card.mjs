@@ -181,9 +181,9 @@ export const exerciseConversationCard = async ({
 
   // The other reader. The API is the boundary; the planted doorway proves the
   // card itself resolves per viewer rather than trusting what it was handed.
-  const outsiderRead = await api(`/api/threads/${reference.threadId}/conversation`, outsiderToken)
+  const outsiderRead = await api(`/api/v1/agents/threads/${reference.threadId}/conversation`, outsiderToken)
   assert.equal(outsiderRead.status, 404, 'the assistant’s DM conversation reads as absent to anyone else')
-  const ownerRead = await apiOk(`/api/threads/${reference.threadId}/conversation`, ownerToken)
+  const ownerRead = await apiOk(`/api/v1/agents/threads/${reference.threadId}/conversation`, ownerToken)
   assert.equal(ownerRead.title, title, 'and as itself to the person it belongs to')
   assert.equal(ownerRead.lastRunOutcome, 'completed', 'carrying the outcome the card shows')
   assert.equal(

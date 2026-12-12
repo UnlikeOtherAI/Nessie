@@ -173,7 +173,7 @@ dbTest('an editable ticket and a readable page give one link and one audit recor
     assert.deepEqual(w.announced[0], { event: 'task.activity', data: { taskId: w.taskA, projectId: w.projectId, changes: ['documents'] } })
     // Read back fresh through the app's own route.
     w.h.as(w.person)
-    const listed = await w.h.app.inject({ method: 'GET', url: `/api/knowledge-base/tasks/${w.taskA}/links` })
+    const listed = await w.h.app.inject({ method: 'GET', url: `/api/v1/knowledge/tasks/${w.taskA}/links` })
     assert.equal(listed.statusCode, 200, listed.body)
     const rows = listed.json().data as { pageId: string; page: { title: string } | null }[]
     assert.deepEqual(rows.map((entry) => [entry.pageId, entry.page?.title]), [[pageId, 'Release guide']])

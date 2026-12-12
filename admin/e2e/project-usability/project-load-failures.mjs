@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { openViewportContext } from '../navigation/lib/browser.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 
-const boardPath = (projectId) => `/api/projects/${projectId}/boards`
+const boardPath = (projectId) => `/api/v1/tasks/projects/${projectId}/boards`
 
 const serverFailure = (route) => route.fulfill({
   body: JSON.stringify({ error: { code: 'TEST_FAILURE', message: 'fixture failure' } }),
@@ -26,7 +26,7 @@ export const exerciseProjectLoadFailures = async ({
   sourceBoard,
   token,
 }) => {
-  const sourceTask = await api('/api/tasks', {
+  const sourceTask = await api('/api/v1/tasks', {
     body: { boardId: sourceBoard.id, projectId: project.id, title: `Load boundary ${runId}` },
     method: 'POST',
     token,
@@ -42,7 +42,7 @@ export const exerciseProjectLoadFailures = async ({
     if (
       failProjectDocs
       && route.request().method() === 'POST'
-      && request.pathname === `/api/knowledge-base/projects/${project.id}/documents`
+      && request.pathname === `/api/v1/knowledge/projects/${project.id}/documents`
     ) return serverFailure(route)
     if (request.pathname === boardPath(destinationProject.id)) {
       await destinationGate

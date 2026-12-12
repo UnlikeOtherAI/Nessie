@@ -44,9 +44,9 @@ export function createNativeDevFixture() {
   const respond = async (route, request) => {
     const { pathname, search } = new URL(request.url())
     const method = request.method()
-    const dev = pathname.startsWith('/api/dev/') || /^\/api\/executors\/[^/]+\/dev-(?:settings|pause)$/.test(pathname)
-    const executors = pathname === '/api/executors' || pathname.startsWith('/api/executor-sessions')
-      || (pathname.startsWith('/api/executors/') && pathname.endsWith('/monitor'))
+    const dev = pathname.startsWith('/api/v1/executors/dev/') || /^\/api\/v1\/executors\/[^/]+\/dev-(?:settings|pause)$/.test(pathname)
+    const executors = pathname === '/api/v1/executors' || pathname.startsWith('/api/v1/executors/executor-sessions')
+      || (pathname.startsWith('/api/v1/executors/') && pathname.endsWith('/monitor'))
     if ((dev || executors) && request.headers().authorization !== TOKEN) {
       return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHORIZED', message: 'Sign in again.' } } })
     }
@@ -59,12 +59,12 @@ export function createNativeDevFixture() {
       if (result !== undefined) return route.fulfill({ json: result })
       return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not found.' } } })
     }
-    if (pathname.startsWith('/api/executor-sessions/catalog')) return route.fulfill({ json: { data: { sections: [] } } })
-    if (pathname.startsWith('/api/executor-sessions')) return route.fulfill({ json: { data: [] } })
+    if (pathname.startsWith('/api/v1/executors/executor-sessions/catalog')) return route.fulfill({ json: { data: { sections: [] } } })
+    if (pathname.startsWith('/api/v1/executors/executor-sessions')) return route.fulfill({ json: { data: [] } })
     if (pathname.endsWith('/monitor')) {
       return route.fulfill({ json: { data: { online: false, stale: false, subscriptionsVisible: false, snapshot: null } } })
     }
-    if (pathname === '/api/executors') return route.fulfill({ json: { data: computers() } })
+    if (pathname === '/api/v1/executors') return route.fulfill({ json: { data: computers() } })
     return base.respond(route, request)
   }
   return { control, respond }

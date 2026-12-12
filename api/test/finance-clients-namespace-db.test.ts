@@ -67,7 +67,7 @@ dbTest('retrying a lost namespace transition recovers current metadata while Dee
   if (initial.state !== 'ready') return
   const payload = { expectedNamespaceId: initial.binding.namespaceId,
     endpoint: FINANCE_TEST_ENDPOINT, confirmed: true }
-  const send = () => f.app.inject({ method: 'POST', url: '/api/finance/clients/namespace-transition',
+  const send = () => f.app.inject({ method: 'POST', url: '/api/v1/finance/clients/namespace-transition',
     headers: { origin: 'https://app.example.test' }, payload })
   const committed = await send()
   assert.equal(committed.statusCode, 200)

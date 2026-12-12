@@ -18,7 +18,7 @@ export const ticketEvidenceJourney = async ({ page, fixture, adminUrl, take, pri
   }
   const saved = async action => {
     const response = page.waitForResponse(result => result.request().method() === 'PUT'
-      && new URL(result.url()).pathname === '/api/finance/drafts/' + fixtureDraftId)
+      && new URL(result.url()).pathname === '/api/v1/finance/drafts/' + fixtureDraftId)
     await action(); await response
     await page.getByText('Saved to Finance.', { exact: true }).waitFor()
   }

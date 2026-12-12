@@ -140,7 +140,7 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
 
   /** The route's rows, in the tool's summary shape. */
   const routeSummaries = async (seat: Seat, spaceId: string): Promise<Summary[]> => {
-    const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/spaces/${spaceId}/page-summaries`,
+    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/spaces/${spaceId}/page-summaries`,
       headers: { 'x-doc-list-seat': seat } })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json().data as Record<string, unknown>[]).map((page) => ({

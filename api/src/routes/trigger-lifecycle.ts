@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { isAdminActor } from '@nessie/schemas'
 
 import type { FastifyInstance } from 'fastify'
@@ -49,7 +50,7 @@ export const registerTriggerLifecycleRoutes = (
   // proves the same person is here, not that they intend a dormant automation to
   // start running again — and the epoch may have rotated because access was
   // withdrawn.
-  app.post('/api/triggers/:triggerId/reauthorize', async (request, reply) => {
+  app.post('/api/v1/workflows/triggers/:triggerId/reauthorize', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -59,7 +60,7 @@ export const registerTriggerLifecycleRoutes = (
       return reply
     }
 
-    const { triggerId } = request.params as { triggerId: string }
+    const { triggerId } = routeParams(request.params, 'triggerId')
     const operation = await admit(actorContext, triggerId)
     if (!operation) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
@@ -99,7 +100,7 @@ export const registerTriggerLifecycleRoutes = (
     return createApiResponse(AgentTriggerRecordSchema.parse(result.trigger))
   })
 
-  app.post('/api/triggers/:triggerId/pause', async (request, reply) => {
+  app.post('/api/v1/workflows/triggers/:triggerId/pause', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -109,7 +110,7 @@ export const registerTriggerLifecycleRoutes = (
       return reply
     }
 
-    const { triggerId } = request.params as { triggerId: string }
+    const { triggerId } = routeParams(request.params, 'triggerId')
     const operation = await admit(actorContext, triggerId)
     if (!operation) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
@@ -137,7 +138,7 @@ export const registerTriggerLifecycleRoutes = (
     return createApiResponse(AgentTriggerRecordSchema.parse(updated))
   })
 
-  app.post('/api/triggers/:triggerId/resume', async (request, reply) => {
+  app.post('/api/v1/workflows/triggers/:triggerId/resume', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -147,7 +148,7 @@ export const registerTriggerLifecycleRoutes = (
       return reply
     }
 
-    const { triggerId } = request.params as { triggerId: string }
+    const { triggerId } = routeParams(request.params, 'triggerId')
     const operation = await admit(actorContext, triggerId)
     if (!operation) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')

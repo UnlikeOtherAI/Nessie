@@ -14,12 +14,12 @@ struct DevMachinePage: View {
   @State private var pausePending = false
   @State private var pauseFailed = false
 
-  private var pausePath: String { "/api/executors/" + ClientsLink.segment(machineID) + "/dev-pause" }
+  private var pausePath: String { "/api/v1/executors/" + ClientsLink.segment(machineID) + "/dev-pause" }
 
   var body: some View {
     List {
       DevRead(
-        api: api, path: "/api/dev/machines", loadingKey: "machines.loading", errorKey: "machines.loadError",
+        api: api, path: "/api/v1/executors/dev/machines", loadingKey: "machines.loading", errorKey: "machines.loadError",
         revision: revision
       ) { data in
         if let machine = data["machines"].items.first(where: { $0.id == machineID }) {
@@ -144,7 +144,7 @@ struct DevMachineAvailability: View {
 
   private var settings: DevSettings { draft ?? confirmed ?? DevSettings(machine["settings"]) }
   private var disabled: Bool { !machine["viewer"]["canManage"].yes }
-  private var path: String { "/api/executors/" + ClientsLink.segment(machine.id) + "/dev-settings" }
+  private var path: String { "/api/v1/executors/" + ClientsLink.segment(machine.id) + "/dev-settings" }
 
   var body: some View {
     let settings = settings

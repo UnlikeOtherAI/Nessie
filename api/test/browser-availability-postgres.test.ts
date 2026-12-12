@@ -30,7 +30,7 @@ dbTest('member availability distinguishes provider, tariff, access and temporary
       minimum_seconds: 60, rounding_seconds: 60, valid_until: new Date(Date.now() + 3600_000).toISOString() }
   })
   const availability = async () => {
-    const response = await app.inject({ method: 'GET', url: '/api/browser-cloud/availability' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/executors/browser-cloud/availability' })
     assert.equal(response.statusCode, 200, response.body)
     return response.json().data
   }

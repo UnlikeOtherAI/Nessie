@@ -26,7 +26,7 @@ async function turn(key, actor, query, text) {
   write('r23-active.tmp', active)
   renameSync(join(root, 'r23-active.tmp'), join(root, 'r23-active.json'))
   const start = new Date()
-  const posted = await request(actor.token, '/api/threads/' + actor.threadId + '/messages', {
+  const posted = await request(actor.token, '/api/v1/messaging/threads/' + actor.threadId + '/messages', {
     content: text, clientMessageId: randomUUID(), agentMentions: [{ type: 'agent', agentId: actor.agentId }] })
   assert.equal(posted.message.content, text)
   write(key + '-start.json', { ...active, actorId: actor.actorId, agentId: actor.agentId, messageId: posted.message.id,

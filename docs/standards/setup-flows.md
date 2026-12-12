@@ -100,7 +100,7 @@ second home for any of them.
 4. **Remembered for the person, on every device.** The record is the
    personal-only setting `person.firstRun` (`@nessie/schemas`
    `person-first-run.ts`): each step's name and `done` or `later`, written
-   through `PUT /api/settings/scoped/person.firstRun` at `scope: 'user'`.
+   through `PUT /api/v1/workflows/settings/scoped/person.firstRun` at `scope: 'user'`.
    Nobody else writes it, an owner or a parent included. A person who leaves
    comes back to the first step they have neither finished nor put off; once
    every step is passed, opening the run again starts at the first step.
@@ -127,7 +127,7 @@ Google's and Microsoft's consent screens return through
 `GET /api/comms/connections/:provider/callback`, which lands on Settings ›
 Accounts by default (with `connected` or `error` in the address). A step that
 must come back to itself passes `returnTo` to
-`POST /api/comms/connections/:provider/start`: Setup's email step passes its
+`POST /api/v1/comms/connections/:provider/start`: Setup's email step passes its
 own address (`<origin>/<app folder>/family/setup/email`) and says "That account
 didn't connect" when the address comes back with `error`. Settings › Accounts
 passes nothing and keeps its behaviour.

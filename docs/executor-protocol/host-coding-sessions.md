@@ -648,7 +648,7 @@ page's **Sessions** tab (`ComputerSessionsTab`, filled by
 `useComputerPageData`), beside the sessions they may watch; the coding
 bridge's own status stays in Overview's Local apps (`ExecutorLocalMcpPanel`).
 It reads
-`GET /api/executors/:executorId/coding-sessions`, answered only to the people
+`GET /api/v1/executors/:executorId/coding-sessions`, answered only to the people
 who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
 
 - each entitled open session the machine's last report lists, a `closed` one left out:
@@ -693,7 +693,7 @@ Earlier and never counted as running, because counting it filled a machine's
 "running" with days-old Codex history. Only Working and Waiting count, on the
 computer's page and in the Computers list alike.
 
-Close posts `POST /api/executors/:executorId/coding-sessions/close {ownerKey,
+Close posts `POST /api/v1/executors/:executorId/coding-sessions/close {ownerKey,
 sessionId}`, the pair exactly as the list gave it. Anyone else who manages the
 machine — on a shared machine, everyone — is refused with
 `EXECUTOR_CODING_SESSIONS_OWNER_ONLY` (403), anyone

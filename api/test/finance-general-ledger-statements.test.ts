@@ -43,7 +43,7 @@ test('February statements for a posted general ledger', {
     parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true } as unknown as RouteDeps
   registerGeneralLedgerRoutes(app, deps)
-  const base = '/api/finance/general-ledger'
+  const base = '/api/v1/finance/general-ledger'
   const from = '2026-02-01', until = '2026-02-28'
   const period = new URLSearchParams({ from, until })
   const reports = base + '/reports'

@@ -131,7 +131,7 @@ export const useConnectedMailAccounts = (enabled = true) => {
   })
   return useApiQuery<ConnectedMailAccountRecord[]>({
     enabled,
-    queryFn: async (api) => ConnectedMailAccountRecordSchema.array().parse(await api.get('/api/mail/accounts')),
+    queryFn: async (api) => ConnectedMailAccountRecordSchema.array().parse(await api.get('/api/v1/comms/mail/accounts')),
     queryKey: connectedMailKeys.accounts(),
     refetchOnWindowFocus: true,
     staleTime: 0,
@@ -179,7 +179,7 @@ export const useConnectedMailThreads = (
     queryFn: async (api) => {
       if (!address) throw new Error(i18n.t('mailErrors.chooseMailbox', { ns: 'mailConnections' }))
       const path = withQueryParams(
-        `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads`,
+        `/api/v1/comms/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads`,
         {
           pageSize: input.pageSize,
           folder: address.folder || 'INBOX',
@@ -211,7 +211,7 @@ export const fetchConnectedMailConversation = async (
   return ConnectedMailConversationSchema.parse(
     await apiClient.get(
       withQueryParams(
-        `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}`,
+        `/api/v1/comms/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}`,
         { folder: address.folder },
       ),
     ),
@@ -245,7 +245,7 @@ export type MailboxSendActionStatus = {
 }
 
 const mailMutationUrl = ({ accountId, source }: MailAddress, suffix: string): string =>
-  `/api/mail/accounts/${source}/${encodeURIComponent(accountId)}${suffix}`
+  `/api/v1/comms/mail/accounts/${source}/${encodeURIComponent(accountId)}${suffix}`
 
 export const useConnectedMailDraft = (address: MailAddress | null) =>
   useApiMutation({
@@ -338,7 +338,7 @@ export const useConnectedMailUndo = (address: MailAddress | null) =>
     mutationFn: (api, target: string | { actionId?: string; draftId?: string }) => {
       if (typeof target !== 'string' && target.actionId) {
         return api.post<{ actionId?: string; state: string }>(
-          `/api/mail/send-actions/${encodeURIComponent(target.actionId)}/undo`,
+          `/api/v1/comms/mail/send-actions/${encodeURIComponent(target.actionId)}/undo`,
           {},
         )
       }
@@ -346,7 +346,7 @@ export const useConnectedMailUndo = (address: MailAddress | null) =>
       if (!address || address.source !== 'gmail' || !draftId) {
         throw new Error(i18n.t('mailErrors.undoUnavailable', { ns: 'mailConnections' }))
       }
-      return api.post<{ state: string }>(`/api/gmail/drafts/${encodeURIComponent(draftId)}/undo`, {})
+      return api.post<{ state: string }>(`/api/v1/comms/gmail/drafts/${encodeURIComponent(draftId)}/undo`, {})
     },
   })
 

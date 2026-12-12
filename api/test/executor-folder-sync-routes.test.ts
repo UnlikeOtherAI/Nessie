@@ -87,7 +87,7 @@ const auditCount = (prisma: PrismaClient, world: SyncWorld, action: string) =>
 
 dbTest('only the owner allows sync on their computer, as themselves, in its team', async () => {
   await withHarness(async ({ app, as, frames, member, prisma, world }) => {
-    const base = `/api/executors/${world.executorId}/folder-sync`
+    const base = `/api/v1/executors/${world.executorId}/folder-sync`
     const before = await app.inject({ method: 'GET', url: base })
     assert.equal(before.statusCode, 200, before.body)
     assert.equal(before.json().data.status, 'not_requested')
@@ -138,7 +138,7 @@ dbTest('only the owner allows sync on their computer, as themselves, in its team
 
 dbTest('an organisation owner sees the status but never a file name, and may turn sync off', async () => {
   await withHarness(async ({ app, as, prisma, world }) => {
-    const base = `/api/executors/${world.executorId}/folder-sync`
+    const base = `/api/v1/executors/${world.executorId}/folder-sync`
     await requestSync(prisma, world)
     // An admin release a native app still holds sends its retired choice; it is ignored.
     assert.equal((await post(app, `${base}/confirm`, { includeSensitive: false })).statusCode, 200)
@@ -188,17 +188,17 @@ dbTest('an organisation owner sees the status but never a file name, and may tur
     } }), 1)
 
     // The Documents doorway lists only the caller's own computers.
-    assert.deepEqual((await app.inject({ method: 'GET', url: '/api/executors/folder-sync' })).json().data,
+    assert.deepEqual((await app.inject({ method: 'GET', url: '/api/v1/executors/folder-sync' })).json().data,
       { computers: [] })
     as(world.owner)
-    const mine = (await app.inject({ method: 'GET', url: '/api/executors/folder-sync' })).json().data
+    const mine = (await app.inject({ method: 'GET', url: '/api/v1/executors/folder-sync' })).json().data
     assert.deepEqual(mine.computers, [{ executorId: world.executorId, name: 'Ondrej PC', status: 'disabled', openConflicts: 1 }])
   })
 })
 
 dbTest('the owner pauses, resumes, decides held deletes and resolves conflicts against what they saw', async () => {
   await withHarness(async ({ app, prisma, world }) => {
-    const base = `/api/executors/${world.executorId}/folder-sync`
+    const base = `/api/v1/executors/${world.executorId}/folder-sync`
     await requestSync(prisma, world)
     await post(app, `${base}/confirm`, {})
 

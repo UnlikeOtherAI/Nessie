@@ -217,7 +217,7 @@ export const transferAs = (
   payload: unknown,
 ) => app.inject({
   method: 'POST',
-  url: '/api/knowledge-base/transfers',
+  url: '/api/v1/knowledge/transfers',
   headers: { 'x-transfer-actor': actor },
   payload: payload as Record<string, unknown>,
 })

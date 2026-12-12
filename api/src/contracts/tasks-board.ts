@@ -79,7 +79,7 @@ export const SEARCH_TASKS_NARROWING_FILTERS = ['boardId', 'typeId', 'isEpic', 'p
  * dialog's epic pickers send filters, with or without text — an epic's
  * tickets are `parentTaskId=<epic>&includeArchived=true`, the epic picker
  * `boardId=&isEpic=true`, *Add existing* `boardId=&isEpic=false&parentTaskId=none`.
- * Text and filters always combine; ranked search with meaning is `GET /api/search`.
+ * Text and filters always combine; ranked search with meaning is `GET /api/v1/messaging/search`.
  * A request that names neither text nor a filter is refused.
  */
 export const SearchTasksQuerySchema = z.object({
@@ -116,7 +116,7 @@ export const ticketSearchFiltersOf = (query: SearchTasksQuery) => ({
 })
 
 /**
- * `GET /api/tasks?ids=` — exactly these tickets, comma-separated, as the viewer
+ * `GET /api/v1/tasks?ids=` — exactly these tickets, comma-separated, as the viewer
  * may read them. A chat ticket list reads back one page of its pointer this
  * way; a ticket the viewer may not read is left out, never refused as a whole.
  */

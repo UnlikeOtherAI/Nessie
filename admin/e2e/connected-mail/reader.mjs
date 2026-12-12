@@ -53,7 +53,7 @@ const fixtureFor = (source) => {
   const message = (threadId) => ({
     attachments: files.map((file, index) => ({ filename: file.filename, contentType: file.contentType,
       sizeBytes: file.bytes.length,
-      downloadPath: `/api/mail/accounts/${source}/${accountId}/threads/${threadId}/messages/message-1/attachments/${index}`,
+      downloadPath: `/api/v1/comms/mail/accounts/${source}/${accountId}/threads/${threadId}/messages/message-1/attachments/${index}`,
     })),
     blockedRemoteContent: threadId === 'thread-1', body: threadId === 'thread-1' ? html
       : 'Hi Casey,\n\nPlease review https://example.test/launch_(final).\nEmail hello@example.test with questions.\n\n  Thank you,\n  Alex',

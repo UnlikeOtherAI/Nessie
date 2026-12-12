@@ -36,7 +36,7 @@ export const WhatsAppConnectForm = ({ team, onBack, onConnected, audience: chose
   useEffect(() => {
     if (!audience) return
     let current = true
-    api.post('/api/comms/whatsapp/start', {}).then(raw => {
+    api.post('/api/v1/comms/whatsapp/start', {}).then(raw => {
       if (current) setAttempt(whatsAppSignup.start.parse(raw))
     }).catch(() => { if (current) setError('unavailable') })
     return () => { current = false }
@@ -60,7 +60,7 @@ export const WhatsAppConnectForm = ({ team, onBack, onConnected, audience: chose
       if (!result.success) return
       used = true
       setBusy(true)
-      api.post('/api/comms/whatsapp/preview', { attempt: attempt.attempt, ...result.data }).then(raw => {
+      api.post('/api/v1/comms/whatsapp/preview', { attempt: attempt.attempt, ...result.data }).then(raw => {
         if (current) setNumber(whatsAppSignup.number.parse(raw))
       }).catch(() => { if (current) setError('unavailable') }).finally(() => { if (current) setBusy(false) })
     }
@@ -75,7 +75,7 @@ export const WhatsAppConnectForm = ({ team, onBack, onConnected, audience: chose
     const value = pin.current?.value
     if (pin.current) pin.current.value = ''
     try {
-      const outcome = whatsAppSignup.completed.parse(await api.post('/api/comms/whatsapp/complete',
+      const outcome = whatsAppSignup.completed.parse(await api.post('/api/v1/comms/whatsapp/complete',
         { proof: number.proof, audience, ...(value ? { pin: value } : {}) }))
       await cache.invalidateQueries({ queryKey: customerCommsKeys.all })
       if (active.current) onConnected(outcome.endpointId)

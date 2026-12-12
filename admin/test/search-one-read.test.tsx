@@ -69,8 +69,8 @@ const { TopBarSearch } = await import('../src/layouts/admin-shell/TopBarSearch.j
 const { SearchPage } = await import('../src/pages/SearchPage.js')
 
 const OLD_ROUTES = [
-  '/api/users', '/api/agents', '/api/apps', '/api/channels/search', '/api/projects/search',
-  '/api/messages/search', '/api/tasks/search', '/api/knowledge-base/search', '/api/thoughts/search',
+  '/api/v1/identity/users', '/api/v1/agents', '/api/v1/integrations/apps', '/api/v1/messaging/channels/search', '/api/v1/tasks/projects/search',
+  '/api/v1/messaging/messages/search', '/api/v1/tasks/search', '/api/v1/knowledge/search', '/api/v1/agents/thoughts/search',
 ]
 
 const ticketHit = (id: string) => ({
@@ -117,7 +117,7 @@ const mount = async (initialEntry: string, element: React.ReactElement) => {
   const client = {
     get: async (path: string) => {
       calls.push(path)
-      return path.startsWith('/api/search') ? responseFor(path) : []
+      return path.startsWith('/api/v1/messaging/search') ? responseFor(path) : []
     },
   } as never
 
@@ -154,7 +154,7 @@ const mount = async (initialEntry: string, element: React.ReactElement) => {
   }
 }
 
-test('the top bar makes one /api/search read per settled query, asking local kinds only', async () => {
+test('the top bar makes one /api/v1/messaging/search read per settled query, asking local kinds only', async () => {
   const view = await mount('/channels', h(TopBarSearch))
   try {
     await view.until(() => Boolean(view.container.querySelector('.admin-topbar-search-input')), 'field rendered')
@@ -165,7 +165,7 @@ test('the top bar makes one /api/search read per settled query, asking local kin
     await view.settle()
     assert.equal(view.calls.length, 1, view.calls.join('\n'))
     const url = new URL(view.calls[0] ?? '', 'http://localhost:5455')
-    assert.equal(url.pathname, '/api/search')
+    assert.equal(url.pathname, '/api/v1/messaging/search')
     assert.equal(url.searchParams.get('query'), 'chec')
     assert.ok(url.searchParams.get('kinds')?.includes('ticket'))
     assert.ok(!url.searchParams.get('kinds')?.includes('mail_thread'))

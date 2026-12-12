@@ -146,16 +146,16 @@ const client = {
   delete: async () => ({ ok: true }),
   get: async (path: string) => {
     fixture.reads.push(path)
-    if (path === `/api/agents/${AGENT_ID}/docs`) {
+    if (path === `/api/v1/agents/${AGENT_ID}/docs`) {
       return { space: scenario === 'no-access' ? { canRead: false } : { canRead: true, id: uuid(7), name: 'Scout' } }
     }
     return []
   },
-  // What `GET /api/channels/:channelId/files` answers: a page newest first and a forward cursor.
+  // What `GET /api/v1/messaging/channels/:channelId/files` answers: a page newest first and a forward cursor.
   getPage: async (path: string) => {
     fixture.reads.push(path)
     const url = new URL(path, location.origin)
-    if (url.pathname !== `/api/channels/${CHANNEL_ID}/files`) return { data: [], meta: { hasMore: false } }
+    if (url.pathname !== `/api/v1/messaging/channels/${CHANNEL_ID}/files`) return { data: [], meta: { hasMore: false } }
     if (scenario === 'error' && fixture.failures === 0) {
       fixture.failures += 1
       throw new Error('The fixture refuses the first read')

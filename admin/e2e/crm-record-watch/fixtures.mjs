@@ -30,8 +30,8 @@ export const createWatchFixture = () => {
     setHealth: health => { watches.set(companyId, { ...current(), health }) },
     async respond(route, request) {
       const path = new URL(request.url()).pathname
-      const nativeRead = request.method() === 'GET' && (path.startsWith('/api/comms/crm-records/')
-        || path.startsWith('/api/comms/customers/') || path.endsWith('/catalog'))
+      const nativeRead = request.method() === 'GET' && (path.startsWith('/api/v1/comms/crm-records/')
+        || path.startsWith('/api/v1/comms/customers/') || path.endsWith('/catalog'))
       if (nativeRead && recordGate) await recordGate
       if (path.endsWith('/watch/targets')) return json(route, { agentIds: agentsAvailable ? [agentId] : [] })
       if (path.endsWith('/watch')) {
@@ -60,7 +60,7 @@ export const createWatchFixture = () => {
         }
         return json(route, { watch })
       }
-      if (path === '/api/agents') return json(route, agentsAvailable ? [{ id: agentId, name: 'Account watcher',
+      if (path === '/api/v1/agents') return json(route, agentsAvailable ? [{ id: agentId, name: 'Account watcher',
         organizationId: base.ids.organization, teamId: base.ids.team, agentKind: 'shared', visibility: 'team',
         role: 'Watch CRM updates', status: 'idle', lastActivityAt: '2026-11-04T12:00:00Z', todosEnabled: false,
         createdAt: '2026-11-04T12:00:00Z', updatedAt: '2026-11-04T12:00:00Z', channelIds: [],
@@ -68,7 +68,7 @@ export const createWatchFixture = () => {
       if (recordOutage && nativeRead)
         return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({
           error: { code: 'CRM_UNAVAILABLE', message: 'Record unavailable.' } }) })
-      if (request.method() === 'GET' && (path.startsWith('/api/comms/crm-records/')
+      if (request.method() === 'GET' && (path.startsWith('/api/v1/comms/crm-records/')
         || path.endsWith('/catalog'))) return base.respond({ fulfill: options => {
         const body = JSON.parse(options.body)
         if (body.data?.schema) Object.assign(body.data.schema, metadata)

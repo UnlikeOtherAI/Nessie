@@ -127,18 +127,18 @@ const get = async (path: string) => {
   fixture.reads.push(path)
   const url = new URL(path, location.origin)
   const route = url.pathname
-  if (route === `/api/agents/${subject.id}/triggers`) {
+  if (route === `/api/v1/workflows/agents/${subject.id}/triggers`) {
     // Before the split read, the panel asked for the whole list at once.
     return url.searchParams.get('state') === 'live' ? liveRows : everyRow
   }
-  if (route === `/api/agents/${subject.id}/triggers/activity`) {
+  if (route === `/api/v1/workflows/agents/${subject.id}/triggers/activity`) {
     return url.searchParams.get('state') === 'live' ? activity : [
       ...activity,
       ...doneRows.map((row) => ({ lastFinishedAt: row.trigger.lastFiredAt ?? null, lastOutcome: row.lastOutcome,
         running: [], triggerId: row.trigger.id })),
     ]
   }
-  if (/^\/api\/triggers\/[^/]+\/history$/.test(route)) {
+  if (/^\/api\/v1\/workflows\/triggers\/[^/]+\/history$/.test(route)) {
     const row = everyRow.find((entry) => route.includes(entry.id))
     return row?.lastFiredAt ? [{
       createdAt: row.lastFiredAt, id: `delivery-${row.id}`, payload: { scheduledFor: row.lastFiredAt },
@@ -149,29 +149,29 @@ const get = async (path: string) => {
     return { canAuthorize: false, canRevoke: false, eligible: false, revision: 0, status: 'not_private',
       usesChatgpt: false }
   }
-  if (route === '/api/triggers') return everyRow
-  if (route.startsWith('/api/triggers/')) return everyRow.find((entry) => route.endsWith(entry.id)) ?? []
-  if (route === '/api/agents') return [agent]
+  if (route === '/api/v1/workflows/triggers') return everyRow
+  if (route.startsWith('/api/v1/workflows/triggers/')) return everyRow.find((entry) => route.endsWith(entry.id)) ?? []
+  if (route === '/api/v1/agents') return [agent]
   return []
 }
 
 const client = {
   delete: async () => ({ ok: true }),
   get,
-  // What `GET /api/agents/:agentId/triggers/done` answers: a bounded page, newest first, with a total.
+  // What `GET /api/v1/workflows/agents/:agentId/triggers/done` answers: a bounded page, newest first, with a total.
   getPage: async (path: string) => {
     fixture.reads.push(path)
     const url = new URL(path, location.origin)
-    // What `GET /api/triggers?index=1` answers: On, Turned off and Error leave a
+    // What `GET /api/v1/workflows/triggers?index=1` answers: On, Turned off and Error leave a
     // done one-off out, and Done is a filter of its own.
-    if (url.pathname === '/api/triggers') {
+    if (url.pathname === '/api/v1/workflows/triggers') {
       const status = url.searchParams.get('status') ?? 'all'
       const rows = status === 'all' ? everyRow
         : status === 'done' ? everyRow.filter((row) => row.done)
           : everyRow.filter((row) => !row.done && row.status === status)
       return { data: rows, meta: { hasMore: false, total: rows.length } }
     }
-    if (url.pathname !== `/api/agents/${subject.id}/triggers/done`) {
+    if (url.pathname !== `/api/v1/workflows/agents/${subject.id}/triggers/done`) {
       const data = await get(path)
       return { data, meta: { hasMore: false } }
     }

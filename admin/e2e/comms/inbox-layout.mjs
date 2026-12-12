@@ -16,7 +16,7 @@ const SORT_KEY = 'nessie.admin.comms.inbox-sort'
 const assert = (value, message) => { if (!value) throw new Error(message) }
 
 const lastList = (fixture) => new URLSearchParams(fixture.calls
-  .filter((call) => call.method === 'GET' && call.pathname === '/api/comms/conversations').at(-1)?.search ?? '')
+  .filter((call) => call.method === 'GET' && call.pathname === '/api/v1/comms/conversations').at(-1)?.search ?? '')
 
 const openInbox = async (page, adminUrl, query = '') => {
   await page.goto(`${adminUrl}/comms/inbox${query}`, { waitUntil: 'domcontentloaded' })

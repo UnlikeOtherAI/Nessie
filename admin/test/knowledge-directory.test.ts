@@ -120,7 +120,7 @@ test('coalesced subscribers read one exact summary and discard replies after a t
   admitted(id(22))
   finish(new Response(JSON.stringify({ data: { ...result, page: { ...page, title: 'Forbidden late name' } } })))
   await one
-  assert.deepEqual(paths, [`http://localhost/api/knowledge-base/directory/pages/${page.id}`])
+  assert.deepEqual(paths, [`http://localhost/api/v1/knowledge/directory/pages/${page.id}`])
   assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.pageSummaries(id(2)))![0].title, page.title)
 }))
 
@@ -180,8 +180,8 @@ test('space denial rechecks only loaded pages and retains independently granted 
   })
   const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
   await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-space', id: page.spaceId })
-  assert.deepEqual(paths, [`http://localhost/api/knowledge-base/directory/spaces/${page.spaceId}`,
-    `http://localhost/api/knowledge-base/directory/pages/${page.id}`])
+  assert.deepEqual(paths, [`http://localhost/api/v1/knowledge/directory/spaces/${page.spaceId}`,
+    `http://localhost/api/v1/knowledge/directory/pages/${page.id}`])
   assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.sharedSubtree(page.spaceId, page.id))?.[0].id, page.id)
   assert.equal(cache.getQueryData<{ latestVersion: { body: string } }>(knowledgeKeys.page(page.id))?.latestVersion.body,
     'Independently shared body')
@@ -200,8 +200,8 @@ test('revoking a shared folder retires the already loaded descendant body and re
   })
   const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
   await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
-  assert.deepEqual(paths, [`http://localhost/api/knowledge-base/directory/pages/${page.id}`,
-    `http://localhost/api/knowledge-base/directory/pages/${child.id}`])
+  assert.deepEqual(paths, [`http://localhost/api/v1/knowledge/directory/pages/${page.id}`,
+    `http://localhost/api/v1/knowledge/directory/pages/${child.id}`])
   assert.equal(cache.getQueryData(knowledgeKeys.page(child.id)),null)
   assert.deepEqual(cache.getQueryData(knowledgeKeys.sharedSubtree(page.spaceId, page.id)),[])
 }))
@@ -242,7 +242,7 @@ test('a delayed committed writer result reads current metadata without reloading
   const delayed = { ...page, title: 'Delayed HTTP writer title' }
   await refreshWrittenKnowledgePage(cache, api, delayed)
   assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.pageSummaries(page.spaceId))?.[0].title,'Newer remote title')
-  assert.deepEqual(paths,[`http://localhost/api/knowledge-base/directory/pages/${page.id}`])
+  assert.deepEqual(paths,[`http://localhost/api/v1/knowledge/directory/pages/${page.id}`])
   assert.equal(cache.getQueryState(knowledgeKeys.pageSummaries(page.spaceId))?.isInvalidated,false)
   assert.equal(cache.getQueryState(knowledgeKeys.page(page.id))?.isInvalidated,false)
 }))

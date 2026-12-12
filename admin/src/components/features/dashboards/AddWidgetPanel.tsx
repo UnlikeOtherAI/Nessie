@@ -186,7 +186,7 @@ export const AddWidgetPanel = ({
       sourceId,
       ...spec.build({ columns, presentation, primary, secondary, sourceId, statIcon }),
     }
-    await client.post(`/api/dashboards/${dashboardId}/widgets`, definition)
+    await client.post(`/api/v1/integrations/dashboards/${dashboardId}/widgets`, definition)
     onAdded()
     onClose()
   }, [client, columns, dashboardId, kind, onAdded, onClose, primary, secondary, sourceId, spec, statIcon, title, tone])

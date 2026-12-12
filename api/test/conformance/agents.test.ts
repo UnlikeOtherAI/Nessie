@@ -31,25 +31,25 @@ const seedAgent = (store: TenantStore) => {
   ])
 }
 
-test('GET /api/agents never lists another org\'s agents', async () => {
+test('GET /api/v1/agents never lists another org\'s agents', async () => {
   const store = new TenantStore()
   seedAgent(store)
   const app = makeApp(registerAgentRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/agents' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/agents' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual((res.json() as { data: unknown[] }).data, [])
   await app.close()
 })
 
-test('PUT /api/agents/:id rejects updating another org\'s agent', async () => {
+test('PUT /api/v1/agents/:id rejects updating another org\'s agent', async () => {
   const store = new TenantStore()
   const rows = seedAgent(store)
   const app = makeApp(registerAgentRoutes, store, foreignOwner())
 
   const res = await app.inject({
     method: 'PUT',
-    url: `/api/agents/${IDS.agentA}`,
+    url: `/api/v1/agents/${IDS.agentA}`,
     payload: { name: 'hijacked' },
   })
   assert.equal(res.statusCode, 404)
@@ -57,14 +57,14 @@ test('PUT /api/agents/:id rejects updating another org\'s agent', async () => {
   await app.close()
 })
 
-test('POST /api/agents/:id/bindings rejects binding to another org\'s channel', async () => {
+test('POST /api/v1/agents/:id/bindings rejects binding to another org\'s channel', async () => {
   const store = new TenantStore()
   seedAgent(store)
   const app = makeApp(registerAgentRoutes, store, foreignOwner())
 
   const res = await app.inject({
     method: 'POST',
-    url: `/api/agents/${IDS.agentA}/bindings`,
+    url: `/api/v1/agents/${IDS.agentA}/bindings`,
     payload: { channelId: IDS.channelA },
   })
   // The orgA channel is invisible to orgB, so the bind never reaches policy.
@@ -73,12 +73,12 @@ test('POST /api/agents/:id/bindings rejects binding to another org\'s channel', 
   await app.close()
 })
 
-test('GET /api/agents/:id/status 404s on another org\'s agent', async () => {
+test('GET /api/v1/agents/:id/status 404s on another org\'s agent', async () => {
   const store = new TenantStore()
   seedAgent(store)
   const app = makeApp(registerAgentRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: `/api/agents/${IDS.agentA}/status` })
+  const res = await app.inject({ method: 'GET', url: `/api/v1/agents/${IDS.agentA}/status` })
   assert.equal(res.statusCode, 404)
   await app.close()
 })

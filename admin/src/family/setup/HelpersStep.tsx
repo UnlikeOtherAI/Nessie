@@ -21,7 +21,7 @@ type Offer = { key: FamilyRecruitKey; recruit: NessieRecruitSummary }
  * Your family's helpers (mockups/e-onboarding.html, "Pick your first helpers"),
  * for the parent who made the family: the helpers suggested by what they told
  * the family website, each with what it will be able to do. Add hires it
- * through the shelf's own hire (`POST /api/recruits/:key/hire`) and grants
+ * through the shelf's own hire (`POST /api/v1/agents/recruits/:key/hire`) and grants
  * exactly the access the parent left switched on. Using the web (`browser`)
  * starts switched off, and a parent can allow it later on the helper's card.
  */

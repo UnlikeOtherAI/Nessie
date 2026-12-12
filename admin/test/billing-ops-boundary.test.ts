@@ -11,7 +11,7 @@ test('customer credits page cannot import Nessie operational billing logic', () 
   const source = readSource('../src/pages/TokenUsagePage.tsx')
 
   assert.match(source, /UoaOrganisationBillingOverview/)
-  assert.doesNotMatch(source, /\/api\/ledger\//)
+  assert.doesNotMatch(source, /\/api\/v1\/billing-platform\/ledger\//)
   assert.doesNotMatch(source, /BudgetManager/)
   assert.doesNotMatch(source, /PricingManager/)
   assert.doesNotMatch(source, /Estimated Cost/)
@@ -36,16 +36,16 @@ test('customer credit limits and private operational telemetry retain separate g
     pricing: pages.pricing, telemetry: pages.telemetry,
   })) {
     assert.match(source, /<SuperAdminGate>/, `${name} is instance-operator-gated`)
-    assert.doesNotMatch(source, /\/api\/billing\//, `${name} reads no billing projection`)
+    assert.doesNotMatch(source, /\/api\/v1\/billing-platform\/billing\//, `${name} reads no billing projection`)
     assert.doesNotMatch(source, /UoaBilling/, `${name} renders no billing panel`)
   }
   assert.match(pages.usage, /CreditBudgetsSection/)
   assert.match(pages.usage, /StorageQuotasSection/)
   assert.match(pages.usage, /isSuperAdmin \? <LocalUsageSection/)
   assert.doesNotMatch(pages.usage, /TelemetrySections|PricingDialog/)
-  assert.match(facade, /\/api\/ledger\/usage/)
-  assert.match(facade, /\/api\/ledger\/tokens\/summary/)
-  assert.doesNotMatch(facade, /\/api\/billing\//)
+  assert.match(facade, /\/api\/v1\/billing-platform\/ledger\/usage/)
+  assert.match(facade, /\/api\/v1\/billing-platform\/ledger\/tokens\/summary/)
+  assert.doesNotMatch(facade, /\/api\/v1\/billing-platform\/billing\//)
 
   assert.match(router, /path: '\/admin\/usage', element: lazyElement\(UsagePage/)
   assert.match(router, /path: '\/admin\/advanced\/telemetry', element: lazyElement\(TelemetryPage/)

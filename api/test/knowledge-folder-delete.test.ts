@@ -65,7 +65,7 @@ dbTest('a folder made inside a folder, deleted, takes its contents and their fil
 
   const create = async (payload: Record<string, unknown>) => {
     const response = await app.inject({
-      method: 'POST', url: `/api/knowledge-base/spaces/${personal.spaceId}/pages`, payload,
+      method: 'POST', url: `/api/v1/knowledge/spaces/${personal.spaceId}/pages`, payload,
     })
     assert.equal(response.statusCode, 201, response.body)
     return (response.json() as { data: { id: string; parentPageId: string | null } }).data
@@ -80,7 +80,7 @@ dbTest('a folder made inside a folder, deleted, takes its contents and their fil
   const moved = await create({ title: 'Removed from the folder before delete', parentPageId: inner.id })
   beforeArchive = async () => { await provider.movePage({ organizationId, pageId: moved.id, parentPageId: null }) }
   failPage = lease.id
-  const removed = await app.inject({ method: 'DELETE', url: `/api/knowledge-base/pages/${outer.id}` })
+  const removed = await app.inject({ method: 'DELETE', url: `/api/v1/knowledge/pages/${outer.id}` })
   assert.equal(removed.statusCode, 200, removed.body)
 
   assert.deepEqual(new Set(purged), new Set([outer.id, inner.id]))
@@ -92,7 +92,7 @@ dbTest('a folder made inside a folder, deleted, takes its contents and their fil
   })
   assert.deepEqual(new Set(purged), new Set([outer.id, inner.id, lease.id]))
   assert.ok(!purged.includes(moved.id))
-  const listed = await app.inject({ method: 'GET', url: `/api/knowledge-base/spaces/${personal.spaceId}/pages` })
+  const listed = await app.inject({ method: 'GET', url: `/api/v1/knowledge/spaces/${personal.spaceId}/pages` })
   assert.equal(listed.statusCode, 200, listed.body)
   const ids = (listed.json() as { data: { id: string }[] }).data.map((page) => page.id)
   assert.ok(ids.includes(beside.id))

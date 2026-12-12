@@ -36,8 +36,8 @@ const assertLinkedError = async (field) => {
 const noMutation = async (page) => {
   if (baseline) return
   assert.deepEqual(await page.evaluate(() => window.formValidationFixture.calls
-    .filter((call) => !['/api/organization/automatic-membership', '/api/voice/telephone/profile',
-      '/api/voice/telephone/calls', '/api/statuses'].includes(call.path))), [])
+    .filter((call) => !['/api/v1/identity/organization/automatic-membership', '/api/v1/comms/voice/telephone/profile',
+      '/api/v1/comms/voice/telephone/calls', '/api/v1/identity/statuses'].includes(call.path))), [])
 }
 
 try {

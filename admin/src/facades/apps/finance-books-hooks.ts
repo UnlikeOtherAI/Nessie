@@ -11,7 +11,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { runInAdmittedTeamContent } from '../../lib/team-content-context'
 
-export const booksPath = (connectionId: string) => '/api/finance/books/connections/' + encodeURIComponent(connectionId)
+export const booksPath = (connectionId: string) => '/api/v1/finance/books/connections/' + encodeURIComponent(connectionId)
 export const booksErrorKey = (error: unknown): string => {
   const code = error instanceof ApiClientError ? error.code : ''
   const reasons: Record<string, string> = {

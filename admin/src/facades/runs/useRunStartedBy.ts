@@ -21,7 +21,7 @@ export const useRunStartedBy = (runId: string) => {
   const scope = useTeamContentContext()
   return useQuery({
     queryKey: runKeys.startedBy(scope.generation, runId),
-    queryFn: async () => StartedBy.parse(await api.get(`/api/runs/${runId}/started-by`)),
+    queryFn: async () => StartedBy.parse(await api.get(`/api/v1/agents/runs/${runId}/started-by`)),
     gcTime: 0,
     retry: false,
   })

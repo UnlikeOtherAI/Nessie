@@ -38,21 +38,21 @@ for (const scenario of ['existing', 'new-in-cached-home', 'refused-refresh'] as 
     }
     let reads = 0
     const get: ApiClient['get'] = async <T,>(path: string): Promise<T> => {
-      if (path.startsWith('/api/knowledge-base/spaces?')) return [space] as T
-      if (path === `/api/knowledge-base/spaces/${spaceId}`) return space as T
-      if (path === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) {
+      if (path.startsWith('/api/v1/knowledge/spaces?')) return [space] as T
+      if (path === `/api/v1/knowledge/spaces/${spaceId}`) return space as T
+      if (path === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) {
         reads += 1
         if (scenario === 'refused-refresh') throw new Error('403: document access refused')
         return [page] as T
       }
-      if (path === `/api/knowledge-base/pages/${pageId}`) return page as T
+      if (path === `/api/v1/knowledge/pages/${pageId}`) return page as T
       throw new Error(`Unexpected GET ${path}`)
     }
     const unavailable = async () => { throw new Error('Unexpected write') }
     const api = { get, getPage: async <T,>(path: string) => ({ data: await get<T>(path),
       meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } }),
       post: async <T,>(path: string): Promise<T> => {
-        assert.equal(path, '/api/knowledge-base/my-docs')
+        assert.equal(path, '/api/v1/knowledge/my-docs')
         return { spaceId } as T
       }, patch: unavailable, put: unavailable, delete: unavailable } as ApiClient
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 300_000 } } })

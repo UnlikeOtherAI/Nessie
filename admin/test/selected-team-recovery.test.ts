@@ -36,7 +36,7 @@ for (const changeTeam of [true, false]) {
           return token
         },
       })
-      const pending = createApiClient('B-token', undefined, admission).post('/api/tasks', { title: 'Product write' })
+      const pending = createApiClient('B-token', undefined, admission).post('/api/v1/tasks', { title: 'Product write' })
       if (changeTeam) {
         await assert.rejects(pending, { name: 'AbortError' })
         assert.equal(context.signal.aborted, true)

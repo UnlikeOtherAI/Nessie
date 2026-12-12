@@ -43,11 +43,11 @@ export const StorageQuotasSection = ({ scopeKey }: { scopeKey: string }) => {
   const [invalid, setInvalid] = useState<string | null>(null)
   const queryKey = usageKeys.storageQuotas(scopeKey)
   const quotas = useQuery<QuotaList>({ queryKey,
-    queryFn: () => api.get('/api/storage/quotas'), retry: false })
+    queryFn: () => api.get('/api/v1/billing-platform/storage/quotas'), retry: false })
 
   const autosave = useAutosave<Record<string, { limitBytes: string | null; quota: Quota }>>(async (patch) => {
     for (const { limitBytes, quota } of Object.values(patch)) {
-      await api.put('/api/storage/quotas', {
+      await api.put('/api/v1/billing-platform/storage/quotas', {
         scopeType: quota.scopeType,
         ...(quota.scopeType === 'project' ? { scopeId: quota.scopeId } : {}),
         limitBytes,

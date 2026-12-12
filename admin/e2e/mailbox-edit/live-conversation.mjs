@@ -188,10 +188,10 @@ const takeAsPrivateMailbox = async (page, address) => {
 const exercise = async ({ browser, prisma, seed }) => {
   const me = await call('/api/auth/me', { token: seed.token })
   const scope = { organizationId: me.context.organizationId, teamId: seed.team.id, userId: me.user.id }
-  await call('/api/personal-assistant/bootstrap', { body: {}, method: 'POST', token: seed.token }).catch((error) => {
+  await call('/api/v1/messaging/personal-assistant/bootstrap', { body: {}, method: 'POST', token: seed.token }).catch((error) => {
     if (!String(error.message).includes('AGENT_AVATAR_GENERATION_UNAVAILABLE')) throw error
   })
-  const assistant = await call('/api/personal-assistant', { token: seed.token })
+  const assistant = await call('/api/v1/messaging/personal-assistant', { token: seed.token })
   const clients = await seedClientsAddress(prisma, scope)
   const privateMailbox = () => prisma.mailboxConnection.findFirst({
     include: { agentAccess: { select: { agentId: true } } },

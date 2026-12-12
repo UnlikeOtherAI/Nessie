@@ -69,28 +69,28 @@ final class ConversationController: ObservableObject {
 
   private func readConversation(_ context: ConversationContext) async -> ChatValue? {
     guard !context.thread.isEmpty, context.thread != context.channel["defaultThreadId"].text else { return nil }
-    return await read("/api/threads/" + context.thread + "/conversation")
+    return await read("/api/v1/agents/threads/" + context.thread + "/conversation")
   }
 
   private func readMemberCount(_ context: ConversationContext) async -> Int? {
     guard !context.isAssistant else { return nil }
-    return await read("/api/channels/" + context.channel.id + "/members")?.items.count
+    return await read("/api/v1/messaging/channels/" + context.channel.id + "/members")?.items.count
   }
 
   private func readReminders(_ context: ConversationContext) async -> Bool {
     guard context.canOpenDetails, !context.thread.isEmpty,
-      let list = await read("/api/threads/" + context.thread + "/reminders")
+      let list = await read("/api/v1/messaging/threads/" + context.thread + "/reminders")
     else { return false }
     return !list["reminders"].items.isEmpty || !list["nextCursor"].text.isEmpty
   }
 
   private func readVoice(_ context: ConversationContext) async -> Bool {
     guard context.isAssistant || context.agent != nil, !context.thread.isEmpty else { return false }
-    return await read("/api/voice/capability")?["available"].yes ?? false
+    return await read("/api/v1/messaging/voice/capability")?["available"].yes ?? false
   }
 
   private func readCall(_ context: ConversationContext) async -> ConversationCall? {
-    guard !context.isAssistant, let value = await read("/api/channels/" + context.channel.id + "/call")
+    guard !context.isAssistant, let value = await read("/api/v1/messaging/channels/" + context.channel.id + "/call")
     else { return nil }
     return ConversationCall(value, me: context.userID)
   }
@@ -152,18 +152,18 @@ final class ConversationController: ObservableObject {
   }
 
   private func join(_ context: ConversationContext) async throws {
-    try await api.get("/api/channels/" + context.channel.id + "/join", "POST", [:])
+    try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/join", "POST", [:])
     await refreshChannel(context.channel.id)
   }
 
   private func mute(_ context: ConversationContext) async throws {
     try await api.get(
-      "/api/channels/" + context.channel.id + "/notifications", "PATCH", ["muted": !context.isMuted])
+      "/api/v1/messaging/channels/" + context.channel.id + "/notifications", "PATCH", ["muted": !context.isMuted])
     await refreshChannel(context.channel.id)
   }
 
   private func archive(_ context: ConversationContext, archived: Bool) async throws {
-    let updated = try await api.get("/api/channels/" + context.channel.id + (archived ? "/archive" : "/unarchive"), "POST", [:])
+    let updated = try await api.get("/api/v1/messaging/channels/" + context.channel.id + (archived ? "/archive" : "/unarchive"), "POST", [:])
     if !updated.id.isEmpty {
       channelChanged(updated)
       NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
@@ -175,15 +175,15 @@ final class ConversationController: ObservableObject {
 
   /// A person may always remove themselves from a channel they are in; the server holds that rule.
   private func leave(_ context: ConversationContext) async throws {
-    try await api.get("/api/channels/" + context.channel.id + "/members/" + context.userID, "DELETE")
+    try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/members/" + context.userID, "DELETE")
     navigate("/channels")
   }
 
   private func rename(_ context: ConversationContext) async throws {
     let title = renameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !title.isEmpty, title.count <= 80, title != extras.conversation?["title"].text else { return }
-    try await api.get("/api/threads/" + context.thread, "PATCH", ["title": title])
-    if let record = await read("/api/threads/" + context.thread + "/conversation") { extras.conversation = record }
+    try await api.get("/api/v1/agents/threads/" + context.thread, "PATCH", ["title": title])
+    if let record = await read("/api/v1/agents/threads/" + context.thread + "/conversation") { extras.conversation = record }
   }
 
   private func call(_ context: ConversationContext) async throws {
@@ -198,7 +198,7 @@ final class ConversationController: ObservableObject {
     guard (extras.memberCount ?? 0) >= 2, extras.call == nil, !extras.callStarting else { return }
     extras.callStarting = true
     defer { extras.callStarting = false }
-    let record = try await api.get("/api/channels/" + context.channel.id + "/call", "POST", [:])
+    let record = try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "POST", [:])
     extras.call = ConversationCall(record, me: context.userID)
     if let url = extras.call?.url { prompt = .callStarted(url) }
   }
@@ -206,21 +206,21 @@ final class ConversationController: ObservableObject {
   private func endCall(_ context: ConversationContext) async throws {
     guard let call = extras.call, call.startedByMe else { return }
     if call.status == "ringing" {
-      try await api.get("/api/calls/" + call.id + "/cancel", "POST", [:])
+      try await api.get("/api/v1/messaging/calls/" + call.id + "/cancel", "POST", [:])
     } else {
-      try await api.get("/api/channels/" + context.channel.id + "/call", "DELETE")
+      try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "DELETE")
     }
     extras.call = await readCall(context)
   }
 
   /// The channel's record as the server holds it after a change, so the bar shows what is true.
   private func refreshChannel(_ id: String) async {
-    if let detail = await read("/api/channels/" + id), !detail["channel"].id.isEmpty {
+    if let detail = await read("/api/v1/messaging/channels/" + id), !detail["channel"].id.isEmpty {
       channelChanged(detail["channel"])
       await load()
       return
     }
-    guard let list = await read("/api/channels"), let fresh = list.items.first(where: { $0.id == id }) else { return }
+    guard let list = await read("/api/v1/messaging/channels"), let fresh = list.items.first(where: { $0.id == id }) else { return }
     channelChanged(fresh)
     await load()
   }

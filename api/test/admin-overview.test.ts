@@ -257,7 +257,7 @@ test('an organisation administrator is told how many invitations are waiting, an
         { data: [invitation('d')], meta: { hasMore: false } },
       ],
     })
-    const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 200)
     const body = res.json() as Body
     assert.deepEqual(body.data.items.find((item) => item.kind === 'invitations_waiting'), {
@@ -273,7 +273,7 @@ test('the provider’s administrator without a local admin role sees only the pr
   await withUoaEnv(async () => {
     const reads: Reads = []
     const app = makeApp(['member'], [], reads)
-    const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 200)
     // Triggers are the owner's and Company connections an owner's or admin's:
     // neither was even read.
@@ -289,7 +289,7 @@ test('an owner gets every item that is theirs, and nothing shows a zero', async 
   await withUoaEnv(async () => {
     const reads: Reads = []
     const app = makeApp(['owner'], [], reads)
-    const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     const body = res.json() as Body
     assert.deepEqual(body.data.items, [{ count: 2, kind: 'accounts_need_attention', teamId }])
     assert.deepEqual(body.data.unavailable, [])
@@ -307,7 +307,7 @@ test('a provider that cannot be asked is named as unchecked, not read as nothing
   await withUoaEnv(async () => {
     const reads: Reads = []
     const app = makeApp(['admin'], [], reads, { orgMeStatus: 503 })
-    const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 200)
     const body = res.json() as Body
     assert.deepEqual(body.data.unavailable.sort(), ['automatic_access', 'invitations'])
@@ -321,7 +321,7 @@ test('somebody who administers nothing is refused, and nothing is read for them'
   await withUoaEnv(async () => {
     const reads: Reads = []
     const app = makeApp(['member'], [], reads, { orgRole: 'member' })
-    const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 403)
     assert.equal((res.json() as Body).error?.code, 'ORGANIZATION_ADMIN_REQUIRED')
     assert.deepEqual(reads, [])
@@ -332,7 +332,7 @@ test('somebody who administers nothing is refused, and nothing is read for them'
 test('when the standing cannot be checked, a member is told so rather than refused', async () => {
   await withUoaEnv(async () => {
     const app = makeApp(['member'], [], [], { orgMeStatus: 503 })
-    const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 503)
     await app.close()
   })

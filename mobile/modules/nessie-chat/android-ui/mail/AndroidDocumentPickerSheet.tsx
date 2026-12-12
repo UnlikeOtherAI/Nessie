@@ -31,7 +31,7 @@ export function AndroidDocumentPickerSheet({
   useEffect(() => {
     let alive = true
     setLoading(true)
-    void api.get('/api/knowledge-base/spaces?includePersonal=true').then(raw => {
+    void api.get('/api/v1/knowledge/spaces?includePersonal=true').then(raw => {
       if (!alive) return
       const list = records(raw)
       setSpaces(list)
@@ -49,7 +49,7 @@ export function AndroidDocumentPickerSheet({
     if (clean) {
       const timer = setTimeout(() => {
         setLoading(true)
-        void api.request('/api/knowledge-base/search', 'POST', { query: clean, limit: 30 }).then(raw => {
+        void api.request('/api/v1/knowledge/search', 'POST', { query: clean, limit: 30 }).then(raw => {
           if (!alive) return
           const hits = records(raw).map(hit => record(hit.page))
           setPages(hits.filter(p => byId(p)))
@@ -62,7 +62,7 @@ export function AndroidDocumentPickerSheet({
     }
     if (!selectedSpaceId) { setPages([]); return () => { alive = false } }
     setLoading(true)
-    void api.get(`/api/knowledge-base/spaces/${encodeURIComponent(selectedSpaceId)}/page-summaries`).then(raw => {
+    void api.get(`/api/v1/knowledge/spaces/${encodeURIComponent(selectedSpaceId)}/page-summaries`).then(raw => {
       if (!alive) return
       setPages(records(raw))
       setLoading(false)

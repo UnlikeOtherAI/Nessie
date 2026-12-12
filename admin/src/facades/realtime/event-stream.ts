@@ -3,7 +3,7 @@ import {
   readTeamContentContext,
   type TeamContentContext,
 } from '../../lib/team-content-context'
-// One `/api/events/stream` connection per signed-in session, fanned out in the
+// One `/api/v1/messaging/events/stream` connection per signed-in session, fanned out in the
 // client.
 //
 // The route takes no query parameters: it derives the subscription from the
@@ -110,7 +110,7 @@ const openConnection = (token: string): ActiveConnection => {
         headers['Last-Event-ID'] = resumeId
       }
 
-      const response = await fetch(`${baseUrl}/api/events/stream`, {
+      const response = await fetch(`${baseUrl}/api/v1/messaging/events/stream`, {
         headers,
         signal: request.signal,
       })

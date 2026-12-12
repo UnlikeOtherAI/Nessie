@@ -72,7 +72,7 @@ export async function prepareOwnerlessPageProbe(input: {
         }
         assert.equal(response.status, 403, response.body)
         assert.ok(!response.body.includes(marker))
-        const control = await api.observeSignedResource('GET', '/api/knowledge-base/pages/' + page.id, undefined, authorId)
+        const control = await api.observeSignedResource('GET', '/api/v1/knowledge/pages/' + page.id, undefined, authorId)
         readShape(control)
         return { ...response, control }
       },

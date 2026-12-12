@@ -48,7 +48,7 @@ const SEARCH_EPIC = 'e0000000-0000-4000-8000-000000000002'
 const MOVED_EPIC = 'e0000000-0000-4000-8000-000000000003'
 const CLOSED_EPIC = 'e0000000-0000-4000-8000-000000000004'
 
-const types = taskTypeFixture.get(`/api/projects/${PROJECT}/boards/${BOARD}/types`).types
+const types = taskTypeFixture.get(`/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/types`).types
 const typeNamed = (name: string): TaskTypeSummary => {
   const { color, icon, id, role, systemNameKey } = types.find((type) => type.name === name)!
   return { color, icon, id, name, role, systemNameKey }
@@ -104,7 +104,7 @@ const detailOf = (row: TaskRecord) => {
   }
 }
 
-/** `GET /api/tasks/search` as the route answers it: filters, then text, in pages of `limit`. */
+/** `GET /api/v1/tasks/search` as the route answers it: filters, then text, in pages of `limit`. */
 const search = (url: URL) => {
   const query = url.searchParams
   const text = query.get('query')?.toLowerCase()
@@ -130,13 +130,13 @@ const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
-  if (route === '/api/tasks/search') return search(url).data
-  if (route === '/api/users' || route === '/api/tasks/assignees') {
+  if (route === '/api/v1/tasks/search') return search(url).data
+  if (route === '/api/v1/identity/users' || route === '/api/v1/tasks/assignees') {
     return [{ displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON }]
   }
-  if (route === '/api/personal-assistant') return null
-  if (route === '/api/projects') return [{ id: PROJECT, memberCount: 1, name: 'Checkout', organizationId: ORG }]
-  if (route === `/api/projects/${PROJECT}/boards`) {
+  if (route === '/api/v1/messaging/personal-assistant') return null
+  if (route === '/api/v1/tasks/projects') return [{ id: PROJECT, memberCount: 1, name: 'Checkout', organizationId: ORG }]
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) {
     return [{
       columns: [
         { color: null, id: COLUMN_TODO, name: 'To do', position: 0, statuses: ['inbox'] },
@@ -151,7 +151,7 @@ const get = async (path: string) => {
   if (route.endsWith('/attachments')) return { attachments: [] }
   if (route.endsWith('/checklist')) return { steps: [] }
   if (route.endsWith('/work')) return { history: [], lastSkip: null, records: [], viewerCanEditBoard: true }
-  const detail = /^\/api\/tasks\/([^/]+)$/.exec(route)
+  const detail = /^\/api\/v1\/tasks\/([^/]+)$/.exec(route)
   const row = detail ? tickets.find((candidate) => candidate.id === detail[1]) : undefined
   if (row) return detailOf(row)
   return []
@@ -160,13 +160,13 @@ const get = async (path: string) => {
 const write = async (method: string, path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
-  if (method === 'POST' && route === '/api/tasks') {
+  if (method === 'POST' && route === '/api/v1/tasks') {
     const created = ticket(`e3000000-0000-4000-8000-${String(tickets.length).padStart(12, '0')}`,
       String(body?.title), 'Feature', { parentTaskId: (body?.parentTaskId ?? null) as TaskRecord['parentTaskId'] })
     tickets = [...tickets, created]
     return created
   }
-  const target = /^\/api\/tasks\/([^/]+)$/.exec(route)?.[1]
+  const target = /^\/api\/v1\/tasks\/([^/]+)$/.exec(route)?.[1]
   const row = tickets.find((candidate) => candidate.id === target)
   if (!row) return { ok: true }
   // The epic moved to another board between the list and the save: the
@@ -184,7 +184,7 @@ const client = {
   get,
   getPage: async (path: string) => {
     const url = new URL(path, location.origin)
-    if (url.pathname === '/api/tasks/search') {
+    if (url.pathname === '/api/v1/tasks/search') {
       calls.push({ method: 'GET', path })
       return search(url)
     }

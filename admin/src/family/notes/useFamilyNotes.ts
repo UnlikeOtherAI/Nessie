@@ -14,12 +14,12 @@ import { shelfNotes, type NoteShelf, type ShelfNote } from './note-model'
  * (docs/standards/team-model/family.md → "What a family starts with"):
  *
  * - Family notes are the documents space of the family's own project. The
- *   family chat (`GET /api/channels`, `findTeamMainChat`) names that project,
- *   and `POST /api/knowledge-base/projects/:id/documents` returns its one
+ *   family chat (`GET /api/v1/messaging/channels`, `findTeamMainChat`) names that project,
+ *   and `POST /api/v1/knowledge/projects/:id/documents` returns its one
  *   documents space, the space `findTeamNotesSpace` finds. Everyone in the
  *   family reads and writes it, as every member of a project does.
  * - My notes are the person's own personal space ("My Docs",
- *   `POST /api/knowledge-base/my-docs`), which only they can read.
+ *   `POST /api/v1/knowledge/my-docs`), which only they can read.
  */
 export const useFamilyNotes = () => {
   const channels = useChannels()

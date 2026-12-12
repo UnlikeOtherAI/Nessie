@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { loadAvailableAgent, loadTodoRecordScope, publishTodoUpdate,
   requestedTodoCreationScope, requireInstanceActor, requireTemplateActor } from './agent-todo-access.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -64,7 +65,7 @@ export const registerAgentTodoRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
 ): void => {
-  app.get('/api/agents/:agentId/todo-templates', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/todo-templates', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(
@@ -91,7 +92,7 @@ export const registerAgentTodoRoutes = (
     return createApiResponse(AgentTodoTemplateRecordSchema.array().parse(templates))
   })
 
-  app.get('/api/agents/:agentId/todo-items', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/todo-items', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(AgentTodoAgentParamsSchema, request.params, reply, 'params')
@@ -112,7 +113,7 @@ export const registerAgentTodoRoutes = (
     ))
   })
 
-  app.post('/api/agents/:agentId/todo-templates', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/todo-templates', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(AgentTodoAgentParamsSchema, request.params, reply, 'params')
@@ -138,7 +139,7 @@ export const registerAgentTodoRoutes = (
   })
 
   app.get(
-    '/api/agents/:agentId/todo-templates/:templateId',
+    '/api/v1/agents/:agentId/todo-templates/:templateId',
     async (request, reply) => {
       const actorContext = deps.requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -171,7 +172,7 @@ export const registerAgentTodoRoutes = (
   )
 
   app.put(
-    '/api/agents/:agentId/todo-templates/:templateId',
+    '/api/v1/agents/:agentId/todo-templates/:templateId',
     async (request, reply) => {
       const actorContext = deps.requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -235,7 +236,7 @@ export const registerAgentTodoRoutes = (
   )
 
   app.post(
-    '/api/agents/:agentId/todo-templates/:templateId/archive',
+    '/api/v1/agents/:agentId/todo-templates/:templateId/archive',
     async (request, reply) => {
       const actorContext = deps.requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -269,7 +270,7 @@ export const registerAgentTodoRoutes = (
     },
   )
 
-  app.get('/api/agents/:agentId/todos', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/todos', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(AgentTodoAgentParamsSchema, request.params, reply, 'params')
@@ -292,7 +293,7 @@ export const registerAgentTodoRoutes = (
     return createApiResponse(AgentTodoRecordSchema.array().parse(todos))
   })
 
-  app.post('/api/agents/:agentId/todos', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/todos', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(AgentTodoAgentParamsSchema, request.params, reply, 'params')
@@ -326,7 +327,7 @@ export const registerAgentTodoRoutes = (
     }
   })
 
-  app.get('/api/agents/:agentId/todos/:todoId', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/todos/:todoId', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(AgentTodoParamsSchema, request.params, reply, 'params')
@@ -351,10 +352,10 @@ export const registerAgentTodoRoutes = (
   // A chat card carries only a to-do id. Resolve its owning agent first, then
   // apply the same agent gate as every nested to-do route so metadata never
   // turns a room message into an ACL bypass.
-  app.get('/api/todos/:todoId', async (request, reply) => {
+  app.get('/api/v1/agents/todos/:todoId', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
-    const todoId = (request.params as { todoId?: string }).todoId
+    const todoId = routeParams(request.params).todoId
     if (!todoId || !z.string().uuid().safeParse(todoId).success) {
       sendApiError(reply, 404, AGENT_TODO_ERROR_CODES.NOT_FOUND, 'To-do not found.')
       return reply
@@ -382,7 +383,7 @@ export const registerAgentTodoRoutes = (
     return createApiResponse(AgentTodoRecordSchema.parse(todo))
   })
 
-  app.post('/api/agents/:agentId/todos/:todoId/run', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/todos/:todoId/run', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     const params = parseInput(AgentTodoParamsSchema, request.params, reply, 'params')
@@ -417,7 +418,7 @@ export const registerAgentTodoRoutes = (
   })
 
   app.post(
-    '/api/agents/:agentId/todos/:todoId/steps/:stepKey',
+    '/api/v1/agents/:agentId/todos/:todoId/steps/:stepKey',
     async (request, reply) => {
       const actorContext = deps.requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -455,7 +456,7 @@ export const registerAgentTodoRoutes = (
     },
   )
 
-  app.post('/api/agents/:agentId/todos/:todoId/cancel', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/todos/:todoId/cancel', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(AgentTodoParamsSchema, request.params, reply, 'params')

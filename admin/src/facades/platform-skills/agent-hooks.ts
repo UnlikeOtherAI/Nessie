@@ -14,7 +14,7 @@ import { agentKeys } from '../agents/keys'
 import { usePatchQueue } from '../../hooks/usePatchQueue'
 import { applySkillPatch, withPendingChoices, type SkillPolicyPatch } from './skill-choice'
 
-const agentSkillsPath = (agentId: string) => `/api/agents/${encodeURIComponent(agentId)}/skills`
+const agentSkillsPath = (agentId: string) => `/api/v1/agents/${encodeURIComponent(agentId)}/skills`
 
 /**
  * An agent's skill choices, saved as each switch is pressed. Presses go one

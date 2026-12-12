@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 
 import { CreateMailboxMessageBodySchema, MailboxMessageRecordSchema } from '../contracts/plans-mailbox.js'
@@ -16,7 +17,7 @@ import type { RouteDeps } from './types.js'
 export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-  app.get('/api/mailbox', async (request, reply) => {
+  app.get('/api/v1/comms/mailbox', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -25,14 +26,14 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    const query = request.query as { planId?: string; toAgentId?: string }
+    const query = scalarQuery.parse(request.query)
     const messages = await listMailboxMessages(
       prisma, actorContext.tenant.organizationId, { ...query, actor: actorContext },
     )
     return createApiResponse(MailboxMessageRecordSchema.array().parse(messages))
   })
 
-  app.post('/api/mailbox', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -80,7 +81,7 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return reply.code(201).send(createApiResponse(MailboxMessageRecordSchema.parse(message)))
   })
 
-  app.post('/api/mailbox/:messageId/deliver', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox/:messageId/deliver', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -89,7 +90,7 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    const { messageId } = request.params as { messageId: string }
+    const { messageId } = routeParams(request.params, 'messageId')
     if (!(await canReadMailboxMessage(prisma, actorContext, messageId))) {
       return sendApiError(reply, 404, 'MAILBOX_MESSAGE_NOT_FOUND', 'Mailbox message not found')
     }
@@ -115,7 +116,7 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(MailboxMessageRecordSchema.parse(delivery.message))
   })
 
-  app.post('/api/mailbox/:messageId/claim', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox/:messageId/claim', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -124,7 +125,7 @@ export const registerMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    const { messageId } = request.params as { messageId: string }
+    const { messageId } = routeParams(request.params, 'messageId')
     if (!(await canReadMailboxMessage(prisma, actorContext, messageId))) {
       return sendApiError(reply, 404, 'MAILBOX_MESSAGE_NOT_FOUND', 'Mailbox message not found')
     }

@@ -127,7 +127,7 @@ try {
           return route.fulfill({ json: { data: { token: jwt(teamId), me: familyMemberSession(fixtureMe) } } })
         }
         if (request.method() === 'POST') {
-          assert.notEqual(path, '/api/teams/organizations', 'Restoring membership never creates a family')
+          assert.notEqual(path, '/api/v1/identity/teams/organizations', 'Restoring membership never creates a family')
         }
         return shell.respond(route)
       })
@@ -247,7 +247,7 @@ try {
         const data = (value) => route.fulfill({ json: { data: value } })
         if (path === '/api/auth/providers') return data([{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI',
           enabled: true, autoRedirect: false }])
-        if (path === '/api/teams/organizations') {
+        if (path === '/api/v1/identity/teams/organizations') {
           const { idempotencyKey, ...body } = request.postDataJSON()
           assert.ok(idempotencyKey)
           steps.push(`create ${JSON.stringify(body)}`)
@@ -258,11 +258,11 @@ try {
           switched = true
           return data({ token: jwt(created.externalTeamId), me: session() })
         }
-        if (path === '/api/billing/region' && request.method() === 'POST') {
+        if (path === '/api/v1/billing-platform/billing/region' && request.method() === 'POST') {
           steps.push(`region ${request.postDataJSON().region}`)
           return data({ region: request.postDataJSON().region, can_set: false })
         }
-        if (path === '/api/billing/region') return data({ region: null, suggested_region: 'UK', can_set: true })
+        if (path === '/api/v1/billing-platform/billing/region') return data({ region: null, suggested_region: 'UK', can_set: true })
         // A local install names no family address, so the family opens in this app.
         if (path === '/api/hosts/address') { steps.push('land'); return data({ url: null }) }
         return shell.respond(route)
@@ -356,7 +356,7 @@ try {
           account ??= structuredClone(fixtureMe)
           return data({ token: jwt(workTeam.teamId), me: session(), firstSignIn: true })
         }
-        if (path === '/api/teams/organizations') {
+        if (path === '/api/v1/identity/teams/organizations') {
           const { idempotencyKey, ...body } = request.postDataJSON()
           assert.ok(idempotencyKey)
           steps.push(`create ${JSON.stringify(body)}`)
@@ -367,8 +367,8 @@ try {
           switched = true
           return data({ token: jwt(created.externalTeamId), me: session() })
         }
-        if (path === '/api/billing/region' && request.method() === 'POST') return data({ region: 'UK', can_set: false })
-        if (path === '/api/billing/region') return data({ region: null, suggested_region: 'UK', can_set: true })
+        if (path === '/api/v1/billing-platform/billing/region' && request.method() === 'POST') return data({ region: 'UK', can_set: false })
+        if (path === '/api/v1/billing-platform/billing/region') return data({ region: null, suggested_region: 'UK', can_set: true })
         if (path === '/api/hosts/address') { steps.push('land'); return data({ url: `${FAMILY_ORIGIN}/app` }) }
         return shell.respond(route)
       })
@@ -449,7 +449,7 @@ try {
         const path = new URL(route.request().url()).pathname
         if (path === '/api/hosts/resolve') return route.fulfill({ json: { data: { kind: null,
           signInOrigin: FAMILY_ORIGIN, interfaceApp: { interface: 'family', basePath: '/app' } } } })
-        if (path === '/api/teams/organizations') { creates += 1; return route.fulfill({ status: 500, json: {} }) }
+        if (path === '/api/v1/identity/teams/organizations') { creates += 1; return route.fulfill({ status: 500, json: {} }) }
         return shell.respond(route)
       })
       const page = await context.newPage()

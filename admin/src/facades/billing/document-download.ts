@@ -17,8 +17,8 @@ const readDocument = async (path: string, body: Record<string, string>,
   return blob
 }
 export const downloadBillingCycleDocument = (cycleId: string, documentId: string, session: DownloadSession) =>
-  readDocument('/api/billing/cycles/download', { cycle_id: cycleId, document_id: documentId, ...(session.billingMode ? { billing_mode: session.billingMode } : {}) },
+  readDocument('/api/v1/billing-platform/billing/cycles/download', { cycle_id: cycleId, document_id: documentId, ...(session.billingMode ? { billing_mode: session.billingMode } : {}) },
     ['application/pdf', 'text/csv'], session)
 export const downloadBillingInvoiceDocument = (invoiceId: string, documentId: string, session: DownloadSession) =>
-  readDocument('/api/billing/invoices/download', { invoice_id: invoiceId, document_id: documentId },
+  readDocument('/api/v1/billing-platform/billing/invoices/download', { invoice_id: invoiceId, document_id: documentId },
     ['application/pdf'], session)

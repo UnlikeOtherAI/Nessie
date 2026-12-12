@@ -97,13 +97,13 @@ const run = async () => {
   const sms = await prisma.commsEndpoint.create({ data: { address: '+447700900100', externalAccountId: randomUUID(),
     label: 'Rush Brewery', organizationId: scope.organizationId, provider: 'sms', status: 'active',
     teamId: scope.teamId, grants: { create: { grantedByUserId: me.user.id, role: 'manager', userId: me.user.id } } } })
-  const agent = await call('/api/agents', { body: { modelTier: 'low', name: 'Rush Sales',
+  const agent = await call('/api/v1/agents', { body: { modelTier: 'low', name: 'Rush Sales',
     systemPrompt: 'You find pubs near the brewery and introduce Rush to them.', visibility: 'team' },
   method: 'POST', token })
-  await change(`/api/comms/endpoints/${sms.id}/agents/${agent.id}`, { mode: 'on_request' }, 'PUT', token)
-  const room = await call('/api/channels', { body: { label: `pub-outreach-${randomUUID().slice(0, 6)}`,
+  await change(`/api/v1/comms/endpoints/${sms.id}/agents/${agent.id}`, { mode: 'on_request' }, 'PUT', token)
+  const room = await call('/api/v1/messaging/channels', { body: { label: `pub-outreach-${randomUUID().slice(0, 6)}`,
     projectId: scope.projectId, teamId: scope.teamId, visibility: 'public' }, method: 'POST', token })
-  await call(`/api/agents/${agent.id}/bindings`, { body: { channelId: room.id }, method: 'POST', token })
+  await call(`/api/v1/agents/${agent.id}/bindings`, { body: { channelId: room.id }, method: 'POST', token })
   step('seeded a team SMS channel the owner manages, with the agent added to it and bound to a room')
 
   const owner = await openPerson(browser, token, SHOTS, 'owner')

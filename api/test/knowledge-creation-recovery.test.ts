@@ -129,7 +129,7 @@ dbTest('human publication requires the known revision and exact version; replay 
   assert.equal(first.statusCode, 201, first.body)
   const page = first.json().data
   const publish = (revision: number, versionId: string) => app.inject({ method: 'POST',
-    url: `/api/knowledge-base/pages/${page.id}/publish`, headers: { 'if-match': String(revision) },
+    url: `/api/v1/knowledge/pages/${page.id}/publish`, headers: { 'if-match': String(revision) },
     payload: { expectedVersionId: versionId } })
   const published = await publish(0, page.latestVersion.id)
   assert.equal(published.statusCode, 200, published.body)
@@ -161,7 +161,7 @@ dbTest('omitted move position appends under the tree lock and same-parent replay
   const a = (await create(randomUUID(), { title: 'A' })).json().data
   const b = (await create(randomUUID(), { title: 'B' })).json().data
   const move = (id: string, revision: number, parentPageId: string) => app.inject({ method: 'POST',
-    url: `/api/knowledge-base/pages/${id}/move`, headers: { 'if-match': String(revision) }, payload: { parentPageId } })
+    url: `/api/v1/knowledge/pages/${id}/move`, headers: { 'if-match': String(revision) }, payload: { parentPageId } })
   const moved = await Promise.all([move(a.id, 0, folder.id), move(b.id, 0, folder.id)])
   for (const response of moved) assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(moved.map((response) => response.json().data.position).sort(), [41, 42])

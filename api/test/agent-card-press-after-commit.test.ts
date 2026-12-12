@@ -114,7 +114,7 @@ const press = async (
   const response = await app.inject({
     method: 'POST',
     payload: { actionKey },
-    url: `/api/agent-cards/${seed.cardId}/respond`,
+    url: `/api/v1/agents/agent-cards/${seed.cardId}/respond`,
   })
   await app.close()
   return response

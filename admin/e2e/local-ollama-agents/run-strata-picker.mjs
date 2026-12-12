@@ -130,7 +130,7 @@ try {
         assert.deepEqual(calls.filter(call => call.path.endsWith('/local-inference/prepare')).map(call => call.body),
           [{ hostId, manifestDigest, modelName }])
         assert.deepEqual(calls.filter(call => call.method === 'PATCH'), [{ method: 'PATCH',
-          path: '/api/agents/agent-exact', body: { localInferenceBindingId: 'binding-openai' } }])
+          path: '/api/v1/agents/agent-exact', body: { localInferenceBindingId: 'binding-openai' } }])
       }
       assert.deepEqual(errors, [], `${device}/${revision} browser errors`)
       Object.assign(result, { calls,

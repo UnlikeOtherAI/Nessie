@@ -15,7 +15,7 @@ import { useTeamMembers } from '../src/facades/users/team-members.js'
 
 /**
  * On a sign-in-provider session the Knowledge Share and Space settings dialogs
- * list the team from `useTeamMembers`. `GET /api/team/members` answers one
+ * list the team from `useTeamMembers`. `GET /api/v1/identity/team/members` answers one
  * page of the provider's roster as `{ items, permissions }` (the roster
  * route's `relayPage`); read as `{ members }`, both dialogs listed nobody —
  * "No people available.", and "No matches" in the Share picker. This hands the

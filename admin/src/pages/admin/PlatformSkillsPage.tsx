@@ -131,7 +131,7 @@ const PlatformSkillsWorkspace = () => {
   // skill is made once and opens on its instructions. The dialog says how each write went.
   const saveDetails = async (input: SkillDetailsInput, revision?: number) => {
     const result = await mutation.mutateAsync({ method: skill ? 'patch' : 'post', result: 'skill',
-      path: skill ? skillPath(skill.id) : '/api/platform-skills',
+      path: skill ? skillPath(skill.id) : '/api/v1/agents/platform-skills',
       body: skill ? { ...input, revision: revision ?? skill.revision } : { ...input, slug: `skill-${crypto.randomUUID()}` },
     }) as PlatformSkill
     if (!skill) {

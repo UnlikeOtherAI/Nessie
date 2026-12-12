@@ -62,12 +62,12 @@ const mount = async (options: { picker?: boolean; crm?: boolean; filter?: boolea
   const calls: string[] = []
   const api = { get: async (path: string) => {
     calls.push(path)
-    if (path === '/api/finance/native/context') throw new ApiClientError('Native not configured', 'UNAVAILABLE', 503)
-    if (path.startsWith('/api/finance/clients/create-admission?'))
+    if (path === '/api/v1/finance/native/context') throw new ApiClientError('Native not configured', 'UNAVAILABLE', 503)
+    if (path.startsWith('/api/v1/finance/clients/create-admission?'))
       throw new ApiClientError('Not admitted', 'FINANCE_CLIENT_UNSUPPORTED', 409, { state: 'unsupported' })
-    if (path === '/api/comms/crm-authorities') return { catalogEntryId: 'deepcrm', authorities: [], teams: [{
+    if (path === '/api/v1/comms/crm-authorities') return { catalogEntryId: 'deepcrm', authorities: [], teams: [{
       id: settingsTeam, name: 'Selected team', externalOrgId: null, externalTeamId: null, canConfigure }] }
-    if (path === '/api/finance/drafts/capabilities') return { contractVersion: 1,
+    if (path === '/api/v1/finance/drafts/capabilities') return { contractVersion: 1,
       organizationId: me.context.organizationId, teamId: me.context.teamId,
       actions: { create: false, edit: false, revoke: false } }
     const capability = path.endsWith('/capabilities')
@@ -143,8 +143,8 @@ test('same shared context shows only permitted CRM context and truthful unavaila
     assert.ok(ui.dom.window.document.querySelector('[data-client-finance-context][data-nessie-private]'))
     assert.equal(ui.text().includes('private_email'), false)
     assert.equal(ui.text().includes('Zero outstanding'), false)
-    assert.ok(ui.calls.every(path => path.startsWith('/api/finance/clients')
-      || path === '/api/finance/drafts/capabilities' || path === '/api/finance/native/context'))
+    assert.ok(ui.calls.every(path => path.startsWith('/api/v1/finance/clients')
+      || path === '/api/v1/finance/drafts/capabilities' || path === '/api/v1/finance/native/context'))
     assert.ok(ui.calls.find(path => path.includes('authorityBindingId=' + binding.authorityBindingId)))
   } finally { await ui.close() }
 })
@@ -198,7 +198,7 @@ test('source discovery repairs settings under current selected-team permission i
     try {
       ui.setCapabilityFailure('binding_changed')
       ui.setSettings(allowed, foreign ? binding.namespaceId : binding.teamId)
-      await ui.render(); await ui.waitFor(() => ui.calls.includes('/api/comms/crm-authorities'))
+      await ui.render(); await ui.waitFor(() => ui.calls.includes('/api/v1/comms/crm-authorities'))
       await ui.flush(); await ui.flush()
       assert.match(ui.text(), /This team’s customer record source changed/)
       const buttons = [...ui.dom.window.document.querySelectorAll<HTMLButtonElement>('button')]

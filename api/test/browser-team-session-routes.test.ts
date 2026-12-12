@@ -185,7 +185,7 @@ const tabsOf = (
 ) =>
   app.inject({
     method: 'GET',
-    url: `/api/threads/${threadId}/agents/${agentId}/browser/tabs`,
+    url: `/api/v1/executors/threads/${threadId}/agents/${agentId}/browser/tabs`,
     headers: { 'x-team': team, ...(user ? { 'x-user': user } : {}) },
   })
 
@@ -224,7 +224,7 @@ runDatabaseTest('another team never reaches the team session: it answers as a mi
     assert.deepEqual(crossTeam.json(), missing.json())
     const resume = await app.inject({
       method: 'POST',
-      url: `/api/threads/${s.alpha.threadId}/agents/${s.scout}/browser/resume`,
+      url: `/api/v1/executors/threads/${s.alpha.threadId}/agents/${s.scout}/browser/resume`,
       headers: { 'x-team': s.beta.teamId },
     })
     assert.equal(resume.statusCode, 404)

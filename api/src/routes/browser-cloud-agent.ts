@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
@@ -30,11 +31,11 @@ export const registerBrowserCloudAgentRoutes = (
  * team's team session. Readable by anyone entitled to see the agent, because
  * that audience is exactly who the logins are shared with.
  */
-app.get('/api/agents/:agentId/browser', async (request, reply) => {
+app.get('/api/v1/executors/agents/:agentId/browser', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
 
-  const { agentId } = request.params as { agentId: string }
+  const { agentId } = routeParams(request.params, 'agentId')
   const organizationId = actorContext.tenant.organizationId
   const visible = await deps.isAgentAccessibleToActor(actorContext, agentId)
   if (!visible || !(await agentHasBrowserOpenGrant(prisma, { agentId, organizationId }))) {
@@ -115,12 +116,12 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
  * team session. Deliberately not every member, nor one agent's steward:
  * wiping a team's logins would otherwise be a one-click denial of service.
  */
-app.post('/api/agents/:agentId/browser/reset', async (request, reply) => {
+app.post('/api/v1/executors/agents/:agentId/browser/reset', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
   if (!requireUserActor(actorContext, reply)) return reply
 
-  const { agentId } = request.params as { agentId: string }
+  const { agentId } = routeParams(request.params, 'agentId')
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
 
@@ -165,7 +166,7 @@ app.post('/api/agents/:agentId/browser/reset', async (request, reply) => {
  * personal session and the team session — so revoking one never means
  * hunting through agents.
  */
-app.get('/api/browser-cloud/my-logins', async (request, reply) => {
+app.get('/api/v1/executors/browser-cloud/my-logins', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
 

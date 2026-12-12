@@ -31,8 +31,8 @@ export const runProgramApprovalFlow = async (browser, width, output) => {
   page.on('pageerror', error => violations.push(error.message))
   page.on('request', req => {
     const path = new URL(req.url()).pathname
-    if (/^\/api\/(channels|projects|threads|calls)(\/|$)/.test(path)
-      || path === '/api/mcp/agent-access/credentials' || path === '/api/events/stream') violations.push(path)
+    if (/^\/api\/v1\/(?:messaging\/(channels|threads|calls)|tasks\/projects)(\/|$)/.test(path)
+      || path === '/api/v1/integrations/mcp/agent-access/credentials' || path === '/api/v1/messaging/events/stream') violations.push(path)
   })
   const release = async (name, inspect) => {
     const gate = fixture.gates[name]

@@ -21,13 +21,13 @@ databaseTest('a committed priority survives failed publication; a second reader 
     await db.$disconnect()
   })
   const read = async () => {
-    const response = await h.app.inject({ method: 'GET', url: `/api/tasks?ids=${taskId}` })
+    const response = await h.app.inject({ method: 'GET', url: `/api/v1/tasks?ids=${taskId}` })
     assert.equal(response.statusCode, 200, response.body)
     return response.json().data[0]
   }
   const initial = await read()
   const change = { expectedRevision: initial.updatedAt, expectedPriority: initial.priority, priority: 'urgent' }
-  const save = (body: typeof change) => h.app.inject({ method: 'POST', url: `/api/tasks/${taskId}/priority`, payload: body })
+  const save = (body: typeof change) => h.app.inject({ method: 'POST', url: `/api/v1/tasks/${taskId}/priority`, payload: body })
   const accepted = await save(change)
   assert.equal(accepted.statusCode, 200, accepted.body)
   const [job, ...duplicates] = await db.queueJob.findMany({ where: jobs })

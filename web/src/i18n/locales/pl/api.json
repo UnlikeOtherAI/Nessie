@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Limity żądań",
     "window": "Limity działają w stałych oknach i są egzekwowane, zanim w ogóle zostanie odczytana treść żądania. Odrzucone żądanie to <code>429</code> z kodem <code>RATE_LIMITED</code> i nagłówkiem <code>Retry-After</code> w sekundach.",
-    "buckets": "Większość wiader jest kluczowana adresem IP klienta; te wrażliwe na poświadczenia — logowanie, odnawianie, ponowne potwierdzenie hasłem, zapisy poświadczeń MCP — dodatkowo prowadzą licznik dla konta i odrzucają, gdy <em>którykolwiek</em> przekroczy próg, dzięki czemu zarówno jeden adres rozpylający się na wiele kont, jak i jedno konto atakowane z wielu adresów trafiają w mur. Logowanie domyślnie pozwala na 10 prób na IP i 5 na adres e-mail w ciągu dziesięciu minut; wysłanie wiadomości domyślnie na 60 na minutę; zapisy pod <code>/api/agents</code> na 60 na minutę. Każdy próg jest konfigurowalny dla wdrożenia, więc traktuj te wartości jako domyślne ustawienia dostarczone z produktem, a nie jako kontrakt. Sprawdzenia stanu i strumienie w czasie rzeczywistym są zwolnione."
+    "buckets": "Większość wiader jest kluczowana adresem IP klienta; te wrażliwe na poświadczenia — logowanie, odnawianie, ponowne potwierdzenie hasłem, zapisy poświadczeń MCP — dodatkowo prowadzą licznik dla konta i odrzucają, gdy <em>którykolwiek</em> przekroczy próg, dzięki czemu zarówno jeden adres rozpylający się na wiele kont, jak i jedno konto atakowane z wielu adresów trafiają w mur. Logowanie domyślnie pozwala na 10 prób na IP i 5 na adres e-mail w ciągu dziesięciu minut; wysłanie wiadomości domyślnie na 60 na minutę; zapisy pod <code>/api/v1/agents</code> na 60 na minutę. Każdy próg jest konfigurowalny dla wdrożenia, więc traktuj te wartości jako domyślne ustawienia dostarczone z produktem, a nie jako kontrakt. Sprawdzenia stanu i strumienie w czasie rzeczywistym są zwolnione."
   },
   "realtime": {
     "heading": "Czas rzeczywisty",
     "intro": "Odpytywanie listy to zły sposób śledzenia rozmowy. Zamiast tego istnieją trzy punkty końcowe strumieniowe:",
-    "events": "<code>GET /api/events/stream</code> — zdarzenia wysyłane przez serwer (server-sent events) dla wszystkiego, co widzi zalogowana osoba.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — zdarzenia wysyłane przez serwer dla jednego wątku. Respektuje <code>Last-Event-ID</code>, więc ponowne połączenie wznawia, a nie zaczyna od nowa.",
-    "activity": "<code>GET /api/activity</code> — WebSocket przenoszący kanał aktywności.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — zdarzenia wysyłane przez serwer (server-sent events) dla wszystkiego, co widzi zalogowana osoba.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — zdarzenia wysyłane przez serwer dla jednego wątku. Respektuje <code>Last-Event-ID</code>, więc ponowne połączenie wznawia, a nie zaczyna od nowa.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket przenoszący kanał aktywności.",
     "token": "Przeglądarki nie mogą ustawiać nagłówków przy uzgadnianiu WebSocket, dlatego trasa WebSocket akceptuje też token dostępu jako parametr zapytania <code>?token=</code>. To jedyne miejsce, w którym token należy do adresu URL; każda inna trasa przyjmuje go w nagłówku."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Wiadomość wymaga albo jakiejś treści <code>content</code>, albo co najmniej jednego wgranego załącznika. Wyślij <code>Idempotency-Key</code>, a ponowione żądanie zwróci wiadomość utworzoną przez pierwszą próbę zamiast publikować drugą kopię.",
       "created": "Nowa wiadomość to <code>201</code>:",
       "replay": "Powtórka z tym samym kluczem idempotentności odpowiada <code>200</code> z oryginalną wiadomością i pustą tablicą <code>pendingAgentInvites</code>, ponieważ pierwsza próba już wykonała powiadomienia i wysyłkę, które ta tablica opisuje.",
-      "refusals": "Warto obsłużyć jawnie dwie odmowy na tej trasie. Treść przekraczająca limit długości czatu to <code>413 MESSAGE_TOO_LARGE</code>, a właściwą odpowiedzią jest wgranie tekstu jako pliku. Treść strukturalnie przypominająca poświadczenie to <code>422 SECRET_INTERCEPTED</code> — serwer odmawia, zanim wiadomość zostanie zapisana, wysłana lub zalogowana, a poświadczenie należy do <code>/api/secrets</code>."
+      "refusals": "Warto obsłużyć jawnie dwie odmowy na tej trasie. Treść przekraczająca limit długości czatu to <code>413 MESSAGE_TOO_LARGE</code>, a właściwą odpowiedzią jest wgranie tekstu jako pliku. Treść strukturalnie przypominająca poświadczenie to <code>422 SECRET_INTERCEPTED</code> — serwer odmawia, zanim wiadomość zostanie zapisana, wysłana lub zalogowana, a poświadczenie należy do <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

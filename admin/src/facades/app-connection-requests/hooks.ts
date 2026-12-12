@@ -9,7 +9,7 @@ import { appConnectionRequestKeys } from './keys'
 export const useAppConnectionRequestCard = (requestId: string | undefined) =>
   useApiQuery<AppSetupCardPresenter>({
     enabled: Boolean(requestId),
-    path: `/api/agent-app-connection-requests/${requestId}`,
+    path: `/api/v1/integrations/agent-app-connection-requests/${requestId}`,
     placeholderData: undefined,
     queryKey: appConnectionRequestKeys.card(requestId),
   })
@@ -22,7 +22,7 @@ export const useBeginAppConnectionRequest = () =>
     invalidate: (_result, input) => [appConnectionRequestKeys.card(input.requestId)],
     mutationFn: (apiClient, input) =>
       apiClient.post<BeginAppConnectionRequestResponse>(
-        `/api/agent-app-connection-requests/${input.requestId}/begin`,
+        `/api/v1/integrations/agent-app-connection-requests/${input.requestId}/begin`,
         {
           catalogEntryId: input.catalogEntryId,
           ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
@@ -39,7 +39,7 @@ export const useAppConnectionRecoveryAction = () =>
     invalidateOnSettled: (_result, _error, input) => [appConnectionRequestKeys.card(input.requestId)],
     mutationFn: (apiClient, input) =>
       apiClient.post(
-        `/api/agent-app-connection-requests/${input.requestId}/${input.action}`,
+        `/api/v1/integrations/agent-app-connection-requests/${input.requestId}/${input.action}`,
         input.action === 'secret'
           ? { secret: input.secret, ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}) }
           : {},
@@ -55,7 +55,7 @@ export const useSubmitAppConnectionClient = () =>
     invalidateOnSettled: (_result, _error, input) => [appConnectionRequestKeys.card(input.requestId)],
     mutationFn: (apiClient, input) =>
       apiClient.post<BeginAppConnectionRequestResponse>(
-        `/api/agent-app-connection-requests/${input.requestId}/client`,
+        `/api/v1/integrations/agent-app-connection-requests/${input.requestId}/client`,
         {
           clientId: input.clientId,
           clientSecret: input.clientSecret,
@@ -69,6 +69,6 @@ export const useChooseAppConnectionResource = () =>
   useApiMutation<unknown, { requestId: string; resourceId: string }>({
     invalidateOnSettled: (_result, _error, input) => [appConnectionRequestKeys.card(input.requestId)],
     mutationFn: (apiClient, input) =>
-      apiClient.post(`/api/agent-app-connection-requests/${input.requestId}/resource`, { resourceId: input.resourceId }),
+      apiClient.post(`/api/v1/integrations/agent-app-connection-requests/${input.requestId}/resource`, { resourceId: input.resourceId }),
     onError: () => undefined,
   })

@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Ratenbegrenzung",
     "window": "Die Grenzen gelten pro festem Zeitfenster und werden erzwungen, bevor der Anfragekörper überhaupt gelesen wird. Eine abgelehnte Anfrage erhält <code>429</code> mit dem Code <code>RATE_LIMITED</code> und einem Header <code>Retry-After</code> in Sekunden.",
-    "buckets": "Die meisten Kontingente richten sich nach der Client-IP; die empfindlichen für Zugangsdaten – Anmeldung, Erneuerung, erneute Passwortbestätigung, Schreibvorgänge für MCP-Zugänge – führen zusätzlich einen Zähler pro Konto und lehnen ab, wenn <em>eine</em> der beiden Grenzen greift. So stoßen sowohl eine Adresse, die viele Konten bombardiert, als auch ein Konto, das von vielen Adressen aus angegriffen wird, auf eine Wand. Die Anmeldung erlaubt standardmäßig 10 Versuche pro IP und 5 pro E-Mail-Adresse in zehn Minuten; das Veröffentlichen einer Nachricht standardmäßig 60 pro Minute; Schreibvorgänge unter <code>/api/agents</code> standardmäßig 60 pro Minute. Jede Schwelle ist pro Installation konfigurierbar, betrachten Sie diese Werte daher als ausgelieferte Voreinstellungen und nicht als Vertrag. Health-Checks und die Echtzeit-Streams sind ausgenommen."
+    "buckets": "Die meisten Kontingente richten sich nach der Client-IP; die empfindlichen für Zugangsdaten – Anmeldung, Erneuerung, erneute Passwortbestätigung, Schreibvorgänge für MCP-Zugänge – führen zusätzlich einen Zähler pro Konto und lehnen ab, wenn <em>eine</em> der beiden Grenzen greift. So stoßen sowohl eine Adresse, die viele Konten bombardiert, als auch ein Konto, das von vielen Adressen aus angegriffen wird, auf eine Wand. Die Anmeldung erlaubt standardmäßig 10 Versuche pro IP und 5 pro E-Mail-Adresse in zehn Minuten; das Veröffentlichen einer Nachricht standardmäßig 60 pro Minute; Schreibvorgänge unter <code>/api/v1/agents</code> standardmäßig 60 pro Minute. Jede Schwelle ist pro Installation konfigurierbar, betrachten Sie diese Werte daher als ausgelieferte Voreinstellungen und nicht als Vertrag. Health-Checks und die Echtzeit-Streams sind ausgenommen."
   },
   "realtime": {
     "heading": "Echtzeit",
     "intro": "Eine Liste abzufragen ist der falsche Weg, eine Unterhaltung zu verfolgen. Stattdessen gibt es drei Streaming-Endpunkte:",
-    "events": "<code>GET /api/events/stream</code> – Server-Sent Events für alles, was die angemeldete Person sehen kann.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> – Server-Sent Events für einen Faden. Er berücksichtigt <code>Last-Event-ID</code>, sodass eine Wiederverbindung fortsetzt statt neu zu beginnen.",
-    "activity": "<code>GET /api/activity</code> – ein WebSocket mit dem Aktivitätsfeed.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> – Server-Sent Events für alles, was die angemeldete Person sehen kann.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> – Server-Sent Events für einen Faden. Er berücksichtigt <code>Last-Event-ID</code>, sodass eine Wiederverbindung fortsetzt statt neu zu beginnen.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> – ein WebSocket mit dem Aktivitätsfeed.",
     "token": "Browser können beim WebSocket-Handshake keine Header setzen, daher akzeptiert die WebSocket-Route das Zugriffstoken auch als Query-Parameter <code>?token=</code>. Das ist der einzige Ort, an dem ein Token in einer URL steht; jede andere Route nimmt den Header."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Eine Nachricht braucht entweder einen <code>content</code> oder mindestens einen hochgeladenen Anhang. Senden Sie einen <code>Idempotency-Key</code>; eine wiederholte Anfrage führt dann zu der Nachricht, die der erste Versuch erstellt hat, statt eine zweite Kopie zu veröffentlichen.",
       "created": "Eine neue Nachricht ist <code>201</code>:",
       "replay": "Eine Wiederholung mit demselben Idempotency-Key antwortet mit <code>200</code>, der ursprünglichen Nachricht und einem leeren <code>pendingAgentInvites</code>, weil der erste Versuch die Benachrichtigung und Auslieferung bereits erledigt hat, die das Array beschreibt.",
-      "refusals": "Zwei Ablehnungen auf dieser Route sollten Sie gezielt behandeln. Inhalt über der Zeichenlängen-Grenze für Chats ergibt <code>413 MESSAGE_TOO_LARGE</code>; die richtige Antwort ist, den Text als Datei hochzuladen. Inhalt, der strukturell wie ein Zugangsdatum aussieht, ergibt <code>422 SECRET_INTERCEPTED</code> – der Server lehnt ab, bevor die Nachricht gespeichert, ausgeliefert oder protokolliert wird, und das Zugangsdatum gehört nach <code>/api/secrets</code>."
+      "refusals": "Zwei Ablehnungen auf dieser Route sollten Sie gezielt behandeln. Inhalt über der Zeichenlängen-Grenze für Chats ergibt <code>413 MESSAGE_TOO_LARGE</code>; die richtige Antwort ist, den Text als Datei hochzuladen. Inhalt, der strukturell wie ein Zugangsdatum aussieht, ergibt <code>422 SECRET_INTERCEPTED</code> – der Server lehnt ab, bevor die Nachricht gespeichert, ausgeliefert oder protokolliert wird, und das Zugangsdatum gehört nach <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

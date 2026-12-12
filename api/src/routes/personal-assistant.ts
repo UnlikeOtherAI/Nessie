@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
@@ -24,13 +25,13 @@ export const registerPersonalAssistantRoutes = (
 ): void => {
   const { getChannelIfMember, loadPersonalAssistantState, prisma, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/personal-assistant', async (request, reply) => {
+  app.get('/api/v1/messaging/personal-assistant', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     return createApiResponse(await loadPersonalAssistantState(actorContext))
   })
 
-  app.post('/api/personal-assistant/bootstrap', async (request, reply) => {
+  app.post('/api/v1/messaging/personal-assistant/bootstrap', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
@@ -71,11 +72,11 @@ export const registerPersonalAssistantRoutes = (
     )
   })
 
-  app.post('/api/channels/:channelId/personal-assistant', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/personal-assistant', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const channel = await getChannelIfMember(
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
@@ -117,7 +118,7 @@ export const registerPersonalAssistantRoutes = (
     return reply.code(201).send(createApiResponse(result.presence))
   })
 
-  app.delete('/api/channels/:channelId/personal-assistant', async (request, reply) => {
+  app.delete('/api/v1/messaging/channels/:channelId/personal-assistant', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
@@ -127,7 +128,7 @@ export const registerPersonalAssistantRoutes = (
       reply,
     )
     if (!body) return reply
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const result = await removePersonalAssistantPresence(prisma, {
       actorUserId: actorContext.actor.actorId,
       channelId,

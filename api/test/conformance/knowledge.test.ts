@@ -16,7 +16,7 @@ import { createLocalHumanAuthorityFixture } from '../fixtures/local-human-author
  * is always the authenticated caller's tenant, never a value a client could
  * influence. A foreign owner therefore can only ever query their own org.
  */
-test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider', async () => {
+test('GET /api/v1/knowledge/spaces forwards the caller\'s org to the provider', async () => {
   const seenOrgIds: string[] = []
   const actor: AuthorizedActionContext = foreignOwner()
 
@@ -77,7 +77,7 @@ test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider'
   // ignore it and use the authenticated tenant.
   const res = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/spaces?organizationId=${IDS.orgA}`,
+    url: `/api/v1/knowledge/spaces?organizationId=${IDS.orgA}`,
   })
 
   assert.equal(res.statusCode, 200, res.body)

@@ -45,7 +45,7 @@ own admitted authority (`sourceActor`), for the viewer and for grants alike —
 the authority `listThreadMessages` and the Threads inbox use. Where sign-in is
 UOA's, a viewer rebuilt from the session's identity fields reads as an outage,
 so every reply with a disclosure basis was listed as unread and then refused by
-`POST /api/threads/:threadId/read` with `404 REPLY_ROOT_NOT_FOUND`; its badge
+`POST /api/v1/messaging/threads/:threadId/read` with `404 REPLY_ROOT_NOT_FOUND`; its badge
 could never clear. The unread direct-message previews and the inbox's grant
 lookups take the same authority. Coverage:
 `api/test/mark-read-authority-postgres.test.ts` (in `test:boot-queries`).
@@ -178,9 +178,9 @@ the new thing is inside a conversation, and an agent DM whose talk is all in
 conversations counts as started and stays in Direct messages — it is also the
 agent's own doorway (`isStartedConversation`).
 
-**The doors.** `GET`/`POST /api/agents/:agentId/conversations`,
-`PATCH /api/threads/:threadId` (rename; refused for a General thread with
-`THREAD_TITLE_FIXED`) and `GET /api/threads/:threadId/conversation`, all in
+**The doors.** `GET`/`POST /api/v1/agents/:agentId/conversations`,
+`PATCH /api/v1/agents/threads/:threadId` (rename; refused for a General thread with
+`THREAD_TITLE_FIXED`) and `GET /api/v1/agents/threads/:threadId/conversation`, all in
 `api/src/routes/agent-conversations.ts` and all UUID-guarding the path id
 before it reaches a `uuid` column. The assistant reaches the same functions
 through `agent_conversation_start` / `agent_conversations_list`
@@ -217,7 +217,7 @@ its DM page resolves no agent and draws neither the column nor the home, and
 the tree is the only doorway to its conversations and to a new one. The
 converse is a group DM of people and one agent (`conversationListStyle`): the
 menu lists it among the groups, with no agent row that could carry a tree, so
-its page keeps its column or section in Tree too. The sidebar tree remains **the DM's own conversations**: it asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
+its page keeps its column or section in Tree too. The sidebar tree remains **the DM's own conversations**: it asks for one room (`GET /api/v1/agents/:agentId/conversations?channelId=`,
 `listAgentConversationsForUser`'s `channelId`), so the rooms the agent merely
 works in — the second arm of the list rule, a `#random` it posts jokes to or a
 channel since retired — never appear under the DM as if they were
@@ -279,7 +279,7 @@ reader's own choice for that DM,
 stored on their membership beside `muted`
 (`channel_members.start_with_latest_conversation`, projected as
 `ChannelRecord.startWithLatestConversation`, written by
-`PATCH /api/channels/:channelId/conversation-start` through
+`PATCH /api/v1/agents/channels/:channelId/conversation-start` through
 `setConversationStartForUser`, which refuses a room with no agent in it). On,
 pressing the agent's sidebar entry — every layout's, the phone's list
 included — reads that choice afresh from the team's Channels API, then opens
@@ -305,9 +305,9 @@ workspace's one composer with its send handed to the home
 capture, oversize paste and retry are the ones every conversation has.
 
 - **Two doors, both existing.** Sending calls the bare start
-  (`POST /api/agents/:agentId/conversations` with the DM's `channelId`), which
+  (`POST /api/v1/agents/:agentId/conversations` with the DM's `channelId`), which
   hands back the person's still-empty conversation rather than stacking a
-  second, and then the thread's own `POST /api/threads/:threadId/messages`.
+  second, and then the thread's own `POST /api/v1/messaging/threads/:threadId/messages`.
   The opener therefore carries whatever a message can — files, mentions, a
   goal — is named by the same first-message rule (see "Titles"), and has one
   idempotency key. The start route's own `message` field carries text only
@@ -410,7 +410,7 @@ own room.
 
 ## Reply placement + thinking bubbles
 
-([docs/plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md](../plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md)): where a run's reply lands is decided **before** the run starts — engagement decisions carry a model-judged `replyPlacement` (`thread` = answer owed to the asker's exchange; `channel` = standalone message to the room; @mentions stamp `thread` and system DMs `channel` structurally, and a one-on-one room takes Jev's placement or the main chat — never content heuristics) persisted on `Run.replyPlacement`; `resolveReplyRootMessageId` (`worker/src/run/execute/reply-placement.ts`) applies it after the DeepWater-handoff/external-agent/PA-delegation carve-outs and persists the resolved anchor on `Run.replyRootMessageId`. While a run thinks, a per-run `ThinkingRecorder` coalesces visible reasoning deltas (2 KiB/250 ms) plus tool-activity lines into durable `run_thinking_chunks` rows, each also published on the thread SSE stream with its chunk id (`stream.reasoning` / `stream.thinking.tool`; `stream.start` now carries the reply anchor, and `stream.done` is always published last). A tool line can be rewritten in place — the same row, republished under the same chunk id — so a call that watches something for minutes (a coding-session wait) keeps one current line rather than one per look, and still names the ToolCall its call became (`ThinkingRecorder.replaceToolLine`); the admin replaces that entry where it stands (`appendThinkingEntry`). The admin renders a dashed, full-width **thinking bubble** with a live thought ticker (one row — name, the latest line truncated, its Pause and Stop — on a `split` layout and always in the compact marker; two ticker lines under the name for the full bubble on a phone, `single`) wherever the reply will land — bottom of the channel feed for top-level replies; compact under the root row plus full bubble in the thread panel for threaded ones (reply text streams only where the reply will land) — and clicking it opens a centered thought-process dialog that streams live and merges the durable log (`GET /api/threads/:id/thinking` bootstrap for mid-run joiners, `GET /api/threads/:id/runs/:runId/thinking` full log, both thread-visibility-gated; `stream.*` stays excluded from SSE backlog replay). The dialog always reads the full log, and again each time another tool line is known to have returned, because only the full log carries a tool line's screenshots: the recorder names the `ToolCall` a line became once its call ends (`run_thinking_chunks.tool_call_id`), and a line whose call returned a local program's images carries their refs, drawn as thumbnails under it ([executor-local-mcp.md](executor-local-mcp.md) → "People see a call's screenshots where they read the call").
+([docs/plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md](../plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md)): where a run's reply lands is decided **before** the run starts — engagement decisions carry a model-judged `replyPlacement` (`thread` = answer owed to the asker's exchange; `channel` = standalone message to the room; @mentions stamp `thread` and system DMs `channel` structurally, and a one-on-one room takes Jev's placement or the main chat — never content heuristics) persisted on `Run.replyPlacement`; `resolveReplyRootMessageId` (`worker/src/run/execute/reply-placement.ts`) applies it after the DeepWater-handoff/external-agent/PA-delegation carve-outs and persists the resolved anchor on `Run.replyRootMessageId`. While a run thinks, a per-run `ThinkingRecorder` coalesces visible reasoning deltas (2 KiB/250 ms) plus tool-activity lines into durable `run_thinking_chunks` rows, each also published on the thread SSE stream with its chunk id (`stream.reasoning` / `stream.thinking.tool`; `stream.start` now carries the reply anchor, and `stream.done` is always published last). A tool line can be rewritten in place — the same row, republished under the same chunk id — so a call that watches something for minutes (a coding-session wait) keeps one current line rather than one per look, and still names the ToolCall its call became (`ThinkingRecorder.replaceToolLine`); the admin replaces that entry where it stands (`appendThinkingEntry`). The admin renders a dashed, full-width **thinking bubble** with a live thought ticker (one row — name, the latest line truncated, its Pause and Stop — on a `split` layout and always in the compact marker; two ticker lines under the name for the full bubble on a phone, `single`) wherever the reply will land — bottom of the channel feed for top-level replies; compact under the root row plus full bubble in the thread panel for threaded ones (reply text streams only where the reply will land) — and clicking it opens a centered thought-process dialog that streams live and merges the durable log (`GET /api/v1/messaging/threads/:id/thinking` bootstrap for mid-run joiners, `GET /api/v1/messaging/threads/:id/runs/:runId/thinking` full log, both thread-visibility-gated; `stream.*` stays excluded from SSE backlog replay). The dialog always reads the full log, and again each time another tool line is known to have returned, because only the full log carries a tool line's screenshots: the recorder names the `ToolCall` a line became once its call ends (`run_thinking_chunks.tool_call_id`), and a line whose call returned a local program's images carries their refs, drawn as thumbnails under it ([executor-local-mcp.md](executor-local-mcp.md) → "People see a call's screenshots where they read the call").
 
 **The thought process outlives the run.** Every message a run writes into its
 own thread records the run that posted it (`metadata.postedByRunId`, stamped by
@@ -477,7 +477,7 @@ identity's cache; a slow or refused root read cannot show the previous root's
 card beside the new conversation's replies.
 
 The human **Open conversation** doors on an agent page and Agents list use the
-same per-person DM opener as an agent mention (`POST /api/channels/conversations`).
+same per-person DM opener as an agent mention (`POST /api/v1/messaging/channels/conversations`).
 The server resolves the stable DM within the selected team and verifies the
 caller's live authority. This permits meeting an entitled newly created agent
 without first placing it in a shared room. Named conversation threads start

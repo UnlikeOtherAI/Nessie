@@ -117,7 +117,7 @@ export const useUoaBillingCapability = (options: {
   const scope = billingSessionScope(session?.me ?? null)
   return useApiQuery<UoaBillingCapability>({
     enabled: scope !== null && (!options.uoaSessionOnly || session?.me?.auth.providerType === 'uoa'),
-    path: '/api/billing/capability',
+    path: '/api/v1/billing-platform/billing/capability',
     queryKey: billingCapabilityKey(scope),
     refetchInterval: options.pollForAttention ? 60_000 : false,
     refetchIntervalInBackground: false,
@@ -136,7 +136,7 @@ export const useUoaBillingCredits = (options: { pollForAttention?: boolean } = {
   const canRead = capability.isSuccess && capability.data.canManageBilling
   const query = useApiQuery<BillingCreditsV1>({
     enabled: canRead && (!pollForAttention || foregroundUoaSession),
-    path: billingApiUrl('/api/billing/credits', locale),
+    path: billingApiUrl('/api/v1/billing-platform/billing/credits', locale),
     queryKey: billingCreditsKey(capability.data?.scope ?? PENDING_SCOPE, locale),
     refetchInterval: foregroundUoaSession ? 60_000 : false,
     refetchIntervalInBackground: false,
@@ -157,7 +157,7 @@ export const useUoaBillingRecurringAddons = (financialScope: BillingOrganisation
     enabled: canRead,
     queryKey: billingRecurringAddonsKey(capability.data?.scope ?? PENDING_SCOPE, locale, financialScope),
     queryFn: async (apiClient) => {
-      const path = withQueryParams('/api/billing/recurring-addons', {
+      const path = withQueryParams('/api/v1/billing-platform/billing/recurring-addons', {
         billing_epoch: financialScope.epoch,
         billing_mode: financialScope.mode,
         billing_organisation_id: financialScope.organisation_id,
@@ -236,14 +236,14 @@ const useBillingPostMutation = <TData, TVariables = void>(options: {
 
 export const useUoaBillingCreditTopUp = (checkoutWindow?: RefObject<Window | null>) =>
   useHostedBillingMutation<BillingModeBoundAction & { offerId: string }>(
-    ({ offerId }) => `/api/billing/credits/top-ups/${offerId}`,
+    ({ offerId }) => `/api/v1/billing-platform/billing/credits/top-ups/${offerId}`,
     displayedContext,
     checkoutWindow,
   )
 
 export const useUoaBillingAutoTopUpSetup = () =>
   useHostedBillingMutation<BillingModeBoundAction & { optionId: string }>(
-    ({ optionId }) => `/api/billing/credits/auto-top-up/options/${optionId}/setup`,
+    ({ optionId }) => `/api/v1/billing-platform/billing/credits/auto-top-up/options/${optionId}/setup`,
     displayedContext,
   )
 
@@ -251,7 +251,7 @@ export const useUoaBillingAutoTopUpSelect = () =>
   useBillingPostMutation<void, BillingModeBoundAction & { optionId: string }>({
     body: displayedContext,
     invalidateOnSuccess: true,
-    path: ({ optionId }) => `/api/billing/credits/auto-top-up/options/${optionId}/select`,
+    path: ({ optionId }) => `/api/v1/billing-platform/billing/credits/auto-top-up/options/${optionId}/select`,
     suppressToast: true,
   })
 
@@ -259,24 +259,24 @@ export const useUoaBillingAutoTopUpDisable = () =>
   useBillingPostMutation<void, BillingModeBoundAction>({
     body: displayedContext,
     invalidateOnSuccess: true,
-    path: () => '/api/billing/credits/auto-top-up/disable',
+    path: () => '/api/v1/billing-platform/billing/credits/auto-top-up/disable',
     suppressToast: true,
   })
 
 export const useUoaBillingAutoTopUpRecover = () =>
-  useHostedBillingMutation<BillingModeBoundAction>(() => '/api/billing/credits/auto-top-up/recover', displayedContext)
+  useHostedBillingMutation<BillingModeBoundAction>(() => '/api/v1/billing-platform/billing/credits/auto-top-up/recover', displayedContext)
 
 /** UOA chooses and verifies billing recipients; the browser supplies no target. */
 export const useUoaBillingFundingRequest = () =>
   useBillingPostMutation<UoaBillingFundingRequestResult>({
     body: () => ({}),
     invalidateOnSuccess: true,
-    path: () => '/api/billing/credits/funding-request',
+    path: () => '/api/v1/billing-platform/billing/credits/funding-request',
   })
 
 export const useUoaBillingRecurringAddonCheckout = () =>
   useHostedBillingMutation<BillingModeBoundAction & { offerId: string }>(
-    ({ offerId }) => `/api/billing/recurring-addons/offers/${offerId}/subscribe`,
+    ({ offerId }) => `/api/v1/billing-platform/billing/recurring-addons/offers/${offerId}/subscribe`,
     displayedContext,
   )
 
@@ -284,7 +284,7 @@ export const useUoaBillingRecurringAddonCancellationPreview = () =>
   useBillingPostMutation<OrganisationAddonCancellationPreview, BillingModeBoundAction & { subscriptionId: string }>({
     body: displayedContext,
     path: ({ subscriptionId }) =>
-      `/api/billing/recurring-addons/subscriptions/${subscriptionId}/cancellation/preview`,
+      `/api/v1/billing-platform/billing/recurring-addons/subscriptions/${subscriptionId}/cancellation/preview`,
     suppressToast: true,
   })
 
@@ -295,7 +295,7 @@ export const useUoaBillingRecurringAddonCancellationConfirm = () =>
   >({
     body: (request) => request,
     invalidateOnSuccess: true,
-    path: () => '/api/billing/recurring-addons/cancellation/confirm',
+    path: () => '/api/v1/billing-platform/billing/recurring-addons/cancellation/confirm',
   })
 
 export const useUoaBillingStatement = () => {
@@ -304,7 +304,7 @@ export const useUoaBillingStatement = () => {
   const canRead = capability.isSuccess && capability.data.canManageBilling
   const query = useApiQuery<BillingStatementV2>({
     enabled: canRead && capability.data.canReadStatement,
-    path: billingApiUrl('/api/billing/statement', locale),
+    path: billingApiUrl('/api/v1/billing-platform/billing/statement', locale),
     queryKey: billingStatementKey(capability.data?.scope ?? PENDING_SCOPE, locale),
     refetchOnWindowFocus: false,
     retry: false,
@@ -315,14 +315,14 @@ export const useUoaBillingStatement = () => {
 
 export const useUoaBillingHostedAction = () =>
   useHostedBillingMutation<BillingModeBoundAction & { id: 'portal' | 'upgrade'; fixedSeatQuantity?: number }>(
-    (action) => `/api/billing/actions/${action.id}`,
+    (action) => `/api/v1/billing-platform/billing/actions/${action.id}`,
     (action) => ({ ...displayedContext(action), fixed_seat_quantity: action.fixedSeatQuantity }),
   )
 
 export const useUoaBillingCancellationPreview = () =>
   useBillingPostMutation<OrganisationCancellationPreview, BillingModeBoundAction>({
     body: displayedContext,
-    path: () => '/api/billing/cancellation/preview',
+    path: () => '/api/v1/billing-platform/billing/cancellation/preview',
     suppressToast: true,
   })
 
@@ -330,5 +330,5 @@ export const useUoaBillingCancellationConfirm = () =>
   useBillingPostMutation<OrganisationCancellationConfirmation, BillingCancellationConfirmRequest>({
     body: (request) => request,
     invalidateOnSuccess: true,
-    path: () => '/api/billing/cancellation/confirm',
+    path: () => '/api/v1/billing-platform/billing/cancellation/confirm',
   })

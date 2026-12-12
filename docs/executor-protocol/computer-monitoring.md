@@ -9,7 +9,7 @@ the measured CPU/GPU points from the last 60 seconds, bounded to 24 points. It
 keeps sampling while disconnected or unwatched. Sleep, failed probes and a fresh
 daemon start produce gaps or partial history, never manufactured points.
 
-An entitled `GET /api/executors/:executorId/monitor` extends one aggregate
+An entitled `GET /api/v1/executors/:executorId/monitor` extends one aggregate
 `monitor_requested_until` deadline to 15 seconds ahead. Selected-team and machine
 access checks precede this write. Older requests cannot shorten another viewer's
 deadline. No human profile or membership copy is stored with the demand.

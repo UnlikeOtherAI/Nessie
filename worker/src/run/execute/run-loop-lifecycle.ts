@@ -99,7 +99,7 @@ export const createRunLoopLifecycle = (
       return review
     },
     // Cooperative-cancel probe: a cheap status read the loop consults between
-    // iterations and after each tool-call batch. `POST /api/runs/:id/cancel`
+    // iterations and after each tool-call batch. `POST /api/v1/agents/runs/:id/cancel`
     // stamps `cancelRequestedAt`; the loop then exits and run-job terminalizes
     // the run as `cancelled` via the classified-stop machinery.
     checkCancelled: async () => {
@@ -109,7 +109,7 @@ export const createRunLoopLifecycle = (
       })
       return row?.cancelRequestedAt != null
     },
-    // The same read for `POST /api/runs/:id/pause`'s flag. The loop asks it
+    // The same read for `POST /api/v1/agents/runs/:id/pause`'s flag. The loop asks it
     // after the cancel probe at the same boundaries and hands back a paused
     // result, which `run-outcome.ts` checkpoints (`stopReason: 'paused'`).
     checkPaused: async () => {

@@ -194,7 +194,7 @@ SCENARIOS.push(
       const otherFocus = await page.context().newCDPSession(other)
       await otherFocus.send('Emulation.setFocusEmulationEnabled', { enabled: false })
       await other.bringToFront()
-      await other.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+      await other.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
       world.stage = 'second team'
       await other.goto(`${ORIGIN}/design/channels`)
       await otherFocus.send('Emulation.setFocusEmulationEnabled', { enabled: false })
@@ -369,7 +369,7 @@ const openWorld = (scenario) => {
           ? { externalOrgId: picked.organizationId, externalTeamId: picked.teamId } : null
         : scenario.hostTeam })
     }
-    if (scenario.name === 'team-profile' && path === '/api/teams') return json(route, [{
+    if (scenario.name === 'team-profile' && path === '/api/v1/identity/teams') return json(route, [{
       id: ids.team, name: 'General', projectId: ids.delivery, callProvider: 'jitsi', memberCount: 3,
       externallyManaged: true, createdAt: '2026-10-01T00:00:00.000Z',
       callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
@@ -434,7 +434,7 @@ const run = async (browser, viewportName, scenario) => {
   page.on('console', (message) => {
     if (message.type() === 'error') said.push(message.text().slice(0, 200))
   })
-  await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+  await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
   const directory = resolve(OUTPUT, viewportName)
   await mkdir(directory, { recursive: true })
   try {

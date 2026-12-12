@@ -20,10 +20,10 @@ import { presentCatalogEntry } from './catalog-response.js'
 /**
  * Library + discovery sub-registrar.
  *
- * `GET /api/mcp/library` searches the authorized Nessie catalog projection,
- * remote HTTP/SSE servers only. `POST /api/mcp/library/import` selects its
+ * `GET /api/v1/integrations/mcp/library` searches the authorized Nessie catalog projection,
+ * remote HTTP/SSE servers only. `POST /api/v1/integrations/mcp/library/import` selects its
  * stable operational entry, or creates a private custom discovery proposal.
- * `POST /api/mcp/discover` probes a pasted link for an MCP endpoint and
+ * `POST /api/v1/integrations/mcp/discover` probes a pasted link for an MCP endpoint and
  * reports transport + auth requirements — the "I only have a URL" path for
  * non-technical users and the personal assistant.
  *
@@ -74,7 +74,7 @@ export const registerMcpLibraryRoutes = (
 ): void => {
   const { prisma, requireActorContext } = ctx
 
-  app.get('/api/mcp/library', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/library', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(LibraryQuerySchema, request.query ?? {}, reply)
@@ -86,7 +86,7 @@ export const registerMcpLibraryRoutes = (
     return createApiResponse(result)
   })
 
-  app.post('/api/mcp/library/import', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/library/import', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(ImportBodySchema, request.body, reply)
@@ -154,7 +154,7 @@ export const registerMcpLibraryRoutes = (
     }
   })
 
-  app.post('/api/mcp/discover', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/discover', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DiscoverBodySchema, request.body, reply)

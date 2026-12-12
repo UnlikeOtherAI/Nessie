@@ -31,7 +31,7 @@ for (const scope of ['organization', 'team', 'user'] as const) {
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: `/api/settings/scoped/${TEAM_INTERFACE_SETTING_KEY}`,
+        url: `/api/v1/workflows/settings/scoped/${TEAM_INTERFACE_SETTING_KEY}`,
         payload: { scope, value: 'family', locked: false, ...(scope === 'team' ? { teamId } : {}) },
       })
       assert.equal(response.statusCode, 400)

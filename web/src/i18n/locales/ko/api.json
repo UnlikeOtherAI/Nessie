@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "요청 한도",
     "window": "한도는 고정된 시간 창 단위로 적용되며, 요청 본문을 읽기도 전에 강제됩니다. 거부된 요청은 <code>429</code>와 함께 코드 <code>RATE_LIMITED</code>, 그리고 초 단위의 <code>Retry-After</code> 헤더를 받습니다.",
-    "buckets": "대부분의 버킷은 클라이언트 IP를 기준으로 합니다. 자격 증명에 민감한 버킷(로그인, 갱신, 비밀번호 재확인, MCP 자격 증명 쓰기)은 계정별 카운터도 함께 유지하며, <em>둘 중 하나라도</em> 한도에 도달하면 거부합니다. 그래서 한 주소가 많은 계정을 공격하는 경우와, 한 계정이 많은 주소에서 공격받는 경우 모두 벽에 부딪힙니다. 로그인 기본값은 IP당 10회, 이메일 주소당 10분에 5회입니다. 메시지 게시 기본값은 분당 60회이며, <code>/api/agents</code> 아래의 쓰기 작업은 분당 60회입니다. 모든 임계값은 배포마다 설정할 수 있으므로, 여기 적힌 값은 계약이 아니라 출하 시의 기본값으로 보세요. 상태 확인과 실시간 스트림은 예외입니다."
+    "buckets": "대부분의 버킷은 클라이언트 IP를 기준으로 합니다. 자격 증명에 민감한 버킷(로그인, 갱신, 비밀번호 재확인, MCP 자격 증명 쓰기)은 계정별 카운터도 함께 유지하며, <em>둘 중 하나라도</em> 한도에 도달하면 거부합니다. 그래서 한 주소가 많은 계정을 공격하는 경우와, 한 계정이 많은 주소에서 공격받는 경우 모두 벽에 부딪힙니다. 로그인 기본값은 IP당 10회, 이메일 주소당 10분에 5회입니다. 메시지 게시 기본값은 분당 60회이며, <code>/api/v1/agents</code> 아래의 쓰기 작업은 분당 60회입니다. 모든 임계값은 배포마다 설정할 수 있으므로, 여기 적힌 값은 계약이 아니라 출하 시의 기본값으로 보세요. 상태 확인과 실시간 스트림은 예외입니다."
   },
   "realtime": {
     "heading": "실시간",
     "intro": "대화를 따라가는 데 목록을 폴링하는 방식은 적절하지 않습니다. 대신 세 가지 스트리밍 엔드포인트가 있습니다.",
-    "events": "<code>GET /api/events/stream</code> — 로그인한 사람이 볼 수 있는 모든 항목에 대한 서버 전송 이벤트입니다.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — 한 스레드에 대한 서버 전송 이벤트입니다. <code>Last-Event-ID</code>를 지원하므로, 다시 연결하면 처음부터가 아니라 이어서 받습니다.",
-    "activity": "<code>GET /api/activity</code> — 활동 피드를 전달하는 WebSocket입니다.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — 로그인한 사람이 볼 수 있는 모든 항목에 대한 서버 전송 이벤트입니다.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — 한 스레드에 대한 서버 전송 이벤트입니다. <code>Last-Event-ID</code>를 지원하므로, 다시 연결하면 처음부터가 아니라 이어서 받습니다.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — 활동 피드를 전달하는 WebSocket입니다.",
     "token": "브라우저는 WebSocket 핸드셰이크에서 헤더를 설정할 수 없으므로, WebSocket 경로는 액세스 토큰을 <code>?token=</code> 쿼리 매개변수로도 받습니다. 토큰이 URL에 들어갈 수 있는 유일한 자리이며, 다른 모든 경로는 헤더를 사용합니다."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "메시지에는 <code>content</code>나 업로드된 첨부 파일 중 최소 하나가 있어야 합니다. <code>Idempotency-Key</code>를 보내면, 재시도한 요청은 두 번째 복사본을 게시하지 않고 첫 번째 시도가 만든 메시지로 처리됩니다.",
       "created": "새 메시지는 <code>201</code>을 반환합니다.",
       "replay": "같은 멱등성 키를 다시 보내면 <code>200</code>과 함께 원래의 메시지를 반환하며, <code>pendingAgentInvites</code>는 비어 있습니다. 첫 번째 시도가 이미 그 배열이 설명하는 알림과 전달 작업을 수행했기 때문입니다.",
-      "refusals": "이 경로에서 명시적으로 처리해 둘 만한 거부가 두 가지 있습니다. 채팅 길이 제한을 넘는 내용은 <code>413 MESSAGE_TOO_LARGE</code>가 되며, 이때는 텍스트를 파일로 업로드하는 것이 올바른 대응입니다. 구조상 자격 증명처럼 보이는 내용은 <code>422 SECRET_INTERCEPTED</code>가 됩니다. 서버는 메시지를 저장, 전달, 기록하기 전에 거부하며, 자격 증명은 <code>/api/secrets</code>에 넣어야 합니다."
+      "refusals": "이 경로에서 명시적으로 처리해 둘 만한 거부가 두 가지 있습니다. 채팅 길이 제한을 넘는 내용은 <code>413 MESSAGE_TOO_LARGE</code>가 되며, 이때는 텍스트를 파일로 업로드하는 것이 올바른 대응입니다. 구조상 자격 증명처럼 보이는 내용은 <code>422 SECRET_INTERCEPTED</code>가 됩니다. 서버는 메시지를 저장, 전달, 기록하기 전에 거부하며, 자격 증명은 <code>/api/v1/workflows/secrets</code>에 넣어야 합니다."
     }
   }
 }

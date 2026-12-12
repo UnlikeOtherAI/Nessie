@@ -30,10 +30,10 @@ export const verifyActionFlows = async ({ browser, before, output, report }) => 
         if (name === 'setup' || name === 'update') {
           option.setup_action.enabled = name === 'setup'
           source = option[`${name === 'setup' ? 'setup' : 'update'}_action`]
-          path = `/api/billing/credits/auto-top-up/options/${option.setup_action.request.body.option_id}/${name === 'setup' ? 'setup' : 'select'}`
+          path = `/api/v1/billing-platform/billing/credits/auto-top-up/options/${option.setup_action.request.body.option_id}/${name === 'setup' ? 'setup' : 'select'}`
         } else {
           source = automatic[`${name}_action`]
-          path = `/api/billing/credits/auto-top-up/${name}`
+          path = `/api/v1/billing-platform/billing/credits/auto-top-up/${name}`
         }
       } else if (name.startsWith('addon-')) {
         source = addon.actions[0]
@@ -43,12 +43,12 @@ export const verifyActionFlows = async ({ browser, before, output, report }) => 
               body: { subscription_id: 'sub-synthetic' } } }
           addon.actions = [source]
         }
-        path = name === 'addon-subscribe' ? `/api/billing/recurring-addons/offers/${addon.id}/subscribe`
-          : '/api/billing/recurring-addons/subscriptions/sub-synthetic/cancellation/preview'
+        path = name === 'addon-subscribe' ? `/api/v1/billing-platform/billing/recurring-addons/offers/${addon.id}/subscribe`
+          : '/api/v1/billing-platform/billing/recurring-addons/subscriptions/sub-synthetic/cancellation/preview'
       } else {
         const id = name.startsWith('upgrade') ? 'upgrade' : name
         source = state.statement.actions.find((action) => action.id === id)
-        path = id === 'cancel' ? '/api/billing/cancellation/preview' : `/api/billing/actions/${id}`
+        path = id === 'cancel' ? '/api/v1/billing-platform/billing/cancellation/preview' : `/api/v1/billing-platform/billing/actions/${id}`
       }
       enable(source)
       if (name === 'upgrade-fixed-seats') Object.assign(state.statement.plan.monthly_subscription,

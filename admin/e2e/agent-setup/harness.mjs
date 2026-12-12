@@ -178,4 +178,4 @@ export const expectEventually = async (read, expected, message, timeout = SETTLE
 
 /** The PUT bodies to one agent, as the Access tab and the Save bar send them. */
 export const agentWrites = async (page) =>
-  (await fixtureState(page)).writes.filter((write) => /^\/api\/agents\/[^/]+$/.test(write.path))
+  (await fixtureState(page)).writes.filter((write) => /^\/api\/v1\/agents\/[^/]+$/.test(write.path))

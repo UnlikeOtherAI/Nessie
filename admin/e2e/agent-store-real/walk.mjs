@@ -41,7 +41,7 @@ export const publish = async (person, sourceId, token, audience) => {
   await page.getByLabel('Summary').fill('Helps finish work and prepare a clear handover.')
   await page.getByLabel('Description').fill('A careful assistant with a repeatable handover procedure.')
   const prepared = page.waitForResponse((response) => response.request().method() === 'POST'
-    && response.url().endsWith(`/api/agents/${sourceId}/store/versions`))
+    && response.url().endsWith(`/api/v1/agents/${sourceId}/store/versions`))
   await (await headerAction(page, 'Prepare for publishing')).click()
   const answer = await prepared
   assert.equal(answer.status(), 201, answer.status() === 201 ? undefined : await answer.text())
@@ -49,7 +49,7 @@ export const publish = async (person, sourceId, token, audience) => {
   await page.getByTestId('publish-step-review').waitFor()
   if (audience === 'global') {
     const checked = await eventually(async () => {
-      const version = await call(`/api/agent-store/versions/${detail.versionId}`, { token })
+      const version = await call(`/api/v1/agents/agent-store/versions/${detail.versionId}`, { token })
       assert.equal(version.status, 'draft')
       assert.equal(version.gate.unchecked, 0)
       return version
@@ -72,7 +72,7 @@ export const publish = async (person, sourceId, token, audience) => {
     }
   }
   await eventually(async () => {
-    const version = await call(`/api/agent-store/versions/${detail.versionId}`, { token })
+    const version = await call(`/api/v1/agents/agent-store/versions/${detail.versionId}`, { token })
     assert.equal(version.status, 'draft', JSON.stringify(version).slice(0, 500))
     assert.equal(version.gate.ready, true, JSON.stringify(version.gate))
   })

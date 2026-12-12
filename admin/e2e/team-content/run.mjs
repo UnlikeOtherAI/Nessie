@@ -33,7 +33,7 @@ try {
         }
       }
     })
-    await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
     const composer = () => page.locator(`${name === 'phone' ? '[data-phone-navigation-layer="current"] ' : ''}.mention-editor[role="textbox"]`)
     const saveDraft = async (team) => {
       await composer().fill(`Unsent private ${team.name} draft`)

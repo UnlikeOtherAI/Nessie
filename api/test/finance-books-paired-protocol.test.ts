@@ -23,7 +23,7 @@ test('signed Books requests disclose the map, require the person’s provider pr
   })
   const books = f.books!
   const connectionId = books.connection.id
-  const path = '/api/finance/books/connections/' + connectionId
+  const path = '/api/v1/finance/books/connections/' + connectionId
   const connect = async (token: string) => {
     const client = new Client({ name: 'Books ownership protocol', version: '1.0.0' })
     clients.push(client)
@@ -88,7 +88,7 @@ test('signed Books requests disclose the map, require the person’s provider pr
   const visible = await f.person('GET', path + '/proposals')
   assert.equal(visible.status, 200)
   assert.equal(FinanceBooksOwnershipProposalSchema.array().parse(visible.body?.data)[0]?.id, pending.id)
-  const generic = '/api/finance/proposals/' + pending.id
+  const generic = '/api/v1/finance/proposals/' + pending.id
   assert.equal((await f.person('GET', generic)).status, 200)
   for (const decision of ['approved', 'declined']) {
     const bypass = await f.person('POST', generic + '/decision', { decision, intentHash: pending.intentHash })

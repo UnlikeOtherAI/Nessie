@@ -48,7 +48,7 @@ databaseTest('an agent\'s live triggers, its paged done one-offs and their outco
   await run(failed.id, 'failed')
   await run(live.id, 'completed')
 
-  const base = `/api/agents/${agentId}/triggers`
+  const base = `/api/v1/workflows/agents/${agentId}/triggers`
   const all = await h.app.inject({ method: 'GET', url: base })
   assert.equal(all.statusCode, 200, all.body)
   assert.equal(all.json().data.length, 4, 'with no state asked for, the list is every trigger')

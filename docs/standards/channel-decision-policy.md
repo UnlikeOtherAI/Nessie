@@ -9,7 +9,7 @@ that does not validate yet is held, its rule shown by the field, and sent once
 it holds. The update carries no revision, so the section notices a policy
 somebody else saved, takes it, and says so on its one save line. The Personal Assistant reads it through `channel_list` with `channelId` and edits
 the same policy through `channel_update`. Both writes call
-`@nessie/team-admin` `updateChannel`, as does `PATCH /api/channels/:channelId`.
+`@nessie/team-admin` `updateChannel`, as does `PATCH /api/v1/messaging/channels/:channelId`.
 
 `Channel.decisionPolicy` is nullable JSON validated by
 `ChannelDecisionPolicySchema`. Null means no configured policy. The starter

@@ -18,7 +18,7 @@ const AgentChange = z.object({ agentId: z.string().uuid(), state: z.enum(['allow
   manageDevWork: z.boolean().optional() }).strict()
 
 export const registerExecutorSharingRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/executors/:executorId/sharing', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/sharing', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(Params, request.params, reply)
@@ -35,7 +35,7 @@ export const registerExecutorSharingRoutes = (app: FastifyInstance, deps: RouteD
       }))
     } catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
-  app.put('/api/executors/:executorId/sharing', async (request, reply) => {
+  app.put('/api/v1/executors/:executorId/sharing', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(Params, request.params, reply)
@@ -49,7 +49,7 @@ export const registerExecutorSharingRoutes = (app: FastifyInstance, deps: RouteD
       return createApiResponse({ updated: true })
     } catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
-  app.put('/api/executors/:executorId/agents', async (request, reply) => {
+  app.put('/api/v1/executors/:executorId/agents', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(Params, request.params, reply)

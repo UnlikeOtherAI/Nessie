@@ -1,3 +1,4 @@
+import { requestRecord } from '../../lib/request-input.js'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
   CommsImportSourceChoicesSchema,
@@ -81,7 +82,7 @@ export const registerCommsImportSourceRoutes = (
     }
   }
 
-  app.get('/api/comms/import-sources', async (request, reply) => {
+  app.get('/api/v1/comms/import-sources', async (request, reply) => {
     const person = await personFor(request, reply)
     if (!person) return reply
     return createApiResponse(CommsImportSourcesSchema.parse({
@@ -92,7 +93,7 @@ export const registerCommsImportSourceRoutes = (
     }))
   })
 
-  app.post('/api/comms/import-sources/:provider/connect', async (request, reply) => {
+  app.post('/api/v1/comms/import-sources/:provider/connect', async (request, reply) => {
     const person = await personFor(request, reply, true)
     const params = person && parseInput(ProviderParams, request.params, reply, 'params')
     if (!person || !params || !parseInput(Empty, request.body ?? {}, reply)) return reply
@@ -106,7 +107,7 @@ export const registerCommsImportSourceRoutes = (
   app.get('/api/comms/import-sources/:provider/callback', { config: { public: true } }, async (request, reply) => {
     const page = (): FastifyReply => reply.header('Cache-Control', 'no-store').type('text/html').send(CALLBACK_PAGE)
     const params = ProviderParams.safeParse(request.params)
-    const query = request.query as Record<string, unknown>
+    const query = requestRecord.parse(request.query)
     const registered = params.success ? apps[params.data.provider] : null
     if (!params.success || !registered || typeof query.state !== 'string') return page()
     const { provider } = params.data
@@ -145,14 +146,14 @@ export const registerCommsImportSourceRoutes = (
     return page()
   })
 
-  app.get('/api/comms/import-sources/sessions/:id', async (request, reply) => {
+  app.get('/api/v1/comms/import-sources/sessions/:id', async (request, reply) => {
     const person = await personFor(request, reply)
     const params = person && parseInput(IdParams, request.params, reply, 'params')
     if (!person || !params) return reply
     return answer(reply, async () => createApiResponse(await readImportSourceSession(prisma, person.actor, params.id)))
   })
 
-  app.get('/api/comms/import-sources/sessions/:id/audiences', async (request, reply) => {
+  app.get('/api/v1/comms/import-sources/sessions/:id/audiences', async (request, reply) => {
     const person = await personFor(request, reply)
     const params = person && parseInput(IdParams, request.params, reply, 'params')
     if (!person || !params) return reply
@@ -161,7 +162,7 @@ export const registerCommsImportSourceRoutes = (
     )))
   })
 
-  app.get('/api/comms/import-sources/hubspot/lists', async (request, reply) => {
+  app.get('/api/v1/comms/import-sources/hubspot/lists', async (request, reply) => {
     const person = await personFor(request, reply)
     if (!person) return reply
     return answer(reply, async () => createApiResponse(CommsImportSourceChoicesSchema.parse({

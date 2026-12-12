@@ -112,7 +112,7 @@ export type HelperDoor = { helper: HomeHelper; channelId: string | null }
  * The helpers a child can open from Home, in the order the server lists them:
  * each with the one-to-one chat they already have with it, or none when the
  * server would start one for them (`dmAddressable`, the rule
- * `POST /api/channels/conversations` applies). A helper they could neither
+ * `POST /api/v1/messaging/channels/conversations` applies). A helper they could neither
  * open nor start is left out rather than offered as a button that fails.
  */
 export const childHelperDoors = (helpers: readonly HomeHelper[], chats: readonly FamilyChat[]): HelperDoor[] =>

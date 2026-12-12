@@ -244,7 +244,7 @@ export const CommsConversationRecordSchema = z.object({
 }).strict()
 export type CommsConversationRecord = z.infer<typeof CommsConversationRecordSchema>
 
-/** `GET /api/comms/conversations/:id/records`, oldest first, with the conversation's screening flags. */
+/** `GET /api/v1/comms/conversations/:id/records`, oldest first, with the conversation's screening flags. */
 export const CommsConversationRecordsSchema = z.object({
   records: z.array(CommsConversationRecordSchema).max(COMMS_CONVERSATION_RECORDS_LIMIT),
   /** Customer messages whose screening found something other than an ordinary message. */

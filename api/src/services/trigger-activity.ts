@@ -29,7 +29,7 @@ import { triggerHistoryAudiences } from './trigger-history.js'
  * caller renders its length.
  *
  * Liveness is read from `ACTIVE_RUN_STATUSES`, the same set `GET
- * /api/runs/active` and the continuation guard use, so "still working" cannot
+ * /api/v1/agents/runs/active` and the continuation guard use, so "still working" cannot
  * come to mean two different things in two places. `waiting_approval` and
  * `waiting_input` are in it deliberately: a run parked on an approval or a card
  * still holds its (agent, thread) slot and its work is unfinished, so its

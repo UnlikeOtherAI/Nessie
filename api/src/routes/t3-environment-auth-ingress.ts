@@ -1,3 +1,4 @@
+import { requestRecord, routeParams } from '../lib/request-input.js'
 import type { FastifyRequest } from 'fastify'
 import {
   authenticateT3EnvironmentCredential, createT3CredentialLease, T3EnvironmentError,
@@ -10,12 +11,12 @@ import type { RouteDeps } from './types.js'
 export const t3CredentialRequest = (
   request: FastifyRequest, deps: RouteDeps, socket = false,
 ): T3CredentialRequest => {
-  const routeKey = (request.params as { routeKey: string }).routeKey
+  const routeKey = routeParams(request.params, 'routeKey').routeKey
   const publicOrigin = resolvePublicOrigin(request, deps.config)
   const path = (request.raw.url ?? '').split('?')[0]!
   const base = `/t3/environments/${encodeURIComponent(routeKey)}/`
   if (!path.startsWith(base)) throw new T3EnvironmentError('T3_ENVIRONMENT_PROOF_MISMATCH')
-  const query = request.query as Record<string, unknown>
+  const query = requestRecord.parse(request.query)
   const proof = socket ? query.dpop : request.headers.dpop
   const authorization = request.headers.authorization?.split(' ')
   const token = socket ? query.wsTicket : authorization?.[1]

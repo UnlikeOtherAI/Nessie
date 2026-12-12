@@ -20,7 +20,7 @@ test('finite transport preserves original encoded input through the existing API
   const transport = fixture()
   let observed: RequestInit | undefined
   t.mock.method(globalThis, 'fetch', async (url, init?: RequestInit) => {
-    assert.equal(url, `${origin}/api/executors/${executorId}/t3/finite-reads`)
+    assert.equal(url, `${origin}/api/v1/executors/${executorId}/t3/finite-reads`)
     observed = init
     return Response.json({ data: projected })
   })

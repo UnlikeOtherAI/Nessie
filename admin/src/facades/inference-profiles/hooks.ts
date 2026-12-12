@@ -56,7 +56,7 @@ const bodyFor = (draft: ProfileDraft, profile?: CuratedProfile) => ({
 export const useCuratedProfiles = (enabled: boolean) =>
   useApiQuery<CuratedProfile[]>({
     enabled,
-    path: '/api/inference/routing-profiles',
+    path: '/api/v1/inference/routing-profiles',
     queryKey: inferenceProfileKeys.all,
   })
 
@@ -66,6 +66,6 @@ export const useSaveCuratedProfile = () =>
     invalidate: [inferenceProfileKeys.all],
     mutationFn: (api, { profile, draft }) =>
       profile
-        ? api.patch<CuratedProfile>(`/api/inference/routing-profiles/${profile.id}`, bodyFor(draft, profile))
-        : api.post<CuratedProfile>('/api/inference/routing-profiles', bodyFor(draft)),
+        ? api.patch<CuratedProfile>(`/api/v1/inference/routing-profiles/${profile.id}`, bodyFor(draft, profile))
+        : api.post<CuratedProfile>('/api/v1/inference/routing-profiles', bodyFor(draft)),
   })

@@ -17,6 +17,6 @@ export const useProjectRecentPages = (projectId?: string, limit = 5) =>
   useApiQuery<RecentKnowledgePage[]>({
     enabled: Boolean(projectId),
     keepPrevious: true,
-    path: withQueryParams('/api/knowledge-base/recent-pages', { projectId: projectId ?? '', limit }),
+    path: withQueryParams('/api/v1/knowledge/recent-pages', { projectId: projectId ?? '', limit }),
     queryKey: knowledgeKeys.recentPages(projectId, limit),
   })

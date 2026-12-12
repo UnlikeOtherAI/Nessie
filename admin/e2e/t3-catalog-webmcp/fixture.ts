@@ -12,13 +12,13 @@ const calls: string[] = []
 window.fetch = async (input, init) => {
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const url = new URL(raw, location.origin)
-  if (url.pathname === '/api/executor-sessions/catalog/t3') {
+  if (url.pathname === '/api/v1/executors/executor-sessions/catalog/t3') {
     calls.push(url.pathname + url.search)
     if (loseNext) { loseNext = false; throw new Error('Synthetic catalog response loss') }
     const query = T3CatalogQuerySchema.parse(Object.fromEntries(url.searchParams))
     return Response.json({ data: unavailable ? { state: unavailable } : catalogToolPage(query, title) })
   }
-  if (url.pathname !== '/api/executor-sessions/catalog') return previous(input, init)
+  if (url.pathname !== '/api/v1/executors/executor-sessions/catalog') return previous(input, init)
   const response = await previous(input, init)
   const envelope = await response.json()
   envelope.data.sections = envelope.data.sections.map((section: { source: string }) => section.source !== 't3'

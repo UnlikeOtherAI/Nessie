@@ -49,51 +49,51 @@ const SUBSCRIPTION_INVALIDATIONS = [subscriptionKeys.list, accountKeys.all, agen
 
 export const useModelSubscriptionProviders = () =>
   useApiQuery<ModelSubscriptionProvidersResponse>({
-    path: '/api/model-subscriptions/providers',
+    path: '/api/v1/inference/model-subscriptions/providers',
     queryKey: subscriptionKeys.providers,
   })
 
 export const useModelSubscriptions = () =>
   useApiQuery<ModelSubscription[]>({
-    path: '/api/model-subscriptions',
+    path: '/api/v1/inference/model-subscriptions',
     queryKey: subscriptionKeys.list,
   })
 
 export const useLinkModelSubscription = () =>
   useApiMutation<ModelSubscription, { provider: string; apiKey: string; subscriptionId?: string }>({
     invalidate: SUBSCRIPTION_INVALIDATIONS,
-    mutationFn: (api, input) => api.post('/api/model-subscriptions', input),
+    mutationFn: (api, input) => api.post('/api/v1/inference/model-subscriptions', input),
   })
 
 export const useDisconnectModelSubscription = () =>
   useApiMutation<unknown, string>({
     invalidate: SUBSCRIPTION_INVALIDATIONS,
-    mutationFn: (api, id) => api.delete(`/api/model-subscriptions/${id}`),
+    mutationFn: (api, id) => api.delete(`/api/v1/inference/model-subscriptions/${id}`),
   })
 
 export const useRefreshSubscriptionModels = () =>
   useApiMutation<SubscriptionModelCatalog, string>({
     invalidate: [subscriptionKeys.list, agentKeys.models],
-    mutationFn: (api, id) => api.post(`/api/model-subscriptions/${id}/models/refresh`, {}),
+    mutationFn: (api, id) => api.post(`/api/v1/inference/model-subscriptions/${id}/models/refresh`, {}),
   })
 
 export const useStartDeviceLink = () =>
   useApiMutation<DeviceStart, { provider: string; subscriptionId?: string }>({
-    mutationFn: (api, input) => api.post('/api/model-subscriptions/device/start', input),
+    mutationFn: (api, input) => api.post('/api/v1/inference/model-subscriptions/device/start', input),
   })
 
 export const usePollDeviceLink = () =>
   useApiMutation<DevicePoll, string>({
-    mutationFn: (api, stateToken) => api.post('/api/model-subscriptions/device/poll', { stateToken }),
+    mutationFn: (api, stateToken) => api.post('/api/v1/inference/model-subscriptions/device/poll', { stateToken }),
   })
 
 export const useConfirmDeviceLink = () =>
   useApiMutation<{ subscriptionId: string }, string>({
     invalidate: SUBSCRIPTION_INVALIDATIONS,
-    mutationFn: (api, stateToken) => api.post('/api/model-subscriptions/device/confirm', { stateToken }),
+    mutationFn: (api, stateToken) => api.post('/api/v1/inference/model-subscriptions/device/confirm', { stateToken }),
   })
 
 export const useCancelDeviceLink = () =>
   useApiMutation<unknown, string>({
-    mutationFn: (api, stateToken) => api.post('/api/model-subscriptions/device/cancel', { stateToken }),
+    mutationFn: (api, stateToken) => api.post('/api/v1/inference/model-subscriptions/device/cancel', { stateToken }),
   })

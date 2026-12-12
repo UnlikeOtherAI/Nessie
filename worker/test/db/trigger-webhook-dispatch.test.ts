@@ -183,7 +183,7 @@ runDatabaseTest('a trigger paused between the ack and the claim leaves a deliver
   const prisma = new PrismaClient()
   const context = await seed(prisma)
   // What the receiver's 202 handed the sender, and called the key
-  // `GET /api/triggers/:id/deliveries` reports for this fire.
+  // `GET /api/v1/workflows/triggers/:id/deliveries` reports for this fire.
   const ackedKey = `dlv-${randomUUID()}`
   const payload = { event: 'ping' }
 

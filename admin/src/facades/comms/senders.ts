@@ -18,7 +18,7 @@ export const useCommsSender = (anchorId: string, identityId: string, endpointId?
     queryFn: async ({ pageParam }) =>
       CommsSenderDetailSchema.parse(
         await api.get(
-          withQueryParams(`/api/comms/conversations/${encodeURIComponent(anchorId)}/sender`, {
+          withQueryParams(`/api/v1/comms/conversations/${encodeURIComponent(anchorId)}/sender`, {
             identityId,
             endpointId,
             before: pageParam,
@@ -42,7 +42,7 @@ export const useRequestCommsSender = (anchorId: string, identityId: string) =>
       },
     ) =>
       api.post<{ threadId: string; messageId: string }>(
-        withQueryParams(`/api/comms/conversations/${encodeURIComponent(anchorId)}/sender/request`, { identityId }),
+        withQueryParams(`/api/v1/comms/conversations/${encodeURIComponent(anchorId)}/sender/request`, { identityId }),
         input,
       ),
     invalidate: (result) => [customerCommsKeys.all, threadKeys.messages(result.threadId)],

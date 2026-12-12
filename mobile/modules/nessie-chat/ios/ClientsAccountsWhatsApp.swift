@@ -25,7 +25,7 @@ struct AccountsWhatsApp: View {
         .flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] } ?? []
       let family = schemes.contains("nessie-family")
       let scheme = family ? "nessie-family" : "nessie"
-      let data = try await api.get("/api/comms/whatsapp/native/start", "POST", [
+      let data = try await api.get("/api/v1/comms/whatsapp/native/start", "POST", [
         "app": family ? "family" : "nessie", "state": state, "transport": "session", "audience": choice,
       ])
       try Task.checkCancellation()
@@ -35,7 +35,7 @@ struct AccountsWhatsApp: View {
         let launch = URLComponents(string: data["launchUrl"].text), let url = launch.url,
         launch.scheme == "https", launch.host == api.endpoint.host, launch.port == api.endpoint.port,
         launch.user == nil, launch.password == nil, launch.fragment == nil,
-        launch.path == "/api/comms/whatsapp/signup",
+        launch.path == "/api/v1/comms/whatsapp/signup",
         launch.queryItems == [URLQueryItem(name: "state", value: state)]
       else { throw failure }
       let callback: URL
@@ -52,7 +52,7 @@ struct AccountsWhatsApp: View {
         items.contains(URLQueryItem(name: "state", value: state)),
         let receipt = items.first(where: { $0.name == "receipt" })?.value, UUID(uuidString: receipt) != nil
       else { throw failure }
-      let number = try await api.get("/api/comms/whatsapp/native/preview", "POST",
+      let number = try await api.get("/api/v1/comms/whatsapp/native/preview", "POST",
         ["attempt": attempt, "state": state, "receipt": receipt])
       try Task.checkCancellation()
       guard api.isActive, !number["proof"].text.isEmpty, !number["address"].text.isEmpty else { throw failure }
@@ -65,7 +65,7 @@ struct AccountsWhatsApp: View {
       var body = ["proof": review.number["proof"].text, "audience": review.audience]
       if !pin.isEmpty { body["pin"] = pin }
       pin = ""
-      let result = try await api.get("/api/comms/whatsapp/complete", "POST", body)
+      let result = try await api.get("/api/v1/comms/whatsapp/complete", "POST", body)
       try Task.checkCancellation()
       let endpoint = result["endpointId"].text
       guard api.isActive, UUID(uuidString: endpoint) != nil else { throw URLError(.cannotParseResponse) }

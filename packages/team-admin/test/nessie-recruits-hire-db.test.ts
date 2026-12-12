@@ -243,7 +243,7 @@ dbTest('a hire makes an ordinary marked team agent from the definition, and a se
         // The team chose no style, so the shelf shows the default style's stock.
         portrait: {
           backgroundColor: '#D5E8FA',
-          url: `/api/recruits/${key}/portrait?style=friendly-professionals`,
+          url: `/api/v1/agents/recruits/${key}/portrait?style=friendly-professionals`,
         },
         skillReview: null,
       })))

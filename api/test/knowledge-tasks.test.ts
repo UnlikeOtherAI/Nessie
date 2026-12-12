@@ -13,7 +13,7 @@ test('POST /my-docs rejects a non-user actor', async () => {
     actionContext: { requestId: 'req-my-docs-agent' },
   }
   const { app } = makeApp({ actorContextOverride: agentActorContext })
-  const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/my-docs' })
+  const response = await app.inject({ method: 'POST', url: '/api/v1/knowledge/my-docs' })
 
   assert.equal(response.statusCode, 403)
   const payload = response.json() as { error: { code: string } }
@@ -23,7 +23,7 @@ test('POST /my-docs rejects a non-user actor', async () => {
 
 test('POST /my-docs provisions a new personal space and audits its creation', async () => {
   const { app, auditLogs, spaceCreateCalls, journalWrites } = makeApp({ existingMyDocsSpaceId: null })
-  const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/my-docs' })
+  const response = await app.inject({ method: 'POST', url: '/api/v1/knowledge/my-docs' })
 
   assert.equal(response.statusCode, 200)
   const payload = response.json() as { data: { spaceId: string } }
@@ -40,7 +40,7 @@ test('POST /my-docs provisions a new personal space and audits its creation', as
 test('POST /my-docs is idempotent — reuses an existing space and does not audit again', async () => {
   const existingSpaceId = '00000000-0000-4000-8000-000000000077'
   const { app, auditLogs, spaceCreateCalls } = makeApp({ existingMyDocsSpaceId: existingSpaceId })
-  const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/my-docs' })
+  const response = await app.inject({ method: 'POST', url: '/api/v1/knowledge/my-docs' })
 
   assert.equal(response.statusCode, 200)
   const payload = response.json() as { data: { spaceId: string } }
@@ -54,7 +54,7 @@ test('GET /tasks/:taskId/pages 404s when the task does not exist in this org', a
   const { app } = makeApp({ task: null })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/tasks/${taskId}/pages`,
+    url: `/api/v1/knowledge/tasks/${taskId}/pages`,
   })
 
   assert.equal(response.statusCode, 404)
@@ -69,7 +69,7 @@ test('ticket document routes reject an unassigned ticket instead of using the se
   })
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/tasks/${taskId}/pages`,
+    url: `/api/v1/knowledge/tasks/${taskId}/pages`,
     payload: { title: 'Should not be filed' },
   })
 
@@ -86,7 +86,7 @@ test('GET /tasks/:taskId/pages returns the page envelope shape', async () => {
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/tasks/${taskId}/pages`,
+    url: `/api/v1/knowledge/tasks/${taskId}/pages`,
   })
 
   assert.equal(response.statusCode, 200)
@@ -120,7 +120,7 @@ test('POST /tasks/:taskId/pages creates a page at the project root with taskId',
   const { app, auditLogs, createPageCalls } = makeApp({})
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/tasks/${taskId}/pages`,
+    url: `/api/v1/knowledge/tasks/${taskId}/pages`,
     payload: { title: 'Design notes', body: '<p>notes</p>' },
   })
 
@@ -140,7 +140,7 @@ test('POST /tasks/:taskId/pages denies before creating the page when policy deni
   const { app, createPageCalls } = makeApp({ policyEffect: 'deny' })
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/tasks/${taskId}/pages`,
+    url: `/api/v1/knowledge/tasks/${taskId}/pages`,
     payload: { title: 'Design notes' },
   })
 
@@ -153,7 +153,7 @@ test('ticket document routes reject a user outside the ticket project before pro
   const { app, createPageCalls, spaceCreateCalls } = makeApp({ projectMemberships: [] })
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/tasks/${taskId}/pages`,
+    url: `/api/v1/knowledge/tasks/${taskId}/pages`,
     payload: { title: 'Foreign ticket note' },
   })
 
@@ -186,7 +186,7 @@ test('POST /tasks/:taskId/files stores the upload at the project root without a 
   const boundary = '----kbTaskFilesTestBoundary'
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/tasks/${taskId}/files`,
+    url: `/api/v1/knowledge/tasks/${taskId}/files`,
     headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
     payload: buildMultipartPayload('spec.txt', 'hello world', 'text/plain', boundary),
   })
@@ -224,7 +224,7 @@ test('ticket file rollback removes staged bytes and preserves a source after los
     const boundary = '----kbTaskFilesTestBoundary2'
     const response = await app.inject({
       method: 'POST',
-      url: `/api/knowledge-base/tasks/${taskId}/files`,
+      url: `/api/v1/knowledge/tasks/${taskId}/files`,
       headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
       payload: buildMultipartPayload('spec.txt', 'hello world', 'text/plain', boundary),
     })
@@ -239,7 +239,7 @@ test('ticket file rollback removes staged bytes and preserves a source after los
 test('reading and reopening an empty ticket creates no space or folder', async () => {
   const { app, createPageCalls, spaceCreateCalls, ticketPageQueries } = makeApp({})
   for (let read = 0; read < 2; read += 1) {
-    const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/tasks/${taskId}/pages` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/tasks/${taskId}/pages` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, [])
   }
@@ -251,7 +251,7 @@ test('reading and reopening an empty ticket creates no space or folder', async (
 
 test('the first ticket spreadsheet is created without an enclosing folder', async () => {
   const { app, createPageCalls, spreadsheetHeads } = makeApp({})
-  const response = await app.inject({ method: 'POST', url: `/api/knowledge-base/tasks/${taskId}/pages`,
+  const response = await app.inject({ method: 'POST', url: `/api/v1/knowledge/tasks/${taskId}/pages`,
     payload: { title: 'Budget', kind: 'spreadsheet' } })
   assert.equal(response.statusCode, 201, response.body)
   assert.equal(response.json().data.kind, 'spreadsheet')

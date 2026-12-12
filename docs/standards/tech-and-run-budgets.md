@@ -465,7 +465,7 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     view re-admits every component as `managed_view`; a section compaction
     removed is no longer counted. The Timing section shows them per main call
     as one Memory group: the memory total beside its budget, then the six
-    rows. `GET /api/ledger/runs/timing`
+    rows. `GET /api/v1/billing-platform/ledger/runs/timing`
     (super-admin, `?runId=` for one run) returns each row with its `stages`,
     and the Run details dialogs — the thought process opened from a reply, and
     a specialist assignment's Run details — show it as a **Timing** section to
@@ -485,7 +485,7 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   organisation's (`budgetScopeCandidates`, `packages/runtime/src/budget.ts`) —
   the one hierarchy, most specific first. A scope set to Inherit (`off`) falls
   through to the one above; Unlimited stops the walk. These are private technical
-  controls with no screen: `/api/ledger/budget*` and `GET /api/ledger/usage`
+  controls with no screen: `/api/v1/billing-platform/ledger/budget*` and `GET /api/v1/billing-platform/ledger/usage`
   require a verified instance super-admin, including direct API access. Customer
   Usage and limits (`/admin/usage`) instead shows UOA credit budgets, which never
   stop work; local stored-byte quotas have a separate control. The private telemetry breakdowns are in
@@ -515,7 +515,7 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   the generic failure/crash path too, via a caller-owned invocation accumulator
   threaded through `runAgenticLoop`, so a failed run's tokens stay attributable
   (idempotent on `inferenceInvocationId`). Owners read spend by run outcome at
-  `GET /api/ledger/tokens/by-outcome`.
+  `GET /api/v1/billing-platform/ledger/tokens/by-outcome`.
 - **Retained evidence directories.** The single `context_view` reader resolves
   predecessor originals through persisted continuation edges and current source
   authority. An inline worker's outer receipt must originate in that authorized
@@ -537,15 +537,15 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   transaction with a keyed follow-up. Who may resume, fencing, drain and
   completion replay follow [run checkpoints](run-checkpoints.md).
 - Active run lifecycle controls (`api/src/routes/runs.ts` +
-  `api/src/services/runs.ts`): org-scoped `GET /api/runs/active` lists live runs
-  (+ recently-ended restartable ones); `POST /api/runs/:id/cancel` cancels — a
+  `api/src/services/runs.ts`): org-scoped `GET /api/v1/agents/runs/active` lists live runs
+  (+ recently-ended restartable ones); `POST /api/v1/agents/runs/:id/cancel` cancels — a
   queued/approval-suspended run flips straight to `cancelled` (never executes),
   a running run gets a cooperative `cancelRequestedAt` flag the loop polls
   between iterations and tool batches, exiting via the classified-stop
   machinery (`worker/src/run/execute/cancel-stop.ts`, mirroring budget-stop:
   partial text + a "cancelled" notice + `run.cancelled` `TaskEvent`). Stop
   abandons: it writes no checkpoint, so it cannot be continued.
-  `POST /api/runs/:id/pause` keeps the run's place instead, under the same
+  `POST /api/v1/agents/runs/:id/pause` keeps the run's place instead, under the same
   entitlement and hand-off guard as cancel: a running run gets a cooperative
   `pauseRequestedAt` flag the loop reads right after the cancel probe — at the
   top of an iteration (never on a pass re-entering a crashed or prepared
@@ -562,9 +562,9 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   `409 RUN_NOT_PAUSABLE`; a second request while one is pending answers
   `202 { status: 'pause_requested' }` again and keeps the first request's who
   and when.
-  `POST /api/runs/:id/restart` re-runs a terminal `failed`/`cancelled` run,
+  `POST /api/v1/agents/runs/:id/restart` re-runs a terminal `failed`/`cancelled` run,
   replaying the same trigger message and linking via `Run.restartOfRunId`.
-  `POST /api/runs/:id/continue` (`api/src/services/run-continuation.ts`)
+  `POST /api/v1/agents/runs/:id/continue` (`api/src/services/run-continuation.ts`)
   resumes a terminal run from its unconsumed `RunCheckpoint`: same channel
   access that could have triggered the run, one transaction claiming the
   checkpoint (set-once `consumedByRunId`) + creating the continuation run
@@ -594,7 +594,7 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   state and the request. The organisation-wide activity page and its
   `RunLifecyclePanel` no longer exist,
   so the org-wide active-run list and the restart control have no admin surface
-  (the `GET /api/runs/active` and `POST /api/runs/:id/restart` endpoints remain,
+  (the `GET /api/v1/agents/runs/active` and `POST /api/v1/agents/runs/:id/restart` endpoints remain,
   API-only).
 - **Stop and Pause reach the work in flight** (`worker/src/run/execute/run-control.ts`).
   One watch per execution reads `cancelRequestedAt` and `pauseRequestedAt` in

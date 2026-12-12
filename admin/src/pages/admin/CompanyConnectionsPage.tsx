@@ -23,7 +23,7 @@ const hasBrowser = (accounts: readonly AccountRecord[]): boolean =>
 /**
  * Company connections: what the company has signed in to on its agents'
  * behalf — the working team's shared mailboxes and cloud browser account, and
- * the whole organisation's, in the one list (`GET /api/accounts`, read once
+ * the whole organisation's, in the one list (`GET /api/v1/identity/accounts`, read once
  * for each owner). Each row says whose it is and opens that account's page
  * (`/admin/connections/:accountId`). Beneath it: a way to connect another
  * shared mailbox for the team, the cloud browser's home page for whichever of

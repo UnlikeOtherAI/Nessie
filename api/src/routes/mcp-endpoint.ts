@@ -41,7 +41,7 @@ import type { RouteDeps } from './types.js'
 /**
  * The MCP endpoint.
  *
- * `POST /mcp`, outside `/api` deliberately: `/api/mcp/*` is the connector
+ * `POST /mcp`, outside `/api` deliberately: `/api/v1/integrations/mcp/*` is the connector
  * surface that manages servers Nessie calls *out* to, and putting the inbound
  * server under the same prefix would leave two opposite meanings one path
  * segment apart.

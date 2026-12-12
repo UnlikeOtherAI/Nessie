@@ -211,7 +211,7 @@ struct RecordsDetail: View {
       if !Task.isCancelled {
         self.error = recordsError(error)
         if scope.kind == "contacts" {
-          fallback = (try? await api.get("/api/comms/customers/" + scope.identity + "/" + recordsSegment(recordID))) ?? .null
+          fallback = (try? await api.get("/api/v1/comms/customers/" + scope.identity + "/" + recordsSegment(recordID))) ?? .null
         }
       }
     }
@@ -255,14 +255,14 @@ struct RecordsDetail: View {
   @MainActor private func loadContacts() async {
     do {
       contactError = ""
-      let p = try await api.get(recordsURL("/api/comms/contact-assignments", ["kind":"person","teamId":scope.team,
+      let p = try await api.get(recordsURL("/api/v1/comms/contact-assignments", ["kind":"person","teamId":scope.team,
         "provider":scope.provider,"objectId":object,"recordId":record.id]))
       var rows: [ChatValue] = []
       var ids = Set<String>()
       for ref in p["identities"].items {
         let id = ref["contactId"].text
         guard !id.isEmpty, ids.insert(id).inserted else { continue }
-        let response = try await api.get("/api/comms/contacts/" + recordsSegment(id))
+        let response = try await api.get("/api/v1/comms/contacts/" + recordsSegment(id))
         if response["status"].text == "ready", response["contact"].id == id { rows.append(response["contact"]) }
       }
       try Task.checkCancellation()
@@ -390,7 +390,7 @@ private struct RecordsAssignments: View {
   @MainActor private func load() async {
     error = ""
     do {
-      page = try await api.get(recordsURL("/api/comms/contact-assignments", ["teamId":scope.team,
+      page = try await api.get(recordsURL("/api/v1/comms/contact-assignments", ["teamId":scope.team,
         "provider":scope.provider, "kind":role, "recordId":record.id, "objectId":scope.object]))
     } catch { if !Task.isCancelled { self.error = recordsError(error) } }
   }

@@ -29,7 +29,7 @@ import { enqueueInteractiveReplyPush } from './reply-push.js'
 import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
 
 // A run that ends because a human requested cancellation through
-// `POST /api/runs/:id/cancel`. The cooperative flag on the Run row is polled by
+// `POST /api/v1/agents/runs/:id/cancel`. The cooperative flag on the Run row is polled by
 // the agentic loop between iterations and tool-call batches; when it exits, this
 // module gives the run a stable, user-facing outcome — mirroring the budget-stop
 // framing — instead of a silent empty reply. Partial assistant text is always

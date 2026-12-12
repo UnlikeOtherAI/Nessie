@@ -54,7 +54,7 @@ const saveKnowledgeArchive = async (
     let name = entry.directory
     let bytes: Uint8Array
     if (page.kind === 'document') {
-      const detail = await api.get<KnowledgePageRecord>(`/api/knowledge-base/pages/${page.id}`)
+      const detail = await api.get<KnowledgePageRecord>(`/api/v1/knowledge/pages/${page.id}`)
       assertCurrentTeamContent(context)
       const version = detail.publishedReadOnly ? detail.publishedVersion
         : detail.latestVersion ?? detail.publishedVersion
@@ -63,7 +63,7 @@ const saveKnowledgeArchive = async (
       bytes = new TextEncoder().encode(version.body)
     } else if (page.kind === 'package') {
       name = name.replace(/(?:\.wf)?(?:\.zip)?$/iu, '') + '.wf.zip'
-      bytes = await readExportBytes(`/api/knowledge-base/pages/${page.id}/package/download`,
+      bytes = await readExportBytes(`/api/v1/knowledge/pages/${page.id}/package/download`,
         token, BULK_DOWNLOAD_MAX_BYTES - size, context)
     } else {
       const version = page.latestVersion ?? page.publishedVersion

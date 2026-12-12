@@ -227,7 +227,7 @@ struct NativeThreadsInboxView: View {
     if append { loadingMore = true } else { loading = true }
     defer { if append { loadingMore = false } else { loading = false } }
     var components = URLComponents()
-    components.path = "/api/channels/inbox/threads"
+    components.path = "/api/v1/messaging/channels/inbox/threads"
     var query: [URLQueryItem] = []
     if unreadOnly { query.append(URLQueryItem(name: "unread", value: "true")) }
     if append, let cursor { query.append(URLQueryItem(name: "cursor", value: cursor)) }
@@ -267,7 +267,7 @@ struct NativeThreadsInboxView: View {
     }
     unreadTotal = max(0, unreadTotal - 1)
     do {
-      _ = try await api.page("/api/threads/\(threadID)/read", "POST", [
+      _ = try await api.page("/api/v1/messaging/threads/\(threadID)/read", "POST", [
         "rootMessageId": rootID,
         "lastReadMessageId": latestID,
       ])
@@ -298,7 +298,7 @@ struct NativeThreadsInboxView: View {
     }
     unreadTotal = 0
     do {
-      _ = try await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "threads"])
+      _ = try await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "threads"])
       NotificationCenter.default.post(name: .nessieMailDidMutate, object: nil, userInfo: ["origin": "threads"])
       await load(append: false)
     } catch {

@@ -11,7 +11,7 @@ import { serveAdminCache } from './server.mjs'
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
 const results = []
 const names = ['CTO', 'Jakub Rafaj', 'General', 'Planning']
-const boundaries = ['/api/auth/me', '/api/channels', '/api/agents', '/api/users', '/api/favorites']
+const boundaries = ['/api/auth/me', '/api/v1/messaging/channels', '/api/v1/agents', '/api/v1/identity/users', '/api/v1/messaging/favorites']
 const directoryPaths = boundaries.filter((path) => path !== '/api/auth/me')
 const until = async (condition) => {
   const deadline = Date.now() + 10_000
@@ -96,11 +96,11 @@ for (const [variant, directory] of Object.entries({
         // The six held HTTP/1 reads fill Chromium's per-origin connection pool.
         // The cache proof above is complete; let favourites free one socket for
         // the ordinary authorised DM lookup, while the people read stays held.
-        fixture.releasePath('/api/favorites')
-        await until(() => fixture.requests.some((request) => request.path === '/api/favorites' && request.finishedAt))
+        fixture.releasePath('/api/v1/messaging/favorites')
+        await until(() => fixture.requests.some((request) => request.path === '/api/v1/messaging/favorites' && request.finishedAt))
         await label('Jakub Rafaj').click()
         await page.waitForURL(`**/channels/${sidebar.personDmId}`, { waitUntil: 'domcontentloaded' })
-        assert(!fixture.requests.some((request) => request.path === '/api/users' && request.finishedAt),
+        assert(!fixture.requests.some((request) => request.path === '/api/v1/identity/users' && request.finishedAt),
           'the saved entry opens its ordinary destination before the live directory returns')
       }
       fixture.releaseSession(); releaseDirectories()
@@ -111,7 +111,7 @@ for (const [variant, directory] of Object.entries({
         await label('Jakub Rafaj').waitFor()
         fixture.fixture().refuseUsers()
         await page.reload({ waitUntil: 'domcontentloaded' })
-        await until(() => fixture.requests.some((request) => request.path === '/api/users' && request.status === 403))
+        await until(() => fixture.requests.some((request) => request.path === '/api/v1/identity/users' && request.status === 403))
         await label('Jakub Rafaj').waitFor({ state: 'hidden' })
         await page.waitForFunction(() => Object.keys(localStorage).every((key) =>
           !key.endsWith(':nessie.read-cache.v2') || !JSON.parse(localStorage.getItem(key)).entries
@@ -121,7 +121,7 @@ for (const [variant, directory] of Object.entries({
         await page.reload({ waitUntil: 'domcontentloaded' })
         await until(() => fixture.requests.some((request) => request.path === '/api/auth/me' && request.finishedAt))
         for (const name of names) await label(name).waitFor({ state: 'hidden' })
-        assert(fixture.requests.some((request) => request.path === '/api/channels' && !request.finishedAt),
+        assert(fixture.requests.some((request) => request.path === '/api/v1/messaging/channels' && !request.finishedAt),
           'the replacement account has no live channel rows yet')
         results.push({ variant, device,
           scenario: 'account switch clears saved navigation before new reads answer', passed: true })

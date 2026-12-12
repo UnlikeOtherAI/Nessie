@@ -58,10 +58,10 @@ const fixture = async (t: TestContext, callback = webCallback) => {
   const consent = new URL(started.headers.location as string)
   assert.equal(consent.origin, admin)
   const requestId = consent.searchParams.get('authorize')!
-  const shown = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/authorization?request=' + requestId })
+  const shown = await app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/agent-access/authorization?request=' + requestId })
   assert.equal(shown.statusCode, 200)
   assert.equal(shown.json().data.redirectHost, new URL(callback).host)
-  const approved = await app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/decide',
+  const approved = await app.inject({ method: 'POST', url: '/api/v1/integrations/mcp/agent-access/authorization/decide',
     payload: { requestId, approve: true, scopes: ['boards_read'] } })
   assert.equal(approved.statusCode, 200)
   const back = new URL(approved.json().data.redirectTo)

@@ -81,12 +81,12 @@ struct ClientsInboxAssignment: View {
       .task {
         do {
           let team = contact["teamId"].text
-          let authorities = try await api.get("/api/comms/crm-authorities")
+          let authorities = try await api.get("/api/v1/comms/crm-authorities")
           guard let authority = authorities["authorities"].items.first(where: { $0["teamId"].text == team }) else {
             throw ChatFailure(message: inboxText("crm.assignment.crmFailed"))
           }
           provider = authority["provider"].text
-          catalog = try await api.get("/api/comms/crm-profiles/" + inboxSegment(provider) + "/" + inboxSegment(team) + "/catalog")
+          catalog = try await api.get("/api/v1/comms/crm-profiles/" + inboxSegment(provider) + "/" + inboxSegment(team) + "/catalog")
           personObject = catalog["mapping"]["objects"]["person"].text
           if personObject.isEmpty && provider == "deepcrm" {
             personObject = catalog["objects"].items.first { $0["key"].text == authority["objectType"].text }?.id ?? ""
@@ -124,7 +124,7 @@ struct ClientsInboxAssignment: View {
           } else {
             let args = ["query": q, "teamId": contact["teamId"].text]
             if !personObject.isEmpty {
-              let people = try await api.get(inboxPath("/api/comms/customers", args))
+              let people = try await api.get(inboxPath("/api/v1/comms/customers", args))
               try Task.checkCancellation()
               cursors["person"] = people["nextCursor"].text
               found += people["records"].items.map(person)
@@ -133,7 +133,7 @@ struct ClientsInboxAssignment: View {
               var criteria = args
               criteria["limit"] = "10"
               if kind == "location" { criteria["objectId"] = locationObject }
-              let path = "/api/comms/crm-records/" + (kind == "business" ? "businesses" : "objects")
+              let path = "/api/v1/comms/crm-records/" + (kind == "business" ? "businesses" : "objects")
               let page = try await api.get(inboxPath(path, criteria))
               try Task.checkCancellation()
               cursors[kind] = page["nextCursor"].text
@@ -153,9 +153,9 @@ struct ClientsInboxAssignment: View {
     busy = true
     defer { busy = false }
     var args = ["query": search.trimmingCharacters(in: .whitespacesAndNewlines), "teamId": contact["teamId"].text, "cursor": cursor]
-    var path = "/api/comms/customers"
+    var path = "/api/v1/comms/customers"
     if kind != "person" {
-      path = "/api/comms/crm-records/" + (kind == "business" ? "businesses" : "objects")
+      path = "/api/v1/comms/crm-records/" + (kind == "business" ? "businesses" : "objects")
       args["limit"] = "10"
       if kind == "location" { args["objectId"] = locationObject }
     }
@@ -181,7 +181,7 @@ struct ClientsInboxAssignment: View {
       expected = Dictionary(uniqueKeysWithValues: ["kind", "provider", "objectId", "recordId"].map { ($0, assignment[$0].text) })
     }
     do {
-      let path = "/api/comms/contacts/" + inboxSegment(contact.id) + "/identities/" + inboxSegment(identity.id) + "/assignment"
+      let path = "/api/v1/comms/contacts/" + inboxSegment(contact.id) + "/identities/" + inboxSegment(identity.id) + "/assignment"
       try await api.get(path, "PUT", ["requestId": request.uuidString, "expectedRevision": contact["revision"].count,
         "expectedTarget": expected, "target": target.map { $0 as Any } ?? NSNull()])
       await completed()

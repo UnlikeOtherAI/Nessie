@@ -5,7 +5,7 @@ import { customerCommsKeys } from './keys'
 export const useWhatsAppStatus = (enabled: boolean) =>
   useApiQuery({
     enabled,
-    queryFn: (api) => api.get('/api/comms/whatsapp/status', z.object({ configured: z.boolean() })),
+    queryFn: (api) => api.get('/api/v1/comms/whatsapp/status', z.object({ configured: z.boolean() })),
     queryKey: customerCommsKeys.whatsAppStatus(),
   })
 

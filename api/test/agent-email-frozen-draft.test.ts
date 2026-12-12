@@ -91,7 +91,7 @@ const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean;
 test('hosted preview uses the exact frozen addresses, subject and body without reading later mail', async () => {
   const app = makeApp()
   try {
-    const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+    const response = await app.inject(`/api/v1/comms/agent-email/approvals/${ids.approval}/draft`)
     assert.equal(response.statusCode, 200, response.body)
     const draft = response.json().data
     for (const field of ['to', 'cc', 'bcc', 'subject', 'text'] as const) assert.deepEqual(draft[field], frozen[field])
@@ -106,7 +106,7 @@ test('hosted approval preview displays the frozen inline picture or gives a read
   for (const inlinePicture of [true, false]) {
     const app = makeApp({ args, inlinePicture })
     try {
-      const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+      const response = await app.inject(`/api/v1/comms/agent-email/approvals/${ids.approval}/draft`)
       assert.equal(response.statusCode, inlinePicture ? 200 : 409, response.body)
       if (inlinePicture) {
         assert.match(response.json().data.html, /src="data:image\/png;base64,cmV2aWV3ZWQ=" alt="Fotka pivovaru"/u)
@@ -117,7 +117,7 @@ test('hosted approval preview displays the frozen inline picture or gives a read
 
 test('connected mailbox review uses the stored signed HTML and refuses a malformed snapshot', async () => {
   const html = '<p>Bonjour.</p><img src="https://media.example.test/approved.png" alt="La photo">'
-  const path = `/api/mailbox-connections/approvals/${ids.approval}/draft`
+  const path = `/api/v1/comms/mailbox-connections/approvals/${ids.approval}/draft`
   for (const signedMail of [{ text: 'Bonjour.', html }, { text: 'Bonjour.', html: false }]) {
     const app = makeApp({ connectedSignedMail: signedMail })
     try {
@@ -133,7 +133,7 @@ test('hosted preview exposes only the exact frozen authorized attachment selecti
   const opened: string[] = []
   const app = makeApp({ args: withFile, attachment: 'valid', opened })
   try {
-    const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+    const response = await app.inject(`/api/v1/comms/agent-email/approvals/${ids.approval}/draft`)
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data.attachments, [{ kind: 'file', id: ids.file, name: 'review.txt',
       contentType: 'text/plain', sizeBytes: '8', downloadUrl: `/api/attachments/${ids.file}`,
@@ -159,7 +159,7 @@ test('hosted attachment review refuses lost access, removed bytes and changed fr
     const opened: string[] = []
     const app = makeApp({ args: withFile, opened, ...options })
     try {
-      const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+      const response = await app.inject(`/api/v1/comms/agent-email/approvals/${ids.approval}/draft`)
       assert.equal(response.statusCode, expected, response.body)
       assert.equal(opened.length, expectedOpens, 'a denied selection must not open bytes')
       assert.equal(response.json().data, undefined, 'a denied review must disclose no frozen draft')
@@ -177,7 +177,7 @@ test('hosted preview refuses unbound drafts, a different mailbox and a different
   ] as const) {
     const app = makeApp(options)
     try {
-      const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+      const response = await app.inject(`/api/v1/comms/agent-email/approvals/${ids.approval}/draft`)
       assert.equal(response.statusCode, expected, response.body)
       assert.equal(response.headers['cache-control'], 'private, no-store')
     } finally { await app.close() }
@@ -193,13 +193,13 @@ test('ordinary frozen drafts preserve owner/admin fallback and a pinned steward 
   ]) {
     const app = makeApp(options)
     try {
-      const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+      const response = await app.inject(`/api/v1/comms/agent-email/approvals/${ids.approval}/draft`)
       assert.equal(response.statusCode, 200, response.body)
       assert.deepEqual(response.json().data.to, frozen.to)
     } finally { await app.close() }
   }
   const member = makeApp({ requiredApproverUserId: null, role: 'member' })
-  try { assert.equal((await member.inject(`/api/agent-email/approvals/${ids.approval}/draft`)).statusCode, 404) }
+  try { assert.equal((await member.inject(`/api/v1/comms/agent-email/approvals/${ids.approval}/draft`)).statusCode, 404) }
   finally { await member.close() }
 })
 
@@ -216,7 +216,7 @@ test('external frozen drafts always require the exact personal owner even for or
   ] as const) {
     const app = makeApp(options)
     try {
-      const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+      const response = await app.inject(`/api/v1/comms/agent-email/approvals/${ids.approval}/draft`)
       assert.equal(response.statusCode, expected, response.body)
       assert.equal(response.headers['cache-control'], 'private, no-store')
     } finally { await app.close() }

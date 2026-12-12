@@ -25,12 +25,12 @@ const pages = [page(folder, 'Research', 'folder', null), page(note, 'Notes', 'do
   page(DOC_FILE, 'Leads.txt', 'file', folder)]
 
 export const deletionRead = (path: string, mode: string | null): unknown => {
-  if (path === `/api/agents/${AGENT_ID}/deletion-documents`) {
+  if (path === `/api/v1/agents/${AGENT_ID}/deletion-documents`) {
     if (mode === 'refused') throw new Error('The complete document home is unavailable.')
     return [{ id: DOC_SPACE, name: 'Shared Helper documents', pageCount: mode === 'incomplete' ? 4 : 3 }]
   }
-  if (path === `/api/knowledge-base/spaces/${DOC_SPACE}/page-summaries`) return pages
-  if (path === `/api/knowledge-base/pages/${note}`) return {
+  if (path === `/api/v1/knowledge/spaces/${DOC_SPACE}/page-summaries`) return pages
+  if (path === `/api/v1/knowledge/pages/${note}`) return {
     ...pages[1], latestVersion: { ...pages[1]!.latestVersion, body: '# Research notes\nKeep this work.\n' },
   }
   return undefined

@@ -62,7 +62,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     const prepared = await prepareExecutorAccessChange(prisma, actor, {
       executorId, change: { kind: 'descriptor_review', revision: 1, status: 'active' },
     })
-    const reviewUrl = `/api/executor-access-changes/${prepared.accessChangeId}`
+    const reviewUrl = `/api/v1/executors/executor-access-changes/${prepared.accessChangeId}`
     const unavailable = await app.inject({ method: 'GET', url: reviewUrl })
     assert.equal(unavailable.statusCode, 200)
     assert.equal(unavailable.json().data.verificationMethod, 'unavailable')
@@ -91,7 +91,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
       authorizationRevision: 1, updatedByUserId: userId,
     } })
     const first = await listExecutorAgentAccess(prisma, actor, executorId, { limit: 1 })
-    const routed = await app.inject({ method: 'GET', url: `/api/executors/${executorId}/agents?limit=1` })
+    const routed = await app.inject({ method: 'GET', url: `/api/v1/executors/${executorId}/agents?limit=1` })
     assert.equal(routed.statusCode, 200)
     assert.deepEqual(routed.json(), first)
     assert.equal(first.meta.total, 3, 'neither another person’s private agent nor a deleted agent leaks in the count')
@@ -161,7 +161,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     } })
     const continuations = await prisma.executorContinuation.count({ where: { executorId } })
     const direct = (agentId: string, state: string) => app.inject({ method: 'PUT',
-      url: `/api/executors/${executorId}/agents`, payload: { agentId, state },
+      url: `/api/v1/executors/${executorId}/agents`, payload: { agentId, state },
     })
     assert.equal((await direct(ids[4]!, 'allowed')).statusCode, 200, 'assignment needs no password or review')
     assert.equal(await prisma.executorPrivateAssignment.count({ where: { executorId, agentId: ids[4] } }), 1)
@@ -256,7 +256,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
       if (reason === 'expired') t.mock.timers.enable({ apis: ['Date'], now: prepared.expiresAt.getTime() + 1 })
       try {
         const response = await app.inject({
-          method: 'POST', url: `/api/executor-access-changes/${prepared.accessChangeId}/confirm`,
+          method: 'POST', url: `/api/v1/executors/executor-access-changes/${prepared.accessChangeId}/confirm`,
           payload: { confirmationToken: reason === 'wrong_token' ? 'x'.repeat(43) : prepared.confirmationToken },
         })
         assert.ok(response.statusCode >= 400 && response.statusCode < 500, `${reason}: ${response.body}`)

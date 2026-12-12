@@ -686,8 +686,8 @@ struct NativeMailComposeSheet: View {
     loadingInitial = true
     defer { loadingInitial = false }
     do {
-      async let accountsVal = api.get("/api/mail/accounts")
-      async let usersVal = try? api.get("/api/users")
+      async let accountsVal = api.get("/api/v1/comms/mail/accounts")
+      async let usersVal = try? api.get("/api/v1/identity/users")
       let loadedAccounts = try await accountsVal.items.compactMap { MailAccountItem(value: $0) }
         .filter { $0.canSend && $0.status == "active" }
       accounts = loadedAccounts
@@ -727,7 +727,7 @@ struct NativeMailComposeSheet: View {
     let src = encodedSegment(account.source)
     let acc = encodedSegment(account.id)
     let initial = (to: toRecipients, cc: ccRecipients, bcc: bccRecipients, subject: subject, body: bodyText)
-    guard let draft = try? await api.get("/api/mail/accounts/\(src)/\(acc)/drafts/\(encodedSegment(draftID))"),
+    guard let draft = try? await api.get("/api/v1/comms/mail/accounts/\(src)/\(acc)/drafts/\(encodedSegment(draftID))"),
       api.isActive, !Task.isCancelled, selectedAccountKey == account.key, self.draftID == draftID else { return }
     // An admitted read can finish after the person has started editing.
     if toRecipients == initial.to && toDraft.isEmpty {
@@ -749,7 +749,7 @@ struct NativeMailComposeSheet: View {
   private func hydrateThreadContext(account: MailAccountItem, threadID: String) async {
     let src = encodedSegment(account.source)
     let acc = encodedSegment(account.id)
-    var path = "/api/mail/accounts/\(src)/\(acc)/threads/\(encodedSegment(threadID))"
+    var path = "/api/v1/comms/mail/accounts/\(src)/\(acc)/threads/\(encodedSegment(threadID))"
     if let folder = target.folder, !folder.isEmpty,
        let q = folder.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+?#"))) {
       path += "?folder=" + q
@@ -878,7 +878,7 @@ struct NativeMailComposeSheet: View {
       return
     }
     var components = URLComponents()
-    components.path = "/api/comms/contacts/search"
+    components.path = "/api/v1/comms/contacts/search"
     components.queryItems = [
       URLQueryItem(name: "teamId", value: api.teamID),
       URLQueryItem(name: "q", value: String(trimmed.prefix(200))),
@@ -972,14 +972,14 @@ struct NativeMailComposeSheet: View {
     let acc = encodedSegment(account.id)
     if let currentDraftID = draftID {
       let body = buildComposeBody(includeFolder: false, idempotencyKey: nil)
-      let res = try await api.get("/api/mail/accounts/\(src)/\(acc)/drafts/\(encodedSegment(currentDraftID))", "PATCH", body)
+      let res = try await api.get("/api/v1/comms/mail/accounts/\(src)/\(acc)/drafts/\(encodedSegment(currentDraftID))", "PATCH", body)
       let fp = res["contentFingerprint"].text
       expectedFingerprint = fp
       draftSavedAt = Date()
       return (currentDraftID, fp)
     } else {
       let body = buildComposeBody(includeFolder: false, idempotencyKey: draftIdempotencyKey)
-      let res = try await api.get("/api/mail/accounts/\(src)/\(acc)/drafts", "POST", body)
+      let res = try await api.get("/api/v1/comms/mail/accounts/\(src)/\(acc)/drafts", "POST", body)
       let id = res.id
       let fp = res["contentFingerprint"].text
       if !id.isEmpty { draftID = id }
@@ -1012,7 +1012,7 @@ struct NativeMailComposeSheet: View {
 
     let src = encodedSegment(account.source)
     let acc = encodedSegment(account.id)
-    let sendPath = "/api/mail/accounts/\(src)/\(acc)/send"
+    let sendPath = "/api/v1/comms/mail/accounts/\(src)/\(acc)/send"
 
     do {
       let res: ChatValue
@@ -1073,7 +1073,7 @@ struct NativeMailComposeSheet: View {
   }
 
   private func verifyHeldSendSettlement(_ actionID: String) async {
-    let statusPath = "/api/mail/send-actions/\(encodedSegment(actionID))"
+    let statusPath = "/api/v1/comms/mail/send-actions/\(encodedSegment(actionID))"
     for _ in 0..<15 {
       guard !Task.isCancelled else { return }
       if let res = try? await api.get(statusPath) {
@@ -1114,7 +1114,7 @@ struct NativeMailComposeSheet: View {
     undoTimer?.cancel()
     defer { undoing = false }
     do {
-      _ = try await api.page("/api/mail/send-actions/\(encodedSegment(held.actionID))/undo", "POST", [:])
+      _ = try await api.page("/api/v1/comms/mail/send-actions/\(encodedSegment(held.actionID))/undo", "POST", [:])
       heldSend = nil
       // Clear spent provider draft action & rotate idempotency keys so re-sending works cleanly.
       draftID = nil

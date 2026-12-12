@@ -15,7 +15,7 @@ export function useCashPage(
   area: FinanceCashArea, page = 1, search = '', filters: Record<string, string> = {}, enabled = true,
 ) {
   const params = new URLSearchParams({ ...filters, area, page: String(page), search }).toString()
-  return useScopedFinanceRead(['cash', params], '/api/finance/cash?' + params, FinanceCashPageSchema, {
+  return useScopedFinanceRead(['cash', params], '/api/v1/finance/cash?' + params, FinanceCashPageSchema, {
     enabled,
     scopeError: 'Cash book scope mismatch',
     verify: result =>
@@ -32,7 +32,7 @@ export function useCashPage(
 
 /** A lost response can be retried after reload. Only the command digest and an opaque key live on the device. */
 export const submitCash = (api: ApiClient, command: FinanceCashCommand, canUse: () => boolean) =>
-  submitCashOperation(api, '/api/finance/cash', 'cash', command, canUse)
+  submitCashOperation(api, '/api/v1/finance/cash', 'cash', command, canUse)
 
 export const submitCashOperation = (
   api: ApiClient,
@@ -49,7 +49,7 @@ export async function submitFinanceOperation<Result extends { key: string }>(
 ) {
   const scope = readTeamContentContext()
   return runInAdmittedTeamContent(scope, async () => {
-    const input = path === '/api/finance/cash' ? command : [path, command]
+    const input = path === '/api/v1/finance/cash' ? command : [path, command]
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(input)))
     const digest = Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, '0')).join('')
     const slot = scopedContentStorageKey('finance:' + operation + ':' + digest, scope)
@@ -95,7 +95,7 @@ export async function reviewBankStatement(
 ) {
   return runInAdmittedTeamContent(readTeamContentContext(), async () => {
     if (!canUse()) throw new Error('unavailable')
-    const result = FinanceCashStatementReviewSchema.parse(await api.post('/api/finance/cash/statements/review', input))
+    const result = FinanceCashStatementReviewSchema.parse(await api.post('/api/v1/finance/cash/statements/review', input))
     if (result.organizationId !== binding.organizationId
       || result.teamId !== binding.teamId
       || result.accountId !== input.accountId)

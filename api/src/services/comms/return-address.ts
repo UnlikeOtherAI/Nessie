@@ -13,7 +13,7 @@ import { commsAdminBaseUrl } from './oauth-config.js'
  *
  * By default the callback returns to Settings › Accounts on the admin's own
  * address. A screen may ask to come back to itself instead (`returnTo` on
- * `POST /api/comms/connections/:provider/start`), but only to an address of
+ * `POST /api/v1/comms/connections/:provider/start`), but only to an address of
  * the team's own app: the same origin, compared exactly, under the app's own
  * folder. A free URL would make the callback an open redirect, so anything
  * else is refused before a consent flow starts.

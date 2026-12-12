@@ -16,7 +16,7 @@ type Offer = { key: FamilyRecruitKey; name: string; recruit: NessieRecruitSummar
 /**
  * Add a helper: the store in the family look. It lists the helpers Nessie
  * provides that this family has not added yet, from the same shelf and hire
- * the work Agent Store uses (`/api/recruits`), which answers for the family's
+ * the work Agent Store uses (`/api/v1/agents/recruits`), which answers for the family's
  * interface. A grown-up adds one; a child (a supervised member) does not. A
  * helper whose job needs more than talking lists what it will be able to do
  * before the press, and the press allows each thing the person may allow; a

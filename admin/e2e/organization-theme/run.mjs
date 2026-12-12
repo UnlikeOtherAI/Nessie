@@ -83,7 +83,7 @@ try {
   const token = await signIn(api)
   // Start from "this organisation has never had a palette", so the run asserts
   // the empty state and a first save rather than whatever a previous run left.
-  await call('/api/organizations/current', { body: { theme: null }, method: 'PATCH', token })
+  await call('/api/v1/identity/organizations/current', { body: { theme: null }, method: 'PATCH', token })
 
   const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
   await context.addInitScript(
@@ -98,7 +98,7 @@ try {
   // Every theme the page writes, in order.
   const writes = []
   page.on('request', (request) => {
-    if (request.method() === 'PATCH' && new URL(request.url()).pathname === '/api/organizations/current') {
+    if (request.method() === 'PATCH' && new URL(request.url()).pathname === '/api/v1/identity/organizations/current') {
       writes.push(JSON.parse(request.postData() ?? '{}').theme)
     }
   })
@@ -147,7 +147,7 @@ try {
   check('Remove is now offered', (await page.locator('button:has-text("Remove theme")').count()) > 0, true)
 
   console.log('a reload paints it before the API answers')
-  await page.route('**/api/organizations/current', async (route) => {
+  await page.route('**/api/v1/identity/organizations/current', async (route) => {
     await new Promise((settle) => { setTimeout(settle, 4000) })
     await route.continue()
   })
@@ -156,7 +156,7 @@ try {
   state = await themeState(page)
   check('painted from the first-paint cache', state.dataTheme, 'organization')
   check('with the saved accent', state.accent, BRAND.accent)
-  await page.unroute('**/api/organizations/current')
+  await page.unroute('**/api/v1/identity/organizations/current')
 
   console.log('the member doorway')
   await goto(page, '/settings/appearance')

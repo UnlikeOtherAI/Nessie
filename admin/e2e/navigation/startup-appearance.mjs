@@ -50,15 +50,15 @@ try {
           user: { ...snapshot.user, preferences: serverChoice
             ? { theme: serverChoice, fontScale: 'large' } : { language: 'cs' } } } } })
       }
-      if (path === '/api/themes') {
+      if (path === '/api/v1/identity/themes') {
         await themes.promise
         if (appearanceUnavailable) return route.fulfill({ status: 503,
           json: { error: { code: 'UNAVAILABLE', message: 'Fixture appearance outage' } } })
         return route.fulfill({ json: { data: { themes: [], effectiveDefault: removedCustom ? 'organization' : 'forest',
           organizationDefault: null, teamDefault: null, canManageOrganization: false, canManageTeam: false } } })
       }
-      if (path === '/api/organizations/current') await organization.promise
-      if (/^\/api\/users\/[^/]+\/avatar$/.test(path)) return route.fulfill({ contentType: 'image/svg+xml',
+      if (path === '/api/v1/identity/organizations/current') await organization.promise
+      if (/^\/api\/v1\/identity\/users\/[^/]+\/avatar$/.test(path)) return route.fulfill({ contentType: 'image/svg+xml',
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="green"/></svg>' })
       return base.respond(route, request)
     } }
@@ -87,7 +87,7 @@ try {
     }, { token, snapshot, binding })
     try {
       const sessionRequested = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/me')
-      const themeRequested = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/themes')
+      const themeRequested = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/v1/identity/themes')
       await page.goto(`${adminUrl}/admin/agents`)
       await sessionRequested
       if (evidence) {
@@ -103,10 +103,10 @@ try {
         continue
       }
       assert.equal(await page.getByRole('heading', { name: heading, exact: true }).count(), 0)
-      assert.ok(!calls.includes('/api/themes') && !calls.includes('/api/organizations/current'),
+      assert.ok(!calls.includes('/api/v1/identity/themes') && !calls.includes('/api/v1/identity/organizations/current'),
         'appearance requests must use the reconciled account and team')
-      assert.ok(!calls.includes('/api/agents'), 'screen data must wait behind appearance')
-      assert.ok(!calls.some((path) => /^\/api\/users\/[^/]+\/avatar$/.test(path)),
+      assert.ok(!calls.includes('/api/v1/agents'), 'screen data must wait behind appearance')
+      assert.ok(!calls.some((path) => /^\/api\/v1\/identity\/users\/[^/]+\/avatar$/.test(path)),
         'authenticated pictures must wait for the reconciled session too')
       const liveResponse = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/auth/me')
       live.resolve()

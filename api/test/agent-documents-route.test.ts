@@ -310,7 +310,7 @@ const makeApp = (input: {
 test('GET agent docs returns the readable agent home reference without recomputing write access', async () => {
   const { app } = makeApp({ accessible: true, hasSpace: true })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
   } finally {
@@ -325,7 +325,7 @@ test('GET system agent docs returns the immutable two-file projection without a 
     systemManaged: true,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, {
       projectedCoreDocuments: [
@@ -352,7 +352,7 @@ test('GET system agent docs returns the immutable two-file projection without a 
 test('GET agent docs reports when an accessible agent home is not readable', async () => {
   const { app } = makeApp({ accessible: true, hasSpace: true, readable: false })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, { space: { canRead: false } })
   } finally {
@@ -368,7 +368,7 @@ test('GET agent docs admits the live agent audience without a direct space membe
     visibleAgent: true,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
   } finally {
@@ -393,8 +393,8 @@ test('GET agent docs applies the private-agent audience fence before returning a
   })
   try {
     const [ownerResponse, readerResponse] = await Promise.all([
-      owner.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` }),
-      sharedChannelReader.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` }),
+      owner.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` }),
+      sharedChannelReader.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` }),
     ])
     assert.deepEqual(ownerResponse.json().data, readableHome)
     assert.deepEqual(readerResponse.json().data, { space: { canRead: false } })
@@ -407,7 +407,7 @@ test('GET agent docs applies the private-agent audience fence before returning a
 test('GET agent docs hides an inaccessible agent as not found', async () => {
   const { app, lookupCount } = makeApp({ accessible: false, hasSpace: true })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 404)
     assert.equal(response.json().error.code, 'AGENT_NOT_FOUND')
     assert.equal(lookupCount(), 0)
@@ -421,10 +421,10 @@ test('GET agent docs admits ordinary agents but refuses guessed installation age
     const ordinary = makeApp({ accessible: 'runtime', actorRole: role, hasSpace: true })
     const installed = makeApp({ accessible: 'runtime', actorRole: role, hasSpace: true, installationOwned: true })
     try {
-      const ordinaryResponse = await ordinary.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+      const ordinaryResponse = await ordinary.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
       assert.equal(ordinaryResponse.statusCode, 200, `${role} keeps ordinary document access`)
       assert.deepEqual(ordinaryResponse.json().data, readableHome)
-      const installedResponse = await installed.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+      const installedResponse = await installed.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
       assert.equal(installedResponse.statusCode, 404, `${role} cannot read an installation agent by guessing its id`)
       assert.equal(installedResponse.json().error.code, 'AGENT_NOT_FOUND')
       assert.equal(installed.lookupCount(), 0)
@@ -443,7 +443,7 @@ test('GET agent docs provisions required files for a legacy agent with no projec
     hasSpace: false,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
     assert.equal(createCount(), 1)
@@ -456,10 +456,10 @@ test('GET agent docs provisions required files for a legacy agent with no projec
 test('GET agent docs provisions a missing agent home once when the tab is opened', async () => {
   const { app, createCount, journalWrites } = makeApp({ accessible: true, hasSpace: false })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
-    const repeated = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const repeated = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(repeated.statusCode, 200)
     assert.equal(createCount(), 1)
     assert.deepEqual(journalWrites(), ['space_updated'])

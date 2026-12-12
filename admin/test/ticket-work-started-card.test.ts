@@ -29,8 +29,8 @@ const render = async (input: {
   const client = {
     get: async (path: string) => {
       reads.push(path)
-      if (path.startsWith('/api/tasks?ids=')) return input.tasks
-      if (/^\/api\/tasks\/[^/]+\/work$/.test(path)) return input.work
+      if (path.startsWith('/api/v1/tasks?ids=')) return input.tasks
+      if (/^\/api\/v1\/tasks\/[^/]+\/work$/.test(path)) return input.work
       throw new Error(`Unexpected read ${path}`)
     },
   }
@@ -81,7 +81,7 @@ test('the card shows the ticket as the board line, its work status and the way i
     const link = card.querySelector('a')!
     assert.equal(link.textContent, 'Open the work thread')
     assert.equal(link.getAttribute('href'), `/channels/${thread.channelId}/threads/${thread.id}`)
-    assert.deepEqual(view.reads.sort(), [`/api/tasks/${taskId}/work`, `/api/tasks?ids=${taskId}`])
+    assert.deepEqual(view.reads.sort(), [`/api/v1/tasks/${taskId}/work`, `/api/v1/tasks?ids=${taskId}`])
   } finally {
     await view.close()
   }

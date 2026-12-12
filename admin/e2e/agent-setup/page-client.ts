@@ -31,7 +31,7 @@ const INSTAGRAM = '73000000-0000-4000-8000-000000000023'
 const SMS = '73000000-0000-4000-8000-000000000024'
 const SALES_SKILL = '73000000-0000-4000-8000-000000000025'
 
-/** A hired Sales Director's setup, as `GET /api/recruits/agents/:id/setup` reads it live. */
+/** A hired Sales Director's setup, as `GET /api/v1/agents/recruits/agents/:id/setup` reads it live. */
 const recruitSetup = () => {
   if (!recruit) return { items: [], recruitKey: null }
   const ready = recruit === 'ready'
@@ -80,7 +80,7 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   const builtIn = params.get('builtin') === '1'
   const get = async (path: string): Promise<unknown> => {
     const url = new URL(path, location.origin)
-    const agentPath = `/api/agents/${AGENT_ID}`
+    const agentPath = `/api/v1/agents/${AGENT_ID}`
     switch (url.pathname) {
       case agentPath: {
         const stored = await base.get(path) as Record<string, unknown>
@@ -93,7 +93,7 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
           ...(state === 'attention' ? { model: 'retired-model', provider: 'openai' } : {}),
         }
       }
-      case '/api/agents':
+      case '/api/v1/agents':
         return state === 'helper'
           ? [{ ...(await base.get(agentPath) as object), id: PARENT, name: 'Support Lead' }]
           : base.get(path)
@@ -135,7 +135,7 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
         ]
       case `${agentPath}/skills/categories`:
         return [{ archivedAt: null, id: SKILL_CATEGORY, name: 'Writing', position: 0, revision: 1, slug: 'writing' }]
-      case `/api/recruits/agents/${AGENT_ID}/setup`: return recruitSetup()
+      case `/api/v1/agents/recruits/agents/${AGENT_ID}/setup`: return recruitSetup()
       case `${agentPath}/clients-channels`:
         if (clientsChannels === 'loading') return new Promise(() => undefined)
         if (clientsChannels === 'error') throw new Error('The Clients channels read is unavailable.')
@@ -152,9 +152,9 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
           agentId: AGENT_ID, assignments: [], canEdit: true, edges: [], jobs: [], nodes: [],
           rootAgentId: AGENT_ID, rootRunId: null, truncated: false,
         }
-      case '/api/channels': return [channel(CHANNEL, 'deliveries'), channel(SUPPORT, 'support')]
-      case '/api/projects': return [{ id: PROJECT, name: 'Customer care' }]
-      case '/api/accounts/access-check-capability': return { allowed: false }
+      case '/api/v1/messaging/channels': return [channel(CHANNEL, 'deliveries'), channel(SUPPORT, 'support')]
+      case '/api/v1/tasks/projects': return [{ id: PROJECT, name: 'Customer care' }]
+      case '/api/v1/identity/accounts/access-check-capability': return { allowed: false }
       default: return base.get(path)
     }
   }
