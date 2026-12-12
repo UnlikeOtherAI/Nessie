@@ -487,12 +487,11 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
     ...connectionHealthAlertVisibility(input),
     ...billingAlertVisibility(input),
   ], input.onlyKinds)
-  const andClauses: Prisma.UserAlertWhereInput[] = [kindArms]
-  if (input.teamId) andClauses.push(userAlertTeamWhere(input.teamId, input))
   return {
     organizationId: input.organizationId,
     userId: input.userId,
     ...alertReaderWhere(input),
-    AND: andClauses,
+    ...(input.teamId ? { AND: [userAlertTeamWhere(input.teamId, input)] } : {}),
+    ...kindArms,
   }
 }

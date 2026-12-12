@@ -40,7 +40,6 @@ export const filterAlertArmsByKinds = (
     return true
   })
   if (filtered.length === 0) return { id: { in: [] } }
-  if (filtered.length === 1) return filtered[0]!
   return { OR: filtered }
 }
 
