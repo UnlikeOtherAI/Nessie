@@ -65,6 +65,8 @@ const bundleTreeshake = { moduleSideEffects: (id: string): boolean => !DEFINITIO
 
 const bundleOutput = {
   manualChunks: bundleChunk,
+  // Combine small chunks while keeping the shell and conversation within their budgets.
+  experimentalMinChunkSize: 6_144,
   chunkFileNames: 'admin-assets/[name]-[hash].js',
 }
 
