@@ -36,5 +36,5 @@ export const documentsSkill: SectionSkill = {
     { section: 'projects', for: 'Projects, and tickets that link documents' },
     { section: 'tables', for: 'Team tables' },
   ],
-  toolSetHash: '3a76cde6bb1d3dde',
+  toolSetHash: '3d5f49b60f95bfd9',
 }

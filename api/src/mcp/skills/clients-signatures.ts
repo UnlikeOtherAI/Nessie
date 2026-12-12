@@ -19,5 +19,5 @@ export const clientsSignaturesSkill: SectionSkill = {
     { section: 'clients-outbox', for: 'Prepared Outbox emails using signatures' },
     { section: 'clients-channels', for: 'Email channels and mailboxes' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: '854d3e586aeb087b',
 }

@@ -33,5 +33,5 @@ export const mailSkill: SectionSkill = {
     { section: 'projects', for: 'Projects for tickets made from mail' },
     { section: 'finance-cash', for: 'Receipts and invoices sent to Finance' },
   ],
-  toolSetHash: 'dc09e4db08809169',
+  toolSetHash: '52613e22c8c7db8a',
 }

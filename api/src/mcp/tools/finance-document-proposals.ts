@@ -93,7 +93,13 @@ export const financeDocumentProposalTools = (): McpToolDefinition[] => [
       + 'issuer.configure or series.create, with the action’s `command` payload. Keep the same command key on retry.',
     inputSchema: {
       action: DocumentProposeActionSchema,
-      command: z.record(z.unknown()),
+      command: z.union([
+        FinanceNativeInvoicePrepareSchema, FinanceNativeCreditPrepareSchema,
+        FinanceNativeInvoiceFinalizeSchema, FinanceNativeCreditFinalizeSchema,
+        FinanceNativeAvailabilityProposalCommandSchema, FinanceNativeRetentionProposalCommandSchema,
+        FinanceNativeResponsibilityRequestSchema, FinanceMailProposalCommandSchema,
+        FinanceNativeIssuerSetupSchema, FinanceNativeSeriesCreateSchema,
+      ]),
     },
     scopes: (input) => (input.action === 'issuer.configure' || input.action === 'series.create')
       ? ['finance_read', 'finance_write'] : ['finance_read', 'finance_write', 'clients_read'],

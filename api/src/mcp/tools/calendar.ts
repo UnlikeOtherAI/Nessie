@@ -91,18 +91,16 @@ const teamCalendarTools = (): McpToolDefinition[] => [
       sharing: CalendarVisibilitySchema.optional().describe('`guests`: titles, places and guests. '
         + '`everything`: titles and places. `busy`: busy time only. `nothing`: nothing.'),
     },
-    description: 'Change one or more of the granting person’s own calendar preferences: `workingHours`, `timeZone` '
-      + 'and/or `sharing` (what the team sees). Read nessie_calendar_availability_get first and change only what '
-      + 'the person asked for.',
+    description: 'Change one of the granting person’s calendar preferences: `workingHours`, `timeZone` '
+      + 'or `sharing` (what the team sees). To change both working hours and their time zone, set `workingHours.timeZone`. '
+      + 'Read nessie_calendar_availability_get first.',
     run: (context, input) => withCalendar(context, 'calendar_write', async (calendar) => {
-      if (input.workingHours === undefined && input.timeZone === undefined && input.sharing === undefined) {
-        return { error: 'Provide workingHours, timeZone, sharing, or any combination of them.' }
+      if ([input.workingHours, input.timeZone, input.sharing].filter(value => value !== undefined).length !== 1) {
+        return { error: 'Provide exactly one of workingHours, timeZone or sharing.' }
       }
-      const result: Record<string, unknown> = {}
       if (input.timeZone !== undefined) {
         const outcome = await calendar.setTimeZone(context.actorContext, z.string().min(1).max(100).parse(input.timeZone))
-        if (!outcome.ok) return refused(outcome)
-        result.timeZone = outcome.timeZone
+        return outcome.ok ? { timeZone: outcome.timeZone } : refused(outcome)
       }
       if (input.workingHours !== undefined) {
         const given = z.object({ days: z.unknown(), timeZone: z.string().optional() }).safeParse(input.workingHours)
@@ -110,16 +108,11 @@ const teamCalendarTools = (): McpToolDefinition[] => [
         if (!given.success || !week.success) return { error: 'For each day worked, give a start and a later end.' }
         const outcome = await calendar.setWorkingHours(context.actorContext, { ...week.data,
           ...(given.data.timeZone ? { timeZone: given.data.timeZone } : {}) })
-        if (!outcome.ok) return refused(outcome)
-        result.workingHours = (await calendar.availability(context.actorContext)).workingHours
+        return outcome.ok ? { workingHours: (await calendar.availability(context.actorContext)).workingHours } : refused(outcome)
       }
-      if (input.sharing !== undefined) {
-        const sharing = CalendarVisibilitySchema.parse(input.sharing)
-        const outcome = await calendar.setSharing(context.actorContext, sharing)
-        if (!outcome.ok) return refused(outcome)
-        result.sharing = sharing
-      }
-      return result
+      const sharing = CalendarVisibilitySchema.parse(input.sharing)
+      const outcome = await calendar.setSharing(context.actorContext, sharing)
+      return outcome.ok ? { sharing } : refused(outcome)
     }),
   },
   {

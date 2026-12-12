@@ -31,5 +31,5 @@ export const clientsPhoneSkill: SectionSkill = {
     { section: 'clients-inbox', for: 'Text conversations on these numbers' },
     { section: 'agents', for: 'The agents that answer' },
   ],
-  toolSetHash: '8f6a0462ff383113',
+  toolSetHash: '91a39759ca4bb206',
 }

@@ -114,7 +114,7 @@ export const sectionCatalogue = (
     })
 
 const tokenize = (text: string): string[] =>
-  text.toLowerCase().split(/[^a-z0-9]+/).filter(token => token.length >= 2)
+  [...new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(token => token.length >= 2))]
 
 const scoreText = (haystack: string, tokens: readonly string[], weight: number): number => {
   const lower = haystack.toLowerCase()

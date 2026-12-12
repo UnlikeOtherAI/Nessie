@@ -455,9 +455,8 @@ change for an agent the person may edit, and gives agents sub-agents.
   `POST /api/agents` and `PUT /api/agents/:agentId` call too. The sub-agent
   tools call the Sub-agents tab's services
   ([specialist teams](specialist-teams.md#ready-made-sub-agents)):
-  `nessie_agent_team_get`, `nessie_agent_sub_agent_hire` (a ready-made one in
-  one step), `nessie_agent_sub_agent_set` (an existing agent, with what it does
-  and whether work may be handed to it) and `nessie_agent_sub_agent_remove`.
+  `nessie_agent_team_get` reads the team and `nessie_agent_sub_agent_write`
+  hires a ready-made agent, sets an existing agent's role or removes it.
   So a created agent is owned by the person, an edit needs that person's edit
   authority over the agent, and connecting two agents needs it over both.
 - **The call carries its own proof of the person's place in the team.** Request
@@ -490,27 +489,28 @@ change for an agent the person may edit, and gives agents sub-agents.
     person's place in the team, and keep the fixed Markdown filename
     (`AGENT_CORE_FILENAME_REQUIRED`, `AGENT_CORE_FILE_REQUIRED`). Notebook
     write access alone is never enough.
-  - Skills (`nessie_agent_skills_get` / `_set`, saved against the policy's
-    revision) and the memory switch (`nessie_agent_memory_get` / `_set`).
-  - Team conversations: `nessie_agent_channels_list`,
-    `nessie_agent_channel_add` and `nessie_agent_channel_remove` call
+  - Read skills and memory with `nessie_agent_config_get` using `aspect`.
+    Change them with `nessie_agent_skills_set` against the policy's revision
+    or `nessie_agent_update` with `memoryEnabled` in a separate call.
+  - Read team conversations with `nessie_agent_config_get` using `aspect: channels`.
+    `nessie_agent_channel_set` uses `add` or `remove` to call
     `bindAgentToChannelAsPerson` / `unbindAgentFromChannelAsPerson`
     (`api/src/services/agent-channel-bindings.ts`), the bindings routes'
     functions: an organisation owner's or admin's, never a DM or a system
     conversation, and placing an agent does not make the person a member.
-  - Triggers: `nessie_agent_triggers_list`, `nessie_agent_trigger_create`,
-    `_update` and `_delete` call `api/src/services/agent-trigger-writes.ts`,
+  - List triggers with `nessie_agent_triggers_list`. The `create`, `update`
+    and `delete` actions on `nessie_agent_trigger_write` call `api/src/services/agent-trigger-writes.ts`,
     which `POST /api/agents/:agentId/triggers` and `PUT` / `DELETE
     /api/triggers/:triggerId` call. A schedule captures the person as its
     launch origin, as it does from the page. A webhook's signing secret is
     typed by a person in Nessie and is never a tool input.
-  - Reach: `nessie_agent_access_get` / `_set` switch ordinary tools through
-    the agent PUT (whoever may edit the agent), and explicit grants and the
+  - Read agent access and computers with `nessie_agent_config_get` using `aspect`.
+    `nessie_agent_access_set` switches ordinary tools through the agent PUT
+    (whoever may edit the agent), and explicit grants and the
     cloud browser through `setAgentExplicitToolGrantsAsPerson`
     (`api/src/services/agent-tool-grants.ts`, the Access tab's batch PATCH:
     organisation owner or admin, all or nothing, a computer's own tools
-    refused). `nessie_agent_computers_list` and
-    `nessie_agent_computer_access_set` read and change a computer's agents
+    refused). `nessie_agent_computer_access_set` changes a computer's agents
     through `applyExecutorAgentAccessChange`, the computer page's sequence.
   - **Granting reach is a person's act.** `nessie_agent_access_set` and
     `nessie_agent_computer_access_set` refuse an actor that is not a person
@@ -526,9 +526,8 @@ change for an agent the person may edit, and gives agents sub-agents.
   (`agentsCall`), so a program can read why and say so.
 - **A platform superuser's connection also reaches agent templates**
   ([agent templates](agent-templates.md#from-a-connected-program)):
-  `nessie_agent_template_list` and `nessie_agent_template_get` under
-  `agents_read`, `nessie_agent_template_save` and
-  `nessie_agent_template_check` under `agents_write`. Each re-reads
+  `nessie_agent_template_get` lists templates or reads one under `agents_read`.
+  `nessie_agent_template_write` saves or checks a template under `agents_write`. Each re-reads
   `User.superAdmin`; anybody else is refused with `SUPERUSER_REQUIRED`. A
   save writes a working copy and starts its safety check. Publishing has no
   tool: it is a person's press in the admin. The consent screen tells a
@@ -580,14 +579,14 @@ own settings and schedules a meeting on their own calendar.
   `nessie_calendar_availability_get` reads the person's own time zone (the
   zone, the level that set it and whether it follows their device), working
   hours in that zone, time off and what the team sees.
-- **Changing** (`calendar_write`): `nessie_calendar_working_hours_set`,
-  `nessie_calendar_time_zone_set`, `nessie_calendar_time_off_add`,
-  `nessie_calendar_time_off_remove` and `nessie_calendar_sharing_set` write
+- **Changing** (`calendar_write`): `nessie_calendar_preferences_set` changes
+  working hours, time zone or sharing. `nessie_calendar_time_off_write` adds
+  or removes time off. These tools write
   only the person's own personal-level rows; there is no tool that changes
   anybody else's, as there is no control that does. Working hours are a week
   of `days` in the person's time zone; a `timeZone` given with them that
   differs becomes the person's zone, as the zone beside the hours on the page
-  does. `nessie_calendar_time_zone_set` stores any zone the runtime knows in
+  does. Setting `timeZone` stores any zone the runtime knows in
   its canonical spelling and, like Settings › Profile, as chosen rather than
   following a device ([person settings](person-settings.md#time-zone)).
 - **A meeting** (`calendar_write`, declared open-world):
@@ -600,12 +599,12 @@ own settings and schedules a meeting on their own calendar.
 
 - **Calendars kept in Nessie** ([the standard](nessie-calendars.md)) take
   the same two scopes: `nessie_calendar_list` reads which calendars the
-  person may read and which of their own accounts hold a calendar, and `nessie_calendar_create`, `_rename`, `_remove`,
-  `nessie_calendar_event_create`, `_event_update` and `_event_remove` change
+  person may read and which of their own accounts hold a calendar. `nessie_calendar_write`
+  creates, renames or removes calendars. `nessie_calendar_event_write` changes
   them, by the `/api/calendars` routes' own functions. Nothing is sent to
   anybody for these events, so only the meeting tool is open-world.
 
-`api/test/mcp-calendar-tools-db.test.ts` drives the eight tools through an MCP
+`api/test/mcp-calendar-tools-db.test.ts` drives these tools through an MCP
 client against Postgres with recorded provider answers, and holds every
 calendar tool to its scope; `api/test/nessie-calendars-db.test.ts` covers the
 Nessie calendar tools. Both run in the
@@ -860,14 +859,13 @@ with a declared `requiredScope` refuse missing scopes before `run`. Skills check
 
 ### Document sharing
 
-- `nessie_doc_public_link_get` and `nessie_doc_public_link_list` use
-  `documents_read`. The first reads a document the person can open. The second
-  lists the selected team's unrevoked links for an organisation owner or admin.
-- `nessie_doc_public_link_revoke` uses `documents_write` and revokes a link
-  the person can manage as a document editor or organisation owner or admin.
-- `nessie_doc_public_links_policy_get` and `nessie_doc_public_links_policy_set`
-  use `documents_read` and `documents_write` respectively. The same owner or
-  admin authority and locks apply as in **Security › Document sharing**.
+- `nessie_doc_sharing_get` uses `documents_read`. Select `link` to read a
+  document the person can open, `list` to see the team's unrevoked links as an
+  organisation owner or admin, or `policy` to read the sharing rules.
+- `nessie_doc_sharing_set` uses `documents_write`. Run `revoke` through the
+  delete runner for a link the person can manage. Run `policy_set` through
+  the write runner. The authority and locks from **Security › Document sharing**
+  apply to policy reads and writes.
 
 Create a link in the document's **Share** dialog or when sending a prepared
 email from **Clients › Outbox**. See [document public links](document-public-links.md).

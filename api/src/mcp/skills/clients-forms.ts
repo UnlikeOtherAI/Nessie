@@ -21,5 +21,5 @@ export const clientsFormsSkill: SectionSkill = {
     { section: 'clients-newsletters', for: 'Newsletter campaigns and lists' },
     { section: 'clients-contacts', for: 'Contacts created from forms' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: '4b68f8a97215d385',
 }

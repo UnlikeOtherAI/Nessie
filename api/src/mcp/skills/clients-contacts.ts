@@ -10,7 +10,7 @@ export const clientsContactsSkill: SectionSkill = {
     'contact `contactId` ← nessie_clients_contact_list',
     'contact list `listId` ← nessie_clients_contactlists_list, nessie_clients_contactlist_write',
     'identity `identityId` ← nessie_clients_contact_get',
-    'merge `mergeId` ← nessie_clients_contact_merges_list',
+    'merge `mergeId` ← nessie_clients_contact_merge_act (action merge)',
     'suggestion `suggestionId` ← nessie_clients_contact_suggestion_list',
   ],
   rules: [
@@ -24,5 +24,5 @@ export const clientsContactsSkill: SectionSkill = {
     { section: 'clients-imports', for: 'Importing contacts from files, Mailchimp or LinkedIn' },
     { section: 'clients-inbox', for: 'Customer conversations' },
   ],
-  toolSetHash: '0000000000000000',
+  toolSetHash: 'a1c1c2154d89ec90',
 }

@@ -28,5 +28,5 @@ export const clientsChannelsSkill: SectionSkill = {
     { section: 'clients-inbox', for: 'Conversations and service requests on these channels' },
     { section: 'agents', for: 'The agents to add' },
   ],
-  toolSetHash: 'b805866414dc7f20',
+  toolSetHash: '30beb6f7bf7983b9',
 }
