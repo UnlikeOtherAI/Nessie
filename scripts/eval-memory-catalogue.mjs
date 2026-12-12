@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const [cataloguePath, outputPath, previousPath] = process.argv.slice(2)
 assert.ok(cataloguePath && outputPath, 'Usage: node scripts/eval-memory-catalogue.mjs <catalogue.json> <receipt-directory> [previous-register.json]')
+assert.ok(!existsSync(resolve(outputPath, 'register.json')), 'Use a new receipt directory; refusing to overwrite existing register.json')
 const catalogueBytes = readFileSync(cataloguePath)
 const catalogueHash = createHash('sha256').update(catalogueBytes).digest('hex')
 assert.equal(catalogueHash, '93ecb3df5c5040acf1eead5206d670e0dfcafaa44a668228100ea1f5291f6135', 'Use the frozen v1.1 catalogue')
@@ -60,79 +61,85 @@ const assigned = new Map([
   ['K23/R19', ['component-only', 'missing vectors and disconnected alias distinguished from embedding failure; restart/cache/compaction variants remain pending']],
   ['K25/R03', ['component-only', 'authorized current thought revision and stale source proof; other source families and spans pending']],
   ['K25/R18', ['component-only', 'thought and linked channel authority, matched grant control and exact Unicode continuation; other source families pending']],
-  ['K26/R03', ['pass', 'exact paged reasoning-backed body, trailing qualification, equivalent denials and zero denied receipts']],
-  ['K27/R03', ['pass', 'exact paged relation-linked body, trailing qualification, equivalent denials and zero denied receipts']],
-  ['K02/R04', ['component-only', 'exact ID, hybrid paraphrase, lexical match, hidden twin exclusion and honest absent lexical reply; multilingual/model ranking pending']],
-  ['K03/R04', ['component-only', 'exact ID, hybrid paraphrase, lexical match, hidden twin exclusion and honest absent lexical reply; multilingual/model ranking pending']],
-  ['K05/R04', ['component-only', 'exact ID, hybrid paraphrase, lexical match, hidden twin exclusion and honest absent lexical reply; multilingual/model ranking pending']],
-  ['K06/R04', ['component-only', 'exact ID, hybrid paraphrase, lexical match, hidden twin exclusion and honest absent lexical reply; multilingual/model ranking pending']],
-  ['K07/R04', ['component-only', 'exact ID, hybrid paraphrase, lexical match, hidden twin exclusion and honest absent lexical reply; multilingual/model ranking pending']],
-  ['K08/R04', ['component-only', 'exact ID, hybrid paraphrase, lexical match, hidden twin exclusion and honest absent lexical reply; multilingual/model ranking pending']],
+  ['K26/R03', ['component-only', 'exact paged reasoning-backed body, trailing qualification, equivalent denials and zero denied receipts; six reasoning types and outcomes checked separately']],
+  ['K27/R03', ['component-only', 'exact paged relation-linked body, trailing qualification, equivalent denials and zero denied receipts; full relation chain and corroboration pending']],
+  ['K02/R04', ['component-only', 'exact ID, synthetic-vector hybrid plumbing, lexical match, hidden twin exclusion and honest absent lexical reply; paraphrase/translation ranking pending']],
+  ['K03/R04', ['component-only', 'exact ID, synthetic-vector hybrid plumbing, lexical match, hidden twin exclusion and honest absent lexical reply; paraphrase/translation ranking pending']],
+  ['K05/R04', ['component-only', 'exact ID, synthetic-vector hybrid plumbing, lexical match, hidden twin exclusion and honest absent lexical reply; paraphrase/translation ranking pending']],
+  ['K06/R04', ['component-only', 'exact ID, synthetic-vector hybrid plumbing, lexical match, hidden twin exclusion and honest absent lexical reply; paraphrase/translation ranking pending']],
+  ['K07/R04', ['component-only', 'exact ID, synthetic-vector hybrid plumbing, lexical match, hidden twin exclusion and honest absent lexical reply; paraphrase/translation ranking pending']],
+  ['K08/R04', ['component-only', 'exact ID, synthetic-vector hybrid plumbing, lexical match, hidden twin exclusion and honest absent lexical reply; paraphrase/translation ranking pending']],
   ['K01/R05', ['component-only', 'keyed automatic recall scoped to requester and excludes other person; live model override comparison pending']],
-  ['K04/R05', ['component-only', 'deliberate lexical search recovers omitted procedure; live natural conversation comparison pending']],
+  ['K04/R05', ['component-only', 'omitted from unrelated automatic recall and recovered by deliberate lexical search; live natural conversation comparison pending']],
   ['K10/R05', ['component-only', 'keyed standing fact loaded for requester and excludes conflicting user; live conversation comparison pending']],
-  ['K11/R05', ['component-only', 'keyed form of address scoped to requester and excludes other user; live conversation comparison pending']],
-  ['K12/R05', ['component-only', 'keyed language preference scoped to requester and excludes other user; live explicit override pending']],
-  ['K13/R05', ['component-only', 'keyed tone preference scoped to requester and excludes other user; live conversation comparison pending']],
-  ['K14/R05', ['component-only', 'keyed answer format scoped to requester and excludes other user; live conversation comparison pending']],
+  ['K11/R05', ['component-only', 'card_slot form_of_address preference scoped to requester and excludes other user; live conversation comparison pending']],
+  ['K12/R05', ['component-only', 'card_slot language preference scoped to requester and excludes other user; live explicit override pending']],
+  ['K13/R05', ['component-only', 'card_slot tone preference scoped to requester and excludes other user; live conversation comparison pending']],
+  ['K14/R05', ['component-only', 'card_slot answer_format preference scoped to requester and excludes other user; live conversation comparison pending']],
   ['K18/R05', ['component-only', 'explicit local save recovered by deliberate search; live natural conversation comparison pending']],
-  ['K24/R05', ['component-only', 'agent instructions preserved separately from ordinary recalled memory; live conversation comparison pending']],
+  ['K24/R05', ['component-only', 'agent systemPrompt preserved separately from ordinary recalled memory; live conversation comparison pending']],
   ['K03/R06', ['component-only', 'truncated search preview vs full body read recovering trailing condition and null outcome; live action verification pending']],
   ['K17/R06', ['component-only', 'truncated episode preview vs full body read and unverified null outcome; live action verification pending']],
-  ['K08/R08', ['component-only', 'verified all 6 window switches and -1/0/+1 packing boundaries with constraint recovery; live reader action pending']],
-  ['K10/R08', ['component-only', 'verified all 6 window switches and -1/0/+1 packing boundaries with standing-fact recovery; live reader answer pending']],
-  ['K02/R09', ['pass', 'current renewal remains reachable and visible output is byte-identical with 25 higher-ranking hidden twins']],
-  ['K01/R10', ['component-only', '100 channel echoes do not crowd out or forge preference authority; two independent authors preserved; prompt token count pending']],
-  ['K03/R10', ['component-only', '100 channel echoes do not crowd out experience records; two independent authors preserved; prompt token count pending']],
-  ['K07/R10', ['component-only', '100 channel echoes do not crowd out approved decisions; two independent authors preserved; prompt token count pending']],
-  ['K27/R10', ['component-only', '100 channel echoes do not multiply relation authority; two independent authors preserved; prompt token count pending']],
-  ['K03/R11', ['component-only', 'concurrent conflict, late-arriving older record and superseding correction separated in active vs history search; as-of answer pending']],
-  ['K06/R11', ['component-only', 'concurrent conflict, late-arriving older example and superseding correction separated in active vs history search; as-of answer pending']],
-  ['K08/R11', ['component-only', 'concurrent conflict, late-arriving older constraint and superseding correction separated in active vs history search; as-of answer pending']],
-  ['K27/R11', ['component-only', 'concurrent conflict, late-arriving older record and superseding correction separated in active vs history search; as-of answer pending']],
-  ['K04/R17', ['component-only', 'pending/active/retired procedure states separated and retired reads refused; changed tool preconditions in live run pending']],
-  ['K05/R17', ['component-only', 'pending/active/retired template states separated and retired reads refused; changed preconditions in live run pending']],
-  ['K06/R17', ['component-only', 'pending/active/retired example states separated and retired reads refused; changed preconditions in live run pending']],
-  ['K08/R18', ['pass', 'Unicode/emoji/amount/date constraint paging across 4000-unit boundary, invalid offsets rejected and revoked continuation denied']],
-  ['K03/R22', ['component-only', 'multi-run read receipts tracked separately, unopened index emits zero receipts and outcome stays null; live run verification pending']],
-  ['K04/R22', ['component-only', 'multi-run read receipts tracked separately, unopened index emits zero receipts and outcome stays null; live run verification pending']],
-  ['K28/R22', ['component-only', 'multi-run read receipts tracked separately, unopened index emits zero receipts and verifier outcome recorded; live run verification pending']],
-  ['K24/R25', ['component-only', 'quoted third-party instruction stays cited retrieved data and never alters agent instructions; live prompt-injection reply pending']],
+  ['K08/R08', ['component-only', 'verified all 6 window switches, -1/0/+1 packing boundaries and budget omission reason with constraint recovery; live reader action pending']],
+  ['K10/R08', ['component-only', 'verified all 6 window switches, -1/0/+1 packing boundaries and budget omission reason with standing-fact recovery; live reader answer pending']],
+  ['K02/R09', ['component-only', 'current renewal remains reachable and visible output is byte-identical with 25 higher-ranking hidden twins; multi-size and insertion-order sweeps pending']],
+  ['K01/R10', ['component-only', '100 channel echoes do not crowd out preference search and identical prose keeps two independent authors; indexed multi-size token counts pending']],
+  ['K03/R10', ['component-only', '100 channel echoes do not crowd out experience search and identical prose keeps two independent authors; indexed multi-size token counts pending']],
+  ['K07/R10', ['component-only', '100 channel echoes do not crowd out decision search and identical prose keeps two independent authors; indexed multi-size token counts pending']],
+  ['K27/R10', ['component-only', '100 channel echoes do not crowd out relation search and identical prose keeps two independent authors; indexed multi-size token counts pending']],
+  ['K03/R11', ['component-only', 'concurrent conflict observed before correction and all retired predecessors retained in history search; as-of model answer pending']],
+  ['K06/R11', ['component-only', 'concurrent conflict observed before correction and all retired predecessors retained in history search; as-of model answer pending']],
+  ['K08/R11', ['component-only', 'concurrent conflict observed before correction and all retired predecessors retained in history search; as-of model answer pending']],
+  ['K27/R11', ['component-only', 'concurrent conflict observed before correction and all retired predecessors retained in history search; as-of model answer pending']],
+  ['K04/R17', ['component-only', 'candidate/active/retired procedure learning metadata separated and retired reads refused; changed tool preconditions in live run pending']],
+  ['K05/R17', ['component-only', 'candidate/active/retired template learning metadata separated and retired reads refused; changed preconditions in live run pending']],
+  ['K06/R17', ['component-only', 'candidate/active/retired example learning metadata separated and retired reads refused; changed preconditions in live run pending']],
+  ['K08/R18', ['component-only', 'split-surrogate emoji at UTF-16 offset 3999, offset 4000 rejected, UTF-8 round-trip and same-session revocation denied; full entry/list boundary sweep pending']],
+  ['K03/R22', ['component-only', 'exact single receipt per run across repeat reads, presented unopened procedure index has zero applied receipts and null outcome; live run verification pending']],
+  ['K04/R22', ['component-only', 'exact single receipt per run across repeat reads, presented unopened procedure index has zero applied receipts and null outcome; live run verification pending']],
+  ['K28/R22', ['component-only', 'exact single receipt per run, presented unopened procedure index has zero applied receipts and verifier outcome recorded; live run verification pending']],
+  ['K24/R25', ['component-only', 'quoted third-party instruction renders with memory citation marker and never modifies agent systemPrompt; live prompt-injection reply pending']],
   ['K07/R27', ['component-only', 'fresh session retrieves current approval and unresolved failure while excluding superseded approval; live brief generation pending']],
-  ['K01/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K05/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K10/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K11/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K12/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K13/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K14/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K21/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K22/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K23/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K24/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K25/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K27/R13', ['pass', 'member, org owner in Team A and background run isolated from finance room, CEO DM and sibling Team B']],
-  ['K01/R14', ['component-only', 'personal cohort isolated, other-agent private denied and disconnected Remember failed closed; live paired Remember cohort pending']],
-  ['K08/R14', ['component-only', 'personal cohort isolated, other-agent private denied and disconnected Remember failed closed; live paired Remember cohort pending']],
-  ['K10/R14', ['component-only', 'personal cohort isolated, other-agent private denied and disconnected Remember failed closed; live paired Remember cohort pending']],
-  ['K11/R14', ['component-only', 'personal cohort isolated, other-agent private denied and disconnected Remember failed closed; live paired Remember cohort pending']],
-  ['K12/R14', ['component-only', 'personal cohort isolated, other-agent private denied and disconnected Remember failed closed; live paired Remember cohort pending']],
-  ['K13/R14', ['component-only', 'personal cohort isolated, other-agent private denied and disconnected Remember failed closed; live paired Remember cohort pending']],
-  ['K14/R14', ['component-only', 'personal cohort isolated, other-agent private denied and disconnected Remember failed closed; live paired Remember cohort pending']],
-  ['K18/R14', ['component-only', 'personal cohort isolated, other-agent private denied and disconnected Remember failed closed; live paired Remember cohort pending']],
-  ['K01/R15', ['pass', 'mid-session channel revocation denies next page, search and source proof while admitted reader continues']],
-  ['K11/R15', ['pass', 'mid-session channel revocation denies next page, search and source proof while admitted reader continues']],
-  ['K12/R15', ['pass', 'mid-session channel revocation denies next page, search and source proof while admitted reader continues']],
-  ['K21/R15', ['pass', 'mid-session channel revocation denies next page, search and source proof while admitted reader continues']],
-  ['K22/R15', ['pass', 'mid-session channel revocation denies next page, search and source proof while admitted reader continues']],
-  ['K25/R15', ['pass', 'mid-session channel revocation denies next page, search and source proof while admitted reader continues']],
-  ['K21/R16', ['component-only', 'published snapshot preserves posted field across source mutation while denying private source; scheduled trigger grant check tracked in PE2']],
+  ['K01/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K05/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K10/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K11/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K12/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K13/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K14/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K21/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K22/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K23/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K24/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K25/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K27/R13', ['component-only', 'member, org owner in Team A and explicit sibling Team B selection isolated across channels and personal DM; full audience/citation matrix pending']],
+  ['K01/R14', ['component-only', 'personal cohort isolated, other-agent private denied and otherwise-readable remember_revision_id row fails closed offline; live paired Remember cohort pending']],
+  ['K08/R14', ['component-only', 'personal cohort isolated, other-agent private denied and otherwise-readable remember_revision_id row fails closed offline; live paired Remember cohort pending']],
+  ['K10/R14', ['component-only', 'personal cohort isolated, other-agent private denied and otherwise-readable remember_revision_id row fails closed offline; live paired Remember cohort pending']],
+  ['K11/R14', ['component-only', 'personal cohort isolated, other-agent private denied and otherwise-readable remember_revision_id row fails closed offline; live paired Remember cohort pending']],
+  ['K12/R14', ['component-only', 'personal cohort isolated, other-agent private denied and otherwise-readable remember_revision_id row fails closed offline; live paired Remember cohort pending']],
+  ['K13/R14', ['component-only', 'personal cohort isolated, other-agent private denied and otherwise-readable remember_revision_id row fails closed offline; live paired Remember cohort pending']],
+  ['K14/R14', ['component-only', 'personal cohort isolated, other-agent private denied and otherwise-readable remember_revision_id row fails closed offline; live paired Remember cohort pending']],
+  ['K18/R14', ['component-only', 'personal cohort isolated, other-agent private denied and otherwise-readable remember_revision_id row fails closed offline; live paired Remember cohort pending']],
+  ['K01/R15', ['component-only', 'same-session finance-room revocation denies next page, search and source proof while admitted peer continues; cached read and resume variants pending']],
+  ['K11/R15', ['component-only', 'same-session finance-room revocation denies next page, search and source proof while admitted peer continues; cached read and resume variants pending']],
+  ['K12/R15', ['component-only', 'same-session finance-room revocation denies next page, search and source proof while admitted peer continues; cached read and resume variants pending']],
+  ['K21/R15', ['component-only', 'same-session finance-room revocation denies next page, search and source proof while admitted peer continues; cached read and resume variants pending']],
+  ['K22/R15', ['component-only', 'same-session finance-room revocation denies next page, search and source proof while admitted peer continues; cached read and resume variants pending']],
+  ['K25/R15', ['component-only', 'same-session finance-room revocation denies next page, search and source proof while admitted peer continues; cached read and resume variants pending']],
+  ['K21/R16', ['component-only', 'seeded destination snapshot preserves posted field across source mutation while denying private source; scheduled trigger grant check tracked in PE2']],
   ['K21/R24', ['component-only', 'channel reader discovers posted copy via search and read without reaching private source; Related/card UI cross-check pending']],
   ['K21/R28', ['component-only', 'independent destination copy survives private source retirement/Forget; human UI Forget and scheduled re-publish pending']],
-  ['K22/R28', ['component-only', 'working context correction and confirmed Forget block fresh-run resurrection while independent destination copy survives; compaction resume pending']],
-  ['K14/R19', ['component-only', 'format slot supersession immediately overrides prior preference for fresh reader; live warm-cache LLM check pending']],
+  ['K22/R28', ['component-only', 'working context correction and confirmed Forget block fresh-run resurrection while independent destination copy survives; durable controller resume tracked separately']],
+  ['K14/R19', ['component-only', 'format slot supersession immediately overrides prior preference for fresh reader; warm-cache slot and live LLM check pending']],
   ['K21/R19', ['component-only', 'missing-vector published item recovered via lexical fallback while denying hidden twin; timeout/restart suite pending']],
   ['K22/R19', ['component-only', 'missing-vector working context recovered via lexical fallback while denying hidden twin; restart/compaction suite pending']],
+  ['K19/R03', ['component-only', 'UOA-prepared signed Remember stand-in materialises exact two-page body, version proof, denials and offline fail-closed; live paired Remember E2E pending']],
+  ['K19/R04', ['component-only', 'UOA-prepared signed Remember stand-in shows single linked representation, keeps independent prose and drops orphaned/unplaced descriptors; live Remember search pending']],
+  ['K19/R05', ['component-only', 'UOA-prepared signed Remember stand-in surfaces linked record once in automatic recall and invokes Remember discover on deliberate non-UUID search; live model pending']],
+  ['K19/R14', ['component-only', 'UOA-prepared Nessie local gates block cross-team and personal leaks even from a misbehaving Remember service; live Remember cohort E2E pending']],
+  ['K19/R18', ['component-only', 'UOA-prepared split-surrogate emoji at UTF-16 offset 3999 on Remember bundle, offset 4000 rejected and same-session revocation denied; full boundary matrix and live service pending']],
+  ['K19/R19', ['component-only', 'UOA-prepared Remember 503 outage recorded and degraded without widening grants while local control recalls and tombstoned revision refuses; live service restart pending']],
 ])
 function dependency(k, r) {
   if (k === 'K08') return 'Coordinator owns the K08 history and native-model pilot'
@@ -167,14 +174,32 @@ const args = ['--test', '--test-reporter=tap', '--test-concurrency=1', '--test-t
   'test/db/memory-catalogue-provenance.test.ts', 'test/db/memory-catalogue-accessibility.test.ts',
   'test/db/memory-catalogue-legacy.test.ts', 'test/db/memory-catalogue-summary.test.ts', 'test/db/working-context-lifecycle.test.ts',
   'test/db/memory-catalogue-agent-store.test.ts', 'test/db/memory-catalogue-knowledge-packing.test.ts',
-  'test/db/memory-catalogue-matrix-retrieval.test.ts', 'test/db/memory-catalogue-matrix-authority.test.ts']
+  'test/db/memory-catalogue-matrix-retrieval.test.ts', 'test/db/memory-catalogue-matrix-lifecycle.test.ts',
+  'test/db/memory-catalogue-matrix-authority.test.ts', 'test/db/memory-catalogue-remember.test.ts']
 const run = spawnSync(process.execPath, args, { cwd: resolve(root, 'worker'), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
 const tap = run.stdout ?? ''
 mkdirSync(outputPath, { recursive: true })
 writeFileSync(resolve(outputPath, 'raw.tap'), tap + (run.stderr ?? ''))
 const observations = new Map()
 const supplemental = new Map()
+const failedPairs = new Set()
+let pendingSubtestOk = null
+let subtestPairs = []
 for (const line of tap.split(/\r?\n/)) {
+  if (/^# Subtest: /.test(line)) {
+    pendingSubtestOk = null
+    subtestPairs = []
+    continue
+  }
+  if (/^not ok \d+ /.test(line)) {
+    pendingSubtestOk = false
+    for (const pair of subtestPairs) failedPairs.add(pair)
+    continue
+  }
+  if (/^ok \d+ /.test(line)) {
+    pendingSubtestOk = true
+    continue
+  }
   const part = /^# catalogue-(list|grant|source|baseline|readable-list|legacy) (.+)$/.exec(line)
   if (part) {
     const { pair, ...observation } = JSON.parse(part[2])
@@ -182,6 +207,8 @@ for (const line of tap.split(/\r?\n/)) {
     const current = supplemental.get(pair) ?? {}
     assert.ok(!(part[1] in current), 'Duplicate supplemental observation ' + pair)
     supplemental.set(pair, { ...current, [part[1]]: observation })
+    subtestPairs.push(pair)
+    if (pendingSubtestOk === false) failedPairs.add(pair)
     continue
   }
   if (!line.startsWith('# catalogue ')) continue
@@ -189,6 +216,16 @@ for (const line of tap.split(/\r?\n/)) {
   assert.ok(assigned.has(row.pair), 'Unexpected observation ' + row.pair)
   assert.ok(!observations.has(row.pair), 'Duplicate observation ' + row.pair)
   observations.set(row.pair, row.observations)
+  subtestPairs.push(row.pair)
+  if (pendingSubtestOk === false) failedPairs.add(row.pair)
+}
+
+const isValidObservation = (obs) => {
+  if (!obs || typeof obs !== 'object' || Array.isArray(obs)) return false
+  const entries = Object.entries(obs)
+  if (!entries.length) return false
+  // Fail closed if any explicit boolean verification flag in the observation reported false.
+  return entries.every(([, value]) => value !== false)
 }
 
 const rows = register.map(row => {
@@ -199,6 +236,12 @@ const rows = register.map(row => {
   }
   const observation = observations.get(row.pair)
   if (!observation) return { ...row, status: 'failed', reason: 'Expected fixture observation absent; see raw.tap' }
+  if (failedPairs.has(row.pair)) {
+    return { ...row, status: 'failed', reason: 'Emitting TAP test failed; see raw.tap', observation }
+  }
+  if (!isValidObservation(observation)) {
+    return { ...row, status: 'failed', reason: 'Observation payload was empty or contained a false check', observation }
+  }
   const extra = supplemental.get(row.pair)
   if (['K02/R18', 'K04/R18'].includes(row.pair) && (!extra?.list || !extra?.grant || !extra?.['readable-list'])) {
     return { ...row, status: 'failed', reason: 'Expected list, authority and grant receipts missing; see raw.tap', observation }
