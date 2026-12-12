@@ -76,10 +76,11 @@ export const useActiveCall = (channelId: string | undefined) => {
 
 export const useStartCall = () =>
   useApiMutation<CallRecord, string>({
-    invalidate: (_data, channelId) => [callKeys.forChannel(channelId)],
     mutationFn: (apiClient, channelId) => apiClient.post<CallRecord>(`/api/channels/${channelId}/call`),
     onSuccess: (data, channelId, { queryClient }) => {
-      queryClient.setQueryData(callKeys.forChannel(channelId), data)
+      const queryKey = callKeys.forChannel(channelId)
+      queryClient.setQueryData(queryKey, data)
+      void queryClient.invalidateQueries({ queryKey })
     },
   })
 
@@ -91,9 +92,10 @@ export const useEndCall = () =>
 
 export const useCancelCall = () =>
   useApiMutation<CallRecord, string>({
-    invalidate: (data) => [callKeys.forChannel(data.channelId)],
     mutationFn: (apiClient, callId) => apiClient.post<CallRecord>(`/api/calls/${callId}/cancel`, {}),
     onSuccess: (data, _callId, { queryClient }) => {
-      queryClient.setQueryData(callKeys.forChannel(data.channelId), data)
+      const queryKey = callKeys.forChannel(data.channelId)
+      queryClient.setQueryData(queryKey, data)
+      void queryClient.invalidateQueries({ queryKey })
     },
   })

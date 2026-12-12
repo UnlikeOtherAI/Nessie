@@ -102,18 +102,18 @@ export const useAgentStoreVersionActions = (versionId: string) => {
   })
   const patchItem = useApiMutation({
     waitForInvalidation: true,
-    invalidate: itemKeys,
     mutationFn: (api, input: { itemId: string; patch: AgentStoreItemPatch }) =>
       api.patch(`${versionPath(versionId)}/items/${encodeURIComponent(input.itemId)}`, input.patch),
+    invalidate: itemKeys,
   })
   const decideFinding = useApiMutation({
     waitForInvalidation: true,
-    invalidate: itemKeys,
     mutationFn: (api, input: { findingId: string; itemId: string; keep: boolean }) =>
       api.put(
         `${versionPath(versionId)}/findings/${encodeURIComponent(input.findingId)}/decision`,
         { keep: input.keep },
       ),
+    invalidate: itemKeys,
   })
   const prepareAgain = useApiMutation({
     waitForInvalidation: true,

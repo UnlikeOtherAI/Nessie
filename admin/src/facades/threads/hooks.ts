@@ -59,11 +59,12 @@ export const useLocateThreadMessage = () => {
 
 export const useRenameThread = () =>
   useApiMutation<AgentConversationRecord, { threadId: string } & RenameThreadBody>({
-    invalidate: (conversation) => [agentKeys.conversations(conversation.agentId), threadKeys.activityRoot],
     mutationFn: (apiClient, { threadId, ...body }) =>
       apiClient.patch<AgentConversationRecord>(`/api/threads/${encodeURIComponent(threadId)}`, body),
     onSuccess: (conversation, _input, { queryClient }) => {
       queryClient.setQueryData(threadKeys.conversation(conversation.id), conversation)
+      void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(conversation.agentId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
     },
   })
 

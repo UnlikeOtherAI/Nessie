@@ -58,11 +58,11 @@ export const useModelTierPlan = (enabled = true) =>
 
 export const useSaveModelTierPlan = () =>
   useApiMutation<ModelTierPlanSettings, WriteModelTierPlanBody>({
-    invalidate: [inferenceModelKeys.tiers],
     mutationFn: (apiClient, body) =>
       apiClient.put<ModelTierPlanSettings>(PLAN_PATH, body, undefined, ModelTierPlanSettingsSchema),
     onSuccess: (settings, _body, { queryClient }) => {
       queryClient.setQueryData(inferenceModelKeys.tierPlan, settings)
+      void queryClient.invalidateQueries({ queryKey: inferenceModelKeys.tiers })
     },
   })
 

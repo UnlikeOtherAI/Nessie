@@ -80,7 +80,7 @@ export const CommsConnectMetaPage = () => {
   const [params] = useSearchParams()
   const sessionId = params.get('session')
   const session = useCommsMetaConnectSession(sessionId)
-  const cancel = useBack(CHANNELS_PATH)
+  const cancel = useBack(CHANNELS_PATH, { replace: false })
   const missing = session.error instanceof ApiClientError && session.error.status === 404
 
   const body = () => {

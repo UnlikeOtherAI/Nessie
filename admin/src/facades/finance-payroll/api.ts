@@ -87,10 +87,11 @@ const PAYROLL_ERROR_CODES: Record<string, string> = {
   FINANCE_PAYROLL_MEMBER_LINKED: 'memberAlreadyLinked',
 }
 
-export function payrollError(error: unknown) {
+export function payrollError(error: unknown): string {
   if (error instanceof ApiClientError) {
     if (error.status === 401 || error.status === 403) return 'denied'
-    if (error.code && PAYROLL_ERROR_CODES[error.code]) return PAYROLL_ERROR_CODES[error.code]
+    const key = error.code ? PAYROLL_ERROR_CODES[error.code] : undefined
+    if (key) return key
     if (error.status === 409) return 'changed'
     if (error.status === 404) return 'notFound'
     if (error.status === 400 || error.status === 422) return 'invalid'

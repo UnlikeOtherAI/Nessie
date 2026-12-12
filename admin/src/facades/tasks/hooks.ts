@@ -97,8 +97,8 @@ export const useCreateTask = () =>
 
 export const useUpdateTask = () =>
   useApiMutation({
-    invalidate: taskWithIterations,
     mutationFn: (api, { id, ...fields }: UpdateTaskInput) => api.patch<TaskRecord>(`/api/tasks/${id}`, fields),
+    invalidate: taskWithIterations,
   })
 
 export const useArchiveDoneTasks = () =>
@@ -110,16 +110,16 @@ export const useArchiveDoneTasks = () =>
 
 export const useSetTaskIteration = () =>
   useApiMutation({
-    invalidate: taskWithIterations,
     mutationFn: (api, input: { id: string; iterationId: string | null }) =>
       api.post<TaskRecord>(`/api/tasks/${input.id}/iteration`, { iterationId: input.iterationId }),
+    invalidate: taskWithIterations,
   })
 
 export const useUpdateTaskPoints = () =>
   useApiMutation({
-    invalidate: taskWithIterations,
     mutationFn: (api, input: { id: string; storyPoints: number | null }) =>
       api.patch<TaskRecord>(`/api/tasks/${input.id}`, { storyPoints: input.storyPoints }),
+    invalidate: taskWithIterations,
   })
 
 export const useAssignTask = () =>

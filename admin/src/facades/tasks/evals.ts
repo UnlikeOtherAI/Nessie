@@ -14,14 +14,12 @@ export const useEditTaskEvals = () =>
       api,
       { taskId, change }: { taskId: string; projectId: string | null; change: EditTaskEvalsBody },
     ) => TaskEvalsRecordSchema.parse(await api.patch(`/api/tasks/${taskId}/evals`, change)),
-    invalidate: (_value, { taskId, projectId }) => [
-      taskKeys.forProject(),
-      ...(projectId ? [taskKeys.forProject(projectId)] : []),
-      taskKeys.presented(taskId),
-      taskKeys.epicTicketsAll,
-      taskKeys.listedAll,
-    ],
-    onSuccess: (value, { taskId }, { queryClient }) => {
+    onSuccess: (value, { taskId, projectId }, { queryClient }) => {
       queryClient.setQueryData(taskKeys.evals(taskId), value)
+      void queryClient.invalidateQueries({ queryKey: taskKeys.forProject() })
+      if (projectId) void queryClient.invalidateQueries({ queryKey: taskKeys.forProject(projectId) })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.presented(taskId) })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.epicTicketsAll })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.listedAll })
     },
   })

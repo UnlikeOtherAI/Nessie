@@ -29,10 +29,11 @@ export const useMemberSupervision = (userId: string | null | undefined, enabled 
 export const useUpdateMemberSupervision = (userId: string) => {
   const teamId = useSessionTeamId()
   return useApiMutation<MemberSupervision, UpdateMemberSupervisionBody>({
-    invalidate: [supervisionKeys.conversations(teamId, userId), supervisionKeys.memories(teamId, userId)],
     mutationFn: (api, body) => api.put<MemberSupervision>(memberPath(userId), body),
     onSuccess: (saved, _body, { queryClient }) => {
       queryClient.setQueryData(supervisionKeys.member(teamId, userId), saved)
+      void queryClient.invalidateQueries({ queryKey: supervisionKeys.conversations(teamId, userId) })
+      void queryClient.invalidateQueries({ queryKey: supervisionKeys.memories(teamId, userId) })
     },
   })
 }

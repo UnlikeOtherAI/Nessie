@@ -134,10 +134,10 @@ export const useMailboxSignatureSettings = (accountId: string | null) =>
 
 export const useSetMailboxSignatureSettings = (accountId: string | null) =>
   useApiMutation<MailboxSignatureSettings, UpdateMailboxSignatureSettingsBody>({
-    invalidate: [emailSignatureKeys.overview],
     mutationFn: (api, body) =>
       api.put(`/api/accounts/${encodeURIComponent(accountId ?? '')}/signature`, body, undefined, MailboxSignatureSettingsSchema),
     onSuccess: (settings, _vars, { queryClient }) => {
       queryClient.setQueryData(emailSignatureKeys.mailbox(accountId ?? 'none'), settings)
+      void queryClient.invalidateQueries({ queryKey: emailSignatureKeys.overview })
     },
   })
