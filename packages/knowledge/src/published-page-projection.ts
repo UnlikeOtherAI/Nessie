@@ -1,8 +1,11 @@
 import { htmlToPlainText } from '@nessie/schemas'
 import type { KnowledgePageRecord } from './types.js'
 
-export const knowledgeVersionCaption = (body: string | null): string =>
+/** Plain-text preview for page bodies, shared by published projections and search results. */
+export const knowledgeBodyPreview = (body: string | null): string =>
   htmlToPlainText(body ?? '').split('\n').find(line => line.trim())?.trim().slice(0, 120) ?? ''
+
+export const knowledgeVersionCaption = knowledgeBodyPreview
 
 /** Only published bytes may caption a view that cannot read newer page metadata. */
 export const publishedPageProjection = <T extends KnowledgePageRecord>(page: T, textFiles = false): T | null => {
