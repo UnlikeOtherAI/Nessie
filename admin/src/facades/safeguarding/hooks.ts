@@ -41,9 +41,10 @@ export const useSafeguardingConversation = (caseId: string | undefined, enabled:
 
 export const useDecideSafeguardingCase = (caseId: string) =>
   useApiMutation<SafeguardingCaseDetail, SafeguardingDecisionBody>({
-    invalidate: [safeguardingKeys.list('open'), safeguardingKeys.list('decided')],
     mutationFn: (api, body) => api.post(`${casePath(caseId)}/decision`, body),
     onSuccess: (saved, _vars, { queryClient }) => {
       queryClient.setQueryData(safeguardingKeys.case(caseId), saved)
+      void queryClient.invalidateQueries({ queryKey: safeguardingKeys.list('open') })
+      void queryClient.invalidateQueries({ queryKey: safeguardingKeys.list('decided') })
     },
   })

@@ -50,11 +50,11 @@ export const useCreateResearchBrief = () => {
 export const useReplyToResearchBrief = (runId: string) => {
   const scope = useDeepWaterViewerScope()
   return useApiMutation<DeepWaterBriefView, DeepWaterBriefReplyRequest>({
-    invalidate: [deepWaterKeys.run(runId)],
     mutationFn: (api, input) => api.post(`${researchRunPath(runId)}/messages`, input, undefined, DeepWaterBriefViewSchema),
     onError: onDeepWaterActionError,
     onSuccess: (brief, _input, { queryClient }) => {
       if (scope) queryClient.setQueryData(deepWaterKeys.brief(runId, scope), brief)
+      void queryClient.invalidateQueries({ queryKey: deepWaterKeys.run(runId) })
     },
   })
 }

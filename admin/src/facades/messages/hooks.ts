@@ -58,12 +58,14 @@ export const useSendMessage = (threadId?: string) =>
     explicitGoalIntent?: true
     clientMessageId?: string
   } & SendMessageThreadExtras>({
-    invalidate: [threadKeys.messages(threadId), threadKeys.replies(threadId)],
     mutationFn: (api, input) =>
       observeProductOperation('chat_send', () =>
         api.post<SendMessageResponse>(`/api/threads/${threadId}/messages`, input)),
     onSuccess: (response, _vars, { queryClient }) => {
       cacheSentThreadMessage(queryClient, response.message)
+      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.replies(threadId) })
+      // A new message can move activity across keyset page boundaries.
       void queryClient.resetQueries({ queryKey: threadKeys.activityRoot })
       const title = response?.conversationTitle
       if (title) {
@@ -92,11 +94,6 @@ export const useSendMessageToThread = () =>
     opening?: { agentId: string; conversation?: AgentConversationRecord }
     threadId: string
   }>({
-    invalidate: (_response, input) => [
-      threadKeys.messages(input.threadId),
-      channelKeys.all,
-      ...(input.opening ? [agentKeys.conversations(input.opening.agentId), threadKeys.activityRoot] : []),
-    ],
     mutationFn: (api, input) =>
       observeProductOperation('chat_send', () => api.post<SendMessageResponse>(`/api/threads/${input.threadId}/messages`, {
         agentMentions: input.agentMentions,
@@ -109,12 +106,18 @@ export const useSendMessageToThread = () =>
       })),
     onSuccess: (response, input, { queryClient }) => {
       cacheSentThreadMessage(queryClient, response.message)
-      if (input.opening?.conversation) {
+      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(input.threadId) })
+      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+      if (!input.opening) return
+      const { agentId, conversation } = input.opening
+      if (conversation) {
         queryClient.setQueryData<AgentConversationRecord>(
           threadKeys.conversation(input.threadId),
-          applyConversationTitle(input.opening.conversation, response.conversationTitle),
+          applyConversationTitle(conversation, response.conversationTitle),
         )
       }
+      void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(agentId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
     },
   })
 

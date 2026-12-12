@@ -26,7 +26,6 @@ export const usePersonalAssistant = (enabled = true) =>
 
 export const usePersonalAssistantBootstrap = () =>
   useApiMutation<PersonalAssistantBootstrapResponse>({
-    invalidate: [channelKeys.all, personalAssistantKeys.all],
     mutationFn: (apiClient) => apiClient.post<PersonalAssistantBootstrapResponse>('/api/personal-assistant/bootstrap'),
     onSuccess: (response, _vars, { queryClient }) => {
       queryClient.setQueryData<ChannelRecord[] | undefined>(
@@ -40,6 +39,8 @@ export const usePersonalAssistantBootstrap = () =>
         instance: response.instance ?? null,
         thread: response.thread,
       } satisfies PersonalAssistantStateResponse)
+      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+      void queryClient.invalidateQueries({ queryKey: personalAssistantKeys.all })
     },
   })
 

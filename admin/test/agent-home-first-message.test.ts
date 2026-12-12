@@ -57,7 +57,7 @@ test('a first message is the composer’s own draft, sent through the two existi
   // before the page opens — never the room's name while a read is in flight.
   const sends = readSource('../src/facades/messages/hooks.ts')
   assert.match(sends, /setQueryData<AgentConversationRecord>\(\s+threadKeys\.conversation\(input\.threadId\),/)
-  assert.match(sends, /applyConversationTitle\(input\.opening\.conversation, response\.conversationTitle\)/)
+  assert.match(sends, /applyConversationTitle\(conversation, response\.conversationTitle\)/)
   // A conversation opened for an attempt is remembered before the message goes.
   assert.match(hook, /await known\.opened\?\.\(threadId\)\s+\}\s+try \{\s+await sendMessage/)
   // Each failure is said beside the box, so it is claimed from the app-wide toast.

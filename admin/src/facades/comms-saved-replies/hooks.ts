@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { KnowledgeSpaceResponseSchema, SAVED_REPLY_LABEL } from '@nessie/schemas'
+import { KnowledgeSpaceResponseSchema, SAVED_REPLY_LABEL, type ApiResponse } from '@nessie/schemas'
 import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../knowledge/hooks'
@@ -16,8 +16,8 @@ export const useTeamReplySpaces = (teamId: string, enabled = true) =>
       const spaces: KnowledgeSpaceRecord[] = []
       let cursor: string | null = null
       do {
-        const page = await api.getPage<KnowledgeSpaceRecord[]>(
-          withQueryParams('/api/knowledge-base/spaces', { cursor: cursor ?? undefined, limit: 200 }),
+        const page: ApiResponse<KnowledgeSpaceRecord[]> = await api.getPage(
+          withQueryParams('/api/knowledge-base/spaces', { limit: 200, cursor }),
           KnowledgeSpaceResponseSchema.array(),
         )
         spaces.push(...page.data.filter((space) => space.teamId === teamId))

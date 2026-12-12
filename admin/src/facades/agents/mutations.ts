@@ -142,15 +142,13 @@ export const useStartAgentConversation = () =>
     StartAgentConversationResult,
     { agentId: string; channelId?: string; clientMessageId?: string; message?: string; title?: string }
   >({
-    invalidate: (_result, input) => [
-      agentKeys.conversations(input.agentId),
-      threadKeys.activityRoot,
-      channelKeys.all,
-    ],
     mutationFn: (api, { agentId, ...body }) =>
       api.post<StartAgentConversationResult>(`/api/agents/${encodeURIComponent(agentId)}/conversations`, body),
-    onSuccess: (result, _input, { queryClient }) => {
+    onSuccess: (result, input, { queryClient }) => {
       if (result.message) cacheSentThreadMessage(queryClient, result.message)
+      void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(input.agentId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
   })
 

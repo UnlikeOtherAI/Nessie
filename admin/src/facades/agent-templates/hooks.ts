@@ -74,11 +74,10 @@ export const useWithdrawAgentTemplate = (key: string) =>
 
 export const useDiscardAgentTemplate = (key: string) =>
   useApiMutation<{ key: string; remains: boolean }, void>({
-    waitForInvalidation: true,
-    invalidate: [agentTemplateKeys.list],
     mutationFn: (api) => api.delete(templatePath(key)),
-    onSuccess: (_data, _vars, { queryClient }) => {
+    onSuccess: async (_data, _vars, { queryClient }) => {
       queryClient.removeQueries({ queryKey: agentTemplateKeys.detail(key) })
+      await queryClient.invalidateQueries({ queryKey: agentTemplateKeys.list })
     },
   })
 

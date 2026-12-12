@@ -19,11 +19,9 @@ export const useBack = (fallbackPath?: string, options?: UseBackOptions) => {
 
   return useCallback(() => {
     if (navigation) {
-      if (fallbackPath || returnTo !== undefined) {
-        navigation.back({
-          ...(fallbackPath ? { fallback: fallbackPath } : {}),
-          ...(returnTo !== undefined ? { returnTo } : {}),
-        })
+      const fallback = fallbackPath || returnTo
+      if (fallback) {
+        navigation.back({ fallback, returnTo })
       } else {
         navigation.performRouteBack()
       }
