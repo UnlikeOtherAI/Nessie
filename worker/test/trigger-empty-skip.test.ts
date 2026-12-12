@@ -380,7 +380,7 @@ test('empty opted-in schedule records a skip and never attempts a run', async ()
     messageCount: 0,
   })
 
-  await sweepDueScheduledTriggers(prisma, { limit: 10 })
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now: NEXT_RUN_AT })
 
   assert.equal(calls.messageCounts, 1)
   assert.equal(calls.skippedDeliveries.length, 1)
@@ -400,7 +400,7 @@ test('opted-in schedule with pending work runs instead of skipping', async () =>
     messageCount: 3,
   })
 
-  await sweepDueScheduledTriggers(prisma, { limit: 10 })
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now: NEXT_RUN_AT })
 
   assert.equal(calls.messageCounts, 1)
   assert.equal(calls.skippedDeliveries.length, 0)
@@ -414,7 +414,7 @@ test('schedule without skipWhenEmpty always runs and never counts work', async (
     messageCount: 0,
   })
 
-  await sweepDueScheduledTriggers(prisma, { limit: 10 })
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now: NEXT_RUN_AT })
 
   assert.equal(calls.messageCounts, 0)
   assert.equal(calls.skippedDeliveries.length, 0)
@@ -429,7 +429,7 @@ test('a scheduler claim cannot enqueue once its launch generation changes', asyn
     messageCount: 0,
   })
 
-  await sweepDueScheduledTriggers(prisma, { limit: 10 })
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now: NEXT_RUN_AT })
 
   assert.equal(calls.runEnqueues, 0)
   assert.equal(calls.failedDeliveries.length, 0)
@@ -444,7 +444,7 @@ test('a quiet schedule still stops when its agent left the channel', async () =>
     messageCount: 0,
   })
 
-  await sweepDueScheduledTriggers(prisma, { limit: 10 })
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now: NEXT_RUN_AT })
 
   assert.equal(calls.messageCounts, 0, 'authority must be checked before emptiness')
   assert.equal(calls.skippedDeliveries.length, 0)
