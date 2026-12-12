@@ -31,6 +31,8 @@ export const useReorderEpicColumn = () =>
     mutationFn: (api, { taskId, ...body }: ReorderEpicColumnBody & { taskId: string }) =>
       api.post<ReorderEpicColumnResult>(`/api/tasks/${taskId}/epic-column-order`, body),
     onSettled: async (_d, _e, _v, { queryClient }) => {
-      await Promise.all([taskKeys.all, iterationKeys.all].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+      await Promise.all(
+        [taskKeys.all, iterationKeys.all].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      )
     },
   })

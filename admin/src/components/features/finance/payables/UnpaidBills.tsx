@@ -37,7 +37,9 @@ export function UnpaidBills() {
     footer={data ? <FinancePagedFooter hideWhenSingle page={data.page} pageSize={FINANCE_PAYABLE_PAGE_SIZE}
       total={data.count} onPageChange={next => patchParams({ page: String(next) })} /> : undefined}
   >
-    {query.isError || !data ? <FinanceReadState error={query.isError ? query.error : undefined} retry={query.refetch} /> : <>
+    {query.isError || !data ? <FinanceReadState
+      error={query.isError ? query.error : undefined}
+      retry={query.refetch} /> : <>
       {data.balances.length > 0 && <CashFacts model={{ id: 'balances', title: t('payables.outstanding'),
         facts: payableBalances(data.balances, i18n.language, t) }} />}
       <Section title={t('payables.unpaidBills')}>

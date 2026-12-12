@@ -21,7 +21,9 @@ import { crmObjectsPath, useCrmCatalog } from '../../facades/comms-crm/profiles'
 import { useCrmAction, useCrmIdentity, useCrmRecordSchema } from '../../facades/comms-crm/records'
 import type { CrmObject } from '@nessie/schemas'
 
-const ArchiveFieldDialog = ({ schema, field, onClose }: { schema: CrmObject; field: CrmField; onClose: () => void }) => {
+const ArchiveFieldDialog = (
+  { schema, field, onClose }: { schema: CrmObject; field: CrmField; onClose: () => void }
+) => {
   const { t } = useTranslation('commsCrm')
   const action = useCrmAction(schema, onClose)
   return (

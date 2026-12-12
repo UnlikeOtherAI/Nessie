@@ -254,7 +254,8 @@ export const ConnectedMailConversationView = ({
                         : undefined}
                       onSendToFinance={onOpenSendToFinance
                         ? (_att, attachmentIndex) => onOpenSendToFinance({
-                            attachmentIndex, attachments: message.attachments, messageId: message.id, threadId: effectiveThreadId,
+                            attachmentIndex, attachments: message.attachments,
+                            messageId: message.id, threadId: effectiveThreadId,
                           })
                         : undefined}
                       token={token}
@@ -273,7 +274,11 @@ export const ConnectedMailConversationView = ({
               )}
               alwaysLoadImages={isOwnEmail}
               beforeBody={message.calendarInvite && address ? (
-                <MailCalendarInviteCard address={address} invite={message.calendarInvite} messageId={message.id} threadId={effectiveThreadId} />
+                <MailCalendarInviteCard
+                  address={address}
+                  invite={message.calendarInvite}
+                  messageId={message.id}
+                  threadId={effectiveThreadId} />
               ) : null}
               header={(
                 <>

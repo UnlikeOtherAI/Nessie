@@ -58,7 +58,8 @@ export const buildSecretCreateInput = ({
   const normalizedName = name.trim().toUpperCase()
   const scopeIdRequired = scopeType !== 'personal'
   const address = normalizeWebAddress(webAddress)
-  if (!secretNameIsValid(normalizedName) || !value || (scopeIdRequired && !scopeId) || (address && !isHttpUrl(address))) {
+  if (!secretNameIsValid(normalizedName) || !value || (scopeIdRequired && !scopeId)
+    || (address && !isHttpUrl(address))) {
     return null
   }
   return {
@@ -102,7 +103,11 @@ export const SecretLoginDetailFields = ({
         <Input inputMode="url" maxLength={SECRET_FIELD_LIMITS.webAddress} onChange={(e) => onWebAddressChange(e.target.value)} placeholder="example.com" value={webAddress} />
       </FormField>
       <FormField label={t('secrets.note')}>
-        <Textarea maxLength={SECRET_FIELD_LIMITS.note} onChange={(e) => onNoteChange(e.target.value)} rows={noteRows} value={note} />
+        <Textarea
+          maxLength={SECRET_FIELD_LIMITS.note}
+          onChange={(e) => onNoteChange(e.target.value)}
+          rows={noteRows}
+          value={note} />
       </FormField>
     </>
   )

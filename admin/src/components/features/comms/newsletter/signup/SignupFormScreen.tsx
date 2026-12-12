@@ -89,7 +89,9 @@ export const SignupFormScreen = ({ formId, onBack, onDeleted, onOpenRecord }: {
       onBack={onBack}
       pageUrl={(current) => newsletterSignupPageUrl(publicFormOrigins(), current.id)}
       query={form}
-      recordsCount={(current) => current.counts.added + current.counts.confirmed + current.counts.pending + current.counts.blocked}
+      recordsCount={(current) =>
+        current.counts.added + current.counts.confirmed
+          + current.counts.pending + current.counts.blocked}
       recordsTab="signups"
       renameMutation={update}
       renderDeleteDialog={(current, open, onClose) => (

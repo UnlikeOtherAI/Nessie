@@ -191,7 +191,10 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
         />
       ) : null}
       {toDelete ? (
-        <DeleteCampaignDialog campaign={toDelete} onClose={() => setDeleting(null)} onDeleted={() => setDeleting(null)} />
+        <DeleteCampaignDialog
+          campaign={toDelete}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => setDeleting(null)} />
       ) : null}
       {creatingForm ? (
         <NewSignupFormDialog

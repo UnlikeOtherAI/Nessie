@@ -61,7 +61,8 @@ export const useCreateOutreachTemplate = () =>
 
 export const useUpdateOutreachTemplate = () =>
   useOutreachTemplateMutation<{ id: string; patch: MessageTemplateUpdate }>(
-    async (api, { id, patch }) => MessageTemplateResponseSchema.parse(await api.patch(templatePath(id), patch)).template,
+    async (api, { id, patch }) =>
+      MessageTemplateResponseSchema.parse(await api.patch(templatePath(id), patch)).template,
     { id: 'outreach-template-update' },
   )
 
@@ -77,7 +78,9 @@ export const useTranslateOutreachVariant = () =>
 
 export const useSubmitWhatsAppVariant = () =>
   useApiMutation({
-    mutationFn: async (api, { id, input, variantId }: { id: string; input: OutreachWhatsAppSubmit; variantId: string }) =>
+    mutationFn: async (
+      api, { id, input, variantId }: { id: string; input: OutreachWhatsAppSubmit; variantId: string }
+    ) =>
       MessageTemplateVariantResponseSchema.parse(await api.post(`${variantPath(id, variantId)}/submit`, input)).variant,
     onError: quiet,
     onSettled: (_data, _error, _vars, { queryClient }) =>

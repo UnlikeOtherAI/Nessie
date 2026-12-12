@@ -89,7 +89,9 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     header={<FinanceFilterHeader
       tabs={area === 'suppliers' ? <SupplierTabs value="suppliers" /> : undefined}
       count={[search, since || until, categoryId, tagId, area === 'transactions' && schedule.success].filter(Boolean).length}
-      onClear={() => patchParams({ search: null, since: null, until: null, categoryId: null, tagId: null, schedule: null, page: null })}
+      onClear={() => patchParams({
+        search: null, since: null, until: null, categoryId: null, tagId: null, schedule: null, page: null
+      })}
       filters={<>
         {(accountId || area === 'transactions' || since || until) ? <CashListPeriod key={since + until} since={since} until={until}
           onApply={(from, to) => patchParams({ since: from || null, until: to || null })} /> : null}

@@ -25,7 +25,9 @@ const WebsiteChatPage = lazyDoorway(
   () => import('./comms/WebsiteChatPage').then((module) => module.WebsiteChatPage),
 )
 
-const PersonalSmsThreads = ({ number }: { number: { id: string; address: string; endpointId: string; revision: number } }) => {
+const PersonalSmsThreads = (
+  { number }: { number: { id: string; address: string; endpointId: string; revision: number } }
+) => {
   const { t } = useTranslation('comms')
   const team = useSessionTeam()
   const threads = usePersonalSmsThreads(number.endpointId)

@@ -132,7 +132,10 @@ export const useMarkChannelsInboxRead = () => {
       if (context?.previous) queryClient.setQueryData(channelKeys.inboxUnread, context.previous)
     },
     onSettled: () => {
-      for (const queryKey of [channelKeys.inboxUnread, channelKeys.all, threadKeys.unreadMessages, threadKeys.activityRoot]) {
+      for (const queryKey of [
+        channelKeys.inboxUnread, channelKeys.all,
+        threadKeys.unreadMessages, threadKeys.activityRoot
+      ]) {
         void queryClient.invalidateQueries({ queryKey })
       }
     },

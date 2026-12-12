@@ -301,7 +301,9 @@ export const PublicFormSetupLayout = ({
             />
           </SettingsRow>
           <SettingsRow description={words.language.help} title={words.language.title}>
-            <SavedSelect label={words.language.title} onSave={(value) => onSaveCommon({ language: value as UiLanguage })}
+            <SavedSelect
+              label={words.language.title}
+              onSave={(value) => onSaveCommon({ language: value as UiLanguage })}
               size="compact" value={form.language}>
               {LANGUAGES.map((entry) => <option key={entry.code} value={entry.code}>{entry.nativeName}</option>)}
             </SavedSelect>

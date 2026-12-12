@@ -36,7 +36,10 @@ export function usePendingReceiptReviews(enabled: boolean) {
 const payslips = z.object({
   organizationId: z.string(), teamId: z.string(), available: z.boolean(),
   verifiedUntil: z.string().datetime().nullable(),
-  rows: z.object({ id: z.string().uuid(), startOn: z.string(), endOn: z.string(), payOn: z.string(), adjustment: z.boolean() }).array(),
+  rows: z.object({
+    id: z.string().uuid(), startOn: z.string(), endOn: z.string(),
+    payOn: z.string(), adjustment: z.boolean()
+  }).array(),
 })
 
 export const useOwnPayslips = (enabled: boolean) => useScopedFinanceRead(

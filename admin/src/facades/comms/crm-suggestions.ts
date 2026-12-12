@@ -38,7 +38,10 @@ export const useCommsCrmSuggestionRetry = (conversationId: string) =>
   })
 
 export const useCommsCrmSuggestionDecision = (conversationId: string) => {
-  const onSettled = async (_d: unknown, _e: Error | null, _v: unknown, { queryClient }: { queryClient: QueryClient }) => {
+  const onSettled = async (
+    _d: unknown, _e: Error | null,
+    _v: unknown, { queryClient }: { queryClient: QueryClient }
+  ) => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: customerCommsKeys.crmSuggestions(conversationId) }),
       queryClient.invalidateQueries({ queryKey: customerCommsKeys.conversation(conversationId) }),

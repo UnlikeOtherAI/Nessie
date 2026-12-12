@@ -40,7 +40,9 @@ export const executorLeaseRecheckDelay = (
 }
 
 /** `executor.lease.changed`, read off the shared per-session event stream. */
-export const parseExecutorLeaseChangedFrame = (frame: { data?: string; event?: string }): { threadId: string } | null => {
+export const parseExecutorLeaseChangedFrame = (
+  frame: { data?: string; event?: string }
+): { threadId: string } | null => {
   if (frame.event !== 'executor.lease.changed' || !frame.data) return null
   const raw = parseSseEventData(frame as unknown as Event)
   if (raw === null) return null

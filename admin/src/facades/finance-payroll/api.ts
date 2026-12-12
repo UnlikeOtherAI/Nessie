@@ -35,7 +35,9 @@ export const usePayrollRun = (id: string | undefined, enabled: boolean) => useFi
   },
 )
 
-export const usePayrollDatedTermsImpact = (employeeId: string, effectiveOn: string, enabled: boolean) => useFinanceGetRead(
+export const usePayrollDatedTermsImpact = (
+  employeeId: string, effectiveOn: string, enabled: boolean
+) => useFinanceGetRead(
   ['payroll-dated-terms-impact', employeeId, effectiveOn],
   `${payrollApi}/people/${encodeURIComponent(employeeId)}/terms/impact`,
   PayrollDatedTermsImpactSchema,

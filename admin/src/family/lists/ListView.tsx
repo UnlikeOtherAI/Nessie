@@ -104,7 +104,10 @@ export const ListView = ({ list, onRemoved, panel, parent, projectId }: {
         <QueryState
           errorLabel={t('itemsError')}
           loadingLabel={t('itemsLoading')}
-          query={{ isError: items.isError && items.isPending, isLoading: items.isPending && !items.isError, refetch: items.refetch }}
+          query={{
+            isError: items.isError && items.isPending,
+            isLoading: items.isPending && !items.isError, refetch: items.refetch
+          }}
         >
           {() => (
             <FamilyCard className="flist-items-card">

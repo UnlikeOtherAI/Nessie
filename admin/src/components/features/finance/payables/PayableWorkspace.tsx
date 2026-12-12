@@ -68,7 +68,9 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
       total={record?.adjustmentCount ?? data.count} onPageChange={selectPage} /> : undefined}
   >
     {bill && !validBill.success ? <p role="alert">{t('cash.recordMissing')}</p>
-      : query.isError || !data ? <FinanceReadState error={query.isError ? query.error : undefined} retry={query.refetch} /> : null}
+      : query.isError || !data ? <FinanceReadState
+        error={query.isError ? query.error : undefined}
+        retry={query.refetch} /> : null}
     {saved ? <p role="status">{t('cash.saved')}</p> : null}
     {model && !editor ? <>
       {model.facts.facts.length ? <CashFacts model={model.facts} /> : null}

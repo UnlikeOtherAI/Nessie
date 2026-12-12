@@ -70,19 +70,22 @@ export const useCreateIteration = (projectId: string) =>
     waitForInvalidation: true,
     invalidate: [iterationKeys.forProject(projectId)],
     mutationFn: (api, input) => api.post(`/api/projects/${projectId}/iterations`, input),
-    onError: (error, _vars, { queryClient }) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
+    onError: (error, _vars, { queryClient }) =>
+      refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
   })
 
 export const useUpdateIteration = (projectId: string) =>
   useApiMutation<Iteration, { id: string } & UpdateIterationInput>({
     invalidate: [iterationKeys.forProject(projectId), taskKeys.all],
     mutationFn: (api, { id, ...body }) => api.patch(`/api/iterations/${id}`, body),
-    onError: (error, _vars, { queryClient }) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
+    onError: (error, _vars, { queryClient }) =>
+      refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
   })
 
 export const useDeleteIteration = (projectId: string) =>
   useApiMutation<{ ok: true }, string>({
     invalidate: [iterationKeys.forProject(projectId), taskKeys.all],
     mutationFn: (api, iterationId) => api.delete(`/api/iterations/${iterationId}`),
-    onError: (error, _vars, { queryClient }) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
+    onError: (error, _vars, { queryClient }) =>
+      refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
   })

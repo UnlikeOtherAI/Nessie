@@ -257,7 +257,8 @@ export const ConnectedMailPage = () => {
   ]
 
   const hasStructuredFilter = Boolean(
-    state.structuredApplied.from || state.structuredApplied.to || state.structuredApplied.subject || state.structuredApplied.since,
+    state.structuredApplied.from || state.structuredApplied.to
+      || state.structuredApplied.subject || state.structuredApplied.since,
   )
   const emptyLabel = (state.query || hasStructuredFilter) ? t('mail.emptySearch')
     : filter === 'unread' ? t('mail.emptyUnread')

@@ -66,7 +66,11 @@ const StartedWork = ({ projectedReceipt, taskId, workId }: {
               {t('ticketWorkStarted.openThread')}
             </Link> : null}
           </div> : null}
-          {open ? <TicketDialogOverChat onClose={() => setOpen(false)} readOnly={projectedReceipt} taskId={taskId} /> : null}
+          {open ? <TicketDialogOverChat
+            onClose={() => setOpen(false)}
+            readOnly={projectedReceipt}
+            taskId={taskId}
+          /> : null}
         </>
       )}
       header={<strong className="px-1 text-sm">{t('ticketWorkStarted.title')}</strong>}

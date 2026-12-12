@@ -46,7 +46,11 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
   }
 
   if (starting.browsing) {
-    return <DesignStoreDialog design={starting.design} onClose={starting.stopBrowsing} onLeave={onClose} onUse={starting.useDesign} />
+    return <DesignStoreDialog
+      design={starting.design}
+      onClose={starting.stopBrowsing}
+      onLeave={onClose}
+      onUse={starting.useDesign} />
   }
 
   return (

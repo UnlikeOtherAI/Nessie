@@ -41,7 +41,11 @@ export const FinanceNativeDocumentInventory = ({
   const valid = NativeDocumentSnapshotSchema.safeParse(snapshot).success
     && (filter === null || NativeDocumentFilterSchema.safeParse(filter).success)
     && validTrail && (!params.has('limit') || validPageSize(params.get('limit'), 100) !== undefined)
-  const query = useNativeDocumentInventory(reader, { snapshot, kind, filter, limit: size, ...(cursor ? { cursor } : {}) }, valid)
+  const query = useNativeDocumentInventory(
+    reader,
+    { snapshot, kind, filter, limit: size, ...(cursor ? { cursor } : {}) },
+    valid,
+  )
   const state = !admission.enabled ? 'denied' : !valid ? 'invalidRoute' : query.isError
     ? nativeDocumentFailure(query.error) : !query.data ? 'pending' : null
   const data = query.data
@@ -80,7 +84,9 @@ export const FinanceNativeDocumentInventory = ({
       {state ? <DocumentState state={state} retry={state === 'invalidRoute' ? reset : query.refetch} /> : data ?
         <div data-nessie-private><FinanceDataTable
           model={nativeDocumentsTable(kind, data.page.documents, Boolean(filter), i18n.language, t)}
-          onOpen={id => { if (query.canUse()) void open(nativeDocumentPath(kind, id, liveCredit ? undefined : data.snapshot)) }}
+          onOpen={id => {
+            if (query.canUse()) void open(nativeDocumentPath(kind, id, liveCredit ? undefined : data.snapshot))
+          }}
         /></div> : null}
       {data ? <p className="text-sm text-[color:var(--tx2)]">{t('coverage.page')}</p> : null}
     </div>

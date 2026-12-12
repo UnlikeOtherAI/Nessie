@@ -36,7 +36,9 @@ export function CashReceiptMatching({ source, id, canUse, onSaved, onCancel }: R
   useLocalBack({ id: 'cash-receipt-match-' + id, active: true, label: heading,
     priority: LOCAL_BACK_PRIORITY.columnBase, onBack: onCancel })
   return <Section title={heading} description={t('cash.receiptMatch.eligibility')}>
-    {!query.data ? <FinanceReadState error={query.isError ? query.error : undefined} retry={query.isError ? query.refetch : undefined} /> : null}
+    {!query.data ? <FinanceReadState
+      error={query.isError ? query.error : undefined}
+      retry={query.isError ? query.refetch : undefined} /> : null}
     {query.data ? <FinanceDataTable model={cashReceiptMatchModel(query.data, i18n.language, t)}
       onOpen={id => {
         const candidate = query.data?.candidates.find(choice => choice.id === id)

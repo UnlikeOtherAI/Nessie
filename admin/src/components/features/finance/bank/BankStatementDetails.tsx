@@ -82,7 +82,8 @@ export function BankStatementDetails({ id, accountId, proposalId }: {
               }}>{t('bank.download')}</Button> : null}
           </Section>
           <Section title={model.facts.title}>
-            <FinanceKeyValueList items={model.facts.facts.map(fact => ({ label: fact.label, value: <bdi>{fact.value}</bdi> }))} />
+            <FinanceKeyValueList
+              items={model.facts.facts.map(fact => ({ label: fact.label, value: <bdi>{fact.value}</bdi> }))} />
             {!statement.closed && !statement.canClose ? <p>{t('bank.finishConditions')}</p> : null}
             {statement.closed && !statement.canReopen ? <p>{t('bank.reopenOrder')}</p> : null}
             <div className="flex flex-wrap gap-2">

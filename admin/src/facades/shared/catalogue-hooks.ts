@@ -6,7 +6,7 @@ export type CataloguePageResult<TFilters, TResponse> = {
   response: TResponse
 }
 
-export type CataloguePageConfig<TFilters, TResponse> = {
+export type CataloguePageConfig<TFilters> = {
   buildPath: (applied: TFilters) => string
   enabled?: boolean
   filters: TFilters
@@ -25,7 +25,7 @@ export const useCataloguePage = <TFilters, TResponse>({
   filters,
   normalise,
   queryKey,
-}: CataloguePageConfig<TFilters, TResponse>) => {
+}: CataloguePageConfig<TFilters>) => {
   const apiClient = useApiClient()
   const applied = normalise(filters)
   const path = buildPath(applied)
@@ -37,7 +37,7 @@ export const useCataloguePage = <TFilters, TResponse>({
   })
 }
 
-export type CatalogueShelfConfig<TFilters, TResponse extends { nextOffset: number | null }> = {
+export type CatalogueShelfConfig<TFilters> = {
   buildPath: (applied: TFilters, offset: number) => string
   enabled?: boolean
   filters: TFilters
@@ -55,7 +55,7 @@ export const useCatalogueShelfPages = <TFilters, TResponse extends { nextOffset:
   filters,
   normalise,
   queryKey,
-}: CatalogueShelfConfig<TFilters, TResponse>) => {
+}: CatalogueShelfConfig<TFilters>) => {
   const apiClient = useApiClient()
   const applied = normalise(filters)
   return useInfiniteQuery<TResponse>({

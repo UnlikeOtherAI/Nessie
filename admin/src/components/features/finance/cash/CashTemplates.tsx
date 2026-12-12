@@ -37,7 +37,8 @@ export function CashTemplates({ recordId }: { recordId?: string }) {
       count={Number(Boolean(search))}
       onClear={() => patchParams({ search: null, page: null })}
       filters={!recordId ? <Input type="search" aria-label={t('cash.search')} placeholder={t('cash.search')}
-        maxLength={160} value={search} onChange={event => patchParams({ search: event.target.value || null })} /> : null}
+        maxLength={160} value={search}
+          onChange={event => patchParams({ search: event.target.value || null })} /> : null}
       title={row?.title ?? cashAreaLabel('templates', t)}
       leading={<Icon name="credits" size="lg" />} wrapTitle
       onBack={() => { void open(recordId ? cashPagePath('templates') : cashPagePath('transactions')) }}

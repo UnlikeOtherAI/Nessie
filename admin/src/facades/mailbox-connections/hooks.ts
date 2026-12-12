@@ -159,7 +159,12 @@ export const useTransferPrivateMailbox = () =>
     mutationFn: async (api, input: { connectionId: string; recipientUserId: string; gmail?: boolean }) => {
       const url = `${transferBase(input.gmail)}/${input.connectionId}/transfer`
       if (input.gmail) {
-        await api.post(url, { recipientUserId: input.recipientUserId }, undefined, z.object({ pending: z.literal(true) }))
+        await api.post(
+          url,
+          { recipientUserId: input.recipientUserId },
+          undefined,
+          z.object({ pending: z.literal(true) }),
+        )
         return
       }
       await api.post(url, { recipientUserId: input.recipientUserId }, undefined, MailboxTransferResultSchema)

@@ -163,7 +163,11 @@ export function LedgerStatementsWorkspace({ through }: { through: string }) {
     const next = new URLSearchParams(params); next.set('activityPage', String(page)); setParams(next, { replace: true })
   }
   const back = () => { void open(reportsPath + '?' + clearLedgerActivity(params).toString(), { replace: true }) }
-  if (activity) return <LedgerActivityView id={activity.id} selection={activity.query} back={back} changePage={changePage} />
+  if (activity) return <LedgerActivityView
+    id={activity.id}
+    selection={activity.query}
+    back={back}
+    changePage={changePage} />
   return <FinanceViewTabs label={t('ledgerStatements.title')} value={kind} onChange={setStatement}
     items={ledgerStatements.filter(value => value !== 'earnings' || kind === value)
       .map(value => ({ value, label: ledgerStatementLabel(value, t) }))}>

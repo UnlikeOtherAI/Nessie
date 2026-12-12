@@ -28,7 +28,10 @@ const mailThreadBridgeUrl = ({ accountId, source }: MailAddress, threadId: strin
   `/api/mail/accounts/${source}/${encodeURIComponent(accountId)}/threads/${encodeURIComponent(threadId)}/${bridge}`
 
 export const useCreateTicketFromMail = () =>
-  useApiMutation<CreateTicketFromMailResponse, { address: MailAddress; body: CreateTicketFromMailInput; threadId: string }>({
+  useApiMutation<
+    CreateTicketFromMailResponse,
+    { address: MailAddress; body: CreateTicketFromMailInput; threadId: string }
+  >({
     mutationFn: (api, { address, body, threadId }) =>
       api.post<CreateTicketFromMailResponse>(
         mailThreadBridgeUrl(address, threadId, 'create-ticket'),
@@ -37,7 +40,10 @@ export const useCreateTicketFromMail = () =>
   })
 
 export const useSendMailAttachmentToFinance = () =>
-  useApiMutation<SendMailToFinanceResponse, { address: MailAddress; body: SendMailAttachmentToFinanceInput; threadId: string }>({
+  useApiMutation<
+    SendMailToFinanceResponse,
+    { address: MailAddress; body: SendMailAttachmentToFinanceInput; threadId: string }
+  >({
     mutationFn: (api, { address, body, threadId }) =>
       api.post<SendMailToFinanceResponse>(
         mailThreadBridgeUrl(address, threadId, 'send-to-finance'),
@@ -56,7 +62,10 @@ export const useRespondMailCalendarRsvp = () =>
   })
 
 export const useShareMailInChannel = () =>
-  useApiMutation<ShareMailToChannelResponse, { address: MailAddress; body: ShareMailToChannelInput; threadId: string }>({
+  useApiMutation<
+    ShareMailToChannelResponse,
+    { address: MailAddress; body: ShareMailToChannelInput; threadId: string }
+  >({
     invalidate: [channelKeys.inboxUnread],
     mutationFn: (api, { address, body, threadId }) =>
       api.post<ShareMailToChannelResponse>(

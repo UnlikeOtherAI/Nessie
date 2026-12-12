@@ -146,7 +146,15 @@ export const useMailComposeSync = ({
   }, [activeHeldSend, clearDraft, files, setComposeDraft, setSent, universalSendAction.data])
 
   const hydrateDraft = useCallback((
-    sourceDraft: { bcc?: string[]; body?: string; cc?: string[]; contentFingerprint?: string; id: string; subject?: string; to?: string[] },
+    sourceDraft: {
+      bcc?: string[]
+      body?: string
+      cc?: string[]
+      contentFingerprint?: string
+      id: string
+      subject?: string
+      to?: string[]
+    },
     requestId?: string,
   ) => {
     hydratedDraftRef.current = sourceDraft.id
