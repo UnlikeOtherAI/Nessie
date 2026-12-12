@@ -240,6 +240,7 @@ const makeApp = (
     agentBinding: {
       findMany: async () => [],
     },
+    knowledgeSpace: { findMany: async () => [] },
     knowledgeSpaceMember: {
       findMany: async () => [],
     },

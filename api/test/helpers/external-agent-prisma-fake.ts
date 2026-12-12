@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -74,6 +75,10 @@ export const makeExternalAgentPrismaFake = (
     toolRegistryEntries,
     rootProjects,
     $executeRaw: async () => 0,
+    $queryRaw: async (query: TemplateStringsArray) => {
+      assert.match(query.join(''), /pg_advisory_xact_lock/)
+      return [{ '?column?': 1 }]
+    },
     $transaction: async (arg: unknown) =>
       typeof arg === 'function'
         ? (arg as (tx: unknown) => Promise<unknown>)(self)

@@ -124,6 +124,7 @@ const makeApp = (options: {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
+    knowledgeSpace: { findMany: async () => [] },
     knowledgeSpaceMember: { findMany: async () => [] },
   } as unknown as PrismaClient
 

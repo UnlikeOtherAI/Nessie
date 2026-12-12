@@ -81,6 +81,7 @@ const makeHarness = (opts: HarnessOptions = {}) => {
     // means a fresh run rather than a takeover, which is what this harness
     // always drives.
     $queryRaw: async (query: unknown) => {
+      if (Array.isArray(query) && query.join('').includes('d.event_publisher AS receipt')) return []
       captured.queueJobs.push(query)
       return [{ prior_status: 'pending', claimable: true, cancel_requested: false, claimed: true }]
     },

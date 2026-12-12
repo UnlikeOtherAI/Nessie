@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import type { DecisionAnswer, DecisionModelClient, DecisionQuestion } from '@nessie/runtime'
+import { localFixtureAdmission } from './local-human-authority.fixture.js'
 import { createRunAuthorityFixture } from './run-authority.fixture.js'
 import type { OrchestrateDecideDeps } from './orchestrate.js'
 import { decideOneOnOneTurn } from './orchestrate-one-on-one.js'
@@ -112,10 +113,12 @@ export const windowPrisma = (options: { claimed?: boolean; pinnedByOther?: unkno
     channelMember: { findMany: async () => [{ channelId: DM_ID }] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ id: PERSON_ID, uoaSub: null }) },
-    organizationMember: { findFirst: async () => ({ id: 'membership' }) },
+    organizationMember: { findFirst: async () => ({ id: 'membership', role: 'member' }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     productAccountLink: { findUnique: async () => null },
     projectMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
+    knowledgeSpace: { findMany: async () => [] },
   }
   return { pinned, prisma: prisma as never, reads }
 }
@@ -233,7 +236,14 @@ export const roomFixture = (options: {
           threadId: THREAD_ID,
         }),
       },
-      thread: { findUnique: async () => ({ metadata: options.threadMetadata, _count: { ticketWork: 0 } }) },
+      thread: {
+        findUnique: async () => ({
+          metadata: options.threadMetadata, _count: { ticketWork: 0 },
+          channel: { systemChannelType: options.channel.systemChannelType ?? null, dashboardId: null, agentMailbox: null },
+        }),
+        findFirst: async () => ({ id: THREAD_ID }),
+      },
+      agentTicketWork: { findFirst: async () => null },
       agentCard: {
         findUnique: async ({ where }: { where: { responseMessageId: string } }) => {
           cardReads += 1
@@ -248,6 +258,7 @@ export const roomFixture = (options: {
     },
     realtimeTransport: { publishSse: async () => undefined, publishWs: async () => undefined },
   } as unknown as OrchestrateDecideDeps
+  deps.humanAuthorityAdmission = localFixtureAdmission(deps.prisma)
   return { deps, modelCalls, runs }
 }
 

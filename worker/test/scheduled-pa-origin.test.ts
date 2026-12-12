@@ -142,6 +142,17 @@ const createTriggerHarness = (
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
       const sql = query.strings?.join('') ?? ''
       const values = query.values ?? []
+      if (sql.includes('AS "taskSetParentCurrent"')) {
+        const [runId, agentId, threadId] = values.slice(-3)
+        const allowed = runId === RUN_ID && createdRun?.agentId === agentId && createdRun?.threadId === threadId
+          && deliveredTriggerId === TRIGGER_ID && createdRun?.triggerId === deliveredTriggerId
+          && createdRun?.triggerDeliveryId === DELIVERY_ID
+        admittedRunId = allowed ? RUN_ID : undefined
+        return [{ allowed, taskSetParentCurrent: true }]
+      }
+      if (sql.includes('INSERT INTO independent_run_admission_receipts')) {
+        return admittedRunId && values.includes(admittedRunId) ? [{ run_id: admittedRunId }] : []
+      }
       if (sql.includes('FROM agent_triggers') && sql.includes('launch_revision') && !sql.includes('config IS NOT DISTINCT')) {
         return values[0] === TRIGGER_ID && values[1] === LAUNCH_REVISION ? [{ id: TRIGGER_ID }] : []
       }
@@ -166,17 +177,6 @@ const createTriggerHarness = (
       if (sql.includes('FROM organization_members')) {
         return organizationMemberActive && teamScopeValid && values[0] === ORGANIZATION_ID
           && values[1] === USER_ID && values[2] === TEAM_ID ? [{ id: 'organization-member' }] : []
-      }
-      if (sql.includes('AS "taskSetParentCurrent"')) {
-        const [runId, agentId, threadId] = values.slice(-3)
-        const allowed = runId === RUN_ID && createdRun?.agentId === agentId && createdRun?.threadId === threadId
-          && deliveredTriggerId === TRIGGER_ID && createdRun?.triggerId === deliveredTriggerId
-          && createdRun?.triggerDeliveryId === DELIVERY_ID
-        admittedRunId = allowed ? RUN_ID : undefined
-        return [{ allowed, taskSetParentCurrent: true }]
-      }
-      if (sql.includes('INSERT INTO independent_run_admission_receipts')) {
-        return admittedRunId && values.includes(admittedRunId) ? [{ run_id: admittedRunId }] : []
       }
       if (sql.includes('SELECT r.authorization_origin')) {
         return [{ authorization_origin: authorizationOrigin, external_org_id: null,

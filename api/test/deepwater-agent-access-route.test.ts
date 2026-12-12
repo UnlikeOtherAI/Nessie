@@ -304,6 +304,7 @@ const makeOwnerBootstrapApp = () => {
       },
     },
     channel: { ...db.channel, upsert: async () => ({ id: channelId }) },
+    knowledgeSpace: { findMany: async () => [] },
     channelMember: {
       deleteMany: async () => ({ count: 0 }),
       upsert: async () => ({}),

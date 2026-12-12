@@ -245,6 +245,7 @@ const makeApp = (input: {
     ] },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
+      findMany: async () => [],
       create: async () => {
         createCount += 1
         homeExists = true
