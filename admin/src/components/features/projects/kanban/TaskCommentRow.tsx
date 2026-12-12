@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { faEllipsis, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TaskAttachmentRecord, TaskCommentRecord } from '@nessie/schemas'
+import { Icon } from '../../../primitives/icons'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { Pill } from '../../../primitives/Pill'
 import { ContextMenu } from '../../../overlays/ContextMenu'
@@ -145,7 +144,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
   const menuItems = [
     ...(comment.viewerCanEdit
       ? [{
-          icon: faPen, id: 'edit', kind: 'item' as const, label: t('comments.edit'),
+          iconName: 'pencil' as const, id: 'edit', kind: 'item' as const, label: t('comments.edit'),
           onSelect: () => {
             setEditing(true)
           },
@@ -153,7 +152,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
       : []),
     ...(comment.viewerCanDelete
       ? [{
-          destructive: true, icon: faTrash, id: 'delete', kind: 'item' as const, label: t('comments.delete'),
+          destructive: true, iconName: 'trash' as const, id: 'delete', kind: 'item' as const, label: t('comments.delete'),
           onSelect: () => setConfirmDelete(true),
         }]
       : []),
@@ -211,7 +210,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
               ref={menuButtonRef}
               type="button"
             >
-              <FontAwesomeIcon icon={faEllipsis} />
+              <Icon name="ellipsis" size="sm" />
             </button>
           ) : null}
         </div>

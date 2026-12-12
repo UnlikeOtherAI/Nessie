@@ -34,7 +34,6 @@ const DRAWS_ITS_OWN: Record<string, string> = {
   'components/shared/Dialog.tsx': 'existing shared marks at first enforcement',
   'components/shared/ExpandableTable.tsx': 'existing shared marks at first enforcement',
   'components/shared/SidePanel.tsx': 'existing shared marks at first enforcement',
-  'components/shared/file-icons.ts': 'existing shared marks at first enforcement',
   // Moved here unchanged from components/features, so the Clients menu draws
   // them without loading feature code (docs/standards/admin/first-load.md).
   // Brand and provider marks are identity and stay outside the library.

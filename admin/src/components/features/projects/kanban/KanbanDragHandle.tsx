@@ -1,6 +1,5 @@
 import type { useSortable } from '@dnd-kit/sortable'
-import { faGripVertical } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../../primitives/icons'
 
 type Props = Pick<ReturnType<typeof useSortable>, 'attributes' | 'listeners' | 'setActivatorNodeRef'> & {
   label: string
@@ -16,7 +15,7 @@ const gripClass = (centered?: boolean) =>
 /** The moving copy keeps the grip under the pointer without a second activator. */
 export const KanbanDragGrip = ({ centered }: { centered?: boolean }) => (
   <span aria-hidden className={gripClass(centered)} data-kanban-drag-grip>
-    <FontAwesomeIcon icon={faGripVertical} />
+    <Icon name="grip" size="sm" />
   </span>
 )
 
@@ -31,5 +30,5 @@ export const KanbanDragHandle = ({
     data-kanban-group-drag-handle={epic ? true : undefined}
     onClick={(event) => event.stopPropagation()}
     ref={setActivatorNodeRef} title={title} type="button"
-  ><FontAwesomeIcon icon={faGripVertical} /></button>
+  ><Icon name="grip" size="sm" /></button>
 )

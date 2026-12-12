@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faKey } from '@fortawesome/free-solid-svg-icons'
+import { Icon } from '../../components/primitives/icons'
 import { SECRET_REVEAL_HIDE_AFTER_SECONDS } from '@nessie/schemas'
 
 import { SecretValueReveal } from '../../components/features/secrets/SecretValueReveal'
@@ -59,7 +58,7 @@ export const LoginsTab = ({ projectId }: { projectId: string }) => {
                 const href = login.webAddress ? loginHref(login.webAddress) : null
                 return (
                   <li className="fsafe-row" data-login-reference={login.reference} key={login.reference}>
-                    <span aria-hidden="true" className="fsafe-row-icon"><FontAwesomeIcon icon={faKey} /></span>
+                    <span aria-hidden="true" className="fsafe-row-icon"><Icon name="key" /></span>
                     <div className="fsafe-row-main">
                       <span className="fsafe-row-title">{login.for}</span>
                       <dl className="fsafe-login-facts">
