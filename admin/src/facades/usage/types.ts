@@ -28,7 +28,7 @@ export type BudgetStatus = {
   storageUsedBytes: string
 }
 
-/** The body `PUT /api/ledger/budget` takes. */
+/** The body `PUT /api/v1/billing-platform/ledger/budget` takes. */
 export type BudgetInput = {
   scopeType: BudgetScopeType
   scopeId: string
@@ -60,7 +60,7 @@ export type PricingProfile = {
   effectiveTo: string | null
 }
 
-/** The body `POST /api/ledger/tokens/pricing` takes: always the owner's own price. */
+/** The body `POST /api/v1/billing-platform/ledger/tokens/pricing` takes: always the owner's own price. */
 export type PricingInput = {
   provider: string
   modelPattern: string

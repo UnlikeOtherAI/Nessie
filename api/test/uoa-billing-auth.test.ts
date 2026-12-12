@@ -4,8 +4,8 @@ import test from 'node:test'
 import {
   confirmUoaDirectServiceAccess,
   UoaBillingError,
-} from '../src/services/uoa-billing-client.js'
-import { getUoaBillingStatement } from '../src/services/uoa-billing-statement.js'
+} from '../src/sections/billing-platform/services/uoa-billing-client.js'
+import { getUoaBillingStatement } from '../src/sections/billing-platform/services/uoa-billing-statement.js'
 import {
   actorContext,
   env,

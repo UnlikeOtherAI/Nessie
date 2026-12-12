@@ -172,7 +172,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       },
       {
         // Deployment-wide infrastructure (worker heartbeat, queue, dead jobs).
-        // `GET /api/ops/health` requires `User.superAdmin`.
+        // `GET /api/v1/billing-platform/ops/health` requires `User.superAdmin`.
         path: '/admin/advanced/health',
         label: 'System health',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,

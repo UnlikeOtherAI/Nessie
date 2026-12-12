@@ -2,9 +2,9 @@ import type { PrismaClient } from '@prisma/client'
 import type { AdminOverviewItem, AgentTriggerRecord } from '@nessie/schemas'
 import { loadDisabledModelPairs, modelPairKey, organizationTeamsWhere } from '@nessie/team-admin'
 
-import { listCompanyAccounts } from '../sections/identity/public.js'
-import type { AccountViewer } from '../sections/identity/public.js'
-import { countedAgentWhere } from './agent-model-pins.js'
+import { listCompanyAccounts } from '../../identity/public.js'
+import type { AccountViewer } from '../../identity/public.js'
+import { countedAgentWhere } from '../../../services/agent-model-pins.js'
 
 /**
  * The counts behind Admin › Overview, one small read each. Every one names the

@@ -3,7 +3,7 @@ import { generateKeyPairSync } from 'node:crypto'
 import {
   NESSIE_UOA_BILLING_ACTOR_KEY_ENV,
   NESSIE_UOA_BILLING_APP_KEY_ENV,
-} from '../src/services/uoa-billing-client.js'
+} from '../src/sections/billing-platform/services/uoa-billing-client.js'
 
 export const actorContext = {
   actionContext: {

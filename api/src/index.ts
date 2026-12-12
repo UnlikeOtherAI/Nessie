@@ -28,7 +28,6 @@ import { createApiServerShell } from './platform/server-shell.js'
 import { createRealtimeHub } from './realtime/hub.js'
 import { registerApiRoutes } from './register-api-routes.js'
 import { registerMcpRoutes } from './routes/mcp.js'
-import { registerPlatformPushRoutes } from './routes/platform-push.js'
 import { registerToolBundleRoutes } from './routes/tools-bundles.js'
 import type { RouteDeps } from './routes/types.js'
 import { registerApiSections } from './sections/registry.js'
@@ -75,7 +74,6 @@ export const buildApp = async (
     encryptionKeyRing,
     requireActorContext,
     requireOwner,
-    requireSuperAdmin,
     canAccessChannelRealtimeEvent,
     canAccessDashboardRealtimeEvent,
     rateLimiter,
@@ -258,13 +256,6 @@ export const buildApp = async (
       prisma,
       requireActorContext,
       requireOwner,
-    })
-
-    registerPlatformPushRoutes(app, {
-      prisma,
-      requireActorContext,
-      requireSuperAdmin,
-      encryptionKeyRing,
     })
 
     const stopApiMaintenance = startApiMaintenance(prisma, realtimeHub.pool, {

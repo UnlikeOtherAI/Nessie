@@ -79,7 +79,7 @@ export const OpsHealthPage = () => {
 
   const query = useQuery<OpsHealth>({
     queryKey: opsHealthKeys.all,
-    queryFn: () => apiClient.get('/api/ops/health'),
+    queryFn: () => apiClient.get('/api/v1/billing-platform/ops/health'),
     enabled: isSuperAdmin,
     refetchInterval: 10_000,
   })

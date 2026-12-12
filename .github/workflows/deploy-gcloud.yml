@@ -220,7 +220,7 @@ jobs:
 
       # `--no-traffic` still waits for the revision to become Ready, and Ready
       # for the API means its startup probe passed — which is
-      # `/api/health/ready`, a real SELECT 1 against Cloud SQL over the VPC. A
+      # `/api/v1/health/ready`, a real SELECT 1 against Cloud SQL over the VPC. A
       # revision that cannot reach the database therefore never reaches the
       # traffic shift below, and the old one keeps serving.
       #
@@ -285,8 +285,8 @@ jobs:
             return 1
           }
 
-          verify "https://${API_HOSTNAME}/api/health"
-          verify "https://${API_HOSTNAME}/api/health/ready"
+          verify "https://${API_HOSTNAME}/api/v1/health"
+          verify "https://${API_HOSTNAME}/api/v1/health/ready"
 
       # Rollback restores the exact revision that was serving before this run,
       # not "the previous one" — a re-run of a failed deploy would otherwise

@@ -224,7 +224,7 @@ Consequences worth knowing:
   healthy, `rollout()` removes it, the old container keeps serving, and the
   script (and the Deploy workflow) fails red with the new container's logs.
 - The script ends with a **public-endpoint gate** — it curls
-  `https://api.nessie.works/api/health`, `https://app.nessie.works/`, and
+  `https://api.nessie.works/api/v1/health`, `https://app.nessie.works/`, and
   `https://nessie.works/` through Caddy. Each endpoint has up to five attempts
   (with a 15-second response timeout and three seconds between attempts) to
   allow Caddy's upstream discovery to converge after the swap; a persistent
@@ -302,7 +302,7 @@ private key.
 ## Verifying
 
 ```sh
-curl https://api.nessie.works/api/health                 # {"data":{"service":"api","status":"ok"}}
+curl https://api.nessie.works/api/v1/health                 # {"data":{"service":"api","status":"ok"}}
 curl https://api.nessie.works/api/v1/identity/auth/providers
 curl https://app.nessie.works/healthz                    # ok
 curl https://nessie.works/healthz                        # ok
@@ -336,7 +336,7 @@ Both edges set baseline security headers:
   uses the same baseline document headers and an enforcing CSP because it only
   serves static local assets.
 
-Verify after deploy: `curl -sI https://api.nessie.works/api/health`,
+Verify after deploy: `curl -sI https://api.nessie.works/api/v1/health`,
 `curl -sI https://app.nessie.works/`, and `curl -sI https://nessie.works/`
 should show the expected headers.
 

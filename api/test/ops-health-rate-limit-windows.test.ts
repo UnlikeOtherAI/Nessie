@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { clearRateLimitWindows } from '@nessie/db'
 
 import { RATE_LIMIT_BUCKETS } from '../src/routes/auth-rate-limit.js'
-import { getOpsHealth } from '../src/services/ops-health.js'
+import { getOpsHealth } from '../src/sections/billing-platform/services/ops-health.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
 /**

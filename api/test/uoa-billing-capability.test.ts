@@ -6,7 +6,7 @@ import { billingCreditsV1ConformanceFixture } from '@unlikeotherai/billing-state
 import {
   capabilityFromUoaCredits,
   getUoaBillingCapability,
-} from '../src/services/uoa-billing-capability.js'
+} from '../src/sections/billing-platform/services/uoa-billing-capability.js'
 import {
   actorContext,
   env,

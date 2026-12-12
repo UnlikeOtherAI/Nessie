@@ -17,7 +17,7 @@ import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-r
 import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
-import { createFeedback, FeedbackServiceError } from '../src/services/feedback.js'
+import { createFeedback, FeedbackServiceError } from '../src/sections/billing-platform/services/feedback.js'
 import {
   ATTACHMENT_SECRET,
   attachmentTestPrisma,

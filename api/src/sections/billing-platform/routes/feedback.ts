@@ -1,16 +1,27 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { CreateFeedbackRequestSchema, FeedbackRecordSchema } from '@nessie/schemas'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import {
+  createApiResponse,
+  parseInput,
+  sendApiError,
+  sendCreated,
+} from '../../../platform/http.js'
+import type { BillingPlatformSectionDeps } from '../deps.js'
 import {
   createFeedback,
   FeedbackServiceError,
   listFeedback,
   type FeedbackOwner,
 } from '../services/feedback.js'
-import type { RouteDeps } from './types.js'
 
-export const registerFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerFeedbackRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    BillingPlatformSectionDeps,
+    'config' | 'prisma' | 'requireActorContext' | 'requireUserActor'
+  >,
+): void => {
   const { config, prisma, requireActorContext, requireUserActor } = deps
 
   const ownerFromRequest = (request: FastifyRequest, reply: FastifyReply): FeedbackOwner | null => {
@@ -23,7 +34,7 @@ export const registerFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): v
     }
   }
 
-  app.get('/api/feedback', async (request, reply) => {
+  app.get('/feedback', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
@@ -31,7 +42,7 @@ export const registerFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): v
     return createApiResponse(FeedbackRecordSchema.array().parse(feedback))
   })
 
-  app.post('/api/feedback', async (request, reply) => {
+  app.post('/feedback', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
@@ -40,7 +51,7 @@ export const registerFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     try {
       const feedback = await createFeedback(prisma, config, owner, body)
-      return reply.code(201).send(createApiResponse(FeedbackRecordSchema.parse(feedback)))
+      return sendCreated(reply, FeedbackRecordSchema.parse(feedback))
     } catch (error) {
       if (error instanceof FeedbackServiceError) {
         sendApiError(reply, error.httpStatus, error.code, error.message)
