@@ -21,7 +21,7 @@ import {
 } from '../contracts/model-tier-plan.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { createModelTierSources } from './model-tier-sources.js'
+import { createModelTierSources } from '../services/model-tier-sources.js'
 import { requireOrganizationTeam } from './team-target-query.js'
 import type { RouteDeps } from './types.js'
 

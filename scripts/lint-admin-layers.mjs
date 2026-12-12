@@ -95,10 +95,6 @@ const ALLOWLIST = new Map([
     'admin/src/bridges/DirectDesktopUpdatePrompt.tsx -> admin/src/components/shared/Dialog',
     'Same viewport-mount shape: the desktop update bridge mounts one dialog and renders nothing else.',
   ],
-  [
-    'admin/src/providers/AgentIdentityProvider.tsx -> admin/src/components/shared/agent-identity',
-    'The identity shape the provider publishes is declared beside its consumers; the type, not a component.',
-  ],
 ])
 
 const layerOf = (rel) => {

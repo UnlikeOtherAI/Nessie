@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
-import type { AgentIdentity } from '../../shared/agent-identity'
+import type { AgentIdentity } from '../../../lib/agent-identity'
 import type { ThoughtDialogSteering } from './feed-steering'
 import type { PostedRun } from './posted-run'
 

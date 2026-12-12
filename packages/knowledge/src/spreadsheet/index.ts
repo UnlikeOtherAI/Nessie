@@ -73,14 +73,13 @@ export {
   type SpreadsheetVersionSummary,
   type VersionActor,
 } from './agent-versions.js'
+export { spreadsheetClientOpId, spreadsheetStepOpId } from './operation-id.js'
 export { ensureSpreadsheetFormulaTokenizer } from './formula-tokenizer.js'
 export {
   SHEET_READ_TOOL_IDS,
   SHEET_TOOL_IDS,
   createSpreadsheetForTool,
   runSheetPageTool,
-  spreadsheetClientOpId,
-  spreadsheetStepOpId,
   toSheetToolRefusal,
   type CreateSheetToolInput,
   type SheetToolContext,

@@ -9,7 +9,7 @@ import {
   CreateKnowledgePageBodySchema, KnowledgePageCreationKeySchema,
   SearchKnowledgePagesBodySchema, UpdateKnowledgePageBodySchema,
 } from '../../contracts/knowledge-base.js'
-import { agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
+import { agentCoreDocumentEditRefusal } from '../../services/knowledge-document-policy.js'
 import { emitAuditEvent } from '../../services/audit.js'
 import { importSavedReplyDrafts, SavedReplyImportError } from '../../services/comms/saved-reply-import.js'
 import { searchKnowledgePagesByKeyword } from '../../services/knowledge-keyword-search.js'

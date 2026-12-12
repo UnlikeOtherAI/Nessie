@@ -4,7 +4,7 @@ import test, { after } from 'node:test'
 import { JSDOM } from 'jsdom'
 import * as ReactNamespace from 'react'
 
-import { placePopover } from '../src/components/overlays/placePopover.js'
+import { placePopover } from '../src/lib/popover-placement.js'
 import { LONG_PRESS_MS, LONG_PRESS_SLOP_PX } from '../src/components/overlays/useContextMenu.js'
 import { openOverlayIn } from './support/overlay-host'
 

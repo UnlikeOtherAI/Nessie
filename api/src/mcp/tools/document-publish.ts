@@ -14,7 +14,7 @@ import {
 } from '../../services/approvals.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { documentPublicationPolicy } from '../../routes/knowledge-base-access.js'
+import { documentPublicationPolicy } from '../../services/knowledge-document-policy.js'
 import { LocalCorePublicationRefused, lockLocalCorePublicationEditor } from '../../services/local-core-publication.js'
 import { admitCoreDocumentEditor, documentViewer } from './document-access.js'
 import { NOT_AVAILABLE, PAGE_UNREACHABLE } from './documents.js'

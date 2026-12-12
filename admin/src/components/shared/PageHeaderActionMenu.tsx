@@ -1,6 +1,6 @@
 import type { KeyboardEvent, RefObject } from 'react'
 import { Popover, type PopoverLayer } from '../overlays/Popover'
-import type { PopoverPlacement } from '../overlays/placePopover'
+import type { PopoverPlacement } from '../../lib/popover-placement'
 import { PageHeaderMenu } from './PageHeaderMenu'
 import type { HeaderRenderItem } from './page-header-render-types'
 

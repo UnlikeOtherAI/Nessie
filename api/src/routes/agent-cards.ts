@@ -15,7 +15,7 @@ import {
   respondToAgentCard,
 } from "../services/agent-card-response.js";
 import { organizationPersonNames } from '../services/organization-person-names.js';
-import { requireMailMutationRequest } from './connected-mail.js';
+import { requireMailMutationRequest } from './connected-mail-route-context.js';
 import type { RouteDeps } from "./types.js";
 
 const waitingCardParams = z.object({ threadId: z.string().uuid() })

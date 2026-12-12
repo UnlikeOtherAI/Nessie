@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useRetiredAgentIds } from '../facades/agents/queries'
 import { useAgentMenu } from '../facades/agents/menu-navigation'
 import { usePersonalAssistant } from '../facades/personal-assistant/hooks'
-import type { AgentIdentity } from '../components/shared/agent-identity'
+import type { AgentIdentity } from '../lib/agent-identity'
 
 type AgentIdentityContextValue = {
   lookup: (agentId?: string | null) => AgentIdentity | null

@@ -25,7 +25,7 @@ import { CustomerProviderError, issueNewsletterSignupToken, type CustomerProvide
 
 import { createApiCorsOptions } from '../src/lib/server-origin-policy.js'
 import { registerCommsNewsletterRoutes } from '../src/routes/comms/newsletter.js'
-import { commsAdminBaseUrl } from '../src/routes/comms/oauth-config.js'
+import { commsAdminBaseUrl } from '../src/services/comms/oauth-config.js'
 import { registerNewsletterPublicRoutes } from '../src/routes/newsletter-public.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { issuePublicFormChallenge } from '../src/services/comms/public-forms/challenge.js'

@@ -1049,6 +1049,12 @@ test('builderella.toml defines portable component recipes with valid literal exi
       assert.equal(input.startsWith('/'), false, `${name} input ${input} must be relative`)
       assert.equal(existsSync(join(repoRoot, input)), true, `${name} declared input ${input} does not exist`)
     }
+    // Protocol and support compile through the executor's shared driver and base config.
+    if (seen.has('executor/packages')) {
+      for (const input of ['executor/scripts/compile.mjs', 'executor/tsconfig.base.json']) {
+        assert.ok(seen.has(input), name + ' needs ' + input + ' to compile executor packages')
+      }
+    }
     const sorted = [...recipe.inputs].sort()
     for (let index = 0; index < sorted.length; index += 1) {
       for (let other = index + 1; other < sorted.length; other += 1) {
@@ -1070,6 +1076,11 @@ test('builderella.toml defines portable component recipes with valid literal exi
     assert.ok(recipe.steps.some((step) => step.run === `pnpm --filter @nessie/api exec node scripts/run-api-component.mjs ${id}`),
       `api-test-${id} must invoke run-api-component.mjs ${id}`)
   }
+
+  // The API catalog conformance test imports the same presenter as the admin.
+  assert.ok(recipes.get('api-test-conversations').inputs.includes(
+    'admin/src/components/features/channels/agent-card-surface.ts',
+  ), 'api-test-conversations must capture the admin agent card presenter')
 
   for (const id of WORKER_COMPONENT_IDS) {
     const recipe = recipes.get(`worker-test-${id}`)

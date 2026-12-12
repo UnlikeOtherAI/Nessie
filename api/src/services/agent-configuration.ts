@@ -10,7 +10,7 @@ import {
 import type { z } from 'zod'
 
 import type { UpdateAgentBodySchema } from '../contracts/agents.js'
-import type { createKnowledgeAccess } from '../routes/knowledge-base-access.js'
+import type { KnowledgeAccess } from './knowledge-reader.js'
 import type { RouteDeps } from '../routes/types.js'
 import { migrateLegacyAgentCoreDocuments } from './agent-core-documents.js'
 import { updateAgentRecord } from './agents.js'
@@ -39,7 +39,7 @@ export type UpdateAgentBody = z.infer<typeof UpdateAgentBodySchema> & {
 
 export const updateAgentForPerson = async (
   deps: AgentConfigurationDeps,
-  coreKnowledge: Pick<ReturnType<typeof createKnowledgeAccess>, 'buildViewer' | 'provider'>,
+  coreKnowledge: Pick<KnowledgeAccess, 'buildViewer' | 'provider'>,
   actorContext: AuthorizedActionContext,
   agentId: string,
   body: UpdateAgentBody,

@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { setCommsMessageNoReplyNeeded } from '../services/comms/message-disposition.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()

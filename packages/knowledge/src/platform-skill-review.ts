@@ -3,7 +3,7 @@ import {
   catalogContentDigest, presentCatalogContentReview, requestCatalogContentReview, requireCleanCatalogContentReview,
 } from '@nessie/runtime'
 import { CatalogSourceSchema, type AuthorizedActionContext, type CatalogContentSnapshot } from '@nessie/schemas'
-import { PlatformSkillError, releaseDocuments } from './platform-skill-read.js'
+import { PlatformSkillError, releaseDocuments } from './platform-skill-release.js'
 import { validatePlatformSkillReferences } from './platform-skill-references.js'
 
 type Db = PrismaClient | Prisma.TransactionClient

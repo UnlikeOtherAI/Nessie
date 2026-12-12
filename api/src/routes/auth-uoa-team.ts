@@ -19,7 +19,8 @@ import {
   parseSessionClientType,
   SESSION_CLIENT_HEADER,
 } from '../services/session-client.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
 import { teamSwitchHandoff } from './auth-browser-handoff.js'
 import type { RouteDeps } from './types.js'

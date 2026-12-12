@@ -20,9 +20,9 @@ import {
   getCommsOAuthConfig,
   isCommsProviderConnectable,
   resolveStartCapabilities,
-} from '../../routes/comms/oauth-config.js'
-import { GmailTransferError, recipientTransfer, transferMailCapabilities } from '../../routes/comms/gmail-transfer.js'
-import { resolveCommsReturnUrl } from '../../routes/comms/return-address.js'
+} from './oauth-config.js'
+import { GmailTransferError, recipientTransfer, transferMailCapabilities } from './gmail-transfer.js'
+import { resolveCommsReturnUrl } from './return-address.js'
 import { UoaRosterUnavailableError } from '../uoa-org-roster.js'
 import { CommsChannelError } from './channel-error.js'
 

@@ -4,7 +4,7 @@ import type { PublicFormManagedChallenge } from '@nessie/team-admin'
 import { isDisposableEmailDomain } from 'disposable-email-domains-js'
 import { getDomain } from 'tldts'
 
-import { rateLimitForRules, type RateLimitBucketName } from '../../../routes/auth-rate-limit.js'
+import { rateLimitForRules, type RateLimitBucketName } from '../../rate-limit-rules.js'
 import type { RateLimiter } from '../../rate-limit.js'
 import { canonicalizeIpIdentity } from '../../rate-limit-identity.js'
 import { PUBLIC_FORM_FAST_MS, spendPublicFormSolution } from './challenge.js'

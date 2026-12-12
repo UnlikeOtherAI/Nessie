@@ -4,7 +4,7 @@ import { SmsDomainError } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { shareSmsNumber } from '../../services/comms/share-sms.js'
 import { connectClientsSmsNumber, listClientsSmsNumbers, readClientsPersonalSms } from '../../services/comms/clients-sms.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 
 const audience = z.enum(['personal', 'team'])

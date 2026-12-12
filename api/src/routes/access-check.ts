@@ -15,7 +15,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { runAccessCheck } from '../services/accounts/access-check/access-check.js'
-import { accountViewer } from './accounts.js'
+import { accountViewer } from '../services/accounts/account-viewer.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -55,7 +55,7 @@ const liveSystemAdminAuthority: SystemAdminAuthority = async (actor) => {
 
 export const registerAccessCheckRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor' | 'uoaAssuranceResolver'>,
   authorizeSystemAdmin: SystemAdminAuthority = liveSystemAdminAuthority,
 ): void => {
   app.get('/api/accounts/access-check-capability', async (request, reply) => {

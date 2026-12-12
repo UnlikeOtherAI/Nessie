@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { prepareHumanOutboxFollowup } from '../../services/comms/outbox-followup.js'
 import { CommsReplyFailure } from '../../services/comms/reply.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
 import type { RouteDeps } from '../types.js'
 
 const paramsSchema = z.object({ id: z.string().uuid() }).strict()

@@ -26,6 +26,7 @@
     "lint:raw-ui-strings": "node scripts/report-raw-ui-strings.mjs --check && node --test scripts/report-raw-ui-strings.test.mjs",
     "audit:raw-ui-strings": "node scripts/report-raw-ui-strings.mjs",
     "lint:layers": "node scripts/lint-layers.mjs",
+    "lint:module-dependencies": "node --test scripts/lint-module-dependencies.test.mjs",
     "lint:admin-layers": "node scripts/lint-admin-layers.mjs",
     "lint:admin-first-load": "node scripts/lint-admin-first-load.mjs && node --test scripts/lint-admin-first-load.test.mjs",
     "lint:test-globs": "node scripts/lint-test-globs.mjs",

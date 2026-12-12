@@ -45,8 +45,6 @@ import { registerConnectedMailComposeRoutes } from './connected-mail-compose.js'
 const SendActionParamsSchema = AccountParamsSchema.extend({ actionId: z.string().uuid() }).strict()
 const FlatActionParamsSchema = z.object({ actionId: z.string().uuid() }).strict()
 
-export { requireMailMutationRequest } from './connected-mail-route-context.js'
-
 export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDeps,
   fetchImpl?: typeof import('@nessie/runtime').safeFetch): void => {
   const { prisma } = deps

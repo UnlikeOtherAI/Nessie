@@ -12,7 +12,7 @@ import {
 } from '../services/comms/channel-inputs.js'
 import type { FastifyInstance } from 'fastify'
 import type { RouteDeps } from './types.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { registerCommsEndpointDirectoryRoutes } from './comms/endpoint-directory.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()

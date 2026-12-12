@@ -20,7 +20,8 @@ import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap
 import { confirmUoaDirectServiceAccess, UoaBillingError } from '../services/uoa-billing-client.js'
 import { readUoaLocale, writeUoaLocale } from '../services/uoa-session.js'
 import { loadSessionUserById } from '../services/users.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import {
   rejectTeamIdentity,
   rejectTeamRecovery,

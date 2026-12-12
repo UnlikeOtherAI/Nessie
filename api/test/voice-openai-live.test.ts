@@ -18,12 +18,14 @@ import {
 } from '../src/services/voice/ledger-openai-live.js'
 import {
   resolveCallProvider,
+  resolveGeminiVoiceModel,
+  resolveVoiceLimits,
   resolveOpenAiVoiceName,
   resolveVoiceName,
-} from '../src/services/voice/voice-context.js'
+} from '../src/services/voice/voice-config.js'
 import { assertTranscriptPlausible } from '../src/services/voice/voice-transcript.js'
-import { rotateVoiceSession, startVoiceSession, VoiceSessionError } from '../src/services/voice/voice-session.js'
-import { assertActiveConcurrencyCap } from '../src/services/voice/voice-session-caps.js'
+import { rotateVoiceSession, startVoiceSession } from '../src/services/voice/voice-session.js'
+import { assertActiveConcurrencyCap, VoiceSessionError } from '../src/services/voice/voice-session-caps.js'
 
 const actorContext: AuthorizedActionContext = {
   actionContext: {
@@ -198,6 +200,15 @@ test('mintVoiceCredential forwards locked gemini-4-live setup constraints when s
   assert.equal(capturedBody!['voiceName'], 'Charon')
   assert.equal(capturedBody!['systemInstruction'], 'Stay concise.')
   assert.equal(capturedBody!['sessionDurationSeconds'], 900)
+})
+
+test('voice settings use the deployment model and positive advisory targets', () => {
+  assert.equal(resolveGeminiVoiceModel({ NESSIE_VOICE_GEMINI_MODEL: '  ' }), GEMINI_DEFAULT_MODEL)
+  assert.equal(resolveGeminiVoiceModel({ NESSIE_VOICE_GEMINI_MODEL: '  custom  ' }), 'custom')
+  assert.deepEqual(resolveVoiceLimits({ NESSIE_VOICE_MAX_TOOL_CALLS: '0', NESSIE_VOICE_MAX_DURATION_MS: '1.5' }),
+    { maxDurationMs: 1_800_000, maxToolCalls: 40 })
+  assert.deepEqual(resolveVoiceLimits({ NESSIE_VOICE_MAX_TOOL_CALLS: '7', NESSIE_VOICE_MAX_DURATION_MS: '9000' }),
+    { maxDurationMs: 9000, maxToolCalls: 7 })
 })
 
 test('a saved voice selects its provider when the client supports it', () => {

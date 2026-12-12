@@ -11,7 +11,8 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { sendT3EnvironmentError } from './t3-environment-directory.js'
-import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
+import { rateLimitForRules } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
 const Params = z.object({ enrollmentId: z.string().regex(/^[a-f0-9]{64}$/u) }).strict()

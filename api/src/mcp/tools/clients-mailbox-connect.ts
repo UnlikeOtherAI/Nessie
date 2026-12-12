@@ -1,7 +1,7 @@
 import { isLiveCommsTeamMember } from '@nessie/runtime'
 import { CommsConnectionStartRequestSchema } from '@nessie/schemas'
 import { z } from 'zod'
-import { commsAdminBaseUrl } from '../../routes/comms/oauth-config.js'
+import { commsAdminBaseUrl } from '../../services/comms/oauth-config.js'
 import { CommsChannelError } from '../../services/comms/channel-error.js'
 import { listCommsConnectionsForActor } from '../../services/comms/owned-connections.js'
 import { startCommsOAuth } from '../../services/comms/oauth-start.js'

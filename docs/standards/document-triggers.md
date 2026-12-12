@@ -131,7 +131,7 @@ the row badge).
   dispatcher's decision, and its own must still move the marker.
 - **Wired by every process that writes documents:** the API's knowledge and
   transfer routes share one set of hooks (`apiKnowledgeProviderOptions`,
-  `api/src/routes/knowledge-provider-options.ts`), the publish approval
+  `api/src/services/knowledge-provider-options.ts`), the publish approval
   (`approval-effects.ts`), the worker's knowledge tools
   (`createWorkerKnowledgeProvider`, both `onVersionCreated` and
   `onPagePublished`, so an agent's publish opens a publish window as a

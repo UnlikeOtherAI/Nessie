@@ -36,7 +36,7 @@ import {
 } from '../services/comms/conversation-stages.js'
 import type { CommsStagesReader } from '../services/comms/overview-lifecycle.js'
 import type { resolveCustomerProvider } from '../services/comms/customer-provider-resolution.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { routeCommsRespondersByLanguage } from '../services/comms/language-routing.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'

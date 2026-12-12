@@ -22,7 +22,7 @@ import {
 
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { organizationPersonNames } from '../services/organization-person-names.js'
+import { ticketDisplayViewer } from '../services/ticket-display-viewer.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { getTask } from '../services/tasks.js'
 import { ticketWorkViewerEntitlements } from '../services/ticket-work-viewer.js'
@@ -46,6 +46,8 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     // The same visibility the task routes read a ticket under.
     taskVisibilityFor,
   } = deps
+  const displayViewer = (actorContext: NonNullable<ReturnType<typeof requireActorContext>>) =>
+    ticketDisplayViewer(prisma, actorContext, deps.personDisplays)
 
   /** The chip in the ticket dialog: each trigger's newest work, and the last skip worth saying. */
   app.get('/api/tasks/:taskId/work', async (request, reply) => {
@@ -72,10 +74,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       teamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
       liveEntitlements: await ticketWorkViewerEntitlements(prisma, actorContext),
-      personNames: organizationPersonNames(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant),
-        uoaIdentity: actorContext.actionContext.uoaIdentity }, deps.personDisplays),
+      personNames: displayViewer(actorContext).personNames,
       // The cancel route below asks the same rule with this request's role.
       isOrganizationAdmin: isAdminActor(actorContext),
     })))
@@ -203,10 +202,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       teamId: selectedTeamIdOf(actorContext.tenant),
       organizationId: actorContext.tenant.organizationId,
       viewerUserId: actorContext.actor.actorId,
-      personNames: organizationPersonNames(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant),
-        uoaIdentity: actorContext.actionContext.uoaIdentity }, deps.personDisplays),
+      personNames: displayViewer(actorContext).personNames,
       // The Triggers routes' own gate (`requireOrgAdmin`), asked here so the
       // doorway is offered only to people the create would not refuse.
       viewerCanCreateTriggers: isAdminActor(actorContext),

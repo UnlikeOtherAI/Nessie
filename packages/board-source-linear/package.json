@@ -17,8 +17,7 @@
     "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/comments-labels-attachments.test.ts"
   },
   "dependencies": {
-    "@nessie/board-sources": "workspace:*",
-    "@nessie/runtime": "workspace:*"
+    "@nessie/board-sources": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.19.43"

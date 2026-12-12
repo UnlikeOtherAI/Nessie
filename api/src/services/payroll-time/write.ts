@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { TimeCommand } from '@nessie/schemas/finance-payroll-time'
-import { lockPayrollBook } from '../finance-payroll/command.js'
+import { lockPayrollBook } from '../finance-payroll/book-lock.js'
 import { conflict, digest, invalid, missing } from '../finance-payroll/records.js'
 import { latestDays, nextDay, recordDay, type Tx } from './days.js'
 import { prepareTime } from './preparation.js'

@@ -8,7 +8,7 @@ import {
   acceptedReturnUrl,
   consentReturnUrl,
   resolveCommsReturnUrl,
-} from '../src/routes/comms/return-address.js'
+} from '../src/services/comms/return-address.js'
 import { sendNativeConsentReturn } from '../src/routes/comms/native-consent-return.js'
 
 /**

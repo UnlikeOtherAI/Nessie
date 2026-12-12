@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { PlatformSkillError, platformPageRecord, platformSkillDetailRecord,
+import { PlatformSkillError } from './platform-skill-release.js'
+import { platformPageRecord, platformSkillDetailRecord,
   platformVersionRecord } from './platform-skill-read.js'
 
 export { listPlatformSkillCategories } from './platform-skill-categories.js'

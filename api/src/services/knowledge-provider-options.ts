@@ -1,11 +1,18 @@
 import { enqueueQueueJob } from '@nessie/db'
 import { knowledgeEmbeddingJobKey, type NativeKnowledgeProviderOptions } from '@nessie/knowledge'
+import type { FileService, ModelClient } from '@nessie/runtime'
 import { KNOWLEDGE_EMBED_TOPIC } from '@nessie/schemas'
 import { documentTriggerOnPagePublished, documentTriggerOnVersionCreated } from '@nessie/team-admin'
 
-import { requireApiKnowledgeInferenceOrigin } from '../services/knowledge-inference-origin.js'
-import { createKnowledgePublicationAttention } from '../services/push-attention.js'
-import type { RouteDeps } from './types.js'
+import { requireApiKnowledgeInferenceOrigin } from './knowledge-inference-origin.js'
+import { createKnowledgePublicationAttention } from './push-attention.js'
+import type { createRealtimeHub } from '../realtime/hub.js'
+
+export type KnowledgeProviderDeps = {
+  fileService: Pick<FileService, 'openStream'>
+  sharedModelClient: Pick<ModelClient, 'embeddingModel'> | null
+  realtimeHub: Pick<Awaited<ReturnType<typeof createRealtimeHub>>, 'publishDocumentEphemeral'>
+}
 
 /**
  * The knowledge provider's hooks as the API wires them — once, for every
@@ -22,7 +29,7 @@ import type { RouteDeps } from './types.js'
  *   versions without the writer, so a copy opens no window.
  */
 export const apiKnowledgeProviderOptions = (
-  deps: Pick<RouteDeps, 'fileService' | 'sharedModelClient' | 'realtimeHub'>,
+  deps: KnowledgeProviderDeps,
 ): NativeKnowledgeProviderOptions => ({
   importDocxOnCreate: true,
   onFileChanged: async ({ pageId, organizationId }) => {

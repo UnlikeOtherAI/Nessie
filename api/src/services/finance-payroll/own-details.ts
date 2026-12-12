@@ -8,7 +8,7 @@ import { payslipProof } from '../finance-employee/presence.js'
 import { FinanceNativeAccessError, protectFinanceNativeAction } from '../finance-native-access.js'
 import { requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
 import { payrollRules } from './access.js'
-import { lockPayrollBook } from './command.js'
+import { lockPayrollBook } from './book-lock.js'
 import { countryFactsAt, isoDay, withStaffPayroll } from './country-facts.js'
 import { conflict, missing, termRecord } from './records.js'
 

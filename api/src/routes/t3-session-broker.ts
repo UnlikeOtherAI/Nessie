@@ -4,12 +4,12 @@ import { recordT3ExecutorReceipt, recordT3SourceUnavailable, T3BrokerError,
 import { loadUoaSettings } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { sendExecutorError } from '../routes/executor-route-errors.js'
-import type { RouteDeps } from '../routes/types.js'
+import { sendExecutorError } from './executor-route-errors.js'
+import type { RouteDeps } from './types.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
-import { sendT3EnvironmentError } from '../routes/t3-environment-directory.js'
+import { sendT3EnvironmentError } from './t3-environment-directory.js'
 import { z } from 'zod'
-import { registerT3ExecutionIssuerRoutes } from '../routes/executor-t3-execution-issuers.js'
+import { registerT3ExecutionIssuerRoutes } from './executor-t3-execution-issuers.js'
 
 /** Machine publication intake, not an environment login or an original T3 RPC
  * gateway. A person's read grant never admits either of these signed writes.

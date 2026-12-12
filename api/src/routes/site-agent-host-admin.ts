@@ -5,7 +5,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { configureSiteAgentHostIdentity, prepareSiteAgentHostAuthorization } from '../services/site-agent-host-authority.js'
 import { SiteAgentError } from '../services/site-agent-authority.js'
 import { SiteAgentHostPublicKey } from '../services/site-agent-host-handoff.js'
-import { requireMailMutationRequest } from './connected-mail.js'
+import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import { sendSiteAgentFailure } from './site-agent-conversation.js'
 import type { RouteDeps } from './types.js'
 

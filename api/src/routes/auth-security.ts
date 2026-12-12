@@ -25,7 +25,8 @@ import {
   AUTH_LOCK_TRANSACTION_OPTIONS,
   lockUserSessions,
 } from '../services/user-session-lock.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
