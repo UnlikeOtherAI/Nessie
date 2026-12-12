@@ -1,50 +1,31 @@
-import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ExecutorSsoVerification } from '@nessie/schemas'
-import type { ExecutorDescriptorRevisionView } from '../../../facades/executors/local-mcp'
+import { useAgents } from '../../../facades/agents/hooks'
 import {
   useConfirmExecutorAccessChange,
   useConfirmExecutorWorkspacePromotion,
+  useExecutorAccess,
   useExecutorAccessChange,
   useExecutorWorkspacePromotion,
   useRejectExecutorAccessChange,
   useRejectExecutorWorkspacePromotion,
   useStartExecutorVerification,
 } from '../../../facades/executors/hooks'
-import { ExecutorGrantedSuite } from './ExecutorGrantedSuite'
-import { ExecutorSsoVerificationFields } from './ExecutorSsoVerificationFields'
-import { Dialog } from '../../shared/Dialog'
-import { FormActions, FormError } from '../../shared/FormActions'
-import { QueryState } from '../../shared/QueryState'
-import { ExecutorReviewedPolicy } from './ExecutorReviewedPolicy'
-import { useAgents } from '../../../facades/agents/hooks'
+import type { ExecutorDescriptorRevisionView } from '../../../facades/executors/local-mcp'
 import { useUsers } from '../../../facades/users/hooks'
+import { FormError } from '../../shared/FormActions'
+import { ExecutorConfirmationDialog } from './ExecutorConfirmationDialog'
+import { ExecutorGrantedSuite } from './ExecutorGrantedSuite'
+import { ExecutorReviewedPolicy } from './ExecutorReviewedPolicy'
+import { ExecutorSsoVerificationFields } from './ExecutorSsoVerificationFields'
 import { executorChangePresentation } from './executor-change-presentation'
-import { useExecutorAccess } from '../../../facades/executors/hooks'
-
-/**
- * The two one-time confirmations, as modals.
- *
- * They are reached from more than one place — prepared on the executor's own
- * detail screen, opened from a link that names the change in the query and
- * carries its token in the fragment, and opened in chat by the confirmation
- * card an assistant posts, each of whose presses mints a fresh token for the
- * person pressing it — so both live in components any of those can mount.
- * The token is never put in the address these components control: it arrives
- * as a prop and stays in memory.
- */
 
 type ExecutorAccessChangeDialogProps = {
   accessChangeId: string
   confirmationToken: string | null
-  /**
-   * The revisions loaded for the executor this change belongs to, where the
-   * caller has them. Omitted, the reviewed-policy block renders nothing rather
-   * than half of somebody else's descriptor.
-   */
   descriptorRevisions?: readonly ExecutorDescriptorRevisionView[]
   onClose: () => void
-  /** Told the exact change once it has been applied, before the dialog closes. */
   onConfirmed?: (change: Record<string, unknown>) => void
   open: boolean
 }
@@ -62,18 +43,20 @@ export const ExecutorAccessChangeDialog = ({
   const change = changeQuery.data
   const confirmChange = useConfirmExecutorAccessChange()
   const rejectChange = useRejectExecutorAccessChange()
+  const startVerification = useStartExecutorVerification()
   const [currentPassword, setCurrentPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const startVerification = useStartExecutorVerification()
   const [verification, setVerification] = useState<ExecutorSsoVerification | null>(null)
   const [twoFactorRequired, setTwoFactorRequired] = useState(false)
   const pending = confirmChange.isPending || rejectChange.isPending || startVerification.isPending
+
   useEffect(() => {
     setVerification(null)
     setTwoFactorRequired(false)
     setCurrentPassword('')
     setError(null)
   }, [accessChangeId, open])
+
   const agents = useAgents({ scope: 'all' })
   const executorAccess = useExecutorAccess(change?.executorId)
   const terms = change?.change ?? {}
@@ -83,15 +66,16 @@ export const ExecutorAccessChangeDialog = ({
   const personId = terms.kind === 'private_assignment' && assignment.principalKind === 'user'
     && typeof assignment.userId === 'string' ? assignment.userId : undefined
   const users = useUsers(open && Boolean(personId))
-  const copy = executorChangePresentation(terms,
+  const copy = executorChangePresentation(
+    terms,
     agents.data?.find((agent) => agent.id === agentId)?.name,
-    users.data?.find((user) => user.id === personId)?.displayName)
-  const sso = change?.requiresFreshVerification && change.verificationMethod === 'sso_code'
-  const unavailable = change?.requiresFreshVerification
-    && change.verificationMethod !== 'password' && !sso
+    users.data?.find((user) => user.id === personId)?.displayName,
+  )
+  const sso = Boolean(change?.requiresFreshVerification && change.verificationMethod === 'sso_code')
+  const unavailable = Boolean(change?.requiresFreshVerification && change.verificationMethod !== 'password' && !sso)
   const revisions = executorAccess.data?.executorId === change?.executorId
     ? executorAccess.data?.descriptorRevisions : descriptorRevisions
-  const policyFound = terms.kind !== 'descriptor_review' || revisions?.some((revision) => revision.revision === terms.revision)
+  const policyFound = terms.kind !== 'descriptor_review' || Boolean(revisions?.some((revision) => revision.revision === terms.revision))
   const latest = [...(revisions ?? [])].sort((a, b) => b.revision - a.revision)[0]
   const grantReady = !(['agent_executor_access', 'agent_executor_grant'].includes(String(terms.kind)) && terms.state === 'allowed')
     || latest?.reviewStatus === 'active'
@@ -103,14 +87,27 @@ export const ExecutorAccessChangeDialog = ({
     onClose()
   }
 
-  const confirm = async () => {
-    if (!change || !confirmationToken) return
+  const runAction = async (work: () => Promise<void>, fallback: string) => {
     setError(null)
     try {
+      await work()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : fallback)
+    }
+  }
+
+  const startSsoChallenge = async () => {
+    if (!confirmationToken) return
+    const challenge = await startVerification.mutateAsync({ accessChangeId, confirmationToken })
+    setVerification({ challengeId: challenge.challengeId, code: '' })
+    setTwoFactorRequired(challenge.twoFactorRequired)
+  }
+
+  const confirm = () => {
+    if (!change || !confirmationToken) return
+    void runAction(async () => {
       if (sso && !verification) {
-        const challenge = await startVerification.mutateAsync({ accessChangeId, confirmationToken })
-        setVerification({ challengeId: challenge.challengeId, code: '' })
-        setTwoFactorRequired(challenge.twoFactorRequired)
+        await startSsoChallenge()
         return
       }
       await confirmChange.mutateAsync({
@@ -121,106 +118,68 @@ export const ExecutorAccessChangeDialog = ({
       })
       onConfirmed?.(change.change)
       close()
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('review.confirmFailed'))
-    }
+    }, t('review.confirmFailed'))
   }
 
-  const resend = async () => {
-    if (!confirmationToken) return
-    setError(null)
-    try {
-      const challenge = await startVerification.mutateAsync({ accessChangeId, confirmationToken })
-      setVerification({ challengeId: challenge.challengeId, code: '' })
-      setTwoFactorRequired(challenge.twoFactorRequired)
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('review.resendFailed'))
-    }
-  }
-
-  const reject = async () => {
+  const reject = () => {
     if (!change || !confirmationToken) return
-    setError(null)
-    try {
-      await rejectChange.mutateAsync({
-        accessChangeId: change.accessChangeId,
-        confirmationToken,
-      })
+    void runAction(async () => {
+      await rejectChange.mutateAsync({ accessChangeId: change.accessChangeId, confirmationToken })
       close()
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('review.rejectFailed'))
-    }
+    }, t('review.rejectFailed'))
   }
+
+  const ssoInvalid = Boolean(
+    sso && verification
+    && (!/^\d{6}$/.test(verification.code) || (twoFactorRequired && !/^\d{6}$/.test(verification.twoFactorCode ?? ''))),
+  )
 
   return (
-    <Dialog
-      dismissDisabled={pending}
+    <ExecutorConfirmationDialog
+      confirmationToken={confirmationToken}
+      confirmDisabled={
+        !confirmationToken || pending || unavailable || !copy.reviewable || !policyFound
+        || !grantReady || change?.status !== 'pending' || ssoInvalid
+      }
+      confirmLabel={startVerification.isPending ? t('review.sending') : sso && !verification ? t('review.sendCode') : copy.action}
+      confirmPrivate
+      currentPassword={currentPassword}
+      error={error}
+      errorLabel={t('review.loadFailed')}
+      loadingLabel={t('review.loading')}
+      missingTokenError={t('review.missingAccess')}
       onClose={close}
+      onConfirm={confirm}
+      onPasswordChange={setCurrentPassword}
+      onReject={reject}
       open={open}
-      size="lg"
+      pending={pending}
+      query={changeQuery}
+      ready={Boolean(change)}
+      rejectLabel={t('review.cancelChange')}
+      showPassword={Boolean(change?.requiresFreshVerification && !unavailable && !sso)}
       title={copy.title}
     >
-      <QueryState
-        className="py-6"
-        errorLabel={t('review.loadFailed')}
-        loadingLabel={t('review.loading')}
-        query={changeQuery}
-      >
-        {() => change ? (
-          <div className="grid gap-3">
-            <p className="text-sm text-[color:var(--tx2)]">{copy.description}</p>
-            <ExecutorGrantedSuite change={change.change} executorId={change.executorId} />
-            <ExecutorReviewedPolicy
-              change={change.change}
-              {...(revisions ? { descriptorRevisions: revisions } : {})}
+      {change ? (
+        <>
+          <p className="text-sm text-[color:var(--tx2)]">{copy.description}</p>
+          <ExecutorGrantedSuite change={change.change} executorId={change.executorId} />
+          <ExecutorReviewedPolicy change={change.change} {...(revisions ? { descriptorRevisions: revisions } : {})} />
+          {!policyFound ? <FormError>{t('review.permissionsUnavailable')}</FormError> : null}
+          {unavailable ? <FormError>{t('review.verificationUnsupported')}</FormError> : null}
+          {sso ? (
+            <ExecutorSsoVerificationFields
+              onChange={setVerification}
+              onConfirm={confirm}
+              onResend={() => void runAction(startSsoChallenge, t('review.resendFailed'))}
+              pending={pending}
+              twoFactorRequired={twoFactorRequired}
+              verification={verification}
             />
-            {!policyFound ? <FormError>
-              {t('review.permissionsUnavailable')}
-            </FormError> : null}
-            <FormError>{confirmationToken ? undefined : t('review.missingAccess')}</FormError>
-            {unavailable ? <FormError>
-              {t('review.verificationUnsupported')}
-            </FormError> : null}
-            {sso ? <ExecutorSsoVerificationFields verification={verification}
-              twoFactorRequired={twoFactorRequired} pending={pending} onChange={setVerification}
-              onResend={() => void resend()} onConfirm={() => void confirm()} /> : null}
-            {change.requiresFreshVerification && !unavailable && !sso ? (
-              <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
-                {t('review.currentPassword')}
-                <input
-                  className="admin-input"
-                  onChange={(event) => setCurrentPassword(event.target.value)}
-                  type="password"
-                  value={currentPassword}
-                />
-              </label>
-            ) : null}
-            <FormError>{error}</FormError>
-            <FormActions>
-              <button
-                className="admin-button admin-button-secondary"
-                disabled={!confirmationToken || pending}
-                onClick={() => void reject()}
-                type="button"
-              >
-                {t('review.cancelChange')}
-              </button>
-              <button
-                className="admin-button admin-button-primary"
-                disabled={!confirmationToken || pending || Boolean(unavailable) || !copy.reviewable || !policyFound
-                  || !grantReady || change.status !== 'pending' || Boolean(sso && verification
-                    && (!/^\d{6}$/.test(verification.code)
-                      || (twoFactorRequired && !/^\d{6}$/.test(verification.twoFactorCode ?? ''))))}
-                data-nessie-private="human-approval" onClick={() => void confirm()}
-                type="button"
-              >
-                {startVerification.isPending ? t('review.sending') : sso && !verification ? t('review.sendCode') : copy.action}
-              </button>
-            </FormActions>
-          </div>
-        ) : null}
-      </QueryState>
-    </Dialog>
+          ) : null}
+        </>
+      ) : null}
+    </ExecutorConfirmationDialog>
   )
 }
 
@@ -252,86 +211,64 @@ export const ExecutorPromotionDialog = ({
     onClose()
   }
 
-  const confirm = async () => {
-    if (!promotion || !confirmationToken) return
+  const runAction = async (work: () => Promise<void>, fallback: string) => {
     setError(null)
     try {
-      await confirmPromotion.mutateAsync({
-        confirmationToken,
-        currentPassword,
-        promotionId: promotion.promotionId,
-      })
+      await work()
       close()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('review.promoteFailed'))
-    }
-  }
-
-  const reject = async () => {
-    if (!promotion || !confirmationToken) return
-    setError(null)
-    try {
-      await rejectPromotion.mutateAsync({ confirmationToken, promotionId: promotion.promotionId })
-      close()
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('review.rejectPromotionFailed'))
+      setError(cause instanceof Error ? cause.message : fallback)
     }
   }
 
   return (
-    <Dialog
+    <ExecutorConfirmationDialog
+      confirmationToken={confirmationToken}
+      confirmDisabled={!confirmationToken || pending}
+      confirmLabel={t('review.confirmPromotion')}
+      currentPassword={currentPassword}
       description={t('review.promotionDescription')}
-      dismissDisabled={pending}
+      error={error}
+      errorLabel={t('review.promotionLoadFailed')}
+      loadingLabel={t('review.promotionLoading')}
+      missingTokenError={t('review.missingPromotion')}
       onClose={close}
+      onConfirm={() => {
+        if (!promotion || !confirmationToken) return
+        void runAction(
+          () => confirmPromotion.mutateAsync({ confirmationToken, currentPassword, promotionId: promotion.promotionId }).then(() => undefined),
+          t('review.promoteFailed'),
+        )
+      }}
+      onPasswordChange={setCurrentPassword}
+      onReject={() => {
+        if (!promotion || !confirmationToken) return
+        void runAction(
+          () => rejectPromotion.mutateAsync({ confirmationToken, promotionId: promotion.promotionId }).then(() => undefined),
+          t('review.rejectPromotionFailed'),
+        )
+      }}
       open={open}
-      size="lg"
+      pending={pending}
+      query={promotionQuery}
+      ready={Boolean(promotion)}
+      rejectLabel={t('review.reject')}
+      showPassword
       title={t('review.promotionTitle')}
     >
-      <QueryState
-        className="py-6"
-        errorLabel={t('review.promotionLoadFailed')}
-        loadingLabel={t('review.promotionLoading')}
-        query={promotionQuery}
-      >
-        {() => promotion ? (
-          <div className="grid gap-3">
-            <p className="text-xs text-[color:var(--tx3)]">
-              {t('review.promotionSummary', { count: promotion.changeCount,
-                expires: new Date(promotion.expiresAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language) })}
-            </p>
-            <code className="block overflow-x-auto rounded bg-[color:var(--overlay-weak)] p-2 text-xs text-[color:var(--tx2)]">{promotion.manifestDigest}</code>
-            <FormError>{confirmationToken ? undefined : t('review.missingPromotion')}</FormError>
-            <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
-              {t('review.currentPassword')}
-              <input
-                className="admin-input"
-                onChange={(event) => setCurrentPassword(event.target.value)}
-                type="password"
-                value={currentPassword}
-              />
-            </label>
-            <FormError>{error}</FormError>
-            <FormActions>
-              <button
-                className="admin-button admin-button-secondary"
-                disabled={!confirmationToken || pending}
-                onClick={() => void reject()}
-                type="button"
-              >
-                {t('review.reject')}
-              </button>
-              <button
-                className="admin-button admin-button-primary"
-                disabled={!confirmationToken || pending}
-                onClick={() => void confirm()}
-                type="button"
-              >
-                {t('review.confirmPromotion')}
-              </button>
-            </FormActions>
-          </div>
-        ) : null}
-      </QueryState>
-    </Dialog>
+      {promotion ? (
+        <>
+          <p className="text-xs text-[color:var(--tx3)]">
+            {t('review.promotionSummary', {
+              count: promotion.changeCount,
+              expires: new Date(promotion.expiresAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language),
+            })}
+          </p>
+          <code className="block overflow-x-auto rounded bg-[color:var(--overlay-weak)] p-2 text-xs text-[color:var(--tx2)]">
+            {promotion.manifestDigest}
+          </code>
+        </>
+      ) : null}
+    </ExecutorConfirmationDialog>
   )
 }

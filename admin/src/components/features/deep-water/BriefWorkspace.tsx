@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { DeepWaterBriefView } from '@nessie/schemas'
@@ -11,7 +11,6 @@ import {
   useStartResearchBrief,
 } from '../../../facades/deep-water/mutations'
 import { Notice } from '../../primitives/Notice'
-import { briefActionFailure } from './brief-action-errors'
 import {
   NO_EDITS,
   editsPayload,
@@ -36,6 +35,7 @@ import { BriefStartBar } from './BriefStartBar'
 import type { ResearchShownIn, StartAgain } from './research-brief-origin'
 import { isResearchFinished, requiresNewResearchBrief } from './research-presentation'
 import { ResearchRunOutcome } from './ResearchRunOutcome'
+import { useBriefAction } from './useBriefAction'
 import { useBriefDraft } from './useBriefDraft'
 import { useIntentActionId } from './useIntentActionId'
 
@@ -83,8 +83,13 @@ export const BriefWorkspace = ({
     startIds: startId,
   } = useBriefDraft(brief)
   const { publish } = draft
-  const [replyError, setReplyError] = useState<string | null>(null)
-  const [startError, setStartError] = useState<string | null>(null)
+  const refetchBrief = useCallback(() => {
+    if (scope) void queryClient.invalidateQueries({ queryKey: deepWaterKeys.brief(brief.id, scope) })
+  }, [brief.id, queryClient, scope])
+  const { dispatch, replyError, setReplyError, setStartError, startError } = useBriefAction({
+    refetchBrief,
+    viewerIsOrganizationAdmin,
+  })
 
   const drafting = brief.status === 'drafting'
   const sourceHeld = requiresNewResearchBrief(brief)
@@ -92,7 +97,7 @@ export const BriefWorkspace = ({
   // brief leaves drafting; once the research is starting, it no longer applies.
   useEffect(() => {
     if (!drafting) setStartError(null)
-  }, [drafting])
+  }, [drafting, setStartError])
   const ownBrief = brief.origin.kind === 'person' && brief.requestedByUserId === meUserId
   // A cancel accepted by the API but not carried out yet: DeepWater stops the
   // research a moment later, and until then nothing else is offered. One
@@ -116,17 +121,12 @@ export const BriefWorkspace = ({
   const plans = canEditLocally && brief.viewer.canEdit && !reply.isPending && !replying && !draft.sent
     ? briefPlans(brief, edits, draft.plans) : null
 
-  const refetchBrief = () => {
-    if (scope) void queryClient.invalidateQueries({ queryKey: deepWaterKeys.brief(brief.id, scope) })
-  }
-
   const withEdits = (): { payload: ReturnType<typeof editsPayload>; problem: string | null } => {
     const payload = editsPayload(brief, edits)
     return { payload, problem: payload.pillars ? pillarsProblem(payload.pillars) : null }
   }
 
   const sendReply = (text: string) => {
-    setReplyError(null)
     const { payload, problem } = withEdits()
     if (problem) {
       setReplyError(problem)
@@ -136,59 +136,54 @@ export const BriefWorkspace = ({
       message: text,
       ...(payloadHasEdits(payload) && brief.revision !== null ? { baseRevision: brief.revision, ...payload } : {}),
     }
-    const actionId = replyId.take(body)
-    const sent = { actionId, edits, kind: 'reply' as const, message: text, revision: brief.revision,
-      typed: text === draft.message.trim() }
-    reply.mutate({ actionId, ...body }, {
-      onError: (error) => {
-        const failure = briefActionFailure(error, 'reply', viewerIsOrganizationAdmin)
-        replyId.settle(failure.retrySameAction)
-        setReplyError(failure.message)
-        if (failure.refetch) refetchBrief()
-      },
-      onSuccess: (answer) => {
-        replyId.settle(false)
+    const typed = text === draft.message.trim()
+    dispatch({
+      actionKind: 'reply',
+      body,
+      ids: replyId,
+      mutation: reply,
+      onSuccess: (answer, actionId) => {
+        const sent = { actionId, edits, kind: 'reply' as const, message: text, revision: brief.revision, typed }
         markSent({ ...sent, seen: !answerShowsInFlight(sent, answer) })
       },
+      setError: setReplyError,
     })
   }
 
   const startResearch = () => {
     if (brief.revision === null) return
-    setStartError(null)
     const { payload, problem } = withEdits()
     if (problem) {
       setStartError(problem)
       return
     }
-    const body = { revision: brief.revision, ...payload, ...(publish ? { public: true } : {}),
-      ...(draft.outputTier === 'summary' ? { outputTier: 'summary' as const } : {}) }
-    const actionId = startId.take(body)
-    const sent = { actionId, edits, kind: 'start' as const, message: '', revision: brief.revision, typed: false }
-    start.mutate({ actionId, ...body }, {
-      onError: (error) => {
-        const failure = briefActionFailure(error, 'start', viewerIsOrganizationAdmin)
-        startId.settle(failure.retrySameAction)
-        setStartError(failure.message)
-        if (failure.refetch) refetchBrief()
-      },
-      onSuccess: (answer) => {
-        startId.settle(false)
+    const body = {
+      revision: brief.revision,
+      ...payload,
+      ...(publish ? { public: true } : {}),
+      ...(draft.outputTier === 'summary' ? { outputTier: 'summary' as const } : {}),
+    }
+    dispatch({
+      actionKind: 'start',
+      body,
+      ids: startId,
+      mutation: start,
+      onSuccess: (answer, actionId) => {
+        const sent = { actionId, edits, kind: 'start' as const, message: '', revision: brief.revision, typed: false }
         markSent({ ...sent, seen: !answerShowsInFlight(sent, answer) })
       },
+      setError: setStartError,
     })
   }
 
   const cancelResearch = () => {
-    setStartError(null)
-    const actionId = cancelId.take({ cancel: brief.id })
-    cancel.mutate({ actionId, runId: brief.id }, {
-      onError: (error) => {
-        const failure = briefActionFailure(error, 'cancel', viewerIsOrganizationAdmin)
-        cancelId.settle(failure.retrySameAction)
-        setStartError(failure.message)
-      },
-      onSuccess: () => cancelId.settle(false),
+    dispatch({
+      actionKind: 'cancel',
+      body: { runId: brief.id },
+      ids: cancelId,
+      mutation: cancel,
+      setError: setStartError,
+      signature: { cancel: brief.id },
     })
   }
 

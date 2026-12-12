@@ -52,16 +52,6 @@ export type TableBarPopoverSlotProps = {
 /** The table's two overlays from its More menu, both the query tranche's. */
 export type TableOverlay = 'export' | 'history'
 
-/** `query/TableOverlaysSlot.tsx`: the Export dialog and the History drawer. */
-export type TableOverlaysSlotProps = {
-  detail: TableDetailResponse
-  state: TableQueryState
-  overlay: TableOverlay | null
-  /** With `overlay: 'export'`: the rows Export selected or Export these rows named; null is what the bar shows. */
-  exportRows?: TableExportRowsTarget | null
-  onClose: () => void
-}
-
 /** `import/TableImportSlot.tsx`: the import flow at `/tables/import`. */
 export type TableImportSlotProps = {
   /** Import rows into this table (from its More menu); null makes a new table. */

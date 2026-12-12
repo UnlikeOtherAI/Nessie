@@ -7,8 +7,7 @@ import {
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { PresenceStrip } from '../../shared/presence/PresenceStrip'
 import { SaveStatus } from '../../shared/SaveStatus'
-import { KnowledgePane } from './KnowledgePane'
-import { PageEditorForm, pageLocation } from './PageEditorForm'
+import { PageEditorChrome } from './PageEditorChrome'
 import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
 import { usePageAutosave } from './usePageAutosave'
 import { VersionNameDialog } from './VersionNameDialog'
@@ -91,22 +90,12 @@ export const PageAutosaveEditor = ({
       title: t('moreDocumentActions'),
     } satisfies PageHeaderAction] : []),
   ]
-  const location = pageLocation(spaceName, page, pages, values.title)
-
   return (
     <div className="h-full">
-      <KnowledgePane
-        shareDocument={page ?? undefined}
-        bottomActions={actions}
-        hideNavigation={hideNavigation}
-        onBack={onBack}
-        screen={screen}
-        title={editorTitle ?? t('editDocument')}
-        titleAside={(
-          <div className="flex min-w-0 items-center gap-3">
-            <nav aria-label={t('documentLocation')} className="truncate text-sm text-[color:var(--tx3)]" title={location}>
-              {location}
-            </nav>
+      <PageEditorChrome
+        actions={actions}
+        asideExtra={(
+          <>
             <SaveStatus
               className="shrink-0"
               error={conflict ? common('autosave.conflict') : null}
@@ -114,32 +103,34 @@ export const PageAutosaveEditor = ({
               state={conflict ? 'failed' : state}
             />
             <PresenceStrip presence={presence} />
-          </div>
+          </>
         )}
-      >
-        <PageEditorForm
-          bodyFormat={bodyFormat}
-          bodyRef={setBody}
-          formId={formId}
-          labelsEditable={labelsEditable}
-          locationEditable={false}
-          onChange={change}
-          onCommit={flush}
-          overlay={(
-            <DocumentPresenceMarks
-              container={body}
-              participants={presence.participants}
-              registerScrollTo={presence.registerScrollTo}
-            />
-          )}
-          page={page}
-          pages={pages}
-          showChangeComment={false}
-          spaceName={spaceName}
-          titleError={titleError}
-          values={values}
-        />
-      </KnowledgePane>
+        bodyFormat={bodyFormat}
+        bodyRef={setBody}
+        formId={formId}
+        hideNavigation={hideNavigation}
+        labelsEditable={labelsEditable}
+        locationEditable={false}
+        onBack={onBack}
+        onChange={change}
+        onCommit={flush}
+        overlay={(
+          <DocumentPresenceMarks
+            container={body}
+            participants={presence.participants}
+            registerScrollTo={presence.registerScrollTo}
+          />
+        )}
+        page={page}
+        pages={pages}
+        screen={screen}
+        showChangeComment={false}
+        showLocation
+        spaceName={spaceName}
+        title={editorTitle ?? t('editDocument')}
+        titleError={titleError}
+        values={values}
+      />
       <VersionNameDialog
         onClose={() => setNaming(false)}
         onSubmit={(changeComment) => {

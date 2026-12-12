@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
+import { Button } from '../../../primitives/Button'
 import { Notice } from '../../../primitives/Notice'
 import { Switch } from '../../../primitives/Switch'
 import { Disclosure } from '../../../shared/Disclosure'
@@ -245,13 +246,9 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
               </SettingsGroup>
               {started ? (
                 <div>
-                  <button
-                    className="admin-button admin-button-secondary admin-button-compact"
-                    onClick={startOver}
-                    type="button"
-                  >
+                  <Button compact onClick={startOver} variant="secondary">
                     {setupT('draft.startOver')}
-                  </button>
+                  </Button>
                 </div>
               ) : null}
             </div>
