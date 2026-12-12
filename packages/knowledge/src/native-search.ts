@@ -1,6 +1,6 @@
 import { releasedSearchVersions, releasedProjectBodyProjection } from './project-body-projection.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { htmlToPlainText } from '@nessie/schemas'
+import { knowledgeBodyPreview } from './published-page-projection.js'
 import { clampLimit, parseCursor, trimPage } from './pagination.js'
 import { normalizeLabels } from './native-labels.js'
 import { mapPage, pageInclude } from './native-mappers.js'
@@ -113,7 +113,7 @@ export const searchNativePages = async (
             id: row.id,
             updatedAt: row.updatedAt.toISOString(),
             page,
-            snippet: page.publishedReadOnly ? htmlToPlainText(page.publishedVersion?.body ?? '') : row.snippet ?? page.title,
+            snippet: page.publishedReadOnly ? knowledgeBodyPreview(page.publishedVersion?.body ?? '') : row.snippet ?? page.title,
           }
         : null
     })
