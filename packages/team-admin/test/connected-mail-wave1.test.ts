@@ -56,9 +56,7 @@ const fixture = async (t: TestContext) => {
     return prisma.commsConnection.create({ data: {
       organizationId: organization.id, teamId: team.id, ownerUserId: user.id, provider, status,
       externalTenantId: randomUUID(), externalUserId: address, grantedScopes: scopes,
-      credential: { create: {
-        accessTokenCiphertext: sealSecret(KEY, 'access-token', 'comms.credential'), scopeHash: 'test',
-      } },
+      credentialAccessTokenCiphertext: sealSecret(KEY, 'access-token', 'comms.credential'), credentialScopeHash: 'test',
     } })
   }
   const mailbox = () => prisma.mailboxConnection.create({ data: {
@@ -66,9 +64,7 @@ const fixture = async (t: TestContext) => {
     address: `smtp-${randomUUID()}@example.test`, label: 'Work', username: 'mail-user',
     imapHost: 'mail.example.test', imapPort: 993, smtpHost: 'mail.example.test', smtpPort: 465,
     smtpSecurity: 'tls',
-    credential: { create: {
-      secretCiphertext: sealSecret(KEY, 'password', AT_REST_SECRET_PURPOSE.mailboxCredential),
-    } },
+    credentialSecretCiphertext: sealSecret(KEY, 'password', AT_REST_SECRET_PURPOSE.mailboxCredential),
   } })
   return { prisma, actor, comms, mailbox }
 }

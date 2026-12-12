@@ -115,6 +115,11 @@ export const persistConnectedAccount = async (
         status: 'active',
         grantedScopes,
         requestedCapabilities,
+        credentialAccessTokenCiphertext: accessTokenCiphertext,
+        credentialRefreshTokenCiphertext: refreshTokenCiphertext,
+        credentialExpiresAt: expiresAt,
+        credentialKeyVersion: keyVersion,
+        credentialScopeHash: scopeHash,
         ...(connect.providerAccountId
           ? { providerAccountId: connect.providerAccountId }
           : {}),
@@ -125,6 +130,11 @@ export const persistConnectedAccount = async (
         status: 'active',
         grantedScopes,
         requestedCapabilities,
+        credentialAccessTokenCiphertext: accessTokenCiphertext,
+        ...(refreshTokenCiphertext ? { credentialRefreshTokenCiphertext: refreshTokenCiphertext } : {}),
+        credentialExpiresAt: expiresAt,
+        credentialKeyVersion: keyVersion,
+        credentialScopeHash: scopeHash,
         // Backfills the stable provider account id on a connection made before
         // identity moved to the id_token. Local capability blocks are
         // deliberately preserved: re-authorizing widens the grant at Google and
@@ -132,25 +142,6 @@ export const persistConnectedAccount = async (
         ...(connect.providerAccountId
           ? { providerAccountId: connect.providerAccountId }
           : {}),
-      },
-    })
-
-    await tx.commsConnectionCredential.upsert({
-      where: { connectionId: connection.id },
-      create: {
-        connectionId: connection.id,
-        accessTokenCiphertext,
-        refreshTokenCiphertext,
-        expiresAt,
-        keyVersion,
-        scopeHash,
-      },
-      update: {
-        accessTokenCiphertext,
-        ...(refreshTokenCiphertext ? { refreshTokenCiphertext } : {}),
-        expiresAt,
-        keyVersion,
-        scopeHash,
       },
     })
 

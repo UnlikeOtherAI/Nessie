@@ -26,7 +26,7 @@ export const withSmsNumber = async (run: (fixture: Awaited<ReturnType<typeof cre
     await prisma.smsAllocation.deleteMany({ where: { numberId: fixture.number.id } })
     await prisma.commsEndpoint.deleteMany({ where: { organizationId: fixture.organizationId } })
     await prisma.smsOperation.deleteMany({ where: { organizationId: fixture.organizationId } })
-    await prisma.smsOptOut.deleteMany({ where: { numberId: fixture.number.id } })
+    await prisma.operationReceipt.deleteMany({ where: { scopeKind: 'sms_opt_out', scopeId: fixture.number.id } })
     await prisma.smsNumber.deleteMany({ where: { organizationId: fixture.organizationId } })
     await prisma.smsApplication.deleteMany({ where: { businessId: fixture.businessId } })
     await prisma.smsBusiness.delete({ where: { id: fixture.businessId } })

@@ -242,7 +242,9 @@ runDatabaseTest('Gmail belongs to the owner until they grant a specific agent ac
   assert.equal((await put(h, agent, { allowed: false })).status, 404)
   h.as('member')
   assert.equal((await put(h, agent, { allowed: false })).status, 200)
-  assert.equal(await prisma.gmailMailboxAgentAccess.count({ where: { connectionId: h.ids.comms } }), 0)
+  assert.equal(await prisma.operationReceipt.count({
+    where: { scopeKind: 'gmail_mailbox_agent_access', scopeId: h.ids.comms },
+  }), 0)
 })
 
 runDatabaseTest('every kind without a per-agent switch is refused, saying where its decision lives', async (t) => {

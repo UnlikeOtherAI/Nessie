@@ -22,7 +22,11 @@ import {
   parseNamedEmailSignatureRow,
   signatureTemplateAttachmentIds,
 } from './email-signature.js'
-import { mailboxSignatureEnabled, type SignatureMailboxRef } from './mailbox-signature-settings.js'
+import {
+  mailboxSignatureEnabled,
+  parseMailboxSignatureSetting,
+  type SignatureMailboxRef,
+} from './mailbox-signature-settings.js'
 
 // Exported through this module: the package index sits at its size cap.
 export * from './email-signature-public-check.js'
@@ -85,8 +89,62 @@ const readStoredFields = (value: unknown): StoredSignatureField[] =>
 const toField = (row: { id: string; key: string; label: string; position: number }): SignatureField =>
   ({ id: row.id, key: row.key, label: row.label, position: row.position })
 
+type StoredSignatureTemplate = {
+  organizationId: string
+  bodyMarkdown: string
+  design: unknown
+  applyToAll: boolean
+  fields: unknown
+  updatedById: string | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+const templateReceiptKey = (organizationId: string) => ({
+  scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_TEMPLATE,
+  scopeId: 'org',
+  operationKey: organizationId,
+})
+
+const parseStoredTemplate = (row: {
+  operationKey: string
+  organizationId: string | null
+  payload: unknown
+  createdAt: Date
+  updatedAt: Date
+}): StoredSignatureTemplate => {
+  const p = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+    ? row.payload as Record<string, unknown>
+    : {}
+  return {
+    organizationId: row.organizationId ?? row.operationKey,
+    bodyMarkdown: typeof p.bodyMarkdown === 'string' ? p.bodyMarkdown : '',
+    design: p.design ?? null,
+    applyToAll: typeof p.applyToAll === 'boolean' ? p.applyToAll : true,
+    fields: Array.isArray(p.fields) ? p.fields : [],
+    updatedById: typeof p.updatedById === 'string' ? p.updatedById : null,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  }
+}
+
+const toTemplatePayload = (tpl: Pick<StoredSignatureTemplate, 'bodyMarkdown' | 'design' | 'applyToAll' | 'fields' | 'updatedById'>): Prisma.InputJsonValue => ({
+  bodyMarkdown: tpl.bodyMarkdown,
+  design: tpl.design ?? null,
+  applyToAll: tpl.applyToAll,
+  fields: tpl.fields,
+  updatedById: tpl.updatedById,
+}) as unknown as Prisma.InputJsonValue
+
+const findSignatureTemplate = async (db: Db, organizationId: string): Promise<StoredSignatureTemplate | null> => {
+  const row = await db.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: templateReceiptKey(organizationId) },
+  })
+  return row ? parseStoredTemplate(row) : null
+}
+
 const listFields = async (db: Db, organizationId: string): Promise<SignatureField[]> => {
-  const tpl = await db.emailSignatureTemplate.findUnique({ where: { organizationId }, select: { fields: true } })
+  const tpl = await findSignatureTemplate(db, organizationId)
   return readStoredFields(tpl?.fields).map(toField)
 }
 
@@ -94,12 +152,12 @@ const listFields = async (db: Db, organizationId: string): Promise<SignatureFiel
  * The template row and the default fields arrive together on the first read,
  * so a field an admin later deletes stays deleted.
  */
-const ensureSignatureSeed = async (prisma: PrismaClient, organizationId: string) => {
-  const existing = await prisma.emailSignatureTemplate.findUnique({ where: { organizationId } })
+const ensureSignatureSeed = async (prisma: PrismaClient, organizationId: string): Promise<StoredSignatureTemplate> => {
+  const existing = await findSignatureTemplate(prisma, organizationId)
   if (existing) return existing
   return prisma.$transaction(async (tx) => {
     await lockSignatureWrites(tx, organizationId)
-    const raced = await tx.emailSignatureTemplate.findUnique({ where: { organizationId } })
+    const raced = await findSignatureTemplate(tx, organizationId)
     if (raced) return raced
     const nowIso = new Date().toISOString()
     const defaultFields: StoredSignatureField[] = DEFAULT_SIGNATURE_FIELDS.map((field) => ({
@@ -107,9 +165,20 @@ const ensureSignatureSeed = async (prisma: PrismaClient, organizationId: string)
       ...field,
       createdAt: nowIso,
     }))
-    return tx.emailSignatureTemplate.create({
-      data: { organizationId, fields: defaultFields as unknown as Prisma.InputJsonValue },
+    const created = await tx.operationReceipt.create({
+      data: {
+        ...templateReceiptKey(organizationId),
+        organizationId,
+        payload: toTemplatePayload({
+          bodyMarkdown: '',
+          design: null,
+          applyToAll: true,
+          fields: defaultFields,
+          updatedById: null,
+        }),
+      },
     })
+    return parseStoredTemplate(created)
   })
 }
 
@@ -118,10 +187,18 @@ const readSignatureCoverage = async (prisma: PrismaClient, organizationId: strin
 ): Promise<SignatureOverview['coverage']> => {
   const addresses = await readAddresses()
   if (!hasSignatureContent(template) || !addresses.length) return { addresses: addresses.length, signing: 0 }
-  const settings = await prisma.mailboxSignatureSetting.findMany({ where: { organizationId,
-    mailboxId: { in: addresses.map((address) => address.mailboxId) } },
-    select: { mailboxId: true, mailboxKind: true, enabled: true } })
-  const settingsByMailbox = new Map(settings.map((setting) => [`${setting.mailboxKind}:${setting.mailboxId}`, setting]))
+  const settings = await prisma.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.MAILBOX_SIGNATURE_SETTING,
+      organizationId,
+      operationKey: { in: addresses.map((address) => address.mailboxId) },
+    },
+    select: { scopeId: true, operationKey: true, payload: true },
+  })
+  const settingsByMailbox = new Map(settings.map((setting) => [
+    `${setting.scopeId}:${setting.operationKey}`,
+    parseMailboxSignatureSetting(setting),
+  ]))
   return { addresses: addresses.length, signing: addresses.filter(({ kind, mailboxId }) =>
     mailboxSignatureEnabled(settingsByMailbox.get(`${kind}:${mailboxId}`), template.applyToAll)).length }
 }
@@ -176,10 +253,20 @@ export const saveSignatureTemplate = async (
   await ensureSignatureSeed(prisma, writer.organizationId)
   return prisma.$transaction(async (tx) => {
     await lockSignatureWrites(tx, writer.organizationId)
-    const saved = await tx.emailSignatureTemplate.update({ where: { organizationId: writer.organizationId },
-      data: { bodyMarkdown: input.bodyMarkdown, updatedById: writer.userId,
-        ...(input.design === undefined ? {} : { design: input.design ?? Prisma.DbNull }),
-        ...(input.applyToAll === undefined ? {} : { applyToAll: input.applyToAll }) } })
+    const existing = await findSignatureTemplate(tx, writer.organizationId)
+    if (!existing) throw new Error('Email signature template not seeded')
+    const nextPayload = toTemplatePayload({
+      bodyMarkdown: input.bodyMarkdown,
+      design: input.design === undefined ? existing.design : input.design,
+      applyToAll: input.applyToAll === undefined ? existing.applyToAll : input.applyToAll,
+      fields: existing.fields,
+      updatedById: writer.userId,
+    })
+    const savedRow = await tx.operationReceipt.update({
+      where: { scopeKind_scopeId_operationKey: templateReceiptKey(writer.organizationId) },
+      data: { payload: nextPayload },
+    })
+    const saved = parseStoredTemplate(savedRow)
     const design = SignatureDesignSchema.nullable().parse(saved.design)
     const publish = [...new Set(input.publishedAttachmentIds)]
     // A body-only writer leaves the current design and its already-published pictures alone.
@@ -268,8 +355,7 @@ const syncSignatureImages = async (tx: Prisma.TransactionClient, organizationId:
 }
 
 const defaultSignaturePictures = async (tx: Prisma.TransactionClient, organizationId: string) => {
-  const template = await tx.emailSignatureTemplate.findUnique({ where: { organizationId },
-    select: { bodyMarkdown: true, design: true } })
+  const template = await findSignatureTemplate(tx, organizationId)
   return template ? signatureTemplateAttachmentIds(template.bodyMarkdown,
     SignatureDesignSchema.nullable().parse(template.design)) : []
 }
@@ -387,10 +473,8 @@ export const createSignatureField = async (
   assertUsableKey(base)
   return prisma.$transaction(async (tx) => {
     await lockSignatureWrites(tx, writer.organizationId)
-    const tpl = await tx.emailSignatureTemplate.findUniqueOrThrow({
-      where: { organizationId: writer.organizationId },
-      select: { fields: true },
-    })
+    const tpl = await findSignatureTemplate(tx, writer.organizationId)
+    if (!tpl) throw new Error('Email signature template not seeded')
     const existing = readStoredFields(tpl.fields)
     const taken = new Set(existing.map((row) => row.key))
     let key = base
@@ -406,9 +490,9 @@ export const createSignatureField = async (
       position: maxPos + 1,
       createdAt: new Date().toISOString(),
     }
-    await tx.emailSignatureTemplate.update({
-      where: { organizationId: writer.organizationId },
-      data: { fields: [...existing, created] as unknown as Prisma.InputJsonValue },
+    await tx.operationReceipt.update({
+      where: { scopeKind_scopeId_operationKey: templateReceiptKey(writer.organizationId) },
+      data: { payload: toTemplatePayload({ ...tpl, fields: [...existing, created] }) },
     })
     await signatureAudit(tx, writer, 'email.signature.field.created', 'email_signature_field', created.id, { key, label })
     return toField(created)
@@ -419,20 +503,17 @@ export const updateSignatureField = async (
   prisma: PrismaClient, writer: Writer, fieldId: string, input: { label?: string; position?: number },
 ): Promise<SignatureField> => prisma.$transaction(async (tx) => {
   await lockSignatureWrites(tx, writer.organizationId)
-  const tpl = await tx.emailSignatureTemplate.findUnique({
-    where: { organizationId: writer.organizationId },
-    select: { fields: true },
-  })
+  const tpl = await findSignatureTemplate(tx, writer.organizationId)
   const existing = readStoredFields(tpl?.fields)
   const index = existing.findIndex((row) => row.id === fieldId)
-  if (index < 0) throw new EmailSignatureError('FIELD_NOT_FOUND')
+  if (!tpl || index < 0) throw new EmailSignatureError('FIELD_NOT_FOUND')
   const data = { ...(input.label !== undefined ? { label: input.label.trim() } : {}),
     ...(input.position !== undefined ? { position: input.position } : {}) }
   const updatedField: StoredSignatureField = { ...existing[index]!, ...data }
   existing[index] = updatedField
-  await tx.emailSignatureTemplate.update({
-    where: { organizationId: writer.organizationId },
-    data: { fields: existing as unknown as Prisma.InputJsonValue },
+  await tx.operationReceipt.update({
+    where: { scopeKind_scopeId_operationKey: templateReceiptKey(writer.organizationId) },
+    data: { payload: toTemplatePayload({ ...tpl, fields: existing }) },
   })
   await signatureAudit(tx, writer, 'email.signature.field.updated', 'email_signature_field', fieldId, data)
   return toField(updatedField)
@@ -443,16 +524,13 @@ export const deleteSignatureField = async (
   prisma: PrismaClient, writer: Writer, fieldId: string,
 ): Promise<void> => prisma.$transaction(async (tx) => {
   await lockSignatureWrites(tx, writer.organizationId)
-  const tpl = await tx.emailSignatureTemplate.findUnique({
-    where: { organizationId: writer.organizationId },
-    select: { fields: true },
-  })
+  const tpl = await findSignatureTemplate(tx, writer.organizationId)
   const existing = readStoredFields(tpl?.fields)
   const field = existing.find((row) => row.id === fieldId)
-  if (!field) throw new EmailSignatureError('FIELD_NOT_FOUND')
-  await tx.emailSignatureTemplate.update({
-    where: { organizationId: writer.organizationId },
-    data: { fields: existing.filter((row) => row.id !== fieldId) as unknown as Prisma.InputJsonValue },
+  if (!tpl || !field) throw new EmailSignatureError('FIELD_NOT_FOUND')
+  await tx.operationReceipt.update({
+    where: { scopeKind_scopeId_operationKey: templateReceiptKey(writer.organizationId) },
+    data: { payload: toTemplatePayload({ ...tpl, fields: existing.filter((row) => row.id !== fieldId) }) },
   })
   // Strip the deleted field id from every user's stored values in this organization.
   await tx.$executeRaw`
@@ -475,7 +553,7 @@ export const readSignatureValues = async (
 ): Promise<SignatureValues> => {
   await assertMember(prisma, input.organizationId, input.userId)
   const [tpl, receipt] = await Promise.all([
-    prisma.emailSignatureTemplate.findUnique({ where: { organizationId: input.organizationId }, select: { fields: true } }),
+    findSignatureTemplate(prisma, input.organizationId),
     prisma.operationReceipt.findUnique({
       where: { scopeKind_scopeId_operationKey: {
         scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_VALUES,
@@ -504,10 +582,7 @@ export const writeSignatureValues = async (
 ): Promise<SignatureValues> => {
   await prisma.$transaction(async (tx) => {
     await assertMember(tx, writer.organizationId, input.userId)
-    const tpl = await tx.emailSignatureTemplate.findUnique({
-      where: { organizationId: writer.organizationId },
-      select: { fields: true },
-    })
+    const tpl = await findSignatureTemplate(tx, writer.organizationId)
     const fields = readStoredFields(tpl?.fields)
     const byKey = new Map(fields.map((field) => [field.key, field.id]))
     if (Object.keys(input.values).some((key) => !byKey.has(key))) throw new EmailSignatureError('UNKNOWN_FIELD')

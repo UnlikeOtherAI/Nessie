@@ -36,8 +36,8 @@ databaseTest('Outbox Send now shares a team document, and a scheduled copy refus
     await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'active' } })
     const encryptionKeyRing = 'isolated-outbox-document-fixture'
     const authSecret = 'isolated-outbox-thread-fixture'
-    await prisma.mailboxConnectionCredential.create({ data: { connectionId: f.mailboxId,
-      secretCiphertext: sealSecret(encryptionKeyRing, 'fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
+    await prisma.mailboxConnection.update({ where: { id: f.mailboxId }, data: {
+      credentialSecretCiphertext: sealSecret(encryptionKeyRing, 'fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
     } })
     const { projectId } = await prisma.team.findUniqueOrThrow({ where: { id: teamId } })
     const space = await prisma.knowledgeSpace.create({ data: { organizationId, projectId,

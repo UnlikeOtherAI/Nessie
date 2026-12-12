@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type HubspotSyncItem, type HubspotSyncRun } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import {
   HubSpotSyncConfigSchema,
   HubSpotSyncDecisionSchema,
@@ -9,7 +10,7 @@ import {
 
 import { type SyncDependencies, validateGroup } from './configuration.js'
 import { encodeField, fieldValue, makeBaseline, planFields } from './fields.js'
-import { counterpart, pairFor, providerFields } from './preview.js'
+import { counterpart, hubspotSyncLinkScopeId, pairFor, providerFields } from './preview.js'
 import { HubSpotSyncError, isActivity, otherSide, type SyncProvider, type SyncRecord } from './protocol.js'
 import { assertSyncFence, withSyncFence } from './runs.js'
 import { auditSync, connected, type SyncScope } from './scope.js'
@@ -244,23 +245,25 @@ export const transferSyncItem = async (
         data: { done: { increment: 1 } },
       })
       if (!fenced.count) throw new HubSpotSyncError('SYNC_FENCED')
-      await tx.hubspotSyncLink.upsert({
-        where: {
-          connectionId_objectGroup_hubspotId: {
-            connectionId: connection.id,
-            objectGroup: group,
-            hubspotId: finalRecords.hubspot.id,
-          },
-        },
+      const linkKey = {
+        scopeKind: OPERATION_RECEIPT_SCOPE.HUBSPOT_SYNC_LINK,
+        scopeId: hubspotSyncLinkScopeId(connection.id, group),
+        operationKey: finalRecords.hubspot.id,
+      }
+      const payload = {
+        connectionId: connection.id,
+        objectGroup: group,
+        baseline,
+      } as unknown as Prisma.InputJsonValue
+      await tx.operationReceipt.upsert({
+        where: { scopeKind_scopeId_operationKey: linkKey },
         create: {
+          ...linkKey,
           id: linkId,
-          connectionId: connection.id,
-          objectGroup: group,
-          hubspotId: finalRecords.hubspot.id,
-          deepcrmId: finalRecords.deepcrm.id,
-          baseline: baseline as Prisma.InputJsonValue,
+          inputHash: finalRecords.deepcrm.id,
+          payload,
         },
-        update: { baseline: baseline as Prisma.InputJsonValue },
+        update: { payload },
       })
       await tx.hubspotSyncItem.update({
         where: { id: item.id },

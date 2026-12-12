@@ -153,7 +153,6 @@ const fakeDb = (input: { template: string; members?: Record<string, string>; ext
   }))
   const idByKey = new Map(fields.map((f) => [f.key, f.id]))
   return {
-    emailSignatureTemplate: { findUnique: async () => ({ bodyMarkdown: input.template, fields }) },
     emailSignatureImage: { findMany: async () => [] },
     organizationMember: { findFirst: async ({ where }: { where: { userId: string } }) => {
       const name = input.members?.[where.userId]
@@ -161,6 +160,9 @@ const fakeDb = (input: { template: string; members?: Record<string, string>; ext
         user: { displayName: name } } : null
     } },
     operationReceipt: { findUnique: async ({ where }: { where: { scopeKind_scopeId_operationKey: { scopeKind: string; operationKey: string } } }) => {
+      if (where.scopeKind_scopeId_operationKey.scopeKind === 'email_signature_template') {
+        return { payload: { bodyMarkdown: input.template, fields, applyToAll: true, design: null } }
+      }
       if (where.scopeKind_scopeId_operationKey.scopeKind !== 'email_signature_values') return null
       const userId = where.scopeKind_scopeId_operationKey.operationKey
       const entries = (input.values ?? []).filter((row) => row.userId === userId)

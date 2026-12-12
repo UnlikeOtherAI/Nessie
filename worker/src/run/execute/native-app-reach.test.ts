@@ -23,20 +23,29 @@ test('native app use requires a live account, every scope and an unblocked capab
   let rows: Array<typeof account> = []
   let mailboxAgentAllowed = false
   let reads = 0
-  const prisma = { commsConnection: {
-    findMany: async ({ where }: Prisma.CommsConnectionFindManyArgs) => {
-      reads += 1
-      assert.deepEqual(where, { ...ownedAccount,
-        mailboxAgentAccess: { some: { agentId: context.agent.id, ownerUserId: 'person' } } })
-      return mailboxAgentAllowed ? rows : []
+  const prisma = {
+    operationReceipt: {
+      findMany: async ({ where }: { where: Record<string, unknown> }) => {
+        assert.equal(where.scopeKind, 'gmail_mailbox_agent_access')
+        assert.equal(where.operationKey, context.agent.id)
+        assert.equal(where.inputHash, 'person')
+        return mailboxAgentAllowed ? rows.map((row) => ({ scopeId: row.id })) : []
+      },
     },
-    findFirst: async ({ where, select }: Prisma.CommsConnectionFindFirstArgs) => {
-      reads += 1
-      assert.deepEqual(where, ownedAccount)
-      assert.deepEqual(select, { id: true })
-      return rows[0] ? { id: rows[0].id } : null
+    commsConnection: {
+      findMany: async ({ where }: Prisma.CommsConnectionFindManyArgs) => {
+        reads += 1
+        assert.deepEqual(where, { ...ownedAccount, id: { in: rows.map((row) => row.id) } })
+        return mailboxAgentAllowed ? rows : []
+      },
+      findFirst: async ({ where, select }: Prisma.CommsConnectionFindFirstArgs) => {
+        reads += 1
+        assert.deepEqual(where, ownedAccount)
+        assert.deepEqual(select, { id: true })
+        return rows[0] ? { id: rows[0].id } : null
+      },
     },
-  } } as unknown as PrismaClient
+  } as unknown as PrismaClient
   const input = { actorContext, context, catalog: { hasOperation: (name: string) => name === 'gmail_search' } }
   assert.equal(await hasNativeAppReach(prisma, input), false)
   rows = [account]

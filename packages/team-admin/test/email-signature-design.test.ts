@@ -94,12 +94,20 @@ for (const kind of ['mailbox', 'comms', 'agent'] as const) {
     for (const applyToAll of [true, false]) {
       for (const own of [undefined, null, true, false]) {
         const db = {
-          mailboxSignatureSetting: { findUnique: async () => own === undefined ? null
-            : { enabled: own, agentIdentity: 'agent', agentSubtitle: 'Support', contactUserId: null } },
-          emailSignatureTemplate: { findUnique: async () => {
-            assert.ok(own == null)
-            return { applyToAll }
-          } },
+          operationReceipt: {
+            findUnique: async ({ where }: { where: { scopeKind_scopeId_operationKey: { scopeKind: string } } }) => {
+              const scopeKind = where.scopeKind_scopeId_operationKey.scopeKind
+              if (scopeKind === 'mailbox_signature_setting') {
+                return own === undefined ? null
+                  : { payload: { enabled: own, agentIdentity: 'agent', agentSubtitle: 'Support', contactUserId: null } }
+              }
+              if (scopeKind === 'email_signature_template') {
+                assert.ok(own == null)
+                return { payload: { applyToAll } }
+              }
+              return null
+            },
+          },
         } as unknown as PrismaClient
         const setting = await readMailboxSignatureSettings(db, { organizationId: 'company', kind, mailboxId: 'address' })
         assert.equal(setting.enabled, own ?? applyToAll)

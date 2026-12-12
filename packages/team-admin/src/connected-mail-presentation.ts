@@ -9,6 +9,7 @@ import {
   listReachableMailboxes,
   type ReachableMailbox,
 } from './mailbox-connection-access.js'
+import { hasGmailMailboxAgentAccess } from './mailbox-agent-access.js'
 
 /**
  * Authorization for an agent-created doorway into the connected-mail surface.
@@ -83,19 +84,25 @@ const resolveGmailPresentationAccess = async (
     teamId: string
   },
 ): Promise<ConnectedMailPresentationAccess> => {
-  const connection = await prisma.commsConnection.findFirst({
-    select: { disabledCapabilities: true, grantedScopes: true, id: true, ownerUserId: true },
-    where: {
-      id: input.accountId,
-      organizationId: input.organizationId,
+  const [connection, hasAccess] = await Promise.all([
+    prisma.commsConnection.findFirst({
+      select: { disabledCapabilities: true, grantedScopes: true, id: true, ownerUserId: true },
+      where: {
+        id: input.accountId,
+        organizationId: input.organizationId,
+        ownerUserId: input.effectiveUserId,
+        provider: 'google',
+        status: 'active',
+        teamId: input.teamId,
+      },
+    }),
+    hasGmailMailboxAgentAccess(prisma, {
+      connectionId: input.accountId,
+      agentId: input.agentId,
       ownerUserId: input.effectiveUserId,
-      mailboxAgentAccess: { some: { agentId: input.agentId, ownerUserId: input.effectiveUserId } },
-      provider: 'google',
-      status: 'active',
-      teamId: input.teamId,
-    },
-  })
-  if (!connection) {
+    }),
+  ])
+  if (!connection || !hasAccess) {
     throw new ConnectedMailPresentationError('That mail account is not available to you.')
   }
   const capability = gmailCapabilityForMode(input.mode)
@@ -136,20 +143,26 @@ const resolveMicrosoftPresentationAccess = async (
   },
 ): Promise<ConnectedMailPresentationAccess> => {
   const unavailable = () => new ConnectedMailPresentationError('That mail account is not available to you.')
-  const connection = await prisma.commsConnection.findFirst({
-    select: { disabledCapabilities: true, grantedScopes: true, id: true, ownerUserId: true },
-    where: {
-      id: input.accountId,
-      organizationId: input.organizationId,
+  const [connection, hasAccess] = await Promise.all([
+    prisma.commsConnection.findFirst({
+      select: { disabledCapabilities: true, grantedScopes: true, id: true, ownerUserId: true },
+      where: {
+        id: input.accountId,
+        organizationId: input.organizationId,
+        ownerUserId: input.effectiveUserId,
+        provider: 'microsoft',
+        status: 'active',
+        teamId: input.teamId,
+      },
+    }),
+    hasGmailMailboxAgentAccess(prisma, {
+      connectionId: input.accountId,
+      agentId: input.agentId,
       ownerUserId: input.effectiveUserId,
-      mailboxAgentAccess: { some: { agentId: input.agentId, ownerUserId: input.effectiveUserId } },
-      provider: 'microsoft',
-      status: 'active',
-      teamId: input.teamId,
-    },
-  })
+    }),
+  ])
   const capability = input.mode === 'compose' ? 'mail.write' : 'mail.read'
-  if (!connection
+  if (!connection || !hasAccess
     || !microsoftCapabilityIsGranted(capability, strings(connection.grantedScopes))
     || strings(connection.disabledCapabilities).includes(capability)) throw unavailable()
   if (input.draftId && !await prisma.microsoftDraftAction.findFirst({

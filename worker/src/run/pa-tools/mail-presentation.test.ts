@@ -63,9 +63,15 @@ const makeContext = (
       cardCreates.push(input); return { id: input.data.id ?? IDS.message }
     } },
     ...mailboxDelegates,
+    operationReceipt: { findFirst: async (query: { where: Record<string, unknown> }) => {
+      assert.equal(query.where.scopeKind, 'gmail_mailbox_agent_access')
+      assert.equal(query.where.scopeId, IDS.account)
+      assert.equal(query.where.operationKey, IDS.agent)
+      assert.equal(query.where.inputHash, IDS.user)
+      return options.access === false ? null : { scopeId: IDS.account }
+    } },
     commsConnection: { findFirst: async (query: { where: Record<string, unknown> }) => {
       assert.deepEqual(query.where, { id: IDS.account, organizationId: IDS.organization,
-        mailboxAgentAccess: { some: { agentId: IDS.agent, ownerUserId: IDS.user } },
         ownerUserId: IDS.user, provider: 'google', status: 'active', teamId: IDS.team })
       if (options.access === false) return null
       if (options.gmailTeamId && options.gmailTeamId !== query.where.teamId) return null

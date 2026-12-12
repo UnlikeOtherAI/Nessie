@@ -13,6 +13,7 @@ import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
 import { phoneCallFingerprint } from './phone-call-funding.js'
 import { recordPhoneCallEnding, recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
+import { parsePhoneCallTransfer } from './phone-transfer.js'
 import { uoaTelephoneService } from './uoa-telephone-service.js'
 import { buildVoiceSystemInstruction } from '../voice-context.js'
 import { loadTelephoneCallerContext, resolveTelephoneCallerScope } from './telephone-caller-context.js'
@@ -150,7 +151,8 @@ export const openPaidPhoneAudio = (input: {
       ended = true
       clearInterval(authorityTimer)
       if (endedFor) await recordPhoneCallEnding(prisma, call.id, endedFor).catch(() => undefined)
-      const transfer = await prisma.phoneCallTransfer.findUnique({ where: { callId: call.id } })
+      const currentCall = await prisma.phoneCall.findUnique({ where: { id: call.id }, select: { transfer: true } })
+      const transfer = parsePhoneCallTransfer(currentCall?.transfer)
       // A claimed redirect owns this parent leg; closing model audio must not hang up its human leg.
       if (transfer && ['redirecting', 'dialing', 'uncertain', 'completed'].includes(transfer.state)) return
       const endedCall = await twilioControlVoiceCall(sms.provider, { sid: call.providerCallSid!, action: 'end',

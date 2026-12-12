@@ -282,17 +282,12 @@ export const createMailboxConnection = async (
           smtpSecurity: smtp.security,
           teamId,
           username,
-        },
-      })
-      await tx.mailboxConnectionCredential.create({
-        data: {
-          connectionId: connection.id,
-          secretCiphertext: sealSecret(
+          credentialSecretCiphertext: sealSecret(
             options.encryptionSecret,
             password,
             AT_REST_SECRET_PURPOSE.mailboxCredential,
           ),
-          keyVersion: toEncryptionKeyRing(options.encryptionSecret).activeVersion,
+          credentialKeyVersion: toEncryptionKeyRing(options.encryptionSecret).activeVersion,
         },
       })
       // A private mailbox is its owner's assistant's to work in from the start.

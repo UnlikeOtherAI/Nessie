@@ -141,9 +141,8 @@ export const outreachWorkerFixture = async (t: TestContext) => {
     const mailbox = await prisma.mailboxConnection.create({ data: { address: `desk-${randomUUID()}@example.test`,
       imapHost: 'imap.example.test', imapPort: 993, label: 'Desk', organizationId: organization.id,
       smtpHost: 'smtp.example.test', smtpPort: 587, status: 'active', teamId: team.id,
-      username: 'desk@example.test' } })
-    await prisma.mailboxConnectionCredential.create({ data: { connectionId: mailbox.id, secretCiphertext:
-      sealSecret(encryptionSecret, 'fixture-only-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } })
+      username: 'desk@example.test',
+      credentialSecretCiphertext: sealSecret(encryptionSecret, 'fixture-only-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } })
     const endpoint = await prisma.commsEndpoint.create({ data: { address: mailbox.address,
       createdAt: new Date(Date.now() - 86_400_000), externalAccountId: mailbox.id, label: 'Desk',
       mailboxConnectionId: mailbox.id, monitorUserId: user.id, organizationId: organization.id, provider: 'email',

@@ -40,7 +40,7 @@ const currentScope = (actor: AuthorizedActionContext) =>
 const teamMailboxFilter = (scope: ReturnType<typeof currentScope>) => ({
   organizationId: scope.organizationId, teamId: scope.teamId,
   ownerUserId: null, clientsOnly: false, commsEndpoint: null, status: 'active' as const,
-  credential: { isNot: null },
+  credentialSecretCiphertext: { not: null },
 })
 const acceptsRetry = (attempt: MailAttemptState) =>
   attempt.actionState === 'ready' || attempt.actionState === null && !attempt.beganDispatch

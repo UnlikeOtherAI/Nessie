@@ -53,10 +53,8 @@ export const seedCommsArrival = async (t: TestContext) => {
       externalTenantId: owner.email,
       externalUserId: owner.email,
       grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-      credential: { create: {
-        accessTokenCiphertext: sealSecret(SECRET, 'fixture-access', 'comms.credential'),
-        scopeHash: 'fixture',
-      } },
+      credentialAccessTokenCiphertext: sealSecret(SECRET, 'fixture-access', 'comms.credential'),
+      credentialScopeHash: 'fixture',
     },
   })
   // A PA is one system-managed blueprint per organisation; each person's
@@ -71,8 +69,12 @@ export const seedCommsArrival = async (t: TestContext) => {
       surfacePolicy: 'dm_only',
     },
   })
-  await prisma.gmailMailboxAgentAccess.create({ data: {
-    connectionId: connection.id, ownerUserId: owner.id, agentId: agent.id,
+  await prisma.operationReceipt.create({ data: {
+    scopeKind: 'gmail_mailbox_agent_access',
+    scopeId: connection.id,
+    operationKey: agent.id,
+    inputHash: owner.id,
+    payload: {},
   } })
   await prisma.commsConnection.update({ where: { id: connection.id }, data: {
     mailAutomationSettings: { version: 1, teams: { [team.id]: { defaultAction: 'none', folderActions: {},

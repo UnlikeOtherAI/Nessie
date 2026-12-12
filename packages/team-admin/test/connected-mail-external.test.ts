@@ -127,11 +127,11 @@ test('an external IMAP read opens read-only and a cancelled login never needs re
   const prisma = {
     mailboxConnection: {
       findFirst: async () => connection,
+      findUnique: async () => ({
+        credentialSecretCiphertext: sealSecret(SECRET, 'password', AT_REST_SECRET_PURPOSE.mailboxCredential),
+      }),
       updateMany: async (args: unknown) => { updates.push(args); return { count: 1 } },
     },
-    mailboxConnectionCredential: { findUnique: async () => ({
-      secretCiphertext: sealSecret(SECRET, 'password', AT_REST_SECRET_PURPOSE.mailboxCredential),
-    }) },
     $queryRaw: async () => [],
   } as unknown as PrismaClient
   const controller = new AbortController()

@@ -57,8 +57,8 @@ export const emailReplyFixture = async (t: TestContext, options: { retainOnFailu
     createdByUserId: owner.id, address: 'business@example.test', label: 'Business', username: 'synthetic',
     imapHost: 'imap.example.test', imapPort: 993, imapSecurity: 'tls',
     smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls', status: 'active',
-    credential: { create: { secretCiphertext: sealSecret(EMAIL_REPLY_TEST_KEY, 'synthetic-password',
-      AT_REST_SECRET_PURPOSE.mailboxCredential) } } } })
+    credentialSecretCiphertext: sealSecret(EMAIL_REPLY_TEST_KEY, 'synthetic-password',
+      AT_REST_SECRET_PURPOSE.mailboxCredential) } })
   const correspondent = await prisma.mailboxConnection.create({ data: { organizationId: org.id, ownerUserId: owner.id,
     createdByUserId: owner.id, address: 'allowed@example.test', label: 'Allowed sender', username: 'synthetic',
     imapHost: 'imap.example.test', imapPort: 993, imapSecurity: 'tls',

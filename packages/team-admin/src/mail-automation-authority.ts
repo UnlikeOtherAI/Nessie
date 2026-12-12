@@ -4,7 +4,7 @@ import { agentHoldsExplicitBuiltin, GMAIL_SEARCH_TOOL_ID, MAILBOX_READ_TOOL_ID,
   MAILBOX_SEARCH_TOOL_ID } from '@nessie/runtime'
 import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import { listReachableMailboxes } from './mailbox-connection-access.js'
-import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
+import { hasGmailMailboxAgentAccess, mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
 
 /** Routing consumes existing resource/tool permission. It never writes a grant. */
 export const mailAutomationAgentAuthorized = async (
@@ -23,12 +23,18 @@ export const mailAutomationAgentAuthorized = async (
     && agent.visibility === 'private' && agent.ownerUserId !== input.ownerUserId)) return false
   if (input.source === 'provider') {
     if (agent.agentKind !== 'personal_assistant') return false
-    const native = await prisma.commsConnection.findFirst({ where: {
-      id: input.accountId, organizationId: input.organizationId, teamId: input.teamId,
-      ownerUserId: input.ownerUserId, provider: 'google', status: 'active',
-      mailboxAgentAccess: { some: { agentId: input.agentId, ownerUserId: input.ownerUserId } },
-    }, select: { grantedScopes: true, disabledCapabilities: true } })
-    return Boolean(native && capabilityIsGranted('gmail.read', Array.isArray(native.grantedScopes)
+    const [native, hasAccess] = await Promise.all([
+      prisma.commsConnection.findFirst({ where: {
+        id: input.accountId, organizationId: input.organizationId, teamId: input.teamId,
+        ownerUserId: input.ownerUserId, provider: 'google', status: 'active',
+      }, select: { grantedScopes: true, disabledCapabilities: true } }),
+      hasGmailMailboxAgentAccess(prisma, {
+        connectionId: input.accountId,
+        agentId: input.agentId,
+        ownerUserId: input.ownerUserId,
+      }),
+    ])
+    return Boolean(native && hasAccess && capabilityIsGranted('gmail.read', Array.isArray(native.grantedScopes)
       ? native.grantedScopes.filter((value): value is string => typeof value === 'string') : [])
       && !(Array.isArray(native.disabledCapabilities) && native.disabledCapabilities.includes('gmail.read'))
       && agentHoldsExplicitBuiltin(agent, GMAIL_SEARCH_TOOL_ID))

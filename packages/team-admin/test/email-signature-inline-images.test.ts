@@ -95,12 +95,20 @@ test('a person\'s SMTP send carries the signature picture as an inline MIME part
     smtpHost: '127.0.0.1', smtpPort: 1, smtpSecurity: 'tls', username: 'ada@acme.test',
   }
   const prisma = {
-    mailboxConnection: { findFirst: async () => connection },
-    mailboxSignatureSetting: { findUnique: async () => ({ enabled: true, agentIdentity: 'agent',
-      agentSubtitle: null, contactUserId: null }) },
+    mailboxConnection: {
+      findFirst: async () => connection,
+      findUnique: async () => ({ credentialSecretCiphertext: sealSecret('test-secret', 'password', 'mailbox.credential') }),
+    },
     operationReceipt: {
-      findUnique: async ({ where }: { where: { scopeKind_scopeId_operationKey: { scopeKind: string } } }) =>
-        where.scopeKind_scopeId_operationKey.scopeKind === 'email_signature_choice' ? { status: 'sig-1' } : null,
+      findUnique: async ({ where }: { where: { scopeKind_scopeId_operationKey: { scopeKind: string } } }) => {
+        const kind = where.scopeKind_scopeId_operationKey.scopeKind
+        if (kind === 'email_signature_choice') return { status: 'sig-1' }
+        if (kind === 'mailbox_signature_setting') {
+          return { payload: { enabled: true, agentIdentity: 'agent', agentSubtitle: null, contactUserId: null } }
+        }
+        if (kind === 'email_signature_template') return { payload: { fields: [] } }
+        return null
+      },
       findFirst: async () => ({
         operationKey: 'sig-1',
         scopeId: ORGANIZATION_ID,
@@ -113,7 +121,6 @@ test('a person\'s SMTP send carries the signature picture as an inline MIME part
         updatedAt: new Date(),
       }),
     },
-    emailSignatureTemplate: { findUnique: async () => ({ fields: [] }) },
     organizationMember: { findFirst: async () => ({ organization: { externalOrgId: null },
       user: { displayName: 'Ada' } }) },
     emailSignatureImage: { findMany: async () => [{ id: 'pub', attachmentId: LOGO,
@@ -123,9 +130,6 @@ test('a person\'s SMTP send carries the signature picture as an inline MIME part
       mailboxConnection: { findFirst: async () => ({ id: connection.id }) },
     }),
     commsEndpoint: { findUnique: async () => null },
-    mailboxConnectionCredential: {
-      findUnique: async () => ({ secretCiphertext: sealSecret('test-secret', 'password', 'mailbox.credential') }),
-    },
     mailboxSendAction: {
       upsert: async ({ create }: { create: Record<string, unknown> }) => (action ??= { ...create, state: 'ready' }),
       updateMany: async ({ where, data }: { where: { state?: string }; data: Record<string, unknown> }) => {

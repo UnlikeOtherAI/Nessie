@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { ContactFormValueSchema, type ContactFormValue } from '@nessie/schemas'
 import { addContactListMembers, contactFormFields, contactFormRecordInput } from '@nessie/team-admin'
 
@@ -74,8 +76,16 @@ export const settleSubmissionRecord = async (
           where: { id: submission.id }, data: { subscriberListJoinedAt: new Date() },
           select: { marketing: true, organizationId: true, teamId: true },
         })
-        if (row.marketing === 'confirmed') await tx.newsletterSubscriberEvent.createMany({
-          data: [{ contactSubmissionId: submission.id, organizationId: row.organizationId, teamId: row.teamId }],
+        if (row.marketing === 'confirmed') await tx.operationReceipt.createMany({
+          data: [{
+            scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_EVENT,
+            scopeId: row.teamId,
+            operationKey: `contact:${submission.id}`,
+            id: randomUUID(),
+            organizationId: row.organizationId,
+            status: 'pending',
+            payload: { signupId: null, contactSubmissionId: submission.id },
+          }],
           skipDuplicates: true,
         })
       }

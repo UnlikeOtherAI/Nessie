@@ -30,9 +30,13 @@ export const disconnectClientsEmail = async (
   })
   await tx.mailboxConnection.update({
     where: { id: endpoint.mailboxConnectionId },
-    data: { status: 'disabled', ownershipRevision: { increment: 1 } },
+    data: {
+      status: 'disabled',
+      ownershipRevision: { increment: 1 },
+      credentialSecretCiphertext: null,
+      credentialKeyVersion: null,
+    },
   })
-  await tx.mailboxConnectionCredential.deleteMany({ where: { connectionId: endpoint.mailboxConnectionId } })
   await removeCommsEndpointAgents(tx, { endpointId: endpoint.id, roomChannelId: endpoint.roomChannelId })
   await advanceCommsEndpointFences(tx, endpoint.id)
   await tx.commsActivity.create({ data: {

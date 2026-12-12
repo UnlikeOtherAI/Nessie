@@ -83,9 +83,8 @@ export const openFinanceJourneyMailbox = async (input: {
       organizationId: input.organizationId, teamId: input.teamId, label: 'Local Finance SMTP sink',
       address: sender, username: sender, imapHost: hostname, imapPort: 993,
       smtpHost: hostname, smtpPort: address.port, smtpSecurity: 'tls',
+      credentialSecretCiphertext: sealSecret(input.encryption, password, AT_REST_SECRET_PURPOSE.mailboxCredential),
     } })
-    await input.prisma.mailboxConnectionCredential.create({ data: { connectionId: connection.id,
-      secretCiphertext: sealSecret(input.encryption, password, AT_REST_SECRET_PURPOSE.mailboxCredential) } })
     const sendMailbox: typeof sendFromMailbox = async (endpoints, email, options) => {
       assert.equal(endpoints.smtp.host, hostname)
       assert.equal(endpoints.smtp.port, address.port)

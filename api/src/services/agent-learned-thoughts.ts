@@ -1,6 +1,6 @@
 import { applyLocalLearningEvent, learningMetadataOf, loadThoughtDisclosureLineage,
   recallLedgerDbOf, retireMemoryDerivations, computeFingerprint } from '@nessie/memory'
-import { isSelectedTeam } from '@nessie/db'
+import { isSelectedTeam, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { AgentMemoryDetail, AgentMemoryItem, AgentMemoryList, AuthorizedActionContext } from '@nessie/schemas'
 import { resolvePageLimit } from '@nessie/schemas'
 import { Prisma, type Thought } from '@prisma/client'
@@ -166,7 +166,16 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
     if (sources.length) await tx.thoughtDisclosureSource.createMany({ data: sources.map(source => ({
       thoughtId: next.id, organizationId: source.organizationId,
       sourceChannelId: source.sourceChannelId, sourceAuthorUserId: source.sourceAuthorUserId })) })
-    await tx.thoughtLink.create({ data: { sourceId: next.id, targetId: thought.id, relation: 'supersedes' } })
+    await tx.operationReceipt.create({
+      data: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.THOUGHT_LINK,
+        scopeId: next.id,
+        operationKey: `${thought.id}:supersedes`,
+        inputHash: thought.id,
+        status: 'supersedes',
+        payload: { sourceId: next.id, targetId: thought.id, relation: 'supersedes', metadata: {} },
+      },
+    })
     return `${PREFIX}${next.id}`
   })
 }

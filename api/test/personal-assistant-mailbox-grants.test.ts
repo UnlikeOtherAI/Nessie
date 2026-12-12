@@ -222,14 +222,19 @@ databaseTest('the backfill allows the assistant on private mail and keeps an ear
     constructor(readonly mailboxes: unknown, readonly gmail: unknown) { super('rolled back') }
   }
   const seen = await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(
+      'CREATE TEMP TABLE "gmail_mailbox_agent_access" (connection_id uuid NOT NULL, agent_id uuid NOT NULL, owner_user_id uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (connection_id, agent_id)) ON COMMIT DROP',
+    )
     for (const statement of statements) await tx.$executeRawUnsafe(statement)
+    const gmailRows = await tx.$queryRawUnsafe<Array<{ connectionId: string; ownerUserId: string }>>(
+      'SELECT connection_id::text AS "connectionId", owner_user_id::text AS "ownerUserId" FROM "gmail_mailbox_agent_access" WHERE agent_id = $1::uuid',
+      assistant.id,
+    )
     throw new RolledBack(
       await tx.mailboxConnectionAgentAccess.findMany({
         select: { connectionId: true, grantedByUserId: true }, where: { agentId: assistant.id },
       }),
-      await tx.gmailMailboxAgentAccess.findMany({
-        select: { connectionId: true, ownerUserId: true }, where: { agentId: assistant.id },
-      }),
+      gmailRows,
     )
   }).catch((error: unknown) => {
     if (!(error instanceof RolledBack)) throw error

@@ -79,10 +79,12 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
   const list = await f.list('Subscribers', ['r1', 'r2'])
   const sender = await f.mailbox('News')
   const encryptionSecret = { activeVersion: 'fixture', keys: { fixture: 'newsletter-paired-fixture-root' } }
-  await f.prisma.mailboxConnection.update({ where: { id: sender.id }, data: { smtpPort: 465, smtpSecurity: 'tls', credential: { create: {
-    keyVersion: 'fixture', secretCiphertext: sealSecret(encryptionSecret, 'fixture-password',
+  await f.prisma.mailboxConnection.update({ where: { id: sender.id }, data: {
+    smtpPort: 465, smtpSecurity: 'tls',
+    credentialKeyVersion: 'fixture',
+    credentialSecretCiphertext: sealSecret(encryptionSecret, 'fixture-password',
       AT_REST_SECRET_PURPOSE.mailboxCredential),
-  } } } })
+  } })
   const agent = await f.agent('Follow up')
   const { file, folder, picture, project, space } = await picturesFolder(f)
   await seedDefaultPolicies(f.prisma, f.seed.organizationId, f.seed.manager.id)

@@ -63,7 +63,7 @@ dbTest('explicit local preference review/correction/forget works with Remember d
   assert.ok((await d.prisma.thought.findUniqueOrThrow({ where: { id: old.id } })).deletedAt)
   assert.equal((await d.call('GET', `/${id}`)).statusCode, 404, 'retired revision never reopens as an alias')
   assert.equal((await d.call('POST', `/${id}/revisions`, { markdown: 'overwrite', requestId: randomUUID() })).statusCode, 404)
-  assert.equal(await d.prisma.thoughtLink.count({ where: { sourceId: next.id, targetId: old.id, relation: 'supersedes' } }), 1)
+  assert.equal(await d.prisma.operationReceipt.count({ where: { scopeKind: 'thought_link', scopeId: next.id, inputHash: old.id, status: 'supersedes' } }), 1)
   const forget = await d.call('POST', `/${nextId}/forget`)
   assert.equal(forget.statusCode, 200, forget.body)
   assert.equal((await d.call('GET', `/${nextId}`)).statusCode, 404)
@@ -171,7 +171,7 @@ dbTest('concurrent local corrections have one immutable winner; malformed local 
     markdown, requestId: randomUUID(),
   })))
   assert.deepEqual(responses.map(response => response.statusCode).sort(), [200, 404])
-  assert.equal(await d.prisma.thoughtLink.count({ where: { targetId: old.id, relation: 'supersedes' } }), 1)
+  assert.equal(await d.prisma.operationReceipt.count({ where: { scopeKind: 'thought_link', inputHash: old.id, status: 'supersedes' } }), 1)
   assert.equal((await d.call('GET', `/local.${'-'.repeat(36)}`)).statusCode, 404)
 }))
 

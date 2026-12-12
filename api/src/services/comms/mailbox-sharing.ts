@@ -213,9 +213,9 @@ export const approveMailboxShare = async (deps: RouteDeps, actor: AuthorizedActi
       imapHost: source.imap.host, imapPort: source.imap.port, imapSecurity: source.imap.security,
       smtpHost: source.smtp.host, smtpPort: source.smtp.port, smtpSecurity: source.smtp.security,
       lastVerifiedAt: new Date(),
-      credential: { create: { secretCiphertext: sealSecret(deps.encryptionKeyRing, credential.password,
+      credentialSecretCiphertext: sealSecret(deps.encryptionKeyRing, credential.password,
         AT_REST_SECRET_PURPOSE.mailboxCredential),
-        keyVersion: toEncryptionKeyRing(deps.encryptionKeyRing).activeVersion } },
+      credentialKeyVersion: toEncryptionKeyRing(deps.encryptionKeyRing).activeVersion,
     } })
     await disableSharedMailActions(tx, owner, { id: current.sourceId, kind: current.sourceKind as ShareSource['kind'] }, source.settings)
     const endpoint = await enrollMailbox(tx, actor, owner.teamId, shared, { sending: 'active' })

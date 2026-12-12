@@ -3,7 +3,7 @@ import { prepareCommsReplyAgentAuthority } from './comms-reply-agent-authority.j
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { PhoneNumberType } from '@nessie/schemas'
 import { createHash } from 'node:crypto'
-import { stableStringify, enqueueQueueJob } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, stableStringify, enqueueQueueJob } from '@nessie/db'
 import { SMS_FINANCIAL_RECOVERY_TOPIC } from './sms-financial-recovery.js'
 import { smsOutboundSegments, type SmsDispatchBinding, type SmsPrepaidAuthority } from './sms-prepaid.js'
 import { claimCommsReply } from './comms-reply-admission.js'
@@ -138,8 +138,16 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
       tx.commsConversation.findFirst({ where: { id: input.conversationId, organizationId: input.organizationId,
         sendFenceRevision: input.expectedSendFenceRevision } }),
       tx.commsMessage.findUnique({ where: { clientRequestId: input.idempotencyKey } }),
-      tx.smsOptOut.findUnique({ where: { numberId_address: { numberId: number.id,
-        address: stream.customerAddress } } }),
+      tx.operationReceipt.findUnique({
+        where: {
+          scopeKind_scopeId_operationKey: {
+            scopeKind: OPERATION_RECEIPT_SCOPE.SMS_OPT_OUT,
+            scopeId: number.id,
+            operationKey: stream.customerAddress,
+          },
+        },
+        select: { status: true },
+      }),
     ])
     if (!currentNumber || currentNumber.status !== 'active' || currentNumber.revision !== number.revision
       || !currentNumber.routingReady || !currentNumber.registrationReady
@@ -147,7 +155,8 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
       || currentStream?.sendClaimId !== input.idempotencyKey
       || currentStream.sendClaimFenceRevision !== input.expectedSendFenceRevision
       || currentStream.customerAddress !== binding.to
-      || !conversation || message?.deliveryState !== (afterFinancialClaim ? 'dispatching' : 'pending') || optOut?.optedOut
+      || !conversation || message?.deliveryState !== (afterFinancialClaim ? 'dispatching' : 'pending')
+      || optOut?.status === 'opted_out'
       || (input.admitOutboxClaim && !await input.admitOutboxClaim(tx, true))
       || !await authorStillSends(tx, input, stream.endpointId, conversation, authority)) {
       await settleCommsReply(tx, { clientRequestId: input.idempotencyKey, deliveryState: 'failed' })
@@ -205,10 +214,16 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
         deliveryState: uncertain ? 'delivery_unknown' : 'failed',
         deliveryErrorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE' })
       if (error instanceof SmsProviderError && error.code === 'TWILIO_21610') {
-        await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: number.id,
-          address: stream.customerAddress } },
-          create: { numberId: number.id, address: stream.customerAddress, optedOut: true },
-            update: { optedOut: true } })
+        const optOutKey = {
+          scopeKind: OPERATION_RECEIPT_SCOPE.SMS_OPT_OUT,
+          scopeId: number.id,
+          operationKey: stream.customerAddress,
+        }
+        await tx.operationReceipt.upsert({
+          where: { scopeKind_scopeId_operationKey: optOutKey },
+          create: { ...optOutKey, status: 'opted_out', payload: {} },
+          update: { status: 'opted_out' },
+        })
       }
     })
     throw new SmsDomainError(uncertain ? 'DELIVERY_UNKNOWN' : 'PROVIDER_REJECTED')

@@ -84,32 +84,40 @@ const makeContext = async (options: {
       findFirst: async () => ({ id: TEAM, role: 'member' }), findUnique: async () => ({ id: TEAM, role: 'member' }) },
     approvalRequest: { findFirst: async () => null },
     run: { findUnique: async () => null },
-    commsConnection: {
+    operationReceipt: {
       findFirst: async ({ where }: { where: Record<string, unknown> }) => {
-        if ('mailboxAgentAccess' in where) {
-          return agentGranted ? row : null
+        if (where.scopeKind === 'gmail_mailbox_agent_access') {
+          return agentGranted ? { scopeId: CONNECTION } : null
         }
-        return row
+        return null
       },
       findMany: async ({ where }: { where: Record<string, unknown> }) => {
+        if (where.scopeKind === 'gmail_mailbox_agent_access') {
+          return agentGranted ? [{ scopeId: CONNECTION }] : []
+        }
+        return []
+      },
+    },
+    commsConnection: {
+      findFirst: async () => row,
+      findMany: async ({ where }: { where: Record<string, unknown> }) => {
         if (where.provider && where.provider !== 'microsoft') return []
-        if ('mailboxAgentAccess' in where && !agentGranted) return []
         return [row]
       },
       findUnique: async ({ where }: { where: { id: string } }) => {
         if (where.id !== CONNECTION) return null
         return {
           ...row,
-          credential: {
-            accessTokenCiphertext: sealSecret(
-              resolveWorkerAtRestKeyRing(),
-              'graph-mail-token',
-              AT_REST_SECRET_PURPOSE.commsCredential,
-            ),
-            refreshTokenCiphertext: null,
-            expiresAt: new Date(Date.now() + 3_600_000),
-            updatedAt: new Date(),
-          },
+          credentialAccessTokenCiphertext: sealSecret(
+            resolveWorkerAtRestKeyRing(),
+            'graph-mail-token',
+            AT_REST_SECRET_PURPOSE.commsCredential,
+          ),
+          credentialRefreshTokenCiphertext: null,
+          credentialExpiresAt: new Date(Date.now() + 3_600_000),
+          credentialKeyVersion: 'v1',
+          credentialScopeHash: 'scope-hash',
+          updatedAt: new Date(),
         }
       },
       updateMany: async () => ({ count: 1 }),

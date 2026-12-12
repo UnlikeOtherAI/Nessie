@@ -16,9 +16,7 @@ import {
  * normalized-event writes; the connector layer never sees the database.
  */
 
-type CommsConnectionRow = Prisma.CommsConnectionGetPayload<{
-  include: { credential: true }
-}>
+type CommsConnectionRow = Prisma.CommsConnectionGetPayload<object>
 
 const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'

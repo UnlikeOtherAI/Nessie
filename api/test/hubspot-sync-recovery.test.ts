@@ -72,20 +72,26 @@ dbTest('both-way sync propagates a DeepCRM edit once and scans an existing pair 
       hubspot: await f.hubspot.provider.schema('companies'),
       deepcrm: await f.deepcrm.provider.schema('companies'),
     }
-    await f.prisma.hubspotSyncLink.create({
+    await f.prisma.operationReceipt.create({
       data: {
         id: linkId,
-        connectionId: f.connection.id,
-        objectGroup: 'companies',
-        hubspotId: '100',
-        deepcrmId: deepId,
-        baseline: makeBaseline(
-          ring,
-          `${f.connection.id}:companies:${linkId}`,
-          fields,
-          { hubspot, deepcrm },
-          schemas,
-        ) as Prisma.InputJsonValue,
+        scopeKind: 'hubspot_sync_link',
+        scopeId: `${f.connection.id}:companies`,
+        operationKey: '100',
+        inputHash: deepId,
+        payload: {
+          connectionId: f.connection.id,
+          objectGroup: 'companies',
+          hubspotId: '100',
+          deepcrmId: deepId,
+          baseline: makeBaseline(
+            ring,
+            `${f.connection.id}:companies:${linkId}`,
+            fields,
+            { hubspot, deepcrm },
+            schemas,
+          ),
+        } as Prisma.InputJsonValue,
       },
     })
     deepcrm.values.name = 'Acme Praha'

@@ -1,7 +1,7 @@
 import { PERSONAL_SMS_REPLY_TOPIC, personalSmsOwnerAt, personalSmsScope } from './personal-sms-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { enqueueQueueJob } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, enqueueQueueJob } from '@nessie/db'
 import { commsAttachmentKindOfMime, pendingCommsAttachments } from '@nessie/schemas'
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 import { smsInboundMedia } from './sms-provider-media.js'
@@ -43,9 +43,16 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
         receipt.fields).nessieOccurredAt)
       const allocation = { ...receipt.allocation, personalOwnerSub: personalSmsOwnerAt(receipt.allocation, occurredAt) }
       if (!input.recoverInbox && (event.OptOutType === 'STOP' || (event.OptOutType === 'START' && !allocation.endedAt))) {
-        await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: allocation.numberId, address: event.From } },
-          create: { numberId: allocation.numberId, address: event.From, optedOut: event.OptOutType === 'STOP' },
-          update: { optedOut: event.OptOutType === 'STOP' },
+        const optOutStatus = event.OptOutType === 'STOP' ? 'opted_out' : 'opted_in'
+        const optOutKey = {
+          scopeKind: OPERATION_RECEIPT_SCOPE.SMS_OPT_OUT,
+          scopeId: allocation.numberId,
+          operationKey: event.From,
+        }
+        await tx.operationReceipt.upsert({
+          where: { scopeKind_scopeId_operationKey: optOutKey },
+          create: { ...optOutKey, status: optOutStatus, payload: {} },
+          update: { status: optOutStatus },
         })
         // A team number's STOP also declines marketing in the CRM, so it covers email (docs/standards/outreach.md).
         if (event.OptOutType === 'STOP' && !allocation.personalOwnerSub) {

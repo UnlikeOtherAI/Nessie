@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { QueueRetryAfterError, type safeFetch } from '@nessie/runtime'
 import {
   NewsletterSignupFieldsSchema,
@@ -156,9 +158,18 @@ const addSignup = async (
     const added = await addContactListMembers(tx, {
       authorityId, listId: signup.listId, recordIds: [recordId], userId: null,
     })
-    if (added > 0) await tx.newsletterSubscriberEvent.create({ data: {
-      signupId: signup.id, organizationId: signup.organizationId, teamId: signup.teamId,
-    } })
+    if (added > 0) await tx.operationReceipt.createMany({
+      data: [{
+        scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_EVENT,
+        scopeId: signup.teamId,
+        operationKey: `signup:${signup.id}`,
+        id: randomUUID(),
+        organizationId: signup.organizationId,
+        status: 'pending',
+        payload: { signupId: signup.id, contactSubmissionId: null },
+      }],
+      skipDuplicates: true,
+    })
   })
 }
 

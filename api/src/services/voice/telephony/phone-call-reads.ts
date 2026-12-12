@@ -4,7 +4,7 @@ import { resolveSelectedTeamManagement, SmsDomainError } from '@nessie/team-admi
 import { z } from 'zod'
 import type { RouteDeps } from '../../../routes/types.js'
 import { mayReadPhoneTranscript, phoneCallListWhere, readPhoneTranscriptItems } from './phone-call-transcript.js'
-import { publicPhoneTransfer } from './phone-transfer.js'
+import { parsePhoneCallTransfer, publicPhoneTransfer } from './phone-transfer.js'
 import { readPhoneCallUsage } from './phone-call-usage.js'
 import { PhoneBillingOperation } from './phone-call-funding.js'
 
@@ -35,22 +35,23 @@ export const listPhoneCalls = async (prisma: PrismaClient, actor: AuthorizedActi
   select: { id: true, direction: true, fromNumber: true, toNumber: true, status: true,
     billingState: true, dispatchState: true, createdAt: true, answeredAt: true, endedAt: true, agentId: true,
     callerSubject: true, initiatedBySubject: true, durationSeconds: true, consumedCredits: true,
-    transfer: { select: { id: true, toNumber: true, state: true, providerStatus: true,
-      billingState: true, deadline: true, createdAt: true, durationSeconds: true,
-      consumedCredits: true } } } })
+    transfer: true } })
   const endings = await phoneCallEndings(prisma, actor.tenant.organizationId, calls.map(call => call.id))
-  return { calls: calls.map(({ callerSubject, initiatedBySubject, transfer, consumedCredits, ...call }) => ({ ...call,
-    endedFor: endings.get(call.id) ?? null,
-    participantSubject: call.direction === 'inbound' ? callerSubject : initiatedBySubject,
-    consumedCredits: consumedCredits?.toString() ?? null,
-    historyAvailable: mayReadPhoneTranscript({ ...call, callerSubject, initiatedBySubject },
-      actor.actionContext.uoaIdentity?.subject ?? null),
-    transfer: transfer ? { id: transfer.id, to: transfer.toNumber, state: transfer.state,
-      status: transfer.providerStatus, billingState: transfer.billingState,
-      deadline: transfer.deadline, createdAt: transfer.createdAt,
-      durationSeconds: transfer.durationSeconds,
-      consumedCredits: transfer.consumedCredits?.toString() ?? null } : null,
-  })) }
+  return { calls: calls.map(({ callerSubject, initiatedBySubject, transfer: rawTransfer, consumedCredits, ...call }) => {
+    const transfer = parsePhoneCallTransfer(rawTransfer)
+    return { ...call,
+      endedFor: endings.get(call.id) ?? null,
+      participantSubject: call.direction === 'inbound' ? callerSubject : initiatedBySubject,
+      consumedCredits: consumedCredits?.toString() ?? null,
+      historyAvailable: mayReadPhoneTranscript({ ...call, callerSubject, initiatedBySubject },
+        actor.actionContext.uoaIdentity?.subject ?? null),
+      transfer: transfer ? { id: transfer.id, to: transfer.toNumber, state: transfer.state,
+        status: transfer.providerStatus, billingState: transfer.billingState,
+        deadline: transfer.deadline, createdAt: transfer.createdAt,
+        durationSeconds: transfer.durationSeconds,
+        consumedCredits: transfer.consumedCredits?.toString() ?? null } : null,
+    }
+  }) }
 }
 
 export const readPhoneHistory = async (prisma: PrismaClient, actor: AuthorizedActionContext, callId: string) => {
@@ -63,7 +64,7 @@ export const readPhoneHistory = async (prisma: PrismaClient, actor: AuthorizedAc
     .sort((a, b) => a.receivedAt.localeCompare(b.receivedAt) || a.id.localeCompare(b.id))
     .slice(0, 257)
     .map((entry) => ({ id: entry.id, text: entry.text, receivedAt: new Date(entry.receivedAt) }))
-  const transfer = await prisma.phoneCallTransfer.findUnique({ where: { callId: call.id } })
+  const transfer = parsePhoneCallTransfer(call.transfer)
   const endings = await phoneCallEndings(prisma, call.organizationId, [call.id])
   return { id: call.id, status: call.status, startedAt: call.answeredAt, endedAt: call.endedAt,
     endedFor: endings.get(call.id) ?? null,

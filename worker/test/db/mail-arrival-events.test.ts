@@ -87,7 +87,7 @@ databaseTest('mail signals are leased, deduplicated, scoped, revocable, and inde
     organizationId: org.id, teamId: team.id, ownerUserId: user.id, provider: 'google',
     externalTenantId: 'example.test', externalUserId: `native-${suffix}@example.test`,
     grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-    credential: { create: { accessTokenCiphertext: sealSecret('fixture-key', 'fixture', 'comms.credential'), scopeHash: 'fixture' } },
+    credentialAccessTokenCiphertext: sealSecret('fixture-key', 'fixture', 'comms.credential'), credentialScopeHash: 'fixture',
   } })
   const claimed = await claimCommsSync(prisma, native.id)
   assert.ok(claimed)

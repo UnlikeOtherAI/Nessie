@@ -201,8 +201,8 @@ test('writes the active string version to every credential progress mirror', asy
     return `${encrypted.iv}.${encrypted.authTag}.${encrypted.ciphertext}`
   }
   const board = { accessTokenCiphertext: packed('board-token'), id: 'board-a', refreshTokenCiphertext: null }
-  const comms = { accessTokenCiphertext: packed('comms-token'), id: 'comms-a', refreshTokenCiphertext: null }
-  const mailbox = { id: 'mailbox-a', secretCiphertext: packed('mailbox-password') }
+  const comms = { credentialAccessTokenCiphertext: packed('comms-token'), id: 'comms-a', credentialRefreshTokenCiphertext: null }
+  const mailbox = { id: 'mailbox-a', credentialSecretCiphertext: packed('mailbox-password') }
   const metaPage = { id: 'meta-page-a', pageTokenCiphertext: packed('page-token') }
   const metaSession = { secretCiphertext: packed('{"pages":[]}'), lookupKey: 'meta-session-a' }
   const written: Array<Record<string, unknown>> = []
@@ -216,14 +216,14 @@ test('writes the active string version to every credential progress mirror', asy
         return { count: 1 }
       },
     },
-    commsConnectionCredential: {
+    commsConnection: {
       findMany: page(comms),
       updateMany: async (args: { data: Record<string, unknown> }) => {
         written.push(args.data)
         return { count: 1 }
       },
     },
-    mailboxConnectionCredential: {
+    mailboxConnection: {
       findMany: page(mailbox),
       updateMany: async (args: { data: Record<string, unknown> }) => {
         written.push(args.data)

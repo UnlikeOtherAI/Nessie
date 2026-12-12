@@ -167,11 +167,9 @@ export const withNewsletter = async (run: (fixture: NewsletterFixture) => Promis
       address, imapHost: 'mail.acme.test', imapPort: 993, label: 'News', organizationId: organization.id,
       smtpHost: 'mail.acme.test', smtpPort: 465, smtpSecurity: 'tls', status: 'active', teamId: team.id,
       username: address,
-      credential: { create: {
-        keyVersion: 'ci-test',
-        secretCiphertext: sealSecret(NEWSLETTER_ENCRYPTION, 'synthetic-fixture-password',
-          AT_REST_SECRET_PURPOSE.mailboxCredential),
-      } },
+      credentialKeyVersion: 'ci-test',
+      credentialSecretCiphertext: sealSecret(NEWSLETTER_ENCRYPTION, 'synthetic-fixture-password',
+        AT_REST_SECRET_PURPOSE.mailboxCredential),
     } })
     const list = await prisma.commsContactList.create({
       data: { name: 'Regulars', organizationId: organization.id, teamId: team.id },

@@ -10,6 +10,7 @@ import {
 import { GOOGLE_CAPABILITIES, getGoogleCapability, usableCapabilities } from '@nessie/schemas/google-capabilities'
 import {
   CommsCredentialCoordinatorError,
+  hasGmailMailboxAgentAccess,
   selectUserGoogleConnection,
 } from '@nessie/team-admin'
 
@@ -57,14 +58,15 @@ export const checkGoogle = async (
   input: { account: AccountRecord; agent: CheckAgent; connectionId: string; context: CheckContext },
 ): Promise<AccessCheckStep[]> => {
   const { account, agent, connectionId, context } = input
-  const row = await prisma.commsConnection.findFirstOrThrow({
-    select: { disabledCapabilities: true, grantedScopes: true, mailboxAgentAccess: {
-      where: { agentId: agent.id, ownerUserId: viewer.userId }, select: { agentId: true },
-    } },
-    where: {
-      id: connectionId, organizationId: viewer.organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId,
-    },
-  })
+  const [row, hasMailboxAccess] = await Promise.all([
+    prisma.commsConnection.findFirstOrThrow({
+      select: { disabledCapabilities: true, grantedScopes: true },
+      where: {
+        id: connectionId, organizationId: viewer.organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId,
+      },
+    }),
+    hasGmailMailboxAgentAccess(prisma, { connectionId, agentId: agent.id, ownerUserId: viewer.userId }),
+  ])
   const disabled = strings(row.disabledCapabilities).filter(
     (entry): entry is GoogleCapabilityId => GoogleCapabilityIdSchema.safeParse(entry).success,
   )
@@ -80,7 +82,7 @@ export const checkGoogle = async (
 
   const checksMailbox = usable.some((capability) => capability.startsWith('gmail.'))
   steps.push(checksMailbox
-    ? row.mailboxAgentAccess.length
+    ? hasMailboxAccess
       ? pass('agent', 'Agent allowed', 'access_row', `${agent.name} may use this mailbox.`)
       : fail('agent', 'Agent allowed', 'no_access_row', `${agent.name} has not been allowed to use this mailbox.`,
         { code: 'allow_agent', href: accountHref(account), label: `Allow ${agent.name} on the mailbox` })

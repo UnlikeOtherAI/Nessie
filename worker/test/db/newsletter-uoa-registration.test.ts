@@ -79,8 +79,8 @@ runDatabaseTest('a UOA-bound campaign sent through the Clients registration pass
   const mailbox = await prisma.mailboxConnection.create({ data: {
     address, imapHost: '127.0.0.1', imapPort: 993, label: 'News', organizationId: organization.id,
     smtpHost: '127.0.0.1', smtpPort: 465, smtpSecurity: 'tls', status: 'active', teamId: team.id, username: address,
-    credential: { create: { keyVersion: 'ci-test', secretCiphertext: sealSecret(NEWSLETTER_ENCRYPTION,
-      'synthetic-fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } },
+    credentialKeyVersion: 'ci-test', credentialSecretCiphertext: sealSecret(NEWSLETTER_ENCRYPTION,
+      'synthetic-fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
   } })
   const list = await prisma.commsContactList.create({
     data: { name: 'Regulars', organizationId: organization.id, teamId: team.id },

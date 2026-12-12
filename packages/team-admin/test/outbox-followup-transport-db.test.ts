@@ -15,9 +15,8 @@ test('Outbox sends the reviewed email on its original stream and fences a schedu
   const encryptionSecret = randomUUID()
   const mailbox = await db.mailboxConnection.create({ data: { address: f.email.address, label: 'Sales',
     imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 587,
-    organizationId: f.organization.id, teamId: f.team.id, status: 'active', username: f.email.address } })
-  await db.mailboxConnectionCredential.create({ data: { connectionId: mailbox.id,
-    secretCiphertext: sealSecret(encryptionSecret, 'fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } })
+    organizationId: f.organization.id, teamId: f.team.id, status: 'active', username: f.email.address,
+    credentialSecretCiphertext: sealSecret(encryptionSecret, 'fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } })
   await db.commsEndpoint.update({ where: { id: f.email.id }, data: { mailboxConnectionId: mailbox.id } })
   const wire: Array<Parameters<NonNullable<ConnectedMailDeps['sendMailbox']>>[1]> = []
   const email: ConnectedMailDeps = { encryptionSecret, threadTokenSecret: randomUUID(),

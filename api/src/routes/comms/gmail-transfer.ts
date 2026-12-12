@@ -1,5 +1,5 @@
 import type { ConnectResult } from '@nessie/comms-connect'
-import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
 import { COMMS_SUBSCRIPTIONS_RENEW_TOPIC, COMMS_SYNC_INCREMENTAL_TOPIC, type GoogleCapabilityId } from '@nessie/schemas'
 import { scopesForCapabilities, usableCapabilities } from '@nessie/schemas/google-capabilities'
 import { deleteProgramMailboxGrants, prepareCommsSourceAuthority } from '@nessie/team-admin'
@@ -122,15 +122,18 @@ export const prepareGmailCutover = async (
     }
     await tx.gmailDraftAction.updateMany({ where: { connectionId: source.id, state: { in: ['draft', 'sending'] } },
       data: { state: 'discarded', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null } })
-    await tx.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: source.id } })
+    await tx.operationReceipt.deleteMany({
+      where: { scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS, scopeId: source.id },
+    })
     await deleteProgramMailboxGrants(tx, { commsConnectionId: source.id })
     await tx.sendAuthorizationGrant.deleteMany({ where: { connectionId: source.id } })
     await tx.commsSubscription.updateMany({ where: { connectionId: source.id }, data: { status: 'expired' } })
-    await tx.commsConnectionCredential.deleteMany({ where: { connectionId: source.id } })
     await tx.commsConnection.update({ where: { id: source.id }, data: {
       transferredAt: new Date(), authorizationRevision: { increment: 1 }, status: 'disconnected',
       externalTenantId: `transferred:${source.id}`, mailAutomationSettings: {}, grantedScopes: [],
       syncClaimId: null, syncLeaseUntil: null, pendingTransfer: Prisma.DbNull, pendingTransferExpiresAt: null,
+      credentialAccessTokenCiphertext: null, credentialRefreshTokenCiphertext: null,
+      credentialExpiresAt: null, credentialKeyVersion: null, credentialScopeHash: null,
     } })
   }, async finish(tx: Prisma.TransactionClient, destinationId: string) {
     await enqueueQueueJob(tx, { topic: COMMS_SYNC_INCREMENTAL_TOPIC, payload: { connectionId: destinationId } })

@@ -283,9 +283,15 @@ dbTest('the thread endpoint explains scoped card facts and coalesces calls for c
   await prisma.message.update({ where: { id: opaqueMessageId }, data: { content: '' } })
   assert.deepEqual((await ask(app, 'en-GB', opaqueMessageId)).json().data, { text: null })
 
-  await prisma.teamInferenceModelAvailability.create({ data: {
-    teamId, provider: 'openai', model: 'card-fixture', enabled: false,
-    createdByActorId: userId, updatedByActorId: userId,
+  await prisma.operationReceipt.create({ data: {
+    scopeKind: 'team_inference_model_availability',
+    scopeId: teamId,
+    operationKey: 'openai\x1fcard-fixture',
+    status: 'disabled',
+    payload: {
+      teamId, provider: 'openai', model: 'card-fixture', enabled: false,
+      createdByActorId: userId, updatedByActorId: userId,
+    },
   } })
   assert.deepEqual((await ask()).json().data, { text: null })
   assert.equal(requests.length, 5)

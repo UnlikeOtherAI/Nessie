@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { enqueueQueueJob, parseNewsletterSettings } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, enqueueQueueJob, parseNewsletterSettings } from '@nessie/db'
 import {
   CONTACT_FORM_MARKETING_CONFIRMATION_TOPIC,
   CONTACT_FORM_SUBMITTED_TOPIC,
@@ -197,8 +198,16 @@ export const confirmContactFormMarketing = (
   await tx.contactFormSubmission.update({
     where: { id: row.id }, data: { marketing: 'confirmed', marketingConfirmedAt: now },
   })
-  if (row.subscriberListJoinedAt) await tx.newsletterSubscriberEvent.createMany({
-    data: [{ contactSubmissionId: row.id, organizationId: row.organizationId, teamId: row.teamId }],
+  if (row.subscriberListJoinedAt) await tx.operationReceipt.createMany({
+    data: [{
+      scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_EVENT,
+      scopeId: row.teamId,
+      operationKey: `contact:${row.id}`,
+      id: randomUUID(),
+      organizationId: row.organizationId,
+      status: 'pending',
+      payload: { signupId: null, contactSubmissionId: row.id },
+    }],
     skipDuplicates: true,
   })
   await tx.newsletterSuppression.deleteMany({

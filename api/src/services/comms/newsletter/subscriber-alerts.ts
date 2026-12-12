@@ -21,7 +21,7 @@ const eligibleAgentWhere = (scope: NewsletterScope): Prisma.AgentWhereInput => (
 const teamHasEmailSender = async (prisma: PrismaClient, scope: NewsletterScope): Promise<boolean> =>
   Boolean(await prisma.mailboxConnection.findFirst({
     where: { organizationId: scope.organizationId, teamId: scope.teamId, clientsOnly: false, status: 'active',
-      credential: { isNot: null } },
+      credentialSecretCiphertext: { not: null } },
     select: { id: true },
   }))
 

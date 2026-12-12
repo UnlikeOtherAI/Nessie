@@ -146,8 +146,8 @@ runDatabaseTest('a submission writes or matches its record, asserting no consent
     const members = await fixture.prisma.commsContactListMember.findMany({ where: { listId: fixture.listId } })
     assert.deepEqual(members.map((member) => [member.authorityId, member.providerRecordId, member.addedByUserId]),
       [[authority.id, 'person-1', null]])
-    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
-      where: { contactSubmissionId: submission.id },
+    assert.equal(await fixture.prisma.operationReceipt.count({
+      where: { scopeKind: 'newsletter_subscriber_event', scopeId: fixture.teamId, operationKey: `contact:${submission.id}` },
     }), 0, 'list membership before marketing confirmation does not alert')
 
     assert.equal(server.accepted.length, 1)
@@ -169,12 +169,12 @@ runDatabaseTest('a submission writes or matches its record, asserting no consent
     assert.equal(crm.calls.length, 1)
     assert.equal(server.accepted.length, 1)
     assert.equal((await confirmContactFormMarketing(fixture.prisma, submission.id))?.outcome, 'confirmed')
-    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
-      where: { contactSubmissionId: submission.id },
+    assert.equal(await fixture.prisma.operationReceipt.count({
+      where: { scopeKind: 'newsletter_subscriber_event', scopeId: fixture.teamId, operationKey: `contact:${submission.id}` },
     }), 1, 'confirming after record settlement creates one event')
     assert.equal((await confirmContactFormMarketing(fixture.prisma, submission.id))?.outcome, 'already')
-    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
-      where: { contactSubmissionId: submission.id },
+    assert.equal(await fixture.prisma.operationReceipt.count({
+      where: { scopeKind: 'newsletter_subscriber_event', scopeId: fixture.teamId, operationKey: `contact:${submission.id}` },
     }), 1)
     await fixture.prisma.queueJob.deleteMany({ where: {
       idempotencyKey: { startsWith: `newsletter-consent:${fixture.teamId}:` },
@@ -188,8 +188,8 @@ runDatabaseTest('contact marketing confirmed before record settlement creates on
     const form = await formOf(fixture)
     const submission = await submissionOf(fixture, form.id, { marketing: 'pending' })
     assert.equal((await confirmContactFormMarketing(fixture.prisma, submission.id))?.outcome, 'confirmed')
-    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
-      where: { contactSubmissionId: submission.id },
+    assert.equal(await fixture.prisma.operationReceipt.count({
+      where: { scopeKind: 'newsletter_subscriber_event', scopeId: fixture.teamId, operationKey: `contact:${submission.id}` },
     }), 0, 'confirmation alone is not a new list membership')
     const crm = deepCrm(() => completed({
       at: NEWSLETTER_CONSENT_NO_ACT_AT, created: true, previous_state: null,
@@ -198,13 +198,13 @@ runDatabaseTest('contact marketing confirmed before record settlement creates on
     const server = mailServer()
     const job = { submissionId: submission.id, teamId: fixture.teamId }
     await handleContactFormSubmitted(depsOf(fixture, crm, server), job, { attempt: 1 })
-    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
-      where: { contactSubmissionId: submission.id },
+    assert.equal(await fixture.prisma.operationReceipt.count({
+      where: { scopeKind: 'newsletter_subscriber_event', scopeId: fixture.teamId, operationKey: `contact:${submission.id}` },
     }), 1, 'the new list membership creates the event after confirmation')
     await handleContactFormSubmitted(depsOf(fixture, crm, server), job, { attempt: 2 })
     assert.equal((await confirmContactFormMarketing(fixture.prisma, submission.id))?.outcome, 'already')
-    assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
-      where: { contactSubmissionId: submission.id },
+    assert.equal(await fixture.prisma.operationReceipt.count({
+      where: { scopeKind: 'newsletter_subscriber_event', scopeId: fixture.teamId, operationKey: `contact:${submission.id}` },
     }), 1, 'either replay order remains one event')
     await fixture.prisma.queueJob.deleteMany({ where: {
       idempotencyKey: { startsWith: `newsletter-consent:${fixture.teamId}:` },

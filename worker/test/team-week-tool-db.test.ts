@@ -74,15 +74,12 @@ dbTest('the team week through the tool hides exactly what the Calendar page hide
     await prisma.teamMember.create({ data: { teamId: other.team.id, userId: users.outsider!.id } })
     const ring = resolveWorkerAtRestKeyRing()
     const connect = async (name: (typeof names)[number], teamId: string, token: string) => {
-      const connection = await prisma.commsConnection.create({ data: {
+      await prisma.commsConnection.create({ data: {
         organizationId: org.id, teamId, ownerUserId: users[name]!.id, provider: 'google',
         externalTenantId: 'tenant', externalUserId: `${name}@example.test`, grantedScopes: [GOOGLE_CALENDAR],
-      } })
-      await prisma.commsConnectionCredential.create({ data: {
-        connectionId: connection.id,
-        accessTokenCiphertext: sealSecret(ring, token, AT_REST_SECRET_PURPOSE.commsCredential),
-        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-        scopeHash: computeScopeHash([GOOGLE_CALENDAR]),
+        credentialAccessTokenCiphertext: sealSecret(ring, token, AT_REST_SECRET_PURPOSE.commsCredential),
+        credentialExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        credentialScopeHash: computeScopeHash([GOOGLE_CALENDAR]),
       } })
     }
     await connect('mum', home.team.id, 'token-mum')

@@ -59,10 +59,7 @@ test('skill dispatch paginates summaries and stamps immutable public sources wit
     } },
     platformSkillPage: { findFirst: async (input: { where: unknown }) => {
       assert.deepEqual(input.where, { id: pageId, skillId, kind: 'document', status: { not: 'archived' } })
-      return { id: pageId }
-    } },
-    platformSkillVersion: { findFirst: async (input: { where: unknown }) => {
-      assert.deepEqual(input.where, { id: versionId, pageId }); return { id: versionId, versionNumber: 1, body }
+      return { id: pageId, versions: [{ id: versionId, versionNumber: 1, body, authorId: 'test', authorType: 'user', changeComment: null, createdAt: new Date().toISOString() }] }
     } },
     agent: { findUnique: async () => ({ skillPolicy: null }) },
     agentSkillSelection: { findMany: async () => [], findUnique: async () => null },

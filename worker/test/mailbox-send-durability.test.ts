@@ -75,18 +75,22 @@ test('agent mailbox_send replays one stable Message-ID and never resends an ambi
   let action: Record<string, unknown> | undefined
   let credentialReads = 0
   const creates: Record<string, unknown>[] = []
+  const baseMailbox = mailboxDelegates()
   const prisma = {
-    ...mailboxDelegates(),
-    commsEndpoint: { findUnique: async () => null },
-    mailboxConnectionCredential: {
-      findUnique: async () => {
-        credentialReads += 1
-        return { secretCiphertext: sealSecret(encryptionRing, 'password', 'mailbox.credential') }
+    ...baseMailbox,
+    mailboxConnection: {
+      ...baseMailbox.mailboxConnection,
+      findUnique: async (args: { select?: Record<string, unknown> }) => {
+        if (args?.select && 'credentialSecretCiphertext' in args.select) {
+          credentialReads += 1
+          return { credentialSecretCiphertext: sealSecret(encryptionRing, 'password', 'mailbox.credential') }
+        }
+        return connection
       },
     },
+    commsEndpoint: { findUnique: async () => null },
     // No signature settings stored: these sends carry none.
-    mailboxSignatureSetting: { findUnique: async () => null },
-    emailSignatureTemplate: { findUnique: async () => null },
+    operationReceipt: { findUnique: async () => null, findMany: async () => [] },
     mailboxSendAction: {
       upsert: async ({ create }: { create: Record<string, unknown> }) => {
         creates.push(create)
@@ -142,8 +146,7 @@ test('an agent reports a live SMTP action as checking, never as sent', async () 
     ...mailboxDelegates(),
     commsEndpoint: { findUnique: async () => null },
     // No signature settings stored: these sends carry none.
-    mailboxSignatureSetting: { findUnique: async () => null },
-    emailSignatureTemplate: { findUnique: async () => null },
+    operationReceipt: { findUnique: async () => null, findMany: async () => [] },
     mailboxSendAction: { upsert: async ({ create }: { create: Record<string, unknown> }) => ({
       ...create, state: 'dispatching',
     }) },

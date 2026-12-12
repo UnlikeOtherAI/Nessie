@@ -218,8 +218,15 @@ const userSignatureValues = async (
       user: { select: { displayName: true } } },
   })
   if (!member) return null
-  const [tpl, receipt] = await Promise.all([
-    db.emailSignatureTemplate.findUnique({ where: { organizationId }, select: { fields: true } }),
+  const [tplRow, receipt] = await Promise.all([
+    db.operationReceipt.findUnique({
+      where: { scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_TEMPLATE,
+        scopeId: 'org',
+        operationKey: organizationId,
+      } },
+      select: { payload: true },
+    }),
     db.operationReceipt.findUnique({
       where: { scopeKind_scopeId_operationKey: {
         scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_VALUES,
@@ -229,8 +236,11 @@ const userSignatureValues = async (
       select: { payload: true },
     }),
   ])
-  const fields = Array.isArray(tpl?.fields)
-    ? (tpl.fields as Array<{ id?: string; key?: string }>)
+  const tplPayload = tplRow?.payload && typeof tplRow.payload === 'object' && !Array.isArray(tplRow.payload)
+    ? tplRow.payload as { fields?: unknown }
+    : null
+  const fields = Array.isArray(tplPayload?.fields)
+    ? (tplPayload.fields as Array<{ id?: string; key?: string }>)
     : []
   const byId = new Map(fields.flatMap((f) => typeof f?.id === 'string' && typeof f?.key === 'string' ? [[f.id, f.key] as const] : []))
   const raw = (receipt?.payload && typeof receipt.payload === 'object' && !Array.isArray(receipt.payload))
@@ -340,9 +350,21 @@ export const resolveEmailSignature = async (
     select: { operationKey: true, scopeId: true, status: true, payload: true, updatedAt: true },
   }) : null
   const chosenSignature = chosenSignatureRow ? parseNamedEmailSignatureRow(chosenSignatureRow) : null
-  const template = chosenSignature ?? await db.emailSignatureTemplate.findUnique({
-    where: { organizationId: input.organizationId }, select: { bodyMarkdown: true, design: true },
+  const defaultTemplateRow = chosenSignature ? null : await db.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_TEMPLATE,
+      scopeId: 'org',
+      operationKey: input.organizationId,
+    } },
+    select: { payload: true },
   })
+  const defaultTemplatePayload = defaultTemplateRow?.payload && typeof defaultTemplateRow.payload === 'object' && !Array.isArray(defaultTemplateRow.payload)
+    ? defaultTemplateRow.payload as { bodyMarkdown?: unknown; design?: unknown }
+    : null
+  const template = chosenSignature ?? (defaultTemplateRow ? {
+    bodyMarkdown: typeof defaultTemplatePayload?.bodyMarkdown === 'string' ? defaultTemplatePayload.bodyMarkdown : '',
+    design: defaultTemplatePayload?.design ?? null,
+  } : null)
   if (!template) return null
   const design = template.design == null ? null : SignatureDesignSchema.parse(template.design)
   if (!template.bodyMarkdown.trim() && !design) return null

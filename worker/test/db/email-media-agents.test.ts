@@ -101,8 +101,8 @@ dbTest('agent email media publishes a Documents picture, retains its source and 
         label: 'Unaffiliated mail', address: 'tasting@example.test', username: 'tasting@example.test',
         imapHost: 'mail.example.test', imapPort: 993, smtpHost: 'mail.example.test', smtpPort: 465,
         smtpSecurity: 'tls', createdByUserId: memberId, status: 'active',
-        credential: { create: { secretCiphertext: sealSecret(META_WORKER_ENCRYPTION, 'email-media-test',
-          AT_REST_SECRET_PURPOSE.mailboxCredential) } },
+        credentialSecretCiphertext: sealSecret(META_WORKER_ENCRYPTION, 'email-media-test',
+          AT_REST_SECRET_PURPOSE.mailboxCredential),
       } })
       await prisma.mailboxConnectionAgentAccess.create({ data: { organizationId, connectionId: connected.id,
         agentId: fixture.agentId, grantedByUserId: memberId } })

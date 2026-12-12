@@ -70,7 +70,15 @@ databaseTest('Clients retains its room and work without a project, with an entit
     assert.equal(await loadCommsAccountActivity(f.prisma, actor, f.emailA.id, foreignThread.id), null)
     // Stale ordinary membership and favorites cannot turn Clients work into normal discovery.
     await f.prisma.channelMember.create({ data: { channelId: room.id, userId: f.me.id } })
-    await f.prisma.favorite.create({ data: { organizationId: f.org.id, userId: f.me.id, targetType: 'channel', targetId: room.id } })
+    await f.prisma.operationReceipt.create({ data: {
+      scopeKind: 'favorite',
+      scopeId: `${f.org.id}:${f.me.id}`,
+      operationKey: `channel:${room.id}`,
+      organizationId: f.org.id,
+      status: 'channel',
+      inputHash: room.id,
+      payload: { organizationId: f.org.id, userId: f.me.id, targetType: 'channel', targetId: room.id },
+    } })
     const viewer = { organizationId: f.org.id, teamId: f.teamA.id, userId: f.me.id, isOrganizationAdmin: true }
     assert.equal((await listChannelsForUser(f.prisma, f.me.id, f.org.id, { selectedTeamId: f.teamA.id }, false, viewer))
       .some((item) => item.id === room.id), false)
@@ -99,7 +107,9 @@ databaseTest('Clients retains its room and work without a project, with an entit
     assert.deepEqual(createRequestHelpers(f.prisma).buildChannelRealtimeScopes({ channelId: room.id,
       organizationId: f.org.id, systemChannelType: 'client_channel', visibility: 'public' }),
     [{ kind: 'channel', channelId: room.id }], 'Clients activity is not broadcast organization-wide')
-    assert.equal(await f.prisma.favorite.count({ where: { targetId: room.id } }), 1, 'stored history is preserved')
+    assert.equal(await f.prisma.operationReceipt.count({
+      where: { scopeKind: 'favorite', inputHash: room.id },
+    }), 1, 'stored history is preserved')
   })
 })
 

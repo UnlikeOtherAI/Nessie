@@ -36,10 +36,22 @@ const nextDigestSlot = (after: Date, timezone: string, channel: Channel,
 
 /** One event creates at most one immediate delivery for each then-subscribed member. */
 export const materializeSubscriberAlerts = async (prisma: PrismaClient): Promise<number> => {
-  const events = await prisma.newsletterSubscriberEvent.findMany({
-    where: { materializedAt: null }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: BATCH,
-    select: { createdAt: true, id: true, organizationId: true, teamId: true },
+  const rawEvents = await prisma.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_EVENT,
+      status: 'pending',
+    },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    take: BATCH,
+    select: { createdAt: true, id: true, organizationId: true, scopeId: true, operationKey: true },
   })
+  const events = rawEvents.flatMap((row) => row.id && row.organizationId ? [{
+    id: row.id,
+    createdAt: row.createdAt,
+    organizationId: row.organizationId,
+    teamId: row.scopeId,
+    operationKey: row.operationKey,
+  }] : [])
   for (const event of events) {
     await prisma.$transaction(async (tx) => {
       const preferences = await tx.newsletterSubscriberAlertPreference.findMany({
@@ -78,8 +90,14 @@ export const materializeSubscriberAlerts = async (prisma: PrismaClient): Promise
         }),
         skipDuplicates: true,
       })
-      await tx.newsletterSubscriberEvent.updateMany({
-        where: { id: event.id, materializedAt: null }, data: { materializedAt: new Date() },
+      await tx.operationReceipt.updateMany({
+        where: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_EVENT,
+          scopeId: event.teamId,
+          operationKey: event.operationKey,
+          status: 'pending',
+        },
+        data: { status: 'materialized', expiresAt: new Date() },
       })
     })
   }
@@ -120,15 +138,18 @@ export const materializeSubscriberDigests = async (prisma: PrismaClient, now = n
         },
       })
       if (advanced.count !== 1) return
-      const where = { teamId: preference.teamId,
-        createdAt: { gt: preference.digestThrough, lte: next } }
+      const where = {
+        scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_EVENT,
+        scopeId: preference.teamId,
+        createdAt: { gt: preference.digestThrough, lte: next },
+      }
       const [count, latest] = await Promise.all([
-        tx.newsletterSubscriberEvent.count({ where }),
-        tx.newsletterSubscriberEvent.findFirst({
+        tx.operationReceipt.count({ where }),
+        tx.operationReceipt.findFirst({
           where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { id: true },
         }),
       ])
-      if (count > 0 && latest) await tx.operationReceipt.createMany({
+      if (count > 0 && latest?.id) await tx.operationReceipt.createMany({
         data: [{
           scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_ALERT_DELIVERY,
           scopeId: preference.id,
@@ -222,23 +243,35 @@ const toDelivery = (row: OperationReceipt, preference: Preference): Delivery => 
 }
 
 const latestSource = async (prisma: PrismaClient, delivery: Delivery) => {
-  const event = await prisma.newsletterSubscriberEvent.findUnique({
+  const event = await prisma.operationReceipt.findUnique({
     where: { id: delivery.latestEventId },
-    select: {
-      signup: { select: { email: true, formId: true, form: {
-        select: { senderConnectionId: true, title: true },
-      } } },
-      contactSubmission: { select: { email: true, formId: true, form: {
-        select: { notifyConnectionId: true, title: true },
-      } } },
-    },
+    select: { scopeKind: true, payload: true },
   })
-  const signup = event?.signup
-  const contact = event?.contactSubmission
-  return signup ? {
-    email: signup.email, formId: signup.formId, contactFormId: null,
-    senderConnectionId: signup.form.senderConnectionId, title: signup.form.title,
-  } : contact ? {
+  if (!event || event.scopeKind !== OPERATION_RECEIPT_SCOPE.NEWSLETTER_SUBSCRIBER_EVENT) return null
+  const p = event.payload && typeof event.payload === 'object' && !Array.isArray(event.payload)
+    ? event.payload as { signupId?: unknown; contactSubmissionId?: unknown }
+    : {}
+  const signupId = typeof p.signupId === 'string' ? p.signupId : null
+  const contactSubmissionId = typeof p.contactSubmissionId === 'string' ? p.contactSubmissionId : null
+  const signup = signupId
+    ? await prisma.newsletterSignup.findUnique({
+      where: { id: signupId },
+      select: { email: true, formId: true, form: { select: { senderConnectionId: true, title: true } } },
+    })
+    : null
+  if (signup) {
+    return {
+      email: signup.email, formId: signup.formId, contactFormId: null,
+      senderConnectionId: signup.form.senderConnectionId, title: signup.form.title,
+    }
+  }
+  const contact = contactSubmissionId
+    ? await prisma.contactFormSubmission.findUnique({
+      where: { id: contactSubmissionId },
+      select: { email: true, formId: true, form: { select: { notifyConnectionId: true, title: true } } },
+    })
+    : null
+  return contact ? {
     email: contact.email, formId: null, contactFormId: contact.formId,
     senderConnectionId: contact.form.notifyConnectionId, title: contact.form.title,
   } : null
@@ -259,7 +292,7 @@ const subscriberEmailSender = async (prisma: PrismaClient, preference: Preferenc
   }
   const mailboxes = await prisma.mailboxConnection.findMany({
     where: { organizationId: preference.organizationId, teamId: preference.teamId,
-      clientsOnly: false, status: 'active', credential: { isNot: null },
+      clientsOnly: false, status: 'active', credentialSecretCiphertext: { not: null },
       ...(sourceMailboxId ? { id: { not: sourceMailboxId } } : {}) },
     orderBy: { id: 'asc' }, select: { id: true },
   })

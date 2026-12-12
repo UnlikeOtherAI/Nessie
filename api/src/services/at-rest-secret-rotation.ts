@@ -5,8 +5,8 @@ import { rotateBankCredentials } from './finance-bank/rotation.js'
 import { packedReplacement, rotatePages, countsFor,
   type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 export { AtRestSecretRotationError, type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
-import type { PrismaClient } from '@prisma/client'
-import { EPHEMERAL_TOKEN_KIND } from '@nessie/db'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { EPHEMERAL_TOKEN_KIND, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { withMcpOAuthSecretLock } from '@nessie/mcp-manage'
 import {
   AT_REST_SECRET_PURPOSE,
@@ -277,26 +277,38 @@ export const rotateDurableAtRestSecrets = async (
 
   await rotatePages(
     'comms_connection_credentials',
-    async (after) => (await prisma.commsConnectionCredential.findMany({
-      ...(after ? { where: { id: { gt: after } } } : {}),
+    async (after) => (await prisma.commsConnection.findMany({
+      where: {
+        ...(after ? { id: { gt: after } } : {}),
+        credentialAccessTokenCiphertext: { not: null },
+      },
       orderBy: { id: 'asc' },
-      select: { accessTokenCiphertext: true, id: true, refreshTokenCiphertext: true },
+      select: {
+        credentialAccessTokenCiphertext: true,
+        id: true,
+        credentialRefreshTokenCiphertext: true,
+      },
       take: batchSize,
     })).map((row) => ({ id: row.id, row })),
     async (row) => {
-      const accessTokenCiphertext = packedReplacement(
-        encryption, AT_REST_SECRET_PURPOSE.commsCredential, row.accessTokenCiphertext,
+      if (!row.credentialAccessTokenCiphertext) return true
+      const credentialAccessTokenCiphertext = packedReplacement(
+        encryption, AT_REST_SECRET_PURPOSE.commsCredential, row.credentialAccessTokenCiphertext,
       )
-      const refreshTokenCiphertext = row.refreshTokenCiphertext
-        ? packedReplacement(encryption, AT_REST_SECRET_PURPOSE.commsCredential, row.refreshTokenCiphertext)
+      const credentialRefreshTokenCiphertext = row.credentialRefreshTokenCiphertext
+        ? packedReplacement(encryption, AT_REST_SECRET_PURPOSE.commsCredential, row.credentialRefreshTokenCiphertext)
         : null
-      const update = await prisma.commsConnectionCredential.updateMany({
+      const update = await prisma.commsConnection.updateMany({
         where: {
           id: row.id,
-          accessTokenCiphertext: row.accessTokenCiphertext,
-          refreshTokenCiphertext: row.refreshTokenCiphertext,
+          credentialAccessTokenCiphertext: row.credentialAccessTokenCiphertext,
+          credentialRefreshTokenCiphertext: row.credentialRefreshTokenCiphertext,
         },
-        data: { accessTokenCiphertext, refreshTokenCiphertext, keyVersion: keyRing.activeVersion },
+        data: {
+          credentialAccessTokenCiphertext,
+          credentialRefreshTokenCiphertext,
+          credentialKeyVersion: keyRing.activeVersion,
+        },
       })
       return update.count === 1
     },
@@ -329,19 +341,23 @@ export const rotateDurableAtRestSecrets = async (
 
   await rotatePages(
     'mailbox_connection_credentials',
-    async (after) => (await prisma.mailboxConnectionCredential.findMany({
-      ...(after ? { where: { id: { gt: after } } } : {}),
+    async (after) => (await prisma.mailboxConnection.findMany({
+      where: {
+        ...(after ? { id: { gt: after } } : {}),
+        credentialSecretCiphertext: { not: null },
+      },
       orderBy: { id: 'asc' },
-      select: { id: true, secretCiphertext: true },
+      select: { id: true, credentialSecretCiphertext: true },
       take: batchSize,
     })).map((row) => ({ id: row.id, row })),
     async (row) => {
-      const secretCiphertext = packedReplacement(
-        encryption, AT_REST_SECRET_PURPOSE.mailboxCredential, row.secretCiphertext,
+      if (!row.credentialSecretCiphertext) return true
+      const credentialSecretCiphertext = packedReplacement(
+        encryption, AT_REST_SECRET_PURPOSE.mailboxCredential, row.credentialSecretCiphertext,
       )
-      const update = await prisma.mailboxConnectionCredential.updateMany({
-        where: { id: row.id, secretCiphertext: row.secretCiphertext },
-        data: { keyVersion: keyRing.activeVersion, secretCiphertext },
+      const update = await prisma.mailboxConnection.updateMany({
+        where: { id: row.id, credentialSecretCiphertext: row.credentialSecretCiphertext },
+        data: { credentialKeyVersion: keyRing.activeVersion, credentialSecretCiphertext },
       })
       return update.count === 1
     },

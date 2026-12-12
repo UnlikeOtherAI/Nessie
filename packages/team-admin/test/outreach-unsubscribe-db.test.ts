@@ -133,9 +133,8 @@ test("the mailbox sends a marketing email's one-click unsubscribe header, and th
   const mailbox = await f.prisma.mailboxConnection.create({ data: { address: `desk-${randomUUID()}@example.test`,
     imapHost: 'imap.example.test', imapPort: 993, label: 'Desk', organizationId: f.organization.id,
     smtpHost: 'smtp.example.test', smtpPort: 587, status: 'active', teamId: f.team.id,
-    username: 'desk@example.test' } })
-  await f.prisma.mailboxConnectionCredential.create({ data: { connectionId: mailbox.id,
-    secretCiphertext: sealSecret(encryptionSecret, 'fixture-only-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } })
+    username: 'desk@example.test',
+    credentialSecretCiphertext: sealSecret(encryptionSecret, 'fixture-only-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } })
   const endpoint = await f.prisma.commsEndpoint.create({ data: { address: mailbox.address,
     createdAt: new Date(Date.now() - 86_400_000), externalAccountId: mailbox.id, label: 'Desk', mailboxConnectionId: mailbox.id, monitorUserId: f.user.id,
     organizationId: f.organization.id, provider: 'email', status: 'active', teamId: f.team.id } })

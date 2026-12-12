@@ -261,7 +261,7 @@ const makeOwnerBootstrapApp = () => {
     mailboxConnection: { findMany: async () => [] },
     mailboxConnectionAgentAccess: { createMany: async () => ({ count: 0 }) },
     commsConnection: { findMany: async () => [] },
-    gmailMailboxAgentAccess: { createMany: async () => ({ count: 0 }) },
+    operationReceipt: { createMany: async () => ({ count: 0 }) },
     mcpServerInstance: {
       findFirst: async () => ({ id: connectorId }),
       findMany: async () => [],

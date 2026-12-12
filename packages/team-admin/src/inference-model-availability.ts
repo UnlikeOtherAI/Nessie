@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import {
   allowedHostingRegions,
   intersectHostingRegions,
@@ -64,15 +65,43 @@ export const loadDisabledModelPairs = async (
  * meaningful because it records that a team reversed its own earlier disable;
  * it never overrides an organisation-level disable, which callers check first.
  */
+export const teamModelAvailabilityOperationKey = (provider: string, model: string): string =>
+  `${provider}\x1f${model}`
+
+const parseTeamModelAvailabilityRow = (row: {
+  operationKey: string
+  status: string | null
+  payload: unknown
+}): { provider: string; model: string; enabled: boolean } => {
+  const p = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+    ? row.payload as Record<string, unknown>
+    : {}
+  const sep = row.operationKey.indexOf('\x1f')
+  const provider = typeof p.provider === 'string'
+    ? p.provider
+    : (sep >= 0 ? row.operationKey.slice(0, sep) : '')
+  const model = typeof p.model === 'string'
+    ? p.model
+    : (sep >= 0 ? row.operationKey.slice(sep + 1) : '')
+  const enabled = typeof p.enabled === 'boolean' ? p.enabled : row.status === 'enabled'
+  return { provider, model, enabled }
+}
+
 export const loadTeamModelAvailabilityDecisions = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   teamId: string,
 ): Promise<Map<string, boolean>> => {
-  const rows = await prisma.teamInferenceModelAvailability.findMany({
-    select: { enabled: true, model: true, provider: true },
-    where: { teamId },
+  const rows = await prisma.operationReceipt.findMany({
+    select: { operationKey: true, status: true, payload: true },
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.TEAM_INFERENCE_MODEL_AVAILABILITY,
+      scopeId: teamId,
+    },
   })
-  return new Map(rows.map((row) => [modelPairKey(row.provider, row.model), row.enabled]))
+  return new Map(rows.map((row) => {
+    const parsed = parseTeamModelAvailabilityRow(row)
+    return [modelPairKey(parsed.provider, parsed.model), parsed.enabled]
+  }))
 }
 
 /** Every pair this team explicitly disabled, not its inherited org exclusions. */
@@ -80,11 +109,18 @@ export const loadDisabledTeamModelPairs = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   teamId: string,
 ): Promise<Set<string>> => {
-  const rows = await prisma.teamInferenceModelAvailability.findMany({
-    select: { model: true, provider: true },
-    where: { enabled: false, teamId },
+  const rows = await prisma.operationReceipt.findMany({
+    select: { operationKey: true, status: true, payload: true },
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.TEAM_INFERENCE_MODEL_AVAILABILITY,
+      scopeId: teamId,
+      status: 'disabled',
+    },
   })
-  return new Set(rows.map((row) => modelPairKey(row.provider, row.model)))
+  return new Set(rows.map((row) => {
+    const parsed = parseTeamModelAvailabilityRow(row)
+    return modelPairKey(parsed.provider, parsed.model)
+  }))
 }
 
 export const isModelPairDisabled = (

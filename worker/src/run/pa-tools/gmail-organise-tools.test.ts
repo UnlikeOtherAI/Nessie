@@ -42,10 +42,19 @@ const makeContext = (
       team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
       teamMember: { findUnique: async () => ({ id: TEAM }) },
       organizationMember: { findFirst: async () => ({ id: USER }) },
+      operationReceipt: {
+        findFirst: async (query: { where: Record<string, unknown> }) => {
+          if (query.where.scopeKind === 'gmail_mailbox_agent_access') return { scopeId: credential.id }
+          return null
+        },
+        findMany: async (query: { where: Record<string, unknown> }) => {
+          if (query.where.scopeKind === 'gmail_mailbox_agent_access') return [{ scopeId: credential.id }]
+          return []
+        },
+      },
       commsConnection: { findFirst: async (query: { where: Record<string, unknown> }) => {
         assert.deepEqual(query.where, { id: credential.id, organizationId: ORGANIZATION, teamId: TEAM,
-          ownerUserId: USER, provider: 'google', status: 'active',
-          mailboxAgentAccess: { some: { agentId: 'agent-1', ownerUserId: USER } } })
+          ownerUserId: USER, provider: 'google', status: 'active' })
         return { id: credential.id, ownerUserId: USER, disabledCapabilities: [],
           grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'] }
       } },
@@ -170,8 +179,8 @@ test('refuses a gmail.read-only connection and requests gmail.modify', async () 
   }
 
   assert.deepEqual(credentialQuery, {
+    id: { in: ['connection-1'] },
     organizationId: ORGANIZATION,
-    mailboxAgentAccess: { some: { agentId: 'agent-1', ownerUserId: USER } },
     ownerUserId: USER,
     provider: 'google',
     status: { not: 'disconnected' },

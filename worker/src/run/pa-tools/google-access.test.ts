@@ -131,9 +131,12 @@ const makeContext = (
         return { id: CARD_MESSAGE }
       },
     },
+    operationReceipt: {
+      findMany: async () => mailboxAgentAllowed ? connections.map((entry) => ({ scopeId: entry.id })) : [],
+      findFirst: async () => mailboxAgentAllowed && connections[0] ? { scopeId: connections[0].id } : null,
+    },
     commsConnection: {
-      findMany: async ({ where }: { where: { mailboxAgentAccess?: unknown } }) =>
-        where.mailboxAgentAccess && !mailboxAgentAllowed ? [] : connections,
+      findMany: async () => connections,
       findFirst: async () => connections[0] ?? null,
       findUnique: async ({ where }: { where: { id: string } }) => {
         const connection = connections.find((entry) => entry.id === where.id)

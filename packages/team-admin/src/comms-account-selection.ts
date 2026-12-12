@@ -5,6 +5,7 @@ import type { CommunicationsConnector, ConnectorConnectionContext } from '@nessi
 
 import { CommsCredentialCoordinatorError, loadSelectedCommsCredential } from './comms-credential-coordinator.js'
 import { approvedGoogleCapabilities } from './google-registration.js'
+import { allowedGmailConnectionIdsForAgent } from './mailbox-agent-access.js'
 
 /**
  * Which of a person's own provider accounts a call uses. Every agent tool, the
@@ -117,7 +118,7 @@ export type SelectUserGoogleConnectionInput = Pick<
  * all typed refusals, never a best guess.
  */
 export const selectOwnedCommsConnection = async (
-  prisma: Pick<PrismaClient, 'commsConnection'>,
+  prisma: Pick<PrismaClient, 'commsConnection'> & Partial<Pick<PrismaClient, 'operationReceipt'>>,
   input: {
     provider: 'google' | 'microsoft'
     gmailAgentId?: string
@@ -139,21 +140,31 @@ export const selectOwnedCommsConnection = async (
     status: { not: 'disconnected' },
     ...(input.connectionId ? { id: input.connectionId } : {}),
   } satisfies Prisma.CommsConnectionWhereInput
-  const connections = await prisma.commsConnection.findMany({
-    where: {
-      ...ownedAccount,
-      ...(input.gmailAgentId ? {
-        mailboxAgentAccess: { some: { agentId: input.gmailAgentId, ownerUserId: input.userId } },
-      } : {}),
-    },
-    orderBy: { updatedAt: 'desc' },
-    select: {
-      id: true,
-      status: true,
-      grantedScopes: true,
-      disabledCapabilities: true,
-    },
-  })
+  let allowedIds: string[] | null = null
+  if (input.gmailAgentId) {
+    if (!prisma.operationReceipt) {
+      throw new Error('operationReceipt delegate is required for agent mailbox access selection')
+    }
+    allowedIds = await allowedGmailConnectionIdsForAgent(prisma as PrismaClient, {
+      agentId: input.gmailAgentId,
+      ownerUserId: input.userId,
+    })
+  }
+  const connections = allowedIds && (allowedIds.length === 0 || (input.connectionId && !allowedIds.includes(input.connectionId)))
+    ? []
+    : await prisma.commsConnection.findMany({
+      where: {
+        ...ownedAccount,
+        ...(allowedIds && !input.connectionId ? { id: { in: allowedIds } } : {}),
+      },
+      orderBy: { updatedAt: 'desc' },
+      select: {
+        id: true,
+        status: true,
+        grantedScopes: true,
+        disabledCapabilities: true,
+      },
+    })
   if (connections.length === 0) {
     const needsAgentGrant = input.gmailAgentId && await prisma.commsConnection.findFirst({
       where: ownedAccount, select: { id: true },
@@ -190,7 +201,7 @@ export const selectOwnedCommsConnection = async (
 
 /** Google's selection: every required scope present, exactly as Google returned it. */
 export const selectUserGoogleConnection = async (
-  prisma: Pick<PrismaClient, 'commsConnection'>,
+  prisma: Pick<PrismaClient, 'commsConnection'> & Partial<Pick<PrismaClient, 'operationReceipt'>>,
   input: SelectUserGoogleConnectionInput,
 ): Promise<{ id: string }> => {
   // Before any account is read: a capability the operator has not approved

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import type { MailboxSignatureSetting, Prisma, PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE, writeAuditEntryInTransaction } from '@nessie/db'
 import {
   UpdateMailboxSignatureSettingsBodySchema,
   type AccountKind,
@@ -32,27 +32,69 @@ export class MailboxSignatureSettingsError extends Error {
   }
 }
 
+export type MailboxSignatureSettingRecord = {
+  enabled: boolean | null
+  agentIdentity: string
+  contactUserId: string | null
+  agentSubtitle: string | null
+  updatedById: string | null
+}
+
+export const parseMailboxSignatureSetting = (row: { payload: unknown } | null): MailboxSignatureSettingRecord | null => {
+  if (!row) return null
+  const p = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+    ? row.payload as Record<string, unknown>
+    : {}
+  return {
+    enabled: typeof p.enabled === 'boolean' ? p.enabled : null,
+    agentIdentity: p.agentIdentity === 'person' ? 'person' : 'agent',
+    contactUserId: typeof p.contactUserId === 'string' ? p.contactUserId : null,
+    agentSubtitle: typeof p.agentSubtitle === 'string' ? p.agentSubtitle : null,
+    updatedById: typeof p.updatedById === 'string' ? p.updatedById : null,
+  }
+}
+
 export const readMailboxSignatureSettings = async (
   db: Db, input: SignatureMailboxRef & { organizationId: string },
 ): Promise<MailboxSignatureSettings> => {
-  const row = await db.mailboxSignatureSetting.findUnique({
-    where: { mailboxKind_mailboxId: { mailboxKind: input.kind, mailboxId: input.mailboxId } },
+  const row = await db.operationReceipt.findUnique({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.MAILBOX_SIGNATURE_SETTING,
+        scopeId: input.kind,
+        operationKey: input.mailboxId,
+      },
+    },
+    select: { payload: true },
   })
-  return resolveSettings(db, input.organizationId, row)
+  return resolveSettings(db, input.organizationId, parseMailboxSignatureSetting(row))
 }
 
 const resolveSettings = async (db: Db, organizationId: string,
-  row: MailboxSignatureSetting | null,
+  row: MailboxSignatureSettingRecord | null,
 ): Promise<MailboxSignatureSettings & { source: 'company' | 'address' }> => {
-  const template = row?.enabled == null
-    ? await db.emailSignatureTemplate.findUnique({ where: { organizationId }, select: { applyToAll: true } })
+  const templateRow = row?.enabled == null
+    ? await db.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.EMAIL_SIGNATURE_TEMPLATE,
+          scopeId: 'org',
+          operationKey: organizationId,
+        },
+      },
+      select: { payload: true },
+    })
     : null
+  const tplPayload = templateRow?.payload && typeof templateRow.payload === 'object' && !Array.isArray(templateRow.payload)
+    ? templateRow.payload as { applyToAll?: unknown }
+    : null
+  const applyToAll = typeof tplPayload?.applyToAll === 'boolean' ? tplPayload.applyToAll : true
   return {
     source: row?.enabled == null ? 'company' : 'address',
     agentIdentity: row?.agentIdentity === 'person' ? 'person' : 'agent',
     agentSubtitle: row?.agentSubtitle ?? null,
     contactUserId: row?.contactUserId ?? null,
-    enabled: mailboxSignatureEnabled(row, template?.applyToAll ?? true),
+    enabled: mailboxSignatureEnabled(row, applyToAll),
   }
 }
 
@@ -66,19 +108,36 @@ export const writeMailboxSignatureSettings = async (
   if (write.contactUserId && !await tx.organizationMember.findFirst({ where: {
     organizationId: input.organizationId, userId: write.contactUserId, deactivatedAt: null,
   }, select: { userId: true } })) throw new MailboxSignatureSettingsError('CONTACT_NOT_MEMBER')
-  const data = {
-    ...(write.enabled === undefined ? {} : { enabled: write.enabled }),
-    ...(write.agentIdentity === undefined ? {} : { agentIdentity: write.agentIdentity }),
-    ...(write.contactUserId === undefined ? {} : { contactUserId: write.contactUserId }),
-    ...(write.agentSubtitle === undefined ? {} : { agentSubtitle: write.agentSubtitle?.trim() || null }),
+  const key = {
+    scopeKind: OPERATION_RECEIPT_SCOPE.MAILBOX_SIGNATURE_SETTING,
+    scopeId: input.kind,
+    operationKey: input.mailboxId,
+  }
+  const existingRow = await tx.operationReceipt.findUnique({
+    where: { scopeKind_scopeId_operationKey: key },
+    select: { payload: true },
+  })
+  const existing = parseMailboxSignatureSetting(existingRow)
+  const merged: MailboxSignatureSettingRecord = {
+    enabled: write.enabled === undefined ? (existing?.enabled ?? null) : write.enabled,
+    agentIdentity: write.agentIdentity === undefined ? (existing?.agentIdentity ?? 'agent') : write.agentIdentity,
+    contactUserId: write.contactUserId === undefined ? (existing?.contactUserId ?? null) : write.contactUserId,
+    agentSubtitle: write.agentSubtitle === undefined
+      ? (existing?.agentSubtitle ?? null)
+      : (write.agentSubtitle?.trim() || null),
     updatedById: input.userId,
   }
-  const saved = await tx.mailboxSignatureSetting.upsert({
-    where: { mailboxKind_mailboxId: { mailboxKind: input.kind, mailboxId: input.mailboxId } },
-    create: { ...data, mailboxId: input.mailboxId, mailboxKind: input.kind, organizationId: input.organizationId },
-    update: data,
+  await tx.operationReceipt.upsert({
+    where: { scopeKind_scopeId_operationKey: key },
+    create: {
+      ...key,
+      id: randomUUID(),
+      organizationId: input.organizationId,
+      payload: merged as unknown as Prisma.InputJsonValue,
+    },
+    update: { payload: merged as unknown as Prisma.InputJsonValue },
   })
-  const settings = await resolveSettings(tx, input.organizationId, saved)
+  const settings = await resolveSettings(tx, input.organizationId, merged)
   await writeAuditEntryInTransaction(tx, { organizationId: input.organizationId, teamId: input.teamId,
     actorType: 'user', actorId: input.userId, action: 'mail.signature.settings.updated',
     resourceType: input.kind === 'agent' ? 'agent_mailbox' : `${input.kind}_connection`,

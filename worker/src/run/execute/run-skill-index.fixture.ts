@@ -49,7 +49,7 @@ export const skillIndexFixture = (count = 1) => {
       return releases.find(release => release.id === where.id && release.skillId === where.skillId
         && release.revokedAt === null) ?? null
     } },
-    platformSkillVersion: { findMany: async () => { throw new Error('Document bodies were fetched') } },
+    platformSkillPage: { findMany: async () => { throw new Error('Document bodies were fetched') } },
   } as unknown as PrismaClient
   return { prisma, skills, releases, excluded, queries: () => queries,
     ids: skills.map(skill => skill.id),

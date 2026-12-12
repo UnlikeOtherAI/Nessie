@@ -47,8 +47,8 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
       await prisma.mailboxConnection.update({ where: { id: f.mailboxId }, data: { smtpPort: 465, smtpSecurity: 'tls' } })
       const encryptionKeyRing = 'isolated-outbox-mcp-encryption-root'
       const authSecret = 'isolated-outbox-mcp-authentication-secret'
-      await prisma.mailboxConnectionCredential.create({ data: { connectionId: f.mailboxId,
-        secretCiphertext: sealSecret(encryptionKeyRing, 'fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
+      await prisma.mailboxConnection.update({ where: { id: f.mailboxId }, data: {
+        credentialSecretCiphertext: sealSecret(encryptionKeyRing, 'fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
       } })
       const { projectId } = await prisma.team.findUniqueOrThrow({ where: { id: teamId } })
       await prisma.projectMember.create({ data: { projectId, userId: memberId } })

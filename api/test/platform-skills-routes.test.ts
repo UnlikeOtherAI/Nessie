@@ -78,7 +78,8 @@ dbTest('platform management denies every draft/history doorway without the live 
       payload: { revision: page.revision, body: '[Escape](../secret.md)' } })).statusCode, 400)
     await prisma.user.update({ where: { id: operatorId }, data: { superAdmin: false } })
     for (const request of doorways) assert.equal((await app.inject(request)).statusCode, 403, `revoked ${request.url}`)
-    assert.equal(await prisma.platformSkillVersion.count({ where: { pageId: page.id } }), 1, 'denied writes append no versions')
+    const retainedPage = await prisma.platformSkillPage.findUniqueOrThrow({ where: { id: page.id }, select: { versions: true } })
+    assert.equal(Array.isArray(retainedPage.versions) ? retainedPage.versions.length : 0, 1, 'denied writes append no versions')
   } finally {
     if (skillId) {
       await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: skillId } })

@@ -73,10 +73,12 @@ dbTest('literal discovery searches only pinned release metadata and recovers wit
       const name = index === 0 ? 'Browser navigation' : 'Customer help', body = `Frozen body ${index}`
       await prisma.platformSkill.create({ data: { id, slug: `catalogue-${id}`, name: 'Draft metadata',
         description: 'Draft instructions', categoryId: index === 3 ? otherCategoryId : categoryId } })
+      const versionId = randomUUID()
       const page = await prisma.platformSkillPage.create({ data: { skillId: id, kind: 'document',
-        title: 'SKILL.md', path: 'SKILL.md', status: 'published' } })
-      const version = await prisma.platformSkillVersion.create({ data: { pageId: page.id, versionNumber: 1,
-        body, authorId: 'catalogue-fixture', authorType: 'service' } })
+        title: 'SKILL.md', path: 'SKILL.md', status: 'published',
+        versions: [{ id: versionId, versionNumber: 1, body, authorId: 'catalogue-fixture',
+          authorType: 'service', changeComment: null, createdAt: new Date().toISOString() }] } })
+      const version = { id: versionId }
       const release = await prisma.platformSkillRelease.create({ data: { skillId: id, name,
         description: 'Use this guide for support desk setup.', category: 'Frozen category',
         documents: { 'SKILL.md': { pageId: page.id, versionId: version.id } } } })

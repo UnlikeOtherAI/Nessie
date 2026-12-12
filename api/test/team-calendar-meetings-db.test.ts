@@ -65,17 +65,13 @@ dbTest('a meeting is one event on the organiser\'s own calendar, with the guests
     for (const name of names) await prisma.teamMember.create({ data: { teamId: team.id, userId: users[name]!.id } })
 
     const connect = async (input: { name: (typeof names)[number]; provider: 'google' | 'microsoft'; scopes: string[]; token: string }) => {
-      const connection = await prisma.commsConnection.create({ data: {
+      return prisma.commsConnection.create({ data: {
         organizationId: org.id, teamId: team.id, ownerUserId: users[input.name]!.id, provider: input.provider,
         externalTenantId: 'tenant', externalUserId: `${input.name}@example.test`, grantedScopes: input.scopes,
+        credentialAccessTokenCiphertext: sealSecret(KEY_RING, input.token, AT_REST_SECRET_PURPOSE.commsCredential),
+        credentialExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        credentialScopeHash: computeScopeHash(input.scopes),
       } })
-      await prisma.commsConnectionCredential.create({ data: {
-        connectionId: connection.id,
-        accessTokenCiphertext: sealSecret(KEY_RING, input.token, AT_REST_SECRET_PURPOSE.commsCredential),
-        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-        scopeHash: computeScopeHash(input.scopes),
-      } })
-      return connection
     }
     await connect({ name: 'jana', provider: 'google', scopes: [GOOGLE_READ, GOOGLE_WRITE], token: 'token-jana' })
     await connect({ name: 'petr', provider: 'microsoft', scopes: ['User.Read', 'Calendars.ReadWrite'], token: 'token-petr' })

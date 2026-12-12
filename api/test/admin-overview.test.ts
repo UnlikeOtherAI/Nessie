@@ -199,7 +199,7 @@ const makePrisma = (reads: Reads): PrismaClient => {
         project: { organization: { externalOrgId } } }),
     },
     productTeamEnablement: { findMany: read('productTeamEnablement.findMany', []) },
-    teamInferenceModelAvailability: { findMany: read('teamInferenceModelAvailability.findMany', []) },
+    operationReceipt: { findMany: read('operationReceipt.findMany', []) },
   } as unknown as PrismaClient
 }
 
@@ -294,7 +294,7 @@ test('an owner gets every item that is theirs, and nothing shows a zero', async 
     assert.deepEqual(body.data.items, [{ count: 2, kind: 'accounts_need_attention', teamId }])
     assert.deepEqual(body.data.unavailable, [])
     for (const source of [
-      'agentTrigger.findMany', 'inferenceModel.findMany', 'teamInferenceModelAvailability.findMany',
+      'agentTrigger.findMany', 'inferenceModel.findMany', 'operationReceipt.findMany',
       'productTeamEnablement.findMany',
     ]) {
       assert.ok(reads.includes(source), source)

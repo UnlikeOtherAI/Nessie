@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { assertBundlePath, assertDocumentFilename } from './document-primitives.js'
+import { serializePlatformSkillVersions } from './platform-skill-read.js'
 import { validatePlatformSkillReferences } from './platform-skill-references.js'
 import { resolvePlatformSkillCategory } from './platform-skill-categories.js'
 import type { CatalogSourceSchema } from '@nessie/schemas'
@@ -50,14 +52,21 @@ export const ensureInitialPlatformSkills = async (
         }
         parentPageId = folderId
       }
+      const pageId = randomUUID()
       await tx.platformSkillPage.create({ data: {
+        id: pageId,
         skillId: skill.id, title: assertDocumentFilename(segments.at(-1)!), path, parentPageId,
-        kind: 'document', status: 'draft', versions: { create: {
-          body: document.body, versionNumber: 1, authorId: options.actorId ?? 'nessie-platform',
-            authorType: options.actorId ? 'user' : 'service',
+        kind: 'document', status: 'draft', versions: serializePlatformSkillVersions([{
+          id: randomUUID(),
+          pageId,
+          body: document.body,
+          versionNumber: 1,
+          authorId: options.actorId ?? 'nessie-platform',
+          authorType: options.actorId ? 'user' : 'service',
           changeComment: 'Initial platform guidance',
-        } },
-      }, include: { versions: true } })
+          createdAt: new Date(),
+        }]),
+      } })
     }
     await tx.catalogCurationAudit.create({
       data: {

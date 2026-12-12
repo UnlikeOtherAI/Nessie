@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { z } from 'zod'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PayrollDetailDecisionSchema, PayrollDetailRequestSchema } from '@nessie/schemas/finance-payroll-records'
@@ -14,10 +15,61 @@ import { conflict, missing, termRecord } from './records.js'
 
 const ownEmployee = (access: EmployeeAccess) => ({ book: access.scope, uoaSubject: access.uoaSubject })
 const staffRules = ['peopleView', 'peopleEdit'] as const
-const requestFields = { id: true, category: true, requestedAt: true, resolvedAt: true, decision: true,
-  correction: true, effectiveOn: true, declineReason: true } as const
-type RequestRow = Prisma.PayrollDetailRequestGetPayload<{ select: typeof requestFields }>
-const requestRecord = (row: RequestRow) => {
+type RequestRow = {
+  id: string
+  bookId: string
+  employeeId: string
+  requesterSubject: string
+  category: string
+  requestedAt: Date
+  resolvedAt: Date | null
+  resolvedBy: string | null
+  decision: string | null
+  correction: string
+  effectiveOn: Date | null
+  declineReason: string | null
+}
+const payrollRequestScopeId = (bookId: string, employeeId: string): string => `${bookId}:${employeeId}`
+const parsePayrollDetailRequest = (row: {
+  id: string | null
+  operationKey: string
+  scopeId: string
+  status: string | null
+  payload: unknown
+  createdAt: Date
+}): RequestRow => {
+  const p = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+    ? row.payload as Record<string, unknown>
+    : {}
+  const [scopeBookId = '', scopeEmployeeId = ''] = row.scopeId.split(':')
+  return {
+    id: row.id ?? row.operationKey,
+    bookId: typeof p.bookId === 'string' ? p.bookId : scopeBookId,
+    employeeId: typeof p.employeeId === 'string' ? p.employeeId : scopeEmployeeId,
+    requesterSubject: typeof p.requesterSubject === 'string' ? p.requesterSubject : '',
+    category: typeof p.category === 'string' ? p.category : '',
+    requestedAt: row.createdAt,
+    resolvedAt: typeof p.resolvedAt === 'string' ? new Date(p.resolvedAt) : null,
+    resolvedBy: typeof p.resolvedBy === 'string' ? p.resolvedBy : null,
+    decision: row.status ?? (typeof p.decision === 'string' ? p.decision : null),
+    correction: typeof p.correction === 'string' ? p.correction : '',
+    effectiveOn: typeof p.effectiveOn === 'string' ? new Date(p.effectiveOn) : null,
+    declineReason: typeof p.declineReason === 'string' ? p.declineReason : null,
+  }
+}
+const toPayrollDetailPayload = (row: Omit<RequestRow, 'id' | 'requestedAt'>): Prisma.InputJsonValue => ({
+  bookId: row.bookId,
+  employeeId: row.employeeId,
+  requesterSubject: row.requesterSubject,
+  category: row.category,
+  correction: row.correction,
+  effectiveOn: row.effectiveOn ? isoDay(row.effectiveOn) : null,
+  declineReason: row.declineReason,
+  resolvedAt: row.resolvedAt?.toISOString() ?? null,
+  resolvedBy: row.resolvedBy,
+  decision: row.decision,
+}) as unknown as Prisma.InputJsonValue
+const requestRecord = (row: Pick<RequestRow, 'id' | 'category' | 'requestedAt' | 'resolvedAt' | 'decision' | 'correction' | 'effectiveOn' | 'declineReason'>) => {
   const { id, category, requestedAt, resolvedAt, decision, correction, effectiveOn, declineReason } = row
   return { id, category, requestedAt: requestedAt.toISOString(),
     resolvedAt: resolvedAt?.toISOString() ?? null, decision,
@@ -37,12 +89,26 @@ export async function readOwnPayrollDetails(db: PrismaClient, access: EmployeeAc
         orderBy: [{ effectiveOn: 'desc' }, { revision: 'desc' }], take: 1, select: { details: true } } } },
       terms: { where: { supersededAt: null, effectiveOn: { lte: today } }, orderBy: { effectiveOn: 'desc' }, take: 1,
         include: { department: { select: { name: true } } } },
-      detailRequests: { where: { requesterSubject: access.uoaSubject }, orderBy: [{ requestedAt: 'desc' }, { id: 'desc' }],
-        select: requestFields },
     },
   })
+  const scopeIds = employees.map((e) => payrollRequestScopeId(e.bookId, e.id))
+  const rawRequests = scopeIds.length > 0
+    ? await db.operationReceipt.findMany({
+      where: { scopeKind: OPERATION_RECEIPT_SCOPE.PAYROLL_DETAIL_REQUEST, scopeId: { in: scopeIds } },
+      orderBy: [{ createdAt: 'desc' }, { operationKey: 'desc' }],
+    })
+    : []
+  const requestsByEmployee = new Map<string, RequestRow[]>()
+  for (const raw of rawRequests) {
+    const parsed = parsePayrollDetailRequest(raw)
+    if (parsed.requesterSubject !== access.uoaSubject) continue
+    const list = requestsByEmployee.get(parsed.employeeId) ?? []
+    list.push(parsed)
+    requestsByEmployee.set(parsed.employeeId, list)
+  }
   const employments = await Promise.all(employees.map(async employee => {
-    const { id, employeeNumber, employer, terms, detailRequests } = employee
+    const { id, employeeNumber, employer, terms } = employee
+    const detailRequests = requestsByEmployee.get(id) ?? []
     const payslipName = 'payslipName' in employee && typeof employee.payslipName === 'string' ? employee.payslipName : null
     const version = employer?.versions[0]
     const current = terms[0]
@@ -84,7 +150,10 @@ export async function requestPayrollDetails(db: PrismaClient, access: EmployeeAc
     if (!employee) return missing()
     const where = { bookId: employee.bookId, employeeId: employee.id,
       requesterSubject: access.uoaSubject, category: input.category }
-    const prior = await tx.payrollDetailRequest.findUnique({ where: { id: input.key } })
+    const priorReceipt = await tx.operationReceipt.findUnique({ where: { id: input.key } })
+    const prior = priorReceipt?.scopeKind === OPERATION_RECEIPT_SCOPE.PAYROLL_DETAIL_REQUEST
+      ? parsePayrollDetailRequest(priorReceipt)
+      : null
     if (prior) {
       const priorEffectiveOn = prior.effectiveOn ? isoDay(prior.effectiveOn) : undefined
       if (prior.bookId !== where.bookId || prior.employeeId !== where.employeeId ||
@@ -92,12 +161,36 @@ export async function requestPayrollDetails(db: PrismaClient, access: EmployeeAc
         prior.correction !== input.correction || priorEffectiveOn !== input.effectiveOn) return conflict()
       return { id: prior.id }
     }
-    const pending = await tx.payrollDetailRequest.findFirst({ where: { ...where, decision: null },
-      select: { id: true } })
+    const scopeId = payrollRequestScopeId(employee.bookId, employee.id)
+    const pendingRows = await tx.operationReceipt.findMany({
+      where: { scopeKind: OPERATION_RECEIPT_SCOPE.PAYROLL_DETAIL_REQUEST, scopeId, status: null },
+    })
+    const pending = pendingRows
+      .map(parsePayrollDetailRequest)
+      .find((r) => r.requesterSubject === access.uoaSubject && r.category === input.category)
     if (pending) return conflict()
-    const request = await tx.payrollDetailRequest.create({
-      data: { id: input.key, ...where, correction: input.correction,
-        effectiveOn: input.effectiveOn ? new Date(input.effectiveOn) : null }, select: { id: true } })
+    await tx.operationReceipt.create({
+      data: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.PAYROLL_DETAIL_REQUEST,
+        scopeId,
+        operationKey: input.key,
+        id: input.key,
+        status: null,
+        payload: toPayrollDetailPayload({
+          bookId: employee.bookId,
+          employeeId: employee.id,
+          requesterSubject: access.uoaSubject,
+          category: input.category,
+          correction: input.correction,
+          effectiveOn: input.effectiveOn ? new Date(input.effectiveOn) : null,
+          declineReason: null,
+          resolvedAt: null,
+          resolvedBy: null,
+          decision: null,
+        }),
+      },
+    })
+    const request = { id: input.key }
     await access.check(tx)
     if (!await payslipProof(tx, access)) return deny()
     return request
@@ -113,17 +206,22 @@ export async function payrollDetailInbox(db: PrismaClient, actor: AuthorizedActi
   const requests = await protectFinanceNativeAction(db, actor, staffRules.map(rule => payrollRules[rule]), async () => {
     const where = { ...scope, employeeId, subject: actor.actionContext.uoaIdentity?.subject ?? null, page }
     await requireUnrestrictedPayroll(db, scope, actorId)
-    return db.$queryRaw<Array<RequestRow & { employeeId: string; employeeNumber: string }>>`
-      SELECT r.id, r.category, r.requested_at AS "requestedAt", r.resolved_at AS "resolvedAt", r.decision,
-        r.correction, r.effective_on AS "effectiveOn", r.decline_reason AS "declineReason",
-        e.id AS "employeeId", e.employee_number AS "employeeNumber"
-      FROM payroll_detail_requests r
-      JOIN payroll_employees e ON e.id = r.employee_id AND e.book_id = r.book_id
-      JOIN payroll_books b ON b.id = r.book_id
-      WHERE b.organization_id = ${where.organizationId}::uuid AND b.team_id = ${where.teamId}::uuid
-        AND e.uoa_subject = r.requester_subject AND e.uoa_subject IS DISTINCT FROM ${where.subject}
-        AND (${where.employeeId ?? null}::uuid IS NULL AND r.decision IS NULL OR e.id = ${where.employeeId ?? null}::uuid)
-      ORDER BY (r.decision IS NULL) DESC, r.requested_at DESC, r.id DESC
+    return db.$queryRaw<Array<Pick<RequestRow, 'id' | 'category' | 'requestedAt' | 'resolvedAt' | 'decision' | 'correction' | 'effectiveOn' | 'declineReason'> & { employeeId: string; employeeNumber: string }>>`
+      SELECT r.id::text AS id, r.payload->>'category' AS category, r.created_at AS "requestedAt",
+        NULLIF(r.payload->>'resolvedAt', '')::timestamptz AS "resolvedAt",
+        r.status AS decision,
+        r.payload->>'correction' AS correction,
+        NULLIF(r.payload->>'effectiveOn', '')::date AS "effectiveOn",
+        r.payload->>'declineReason' AS "declineReason",
+        e.id::text AS "employeeId", e.employee_number AS "employeeNumber"
+      FROM operation_receipts r
+      JOIN payroll_employees e ON e.id = (r.payload->>'employeeId')::uuid AND e.book_id = (r.payload->>'bookId')::uuid
+      JOIN payroll_books b ON b.id = e.book_id
+      WHERE r.scope_kind = ${OPERATION_RECEIPT_SCOPE.PAYROLL_DETAIL_REQUEST}
+        AND b.organization_id = ${where.organizationId}::uuid AND b.team_id = ${where.teamId}::uuid
+        AND e.uoa_subject = r.payload->>'requesterSubject' AND e.uoa_subject IS DISTINCT FROM ${where.subject}
+        AND (${where.employeeId ?? null}::uuid IS NULL AND r.status IS NULL OR e.id = ${where.employeeId ?? null}::uuid)
+      ORDER BY (r.status IS NULL) DESC, r.created_at DESC, r.id DESC
       LIMIT 26 OFFSET ${(where.page - 1) * 25}`
   })
   await requireUnrestrictedPayroll(db, scope, actorId)
@@ -143,17 +241,33 @@ export function decidePayrollDetails(db: PrismaClient, actor: AuthorizedActionCo
       where: { id: employeeId }, select: { uoaSubject: true },
     })
     if (!employee.uoaSubject) return missing()
-    const request = await tx.payrollDetailRequest.findFirst({
-      where: { id: requestId, bookId: scope.bookId, employeeId, requesterSubject: employee.uoaSubject },
+    const receipt = await tx.operationReceipt.findUnique({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.PAYROLL_DETAIL_REQUEST,
+          scopeId: payrollRequestScopeId(scope.bookId, employeeId),
+          operationKey: requestId,
+        },
+      },
     })
-    if (!request) return missing()
+    const request = receipt ? parsePayrollDetailRequest(receipt) : null
+    if (!request || request.requesterSubject !== employee.uoaSubject) return missing()
     if (request.decision) {
       if (request.decision !== decision || request.declineReason !== declineReason) return conflict()
       return requestRecord(request)
     }
-    const updated = await tx.payrollDetailRequest.update({ where: { id: requestId },
-      data: { decision, declineReason, resolvedBy: scope.actorId, resolvedAt: new Date() }, select: requestFields })
-    return requestRecord(updated)
+    const next: RequestRow = { ...request, decision, declineReason, resolvedBy: scope.actorId, resolvedAt: new Date() }
+    const updated = await tx.operationReceipt.update({
+      where: {
+        scopeKind_scopeId_operationKey: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.PAYROLL_DETAIL_REQUEST,
+          scopeId: payrollRequestScopeId(scope.bookId, employeeId),
+          operationKey: requestId,
+        },
+      },
+      data: { status: decision, payload: toPayrollDetailPayload(next) },
+    })
+    return requestRecord(parsePayrollDetailRequest(updated))
   })
 }
 
@@ -166,14 +280,32 @@ export async function withdrawPayrollDetails(db: PrismaClient, access: EmployeeA
     await lockPayrollBook(tx, access.scope)
     await access.check(tx)
     if (!await payslipProof(tx, access)) return deny()
-    const request = await tx.payrollDetailRequest.findFirst({
-      where: { id: requestId, employeeId, requesterSubject: access.uoaSubject, employee: ownEmployee(access) },
+    const employee = await tx.payrollEmployee.findFirst({
+      where: { ...ownEmployee(access), id: employeeId },
+      select: { id: true, bookId: true },
     })
-    if (!request) return missing()
+    if (!employee) return missing()
+    const key = {
+      scopeKind: OPERATION_RECEIPT_SCOPE.PAYROLL_DETAIL_REQUEST,
+      scopeId: payrollRequestScopeId(employee.bookId, employee.id),
+      operationKey: requestId,
+    }
+    const receipt = await tx.operationReceipt.findUnique({ where: { scopeKind_scopeId_operationKey: key } })
+    const request = receipt ? parsePayrollDetailRequest(receipt) : null
+    if (!request || request.requesterSubject !== access.uoaSubject) return missing()
     if (request.decision) return request.decision === 'withdrawn' ? { id: requestId } : conflict()
-    await tx.payrollDetailRequest.update({ where: { id: requestId }, data: {
-      decision: 'withdrawn', resolvedBy: access.actor.actor.actorId, resolvedAt: new Date(),
-    } })
+    await tx.operationReceipt.update({
+      where: { scopeKind_scopeId_operationKey: key },
+      data: {
+        status: 'withdrawn',
+        payload: toPayrollDetailPayload({
+          ...request,
+          decision: 'withdrawn',
+          resolvedBy: access.actor.actor.actorId,
+          resolvedAt: new Date(),
+        }),
+      },
+    })
     await access.check(tx)
     if (!await payslipProof(tx, access)) return deny()
     return { id: requestId }

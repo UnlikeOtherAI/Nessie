@@ -319,7 +319,10 @@ runDatabaseTest('a campaign with no mailbox it may use waits for one', async () 
 
     // A mailbox with no stored password is one to reconnect, not one to dial.
     const noPassword = await fixture.campaign(people(2))
-    await fixture.prisma.mailboxConnectionCredential.delete({ where: { connectionId: fixture.mailboxId } })
+    await fixture.prisma.mailboxConnection.update({
+      where: { id: fixture.mailboxId },
+      data: { credentialSecretCiphertext: null, credentialKeyVersion: null },
+    })
     await fixture.send(noPassword, mailbox)
     assert.equal((await campaignOf(fixture, noPassword)).pauseReason, 'senderUnavailable')
     assert.equal(mailbox.state.sessions, 0)

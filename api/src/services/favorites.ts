@@ -1,4 +1,5 @@
-import { agentInTeamWhere, buildAgentVisibilityWhere } from '@nessie/db'
+import { randomUUID } from 'node:crypto'
+import { OPERATION_RECEIPT_SCOPE, agentInTeamWhere, buildAgentVisibilityWhere } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildAccessibleChannelWhere } from '@nessie/team-admin'
 
@@ -36,12 +37,31 @@ export class FavoriteServiceError extends Error {
   }
 }
 
-const favoriteWhere = (input: FavoriteInput): Prisma.FavoriteWhereInput => ({
-  organizationId: input.organizationId,
-  targetId: input.targetId,
-  targetType: input.targetType,
-  userId: input.userId,
+const favoriteScopeId = (organizationId: string, userId: string): string =>
+  `${organizationId}:${userId}`
+
+const favoriteOperationKey = (targetType: string, targetId: string): string =>
+  `${targetType}:${targetId}`
+
+const favoriteReceiptKey = (input: FavoriteInput) => ({
+  scopeKind: OPERATION_RECEIPT_SCOPE.FAVORITE,
+  scopeId: favoriteScopeId(input.organizationId, input.userId),
+  operationKey: favoriteOperationKey(input.targetType, input.targetId),
 })
+
+const parseFavoriteReceipt = (row: {
+  createdAt: Date
+  status: string | null
+  inputHash: string | null
+  operationKey: string
+}): FavoriteRow => {
+  const sep = row.operationKey.indexOf(':')
+  return {
+    createdAt: row.createdAt,
+    targetType: row.status ?? (sep >= 0 ? row.operationKey.slice(0, sep) : ''),
+    targetId: row.inputHash ?? (sep >= 0 ? row.operationKey.slice(sep + 1) : ''),
+  }
+}
 
 const mapFavoriteRecord = (favorite: FavoriteRow): FavoriteRecord => ({
   createdAt: favorite.createdAt.toISOString(),
@@ -83,11 +103,15 @@ export const listFavorites = async (
   prisma: PrismaClient,
   owner: FavoriteOwner,
 ): Promise<FavoriteRecord[]> => {
-  const rows = await prisma.favorite.findMany({
-    where: { organizationId: owner.organizationId, userId: owner.userId },
-    select: { targetType: true, targetId: true, createdAt: true },
+  const rawRows = await prisma.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.FAVORITE,
+      scopeId: favoriteScopeId(owner.organizationId, owner.userId),
+    },
+    select: { status: true, inputHash: true, operationKey: true, createdAt: true },
     orderBy: { createdAt: 'asc' },
   })
+  const rows = rawRows.map(parseFavoriteReceipt)
   const types = ['channel', 'agent', 'user'] as const
   const visible = new Map(await Promise.all(types.map(async type => {
     const ids = rows.filter(row => row.targetType === type).map(row => row.targetId)
@@ -104,26 +128,30 @@ export const setFavorite = async (
     throw new FavoriteServiceError(404, 'FAVORITE_TARGET_NOT_FOUND', 'Favorite target not found')
   }
 
-  await prisma.favorite.createMany({
+  const key = favoriteReceiptKey(input)
+  await prisma.operationReceipt.createMany({
     data: [{
+      ...key,
+      id: randomUUID(),
       organizationId: input.organizationId,
-      targetId: input.targetId,
-      targetType: input.targetType,
-      userId: input.userId,
+      status: input.targetType,
+      inputHash: input.targetId,
+      payload: { userId: input.userId },
     }],
     skipDuplicates: true,
   })
 
-  const favorite = await prisma.favorite.findFirstOrThrow({
-    where: favoriteWhere(input),
+  const favorite = await prisma.operationReceipt.findUniqueOrThrow({
+    where: { scopeKind_scopeId_operationKey: key },
     select: {
       createdAt: true,
-      targetId: true,
-      targetType: true,
+      status: true,
+      inputHash: true,
+      operationKey: true,
     },
   })
 
-  return mapFavoriteRecord(favorite)
+  return mapFavoriteRecord(parseFavoriteReceipt(favorite))
 }
 
 export const unsetFavorite = async (
@@ -131,7 +159,7 @@ export const unsetFavorite = async (
   input: FavoriteInput,
 ): Promise<void> => {
   if (!await canFavoriteTarget(prisma, input)) return
-  await prisma.favorite.deleteMany({
-    where: favoriteWhere(input),
+  await prisma.operationReceipt.deleteMany({
+    where: favoriteReceiptKey(input),
   })
 }

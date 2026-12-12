@@ -63,7 +63,7 @@ const fixture = (t: import('node:test').TestContext) => {
     scopedSetting: { findMany: async () => [{ key: LOCAL_INFERENCE_ENABLED_SETTING_KEY,
       scope: 'organization', value: enabled, locked: false, updatedAt: new Date() }] },
     inferenceModel: { findMany: async () => [] },
-    teamInferenceModelAvailability: { findMany: async () => [] },
+    operationReceipt: { findMany: async () => [] },
     run: { findFirst: async () => ({ id: runId, threadId: 'thread', triggerId: background ? 'schedule' : null,
       triggerMessageId: 'message', thread: { channel: { organizationId: org, systemChannelType: null,
         dmKey: privateAgentHomeKey({ organizationId: org, ownerUserId: owner, agentId }),

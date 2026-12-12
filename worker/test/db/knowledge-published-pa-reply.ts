@@ -35,9 +35,8 @@ export const replyFromPublishedDecision = async (
     prisma.mailboxConnection.create({ data: { organizationId: scope.organizationId,
       ownerUserId: scope.userId, createdByUserId: scope.userId, address, label: address, username: 'synthetic',
       imapHost: 'imap.example.test', imapPort: 993, imapSecurity: 'tls', smtpHost: 'smtp.example.test',
-      smtpPort: 465, smtpSecurity: 'tls', status: 'active', credential: { create: {
-        secretCiphertext: sealSecret(secret, 'synthetic-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
-      } } } })))
+      smtpPort: 465, smtpSecurity: 'tls', status: 'active',
+      credentialSecretCiphertext: sealSecret(secret, 'synthetic-password', AT_REST_SECRET_PURPOSE.mailboxCredential), } })))
   const [mailbox, sender] = accounts
   assert(mailbox && sender)
   await prisma.mailboxConnectionAgentAccess.create({ data: { organizationId: scope.organizationId,

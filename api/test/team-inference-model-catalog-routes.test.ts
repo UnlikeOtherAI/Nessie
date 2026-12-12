@@ -56,22 +56,24 @@ const makePrisma = () => {
         return where.id === 'team-1' ? { id: 'team-1' } : null
       },
     },
-    teamInferenceModelAvailability: {
-      findMany: async ({ where }: { where: { enabled?: boolean } }) =>
+    operationReceipt: {
+      findMany: async ({ where }: { where: { status?: string } }) =>
         [...decisions].flatMap(([key, enabled]) => {
-          if (where.enabled !== undefined && where.enabled !== enabled) return []
+          const status = enabled ? 'enabled' : 'disabled'
+          if (where.status !== undefined && where.status !== status) return []
           const [provider, model] = key.split('\u0000')
-          return [{ enabled, model, provider }]
+          return [{ operationKey: `${provider}\x1f${model}`, status, payload: { enabled, model, provider } }]
         }),
       upsert: async (input: Record<string, unknown>) => {
         upserts.push(input)
         const where = input.where as {
-          teamId_provider_model: { model: string; provider: string; teamId: string }
+          scopeKind_scopeId_operationKey: { operationKey: string }
         }
-        const update = input.update as { enabled: boolean }
+        const update = input.update as { status: string }
+        const [provider, ...modelParts] = where.scopeKind_scopeId_operationKey.operationKey.split('\x1f')
         decisions.set(
-          `${where.teamId_provider_model.provider}\u0000${where.teamId_provider_model.model}`,
-          update.enabled,
+          `${provider}\u0000${modelParts.join('\x1f')}`,
+          update.status === 'enabled',
         )
       },
     },

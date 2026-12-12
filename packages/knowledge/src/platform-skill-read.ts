@@ -1,5 +1,4 @@
-import type { Prisma, PrismaClient, PlatformSkill, PlatformSkillCategory, PlatformSkillPage,
-  PlatformSkillVersion } from '@prisma/client'
+import type { Prisma, PrismaClient, PlatformSkill, PlatformSkillCategory, PlatformSkillPage } from '@prisma/client'
 import { createHash } from 'node:crypto'
 import { ReadPlatformSkillSchema, PlatformSkillPageSchema, PlatformSkillSchema,
   PlatformSkillVersionSchema, type PublishedSkillSummary } from '@nessie/schemas'
@@ -48,16 +47,73 @@ export const platformSkillDetailRecord = async (db: PrismaClient | Prisma.Transa
   return { ...platformSkillRecord(row), currentDigest: digest, latestReview: review,
     endorsed: row.endorsedDigest === digest }
 }
-export const platformVersionRecord = (row: PlatformSkillVersion) => PlatformSkillVersionSchema.parse({
+export type PlatformSkillVersionRow = {
+  id: string
+  pageId: string
+  versionNumber: number
+  body: string
+  authorId: string
+  authorType: string
+  changeComment: string | null
+  createdAt: Date
+}
+
+export const parsePlatformSkillVersions = (
+  value: unknown,
+  fallbackPageId = '',
+): PlatformSkillVersionRow[] => {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+    .map((item) => ({
+      id: String(item.id),
+      pageId: typeof item.pageId === 'string' ? item.pageId : fallbackPageId,
+      versionNumber: typeof item.versionNumber === 'number' ? item.versionNumber : 1,
+      body: String(item.body ?? ''),
+      authorId: String(item.authorId ?? ''),
+      authorType: typeof item.authorType === 'string' ? item.authorType : 'user',
+      changeComment: typeof item.changeComment === 'string' ? item.changeComment : null,
+      createdAt: typeof item.createdAt === 'string' ? new Date(item.createdAt) : new Date(0),
+    }))
+    .sort((a, b) => b.versionNumber - a.versionNumber)
+}
+
+export const serializePlatformSkillVersions = (
+  versions: readonly PlatformSkillVersionRow[],
+): Prisma.InputJsonValue =>
+  [...versions]
+    .sort((a, b) => a.versionNumber - b.versionNumber)
+    .map((v) => ({
+      id: v.id,
+      pageId: v.pageId,
+      versionNumber: v.versionNumber,
+      body: v.body,
+      authorId: v.authorId,
+      authorType: v.authorType,
+      changeComment: v.changeComment,
+      createdAt: v.createdAt.toISOString(),
+    })) as unknown as Prisma.InputJsonValue
+
+export const platformVersionRecord = (row: PlatformSkillVersionRow) => PlatformSkillVersionSchema.parse({
   ...row, createdAt: row.createdAt.toISOString(),
 })
-export const platformPageRecord = (row: PlatformSkillPage & { versions: PlatformSkillVersion[] }) =>
-  PlatformSkillPageSchema.parse({ ...row,
-    latestVersion: row.versions[0] ? platformVersionRecord(row.versions[0]) : null,
-    publishedVersion: row.versions.find((version) => version.id === row.publishedVersionId)
-      ? platformVersionRecord(row.versions.find((version) => version.id === row.publishedVersionId)!) : null,
-    createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(),
+export const platformPageRecord = (
+  row: Omit<PlatformSkillPage, 'versions'> & { versions: unknown },
+  includeVersions = true,
+) => {
+  const versions = includeVersions ? parsePlatformSkillVersions(row.versions, row.id) : []
+  const latest = versions[0] ?? null
+  const published = row.publishedVersionId
+    ? versions.find((version) => version.id === row.publishedVersionId) ?? null
+    : null
+  return PlatformSkillPageSchema.parse({
+    ...row,
+    latestVersion: latest ? platformVersionRecord(latest) : null,
+    publishedVersion: published ? platformVersionRecord(published) : null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   })
+}
 
 export type PlatformSkillListInput = { cursor?: string; limit: number; category?: string; categoryId?: string;
   query?: string; status?: 'draft' | 'published'; allowedIds?: readonly string[];
@@ -145,10 +201,11 @@ export const readPublishedPlatformSkill = async (prisma: PrismaClient, raw: unkn
       throw new PlatformSkillError(404, 'Published reference revision not found in this skill')
     }
     const page = await tx.platformSkillPage.findFirst({
-      where: { id: doc.pageId, skillId: skill.id, kind: 'document', status: { not: 'archived' } }, select: { id: true },
+      where: { id: doc.pageId, skillId: skill.id, kind: 'document', status: { not: 'archived' } },
+      select: { id: true, versions: true },
     })
     if (!page) throw new PlatformSkillError(404, 'Skill reference was withdrawn')
-    const version = await tx.platformSkillVersion.findFirst({ where: { id: doc.versionId, pageId: page.id } })
+    const version = parsePlatformSkillVersions(page.versions, page.id).find((v) => v.id === doc.versionId)
     if (!version) throw new PlatformSkillError(404, 'Published document revision not found')
     return { skillId: skill.id, name: release.name, releaseId: release.id, path,
       source: platformSkillSource(release.source), classification: releaseClassification(release),
@@ -162,16 +219,23 @@ export const readPublishedPlatformSkill = async (prisma: PrismaClient, raw: unkn
 export const authorizePublishedPlatformSkillVersion = async (
   prisma: PrismaClient | Prisma.TransactionClient, source: { id: string; version: string; hash: string },
 ): Promise<void> => {
-  const row = await prisma.platformSkillVersion.findUnique({ where: { id: source.id },
-    include: { page: { include: { skill: true } } } })
-  const release = row && await prisma.platformSkillRelease.findFirst({
-    where: { id: source.version, skillId: row.page.skillId, revokedAt: null },
+  const release = await prisma.platformSkillRelease.findFirst({
+    where: { id: source.version, revokedAt: null },
+    include: { skill: true },
   })
-  if (!row || !release || !row.page.skill.publishedReleaseId || row.page.status === 'archived'
-    || !Object.values(releaseDocuments(release.documents))
-      .some((doc) => doc.pageId === row.pageId && doc.versionId === row.id)
+  const doc = release
+    ? Object.values(releaseDocuments(release.documents)).find((entry) => entry.versionId === source.id)
+    : undefined
+  const page = release && doc
+    ? await prisma.platformSkillPage.findFirst({
+      where: { id: doc.pageId, skillId: release.skillId, status: { not: 'archived' } },
+      select: { id: true, versions: true },
+    })
+    : null
+  const row = page ? parsePlatformSkillVersions(page.versions, page.id).find((v) => v.id === source.id) : null
+  if (!release || !release.skill.publishedReleaseId || !page || !row
     || createHash('sha256').update(row.body).digest('hex') !== source.hash) {
     throw new PlatformSkillError(403, 'An admitted platform skill revision was revoked')
   }
-  await assertPlatformSkillReleaseReview(prisma, row.page.skill.slug, release)
+  await assertPlatformSkillReleaseReview(prisma, release.skill.slug, release)
 }

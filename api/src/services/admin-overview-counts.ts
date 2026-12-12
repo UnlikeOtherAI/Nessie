@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { AdminOverviewItem, AgentTriggerRecord } from '@nessie/schemas'
 import { loadDisabledModelPairs, modelPairKey, organizationTeamsWhere } from '@nessie/team-admin'
 
@@ -169,19 +170,35 @@ export const teamModelsDisabledInUse = async (
   /** The selected team: only its own decisions and agents are counted. */
   teamId: string,
 ): Promise<Array<OverviewItem<'models_disabled_in_use'>>> => {
-  const decisions = await prisma.teamInferenceModelAvailability.findMany({
-    select: { model: true, provider: true, teamId: true },
-    where: { enabled: false, teamId, team: organizationTeamsWhere(organizationId) },
+  const team = await prisma.team.findFirst({
+    select: { id: true },
+    where: { id: teamId, ...organizationTeamsWhere(organizationId) },
   })
-  if (decisions.length === 0) return []
+  if (!team) return []
+  const rows = await prisma.operationReceipt.findMany({
+    select: { operationKey: true, payload: true, scopeId: true },
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.TEAM_INFERENCE_MODEL_AVAILABILITY,
+      scopeId: teamId,
+      status: 'disabled',
+    },
+  })
+  if (rows.length === 0) return []
   const organisationOff = await loadDisabledModelPairs(prisma, organizationId)
   const byTeam = new Map<string, Set<string>>()
-  for (const decision of decisions) {
-    const pair = modelPairKey(decision.provider, decision.model)
+  for (const row of rows) {
+    const payload = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+      ? row.payload as Record<string, unknown>
+      : {}
+    const [keyProvider, ...keyModelParts] = row.operationKey.split('\x1f')
+    const provider = typeof payload.provider === 'string' ? payload.provider : (keyProvider ?? '')
+    const model = typeof payload.model === 'string' ? payload.model : keyModelParts.join('\x1f')
+    if (!provider || !model) continue
+    const pair = modelPairKey(provider, model)
     if (organisationOff.has(pair)) continue
-    const pairs = byTeam.get(decision.teamId) ?? new Set<string>()
+    const pairs = byTeam.get(row.scopeId) ?? new Set<string>()
     pairs.add(pair)
-    byTeam.set(decision.teamId, pairs)
+    byTeam.set(row.scopeId, pairs)
   }
   const items: Array<OverviewItem<'models_disabled_in_use'>> = []
   for (const [teamId, pairs] of byTeam) {

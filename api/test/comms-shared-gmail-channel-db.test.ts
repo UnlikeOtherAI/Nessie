@@ -80,9 +80,9 @@ dbTest('a shared Gmail says when it needs its owner again; Disconnect unbinds th
       assert.equal(channel.streams[0]?.messages.length, 1)
       assert.ok(channel.activities.some(row => row.kind === 'endpoint_disconnected' && row.actorUserId === memberId))
       // The owner's own Google connection, its consent and credential are untouched.
-      const google = await prisma.commsConnection.findUniqueOrThrow({ where: { id }, include: { credential: true } })
+      const google = await prisma.commsConnection.findUniqueOrThrow({ where: { id } })
       assert.equal(google.status, 'active')
-      assert.ok(google.credential)
+      assert.ok(google.credentialAccessTokenCiphertext)
       const after = await recordFor(prisma, endpointId, memberId)
       assert.deepEqual([after.status, after.connection?.status, after.canReply], ['disconnected', 'disconnected', false])
 

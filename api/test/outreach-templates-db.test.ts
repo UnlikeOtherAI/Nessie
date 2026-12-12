@@ -67,8 +67,16 @@ dbTest('a submitted WhatsApp wording keeps sending while its edit is a new draft
   const f = await outreachWorld(t)
   const template = await created(f)
   const whatsapp = template.variants.find((variant) => variant.channel === 'whatsapp')!
-  await f.prisma.messageTemplateVariant.update({ where: { id: whatsapp.id }, data: { approvalState: 'approved',
-    providerTemplateId: 'sobota_zavreno_cs', submittedAt: new Date() } })
+  const currentTpl = await f.prisma.messageTemplate.findUniqueOrThrow({ where: { id: template.id }, select: { variants: true } })
+  const currentVariants = Array.isArray(currentTpl.variants) ? (currentTpl.variants as Array<Record<string, unknown>>) : []
+  await f.prisma.messageTemplate.update({
+    where: { id: template.id },
+    data: {
+      variants: currentVariants.map((v) => v.id === whatsapp.id
+        ? { ...v, approvalState: 'approved', providerTemplateId: 'sobota_zavreno_cs', submittedAt: new Date().toISOString() }
+        : v) as never,
+    },
+  })
   const put = async (input: Record<string, unknown>) => MessageTemplateSchema.parse((await f.send('PUT',
     `${ROOT}/templates/${template.id}/variants`, input)).json().data.template)
   const edited = await put({ body: 'Čau {{first_name}}, sobota zavřeno, sry 🙏', channel: 'whatsapp', language: 'cs' })
@@ -82,7 +90,8 @@ dbTest('a submitted WhatsApp wording keeps sending while its edit is a new draft
   // An SMS wording has no provider approval: it is always edited in place.
   const sms = await put({ body: 'Hej {{first_name}}, {{company}} zavřeno v sobotu', channel: 'sms', language: 'cs' })
   assert.deepEqual(variants(sms, 'sms').map((row) => row.slice(0, 2)), [['cs', 1]])
-  assert.equal(await f.prisma.messageTemplateVariant.count({ where: { templateId: template.id } }), 3)
+  const savedTpl1 = await f.prisma.messageTemplate.findUniqueOrThrow({ where: { id: template.id }, select: { variants: true } })
+  assert.equal(Array.isArray(savedTpl1.variants) ? savedTpl1.variants.length : 0, 3)
   // Its fields cannot be taken away while a wording names them.
   const narrowed = await f.send('PATCH', `${ROOT}/templates/${template.id}`, { mergeFields: [] })
   assert.deepEqual([narrowed.statusCode, narrowed.json().error.code], [400, 'OUTREACH_MERGE_FIELD_INVALID'])
@@ -107,7 +116,10 @@ dbTest('Translate variant writes another language from the template\'s own, fiel
   f.world.translator = null
   const off = await translate('sk')
   assert.deepEqual([off.statusCode, off.json().error.code], [409, 'OUTREACH_TRANSLATION_UNAVAILABLE'])
-  assert.equal(await f.prisma.messageTemplateVariant.count({ where: { templateId: template.id, channel: 'sms' } }), 2)
+  const savedTpl2 = await f.prisma.messageTemplate.findUniqueOrThrow({ where: { id: template.id }, select: { variants: true } })
+  const smsVariants = (Array.isArray(savedTpl2.variants) ? savedTpl2.variants : [])
+    .filter((v) => (v as { channel?: string }).channel === 'sms')
+  assert.equal(smsVariants.length, 2)
 })
 
 dbTest('a template batch is rendered with the CRM\'s values and priced per text', async (t) => {

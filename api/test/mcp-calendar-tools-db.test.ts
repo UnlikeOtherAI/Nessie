@@ -118,15 +118,12 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
   for (const name of names) await prisma.teamMember.create({ data: { teamId: team.id, userId: users[name]!.id } })
 
   const connect = async (name: (typeof names)[number], scopes: string[]) => {
-    const connection = await prisma.commsConnection.create({ data: {
+    await prisma.commsConnection.create({ data: {
       organizationId: org.id, teamId: team.id, ownerUserId: users[name]!.id, provider: 'google',
       externalTenantId: 'tenant', externalUserId: `${name}-google@example.test`, grantedScopes: scopes,
-    } })
-    await prisma.commsConnectionCredential.create({ data: {
-      connectionId: connection.id,
-      accessTokenCiphertext: sealSecret(KEY_RING, `token-${name}`, AT_REST_SECRET_PURPOSE.commsCredential),
-      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-      scopeHash: computeScopeHash(scopes),
+      credentialAccessTokenCiphertext: sealSecret(KEY_RING, `token-${name}`, AT_REST_SECRET_PURPOSE.commsCredential),
+      credentialExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      credentialScopeHash: computeScopeHash(scopes),
     } })
   }
   await connect('jana', [GOOGLE_READ, GOOGLE_WRITE])

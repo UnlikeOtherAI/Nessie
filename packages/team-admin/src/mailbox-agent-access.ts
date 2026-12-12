@@ -1,11 +1,42 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { GOOGLE_CAPABILITIES, capabilityIsGranted } from '@nessie/schemas/google-capabilities'
-import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { MailboxConnectionError } from './mailbox-connections.js'
+
+export const allowedGmailConnectionIdsForAgent = async (
+  db: PrismaClient | Prisma.TransactionClient,
+  input: { agentId: string; ownerUserId: string },
+): Promise<string[]> => {
+  const rows = await db.operationReceipt.findMany({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS,
+      operationKey: input.agentId,
+      inputHash: input.ownerUserId,
+    },
+    select: { scopeId: true },
+  })
+  return rows.map((row) => row.scopeId)
+}
+
+export const hasGmailMailboxAgentAccess = async (
+  db: PrismaClient | Prisma.TransactionClient,
+  input: { connectionId: string; agentId: string; ownerUserId?: string },
+): Promise<boolean> => {
+  const row = await db.operationReceipt.findFirst({
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS,
+      scopeId: input.connectionId,
+      operationKey: input.agentId,
+      ...(input.ownerUserId ? { inputHash: input.ownerUserId } : {}),
+    },
+    select: { scopeId: true },
+  })
+  return row !== null
+}
 
 /** A Google connection with an authorized Gmail capability can offer per-mailbox agent grants. */
 export const hasGmailMailboxScopes = (value: unknown): boolean => {
@@ -83,9 +114,14 @@ export const grantNewAssistantPrivateMailboxAccess = async (
     where: { organizationId: input.organizationId, provider: 'google', status: { not: 'disconnected' },
       transferredAt: null, ...(agent.ownerUserId ? { ownerUserId: agent.ownerUserId } : {}) },
   })
-  await tx.gmailMailboxAgentAccess.createMany({
-    data: google.filter((connection) => hasGmailMailboxScopes(connection.grantedScopes)).map((connection) =>
-      ({ agentId: input.agentId, connectionId: connection.id, ownerUserId: connection.ownerUserId })),
+  await tx.operationReceipt.createMany({
+    data: google.filter((connection) => hasGmailMailboxScopes(connection.grantedScopes)).map((connection) => ({
+      scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS,
+      scopeId: connection.id,
+      operationKey: input.agentId,
+      inputHash: connection.ownerUserId,
+      payload: {},
+    })),
     skipDuplicates: true,
   })
 }
@@ -129,9 +165,13 @@ export const grantOwnerAssistantMailboxAccess = async (
   const assistants = eligible.filter((agent) => !declined.has(agent.id))
   if (assistants.length === 0) return []
   if (input.source === 'gmail') {
-    await tx.gmailMailboxAgentAccess.createMany({
+    await tx.operationReceipt.createMany({
       data: assistants.map((agent) => ({
-        agentId: agent.id, connectionId: input.connectionId, ownerUserId: input.ownerUserId,
+        scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS,
+        scopeId: input.connectionId,
+        operationKey: agent.id,
+        inputHash: input.ownerUserId,
+        payload: {},
       })),
       skipDuplicates: true,
     })
@@ -207,9 +247,14 @@ export const setMailboxAgentAccess = async (
   }
   if (!input.allowed) {
     if (gmail) {
-      await tx.gmailMailboxAgentAccess.deleteMany({ where: {
-        connectionId: input.connectionId, agentId: input.agentId, ownerUserId: input.grantedByUserId,
-      } })
+      await tx.operationReceipt.deleteMany({
+        where: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS,
+          scopeId: input.connectionId,
+          operationKey: input.agentId,
+          inputHash: input.grantedByUserId,
+        },
+      })
       return
     }
     await tx.mailboxConnectionAgentAccess.deleteMany({
@@ -230,10 +275,15 @@ export const setMailboxAgentAccess = async (
   })
   if (!agent) throw new MailboxConnectionError('agent_not_found', 'That agent cannot use this mailbox.')
   if (gmail) {
-    const pair = { connectionId: input.connectionId, agentId: input.agentId }
-    await tx.gmailMailboxAgentAccess.upsert({
-      create: { ...pair, ownerUserId: input.grantedByUserId }, update: {},
-      where: { connectionId_agentId: pair },
+    const key = {
+      scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS,
+      scopeId: input.connectionId,
+      operationKey: input.agentId,
+    }
+    await tx.operationReceipt.upsert({
+      where: { scopeKind_scopeId_operationKey: key },
+      create: { ...key, inputHash: input.grantedByUserId, payload: {} },
+      update: {},
     })
     return
   }

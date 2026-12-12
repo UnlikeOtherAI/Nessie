@@ -94,15 +94,15 @@ test('surrounding whitespace on a stored selection does not smuggle a disabled p
 test('team decisions are scoped to one team and retain an explicit re-enable', async () => {
   const seen: unknown[] = []
   const prisma = {
-    teamInferenceModelAvailability: {
+    operationReceipt: {
       findMany: async (args: unknown) => {
         seen.push(args)
         const rows = [
-          { enabled: false, model: 'gpt-5-mini', provider: 'openai' },
-          { enabled: true, model: 'claude-sonnet', provider: 'anthropic' },
+          { operationKey: 'openai\x1fgpt-5-mini', status: 'disabled', payload: { enabled: false, model: 'gpt-5-mini', provider: 'openai' } },
+          { operationKey: 'anthropic\x1fclaude-sonnet', status: 'enabled', payload: { enabled: true, model: 'claude-sonnet', provider: 'anthropic' } },
         ]
-        const enabled = (args as { where: { enabled?: boolean } }).where.enabled
-        return enabled === undefined ? rows : rows.filter((row) => row.enabled === enabled)
+        const status = (args as { where: { status?: string } }).where.status
+        return status === undefined ? rows : rows.filter((row) => row.status === status)
       },
     },
   } as unknown as PrismaClient
@@ -115,12 +115,12 @@ test('team decisions are scoped to one team and retain an explicit re-enable', a
   assert.deepEqual([...disabled], [modelPairKey('openai', 'gpt-5-mini')])
   assert.deepEqual(
     (seen[0] as { where: unknown }).where,
-    { teamId: 'team-1' },
+    { scopeKind: 'team_inference_model_availability', scopeId: 'team-1' },
     'decisions never bleed across UOA-backed teams',
   )
   assert.deepEqual(
     (seen[1] as { where: unknown }).where,
-    { enabled: false, teamId: 'team-1' },
+    { scopeKind: 'team_inference_model_availability', scopeId: 'team-1', status: 'disabled' },
     'the picker and validator only load explicit team disables',
   )
 })

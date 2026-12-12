@@ -4,8 +4,8 @@ import { verifySmsWebhook } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
-import { checkPhoneTransferBinding, phoneTransferCallbackUrl, phoneTransferRemaining } from
-  '../services/voice/telephony/phone-transfer.js'
+import { checkPhoneTransferBinding, parsePhoneCallTransfer, phoneTransferCallbackUrl,
+  phoneTransferRemaining, updatePhoneTransfer } from '../services/voice/telephony/phone-transfer.js'
 import { reconcilePhoneTransfer, recordPhoneTransferStatus } from '../services/voice/telephony/phone-transfer-recovery.js'
 import { uoaVoiceBilling } from '../services/voice/telephony/uoa-voice-billing.js'
 import { twilioTransferVoice } from '../services/voice/telephony/twilio-call-wire.js'
@@ -43,10 +43,10 @@ export const registerPhoneTransferWebhooks = (app: FastifyInstance, deps: RouteD
           signature, authToken: sms.provider.config.webhookAuthToken })) {
           return sendApiError(reply, 403, 'SIGNATURE_INVALID', 'Invalid signature')
         }
-        const transfer = await deps.prisma.phoneCallTransfer.findUnique({ where: { id: query.data.transferId },
-          include: { call: true } })
-        if (!transfer || transfer.call.accountSid !== sms.provider.config.accountSid
-          || fields.AccountSid !== transfer.call.accountSid) return reply.type('text/xml').send(hangup)
+        const call = await deps.prisma.phoneCall.findUnique({ where: { transferId: query.data.transferId } })
+        const transfer = parsePhoneCallTransfer(call?.transfer)
+        if (!call || !transfer || call.accountSid !== sms.provider.config.accountSid
+          || fields.AccountSid !== call.accountSid) return reply.type('text/xml').send(hangup)
         try {
           if (route === 'transfer-status') {
             const event = statusFields.parse(fields)
@@ -58,8 +58,8 @@ export const registerPhoneTransferWebhooks = (app: FastifyInstance, deps: RouteD
             await reconcilePhoneTransfer(deps.prisma, sms, transfer.id).catch(() => undefined)
             return reply.type('text/xml').send('<Response/>')
           }
-          if (fields.CallSid !== transfer.call.providerCallSid || fields.From !== transfer.call.fromNumber
-            || fields.To !== transfer.call.toNumber) return reply.type('text/xml').send(hangup)
+          if (fields.CallSid !== call.providerCallSid || fields.From !== call.fromNumber
+            || fields.To !== call.toNumber) return reply.type('text/xml').send(hangup)
           if (route === 'transfer-complete') {
             // DialCallSid is merely a hint; recovery reads Twilio's parent-filtered child list.
             await reconcilePhoneTransfer(deps.prisma, sms, transfer.id).catch(() => undefined)
@@ -68,7 +68,7 @@ export const registerPhoneTransferWebhooks = (app: FastifyInstance, deps: RouteD
           if (!['redirecting', 'uncertain'].includes(transfer.state) || !transfer.reservationId || !transfer.grantId) {
             return reply.type('text/xml').send(hangup)
           }
-          await checkPhoneTransferBinding(deps.prisma, sms, transfer.call, transfer.toNumber)
+          await checkPhoneTransferBinding(deps.prisma, sms, call, transfer.toNumber)
           const billing = uoaVoiceBilling()
           const [grant, reservation] = await Promise.all([
             billing.grantRead({ product: 'nessie', grant_id: transfer.grantId }),
@@ -76,14 +76,16 @@ export const registerPhoneTransferWebhooks = (app: FastifyInstance, deps: RouteD
           ])
           const seconds = Math.min(transfer.maxDurationSeconds, phoneTransferRemaining(transfer.deadline))
           if (seconds < 5 || grant.state !== 'active' || grant.purpose !== 'human_transfer'
-            || grant.allocation_id !== transfer.call.allocationId || grant.delegate_id !== transfer.call.agentId
+            || grant.allocation_id !== call.allocationId || grant.delegate_id !== call.agentId
             || !grant.destinations.includes(transfer.toNumber) || reservation.state !== 'dispatching'
             || reservation.reservation_id !== transfer.reservationId || reservation.call_sid !== null) {
             return reply.type('text/xml').send(hangup)
           }
-          const claimed = await deps.prisma.phoneCallTransfer.updateMany({ where: { id: transfer.id,
-            state: { in: ['redirecting', 'uncertain'] }, providerCallSid: null }, data: { state: 'dialing' } })
-          if (!claimed.count) return reply.type('text/xml').send(hangup)
+          const claimed = await updatePhoneTransfer(deps.prisma, transfer.id, (cur) =>
+            (cur.state === 'redirecting' || cur.state === 'uncertain') && cur.providerCallSid === null
+              ? { ...cur, state: 'dialing' }
+              : null)
+          if (!claimed) return reply.type('text/xml').send(hangup)
           return reply.type('text/xml').send(twilioTransferVoice({ to: transfer.toNumber,
             callerId: transfer.fromNumber, maxDurationSeconds: seconds,
             statusUrl: phoneTransferCallbackUrl(sms.publicInboundUrl, 'transfer-status', transfer.id),

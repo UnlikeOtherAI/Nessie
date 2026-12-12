@@ -39,19 +39,19 @@ export const adoptClientsMailboxAsPrivate = async (
   const source = await prisma.mailboxConnection.findFirst({
     include: {
       commsEndpoint: { select: { grants: { select: { id: true }, where: { role: 'manager', userId: actor.userId } } } },
-      credential: { select: { keyVersion: true, secretCiphertext: true } },
     },
     where: {
       id: input.connectionId, organizationId: input.organizationId, clientsOnly: true, createdByUserId: actor.userId,
       ownerUserId: null, status: { not: 'disabled' }, teamId: actor.teamId,
     },
   })
-  if (!source?.credential || (source.commsEndpoint && source.commsEndpoint.grants.length === 0)) throw gone()
+  if (!source?.credentialSecretCiphertext || (source.commsEndpoint && source.commsEndpoint.grants.length === 0)) throw gone()
   if (!await isLiveCommsTeamMember(prisma, {
     organizationId: input.organizationId, teamId: actor.teamId,
     uoaTeamRoles: actor.sourceActor?.actionContext.uoaTeamRoles, userId: actor.userId,
   })) throw gone()
-  const { credential } = source
+  const secretCiphertext = source.credentialSecretCiphertext
+  const keyVersion = source.credentialKeyVersion ?? 'legacy'
   try {
     const created = await prisma.$transaction(async (tx) => {
       const connection = await tx.mailboxConnection.create({ data: {
@@ -68,10 +68,9 @@ export const adoptClientsMailboxAsPrivate = async (
         smtpHost: source.smtpHost, smtpPort: source.smtpPort, smtpSecurity: source.smtpSecurity,
         status: source.status, statusReason: source.statusReason,
         username: source.username,
-      } })
-      // The same sealed password: it is bound to its purpose, not to a row, and goes nowhere new.
-      await tx.mailboxConnectionCredential.create({ data: {
-        connectionId: connection.id, keyVersion: credential.keyVersion, secretCiphertext: credential.secretCiphertext,
+        // The same sealed password: it is bound to its purpose, not to a row, and goes nowhere new.
+        credentialKeyVersion: keyVersion,
+        credentialSecretCiphertext: secretCiphertext,
       } })
       const agentIds = await grantOwnerAssistantMailboxAccess(tx, {
         connectionId: connection.id, organizationId: input.organizationId, ownerUserId: actor.userId,
@@ -95,7 +94,7 @@ export const adoptableClientsMailbox = (prisma: PrismaClient, input: {
   select: { id: true },
   where: {
     address: input.address, organizationId: input.organizationId, clientsOnly: true, createdByUserId: input.userId,
-    ownerUserId: null, status: { not: 'disabled' }, teamId: input.teamId, credential: { isNot: null },
+    ownerUserId: null, status: { not: 'disabled' }, teamId: input.teamId, credentialSecretCiphertext: { not: null },
     OR: [{ commsEndpoint: null }, { commsEndpoint: { grants: { some: { role: 'manager', userId: input.userId } } } }],
   },
 })

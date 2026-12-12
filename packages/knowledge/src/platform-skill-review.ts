@@ -3,7 +3,7 @@ import {
   catalogContentDigest, presentCatalogContentReview, requestCatalogContentReview, requireCleanCatalogContentReview,
 } from '@nessie/runtime'
 import { CatalogSourceSchema, type AuthorizedActionContext, type CatalogContentSnapshot } from '@nessie/schemas'
-import { PlatformSkillError, releaseDocuments } from './platform-skill-read.js'
+import { PlatformSkillError, parsePlatformSkillVersions, releaseDocuments } from './platform-skill-read.js'
 import { validatePlatformSkillReferences } from './platform-skill-references.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
@@ -18,22 +18,34 @@ export const platformSkillSnapshot = (metadata: Metadata,
 export const draftPlatformSkillSnapshot = async (db: Db, skillId: string) => {
   const skill = await db.platformSkill.findUnique({ where: { id: skillId }, include: { category: true } })
   if (!skill) throw new PlatformSkillError(404, 'Skill not found')
-  const pages = await db.platformSkillPage.findMany({ where: { skillId, kind: 'document', status: { not: 'archived' } },
-    include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } }, orderBy: { path: 'asc' } })
+  const pages = await db.platformSkillPage.findMany({
+    where: { skillId, kind: 'document', status: { not: 'archived' } },
+    orderBy: { path: 'asc' },
+  })
   const snapshot = platformSkillSnapshot({ slug: skill.slug, name: skill.name, description: skill.description,
     category: skill.category.name, origin: skill.origin, source: skill.source },
-  pages.map(page => ({ path: page.path, body: page.versions[0]?.body ?? '' })))
+  pages.map(page => ({ path: page.path, body: parsePlatformSkillVersions(page.versions, page.id)[0]?.body ?? '' })))
   return { skill, pages, snapshot }
 }
 
 export const publishedPlatformSkillSnapshot = async (db: Db, slug: string, release: PlatformSkillRelease) => {
   const entries = Object.entries(releaseDocuments(release.documents))
-  const versions = await db.platformSkillVersion.findMany({ where: { id: { in: entries.map(([,
-    doc]) => doc.versionId) } } })
-  if (versions.length !== entries.length) throw new PlatformSkillError(409, 'Skill evidence is incomplete')
+  const pageIds = [...new Set(entries.map(([, doc]) => doc.pageId))]
+  const pages = pageIds.length > 0
+    ? await db.platformSkillPage.findMany({ where: { id: { in: pageIds } }, select: { id: true, versions: true } })
+    : []
+  const versionById = new Map<string, string>()
+  for (const page of pages) {
+    for (const version of parsePlatformSkillVersions(page.versions, page.id)) {
+      versionById.set(version.id, version.body)
+    }
+  }
+  if (entries.some(([, doc]) => !versionById.has(doc.versionId))) {
+    throw new PlatformSkillError(409, 'Skill evidence is incomplete')
+  }
   return platformSkillSnapshot({ slug, name: release.name, description: release.description,
     category: release.category, origin: release.origin, source: release.source },
-  entries.map(([path, doc]) => ({ path, body: versions.find(version => version.id === doc.versionId)!.body })))
+  entries.map(([path, doc]) => ({ path, body: versionById.get(doc.versionId)! })))
 }
 
 /** Legacy releases remain identifiable as unchecked. New releases must keep their exact evidence valid. */

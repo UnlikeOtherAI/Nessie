@@ -284,11 +284,17 @@ test('bound mail cards use the original UOA actor and recheck both membership an
   const db = {
     organization: { findUnique: async () => ({ externalOrgId: 'external-org' }) },
     $queryRaw: async () => [{ id: IDS.account }],
+    operationReceipt: { findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+      assert.equal(where.scopeKind, 'gmail_mailbox_agent_access')
+      assert.equal(where.scopeId, IDS.account)
+      assert.equal(where.operationKey, IDS.agent)
+      assert.equal(where.inputHash, IDS.user)
+      return grant ? { scopeId: IDS.account } : null
+    } },
     commsConnection: { findFirst: async ({ where }: { where: Record<string, unknown> }) => {
-      assert.deepEqual(where.mailboxAgentAccess, { some: { agentId: IDS.agent, ownerUserId: IDS.user } })
       assert.equal(where.ownerUserId, IDS.user)
       assert.equal(where.teamId, IDS.team)
-      return grant ? gmailConnection('gmail.compose') : null
+      return gmailConnection('gmail.compose')
     } },
   } as unknown as PrismaClient
   const input = { accountId: IDS.account, agentId: IDS.agent, effectiveUserId: IDS.user,

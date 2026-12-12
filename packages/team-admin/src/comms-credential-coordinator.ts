@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma, type CommsConnection, type PrismaClient } from '@prisma/client'
 import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import {
@@ -15,9 +15,19 @@ import {
 
 import { recordCommsConnectionHealth } from './connection-health.js'
 
-type ConnectionWithCredential = Prisma.CommsConnectionGetPayload<{
-  include: { credential: true }
-}>
+type ConnectionWithCredential = Pick<
+  CommsConnection,
+  | 'id'
+  | 'organizationId'
+  | 'ownerUserId'
+  | 'provider'
+  | 'externalTenantId'
+  | 'externalUserId'
+  | 'grantedScopes'
+  | 'credentialAccessTokenCiphertext'
+  | 'credentialRefreshTokenCiphertext'
+  | 'credentialExpiresAt'
+>
 
 export type CommsCredentialCoordinatorErrorCode =
   | 'CONNECTION_NOT_FOUND'
@@ -55,7 +65,7 @@ export const buildCommsConnectorContext = (
   connection: ConnectionWithCredential,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
 ): ConnectorConnectionContext => {
-  if (!connection.credential) {
+  if (!connection.credentialAccessTokenCiphertext) {
     throw new CommsCredentialCoordinatorError('CREDENTIAL_MISSING')
   }
   return {
@@ -68,17 +78,17 @@ export const buildCommsConnectorContext = (
     credential: {
       accessToken: openSecret(
         encryptionSecret,
-        connection.credential.accessTokenCiphertext,
+        connection.credentialAccessTokenCiphertext,
         AT_REST_SECRET_PURPOSE.commsCredential,
       ),
-      refreshToken: connection.credential.refreshTokenCiphertext
+      refreshToken: connection.credentialRefreshTokenCiphertext
         ? openSecret(
             encryptionSecret,
-            connection.credential.refreshTokenCiphertext,
+            connection.credentialRefreshTokenCiphertext,
             AT_REST_SECRET_PURPOSE.commsCredential,
           )
         : undefined,
-      expiresAt: connection.credential.expiresAt?.toISOString(),
+      expiresAt: connection.credentialExpiresAt?.toISOString(),
       scopes: toStringArray(connection.grantedScopes),
     },
   }
@@ -113,8 +123,8 @@ const persistedRefreshBundle = (
 type LoadedCredential = {
   context: ConnectorConnectionContext
   expiresAt: Date | null
-  /** The compare-and-swap token: the credential row as this reader saw it. */
-  seenAt: Date
+  /** The compare-and-swap token: the encrypted access token as this reader saw it. */
+  seenAccessTokenCiphertext: string
 }
 
 /**
@@ -127,7 +137,6 @@ const readConnectionCredential = async (
 ): Promise<LoadedCredential> => {
   const current = await prisma.commsConnection.findUnique({
     where: { id: input.connectionId },
-    include: { credential: true },
   })
   if (!current) {
     throw new CommsCredentialCoordinatorError('CONNECTION_NOT_FOUND')
@@ -135,18 +144,18 @@ const readConnectionCredential = async (
   if (current.status === 'needs_reauthorization') {
     throw new CommsCredentialCoordinatorError('NEEDS_REAUTHORIZATION')
   }
-  if (!current.credential) {
+  if (!current.credentialAccessTokenCiphertext) {
     throw new CommsCredentialCoordinatorError('CREDENTIAL_MISSING')
   }
   return {
     context: buildCommsConnectorContext(current, input.encryptionSecret),
-    expiresAt: current.credential.expiresAt,
-    seenAt: current.credential.updatedAt,
+    expiresAt: current.credentialExpiresAt,
+    seenAccessTokenCiphertext: current.credentialAccessTokenCiphertext,
   }
 }
 
 /**
- * Store a refreshed bundle only if nobody rotated the row since we read it.
+ * Store a refreshed bundle only if nobody rotated the credential since we read it.
  * Returns false when another refresher won; theirs is as valid as ours.
  */
 const storeRefreshedCredential = async (
@@ -155,39 +164,35 @@ const storeRefreshedCredential = async (
     connectionId: string
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
     refreshed: CredentialBundle
-    seenAt: Date
+    seenAccessTokenCiphertext: string
   },
-): Promise<boolean> =>
-  prisma.$transaction(async (tx) => {
-    const swapped = await tx.commsConnectionCredential.updateMany({
-      where: { connectionId: input.connectionId, updatedAt: input.seenAt },
-      data: {
-        accessTokenCiphertext: sealSecret(
+): Promise<boolean> => {
+  const swapped = await prisma.commsConnection.updateMany({
+    where: {
+      id: input.connectionId,
+      credentialAccessTokenCiphertext: input.seenAccessTokenCiphertext,
+    },
+    data: {
+      credentialAccessTokenCiphertext: sealSecret(
+        input.encryptionSecret,
+        input.refreshed.accessToken,
+        AT_REST_SECRET_PURPOSE.commsCredential,
+      ),
+      credentialRefreshTokenCiphertext: input.refreshed.refreshToken
+        ? sealSecret(
           input.encryptionSecret,
-          input.refreshed.accessToken,
+          input.refreshed.refreshToken,
           AT_REST_SECRET_PURPOSE.commsCredential,
-        ),
-        refreshTokenCiphertext: input.refreshed.refreshToken
-          ? sealSecret(
-            input.encryptionSecret,
-            input.refreshed.refreshToken,
-            AT_REST_SECRET_PURPOSE.commsCredential,
-          )
-          : null,
-        expiresAt: parseExpiry(input.refreshed.expiresAt),
-        keyVersion: toEncryptionKeyRing(input.encryptionSecret).activeVersion,
-        scopeHash: computeScopeHash(input.refreshed.scopes),
-      },
-    })
-    if (swapped.count === 0) return false
-    await tx.commsConnection.update({
-      where: { id: input.connectionId },
-      data: {
-        grantedScopes: input.refreshed.scopes as unknown as Prisma.InputJsonValue,
-      },
-    })
-    return true
+        )
+        : null,
+      credentialExpiresAt: parseExpiry(input.refreshed.expiresAt),
+      credentialKeyVersion: toEncryptionKeyRing(input.encryptionSecret).activeVersion,
+      credentialScopeHash: computeScopeHash(input.refreshed.scopes),
+      grantedScopes: input.refreshed.scopes as unknown as Prisma.InputJsonValue,
+    },
   })
+  return swapped.count > 0
+}
 
 /**
  * Rotate an expired access token.
@@ -242,7 +247,7 @@ const refreshSelectedConnection = async (
     connectionId: input.connectionId,
     encryptionSecret: input.encryptionSecret,
     refreshed,
-    seenAt: loaded.seenAt,
+    seenAccessTokenCiphertext: loaded.seenAccessTokenCiphertext,
   })
   if (stored) {
     return { ...loaded.context, credential: refreshed }
@@ -302,16 +307,15 @@ export const loadSelectedCommsCredential = async (
 ): Promise<ConnectorConnectionContext> => {
   const loaded = await prisma.commsConnection.findUnique({
     where: { id: input.connectionId },
-    include: { credential: true },
   })
   if (!loaded) {
     throw new CommsCredentialCoordinatorError('CONNECTION_NOT_FOUND')
   }
-  if (!loaded.credential) {
+  if (!loaded.credentialAccessTokenCiphertext) {
     throw new CommsCredentialCoordinatorError('CREDENTIAL_MISSING')
   }
   const now = input.now ?? new Date()
-  if (!isExpired(loaded.credential.expiresAt, now)) {
+  if (!isExpired(loaded.credentialExpiresAt, now)) {
     return buildCommsConnectorContext(loaded, input.encryptionSecret)
   }
   return refreshSelectedConnection(prisma, {

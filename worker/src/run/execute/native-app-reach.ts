@@ -3,6 +3,7 @@ import { type AuthorizedActionContext } from '@nessie/schemas'
 import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import {
+  allowedGmailConnectionIdsForAgent,
   CommsCredentialCoordinatorError, listReachableMailboxes, selectUserGoogleConnection, selectUserMicrosoftConnection,
 } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
@@ -40,16 +41,22 @@ export const hasNativeAppReach = async (prisma: PrismaClient, input: {
     const microsoftCapabilities = new Set(
       tools.flatMap(tool => tool.microsoftCapability ? [tool.microsoftCapability] : []),
     )
+    let allowedMailboxConnectionIds: string[] | null = null
     for (const capabilityId of microsoftCapabilities) {
       if (MICROSOFT_MAIL_CAPABILITIES.has(capabilityId)) {
+        allowedMailboxConnectionIds ??= await allowedGmailConnectionIdsForAgent(prisma, {
+          agentId: context.agent.id,
+          ownerUserId: userId,
+        })
+        if (allowedMailboxConnectionIds.length === 0) continue
         const connections = await prisma.commsConnection.findMany({
           where: {
+            id: { in: allowedMailboxConnectionIds },
             organizationId,
             ownerUserId: userId,
             teamId,
             provider: 'microsoft',
             status: 'active',
-            mailboxAgentAccess: { some: { agentId: context.agent.id, ownerUserId: userId } },
           },
           select: { disabledCapabilities: true, grantedScopes: true },
         })

@@ -85,8 +85,7 @@ const makePrisma = (options: {
       },
     },
     // No signature settings stored: these drafts carry none.
-    mailboxSignatureSetting: { findUnique: async () => null },
-    emailSignatureTemplate: { findUnique: async () => null },
+    operationReceipt: { findUnique: async () => null },
     commsConnection: {
       findFirst: async () => ({ externalUserId: 'me@example.com' }),
       findMany: async (query: { where: { id?: string } }) => options.retiredAtReservation && query.where.id
@@ -94,10 +93,13 @@ const makePrisma = (options: {
       findUnique: async () => ({
         id: CONN, organizationId: ORG, ownerUserId: USER, provider: 'google',
         externalTenantId: 'me@example.com', externalUserId: 'me@example.com',
-        grantedScopes: [SCOPE], credential: {
-          accessTokenCiphertext: sealSecret(ENCRYPTION_SECRET, 'access-token', 'comms.credential'),
-          refreshTokenCiphertext: null, expiresAt: new Date('2999-01-01T00:00:00.000Z'),
-        },
+        grantedScopes: [SCOPE],
+        credentialAccessTokenCiphertext: sealSecret(ENCRYPTION_SECRET, 'access-token', 'comms.credential'),
+        credentialRefreshTokenCiphertext: null,
+        credentialExpiresAt: new Date('2999-01-01T00:00:00.000Z'),
+        credentialKeyVersion: 'v1',
+        credentialScopeHash: 'scope-hash',
+        updatedAt: new Date(),
       }),
     },
   } as unknown as PrismaClient

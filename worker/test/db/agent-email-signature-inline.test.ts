@@ -35,11 +35,19 @@ const fixture = async (withBodyPicture = false) => {
   const logo = (await files.store({ organizationId: f.seed.org.id, uploaderId: f.seed.user.id,
     filename: 'logo.png', mime: 'image/png', body: Readable.from(PNG),
     scope: { teamId: f.seed.team.id, projectId: f.seed.project.id }, attribution })).attachment
-  await f.prisma.emailSignatureTemplate.create({ data: { organizationId: f.seed.org.id,
-    bodyMarkdown: `![Logo](/api/attachments/${logo.id})\n**{FULL_NAME}**` } })
+  await f.prisma.operationReceipt.create({ data: {
+    scopeKind: 'email_signature_template', scopeId: 'org', operationKey: f.seed.org.id,
+    organizationId: f.seed.org.id,
+    payload: { organizationId: f.seed.org.id, bodyMarkdown: `![Logo](/api/attachments/${logo.id})\n**{FULL_NAME}**`,
+      applyToAll: true, design: null, fields: [] },
+  } })
   await f.prisma.emailSignatureImage.create({ data: { organizationId: f.seed.org.id, attachmentId: logo.id } })
-  await f.prisma.mailboxSignatureSetting.create({ data: { organizationId: f.seed.org.id,
-    mailboxKind: 'agent', mailboxId: f.seed.mailbox.id, enabled: true } })
+  await f.prisma.operationReceipt.create({ data: {
+    scopeKind: 'mailbox_signature_setting', scopeId: 'agent', operationKey: f.seed.mailbox.id,
+    organizationId: f.seed.org.id,
+    payload: { organizationId: f.seed.org.id, mailboxKind: 'agent', mailboxId: f.seed.mailbox.id,
+      enabled: true, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null, updatedById: null },
+  } })
 
   let bodyPicture: { sourceId: string; renditionId: string } | undefined
   if (withBodyPicture) {
@@ -93,8 +101,8 @@ const fixture = async (withBodyPicture = false) => {
     dispatch: (id: string) => dispatchQueuedEmail({ prisma: f.prisma, files, config: mailbox.config, transport }, id),
     async cleanup() {
       await f.prisma.emailBodyImage.deleteMany({ where: { organizationId: f.seed.org.id } })
-      await f.prisma.emailSignatureTemplate.deleteMany({ where: { organizationId: f.seed.org.id } })
-      await f.prisma.mailboxSignatureSetting.deleteMany({ where: { mailboxId: f.seed.mailbox.id } })
+      await f.prisma.operationReceipt.deleteMany({ where: { scopeKind: 'email_signature_template', scopeId: 'org', operationKey: f.seed.org.id } })
+      await f.prisma.operationReceipt.deleteMany({ where: { scopeKind: 'mailbox_signature_setting', operationKey: f.seed.mailbox.id } })
       for (const row of await f.prisma.attachment.findMany({ where: { organizationId: f.seed.org.id } })) {
         await files.delete(row.id, f.seed.org.id, attribution)
       }

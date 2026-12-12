@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
 import { requireSubscriptionAdapter, subscriptionProviderDisplayName } from '@nessie/model-subscriptions'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
@@ -69,10 +70,16 @@ export const readCommsAccounts = async (
   })
   const selected = onlyId ? rows.filter((row) => row.connection.id === onlyId) : rows
   const googleIds = selected.filter((row) => row.connection.provider === 'google').map((row) => row.connection.id)
-  const grants = googleIds.length ? await prisma.gmailMailboxAgentAccess.groupBy({
-    by: ['connectionId'], where: { connectionId: { in: googleIds }, ownerUserId: viewer.userId }, _count: { _all: true },
+  const grants = googleIds.length ? await prisma.operationReceipt.groupBy({
+    by: ['scopeId'],
+    where: {
+      scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS,
+      scopeId: { in: googleIds },
+      inputHash: viewer.userId,
+    },
+    _count: { _all: true },
   }) : []
-  const grantCounts = new Map(grants.map((row) => [row.connectionId, row._count._all]))
+  const grantCounts = new Map(grants.map((row) => [row.scopeId, row._count._all]))
   return selected
     .map(({ connection }) => projectCommsAccount({
       mailboxAgentCount: grantCounts.get(connection.id) ?? 0,

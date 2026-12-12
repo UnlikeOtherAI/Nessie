@@ -80,16 +80,20 @@ export const linkThoughts = async (
 ): Promise<string> => {
   return withTransaction(pool, async (client) => {
     const result = await client.query(
-      `INSERT INTO thought_links (id, source_id, target_id, relation, metadata, created_at)
-       SELECT gen_random_uuid(), source.id, target.id, $3, $4, now()
+      `INSERT INTO operation_receipts (
+         scope_kind, scope_id, operation_key, id, input_hash, status, payload, created_at, updated_at
+       )
+       SELECT 'thought_link', source.id::text, target.id::text || ':' || $3::text,
+         gen_random_uuid(), target.id::text, $3::text,
+         jsonb_build_object('metadata', $4::jsonb), now(), now()
        FROM thoughts AS source
        CROSS JOIN thoughts AS target
-       WHERE source.id = $1
-         AND target.id = $2
+       WHERE source.id = $1::uuid
+         AND target.id = $2::uuid
          AND source.organization_id = $5::uuid
          AND target.organization_id = $5::uuid
-       ON CONFLICT (source_id, target_id, relation) DO NOTHING
-       RETURNING id`,
+       ON CONFLICT (scope_kind, scope_id, operation_key) DO NOTHING
+       RETURNING id::text AS id`,
       [
         input.sourceId,
         input.targetId,
@@ -223,13 +227,25 @@ export const forgetMessageThoughts = async (
   input: { messageId: string; organizationId: string },
   pool: Pool,
 ): Promise<number> => {
-  const result = await withTransaction(pool, async (client) =>
-    client.query(
+  const result = await withTransaction(pool, async (client) => {
+    const deleted = await client.query<{ id: string }>(
       `DELETE FROM thoughts
        WHERE organization_id = $1
-         AND metadata->>'source_message_id' = $2`,
+         AND metadata->>'source_message_id' = $2
+       RETURNING id::text AS id`,
       [input.organizationId, input.messageId],
-    ))
+    )
+    const ids = deleted.rows.map((r) => r.id)
+    if (ids.length > 0) {
+      await client.query(
+        `DELETE FROM operation_receipts
+         WHERE scope_kind = 'thought_link'
+           AND (scope_id = ANY($1::text[]) OR input_hash = ANY($1::text[]))`,
+        [ids],
+      )
+    }
+    return deleted
+  })
   return result.rowCount ?? 0
 }
 

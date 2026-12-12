@@ -44,7 +44,7 @@ try {
     assert.equal(release.review_id, null)
     assert.equal(release.endorsed, false)
     assert.deepEqual(release.documents, { 'SKILL.md': { pageId, versionId } })
-    assert.equal((await client.query('SELECT body FROM platform_skill_versions WHERE id=$1', [versionId])).rows[0].body, body)
+    assert.equal((await client.query(`SELECT v->>'body' AS body FROM platform_skill_pages p, jsonb_array_elements(p.versions) v WHERE v->>'id'=$1`, [versionId])).rows[0].body, body)
     assert.equal((await client.query('SELECT to_regclass($1) AS remaining', ['catalog_category_backfill'])).rows[0].remaining, null)
     console.log('Upgrade preserved every category byte, shared category IDs, publication and version content; no review was invented')
   } else throw new Error('Choose prepare or assert')

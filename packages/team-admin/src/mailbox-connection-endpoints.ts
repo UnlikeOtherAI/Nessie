@@ -36,11 +36,16 @@ export const mailboxEndpointsFor = async (
   connection: MailboxConnectionRow,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<MailboxEndpoints> => {
-  const credential = await prisma.mailboxConnectionCredential.findUnique({
-    select: { secretCiphertext: true },
-    where: { connectionId: connection.id },
-  })
-  if (!credential) throw new MailboxCredentialMissingError()
+  const fresh = typeof prisma.mailboxConnection?.findUnique === 'function'
+    ? await prisma.mailboxConnection.findUnique({
+      select: { credentialSecretCiphertext: true },
+      where: { id: connection.id },
+    })
+    : null
+  const secretCiphertext = fresh
+    ? fresh.credentialSecretCiphertext
+    : connection.credentialSecretCiphertext
+  if (!secretCiphertext) throw new MailboxCredentialMissingError()
   return {
     address: connection.address,
     imap: {
@@ -50,7 +55,7 @@ export const mailboxEndpointsFor = async (
     },
     password: openSecret(
       encryptionSecret,
-      credential.secretCiphertext,
+      secretCiphertext,
       AT_REST_SECRET_PURPOSE.mailboxCredential,
     ),
     smtp: {

@@ -44,10 +44,8 @@ async function pairedChannels(t: test.TestContext, f: MetaFixture, onClose: (clo
     organizationId, teamId, label: 'Partner mail', address, username: address, status: 'active',
     lastVerifiedAt: new Date(), imapHost: 'imap.example.test', imapPort: 993,
     smtpHost: 'smtp.example.test', smtpPort: 587,
-  } })
-  await prisma.mailboxConnectionCredential.create({ data: {
-    connectionId: mailbox.id, keyVersion: META_ENCRYPTION.activeVersion,
-    secretCiphertext: sealSecret(META_ENCRYPTION, 'fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
+    credentialKeyVersion: META_ENCRYPTION.activeVersion,
+    credentialSecretCiphertext: sealSecret(META_ENCRYPTION, 'fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
   } })
   let mailboxUnavailable = true
   t.mock.method(ImapSession, 'open', async () => {

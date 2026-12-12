@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { DEV_T3_CATALOG_ID, devThreadGrantees } from '@nessie/mcp-manage'
 import {
   consumeActorHumanAuthority,
@@ -298,8 +298,7 @@ export const readAccountAgentGrants = async (
   const subjectId = formatAccountId(target.kind, target.id)
   if (target.kind === 'comms') {
     const connection = await prisma.commsConnection.findFirst({
-      select: { provider: true, status: true, grantedScopes: true,
-        mailboxAgentAccess: { where: { ownerUserId: viewer.userId }, select: { agentId: true } } },
+      select: { provider: true, status: true, grantedScopes: true },
       where: {
         id: target.id, organizationId: viewer.organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId,
       },
@@ -324,7 +323,15 @@ export const readAccountAgentGrants = async (
     agents.push(...await prisma.agent.findMany({ where: {
       organizationId: viewer.organizationId, ...mailboxPersonalAssistantWhere(viewer.userId),
     }, select: grantAgentSelect, orderBy: { name: 'asc' } }))
-    const allowed = new Set(connection.mailboxAgentAccess.map((row) => row.agentId))
+    const accessRows = await prisma.operationReceipt.findMany({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS,
+        scopeId: target.id,
+        inputHash: viewer.userId,
+      },
+      select: { operationKey: true },
+    })
+    const allowed = new Set(accessRows.map((row) => row.operationKey))
     return {
       agents: agents.map((agent) => grant(agent, allowed.has(agent.id), gmailToolsState(agent))),
       canManage: connection.status !== 'disconnected',

@@ -16,8 +16,8 @@ test('first email sends once with owned bytes; the RFC reply returns to the same
   await withFixture(async (f) => {
     await enableCommsMonitor(f)
     await f.prisma.commsEndpoint.update({ where: { id: f.endpointId }, data: { status: 'active' } })
-    await f.prisma.mailboxConnectionCredential.create({ data: { connectionId: f.mailboxId,
-      secretCiphertext: sealSecret(encryptionSecret, 'fixture-only-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } })
+    await f.prisma.mailboxConnection.update({ where: { id: f.mailboxId }, data: {
+      credentialSecretCiphertext: sealSecret(encryptionSecret, 'fixture-only-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } })
     const file = await f.prisma.attachment.create({ data: { organizationId: f.organizationId,
       uploaderId: f.memberId, kind: 'file', mime: 'text/plain', filename: 'nabidka.txt', sizeBytes: 4n,
       storageKey: f.organizationId + '/' + randomUUID() } })

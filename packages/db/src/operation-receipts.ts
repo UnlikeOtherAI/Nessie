@@ -53,6 +53,17 @@ export const OPERATION_RECEIPT_SCOPE = {
   TEMPORARY_CONTEXT_SESSION: 'temporary_context_session',
   PRODUCT_WEBHOOK_SECRET: 'product_webhook_secret',
   USER_STATUS: 'user_status',
+  NEWSLETTER_SUBSCRIBER_EVENT: 'newsletter_subscriber_event',
+  PAYROLL_DETAIL_REQUEST: 'payroll_detail_request',
+  NEWSLETTER_ASSET: 'newsletter_asset',
+  THOUGHT_LINK: 'thought_link',
+  HUBSPOT_SYNC_LINK: 'hubspot_sync_link',
+  SMS_OPT_OUT: 'sms_opt_out',
+  MAILBOX_SIGNATURE_SETTING: 'mailbox_signature_setting',
+  TEAM_INFERENCE_MODEL_AVAILABILITY: 'team_inference_model_availability',
+  FAVORITE: 'favorite',
+  EMAIL_SIGNATURE_TEMPLATE: 'email_signature_template',
+  GMAIL_MAILBOX_AGENT_ACCESS: 'gmail_mailbox_agent_access',
 } as const
 
 export type OperationReceiptScope =

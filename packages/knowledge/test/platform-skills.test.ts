@@ -291,14 +291,18 @@ dbTest('initial provisioning creates unpublished bundles once and preserves edit
     await ensureInitialPlatformSkills(prisma, seeds)
     const skill = await prisma.platformSkill.findUniqueOrThrow({ where: { slug } }); skillId = skill.id
     await assert.rejects(readPublishedPlatformSkill(prisma, { skillId }), /Published skill not found/)
-    const version = await prisma.platformSkillVersion.findFirstOrThrow({ where: { page: { skillId } } })
-    assert.equal(version.authorType, 'service')
+    const pages = await prisma.platformSkillPage.findMany({ where: { skillId, kind: 'document' } })
+    const versions = pages.flatMap((page) => Array.isArray(page.versions) ? (page.versions as Array<{ authorType?: string }>) : [])
+    assert.ok(versions.length > 0)
+    assert.equal(versions[0]!.authorType, 'service')
     await prisma.platformSkill.update({ where: { id: skillId }, data: { name: 'Operator edit',
       publishedReleaseId: null } })
     await ensureInitialPlatformSkills(prisma, seeds)
     const retained = await prisma.platformSkill.findUniqueOrThrow({ where: { id: skillId } })
     assert.equal(retained.name, 'Operator edit'); assert.equal(retained.publishedReleaseId, null)
-    assert.equal(await prisma.platformSkillVersion.count({ where: { page: { skillId } } }), 2)
+    const retainedPages = await prisma.platformSkillPage.findMany({ where: { skillId, kind: 'document' } })
+    const retainedVersionCount = retainedPages.reduce((sum, page) => sum + (Array.isArray(page.versions) ? page.versions.length : 0), 0)
+    assert.equal(retainedVersionCount, 2)
   } finally {
     if (skillId) {
       await prisma.catalogCurationAudit.deleteMany({ where: { subjectKind: 'platform_skill', subjectId: skillId } })

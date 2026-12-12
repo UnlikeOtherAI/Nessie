@@ -150,10 +150,10 @@ databaseTest('shared incoming actions wake each granted agent once and recheck r
   ] } as CommunicationsConnector))
   const native = await prisma.commsConnection.create({ data: { organizationId: org.id, teamId: team.id,
     ownerUserId: user.id, provider: 'google', externalUserId: user.email, externalTenantId: 'mail-test',
-    grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'], credential: { create: {
-      accessTokenCiphertext: sealSecret(secret, 'synthetic-provider-token', 'comms.credential'),
-      scopeHash: 'mail-test', keyVersion: 'legacy-inline',
-    } } } })
+    grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
+    credentialAccessTokenCiphertext: sealSecret(secret, 'synthetic-provider-token', 'comms.credential'),
+    credentialScopeHash: 'mail-test', credentialKeyVersion: 'legacy-inline',
+  } })
   const pa = await prisma.agent.create({ data: { organizationId: org.id, name: 'Personal Assistant',
     agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user',
     surfacePolicy: 'dm_only' } })
@@ -162,8 +162,12 @@ databaseTest('shared incoming actions wake each granted agent once and recheck r
   const ref = { accountId: native.id, accountKind: 'provider' }
   const ungranted = await dispatchMailTool('email_account_actions_read', ref, context, 'read incoming actions')
   assert.deepEqual(JSON.parse(ungranted!.output).agents, [])
-  await prisma.gmailMailboxAgentAccess.create({ data: {
-    connectionId: native.id, agentId: pa.id, ownerUserId: user.id,
+  await prisma.operationReceipt.create({ data: {
+    scopeKind: 'gmail_mailbox_agent_access',
+    scopeId: native.id,
+    operationKey: pa.id,
+    inputHash: user.id,
+    payload: {},
   } })
   const read = await dispatchMailTool('email_account_actions_read', ref, context, 'read incoming actions')
   assert.equal(read?.success, true, read?.output)

@@ -1,4 +1,4 @@
-import type { MessageTemplateVariant, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { serializeOutreachRenderings } from '@nessie/db'
 import {
   mergeOutreachText,
@@ -10,6 +10,7 @@ import {
 import { OutreachError, type OutreachDb, type OutreachScope } from './errors.js'
 import { loadOutreachBatch, lockOutreachBatch, type OutreachBatchRow } from './rows.js'
 import { readOutreachSettings } from './settings.js'
+import { parseMessageTemplateVariants, type MessageTemplateVariantRow } from './templates.js'
 
 /**
  * The text each language is sent, made once per language before anybody
@@ -36,20 +37,22 @@ type Wording = { subject: string | null; body: string; variantId: string | null;
 /** The newest revision of each language of a template on a channel; WhatsApp sends only an approved one. */
 export const outreachTemplateVariants = async (
   db: OutreachDb, templateId: string, channel: OutreachChannel,
-): Promise<Map<string, MessageTemplateVariant>> => {
-  const rows = await db.messageTemplateVariant.findMany({ where: { channel, templateId,
-    ...(channel === 'whatsapp' ? { approvalState: 'approved' } : {}) }, orderBy: { revision: 'desc' } })
-  const newest = new Map<string, MessageTemplateVariant>()
+): Promise<Map<string, MessageTemplateVariantRow>> => {
+  const template = await db.messageTemplate.findUnique({ where: { id: templateId }, select: { variants: true } })
+  const rows = parseMessageTemplateVariants(template?.variants, templateId)
+    .filter((row) => row.channel === channel && (channel !== 'whatsapp' || row.approvalState === 'approved'))
+    .sort((a, b) => b.revision - a.revision)
+  const newest = new Map<string, MessageTemplateVariantRow>()
   for (const row of rows) if (!newest.has(row.language)) newest.set(row.language, row)
   return newest
 }
 
-const variantFor = (variants: Map<string, MessageTemplateVariant>, language: string): MessageTemplateVariant | null =>
+const variantFor = (variants: Map<string, MessageTemplateVariantRow>, language: string): MessageTemplateVariantRow | null =>
   variants.get(language) ?? [...variants.values()].find((variant) => sameLanguage(variant.language, language)) ?? null
 
 /** Where a language's text comes from before any translation: its own variant, or the source. */
 export const outreachSourceWording = (batch: OutreachBatchRow, language: string,
-  variants: Map<string, MessageTemplateVariant> | null): Wording | null => {
+  variants: Map<string, MessageTemplateVariantRow> | null): Wording | null => {
   if (!variants) {
     return { body: batch.body, fromLanguage: batch.sourceLanguage, subject: batch.subject, variantId: null }
   }
@@ -151,10 +154,12 @@ export const prepareOutreachRenderings = async (
 /** The languages of a batch's current renderings that were translated rather than written. */
 export const outreachTranslatedLanguages = async (db: OutreachDb, batch: OutreachBatchRow): Promise<string[]> => {
   const current = batch.renderings.filter((row) => row.translatedFromRevision === batch.revision)
-  const variantIds = current.flatMap((row) => row.variantId ? [row.variantId] : [])
-  const variants = variantIds.length === 0 ? [] : await db.messageTemplateVariant.findMany({
-    where: { id: { in: variantIds } }, select: { id: true, language: true } })
-  const languageOf = new Map(variants.map((variant) => [variant.id, variant.language]))
+  const variantIds = new Set(current.flatMap((row) => row.variantId ? [row.variantId] : []))
+  const template = batch.templateId && variantIds.size > 0
+    ? await db.messageTemplate.findUnique({ where: { id: batch.templateId }, select: { variants: true } })
+    : null
+  const variants = template ? parseMessageTemplateVariants(template.variants, batch.templateId!) : []
+  const languageOf = new Map(variants.filter((v) => variantIds.has(v.id)).map((variant) => [variant.id, variant.language]))
   return current.filter((row) => !sameLanguage(row.language,
     row.variantId ? languageOf.get(row.variantId) ?? row.language : batch.sourceLanguage)).map((row) => row.language)
 }
@@ -166,9 +171,9 @@ export const outreachWhatsAppRenderingsCurrent = async (
   if (batch.channel !== 'whatsapp') return true
   const renderings = batch.renderings.filter((row) => row.translatedFromRevision === batch.revision)
   const ids = renderings.flatMap((row) => row.variantId ? [row.variantId] : [])
-  if (ids.length !== renderings.length) return false
-  const variants = await db.messageTemplateVariant.findMany({ where: { id: { in: ids } },
-    select: { id: true, templateId: true, approvalState: true, providerTemplateId: true, body: true, subject: true } })
+  if (ids.length !== renderings.length || !batch.templateId) return false
+  const template = await db.messageTemplate.findUnique({ where: { id: batch.templateId }, select: { variants: true } })
+  const variants = template ? parseMessageTemplateVariants(template.variants, batch.templateId) : []
   return renderings.every((rendering) => variants.some((variant) => variant.id === rendering.variantId
     && variant.templateId === batch.templateId && variant.approvalState === 'approved'
     && Boolean(variant.providerTemplateId) && variant.body === rendering.body && variant.subject === rendering.subject))

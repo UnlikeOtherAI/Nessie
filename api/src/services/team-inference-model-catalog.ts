@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { AgentModelOption } from '@nessie/schemas'
 import { hostingRegionOf, isHostingRegionAllowed } from '@nessie/schemas'
 import type { AuthorizedActionContext, PaginationDirection, PaginationMeta } from '@nessie/schemas'
@@ -23,6 +25,7 @@ import {
   isModelPairDisabled,
   loadDisabledModelPairs,
   loadTeamModelAvailabilityDecisions,
+  teamModelAvailabilityOperationKey,
 } from '@nessie/team-admin'
 
 export type TeamModelCatalogInput = DeploymentModelCatalogSource & {
@@ -198,22 +201,30 @@ const writeTeamDecisions = async (
   await prisma.$transaction(async (transaction) => {
     const tx = transaction as unknown as PrismaClient
     for (const option of options) {
-      await tx.teamInferenceModelAvailability.upsert({
+      const key = {
+        scopeKind: OPERATION_RECEIPT_SCOPE.TEAM_INFERENCE_MODEL_AVAILABILITY,
+        scopeId: teamId,
+        operationKey: teamModelAvailabilityOperationKey(option.provider, option.model),
+      }
+      const status = enabled ? 'enabled' : 'disabled'
+      const payload = {
+        provider: option.provider,
+        model: option.model,
+        enabled,
+        createdByActorId: actorContext.actor.actorId,
+        updatedByActorId: actorContext.actor.actorId,
+      }
+      await tx.operationReceipt.upsert({
+        where: { scopeKind_scopeId_operationKey: key },
         create: {
-          createdByActorId: actorContext.actor.actorId,
-          enabled,
-          model: option.model,
-          provider: option.provider,
-          teamId,
-          updatedByActorId: actorContext.actor.actorId,
+          ...key,
+          id: randomUUID(),
+          status,
+          payload,
         },
-        update: { enabled, updatedByActorId: actorContext.actor.actorId },
-        where: {
-          teamId_provider_model: {
-            model: option.model,
-            provider: option.provider,
-            teamId,
-          },
+        update: {
+          status,
+          payload,
         },
       })
     }

@@ -1,4 +1,6 @@
-import { Prisma, type NewsletterAsset, type PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 
 import type { NewsletterDb } from './newsletter-campaign-view.js'
 import type { NewsletterScope } from './newsletter-errors.js'
@@ -123,12 +125,54 @@ export const listNewsletterPictures = async (
     .map((page) => ({ addedAt: page.createdAt, id: page.id, name: page.title }))
 }
 
-export const findNewsletterAsset = (
+export type NewsletterAssetRecord = {
+  id: string
+  organizationId: string
+  teamId: string
+  attachmentId: string
+  mime: string
+  sourceKey: string
+  createdAt: Date
+}
+
+const parseNewsletterAsset = (row: {
+  id: string | null
+  organizationId: string | null
+  scopeId: string
+  operationKey: string
+  payload: unknown
+  createdAt: Date
+}): NewsletterAssetRecord => {
+  const p = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+    ? row.payload as Record<string, unknown>
+    : {}
+  return {
+    id: row.id ?? '',
+    organizationId: row.organizationId ?? '',
+    teamId: row.scopeId,
+    attachmentId: typeof p.attachmentId === 'string' ? p.attachmentId : '',
+    mime: typeof p.mime === 'string' ? p.mime : '',
+    sourceKey: row.operationKey,
+    createdAt: row.createdAt,
+  }
+}
+
+export const findNewsletterAsset = async (
   db: NewsletterDb,
   scope: Pick<NewsletterScope, 'teamId'>,
   sourceKey: string,
-): Promise<NewsletterAsset | null> =>
-  db.newsletterAsset.findUnique({ where: { teamId_sourceKey: { sourceKey, teamId: scope.teamId } } })
+): Promise<NewsletterAssetRecord | null> => {
+  const row = await db.operationReceipt.findUnique({
+    where: {
+      scopeKind_scopeId_operationKey: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_ASSET,
+        scopeId: scope.teamId,
+        operationKey: sourceKey,
+      },
+    },
+  })
+  return row ? parseNewsletterAsset(row) : null
+}
 
 /**
  * Records a copy as the one that stands for its source. Two sends admitted at
@@ -138,9 +182,19 @@ export const findNewsletterAsset = (
 export const keepNewsletterAsset = async (
   prisma: PrismaClient,
   input: { attachmentId: string; mime: string; organizationId: string; sourceKey: string; teamId: string },
-): Promise<{ asset: NewsletterAsset; kept: boolean }> => {
+): Promise<{ asset: NewsletterAssetRecord; kept: boolean }> => {
   try {
-    return { asset: await prisma.newsletterAsset.create({ data: input }), kept: true }
+    const row = await prisma.operationReceipt.create({
+      data: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.NEWSLETTER_ASSET,
+        scopeId: input.teamId,
+        operationKey: input.sourceKey,
+        id: randomUUID(),
+        organizationId: input.organizationId,
+        payload: { attachmentId: input.attachmentId, mime: input.mime },
+      },
+    })
+    return { asset: parseNewsletterAsset(row), kept: true }
   } catch (error) {
     if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error
     const asset = await findNewsletterAsset(prisma, input, input.sourceKey)
@@ -150,5 +204,7 @@ export const keepNewsletterAsset = async (
 }
 
 /** The copy a public address names, whatever team it is: the signed token is the authority. */
-export const readNewsletterAsset = (db: NewsletterDb, id: string): Promise<NewsletterAsset | null> =>
-  db.newsletterAsset.findUnique({ where: { id } })
+export const readNewsletterAsset = async (db: NewsletterDb, id: string): Promise<NewsletterAssetRecord | null> => {
+  const row = await db.operationReceipt.findUnique({ where: { id } })
+  return row && row.scopeKind === OPERATION_RECEIPT_SCOPE.NEWSLETTER_ASSET ? parseNewsletterAsset(row) : null
+}

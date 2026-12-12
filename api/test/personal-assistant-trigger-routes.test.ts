@@ -89,7 +89,13 @@ runDatabaseTest('mail readers expose live and removed history only to their curr
     organizationId, teamId: team.id, ownerUserId: owner.id, provider: 'google',
     externalTenantId: 'google', externalUserId: `${randomUUID()}@example.test`, status: 'active',
     grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-    mailboxAgentAccess: { create: { agentId: pa.agentId, ownerUserId: owner.id } },
+  } })
+  await prisma.operationReceipt.create({ data: {
+    scopeKind: 'gmail_mailbox_agent_access',
+    scopeId: provider.id,
+    operationKey: pa.agentId,
+    inputHash: owner.id,
+    payload: {},
   } })
   const providerRule = await prisma.agentTrigger.create({ data: {
     agentId: pa.agentId, type: 'event', name: 'Private provider rule', targetChannelId: pa.channelId,

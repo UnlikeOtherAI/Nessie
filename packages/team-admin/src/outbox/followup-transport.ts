@@ -1,3 +1,4 @@
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import { humanMayDispatchReply } from '../comms-human-reply.js'
 import type { OutboxItem, Prisma } from '@prisma/client'
@@ -116,9 +117,21 @@ export async function checkOutboxReply(tx: Prisma.TransactionClient, input: {
     listId: null, teamId: input.teamId })).size) {
     throw new OutboxError('OUTBOX_RECIPIENTS_INVALID', 'An email recipient has unsubscribed or bounced')
   }
-  if (input.channel === 'sms' && await tx.smsOptOut.count({ where: { address: input.primary, optedOut: true,
-    number: { allocations: { some: { endpointId: input.endpointId, endedAt: null } } } } })) {
-    throw new OutboxError('OUTBOX_RECIPIENTS_INVALID', 'This number opted out of text messages')
+  if (input.channel === 'sms') {
+    const activeAllocations = await tx.smsAllocation.findMany({
+      where: { endpointId: input.endpointId, endedAt: null },
+      select: { numberId: true },
+    })
+    if (activeAllocations.length > 0 && await tx.operationReceipt.count({
+      where: {
+        scopeKind: OPERATION_RECEIPT_SCOPE.SMS_OPT_OUT,
+        scopeId: { in: activeAllocations.map((allocation) => allocation.numberId) },
+        operationKey: input.primary,
+        status: 'opted_out',
+      },
+    })) {
+      throw new OutboxError('OUTBOX_RECIPIENTS_INVALID', 'This number opted out of text messages')
+    }
   }
 }
 

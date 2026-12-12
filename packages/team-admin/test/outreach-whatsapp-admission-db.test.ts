@@ -16,21 +16,29 @@ const reviewedWhatsApp = async (t: TestContext) => {
     externalAccountId: randomUUID() } })
   await f.prisma.commsEndpointGrant.create({ data: { endpointId: endpoint.id, userId: f.user.id,
     grantedByUserId: f.user.id, role: 'manager' } })
+  const variantId = randomUUID()
+  const now = new Date().toISOString()
+  const initialVariant = {
+    id: variantId, channel: 'whatsapp', language: 'en', revision: 1,
+    body: 'Hi {{first_name}}, your table is ready.', subject: null, approvalState: 'approved',
+    providerTemplateId: 'business/template-v1', providerCategory: 'utility', providerStatusNote: null,
+    providerCheckedAt: null, parameterOrder: ['first_name'], createdAt: now, updatedAt: now,
+  }
   const template = await f.prisma.messageTemplate.create({ data: { organizationId: f.organization.id,
     teamId: f.team.id, name: 'Table ready', nameKey: 'table ready', purpose: 'service', defaultLanguage: 'en',
-    mergeFields: [], variants: { create: { channel: 'whatsapp', language: 'en', revision: 1,
-      body: 'Hi {{first_name}}, your table is ready.', approvalState: 'approved',
-      providerTemplateId: 'business/template-v1', providerCategory: 'utility', parameterOrder: ['first_name'] } } },
-  include: { variants: true } })
+    mergeFields: [], variants: [initialVariant] } })
   const batch = await f.readyBatch({ endpointId: endpoint.id, templateId: template.id, body: undefined,
     audience: { kind: 'addresses', items: [{ to: '+447700900001', name: 'Eva' }] } })
   await prepareOutreachRenderings(f.prisma, f.scope, batch.id, {})
-  return { ...f, batch, template, variant: template.variants[0]! }
+  return { ...f, batch, template, variant: initialVariant }
 }
 
 dbTest('a reviewed WhatsApp revision paused by the provider cannot be admitted', async (t) => {
   const f = await reviewedWhatsApp(t)
-  await f.prisma.messageTemplateVariant.update({ where: { id: f.variant.id }, data: { approvalState: 'paused' } })
+  await f.prisma.messageTemplate.update({
+    where: { id: f.template.id },
+    data: { variants: [{ ...f.variant, approvalState: 'paused' }] },
+  })
   const batch = await loadOutreachBatch(f.prisma, f.scope, f.batch.id)
   assert.equal(await outreachWhatsAppRenderingsCurrent(f.prisma, batch), false)
   await assert.rejects(admitOutreachBatch(f.prisma, f.scope, { actorContext: f.actorContext,
@@ -41,9 +49,17 @@ dbTest('a reviewed WhatsApp revision paused by the provider cannot be admitted',
 
 dbTest('a newer approved WhatsApp revision never replaces the exact wording already reviewed', async (t) => {
   const f = await reviewedWhatsApp(t)
-  await f.prisma.messageTemplateVariant.create({ data: { templateId: f.template.id, channel: 'whatsapp',
-    language: 'en', revision: 2, body: 'Different new wording', approvalState: 'approved',
-    providerTemplateId: 'business/template-v2', providerCategory: 'utility', parameterOrder: [] } })
+  const now = new Date().toISOString()
+  await f.prisma.messageTemplate.update({
+    where: { id: f.template.id },
+    data: { variants: [
+      f.variant,
+      { id: randomUUID(), channel: 'whatsapp', language: 'en', revision: 2, body: 'Different new wording',
+        subject: null, approvalState: 'approved', providerTemplateId: 'business/template-v2',
+        providerCategory: 'utility', providerStatusNote: null, providerCheckedAt: null,
+        parameterOrder: [], createdAt: now, updatedAt: now },
+    ] },
+  })
   const batch = await loadOutreachBatch(f.prisma, f.scope, f.batch.id)
   assert.equal(await outreachWhatsAppRenderingsCurrent(f.prisma, batch), true)
   await admitOutreachBatch(f.prisma, f.scope, { actorContext: f.actorContext, batchId: batch.id,

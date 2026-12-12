@@ -13,7 +13,7 @@ const readOwnerGoogle = async (db: Db, actor: AuthorizedActionContext, id: strin
   if (!actor.tenant.teamId || !await canShareMailboxInTeam(db, actor)) throw new MailboxShareError('SOURCE_UNAVAILABLE')
   const row = await db.commsConnection.findFirst({ where: {
     id, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId, ownerUserId: actor.actor.actorId,
-    provider: 'google', status: 'active', transferredAt: null, providerAccountId: { not: null }, credential: { isNot: null },
+    provider: 'google', status: 'active', transferredAt: null, providerAccountId: { not: null }, credentialAccessTokenCiphertext: { not: null },
   }, select: { id: true, externalUserId: true, teamId: true, providerAccountId: true, authorizationRevision: true,
     grantedScopes: true, disabledCapabilities: true, mailAutomationSettings: true,
     sharedClientsEndpoint: { select: { id: true } } } })

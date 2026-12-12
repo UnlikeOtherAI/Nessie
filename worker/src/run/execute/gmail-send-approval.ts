@@ -1,6 +1,7 @@
 import {
   GmailDraftError,
   fingerprintDraft,
+  hasGmailMailboxAgentAccess,
   readDraftForUser,
   verifyToolApprovalProof,
 } from '@nessie/team-admin'
@@ -213,8 +214,9 @@ export const hasConsumedGmailSendApproval = async (
   const run = await context.prisma.run.findUnique({ where: { id: context.run.id },
     select: { continuationOfRunId: true } })
   if (run?.continuationOfRunId !== row.runId) return false
-  return Boolean(await context.prisma.gmailMailboxAgentAccess.findFirst({
-    where: { connectionId: input.connectionId, agentId: context.agentId, ownerUserId },
-    select: { agentId: true },
-  }))
+  return hasGmailMailboxAgentAccess(context.prisma, {
+    connectionId: input.connectionId,
+    agentId: context.agentId,
+    ownerUserId,
+  })
 }

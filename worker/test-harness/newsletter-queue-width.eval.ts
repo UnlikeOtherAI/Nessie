@@ -37,9 +37,9 @@ test('concurrent public signups each receive their own confirmation', { timeout:
   })
 
   const mailbox = await f.mailbox()
-  await f.prisma.mailboxConnectionCredential.create({ data: {
-    connectionId: mailbox.id, keyVersion: 'ci-test',
-    secretCiphertext: sealSecret(NEWSLETTER_ENCRYPTION, 'synthetic-fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
+  await f.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: {
+    credentialKeyVersion: 'ci-test',
+    credentialSecretCiphertext: sealSecret(NEWSLETTER_ENCRYPTION, 'synthetic-fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
   } })
   const postalAddress = '1 Roast Street\nBrno'
   await f.prisma.newsletterSettings.upsert({ where: { teamId: f.seed.teamA }, update: { postalAddress },

@@ -1,6 +1,6 @@
 import { Prisma, type CommsProvider, type PrismaClient } from '@prisma/client'
 import { resolveConnector } from '@nessie/comms-connect'
-import { enqueueQueueJob } from '@nessie/db'
+import { OPERATION_RECEIPT_SCOPE, enqueueQueueJob } from '@nessie/db'
 import {
   COMMS_SYNC_INCREMENTAL_TOPIC,
   COMMS_SYNC_INITIAL_TOPIC,
@@ -142,7 +142,6 @@ export const disconnectOwnedCommsConnection = async (
   options: { onProviderRevokeError?: (error: unknown) => void } = {},
 ): Promise<{ connectionId: string; provider: CommsProvider }> => {
   const connection = await prisma.commsConnection.findFirst({
-    include: { credential: true },
     where: { id: input.connectionId, ...ownedWhere(input) },
   })
   if (!connection) {
@@ -157,30 +156,40 @@ export const disconnectOwnedCommsConnection = async (
     }
     await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${connection.id}::uuid FOR UPDATE`
     const current = await tx.commsConnection.findFirst({
-      where: { id: input.connectionId, ...ownedWhere(input) }, include: { credential: true },
+      where: { id: input.connectionId, ...ownedWhere(input) },
     })
     if (!current) throw new CommsConnectionManagementError('CONNECTION_NOT_FOUND')
     const sharedGoogleGrant = current.provider === 'google' && Boolean(await tx.commsConnection.count({ where: {
-      id: { not: current.id }, provider: 'google', status: { not: 'disconnected' }, credential: { isNot: null },
+      id: { not: current.id }, provider: 'google', status: { not: 'disconnected' },
+      credentialAccessTokenCiphertext: { not: null },
       OR: [{ externalUserId: { equals: current.externalUserId, mode: 'insensitive' } },
         ...(current.providerAccountId ? [{ providerAccountId: current.providerAccountId }] : [])],
     } }))
-    if (current.credential && !sharedGoogleGrant) {
+    if (current.credentialAccessTokenCiphertext && !sharedGoogleGrant) {
       try {
         await resolveConnector(current.provider).disconnect(buildCommsConnectorContext(current, input.encryptionSecret))
       } catch (error) {
         options.onProviderRevokeError?.(error)
       }
     }
+    await tx.operationReceipt.deleteMany({
+      where: { scopeKind: OPERATION_RECEIPT_SCOPE.GMAIL_MAILBOX_AGENT_ACCESS, scopeId: current.id },
+    })
+    await deleteProgramMailboxGrants(tx, { commsConnectionId: current.id })
     await tx.commsConnection.update({
       where: { id: current.id },
-      data: { pendingTransfer: Prisma.DbNull, pendingTransferExpiresAt: null },
+      data: {
+        pendingTransfer: Prisma.DbNull,
+        pendingTransferExpiresAt: null,
+        credentialAccessTokenCiphertext: null,
+        credentialRefreshTokenCiphertext: null,
+        credentialExpiresAt: null,
+        credentialKeyVersion: null,
+        credentialScopeHash: null,
+        status: 'disconnected',
+        authorizationRevision: { increment: 1 },
+      },
     })
-    await tx.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: current.id } })
-    await deleteProgramMailboxGrants(tx, { commsConnectionId: current.id })
-    await tx.commsConnectionCredential.deleteMany({ where: { connectionId: current.id } })
-    await tx.commsConnection.update({ data: { status: 'disconnected', authorizationRevision: { increment: 1 } },
-      where: { id: current.id } })
   }, { timeout: 30_000 })
   return { connectionId: connection.id, provider: connection.provider }
 }

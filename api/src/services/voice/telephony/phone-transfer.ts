@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { PhoneCall, PhoneCallTransfer, PrismaClient } from '@prisma/client'
+import { Prisma, type PhoneCall, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { BILLING_VOICE_PATHS } from '@unlikeotherai/billing-statement-protocol'
 import { z } from 'zod'
@@ -9,6 +9,107 @@ import { createUoaBillingClient, createUoaBillingSubjectBody } from '../../uoa-b
 import { phoneBillingGrant, PhoneBillingOperation } from './phone-paid-admission.js'
 import { uoaVoiceBilling, VoiceGrantSchema } from './uoa-voice-billing.js'
 import { PHONE_CALL_MAX_SECONDS } from './phone-voice-grants.js'
+
+export type PhoneCallTransferRow = {
+  id: string
+  callId: string
+  requestedBySubject: string
+  fromNumber: string
+  toNumber: string
+  deadline: Date
+  maxDurationSeconds: number
+  fingerprint: string
+  state: string
+  grantId: string | null
+  reservationId: string | null
+  reservationRequest: Prisma.JsonValue | null
+  providerCallSid: string | null
+  providerStatus: string | null
+  lastProviderSequence: number
+  billingState: string
+  durationSeconds: number | null
+  consumedCredits: Prisma.Decimal | null
+  grantRevokedAt: Date | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export const parsePhoneCallTransfer = (value: unknown): PhoneCallTransferRow | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const p = value as Record<string, unknown>
+  if (typeof p.id !== 'string' || typeof p.callId !== 'string') return null
+  return {
+    id: p.id,
+    callId: p.callId,
+    requestedBySubject: String(p.requestedBySubject ?? ''),
+    fromNumber: String(p.fromNumber ?? ''),
+    toNumber: String(p.toNumber ?? ''),
+    deadline: typeof p.deadline === 'string' ? new Date(p.deadline) : new Date(0),
+    maxDurationSeconds: typeof p.maxDurationSeconds === 'number' ? p.maxDurationSeconds : 0,
+    fingerprint: String(p.fingerprint ?? ''),
+    state: typeof p.state === 'string' ? p.state : 'preparing',
+    grantId: typeof p.grantId === 'string' ? p.grantId : null,
+    reservationId: typeof p.reservationId === 'string' ? p.reservationId : null,
+    reservationRequest: (p.reservationRequest ?? null) as Prisma.JsonValue | null,
+    providerCallSid: typeof p.providerCallSid === 'string' ? p.providerCallSid : null,
+    providerStatus: typeof p.providerStatus === 'string' ? p.providerStatus : null,
+    lastProviderSequence: typeof p.lastProviderSequence === 'number' ? p.lastProviderSequence : -1,
+    billingState: typeof p.billingState === 'string' ? p.billingState : 'unreserved',
+    durationSeconds: typeof p.durationSeconds === 'number' ? p.durationSeconds : null,
+    consumedCredits: typeof p.consumedCredits === 'string' ? new Prisma.Decimal(p.consumedCredits) : null,
+    grantRevokedAt: typeof p.grantRevokedAt === 'string' ? new Date(p.grantRevokedAt) : null,
+    createdAt: typeof p.createdAt === 'string' ? new Date(p.createdAt) : new Date(0),
+    updatedAt: typeof p.updatedAt === 'string' ? new Date(p.updatedAt) : new Date(0),
+  }
+}
+
+export const phoneTransferColumns = (row: PhoneCallTransferRow) => ({
+  transferId: row.id,
+  transferReservationId: row.reservationId,
+  transferProviderCallSid: row.providerCallSid,
+  transferBillingState: row.billingState,
+  transferUpdatedAt: row.updatedAt,
+  transfer: {
+    id: row.id,
+    callId: row.callId,
+    requestedBySubject: row.requestedBySubject,
+    fromNumber: row.fromNumber,
+    toNumber: row.toNumber,
+    deadline: row.deadline.toISOString(),
+    maxDurationSeconds: row.maxDurationSeconds,
+    fingerprint: row.fingerprint,
+    state: row.state,
+    grantId: row.grantId,
+    reservationId: row.reservationId,
+    reservationRequest: row.reservationRequest,
+    providerCallSid: row.providerCallSid,
+    providerStatus: row.providerStatus,
+    lastProviderSequence: row.lastProviderSequence,
+    billingState: row.billingState,
+    durationSeconds: row.durationSeconds,
+    consumedCredits: row.consumedCredits?.toString() ?? null,
+    grantRevokedAt: row.grantRevokedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  } as unknown as Prisma.InputJsonValue,
+})
+
+export const updatePhoneTransfer = async (
+  prisma: PrismaClient,
+  transferId: string,
+  mutate: (current: PhoneCallTransferRow) => PhoneCallTransferRow | null,
+): Promise<PhoneCallTransferRow | null> =>
+  prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM phone_calls WHERE transfer_id = ${transferId}::uuid FOR UPDATE`
+    const callRow = await tx.phoneCall.findUnique({ where: { transferId }, select: { id: true, transfer: true } })
+    const current = parsePhoneCallTransfer(callRow?.transfer)
+    if (!callRow || !current) return null
+    const next = mutate(current)
+    if (!next) return null
+    const stamped: PhoneCallTransferRow = { ...next, updatedAt: new Date() }
+    await tx.phoneCall.update({ where: { id: callRow.id }, data: phoneTransferColumns(stamped) })
+    return stamped
+  })
 
 export const TransferReservation = z.object({ product: z.literal('nessie'), grant_id: z.string(),
   delegate_id: z.string(), from: z.string(), to: z.string(),
@@ -59,7 +160,8 @@ export const requestPhoneTransfer = async (input: { prisma: PrismaClient; sms: C
   if (allocation.personalOwnerSub && allocation.personalOwnerSub !== subject) {
     throw new SmsDomainError('VOICE_PERSONAL_OWNER_REQUIRED', 403)
   }
-  const prior = await prisma.phoneCallTransfer.findUnique({ where: { callId: call.id } })
+  const priorCall = await prisma.phoneCall.findUnique({ where: { id: call.id }, select: { transfer: true } })
+  const prior = parsePhoneCallTransfer(priorCall?.transfer)
   if (prior && (prior.id !== idempotencyKey || prior.toNumber !== to || prior.requestedBySubject !== subject)) {
     throw new SmsDomainError('VOICE_TRANSFER_KEY_REUSED', 409)
   }
@@ -77,16 +179,40 @@ export const requestPhoneTransfer = async (input: { prisma: PrismaClient; sms: C
     from: live.allocation.number.number, to, deadline: deadline.toISOString() })).digest('hex')
   let transfer = await prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM phone_calls WHERE id = ${call.id}::uuid FOR UPDATE`
-    const existing = await tx.phoneCallTransfer.findUnique({ where: { callId: call.id } })
+    const locked = await tx.phoneCall.findUniqueOrThrow({ where: { id: call.id }, select: { transfer: true } })
+    const existing = parsePhoneCallTransfer(locked.transfer)
     if (existing) {
       if (existing.id !== idempotencyKey || existing.toNumber !== to || existing.requestedBySubject !== subject) {
         throw new SmsDomainError('VOICE_TRANSFER_KEY_REUSED', 409)
       }
       return existing
     }
-    return tx.phoneCallTransfer.create({ data: { id: idempotencyKey, callId: call.id,
-      requestedBySubject: subject, fromNumber: live.allocation.number.number, toNumber: to,
-      deadline, maxDurationSeconds: remaining, fingerprint } })
+    const now = new Date()
+    const created: PhoneCallTransferRow = {
+      id: idempotencyKey,
+      callId: call.id,
+      requestedBySubject: subject,
+      fromNumber: live.allocation.number.number,
+      toNumber: to,
+      deadline,
+      maxDurationSeconds: remaining,
+      fingerprint,
+      state: 'preparing',
+      grantId: null,
+      reservationId: null,
+      reservationRequest: null,
+      providerCallSid: null,
+      providerStatus: null,
+      lastProviderSequence: -1,
+      billingState: 'unreserved',
+      durationSeconds: null,
+      consumedCredits: null,
+      grantRevokedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    }
+    await tx.phoneCall.update({ where: { id: call.id }, data: phoneTransferColumns(created) })
+    return created
   })
   if (transfer.state !== 'preparing') return transfer
   const acquired = await prisma.smsOperation.findFirst({ where: { numberId: live.allocation.numberId,
@@ -105,7 +231,7 @@ export const requestPhoneTransfer = async (input: { prisma: PrismaClient; sms: C
     || grant.max_duration_seconds !== transfer.maxDurationSeconds || grant.max_concurrent_calls !== 1) {
     throw new Error('Telephone transfer grant mismatch')
   }
-  transfer = await prisma.phoneCallTransfer.update({ where: { id: transfer.id }, data: { grantId: grant.id } })
+  transfer = (await updatePhoneTransfer(prisma, transfer.id, (cur) => ({ ...cur, grantId: grant.id })))!
   const billing = uoaVoiceBilling()
   let reservationRequest = transfer.reservationRequest ? TransferReservation.parse(transfer.reservationRequest) : null
   if (!reservationRequest) {
@@ -118,38 +244,51 @@ export const requestPhoneTransfer = async (input: { prisma: PrismaClient; sms: C
       leg_id: transfer.id, call_sid: null, parent_reservation_id: call.billingReservationId })
     reservationRequest = await prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM phone_calls WHERE id = ${call.id}::uuid FOR UPDATE`
-      const current = await tx.phoneCallTransfer.findUniqueOrThrow({ where: { id: transfer.id } })
+      const locked = await tx.phoneCall.findUniqueOrThrow({ where: { id: call.id }, select: { transfer: true } })
+      const current = parsePhoneCallTransfer(locked.transfer)!
       if (current.reservationRequest) return TransferReservation.parse(current.reservationRequest)
-      await tx.phoneCallTransfer.update({ where: { id: transfer.id }, data: { reservationRequest: proposed } })
+      const next: PhoneCallTransferRow = {
+        ...current,
+        reservationRequest: proposed as unknown as Prisma.JsonValue,
+        updatedAt: new Date(),
+      }
+      await tx.phoneCall.update({ where: { id: call.id }, data: phoneTransferColumns(next) })
       return proposed
     })
   }
   const reservation = await billing.reserve(reservationRequest)
   if (reservation.state !== 'reserved' || reservation.call_sid !== null
     || reservation.max_duration_seconds !== transfer.maxDurationSeconds) throw new Error('Telephone transfer hold unavailable')
-  await prisma.phoneCallTransfer.update({ where: { id: transfer.id }, data: {
-    reservationId: reservation.reservation_id, billingState: 'reserved' } })
+  await updatePhoneTransfer(prisma, transfer.id, (cur) => ({
+    ...cur,
+    reservationId: reservation.reservation_id,
+    billingState: 'reserved',
+  }))
   await checkPhoneTransferBinding(prisma, sms, await prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } }), to)
   if (phoneTransferRemaining(transfer.deadline) < 10) throw new SmsDomainError('VOICE_TRANSFER_TIME_EXPIRED', 409)
-  const claimed = await prisma.phoneCallTransfer.updateMany({ where: { id: transfer.id, state: 'preparing' },
-    data: { state: 'claiming' } })
-  if (!claimed.count) return prisma.phoneCallTransfer.findUniqueOrThrow({ where: { id: transfer.id } })
+  const claimed = await updatePhoneTransfer(prisma, transfer.id, (cur) =>
+    cur.state === 'preparing' ? { ...cur, state: 'claiming' } : null)
+  if (!claimed) {
+    const latest = await prisma.phoneCall.findUniqueOrThrow({ where: { transferId: transfer.id }, select: { transfer: true } })
+    return parsePhoneCallTransfer(latest.transfer)!
+  }
   try {
     const claim = await billing.claim({ product: 'nessie', dispatch_id: transfer.id,
       request_fingerprint: transfer.fingerprint })
     if (claim.state !== 'dispatching' || !claim.dispatch_token) throw new Error('Telephone transfer claim unavailable')
-    await prisma.phoneCallTransfer.update({ where: { id: transfer.id }, data: { state: 'redirecting' } })
+    await updatePhoneTransfer(prisma, transfer.id, (cur) => ({ ...cur, state: 'redirecting' }))
     const redirected = await twilioControlVoiceCall(sms.provider, { sid: call.providerCallSid!, action: 'transfer',
       publicOrigin: new URL(sms.publicInboundUrl).origin, maxDurationSeconds: paid.maxDurationSeconds,
       transferUrl: phoneTransferCallbackUrl(sms.publicInboundUrl, 'transfer-connect', transfer.id) })
     if (redirected.from !== call.fromNumber || redirected.to !== call.toNumber) throw new Error('Telephone transfer leg changed')
   } catch {
-    await prisma.phoneCallTransfer.updateMany({ where: { id: transfer.id, state: { in: ['claiming', 'redirecting'] } },
-      data: { state: 'uncertain' } })
+    await updatePhoneTransfer(prisma, transfer.id, (cur) =>
+      cur.state === 'claiming' || cur.state === 'redirecting' ? { ...cur, state: 'uncertain' } : null)
   }
-  return prisma.phoneCallTransfer.findUniqueOrThrow({ where: { id: transfer.id } })
+  const latest = await prisma.phoneCall.findUniqueOrThrow({ where: { transferId: transfer.id }, select: { transfer: true } })
+  return parsePhoneCallTransfer(latest.transfer)!
 }
 
-export const publicPhoneTransfer = (transfer: PhoneCallTransfer) => ({ id: transfer.id,
+export const publicPhoneTransfer = (transfer: PhoneCallTransferRow) => ({ id: transfer.id,
   to: transfer.toNumber, state: transfer.state, status: transfer.providerStatus,
   billingState: transfer.billingState, deadline: transfer.deadline, createdAt: transfer.createdAt })

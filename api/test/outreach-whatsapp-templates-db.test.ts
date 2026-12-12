@@ -116,16 +116,45 @@ const world = async (t: test.TestContext, options: { runtime?: boolean } = {}) =
     await seed.cleanup()
     await prisma.$disconnect()
   })
-  const variant = (data: Partial<Prisma.MessageTemplateVariantUncheckedCreateInput> = {}) =>
-    prisma.messageTemplateVariant.create({ data: { approvalState: 'draft', body:
-      'Dobrý den {{first_name}}, v {{date}} máme zavřeno. Omlouváme se!', channel: 'whatsapp', language: 'cs',
-    templateId: template.id, ...data } })
+  const variant = async (data: Record<string, unknown> = {}) => {
+    const id = typeof data.id === 'string' ? data.id : randomUUID()
+    const now = new Date().toISOString()
+    const next = {
+      id,
+      templateId: template.id,
+      channel: 'whatsapp',
+      language: 'cs',
+      revision: 1,
+      body: 'Dobrý den {{first_name}}, v {{date}} máme zavřeno. Omlouváme se!',
+      subject: null,
+      approvalState: 'draft',
+      providerTemplateId: null,
+      providerCategory: null,
+      providerStatusNote: null,
+      providerCheckedAt: null,
+      submittedAt: null,
+      parameterOrder: [],
+      createdAt: now,
+      updatedAt: now,
+      ...data,
+    }
+    const cur = await prisma.messageTemplate.findUniqueOrThrow({ where: { id: template.id }, select: { variants: true } })
+    const list = Array.isArray(cur.variants) ? (cur.variants as Array<Record<string, unknown>>) : []
+    await prisma.messageTemplate.update({ where: { id: template.id }, data: { variants: [...list, next] as never } })
+    return next
+  }
   const submit = (variantId: string, body: unknown = { category: 'utility' }, templateId = template.id) =>
     app.inject({ headers: { origin: ORIGIN }, method: 'POST', payload: body as object,
       url: `/api/comms/outreach/templates/${templateId}/variants/${variantId}/submit` })
   const deliver = (raw: string) => app.inject({ headers: { 'content-type': 'text/plain; charset=UTF-8' },
     method: 'POST', payload: raw, url: WHATSAPP_EVENTS_PATH })
-  const read = (id: string) => prisma.messageTemplateVariant.findUniqueOrThrow({ where: { id } })
+  const read = async (id: string) => {
+    const cur = await prisma.messageTemplate.findUniqueOrThrow({ where: { id: template.id }, select: { variants: true } })
+    const found = (Array.isArray(cur.variants) ? (cur.variants as Array<Record<string, unknown>>) : [])
+      .find((v) => v.id === id)
+    if (!found) throw new Error(`Variant not found: ${id}`)
+    return found
+  }
   return { app, as: (userId: string) => { current = actorFor(seed.organizationId, userId) }, deliver, prisma, provider,
     read, seed, submit, template, variant, id: provider.id }
 }
@@ -251,8 +280,15 @@ dbTest('the poll asks about waiting variants at most every ten minutes and moves
   for (const row of [waiting, fresh, broken]) assert.equal((await f.submit(row.id)).statusCode, 200)
   const now = new Date()
   const past = new Date(now.getTime() - 11 * 60_000)
-  await f.prisma.messageTemplateVariant.updateMany({ where: { id: { in: [waiting.id, broken.id] } },
-    data: { updatedAt: past } })
+  const curTpl = await f.prisma.messageTemplate.findUniqueOrThrow({ where: { id: f.template.id }, select: { variants: true } })
+  const curList = Array.isArray(curTpl.variants) ? (curTpl.variants as Array<Record<string, unknown>>) : []
+  const staleIds = new Set([waiting.id, broken.id])
+  await f.prisma.messageTemplate.update({
+    where: { id: f.template.id },
+    data: {
+      variants: curList.map((v) => staleIds.has(String(v.id)) ? { ...v, updatedAt: past.toISOString() } : v) as never,
+    },
+  })
   f.provider.state.standing.set(f.id(1), 'APPROVED')
   // The third has no answer: the read fails, and the others are still asked.
   await pollWhatsAppTemplates(f.prisma, f.provider.client, now)

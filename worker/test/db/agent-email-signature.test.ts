@@ -48,8 +48,23 @@ runDatabaseTest('a hosted agent send carries the signature frozen with its draft
     return { sesMessageId: 'ses-sig' }
   } } as unknown as AgentMailTransport
   try {
-    await prisma.emailSignatureTemplate.create({ data: { organizationId: seeded.organizationId,
-      bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\nTel: {PHONE}', applyToAll: false } })
+    const templateKey = { scopeKind_scopeId_operationKey: {
+      scopeKind: 'email_signature_template', scopeId: 'org', operationKey: seeded.organizationId,
+    } }
+    const settingKey = { scopeKind_scopeId_operationKey: {
+      scopeKind: 'mailbox_signature_setting', scopeId: 'agent', operationKey: seeded.mailbox.id,
+    } }
+    let tplPayload: Record<string, unknown> = {
+      organizationId: seeded.organizationId,
+      bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\nTel: {PHONE}',
+      applyToAll: false,
+      design: null,
+      fields: [],
+    }
+    await prisma.operationReceipt.create({ data: {
+      scopeKind: 'email_signature_template', scopeId: 'org', operationKey: seeded.organizationId,
+      organizationId: seeded.organizationId, payload: tplPayload,
+    } })
     const draft = (text: string) => signHostedEmailDraft(prisma, { organizationId: seeded.organizationId,
       agentId: seeded.agentId, mailbox: { ...seeded.mailbox, displayName: null }, text })
 
@@ -61,17 +76,17 @@ runDatabaseTest('a hosted agent send carries the signature frozen with its draft
     }))
     assert.equal((await write('Your support agent')).source, 'company')
     assert.deepEqual(await draft('Hello'), { text: 'Hello' })
-    await prisma.emailSignatureTemplate.update({ where: { organizationId: seeded.organizationId },
-      data: { applyToAll: true } })
+    tplPayload = { ...tplPayload, applyToAll: true }
+    await prisma.operationReceipt.update({ where: templateKey, data: { payload: tplPayload } })
     assert.equal((await draft('Hello')).text, 'Hello\n\n-- \nScout\nYour support agent')
     await write(null)
     assert.equal((await draft('Hello')).text, `Hello\n\n-- \nScout\n${DEFAULT_AGENT_SIGNATURE_SUBTITLE}`)
-    const where = { mailboxKind_mailboxId: { mailboxKind: 'agent', mailboxId: seeded.mailbox.id } }
-    await prisma.mailboxSignatureSetting.update({ where, data: { enabled: false } })
+    const existingSetting = ((await prisma.operationReceipt.findUniqueOrThrow({ where: settingKey })).payload ?? {}) as Record<string, unknown>
+    await prisma.operationReceipt.update({ where: settingKey, data: { payload: { ...existingSetting, enabled: false } } })
     assert.deepEqual(await draft('Hello'), { text: 'Hello' })
-    await prisma.emailSignatureTemplate.update({ where: { organizationId: seeded.organizationId },
-      data: { applyToAll: false } })
-    await prisma.mailboxSignatureSetting.update({ where, data: { enabled: true } })
+    tplPayload = { ...tplPayload, applyToAll: false }
+    await prisma.operationReceipt.update({ where: templateKey, data: { payload: tplPayload } })
+    await prisma.operationReceipt.update({ where: settingKey, data: { payload: { ...existingSetting, enabled: true } } })
     const frozen = await draft('Hello Petra')
     assert.equal(frozen.text, `Hello Petra\n\n-- \nScout\n${DEFAULT_AGENT_SIGNATURE_SUBTITLE}`)
     assert.match(frozen.html ?? '', /<strong>Scout<\/strong>/)
@@ -81,8 +96,8 @@ runDatabaseTest('a hosted agent send carries the signature frozen with its draft
       subject: 'Hi', to: ['petra@example.com'], ...frozen,
     })
     // A template edit after the freeze reaches neither the queued row nor the wire.
-    await prisma.emailSignatureTemplate.update({ where: { organizationId: seeded.organizationId },
-      data: { bodyMarkdown: 'Changed {FULL_NAME}' } })
+    tplPayload = { ...tplPayload, bodyMarkdown: 'Changed {FULL_NAME}' }
+    await prisma.operationReceipt.update({ where: templateKey, data: { payload: tplPayload } })
     const row = await prisma.emailMessage.findUniqueOrThrow({ where: { id: queued.id } })
     assert.equal(row.textBody, frozen.text)
     assert.equal(row.htmlBody, frozen.html)

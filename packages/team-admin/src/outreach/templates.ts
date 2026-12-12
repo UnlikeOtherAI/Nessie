@@ -1,7 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import {
   Prisma,
   type MessageTemplate as MessageTemplateRow,
-  type MessageTemplateVariant as MessageTemplateVariantRow,
   type PrismaClient,
 } from '@prisma/client'
 import {
@@ -33,7 +33,82 @@ import { OutreachError, type OutreachDb, type OutreachScope, type OutreachTeamSc
  * and which revision of a wording is current, is decided here.
  */
 
-type TemplateRow = MessageTemplateRow & { variants: MessageTemplateVariantRow[] }
+export type MessageTemplateVariantRow = {
+  id: string
+  templateId: string
+  channel: string
+  language: string
+  subject: string | null
+  body: string
+  revision: number
+  approvalState: string
+  providerTemplateId: string | null
+  providerCategory: string | null
+  parameterOrder: string[]
+  submittedAt: Date | null
+  decidedAt: Date | null
+  rejectionReason: string | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export const parseMessageTemplateVariants = (
+  value: unknown,
+  fallbackTemplateId = '',
+): MessageTemplateVariantRow[] => {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+    .map((item) => ({
+      id: String(item.id),
+      templateId: typeof item.templateId === 'string' ? item.templateId : fallbackTemplateId,
+      channel: String(item.channel ?? ''),
+      language: String(item.language ?? ''),
+      subject: typeof item.subject === 'string' ? item.subject : null,
+      body: String(item.body ?? ''),
+      revision: typeof item.revision === 'number' ? item.revision : 1,
+      approvalState: typeof item.approvalState === 'string' ? item.approvalState : 'not_required',
+      providerTemplateId: typeof item.providerTemplateId === 'string' ? item.providerTemplateId : null,
+      providerCategory: typeof item.providerCategory === 'string' ? item.providerCategory : null,
+      parameterOrder: Array.isArray(item.parameterOrder)
+        ? item.parameterOrder.filter((v): v is string => typeof v === 'string')
+        : [],
+      submittedAt: typeof item.submittedAt === 'string' ? new Date(item.submittedAt) : null,
+      decidedAt: typeof item.decidedAt === 'string' ? new Date(item.decidedAt) : null,
+      rejectionReason: typeof item.rejectionReason === 'string' ? item.rejectionReason : null,
+      createdAt: typeof item.createdAt === 'string' ? new Date(item.createdAt) : new Date(0),
+      updatedAt: typeof item.updatedAt === 'string' ? new Date(item.updatedAt) : new Date(0),
+    }))
+}
+
+export const serializeMessageTemplateVariants = (
+  variants: readonly MessageTemplateVariantRow[],
+): Prisma.InputJsonValue =>
+  variants.map((v) => ({
+    id: v.id,
+    templateId: v.templateId,
+    channel: v.channel,
+    language: v.language,
+    subject: v.subject,
+    body: v.body,
+    revision: v.revision,
+    approvalState: v.approvalState,
+    providerTemplateId: v.providerTemplateId,
+    providerCategory: v.providerCategory,
+    parameterOrder: v.parameterOrder,
+    submittedAt: v.submittedAt?.toISOString() ?? null,
+    decidedAt: v.decidedAt?.toISOString() ?? null,
+    rejectionReason: v.rejectionReason,
+    createdAt: v.createdAt.toISOString(),
+    updatedAt: v.updatedAt.toISOString(),
+  })) as unknown as Prisma.InputJsonValue
+
+type TemplateRow = Omit<MessageTemplateRow, 'variants'> & { variants: MessageTemplateVariantRow[] }
+
+const hydrateTemplate = (row: MessageTemplateRow): TemplateRow => ({
+  ...row,
+  variants: parseMessageTemplateVariants(row.variants, row.id),
+})
 
 const LIST_LIMIT = 200
 
@@ -101,9 +176,9 @@ const templateWhere = (scope: OutreachTeamScope, id: string): Prisma.MessageTemp
   ({ id, organizationId: scope.organizationId, teamId: scope.teamId })
 
 const loadTemplate = async (db: OutreachDb, scope: OutreachTeamScope, id: string): Promise<TemplateRow> => {
-  const row = await db.messageTemplate.findFirst({ where: templateWhere(scope, id), include: { variants: true } })
+  const row = await db.messageTemplate.findFirst({ where: templateWhere(scope, id) })
   if (!row) throw templateNotFound()
-  return row
+  return hydrateTemplate(row)
 }
 
 /** The template with its row held, so two writes of its wordings never pick the same revision. */
@@ -127,13 +202,15 @@ export const listMessageTemplates = async (
 ): Promise<MessageTemplate[]> => {
   const rows = await db.messageTemplate.findMany({
     where: { organizationId: scope.organizationId, teamId: scope.teamId,
-      ...(query.includeArchived ? {} : { archivedAt: null }),
-      ...(query.channel ? { variants: { some: { channel: query.channel } } } : {}) },
-    include: { variants: true },
+      ...(query.includeArchived ? {} : { archivedAt: null }) },
     orderBy: [{ nameKey: 'asc' }, { id: 'asc' }],
-    take: LIST_LIMIT,
+    take: query.channel ? LIST_LIMIT * 4 : LIST_LIMIT,
   })
-  return rows.map((row) => messageTemplateView(row, query.channel))
+  const hydrated = rows.map(hydrateTemplate)
+  const filtered = query.channel
+    ? hydrated.filter((row) => row.variants.some((variant) => variant.channel === query.channel)).slice(0, LIST_LIMIT)
+    : hydrated
+  return filtered.map((row) => messageTemplateView(row, query.channel))
 }
 
 export const readMessageTemplate = async (db: OutreachDb, scope: OutreachTeamScope, id: string):
@@ -152,8 +229,29 @@ export const createMessageTemplate = async (
   }
   for (const variant of variants) checkWordingFields(fields, [variant.body, variant.subject ?? ''])
   try {
+    const id = randomUUID()
+    const now = new Date()
+    const variantRows: MessageTemplateVariantRow[] = variants.map((variant) => ({
+      id: randomUUID(),
+      templateId: id,
+      approvalState: initialState(variant.channel),
+      body: variant.body,
+      channel: variant.channel,
+      language: variant.language,
+      subject: variant.subject ?? null,
+      revision: 1,
+      providerTemplateId: null,
+      providerCategory: null,
+      parameterOrder: [],
+      submittedAt: null,
+      decidedAt: null,
+      rejectionReason: null,
+      createdAt: now,
+      updatedAt: now,
+    }))
     const row = await prisma.messageTemplate.create({
       data: {
+        id,
         createdByUserId: scope.userId,
         defaultLanguage: input.defaultLanguage,
         mergeFields: fields as Prisma.InputJsonValue,
@@ -162,13 +260,10 @@ export const createMessageTemplate = async (
         organizationId: scope.organizationId,
         purpose: input.purpose,
         teamId: scope.teamId,
-        variants: { create: variants.map((variant) => ({ approvalState: initialState(variant.channel),
-          body: variant.body, channel: variant.channel, language: variant.language,
-          subject: variant.subject ?? null })) },
+        variants: serializeMessageTemplateVariants(variantRows),
       },
-      include: { variants: true },
     })
-    return messageTemplateView(row)
+    return messageTemplateView(hydrateTemplate(row))
   } catch (error) {
     if (isUniqueViolation(error)) throw nameTaken()
     throw error
@@ -219,14 +314,38 @@ export const writeMessageTemplateVariant = async (
   const newest = template.variants.filter((variant) => slot(variant) === slot(input))
     .sort((left, right) => right.revision - left.revision)[0]
   const wording = { body: input.body, subject: input.subject ?? null }
+  const now = new Date()
+  let nextVariants: MessageTemplateVariantRow[]
   if (newest && (input.channel !== 'whatsapp' || newest.approvalState === 'draft')) {
-    await tx.messageTemplateVariant.update({ where: { id: newest.id }, data: wording })
+    nextVariants = template.variants.map((variant) =>
+      variant.id === newest.id ? { ...variant, ...wording, updatedAt: now } : variant)
   } else {
-    await tx.messageTemplateVariant.create({ data: { ...wording, approvalState: initialState(input.channel),
-      channel: input.channel, language: input.language, revision: (newest?.revision ?? 0) + 1, templateId } })
+    nextVariants = [
+      ...template.variants,
+      {
+        id: randomUUID(),
+        templateId,
+        ...wording,
+        approvalState: initialState(input.channel),
+        channel: input.channel,
+        language: input.language,
+        revision: (newest?.revision ?? 0) + 1,
+        providerTemplateId: null,
+        providerCategory: null,
+        parameterOrder: [],
+        submittedAt: null,
+        decidedAt: null,
+        rejectionReason: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]
   }
   // The template changed when one of its wordings did.
-  await tx.messageTemplate.update({ where: { id: template.id }, data: { updatedAt: new Date() } })
+  await tx.messageTemplate.update({
+    where: { id: template.id },
+    data: { variants: serializeMessageTemplateVariants(nextVariants), updatedAt: now },
+  })
   return messageTemplateView(await loadTemplate(tx, scope, templateId))
 })
 

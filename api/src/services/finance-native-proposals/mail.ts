@@ -39,7 +39,7 @@ export const financeMailProposal = (kind: 'invoice' | 'credit', runtime?: () => 
           operation: { ledger: scope }, legalPreparation: { isNot: null }, legalFinalization: { is: null } },
         select: { number: true, issueDate: true, evidenceHash: true } }),
         tx.mailboxConnection.findFirst({ where: { id: message.senderId, ...scope, address: message.sender,
-          status: 'active', ownerUserId: null, clientsOnly: false, commsEndpoint: null, credential: { isNot: null } },
+          status: 'active', ownerUserId: null, clientsOnly: false, commsEndpoint: null, credentialSecretCiphertext: { not: null } },
         select: { ownershipRevision: true, username: true, smtpSecurity: true, smtpHost: true, smtpPort: true } }),
         tx.financeNativeArtifactOutput.findFirst({ where: { artifactId, format: 'pdf', sha256: message.pdfSha256,
           artifact: { ledgerId, documentId, documentVersion: 1 } }, select: { attachmentId: true } }),

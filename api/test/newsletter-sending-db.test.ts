@@ -279,7 +279,14 @@ dbTest('pictures and the logo are copied when a send is admitted, and a sent ema
   assert.notEqual(address, context.logoUrl)
 
   // The copy is its own bytes: the file can change or go and the sent email still shows what was sent.
-  const assets = await f.prisma.newsletterAsset.findMany({ where: { teamId: f.seed.teamA }, orderBy: { sourceKey: 'asc' } })
+  const assetRows = await f.prisma.operationReceipt.findMany({
+    where: { scopeKind: 'newsletter_asset', scopeId: f.seed.teamA },
+    orderBy: { operationKey: 'asc' },
+  })
+  const assets = assetRows.map((row) => {
+    const payload = (row.payload ?? {}) as { mime?: string; attachmentId?: string }
+    return { sourceKey: row.operationKey, mime: payload.mime, attachmentId: payload.attachmentId }
+  })
   assert.equal(assets.length, 2)
   assert.ok(assets[0]?.sourceKey.startsWith('logo:'))
   assert.equal(assets[1]?.sourceKey, `page:${documents.picture.pageId}:${documents.picture.versionId}`)
@@ -327,7 +334,7 @@ dbTest('an element\'s picture is copied as a Picture\'s, wherever it sits; a sto
   const context = NewsletterSendContextSchema.parse(admitted.json().data.sendContext)
   assert.deepEqual(Object.keys(context.pictures), [documents.picture.pageId])
   assert.ok(context.pictures[documents.picture.pageId]?.startsWith(`${API_ORIGIN}/api/newsletter/assets/`))
-  assert.equal(await f.prisma.newsletterAsset.count({ where: { teamId: f.seed.teamA } }), 1)
+  assert.equal(await f.prisma.operationReceipt.count({ where: { scopeKind: 'newsletter_asset', scopeId: f.seed.teamA } }), 1)
   // A hero whose picture is not in the folder holds the whole send back.
   const elsewhere = '6f0f3f0e-0000-4000-8000-000000000001'
   const refused = await admit(elsewhere)
@@ -344,7 +351,7 @@ dbTest('a copy is made once per version of a picture, and a picture the team may
     await f.audience(draft.id)
     return f.send('POST', `${ROOT}/campaigns/${draft.id}/schedule`, { at: future(), language: 'en-GB' })
   }
-  const assetCount = () => f.prisma.newsletterAsset.count({ where: { teamId: f.seed.teamA } })
+  const assetCount = () => f.prisma.operationReceipt.count({ where: { scopeKind: 'newsletter_asset', scopeId: f.seed.teamA } })
 
   // No folder chosen: nothing in Documents is the team's to show the world.
   const unchosen = await admit(documents.picture.pageId)

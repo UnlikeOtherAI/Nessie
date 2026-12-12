@@ -30,8 +30,8 @@ export const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withC
     organizationId, teamId, label: 'Support', address: `support-${randomUUID()}@example.test`,
     username: 'support@example.test', imapHost: 'mail.example.test', imapPort: 993,
     smtpHost: 'mail.example.test', smtpPort: 465, smtpSecurity: 'tls', status: 'active',
-    credential: { create: { secretCiphertext: sealSecret(META_WORKER_ENCRYPTION,
-      'synthetic-fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential), keyVersion: 'ci-test' } },
+    credentialSecretCiphertext: sealSecret(META_WORKER_ENCRYPTION,
+      'synthetic-fixture-password', AT_REST_SECRET_PURPOSE.mailboxCredential), credentialKeyVersion: 'ci-test',
   } })
   const endpoint = await prisma.commsEndpoint.create({ data: {
     organizationId, teamId, mailboxConnectionId: mailbox.id, externalAccountId: mailbox.id,

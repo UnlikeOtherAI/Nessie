@@ -116,7 +116,9 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.auditLog.deleteMany({ where: { organizationId: { in: organizationIds } } })
   await prisma.scopedSetting.deleteMany({ where: { organizationId: { in: organizationIds } } })
   await prisma.agent.deleteMany({ where: { organizationId: { in: organizationIds } } })
-  await prisma.teamInferenceModelAvailability.deleteMany({ where: { teamId: { in: teamIds } } })
+  await prisma.operationReceipt.deleteMany({
+    where: { scopeKind: 'team_inference_model_availability', scopeId: { in: teamIds } },
+  })
   await prisma.inferenceProvider.deleteMany({ where: { organizationId: { in: organizationIds } } })
   await prisma.team.deleteMany({ where: { id: { in: teamIds } } })
   await prisma.project.deleteMany({ where: { id: { in: [projectId, otherProjectId] } } })
@@ -192,8 +194,14 @@ const seed = async (prisma: PrismaClient) => {
 }
 
 const disableForTeam = (prisma: PrismaClient, teamId: string, provider: string, model: string) =>
-  prisma.teamInferenceModelAvailability.create({
-    data: { createdByActorId: adminId, enabled: false, model, provider, teamId, updatedByActorId: adminId },
+  prisma.operationReceipt.create({
+    data: {
+      scopeKind: 'team_inference_model_availability',
+      scopeId: teamId,
+      operationKey: `${provider}\x1f${model}`,
+      status: 'disabled',
+      payload: { createdByActorId: adminId, enabled: false, model, provider, teamId, updatedByActorId: adminId },
+    },
   })
 
 /** Whichever of the four answers a call returns, loose enough to assert on. */

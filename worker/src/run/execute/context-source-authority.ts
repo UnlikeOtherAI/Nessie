@@ -102,14 +102,14 @@ export const authorizeContextSources = async (
       }
       if (source.kind === 'platform_skill_version') {
         await authorizePublishedPlatformSkillVersion(deps.prisma, source)
-        const version = await deps.prisma.platformSkillVersion.findUnique({ where: { id: source.id },
-          select: { page: { select: { skillId: true } } } })
-        if (!version) throw new Error('A retained platform skill is unavailable')
+        const release = await deps.prisma.platformSkillRelease.findUnique({ where: { id: source.version },
+          select: { skillId: true } })
+        if (!release) throw new Error('A retained platform skill is unavailable')
         if (context.admittedSkillReleases
-          && context.admittedSkillReleases[version.page.skillId] !== source.version) {
+          && context.admittedSkillReleases[release.skillId] !== source.version) {
           throw new Error('A retained platform skill was not admitted at this release')
         }
-        await assertAgentSkillAllowed(deps.prisma, context.agent.id, version.page.skillId, context.admittedSkillIds)
+        await assertAgentSkillAllowed(deps.prisma, context.agent.id, release.skillId, context.admittedSkillIds)
         continue
       }
       if (source.kind === 'message' && !source.sharedIntoChannelId) {

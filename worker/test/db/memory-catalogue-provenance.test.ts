@@ -56,9 +56,9 @@ runDatabaseTest('K26–K28 preserve explicit relations, independent reasoning ou
       if (outcome === 'failed' || outcome === 'successful' || outcome === 'partially') assert.ok(check.outcomeAt)
     }
 
-    const links = await prisma.thoughtLink.findMany({ where: { id: { in: relationIds } } })
-    assert.deepEqual(links.map(link => link.relation).sort(), [...relations].sort())
-    for (const link of links) assert.equal(link.targetId, thoughtIds[relations.indexOf(link.relation)])
+    const links = await prisma.operationReceipt.findMany({ where: { scopeKind: 'thought_link', id: { in: relationIds } } })
+    assert.deepEqual(links.map(link => link.status).sort(), [...relations].sort())
+    for (const link of links) assert.equal(link.inputHash, thoughtIds[relations.indexOf(link.status as (typeof relations)[number])])
     const predecessor = thoughtIds[0]!
     assert.equal(JSON.parse(await runMemoryReadTool(context, { id: predecessor })).id, predecessor)
     await supersedeMemory(pool, { thoughtId: predecessor, supersededBy: id })
@@ -66,7 +66,7 @@ runDatabaseTest('K26–K28 preserve explicit relations, independent reasoning ou
     assert.deepEqual(memoryIdsIn(await history()), [id, predecessor].sort())
     await prisma.thought.update({ where: { id: predecessor }, data: { privateToAgentId: s.paAgentId } })
     assert.deepEqual(memoryIdsIn(await history()), [id])
-    assert.equal(await prisma.thoughtLink.count({ where: { id: { in: relationIds } } }), links.length)
+    assert.equal(await prisma.operationReceipt.count({ where: { scopeKind: 'thought_link', id: { in: relationIds } } }), links.length)
     t.diagnostic('catalogue ' + JSON.stringify({ pair: 'K27/R07', observations: {
       relations, relationIds, authorizedPredecessor: predecessor, privatePredecessorDenied: true,
       relationsStillDurable: true, nonHistoryEdgesNotPresentedAsRevisions: true,

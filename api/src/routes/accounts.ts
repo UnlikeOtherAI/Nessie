@@ -1,4 +1,8 @@
-import { mailConnectionSignatureSettings, MailboxSignatureSettingsError } from '@nessie/team-admin'
+import {
+  allowedGmailConnectionIdsForAgent,
+  mailConnectionSignatureSettings,
+  MailboxSignatureSettingsError,
+} from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import {
@@ -142,11 +146,10 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const allowed = new Set(access.map((row) => row.connectionId))
     const tools = mailboxToolsState(agent)
     const googleAccounts = (await readCommsAccounts(prisma, viewer)).filter((account) => account.service === 'google')
-    const gmailGrants = await prisma.gmailMailboxAgentAccess.findMany({
-      where: { agentId: agent.id, ownerUserId: viewer.userId, connection: { teamId: viewer.teamId,
-        organizationId: viewer.organizationId } }, select: { connectionId: true },
-    })
-    const gmailAllowed = new Set(gmailGrants.map((row) => row.connectionId))
+    const gmailAllowedIds = googleAccounts.length
+      ? await allowedGmailConnectionIdsForAgent(prisma, { agentId: agent.id, ownerUserId: viewer.userId })
+      : []
+    const gmailAllowed = new Set(gmailAllowedIds)
     return createApiResponse(AgentAccountGrantsSchema.parse({
       accounts: [...mailboxes.map((account) => ({
         account,

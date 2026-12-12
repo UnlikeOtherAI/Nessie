@@ -339,27 +339,24 @@ export const updateMailboxConnection = async (
       statusReason: null,
       username: proved.username,
     } : {}
+    const sealed = proved && input.password !== undefined
+      ? {
+          credentialKeyVersion: toEncryptionKeyRing(options.encryptionSecret).activeVersion,
+          credentialSecretCiphertext: sealSecret(
+            options.encryptionSecret, proved.password, AT_REST_SECRET_PURPOSE.mailboxCredential,
+          ),
+        }
+      : {}
     // The captured owner, team and revision: an edit never lands on a mailbox
     // that was handed over, shared or re-authorized while it was being proved.
     const saved = await tx.mailboxConnection.updateMany({
-      data: { ...(label ? { label } : {}), ...signIn },
+      data: { ...(label ? { label } : {}), ...signIn, ...sealed },
       where: {
         id: connection.id, organizationId: connection.organizationId, ownerUserId: connection.ownerUserId,
         ownershipRevision: connection.ownershipRevision, status: { not: 'disabled' }, teamId: connection.teamId,
       },
     })
     if (saved.count !== 1) throw changed()
-    if (proved && input.password !== undefined) {
-      const sealed = {
-        keyVersion: toEncryptionKeyRing(options.encryptionSecret).activeVersion,
-        secretCiphertext: sealSecret(
-          options.encryptionSecret, proved.password, AT_REST_SECRET_PURPOSE.mailboxCredential,
-        ),
-      }
-      await tx.mailboxConnectionCredential.upsert({
-        create: { connectionId: connection.id, ...sealed }, update: sealed, where: { connectionId: connection.id },
-      })
-    }
     // In Clients the mailbox is read by its channel's name: one name, not two.
     if (label) await tx.commsEndpoint.updateMany({ data: { label }, where: { mailboxConnectionId: connection.id } })
     return tx.mailboxConnection.findUniqueOrThrow({

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import type { EncryptionKeyRing } from '@nessie/runtime'
 import {
@@ -194,7 +195,12 @@ export const connectSync = async (
     if (
       current &&
       current.portalId !== portalId &&
-      ((await tx.hubspotSyncLink.count({ where: { connectionId: current.id } })) ||
+      ((await tx.operationReceipt.count({
+        where: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.HUBSPOT_SYNC_LINK,
+          scopeId: { startsWith: `${current.id}:` },
+        },
+      })) ||
         (await tx.hubspotSyncItem.count({
           where: { run: { connectionId: current.id }, operation: { not: Prisma.DbNull } },
         })))

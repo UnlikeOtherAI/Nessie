@@ -63,19 +63,28 @@ test('transfer consumes remaining paid time and emits bounded unrecorded child c
 })
 
 test('transfer progress rejects another parent and never reopens a terminal child', async () => {
-  let row = { state: 'dialing', providerStatus: null as string | null, providerCallSid: null as string | null,
-    id, fromNumber: from, toNumber: to, lastProviderSequence: -1, call: { accountSid, providerCallSid: parentSid } }
-  const tx = { $queryRaw: async () => [], phoneCallTransfer: {
-    findUnique: async () => row,
-    update: async (args: { data: Partial<typeof row> }) => { row = { ...row, ...args.data }; return row },
+  const nowIso = new Date().toISOString()
+  let transfer: Record<string, unknown> = {
+    id, callId: id, requestedBySubject: 'owner', fromNumber: from, toNumber: to,
+    state: 'dialing', providerCallSid: null, providerStatus: null, lastProviderSequence: -1,
+    reservationId: null, deadline: nowIso, maxDurationSeconds: 60, connectedAt: null, endedAt: null,
+    durationSeconds: null, billingState: 'none', consumedCredits: null, fingerprint: 'fp',
+    lastError: null, grantRevokedAt: null, createdAt: nowIso, updatedAt: nowIso,
+  }
+  const tx = { $queryRaw: async () => [], phoneCall: {
+    findUnique: async () => ({ id, accountSid, providerCallSid: parentSid, transfer }),
+    update: async (args: { data: { transfer?: Record<string, unknown> } }) => {
+      if (args.data.transfer) transfer = args.data.transfer
+      return { id, transfer }
+    },
   } }
   const prisma = { $transaction: async (fn: (db: typeof tx) => unknown) => fn(tx) } as unknown as PrismaClient
   const event = { id, accountSid, parentSid, childSid, from, to, status: 'completed', sequence: 2 }
   assert.equal(await recordPhoneTransferStatus(prisma, { ...event, parentSid: childSid }), false)
   assert.equal(await recordPhoneTransferStatus(prisma, event), true)
   assert.equal(await recordPhoneTransferStatus(prisma, { ...event, status: 'ringing', sequence: 3 }), true)
-  assert.equal(row.providerStatus, 'completed')
-  assert.equal(row.state, 'completed')
+  assert.equal(transfer.providerStatus, 'completed')
+  assert.equal(transfer.state, 'completed')
   assert.equal(await recordPhoneTransferStatus(prisma, { ...event, childSid: parentSid, sequence: 4 }), false)
 })
 
@@ -85,9 +94,19 @@ test('forged transfer callback never reads state; an already consumed Dial never
   const sms = { publicInboundUrl: 'https://api.example.test/api/comms/sms/inbound', provider: {
     config: { accountSid, webhookAuthToken: 'token' },
   } } as unknown as CommsSmsRuntime
-  registerPhoneTransferWebhooks(app, { prisma: { phoneCallTransfer: { findUnique: async () => {
+  const nowIso = new Date().toISOString()
+  registerPhoneTransferWebhooks(app, { prisma: { phoneCall: { findUnique: async () => {
     reads++
-    return { state: 'dialing', call: { accountSid, providerCallSid: parentSid, fromNumber: from, toNumber: to } }
+    return {
+      id, accountSid, providerCallSid: parentSid, fromNumber: from, toNumber: to,
+      transfer: {
+        id, callId: id, requestedBySubject: 'owner', fromNumber: from, toNumber: to,
+        state: 'dialing', providerCallSid: null, providerStatus: null, lastProviderSequence: -1,
+        reservationId: null, deadline: nowIso, maxDurationSeconds: 60, connectedAt: null, endedAt: null,
+        durationSeconds: null, billingState: 'none', consumedCredits: null, fingerprint: 'fp',
+        lastError: null, grantRevokedAt: null, createdAt: nowIso, updatedAt: nowIso,
+      },
+    }
   } } } } as unknown as RouteDeps, sms)
   const fields = { AccountSid: accountSid, CallSid: parentSid, From: from, To: to }
   const path = `/api/voice/telephone/transfer-connect?transferId=${id}`
@@ -108,14 +127,24 @@ test('forged transfer callback never reads state; an already consumed Dial never
 })
 
 test('an uncertain transfer retry never obtains another provider or billing dispatch', async () => {
-  const transfer = { id, state: 'uncertain', toNumber: to, requestedBySubject: 'owner' }
+  const nowIso = new Date().toISOString()
+  const transferPayload = {
+    id, callId: id, requestedBySubject: 'owner', fromNumber: from, toNumber: to,
+    state: 'uncertain', providerCallSid: null, providerStatus: null, lastProviderSequence: -1,
+    reservationId: null, deadline: nowIso, maxDurationSeconds: 60, connectedAt: null, endedAt: null,
+    durationSeconds: null, billingState: 'none', consumedCredits: null, fingerprint: 'fp',
+    lastError: null, grantRevokedAt: null, createdAt: nowIso, updatedAt: nowIso,
+  }
   const prisma = { smsAllocation: { findUniqueOrThrow: async () => ({ personalOwnerSub: 'owner' }) },
-    phoneCallTransfer: { findUnique: async () => transfer },
+    phoneCall: { findUnique: async () => ({ transfer: transferPayload }) },
   } as unknown as PrismaClient
   const actor = { actionContext: { uoaIdentity: { subject: 'owner' } } } as unknown as AuthorizedActionContext
   const input = { prisma, actor, sms: {} as CommsSmsRuntime,
     call: { id, allocationId: id } as PhoneCall, to, idempotencyKey: id }
-  assert.equal(await requestPhoneTransfer(input), transfer)
+  const result = await requestPhoneTransfer(input)
+  assert.equal(result.id, id)
+  assert.equal(result.state, 'uncertain')
+  assert.equal(result.toNumber, to)
   await assert.rejects(requestPhoneTransfer({ ...input, to: '+447700900999' }),
     (error: unknown) => typeof error === 'object' && error !== null && 'code' in error
       && error.code === 'VOICE_TRANSFER_KEY_REUSED')

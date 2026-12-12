@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import { normalizeOutboundAddress } from '@nessie/agent-mail'
 import {
   OUTREACH_LIMITS,
@@ -68,9 +69,16 @@ export const outreachHardStops = async (
     const allocation = await db.smsAllocation.findUnique({ where: { endpointId: batch.endpointId },
       select: { endedAt: true, numberId: true } })
     if (allocation && !allocation.endedAt) {
-      const optOuts = await db.smsOptOut.findMany({ where: { numberId: allocation.numberId, optedOut: true,
-        address: { in: unique } }, select: { address: true } })
-      for (const row of optOuts) stops.set(row.address, 'opted_out')
+      const optOuts = await db.operationReceipt.findMany({
+        where: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.SMS_OPT_OUT,
+          scopeId: allocation.numberId,
+          status: 'opted_out',
+          operationKey: { in: unique },
+        },
+        select: { operationKey: true },
+      })
+      for (const row of optOuts) stops.set(row.operationKey, 'opted_out')
     }
   }
   const since = new Date(now.getTime() - OUTREACH_LIMITS.recentGuardMs).toISOString()

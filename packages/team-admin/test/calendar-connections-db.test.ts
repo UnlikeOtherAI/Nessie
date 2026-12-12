@@ -57,10 +57,14 @@ dbTest('one calendar per person, across Google and Microsoft, and never another 
         organizationId: org.id, teamId: extra.teamId ?? team.id, ownerUserId: userId, provider,
         externalTenantId: 't', externalUserId: `${userId}@${provider}.test`, grantedScopes: scopes,
         status: extra.status ?? 'active', disabledCapabilities: extra.disabled ?? [],
+        credentialAccessTokenCiphertext: sealSecret(KEY_RING, `token-${userId}-${provider}`, AT_REST_SECRET_PURPOSE.commsCredential),
+        credentialExpiresAt: new Date(Date.now() + 3_600_000),
+        credentialScopeHash: computeScopeHash(scopes),
       } })
-      await prisma.commsConnectionCredential.create({ data: { connectionId: row.id,
-        accessTokenCiphertext: sealSecret(KEY_RING, `token-${row.id}`, AT_REST_SECRET_PURPOSE.commsCredential),
-        expiresAt: new Date(Date.now() + 3_600_000), scopeHash: computeScopeHash(scopes) } })
+      await prisma.commsConnection.update({
+        where: { id: row.id },
+        data: { credentialAccessTokenCiphertext: sealSecret(KEY_RING, `token-${row.id}`, AT_REST_SECRET_PURPOSE.commsCredential) },
+      })
       return row
     }
     const [a, b, c, d, e, f, g] = people.map((person) => person.id) as

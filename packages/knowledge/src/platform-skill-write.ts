@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type {
   CreatePlatformSkillSchema, CreatePlatformSkillPageSchema, UpdatePlatformSkillSchema,
@@ -5,8 +6,8 @@ import type {
 } from '@nessie/schemas'
 import { assertBundlePath, assertDocumentFilename, assertFolderHasNoContent } from './document-primitives.js'
 import { platformSkillReferences, validatePlatformSkillReferences } from './platform-skill-references.js'
-import { PlatformSkillError, platformPageRecord, platformSkillRecord,
-  platformSkillDetailRecord } from './platform-skill-read.js'
+import { PlatformSkillError, parsePlatformSkillVersions, platformPageRecord, platformSkillRecord,
+  platformSkillDetailRecord, serializePlatformSkillVersions } from './platform-skill-read.js'
 import { resolvePlatformSkillCategory } from './platform-skill-categories.js'
 import { draftPlatformSkillSnapshot } from './platform-skill-review.js'
 import { catalogContentDigest, requireCleanCatalogContentReview } from '@nessie/runtime'
@@ -44,8 +45,7 @@ const expectRevision = (actual: number, expected: number) => {
   if (actual !== expected) throw new PlatformSkillError(409, 'This document changed. Refresh before saving.')
 }
 const pageRow = async (tx: Tx, skillId: string, pageId: string) => {
-  const page = await tx.platformSkillPage.findFirst({ where: { id: pageId, skillId },
-    include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } } })
+  const page = await tx.platformSkillPage.findFirst({ where: { id: pageId, skillId } })
   if (!page) throw new PlatformSkillError(404, 'Skill document not found')
   return page
 }
@@ -107,12 +107,25 @@ export const createPlatformSkillPage = async (
   }
   const path = assertBundlePath(`${await parentPath(tx, skillId, input.parentPageId)}${input.title}`)
   if (input.body !== undefined) platformSkillReferences({ path, body: input.body })
+  const pageId = randomUUID()
+  const initialVersions = input.kind === 'document'
+    ? serializePlatformSkillVersions([{
+      id: randomUUID(),
+      pageId,
+      versionNumber: 1,
+      body: input.body ?? '',
+      authorId: actorId,
+      authorType: 'user',
+      changeComment: input.changeComment ?? null,
+      createdAt: new Date(),
+    }])
+    : ([] as unknown as Prisma.InputJsonValue)
   const page = await tx.platformSkillPage.create({ data: {
+    id: pageId,
     skillId, parentPageId: input.parentPageId, kind: input.kind, title: input.title, path,
     status: input.kind === 'folder' ? 'published' : 'draft',
-    ...(input.kind === 'document' ? { versions: { create: { body: input.body ?? '',
-      versionNumber: 1, authorId: actorId, changeComment: input.changeComment } } } : {}),
-  }, include: { versions: true } })
+    versions: initialVersions,
+  } })
   await tx.platformSkill.update({ where: { id: skillId }, data: { revision: { increment: 1 } } })
   await audit(tx, actorId, skillId, 'page.created', page.id)
   return platformPageRecord(page)
@@ -146,13 +159,26 @@ const updatePageInTransaction = async (
     await tx.platformSkillPage.updateMany({ where: { skillId, path: { startsWith: `${path}/` } },
       data: { status: 'archived', revision: { increment: 1 } } })
   }
+  const existingVersions = parsePlatformSkillVersions(page.versions, page.id)
+  const nextVersions = input.body !== undefined && page.kind === 'document'
+    ? serializePlatformSkillVersions([
+      ...existingVersions,
+      {
+        id: randomUUID(),
+        pageId,
+        versionNumber: (existingVersions[0]?.versionNumber ?? 0) + 1,
+        body: input.body,
+        authorId: actorId,
+        authorType: 'user',
+        changeComment: input.changeComment ?? null,
+        createdAt: new Date(),
+      },
+    ])
+    : undefined
   const updated = await tx.platformSkillPage.update({ where: { id: pageId }, data: {
     title, path, parentPageId, status: input.status ?? page.status, revision: { increment: 1 },
-    ...(input.body !== undefined && page.kind === 'document' ? { versions: { create: {
-      body: input.body, versionNumber: (page.versions[0]?.versionNumber ?? 0) + 1,
-      authorId: actorId, changeComment: input.changeComment,
-    } } } : {}),
-  }, include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } } })
+    ...(nextVersions !== undefined ? { versions: nextVersions } : {}),
+  } })
   await tx.platformSkill.update({ where: { id: skillId }, data: { revision: { increment: 1 } } })
   await audit(tx, actorId, skillId, 'page.updated', pageId)
   return platformPageRecord(updated)
@@ -171,7 +197,8 @@ export const restorePlatformSkillVersion = async (
 ) => prisma.$transaction(async (tx) => {
   await assertOperator(tx, actorId)
   await lockSkill(tx, skillId)
-  const version = await tx.platformSkillVersion.findFirst({ where: { id: versionId, pageId, page: { skillId } } })
+  const page = await tx.platformSkillPage.findFirst({ where: { id: pageId, skillId }, select: { id: true, versions: true } })
+  const version = page ? parsePlatformSkillVersions(page.versions, page.id).find((v) => v.id === versionId) : null
   if (!version) throw new PlatformSkillError(404, 'Skill document version not found')
   return updatePageInTransaction(tx, actorId, skillId, pageId,
     { revision, body: version.body, changeComment: `Restored version ${version.versionNumber}` })
@@ -184,15 +211,16 @@ export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string
     expectRevision(skill.revision, revision)
     const pages = await tx.platformSkillPage.findMany({
       where: { skillId, kind: 'document', status: { not: 'archived' } },
-      include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } } })
-    if (!pages.some((page) => page.path === 'SKILL.md' && page.versions[0]?.body.trim())) {
+    })
+    const latestByPage = new Map(pages.map((page) => [page.id, parsePlatformSkillVersions(page.versions, page.id)[0]]))
+    if (!pages.some((page) => page.path === 'SKILL.md' && latestByPage.get(page.id)?.body.trim())) {
       throw new PlatformSkillError(409, 'A skill requires a nonempty root SKILL.md before publication')
     }
-    validatePlatformSkillReferences(pages.map((page) => ({ path: page.path, body: page.versions[0]!.body })))
+    validatePlatformSkillReferences(pages.map((page) => ({ path: page.path, body: latestByPage.get(page.id)!.body })))
     const { snapshot } = await draftPlatformSkillSnapshot(tx, skillId)
     const review = await requireCleanCatalogContentReview(tx, { subjectId: skillId, snapshot })
     const documents = Object.fromEntries(pages.map((page) => [page.path,
-      { pageId: page.id, versionId: page.versions[0]!.id }]))
+      { pageId: page.id, versionId: latestByPage.get(page.id)!.id }]))
     const release = await tx.platformSkillRelease.create({ data: {
       skillId, name: skill.name, description: skill.description,
       category: String(snapshot.metadata.category), documents,
@@ -200,7 +228,7 @@ export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string
       endorsed: skill.endorsedDigest === catalogContentDigest(snapshot),
     } })
     for (const page of pages) await tx.platformSkillPage.update({ where: { id: page.id }, data: {
-      publishedVersionId: page.versions[0]!.id, status: 'published', revision: { increment: 1 },
+      publishedVersionId: latestByPage.get(page.id)!.id, status: 'published', revision: { increment: 1 },
     } })
     await tx.platformSkill.update({ where: { id: skillId }, data: {
       publishedReleaseId: release.id, revision: { increment: 1 },

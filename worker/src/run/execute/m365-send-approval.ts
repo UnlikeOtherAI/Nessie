@@ -1,6 +1,7 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   getMicrosoftDraftForUser,
+  hasGmailMailboxAgentAccess,
   MicrosoftDraftError,
   verifyToolApprovalProof,
 } from '@nessie/team-admin'
@@ -71,17 +72,26 @@ const externalDisclosureSources = (context: RunContext, userId: string): string[
 const hasTwoKeyMicrosoftAccess = async (
   prisma: PrismaClient,
   input: { agentId: string; connectionId: string; organizationId: string; ownerUserId: string; teamId: string },
-): Promise<boolean> => Boolean(await prisma.commsConnection.findFirst({
-  where: {
-    id: input.connectionId,
-    organizationId: input.organizationId,
-    ownerUserId: input.ownerUserId,
-    teamId: input.teamId,
-    provider: 'microsoft',
-    mailboxAgentAccess: { some: { agentId: input.agentId, ownerUserId: input.ownerUserId } },
-  },
-  select: { id: true },
-}))
+): Promise<boolean> => {
+  const [connection, hasAccess] = await Promise.all([
+    prisma.commsConnection.findFirst({
+      where: {
+        id: input.connectionId,
+        organizationId: input.organizationId,
+        ownerUserId: input.ownerUserId,
+        teamId: input.teamId,
+        provider: 'microsoft',
+      },
+      select: { id: true },
+    }),
+    hasGmailMailboxAgentAccess(prisma, {
+      connectionId: input.connectionId,
+      agentId: input.agentId,
+      ownerUserId: input.ownerUserId,
+    }),
+  ])
+  return Boolean(connection && hasAccess)
+}
 
 /** Freeze a Microsoft 365 draft or direct compose payload at the approval boundary. */
 export const freezeM365SendApproval = async (

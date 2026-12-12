@@ -1,4 +1,5 @@
 import { Prisma, type HubspotSyncItem, type HubspotSyncRun } from '@prisma/client'
+import { OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import {
   HubSpotSyncConfigSchema,
   HubSpotSyncDecisionSchema,
@@ -34,20 +35,61 @@ export const providerFields = (
   const config = HubSpotSyncConfigSchema.parse(run.config).groups[group]!
   return config.fields.flatMap((field) => (side === 'hubspot' ? field.hubspot : [field.deepcrm]))
 }
-export const pairFor = (
+export type HubspotSyncLinkRecord = {
+  id: string
+  connectionId: string
+  objectGroup: string
+  hubspotId: string
+  deepcrmId: string
+  baseline: Prisma.JsonValue
+  updatedAt: Date
+}
+
+export const hubspotSyncLinkScopeId = (connectionId: string, objectGroup: string): string =>
+  `${connectionId}:${objectGroup}`
+
+export const parseHubspotSyncLink = (row: {
+  id: string | null
+  scopeId: string
+  operationKey: string
+  inputHash: string | null
+  payload: unknown
+  updatedAt: Date
+}): HubspotSyncLinkRecord => {
+  const p = row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+    ? row.payload as Record<string, unknown>
+    : {}
+  const sep = row.scopeId.indexOf(':')
+  const scopeConnId = sep >= 0 ? row.scopeId.slice(0, sep) : row.scopeId
+  const scopeGroup = sep >= 0 ? row.scopeId.slice(sep + 1) : ''
+  return {
+    id: row.id ?? '',
+    connectionId: typeof p.connectionId === 'string' ? p.connectionId : scopeConnId,
+    objectGroup: typeof p.objectGroup === 'string' ? p.objectGroup : scopeGroup,
+    hubspotId: row.operationKey,
+    deepcrmId: row.inputHash ?? '',
+    baseline: (p.baseline ?? null) as Prisma.JsonValue,
+    updatedAt: row.updatedAt,
+  }
+}
+
+export const pairFor = async (
   deps: SyncDependencies,
   scope: SyncScope,
   group: HubSpotSyncGroup,
   side: HubSpotSyncSide,
   id: string,
-) =>
-  deps.prisma.hubspotSyncLink.findFirst({
+): Promise<HubspotSyncLinkRecord | null> => {
+  const scopeId = hubspotSyncLinkScopeId(connected(scope).id, group)
+  const row = await deps.prisma.operationReceipt.findFirst({
     where: {
-      connectionId: connected(scope).id,
-      objectGroup: group,
-      ...(side === 'hubspot' ? { hubspotId: id } : { deepcrmId: id }),
+      scopeKind: OPERATION_RECEIPT_SCOPE.HUBSPOT_SYNC_LINK,
+      scopeId,
+      ...(side === 'hubspot' ? { operationKey: id } : { inputHash: id }),
     },
   })
+  return row ? parseHubspotSyncLink(row) : null
+}
 export const counterpart = (pair: { hubspotId: string; deepcrmId: string }, side: HubSpotSyncSide): string =>
   side === 'hubspot' ? pair.deepcrmId : pair.hubspotId
 

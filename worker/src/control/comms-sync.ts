@@ -48,7 +48,6 @@ const DEFAULT_INCREMENTAL_SWEEP_LIMIT = 100
 const loadConnection = (prisma: PrismaClient, connectionId: string) =>
   prisma.commsConnection.findUnique({
     where: { id: connectionId },
-    include: { credential: true },
   })
 
 const checkpointFromJob = (

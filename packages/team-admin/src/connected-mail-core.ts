@@ -16,6 +16,7 @@ import {
   markCommsConnectionNeedsReauthorization,
 } from './comms-credential-coordinator.js'
 import { loadUserGoogleCommsCredential, loadUserMicrosoftCommsCredential } from './comms-account-selection.js'
+import { hasGmailMailboxAgentAccess } from './mailbox-agent-access.js'
 import { graphFetch } from './microsoft-graph-transport.js'
 
 /** The boundary every connected-mail read and write shares: who is asking, and what a provider failure means. */
@@ -190,14 +191,23 @@ export const microsoftCredential = async (
   capabilityId: MicrosoftCapabilityId = 'mail.read',
 ) => {
   // An agent holds an account only through its own grant, whichever provider it is.
-  if (actor.gmailAgentId && !await prisma.commsConnection.findFirst({
-    where: {
-      id: connectionId, organizationId: actor.organizationId, ownerUserId: actor.userId, teamId: actor.teamId,
-      provider: 'microsoft',
-      mailboxAgentAccess: { some: { agentId: actor.gmailAgentId, ownerUserId: actor.userId } },
-    },
-    select: { id: true },
-  })) throw new ConnectedMailError('NOT_FOUND')
+  if (actor.gmailAgentId) {
+    const [connection, hasAccess] = await Promise.all([
+      prisma.commsConnection.findFirst({
+        where: {
+          id: connectionId, organizationId: actor.organizationId, ownerUserId: actor.userId, teamId: actor.teamId,
+          provider: 'microsoft',
+        },
+        select: { id: true },
+      }),
+      hasGmailMailboxAgentAccess(prisma, {
+        connectionId,
+        agentId: actor.gmailAgentId,
+        ownerUserId: actor.userId,
+      }),
+    ])
+    if (!connection || !hasAccess) throw new ConnectedMailError('NOT_FOUND')
+  }
   try {
     return await loadUserMicrosoftCommsCredential(prisma, {
       capabilityId,

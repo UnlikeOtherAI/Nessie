@@ -56,7 +56,7 @@ const fixture = async (t: TestContext) => {
     createdByUserId: string; label: string }) => prisma.mailboxConnection.create({ data: {
     organizationId: organization.id, username: data.address, imapHost: 'imap.example.test', imapPort: 993,
     smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls', ...data,
-    credential: { create: { secretCiphertext: sealSecret(key, 'stored-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } },
+    credentialSecretCiphertext: sealSecret(key, 'stored-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
   } })
   const channel = (mailboxConnectionId: string, address: string, label: string, grantRequired: boolean) =>
     prisma.commsEndpoint.create({ data: {
@@ -84,7 +84,7 @@ const fixture = async (t: TestContext) => {
 }
 
 const password = async (prisma: PrismaClient, connectionId: string) => openSecret(key,
-  (await prisma.mailboxConnectionCredential.findUniqueOrThrow({ where: { connectionId } })).secretCiphertext,
+  (await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: connectionId } })).credentialSecretCiphertext!,
   AT_REST_SECRET_PURPOSE.mailboxCredential)
 
 dbTest('a rename is saved without dialling, and renames the Clients channel with it', async (t) => {
@@ -288,18 +288,18 @@ dbTest('a password stored by a concurrent move is never dialled on the old serve
   const f = await fixture(t)
   const mail = servers()
   const admin = f.target(f.shared, f.as(f.admin, 'admin'))
-  const real = f.prisma.mailboxConnectionCredential
+  const real = f.prisma.mailboxConnection
   let moved = false
-  const racing = new Proxy(f.prisma, { get: (client, property, receiver) => property !== 'mailboxConnectionCredential'
+  const racing = new Proxy(f.prisma, { get: (client, property, receiver) => property !== 'mailboxConnection'
     ? Reflect.get(client, property, receiver)
     : new Proxy(real, { get: (model, name, self) => name !== 'findUnique' ? Reflect.get(model, name, self)
-      : async (args: never) => {
-        if (!moved) {
+      : async (args: { select?: Record<string, unknown> }) => {
+        if (!moved && args?.select && 'credentialSecretCiphertext' in args.select) {
           moved = true
           await updateMailboxConnection(f.prisma, { ...admin, imapHost: 'mail.moved.test', password: 'moved-password' },
             { encryptionSecret: key, ...servers() })
         }
-        return real.findUnique(args)
+        return real.findUnique(args as never)
       } }) })
   await assert.rejects(updateMailboxConnection(racing as PrismaClient, { ...admin, smtpPort: 587 },
     { encryptionSecret: key, ...mail }), { refusal: 'connection_not_found' })
@@ -308,7 +308,10 @@ dbTest('a password stored by a concurrent move is never dialled on the old serve
 
 dbTest('a mailbox whose stored password is gone asks for it, and says so in its own code', async (t) => {
   const f = await fixture(t)
-  await f.prisma.mailboxConnectionCredential.delete({ where: { connectionId: f.personal.id } })
+  await f.prisma.mailboxConnection.update({
+    where: { id: f.personal.id },
+    data: { credentialSecretCiphertext: null, credentialKeyVersion: null },
+  })
   const mail = servers()
   await assert.rejects(updateMailboxConnection(f.prisma, { ...f.target(f.personal, f.as(f.owner)), smtpPort: 587 },
     { encryptionSecret: key, ...mail }), { refusal: 'password_required' })

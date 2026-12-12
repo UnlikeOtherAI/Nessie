@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client'
 import { originalHumanAuthorId } from '@nessie/runtime'
 import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import { OutboxError, type OutboxDb, type OutboxScope } from './errors.js'
+import { allowedGmailConnectionIdsForAgent } from '../mailbox-agent-access.js'
 
 type Source = 'gmail' | 'mailbox'
 export type PrivateSenderAccess = { kind: 'owner' } | { kind: 'agent'; agentId: string }
@@ -27,17 +28,21 @@ export const privateOutboxEmailSenders = async (db: OutboxDb, scope: OutboxScope
   const access = scope.privateSenders
   if (!access) return []
   const owner = { organizationId: scope.organizationId, ownerUserId: scope.userId, status: 'active' as const }
+  const allowedGmailIds = access.kind === 'agent'
+    ? await allowedGmailConnectionIdsForAgent(db, { agentId: access.agentId, ownerUserId: scope.userId })
+    : null
   const [mailboxes, gmail] = await Promise.all([
     db.mailboxConnection.findMany({ where: { ...owner, teamId: null,
       ...(access.kind === 'agent' ?
         { agentAccess: { some: { agentId: access.agentId, grantedByUserId: scope.userId } } } : {}) },
       select: { id: true, label: true, address: true, ownershipRevision: true } }),
-    db.commsConnection.findMany({ where: { ...owner, teamId: scope.teamId, provider: 'google',
-      transferredAt: null, providerAccountId: { not: null }, sharedClientsEndpoint: null,
-      ...(access.kind === 'agent' ?
-        { mailboxAgentAccess: { some: { agentId: access.agentId, ownerUserId: scope.userId } } } : {}) },
-      select: { id: true, externalUserId: true, authorizationRevision: true, grantedScopes: true,
-        disabledCapabilities: true } }),
+    allowedGmailIds && allowedGmailIds.length === 0
+      ? []
+      : db.commsConnection.findMany({ where: { ...owner, teamId: scope.teamId, provider: 'google',
+        transferredAt: null, providerAccountId: { not: null }, sharedClientsEndpoint: null,
+        ...(allowedGmailIds ? { id: { in: allowedGmailIds } } : {}) },
+        select: { id: true, externalUserId: true, authorizationRevision: true, grantedScopes: true,
+          disabledCapabilities: true } }),
   ])
   return [...mailboxes.map(m => ({ ...binding(scope, 'mailbox', m.id, m.ownershipRevision),
     address: m.address, label: m.label })),

@@ -225,14 +225,28 @@ test('concurrent transcript replay is one immutable row and a parent admits one 
       assert.equal(Array.isArray(callRow.transcriptItems) ? callRow.transcriptItems.length : 0, 1)
       await assert.rejects(recordPhoneAssistantText(f.prisma, call.id,
         { itemId: 'provider-item', contentIndex: 0, text: 'Conflicting answer' }))
-      const requests = await Promise.allSettled(Array.from({ length: 2 }, () => f.prisma.phoneCallTransfer.create({
-        data: { id: randomUUID(), callId: call.id, requestedBySubject: 'test-owner', fromNumber: f.number.number,
-          toNumber: '+447700900456', deadline: new Date(Date.now() + 60_000), maxDurationSeconds: 60,
-          fingerprint: 'test-fingerprint', durationSeconds: 1, billingState: 'settled',
-          consumedCredits: '0.250000' },
+      const transferId = randomUUID()
+      const now = new Date()
+      const transferPayload = {
+        id: transferId, callId: call.id, requestedBySubject: 'test-owner', fromNumber: f.number.number,
+        toNumber: '+447700900456', state: 'completed', providerCallSid: null, providerStatus: null,
+        lastProviderSequence: -1, reservationId: null, deadline: new Date(Date.now() + 60_000).toISOString(),
+        maxDurationSeconds: 60, connectedAt: null, endedAt: null, durationSeconds: 1,
+        billingState: 'settled', consumedCredits: '0.250000', fingerprint: 'test-fingerprint',
+        lastError: null, createdAt: now.toISOString(), updatedAt: now.toISOString(),
+      }
+      const requests = await Promise.all(Array.from({ length: 2 }, () => f.prisma.phoneCall.updateMany({
+        where: { id: call.id, transferId: null },
+        data: {
+          transferId,
+          transferBillingState: 'settled',
+          transferUpdatedAt: now,
+          transfer: transferPayload,
+        },
       })))
-      assert.equal(requests.filter(result => result.status === 'fulfilled').length, 1)
-      assert.equal(await f.prisma.phoneCallTransfer.count({ where: { callId: call.id } }), 1)
+      assert.equal(requests.reduce((sum, r) => sum + r.count, 0), 1)
+      const withTransfer = await f.prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id }, select: { transferId: true } })
+      assert.equal(withTransfer.transferId, transferId)
       const usage = await readPhoneCallUsage(f.prisma, { organizationId: f.organizationId, teamId,
         month: new Date().toISOString().slice(0, 7) })
       assert.deepEqual(usage.people.find(row => row.subject === 'test-owner'), {
@@ -241,7 +255,6 @@ test('concurrent transcript replay is one immutable row and a parent admits one 
       })
       assert.equal(usage.people.find(row => row.subject === 'teammate')?.unsettledCalls, 1)
     } finally {
-      await f.prisma.phoneCallTransfer.deleteMany({ where: { callId: call.id } })
       await f.prisma.phoneCall.deleteMany({ where: { id: { in: [call.id, historicalPrivate.id, shared.id] } } })
     }
   }))

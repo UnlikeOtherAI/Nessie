@@ -71,10 +71,20 @@ databaseTest('signature template, fields, values and published pictures', async 
     'MOBILNI_TELEFON_2')
   assert.equal((await call('POST', '/api/email-signature/fields', { label: 'Full name' })).statusCode, 400)
   const foreignField = { id: randomUUID() }
-  await prisma.emailSignatureTemplate.upsert({
-    where: { organizationId: foreign.id },
-    create: { organizationId: foreign.id, fields: [{ id: foreignField.id, key: 'X', label: 'X', position: 0, createdAt: new Date().toISOString() }] },
-    update: { fields: [{ id: foreignField.id, key: 'X', label: 'X', position: 0, createdAt: new Date().toISOString() }] },
+  await prisma.operationReceipt.upsert({
+    where: { scopeKind_scopeId_operationKey: {
+      scopeKind: 'email_signature_template', scopeId: 'org', operationKey: foreign.id,
+    } },
+    create: {
+      scopeKind: 'email_signature_template', scopeId: 'org', operationKey: foreign.id,
+      organizationId: foreign.id,
+      payload: { organizationId: foreign.id, bodyMarkdown: '', applyToAll: true, design: null,
+        fields: [{ id: foreignField.id, key: 'X', label: 'X', position: 0, createdAt: new Date().toISOString() }] },
+    },
+    update: {
+      payload: { organizationId: foreign.id, bodyMarkdown: '', applyToAll: true, design: null,
+        fields: [{ id: foreignField.id, key: 'X', label: 'X', position: 0, createdAt: new Date().toISOString() }] },
+    },
   })
   assert.equal((await call('PATCH', `/api/email-signature/fields/${foreignField.id}`, { label: 'Y' })).statusCode, 404)
   assert.equal((await call('DELETE', `/api/email-signature/fields/${foreignField.id}`)).statusCode, 404)
@@ -132,8 +142,12 @@ databaseTest('signature template, fields, values and published pictures', async 
   assert.equal(publishedBanner.width, 900)
   assert.equal(publishedBanner.height, 300)
   assert.deepEqual((await call('GET', '/api/email-signature')).json().data.coverage, { addresses: 1, signing: 0 })
-  await prisma.mailboxSignatureSetting.create({ data: { enabled: true, organizationId: h.ids.organizationId,
-    mailboxKind: 'mailbox', mailboxId: h.ids.mailboxShared } })
+  await prisma.operationReceipt.create({ data: {
+    scopeKind: 'mailbox_signature_setting', scopeId: 'mailbox', operationKey: h.ids.mailboxShared,
+    organizationId: h.ids.organizationId,
+    payload: { enabled: true, organizationId: h.ids.organizationId, mailboxKind: 'mailbox',
+      mailboxId: h.ids.mailboxShared, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null, updatedById: null },
+  } })
   assert.deepEqual((await call('GET', '/api/email-signature')).json().data.coverage, { addresses: 1, signing: 1 })
   coverageUnavailable = true
   const withoutCount = await call('GET', '/api/email-signature')
@@ -271,13 +285,23 @@ databaseTest('account signature settings: readers read, managers write, validate
   assert.equal(saved.statusCode, 200)
   assert.deepEqual(saved.json().data, { enabled: true, source: 'address', canManage: true, agentIdentity: 'agent', contactUserId: null,
     agentSubtitle: 'Support' })
-  await prisma.emailSignatureTemplate.create({ data: { organizationId: h.ids.organizationId, applyToAll: false } })
+  const tplKey = { scopeKind_scopeId_operationKey: {
+    scopeKind: 'email_signature_template', scopeId: 'org', operationKey: h.ids.organizationId,
+  } }
+  await prisma.operationReceipt.create({ data: {
+    scopeKind: 'email_signature_template', scopeId: 'org', operationKey: h.ids.organizationId,
+    organizationId: h.ids.organizationId,
+    payload: { organizationId: h.ids.organizationId, bodyMarkdown: '', applyToAll: false, design: null, fields: [] },
+  } })
   const reset = await write(personal, { enabled: null })
   assert.equal(reset.statusCode, 200)
   assert.deepEqual(reset.json().data, { enabled: false, source: 'company', canManage: true, agentIdentity: 'agent',
     contactUserId: null, agentSubtitle: 'Support' })
-  const settingsKey = { mailboxKind_mailboxId: { mailboxKind: 'mailbox', mailboxId: h.ids.mailboxPersonal } }
-  assert.equal((await prisma.mailboxSignatureSetting.findUniqueOrThrow({ where: settingsKey })).enabled, null)
+  const settingsKey = { scopeKind_scopeId_operationKey: {
+    scopeKind: 'mailbox_signature_setting', scopeId: 'mailbox', operationKey: h.ids.mailboxPersonal,
+  } }
+  const settingPayload = (await prisma.operationReceipt.findUniqueOrThrow({ where: settingsKey })).payload as { enabled?: unknown }
+  assert.equal(settingPayload.enabled, null)
   assert.equal((await write(url('comms', h.ids.comms), { enabled: true })).statusCode, 200)
   assert.equal((await write(url('comms', h.ids.commsOthers), { enabled: true })).statusCode, 404)
   // A team mailbox a member may read but not manage.
@@ -288,8 +312,8 @@ databaseTest('account signature settings: readers read, managers write, validate
   const identityWrite = await write(shared, { agentIdentity: 'person', contactUserId: h.ids.users.member })
   assert.equal(identityWrite.statusCode, 200)
   assert.equal(identityWrite.json().data.source, 'company')
-  await prisma.emailSignatureTemplate.update({ where: { organizationId: h.ids.organizationId },
-    data: { applyToAll: true } })
+  const curTpl = (await prisma.operationReceipt.findUniqueOrThrow({ where: tplKey })).payload as Record<string, unknown>
+  await prisma.operationReceipt.update({ where: tplKey, data: { payload: { ...curTpl, applyToAll: true } } })
   const follows = (await h.app.inject({ method: 'GET', url: shared })).json().data
   assert.equal(follows.enabled, true)
   assert.equal(follows.source, 'company')

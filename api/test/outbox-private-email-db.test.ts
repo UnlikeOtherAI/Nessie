@@ -40,8 +40,8 @@ dbTest('review existing team drafts using the owner’s private From without sha
     const mailbox = await prisma.mailboxConnection.create({ data: { organizationId, ownerUserId: userId,
       createdByUserId: userId, label: 'Robin', address, username: address, imapHost: 'imap.example.test',
       smtpHost: 'smtp.example.test', imapPort: 993, smtpPort: 465, status: 'active',
-      credential: { create: { secretCiphertext: sealSecret(encryptionKeyRing, 'test-password',
-        AT_REST_SECRET_PURPOSE.mailboxCredential) } } } })
+      credentialSecretCiphertext: sealSecret(encryptionKeyRing, 'test-password',
+        AT_REST_SECRET_PURPOSE.mailboxCredential) } })
     const agentScope = { ...scope, privateSenders: { kind: 'agent' as const, agentId: home.agentId } }
     const hasSender = (senders: { address: string }[]) => senders.some(s => s.address === address)
     assert.equal(hasSender(await listOutboxEmailSenders(prisma, agentScope)), false)
@@ -147,8 +147,8 @@ dbTest('replied private Outbox emails appear in Clients Inbox for the team while
       data: {
         organizationId, ownerUserId: userId, createdByUserId: userId, label: 'Robin', address, username: address,
         imapHost: 'imap.example.test', smtpHost: 'smtp.example.test', imapPort: 993, smtpPort: 465, status: 'active',
-        credential: { create: { secretCiphertext: sealSecret(encryptionKeyRing, 'test-password',
-          AT_REST_SECRET_PURPOSE.mailboxCredential) } },
+        credentialSecretCiphertext: sealSecret(encryptionKeyRing, 'test-password',
+          AT_REST_SECRET_PURPOSE.mailboxCredential),
       },
     })
     const { created } = await prisma.$transaction(tx => prepareOutboxItems(tx, {

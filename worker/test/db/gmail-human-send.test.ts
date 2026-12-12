@@ -18,11 +18,10 @@ databaseTest('Gmail exact human receipt fences standing grants, provider dispatc
     const connection = await prisma.commsConnection.create({ data: {
       organizationId, teamId: endpoint.teamId, ownerUserId: memberId, provider: 'google',
       externalTenantId: 'google', externalUserId: `gmail-${randomUUID()}@example.test`, status: 'active',
-      grantedScopes: ['https://www.googleapis.com/auth/gmail.compose'], credential: { create: {
-        accessTokenCiphertext: sealSecret(META_WORKER_ENCRYPTION, 'synthetic-access',
-          AT_REST_SECRET_PURPOSE.commsCredential),
-        expiresAt: new Date('2999-01-01'), keyVersion: 'ci-test', scopeHash: 'fixture',
-      } },
+      grantedScopes: ['https://www.googleapis.com/auth/gmail.compose'],
+      credentialAccessTokenCiphertext: sealSecret(META_WORKER_ENCRYPTION, 'synthetic-access',
+        AT_REST_SECRET_PURPOSE.commsCredential),
+      credentialExpiresAt: new Date('2999-01-01'), credentialKeyVersion: 'ci-test', credentialScopeHash: 'fixture',
     } })
     const fingerprint = fingerprintDraft({ to: ['jana@example.test'], subject: 'Reviewed', body: 'Přesná odpověď.',
       threadId: 'thread-1', attachmentIds: [] })
@@ -81,8 +80,12 @@ databaseTest('Gmail exact human receipt fences standing grants, provider dispatc
     assert.ok(await verifyToolApprovalProof(prisma, proof))
     assert.equal(await consumeToolApprovalProof(prisma, proof), true)
     assert.equal(await authorizeAgentSend(), false, 'human send approval alone cannot grant mailbox access')
-    await prisma.gmailMailboxAgentAccess.create({ data: {
-      connectionId: connection.id, agentId, ownerUserId: memberId,
+    await prisma.operationReceipt.create({ data: {
+      scopeKind: 'gmail_mailbox_agent_access',
+      scopeId: connection.id,
+      operationKey: agentId,
+      inputHash: memberId,
+      payload: {},
     } })
     assert.equal(await authorizeAgentSend(), true)
     context.run = { ...context.run, id: parked.id }
@@ -126,10 +129,9 @@ databaseTest('legacy held Gmail returns to review; a new direct human hold dispa
     assert.equal(retained.sendAfter, null)
     assert.equal(providerCalls, 0)
     await f.prisma.commsConnection.update({ where: { id: connection.id }, data: {
-      grantedScopes: ['https://www.googleapis.com/auth/gmail.compose'], credential: { create: {
-        accessTokenCiphertext: sealSecret(META_WORKER_ENCRYPTION, 'synthetic-access',
-          AT_REST_SECRET_PURPOSE.commsCredential), scopeHash: 'fixture', expiresAt: new Date('2999-01-01'),
-      } },
+      grantedScopes: ['https://www.googleapis.com/auth/gmail.compose'],
+      credentialAccessTokenCiphertext: sealSecret(META_WORKER_ENCRYPTION, 'synthetic-access',
+        AT_REST_SECRET_PURPOSE.commsCredential), credentialScopeHash: 'fixture', credentialExpiresAt: new Date('2999-01-01'),
     } })
     const fingerprint = fingerprintDraft({ to: ['jana@example.test'], subject: 'Human review',
       body: 'Approved directly.', threadId: 'thread-1', attachmentIds: [] })

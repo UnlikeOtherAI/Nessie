@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client'
 import { resolveExplicitPersonalThoughtAuthority, personalThoughtWhere, listReadableExplicitPersonalThoughts,
   type PersonalThoughtScope,
   type ExplicitPersonalThought } from '@nessie/runtime'
-import { isSelectedTeam } from '@nessie/db'
+import { isSelectedTeam, OPERATION_RECEIPT_SCOPE } from '@nessie/db'
 import type { AgentMemoryDetail, AgentMemoryItem, AgentMemoryList, AuthorizedActionContext } from '@nessie/schemas'
 import type { AgentMemoriesDeps } from './agent-memories.js'
 import { AgentMemoryError } from './agent-memory-actor.js'
@@ -103,7 +103,16 @@ export const changeLocalMemory = async (deps: AgentMemoriesDeps, actor: Authoriz
           sourceChannelId: source.sourceChannelId, sourceAuthorUserId: source.sourceAuthorUserId })) },
       } })
       nextId = localMemoryId(next.id)
-      await tx.thoughtLink.create({ data: { sourceId: next.id, targetId: thought.id, relation: 'supersedes' } })
+      await tx.operationReceipt.create({
+        data: {
+          scopeKind: OPERATION_RECEIPT_SCOPE.THOUGHT_LINK,
+          scopeId: next.id,
+          operationKey: `${thought.id}:supersedes`,
+          inputHash: thought.id,
+          status: 'supersedes',
+          payload: { sourceId: next.id, targetId: thought.id, relation: 'supersedes', metadata: {} },
+        },
+      })
     }
     await tx.$executeRaw(Prisma.sql`
       UPDATE thoughts

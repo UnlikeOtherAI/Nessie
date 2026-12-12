@@ -3,6 +3,7 @@ import type { FetchLike } from '@nessie/comms-microsoft'
 import { safeFetch } from '@nessie/runtime'
 import type { MicrosoftCapabilityId } from '@nessie/schemas'
 import {
+  hasGmailMailboxAgentAccess,
   selectUserMicrosoftConnection,
   type Actor,
   type ConnectedMailDeps,
@@ -87,18 +88,24 @@ export const resolveM365AccountForAgent = async (
     return explainMicrosoftCredentialFailure(context, capabilityId, userId, error)
   }
 
-  const grant = await context.prisma.commsConnection.findFirst({
-    where: {
-      id: selected.id,
-      mailboxAgentAccess: { some: { agentId: context.agentId, ownerUserId: userId } },
-      organizationId,
+  const [grant, hasAccess] = await Promise.all([
+    context.prisma.commsConnection.findFirst({
+      where: {
+        id: selected.id,
+        organizationId,
+        ownerUserId: userId,
+        provider: 'microsoft',
+        teamId,
+      },
+      select: { id: true },
+    }),
+    hasGmailMailboxAgentAccess(context.prisma, {
+      connectionId: selected.id,
+      agentId: context.agentId,
       ownerUserId: userId,
-      provider: 'microsoft',
-      teamId,
-    },
-    select: { id: true },
-  })
-  if (!grant) {
+    }),
+  ])
+  if (!grant || !hasAccess) {
     throw new Error(
       `This agent is not granted access to that Microsoft 365 mailbox. Enable it under Agents with access `
       + `in Mail settings or ${MICROSOFT_365_PAGE}.`,

@@ -53,7 +53,9 @@ const actorFor = (userId: string, role: string): AuthorizedActionContext => ({
 
 const cleanup = async (prisma: PrismaClient) => {
   await prisma.agent.deleteMany({ where: { organizationId: orgId } })
-  await prisma.teamInferenceModelAvailability.deleteMany({ where: { teamId: { in: [designId, salesId] } } })
+  await prisma.operationReceipt.deleteMany({
+    where: { scopeKind: 'team_inference_model_availability', scopeId: { in: [designId, salesId] } },
+  })
   await prisma.inferenceModel.deleteMany({ where: { organizationId: orgId } })
   await prisma.inferenceProvider.deleteMany({ where: { organizationId: orgId } })
   await prisma.cloudBrowserConnection.deleteMany({ where: { organizationId: orgId } })
@@ -146,14 +148,20 @@ const seed = async (prisma: PrismaClient) => {
       updatedByActorId: ownerId,
     },
   })
-  await prisma.teamInferenceModelAvailability.create({
+  await prisma.operationReceipt.create({
     data: {
-      createdByActorId: ownerId,
-      enabled: false,
-      model: TEAM_OFF,
-      provider: SERVICE,
-      teamId: salesId,
-      updatedByActorId: ownerId,
+      scopeKind: 'team_inference_model_availability',
+      scopeId: salesId,
+      operationKey: `${SERVICE}\x1f${TEAM_OFF}`,
+      status: 'disabled',
+      payload: {
+        createdByActorId: ownerId,
+        enabled: false,
+        model: TEAM_OFF,
+        provider: SERVICE,
+        teamId: salesId,
+        updatedByActorId: ownerId,
+      },
     },
   })
   const agent = (name: string, fields: Record<string, unknown>) => ({

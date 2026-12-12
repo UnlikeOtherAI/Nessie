@@ -17,11 +17,9 @@ test('reconnect preserves a stored refresh token when Google omits one', async (
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     commsConnection: {
       findUnique: async () => ({ grantedScopes: ['scope-a'], status: 'active' }),
-      upsert: async () => ({ id: 'connection-1' }),
-    },
-    commsConnectionCredential: {
       upsert: async (input: { update: Record<string, unknown> }) => {
         credentialUpdate = input.update
+        return { id: 'connection-1' }
       },
     },
     commsSyncJob: {
@@ -55,7 +53,7 @@ test('reconnect preserves a stored refresh token when Google omits one', async (
   })
 
   assert.ok(credentialUpdate)
-  assert.equal('refreshTokenCiphertext' in credentialUpdate, false)
+  assert.equal('credentialRefreshTokenCiphertext' in credentialUpdate, false)
   assert.equal(healthWrites.length, 1)
   assert.deepEqual(healthWrites[0]?.slice(0, 2), [null, 'connection-1'])
 })
@@ -176,16 +174,19 @@ dbTest('a Google sign-in that makes Gmail usable allows its owner’s assistant 
       connect: { externalTenantId: 'person@example.com', externalUserId: 'person@example.com',
         grantedScopes: scopes, credential: { accessToken: 'token', scopes } },
     })
-    const allowed = async (connectionId: string) => (await prisma.gmailMailboxAgentAccess.findMany({
-      where: { connectionId }, select: { agentId: true, ownerUserId: true },
-    }))
+    const allowed = async (connectionId: string) => (await prisma.operationReceipt.findMany({
+      where: { scopeKind: 'gmail_mailbox_agent_access', scopeId: connectionId },
+      select: { operationKey: true, inputHash: true },
+    })).map((row) => ({ agentId: row.operationKey, ownerUserId: row.inputHash }))
     const id = await connect([calendar])
     assert.deepEqual(await allowed(id), [], 'a calendar-only sign-in is not a mailbox')
     assert.equal(await connect([calendar, gmail]), id)
     assert.deepEqual(await allowed(id), [{ agentId: assistant.id, ownerUserId: person.id }],
       'adding mail allows the assistant and no other agent')
 
-    await prisma.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: id } })
+    await prisma.operationReceipt.deleteMany({
+      where: { scopeKind: 'gmail_mailbox_agent_access', scopeId: id },
+    })
     assert.equal(await connect([calendar, gmail]), id)
     assert.deepEqual(await allowed(id), [], 'signing in again keeps the owner’s decision to switch it off')
 
@@ -196,7 +197,9 @@ dbTest('a Google sign-in that makes Gmail usable allows its owner’s assistant 
       'connecting again after a disconnect is a new connection')
 
     // A switch-off on record outlives a Disconnect: it is still this person's account and their choice.
-    await prisma.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: id } })
+    await prisma.operationReceipt.deleteMany({
+      where: { scopeKind: 'gmail_mailbox_agent_access', scopeId: id },
+    })
     await prisma.auditLog.create({ data: {
       action: 'mailbox.access.revoked', actorId: person.id, actorType: 'user', metadata: { agentId: assistant.id },
       organizationId: organization.id, outcome: 'success', requestId: 'comms-persist-test', resourceId: id,

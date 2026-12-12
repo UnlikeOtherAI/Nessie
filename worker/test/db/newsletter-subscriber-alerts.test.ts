@@ -81,8 +81,19 @@ const eventFor = async (fixture: NewsletterFixture, formId: string, email: strin
     addedAt: createdAt, confirmedAt: createdAt, createdAt, email, formId,
     organizationId: fixture.organizationId, state: 'added', teamId: fixture.teamId,
   } })
-  return fixture.prisma.newsletterSubscriberEvent.create({ data: {
-    createdAt, organizationId: fixture.organizationId, signupId: signup.id, teamId: fixture.teamId,
+  return fixture.prisma.operationReceipt.create({ data: {
+    scopeKind: 'newsletter_subscriber_event',
+    scopeId: fixture.teamId,
+    operationKey: `signup:${signup.id}`,
+    organizationId: fixture.organizationId,
+    status: 'pending',
+    createdAt,
+    payload: {
+      organizationId: fixture.organizationId,
+      teamId: fixture.teamId,
+      signupId: signup.id,
+      contactSubmissionId: null,
+    },
   } })
 }
 
@@ -399,20 +410,19 @@ runDatabaseTest('email uses a same-team fallback sender, waits without one, and 
 
     const original = await fixture.prisma.mailboxConnection.findUniqueOrThrow({
       where: { id: fixture.mailboxId },
-      include: { credential: true },
     })
     const fallback = await fixture.prisma.mailboxConnection.create({ data: {
       address: 'fallback@example.test', imapHost: original.imapHost, imapPort: original.imapPort,
       label: 'Fallback', organizationId: fixture.organizationId,
       smtpHost: original.smtpHost, smtpPort: original.smtpPort,
       teamId: fixture.teamId, username: 'fallback@example.test',
-      credential: { create: { keyVersion: original.credential!.keyVersion,
-        secretCiphertext: original.credential!.secretCiphertext } },
+      credentialKeyVersion: original.credentialKeyVersion,
+      credentialSecretCiphertext: original.credentialSecretCiphertext,
     } })
     await fixture.prisma.newsletterSignupForm.update({ where: { id: form.id },
       data: { senderConnectionId: fixture.mailboxId } })
-    await fixture.prisma.mailboxConnectionCredential.update({
-      where: { connectionId: fixture.mailboxId }, data: { secretCiphertext: 'invalid-envelope' },
+    await fixture.prisma.mailboxConnection.update({
+      where: { id: fixture.mailboxId }, data: { credentialSecretCiphertext: 'invalid-envelope' },
     })
     const thirdEvent = await eventFor(fixture, form.id, 'broken-source@example.test',
       new Date('2026-10-16T10:02:00Z'))

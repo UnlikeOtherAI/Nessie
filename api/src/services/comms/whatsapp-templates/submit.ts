@@ -1,5 +1,12 @@
-import type { MessageTemplateVariant as VariantRow, PrismaClient } from '@prisma/client'
-import { messageTemplateVariantView, OutreachError, type OutreachScope } from '@nessie/team-admin'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import {
+  messageTemplateVariantView,
+  OutreachError,
+  parseMessageTemplateVariants,
+  serializeMessageTemplateVariants,
+  type MessageTemplateVariantRow as VariantRow,
+  type OutreachScope,
+} from '@nessie/team-admin'
 import {
   outreachMergeKeys,
   type AuthorizedActionContext,
@@ -95,11 +102,11 @@ export const submitWhatsAppVariant = async (
 ): Promise<MessageTemplateVariant> => {
   const template = await prisma.messageTemplate.findFirst({
     where: { id: input.templateId, organizationId: scope.organizationId, teamId: scope.teamId },
-    select: { archivedAt: true, mergeFields: true },
+    select: { archivedAt: true, mergeFields: true, variants: true },
   })
   if (!template) throw new OutreachError('OUTREACH_TEMPLATE_NOT_FOUND', 'Template not found')
-  const variant = await prisma.messageTemplateVariant.findFirst({ where: { id: input.variantId,
-    templateId: input.templateId } })
+  const variant = parseMessageTemplateVariants(template.variants, input.templateId)
+    .find((row) => row.id === input.variantId)
   if (!variant) throw new OutreachError('OUTREACH_VARIANT_NOT_FOUND', 'Variant not found')
   if (variant.channel !== 'whatsapp' || variant.approvalState !== 'draft' || template.archivedAt) {
     throw new OutreachError('OUTREACH_VARIANT_NOT_SUBMITTABLE', 'Only a draft WhatsApp wording can be submitted',
@@ -116,18 +123,46 @@ export const submitWhatsAppVariant = async (
     throw new OutreachError('OUTREACH_WHATSAPP_SUBMIT_FAILED', 'WhatsApp would not take the template')
   }
   // Written only if nobody submitted or edited it meanwhile: an edit is a new revision, never this row.
-  const moved = await prisma.messageTemplateVariant.updateMany({
-    where: { approvalState: 'draft', id: variant.id, revision: variant.revision },
-    data: { approvalState: 'submitted', decidedAt: null, parameterOrder, providerCategory: input.category,
-      providerTemplateId: providerTemplateRef(created.accountId, created.templateId), rejectionReason: null,
-      submittedAt: now() },
+  const submittedAt = now()
+  const moved = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM message_templates WHERE id = ${input.templateId}::uuid FOR UPDATE`)
+    const current = await tx.messageTemplate.findUnique({
+      where: { id: input.templateId },
+      select: { variants: true },
+    })
+    if (!current) return false
+    const variants = parseMessageTemplateVariants(current.variants, input.templateId)
+    const idx = variants.findIndex((v) => v.id === variant.id && v.approvalState === 'draft' && v.revision === variant.revision)
+    if (idx < 0) return false
+    variants[idx] = {
+      ...variants[idx]!,
+      approvalState: 'submitted',
+      decidedAt: null,
+      parameterOrder,
+      providerCategory: input.category,
+      providerTemplateId: providerTemplateRef(created.accountId, created.templateId),
+      rejectionReason: null,
+      submittedAt,
+      updatedAt: submittedAt,
+    }
+    await tx.messageTemplate.update({
+      where: { id: input.templateId },
+      data: { variants: serializeMessageTemplateVariants(variants) },
+    })
+    return true
   })
-  if (moved.count === 0) {
+  if (!moved) {
     throw new OutreachError('OUTREACH_VARIANT_NOT_SUBMITTABLE', 'The wording changed while it was being submitted')
   }
   // Meta sometimes decides at once; the answer to the submission is then its first word.
   const answered = created.status ? approvalStateForProvider(created.status) : null
-  if (answered) await moveVariantStanding(prisma, { approvalState: 'submitted', id: variant.id }, answered, null, now())
-  return messageTemplateVariantView(await prisma.messageTemplateVariant.findUniqueOrThrow({
-    where: { id: variant.id } }))
+  if (answered) await moveVariantStanding(prisma, { approvalState: 'submitted', id: variant.id, templateId: input.templateId }, answered, null, now())
+  const updatedTpl = await prisma.messageTemplate.findUniqueOrThrow({
+    where: { id: input.templateId },
+    select: { variants: true },
+  })
+  const updatedVariant = parseMessageTemplateVariants(updatedTpl.variants, input.templateId)
+    .find((v) => v.id === variant.id)
+  if (!updatedVariant) throw new OutreachError('OUTREACH_VARIANT_NOT_FOUND', 'Variant not found')
+  return messageTemplateVariantView(updatedVariant)
 }

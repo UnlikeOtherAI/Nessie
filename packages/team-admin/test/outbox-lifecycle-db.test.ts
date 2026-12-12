@@ -38,10 +38,7 @@ test('reviewed email addressing reaches the selected mailbox on send now and aft
     address: 'other@example.test', imapHost: 'imap.example.test', imapPort: 993, label: 'Other',
     organizationId: f.organization.id, smtpHost: 'smtp.example.test', smtpPort: 587, status: 'active',
     teamId: f.team.id, username: 'other@example.test',
-  } })
-  await f.prisma.mailboxConnectionCredential.create({ data: {
-    connectionId: mailbox.id,
-    secretCiphertext: sealSecret(encryptionSecret, 'fixture-only-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
+    credentialSecretCiphertext: sealSecret(encryptionSecret, 'fixture-only-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
   } })
   const sender = await f.prisma.commsEndpoint.create({ data: {
     address: mailbox.address, externalAccountId: mailbox.id, label: 'Other', mailboxConnectionId: mailbox.id,

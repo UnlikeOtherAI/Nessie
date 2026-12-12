@@ -42,5 +42,9 @@
   {
     "migration": "20261212190000_wave3b1_consolidate_15_tables",
     "reason": "Inlines agent_template_releases, inference_credential_bindings, and site_agent_host_turns onto their parents, moves 11 zero-trigger tables into operation_receipts, moves site_agent_page_observations into ephemeral_auth_tokens, and drops unused enum AgentTodoStepStatus (-15 net tables, 506 -> 491); old replicas query the dropped legacy tables."
+  },
+  {
+    "migration": "20261212200000_wave3b2_consolidate_16_tables_and_46_enums",
+    "reason": "Inlines comms_connection_credentials, mailbox_connection_credentials, phone_call_transfers, message_template_variants, and platform_skill_versions onto their parents, moves 11 zero-trigger tables into operation_receipts, and converts 26 zero-TS-reference single-use PG enums to TEXT + CHECK (+ drops ThoughtLinkRelation and FavoriteTargetType = -16 net tables, 491 -> 475, -28 enums, 225 -> 197); old replicas query the dropped legacy tables."
   }
 ]

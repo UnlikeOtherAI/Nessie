@@ -79,7 +79,8 @@ export {
 } from './mailbox-connection-management.js'
 
 export {
-  gmailInboxUsable, grantNewAssistantPrivateMailboxAccess, grantOwnerAssistantMailboxAccess, hasGmailMailboxScopes,
+  allowedGmailConnectionIdsForAgent, gmailInboxUsable, grantNewAssistantPrivateMailboxAccess,
+  grantOwnerAssistantMailboxAccess, hasGmailMailboxAgentAccess, hasGmailMailboxScopes,
   mailboxPersonalAssistantWhere, setMailboxAgentAccess,
 } from './mailbox-agent-access.js'
 

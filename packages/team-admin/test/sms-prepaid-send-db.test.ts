@@ -53,8 +53,9 @@ for (const scenario of ['insufficient', 'reserve_outage', 'lost_claim', 'claim_t
               where: { id: conversation.id }, data: { sendFenceRevision: { increment: 1 } } })
           },
           claim: async (binding) => {
-            if (scenario === 'followup_opt_out_during_claim') await f.prisma.smsOptOut.create({ data: {
-              numberId: f.number.id, address: stream.customerAddress, optedOut: true } })
+            if (scenario === 'followup_opt_out_during_claim') await f.prisma.operationReceipt.create({ data: {
+              scopeKind: 'sms_opt_out', scopeId: f.number.id, operationKey: stream.customerAddress,
+              status: 'opted_out', payload: { numberId: f.number.id, address: stream.customerAddress, optedOut: true } } })
             if (scenario === 'claim_timeout') throw new Error('Lost claim response')
             return { dispatch_id: binding.dispatchId, state: 'dispatching',
               dispatch_token: scenario === 'lost_claim' ? null : 'winner-only-token', message_sid: null }

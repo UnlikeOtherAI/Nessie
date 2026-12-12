@@ -259,7 +259,7 @@ runDatabaseTest('canonical Send dispatches the exact human email once and cannot
       organizationId: seed.organizationId, ownerUserId: seed.userId, createdByUserId: seed.userId,
       address: 'sender@example.test', username: 'sender@example.test', label: 'My mail',
       imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 587,
-      credential: { create: { secretCiphertext: sealSecret('test-key', 'isolated-password', 'mailbox.credential') } },
+      credentialSecretCiphertext: sealSecret('test-key', 'isolated-password', 'mailbox.credential'),
     } })
     await prisma.agentCard.update({ where: { id: seed.cardId }, data: {
       mailCompose: { source: 'mailbox', accountId: mailbox.id }, spec: {

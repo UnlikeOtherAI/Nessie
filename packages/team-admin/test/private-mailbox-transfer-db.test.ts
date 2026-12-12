@@ -43,7 +43,7 @@ const fixture = async (t: TestContext) => {
     eventClaimId: randomUUID(), eventLeaseUntil: new Date(Date.now() + 90_000),
     eventMode: 'idle', mailStatus: JSON.stringify({ uidNext: 3, uidValidity: 1, messagesVisible: 2 }),
     lastMailReconciledAt: new Date(),
-    credential: { create: { secretCiphertext: sealSecret(key, 'isolated-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } },
+    credentialSecretCiphertext: sealSecret(key, 'isolated-password', AT_REST_SECRET_PURPOSE.mailboxCredential),
   } })
   const agent = await prisma.agent.create({ data: {
     organizationId: organization.id, teamId: team.id, name: 'Old inbox helper', role: 'assistant',
@@ -93,7 +93,6 @@ for (const returnToOwner of [false, true]) {
     assert.equal(current.lastVerifiedAt, null)
     await deleteMailboxConnection(f.prisma, current)
     assert.equal(await f.prisma.mailboxConnection.findUnique({ where: { id: current.id } }), null)
-    assert.equal(await f.prisma.mailboxConnectionCredential.findUnique({ where: { connectionId: current.id } }), null)
   })
 
   for (const outcome of ['success', 'credential rejection', 'transient failure']) {
@@ -151,8 +150,9 @@ dbTest('shared mailbox management keeps selected-team admin gates and current re
 
 dbTest('private transfer moves ownership, seals stay unchanged, prior access fails and audit is atomic', async (t) => {
   const f = await fixture(t)
-  const credential = await f.prisma.mailboxConnectionCredential.findUniqueOrThrow({
-    where: { connectionId: f.connection.id },
+  const credential = await f.prisma.mailboxConnection.findUniqueOrThrow({
+    where: { id: f.connection.id },
+    select: { credentialSecretCiphertext: true, credentialKeyVersion: true },
   })
   const routing = await f.prisma.agentTrigger.create({ data: {
     agentId: f.agent.id, type: 'event', name: 'Former owner folder route',
@@ -177,8 +177,9 @@ dbTest('private transfer moves ownership, seals stay unchanged, prior access fai
   assert.deepEqual(row.mailFolderStatus, {})
   assert.equal((await f.prisma.agentTrigger.findUniqueOrThrow({ where: { id: routing.id } })).enabled, false)
   assert.equal(row.createdByUserId, f.owner.id, 'installer attribution is historical')
-  assert.deepEqual(await f.prisma.mailboxConnectionCredential.findUnique({
-    where: { connectionId: row.id },
+  assert.deepEqual(await f.prisma.mailboxConnection.findUnique({
+    where: { id: row.id },
+    select: { credentialSecretCiphertext: true, credentialKeyVersion: true },
   }), credential)
   assert.equal(await f.prisma.mailboxConnectionAgentAccess.count({ where: { connectionId: row.id } }), 0)
   await assert.rejects(mailboxForActor(f.prisma, { organizationId: f.organization.id, userId: f.owner.id,
@@ -306,11 +307,13 @@ dbTest('transfer while credentials resolve blocks final SMTP admission', async (
   const entered = new Promise<void>((resolve) => { resolving = resolve })
   let finish!: () => void
   const held = new Promise<void>((resolve) => { finish = resolve })
-  const original = f.prisma.mailboxConnectionCredential.findUnique.bind(f.prisma.mailboxConnectionCredential)
-  f.prisma.mailboxConnectionCredential.findUnique = (async (args: Parameters<typeof original>[0]) => {
+  const original = f.prisma.mailboxConnection.findUnique.bind(f.prisma.mailboxConnection)
+  f.prisma.mailboxConnection.findUnique = (async (args: Parameters<typeof original>[0]) => {
     const value = await original(args)
-    resolving()
-    await held
+    if (args?.select && 'credentialSecretCiphertext' in args.select) {
+      resolving()
+      await held
+    }
     return value
   }) as typeof original
   let sends = 0
@@ -323,7 +326,7 @@ dbTest('transfer while credentials resolve blocks final SMTP admission', async (
   const failed = assert.rejects(send, { code: 'NOT_FOUND' })
   await entered
   try { await transferPrivateMailbox(f.prisma, f.input, { authorizeRecipient: async () => true }) }
-  finally { finish(); f.prisma.mailboxConnectionCredential.findUnique = original }
+  finally { finish(); f.prisma.mailboxConnection.findUnique = original }
   await failed
   assert.equal(sends, 0)
   const receipt = await f.prisma.mailboxSendAction.findUniqueOrThrow({ where: {

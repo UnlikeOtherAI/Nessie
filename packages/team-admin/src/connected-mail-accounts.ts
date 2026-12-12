@@ -5,6 +5,7 @@ import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 
 import type { Actor } from './connected-mail-core.js'
+import { allowedGmailConnectionIdsForAgent } from './mailbox-agent-access.js'
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
@@ -38,17 +39,23 @@ export const listConnectedMailAccounts = async (
     selected?.filter(account => account.source === source).map(account => account.id)
   const mailboxIds = idsFor('mailbox')
   const canReadTeam = mailboxIds?.length !== 0 && await isLiveCommsTeamMember(prisma, actor)
-  const comms = (provider: 'google' | 'microsoft', ids: string[] | undefined) =>
-    ids?.length === 0 ? [] : prisma.commsConnection.findMany({
+  const allowedAgentIds = actor.gmailAgentId
+    ? await allowedGmailConnectionIdsForAgent(prisma, { agentId: actor.gmailAgentId, ownerUserId: actor.userId })
+    : null
+  const comms = (provider: 'google' | 'microsoft', ids: string[] | undefined) => {
+    const effectiveIds = allowedAgentIds === null
+      ? ids
+      : ids
+        ? ids.filter((id) => allowedAgentIds.includes(id))
+        : allowedAgentIds
+    if (effectiveIds?.length === 0) return []
+    return prisma.commsConnection.findMany({
       where: {
-        ...accountIdFilter(ids),
+        ...accountIdFilter(effectiveIds),
         organizationId: actor.organizationId,
         ownerUserId: actor.userId,
         teamId: actor.teamId,
         provider,
-        ...(actor.gmailAgentId ? {
-          mailboxAgentAccess: { some: { agentId: actor.gmailAgentId, ownerUserId: actor.userId } },
-        } : {}),
         status: { not: 'disconnected' },
       },
       select: {
@@ -59,6 +66,7 @@ export const listConnectedMailAccounts = async (
         status: true,
       },
     })
+  }
   const [gmail, microsoft, mailboxes] = await Promise.all([
     comms('google', idsFor('gmail')),
     comms('microsoft', idsFor('microsoft')),

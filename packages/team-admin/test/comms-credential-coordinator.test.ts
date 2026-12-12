@@ -33,17 +33,11 @@ const connection = () => ({
   lastSuccessfulSyncAt: null,
   createdAt: new Date('2026-08-30T09:00:00.000Z'),
   updatedAt: new Date('2026-08-30T10:00:00.000Z'),
-  credential: {
-    id: '00000000-0000-4000-8000-000000000004',
-    connectionId: CONNECTION_ID,
-    accessTokenCiphertext: sealSecret(ENCRYPTION_SECRET, 'old-access', 'comms.credential'),
-    refreshTokenCiphertext: sealSecret(ENCRYPTION_SECRET, 'stored-refresh', 'comms.credential'),
-    expiresAt: new Date('2026-08-30T10:59:00.000Z'),
-    keyVersion: 'legacy',
-    scopeHash: 'old-scope-hash',
-    createdAt: new Date('2026-08-30T09:00:00.000Z'),
-    updatedAt: new Date('2026-08-30T10:00:00.000Z'),
-  },
+  credentialAccessTokenCiphertext: sealSecret(ENCRYPTION_SECRET, 'old-access', 'comms.credential'),
+  credentialRefreshTokenCiphertext: sealSecret(ENCRYPTION_SECRET, 'stored-refresh', 'comms.credential'),
+  credentialExpiresAt: new Date('2026-08-30T10:59:00.000Z'),
+  credentialKeyVersion: 'legacy',
+  credentialScopeHash: 'old-scope-hash',
 })
 
 const connectorWithRefresh = (
@@ -71,8 +65,6 @@ const createPrisma = (options: { swapWins?: boolean } = {}) => {
         }
         return row
       },
-    },
-    commsConnectionCredential: {
       updateMany: async (input: {
         data: Record<string, unknown>
         where: Record<string, unknown>
@@ -123,7 +115,7 @@ const createPrisma = (options: { swapWins?: boolean } = {}) => {
     openTransactions: () => openTransactions,
     prisma,
     reads: () => reads,
-    seenUpdatedAt: () => row.credential.updatedAt,
+    seenAccessTokenCiphertext: () => row.credentialAccessTokenCiphertext,
   }
 }
 
@@ -143,7 +135,7 @@ test('expired refresh preserves the stored refresh token when omitted', async ()
   })
 
   assert.equal(context.credential.refreshToken, 'stored-refresh')
-  const ciphertext = fake.credentialUpdate()?.['refreshTokenCiphertext']
+  const ciphertext = fake.credentialUpdate()?.['credentialRefreshTokenCiphertext']
   assert.equal(typeof ciphertext, 'string')
   assert.equal(
     openSecret(ENCRYPTION_SECRET, ciphertext as string, 'comms.credential'),
@@ -176,8 +168,8 @@ test('the provider refresh runs with no transaction open', async () => {
   assert.equal(openDuringRefresh, 0)
   // The write that follows is conditional on the row nobody else has rotated.
   assert.deepEqual(fake.credentialSwapWhere(), {
-    connectionId: CONNECTION_ID,
-    updatedAt: fake.seenUpdatedAt(),
+    id: CONNECTION_ID,
+    credentialAccessTokenCiphertext: fake.seenAccessTokenCiphertext(),
   })
 })
 

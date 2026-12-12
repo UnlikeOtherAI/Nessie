@@ -122,7 +122,9 @@ dbTest(
       assert.equal((await apply(f, run.id)).state, 'completed')
       assert.equal(f.deepcrm.table('companies').get(deepId)?.values.name, 'Acme PLC')
       assert.equal(f.hubspot.writes.length, 0)
-      const stored = await f.prisma.hubspotSyncLink.findMany({ where: { connectionId: f.connection.id } })
+      const stored = await f.prisma.operationReceipt.findMany({
+        where: { scopeKind: 'hubspot_sync_link', scopeId: { startsWith: `${f.connection.id}:` } },
+      })
       assert.equal(stored.length, 1)
       const items = await f.prisma.hubspotSyncItem.findMany({ where: { runId: run.id } })
       assert.ok(
@@ -161,13 +163,19 @@ dbTest(
       f.scope = await resolveSyncScope(f.prisma, f.actor, f.team.id)
       const company = record('deepcrm', f.deepcrm.companyId, { name: 'Acme' })
       f.deepcrm.table('companies').set(company.id, company)
-      await f.prisma.hubspotSyncLink.create({
+      await f.prisma.operationReceipt.create({
         data: {
-          connectionId: f.connection.id,
-          objectGroup: 'companies',
-          hubspotId: 'company-1',
-          deepcrmId: company.id,
-          baseline: {},
+          scopeKind: 'hubspot_sync_link',
+          scopeId: `${f.connection.id}:companies`,
+          operationKey: 'company-1',
+          inputHash: company.id,
+          payload: {
+            connectionId: f.connection.id,
+            objectGroup: 'companies',
+            hubspotId: 'company-1',
+            deepcrmId: company.id,
+            baseline: {},
+          },
         },
       })
       const meta = {
@@ -313,7 +321,9 @@ dbTest('lost create response blocks new runs and blind retries until a person co
     )
     assert.equal((await apply(f, run.id)).state, 'completed')
     assert.equal(f.hubspot.writes.length, 1)
-    assert.equal(await f.prisma.hubspotSyncLink.count({ where: { connectionId: f.connection.id } }), 1)
+    assert.equal(await f.prisma.operationReceipt.count({
+      where: { scopeKind: 'hubspot_sync_link', scopeId: { startsWith: `${f.connection.id}:` } },
+    }), 1)
   }),
 )
 
