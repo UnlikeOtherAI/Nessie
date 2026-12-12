@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from 'node:child_process'
+import { focusedTests } from '../../scripts/ci-pr-tests.mjs'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
@@ -78,7 +79,8 @@ export function buildWorkerComponentRunnerPlan(rawArgs, env = process.env, worke
 
   const shard = validateShard(shardArg ?? env.TEST_SHARD ?? env.CI_TEST_SHARD)
   const resolvedWorkerDir = resolve(workerDir)
-  const testFiles = listWorkerComponentTestFiles(componentId, resolvedWorkerDir)
+  const testFiles = focusedTests(listWorkerComponentTestFiles(componentId, resolvedWorkerDir),
+    componentId, resolvedWorkerDir, env.CI_PR_DIFF)
   if (testFiles.length === 0) {
     throw new Error(`Worker component "${componentId}" resolved to 0 test files in ${resolvedWorkerDir}`)
   }

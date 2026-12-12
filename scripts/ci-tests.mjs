@@ -1379,6 +1379,7 @@ function verifyComponentFamilyGate({
 }
 
 export function verifyApiTestGate({
+  focused = false,
   scopeResult,
   preparedResult,
   apiShardsResult,
@@ -1418,7 +1419,7 @@ export function verifyApiTestGate({
   }
 
   const expectedSha = sha ? String(sha).trim() : ''
-  return verifyComponentFamilyGate({
+  const result = verifyComponentFamilyGate({
     familyLabel: 'API',
     jobLabel: 'api-shards',
     shardsResult: apiShardsResult,
@@ -1433,11 +1434,14 @@ export function verifyApiTestGate({
         : shardsPerComponent
     ),
     componentPassKeys,
-    bypassCache,
+    bypassCache: focused || bypassCache,
     shardReceiptsDir,
     expectedSha,
-    passMarkersDir,
+    passMarkersDir: focused ? undefined : passMarkersDir,
   })
+  // A PR receipt is valid only for this candidate's diff. It must never
+  // create a reusable full-component pass, even with identical source.
+  return focused ? { ...result, saveKeys: {} } : result
 }
 
 function parseJsonArrayEnv(rawValue, fallback = []) {
@@ -1569,6 +1573,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         }
         : {}
       const verified = verifyApiTestGate({
+        focused: Boolean(process.env.CI_PR_DIFF),
         scopeResult: process.env.SCOPE_RESULT?.trim(),
         preparedResult: process.env.PREPARED_RESULT?.trim(),
         apiShardsResult: process.env.API_SHARDS_RESULT?.trim(),

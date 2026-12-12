@@ -1,17 +1,9 @@
 """Discrete-event simulator of build-1 running two PR CI pipelines side by side.
 
-Models build-1's exact hardware and runner topology from infrastructure/forgejo/:
-  - 12 CPUs, 60 GiB RAM, 6 rootless Docker slots (each pinned to 4 CPUs with
-    2-slot CPU sharing via run-ci-job.sh's cpuset formula, 16 GiB RAM/slot).
-  - Exact next-ci-job.py scheduling rules (baseline single-queue MAX_COMPILING=4
-    vs. redesigned two-lane fair-share MAX_COMPILING=2).
-  - CPU contention across overlapping cpusets, live host/slot RSS tracking, and
-    shared Turbo remote cache propagation (cold-compile stampede vs. single-pass
-    build-and-prepare DAG).
-
-Timings are calibrated from real 4-CPU Linux Bella runs on minis-linux /
-maxis-linux (2026-12-12) and build-1 historical measurements (commits
-d5a2fcf1dc, 92b53e909c, docs/plans/2026-10-06-ci-build-performance-handover.md).
+Compare the old pinned CPU slots with the shared CPU quota used by PR CI.
+This is a capacity estimate. Workload sizes, cache hits and available CPU
+vary by change. The full-suite timings of build-1 run 2541 provide setup
+and contention baselines, not a measured result for focused PRs.
 """
 
 from __future__ import annotations
@@ -233,26 +225,21 @@ def _baseline_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> list[JobSpec]
 
 
 def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[JobSpec], int]:
-    """Build the Phase-2 + Idle-CPU Burst PR CI job DAG:
-    - Baked Node 24 + pnpm 10.22.0 in Dockerfile.ci + host-mounted NVMe Turbo/V8/tsbuildinfo
-      caches (/cache/nessie-ci) cut per-job overhead from 55-65s down to ~15-22s.
-    - Soft 6-CPU CFS slots + BUILD_COMPILERS=3 let 1-2 active PRs burst across all 12 CPUs.
-    - Incremental .tsbuildinfo caching cuts Type Check ~65-70%.
-    - Disposable CI Postgres tuning (fsync=off, synchronous_commit=off, full_page_writes=off)
-      + shared NODE_COMPILE_CACHE speeds up DB and unit suites ~20%.
-    - Dedicated parallel api-unit-tests job when >= 5 API components are affected.
-    - No Docker images or multi-instance smoke on PR CI (post-merge publish-images.yml + nightly)."""
+    """Estimate verified-base PR jobs on a warm worker.
+
+    Run 2541 spent 80s in scope, 210s building and 217s preparing
+    the schema. Model checkout and tool setup separately from work
+    scaled by six-slot contention. Directly affected tests vary by PR.
+    """
     s = cpu_scale
     cache_key = f"{pr}:turbo-build"
     jobs: list[JobSpec] = []
     skipped = 0
 
-    # Phase 0: scope (fast diff, baked Node, feeds job-level `if:` everywhere)
-    jobs.append(JobSpec(pr, "scope", "CI Scope", overhead_s=14, work_s=5 * s, ram_gib=0.6, parallelism=1.0))
+    jobs.append(JobSpec(pr, "scope", "CI Scope", overhead_s=75, work_s=5 * s, ram_gib=0.6, parallelism=1.0))
 
-    # Phase 1: lint (parallel with build) + build (SINGLE compiling job per PR, BUILD_COMPILERS=3)
     lint_work = (95 if profile["full_lint"] else 35) * s
-    jobs.append(JobSpec(pr, "lint", "Lint", needs=("scope",), overhead_s=20, work_s=lint_work, ram_gib=2.5, parallelism=3.5))
+    jobs.append(JobSpec(pr, "lint", "Lint", needs=("scope",), overhead_s=85, work_s=lint_work, ram_gib=2.5, parallelism=3.5))
 
     api_components = profile["api_components"]
     needs_build = profile["code"] or api_components > 0
@@ -261,7 +248,7 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
         # no untouched peripheral targets, shallow fetch-depth=2 on PR CI).
         jobs.append(JobSpec(
             pr, "build", "Build", needs=("scope",), compiling=True,
-            overhead_s=22,
+            overhead_s=80,
             work_s=profile["new_build_s"] * 0.78 * s,
             populates_cache=cache_key,
             ram_gib=9.5, parallelism=3.5,
@@ -269,12 +256,10 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     else:
         skipped += 1
 
-    # Lightweight DB-schema-only preparation runs in parallel with Build (ZERO compile, ZERO 2GB tarball!)
-    # Uses tuned tmpfs Postgres and uploads only ~300 KB `.turbo/nessie-migrated-schema.sql`.
     if api_components > 0:
         jobs.append(JobSpec(
             pr, "prepare-api-tests", "Prepare API tests (SQL only)", needs=("scope",),
-            compiling=False, overhead_s=20, work_s=18 * s,
+            compiling=False, overhead_s=95, work_s=95 * s,
             ram_gib=2.0, parallelism=1.5,
         ))
     else:
@@ -283,30 +268,26 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     build_dep = ("scope", "build") if needs_build else ("scope",)
     api_dep = ("scope", "build", "prepare-api-tests") if needs_build else ("scope", "prepare-api-tests")
 
-    # Phase 2: ALL downstream jobs get instant local-NVMe Turbo cache hits on `build`!
-    # Typecheck: delta targets only + restored incremental .tsbuildinfo (~68% faster!)
     if profile["code"]:
         jobs.append(JobSpec(
             pr, "typecheck", "Type Check (incremental)", needs=build_dep, compiling=True,
-            overhead_s=20, work_s=max(30.0, profile["new_typecheck_s"] * 0.32) * s,
+            overhead_s=95, work_s=profile["new_typecheck_s"] * s,
             uses_cache=cache_key, ram_gib=7.0, parallelism=2.5,
         ))
     else:
         skipped += 1
 
-    # DB-free unit tests: split api-unit into its own parallel job when >= 5 API components
-    # are affected so heavy PRs never suffer a 6-minute serial unit-tests tail.
     split_api_unit = api_components >= 5
-    api_unit_work = (api_components * 12.0) * s if api_components > 0 else 0.0
+    api_unit_work = (api_components * 5.0) * s if api_components > 0 else 0.0
     if profile["admin_unit"] or profile["worker_unit"] or (api_components > 0 and not split_api_unit):
         unit_work = (
-            (12 if profile["admin_unit"] else 0)
-            + (76 if profile["worker_unit"] else 0)
+            (85 if profile["admin_unit"] else 0)
+            + (35 if profile["worker_unit"] else 0)
         ) * s + (0.0 if split_api_unit else api_unit_work)
         jobs.append(JobSpec(
             pr, "unit-tests", "Test unit (admin + worker" + ("" if split_api_unit else " + api-unit") + ")",
-            needs=build_dep,
-            overhead_s=20, work_s=unit_work, uses_cache=cache_key,
+            needs=api_dep,
+            overhead_s=100, work_s=unit_work, uses_cache=cache_key,
             ram_gib=3.2, parallelism=4.0,
         ))
     else:
@@ -314,34 +295,28 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
 
     if split_api_unit:
         jobs.append(JobSpec(
-            pr, "api-unit-tests", "Test api-unit (DB-free)", needs=build_dep,
-            overhead_s=20, work_s=api_unit_work, uses_cache=cache_key,
+            pr, "api-unit-tests", "Test api-unit (DB-free)", needs=api_dep,
+            overhead_s=100, work_s=api_unit_work, uses_cache=cache_key,
             ram_gib=3.0, parallelism=4.0,
         ))
     else:
         skipped += 1
 
-    # Dynamic bin-packed API DB shards: ONLY the 741 DB-backed API tests (packed into 1..3 balanced
-    # shards, tuned fsync=off tmpfs Postgres + shared V8 compile cache -> ~20% faster).
-    api_shard_count = min(api_components, 3)
-    if api_shard_count > 0:
-        total_api_db_work = sum((120 if idx == 7 else 76) * s for idx in range(api_components))
-        per_shard_work = (total_api_db_work / api_shard_count) * 1.06
-        for shard_idx in range(1, api_shard_count + 1):
-            jobs.append(JobSpec(
-                pr, "api-shards", f"Test api-db ({shard_idx}/{api_shard_count})", needs=api_dep,
-                overhead_s=22, work_s=per_shard_work, uses_cache=cache_key,
-                ram_gib=3.8, parallelism=3.5,
-            ))
+    # PRs restore one schema for all affected components. Full nightly
+    # audits use up to twelve separate database shards.
+    if api_components:
+        jobs.append(JobSpec(
+            pr, "api-shards", "Test API (focused DB)", needs=api_dep,
+            overhead_s=115, work_s=(50 + 10 * api_components) * s,
+            uses_cache=cache_key, ram_gib=3.8, parallelism=2.0,
+        ))
     else:
         skipped += 1
 
-    # @nessie/team-admin: pure unit tests (160 files, ~36s, no Postgres) always when affected;
-    # heavy DB tests (178 files, sharded 2x ~155s each with tuned Postgres) on direct/prisma changes.
     if profile["team_admin_unit"] or profile["team_admin_db"]:
         jobs.append(JobSpec(
             pr, "team-admin-unit", "Test team-admin (unit)", needs=build_dep,
-            overhead_s=18, work_s=36 * s, uses_cache=cache_key,
+            overhead_s=100, work_s=35 * s, uses_cache=cache_key,
             ram_gib=2.8, parallelism=4.0,
         ))
     else:
@@ -350,7 +325,7 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
         for shard_idx in (1, 2):
             jobs.append(JobSpec(
                 pr, "team-admin-db", f"Test team-admin-db ({shard_idx}/2)", needs=build_dep,
-                overhead_s=22, work_s=155 * s, uses_cache=cache_key,
+                overhead_s=115, work_s=65 * s, uses_cache=cache_key,
                 ram_gib=3.8, parallelism=3.5,
             ))
     else:
@@ -360,7 +335,7 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     if profile["new_other"]:
         jobs.append(JobSpec(
             pr, "other-tests", "Test other packages", needs=build_dep,
-            overhead_s=22, work_s=profile["new_other_test_s"] * 0.80 * s,
+            overhead_s=105, work_s=profile["new_other_test_s"] * 1.5 * s,
             uses_cache=cache_key, ram_gib=3.8, parallelism=3.5,
         ))
     else:
@@ -370,7 +345,7 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     if profile["new_executors"]:
         jobs.append(JobSpec(
             pr, "executor-tests", "Test executors", needs=build_dep,
-            overhead_s=28, work_s=300 * s, uses_cache=cache_key,
+            overhead_s=120, work_s=550 * s, uses_cache=cache_key,
             ram_gib=5.2, parallelism=2.5,
         ))
     else:
@@ -380,7 +355,7 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     if profile["upgrade"]:
         jobs.append(JobSpec(
             pr, "upgrade-path", "Upgrade Path", needs=("scope",),
-            overhead_s=22, work_s=40 * s, ram_gib=2.5, parallelism=2.0,
+            overhead_s=100, work_s=80 * s, ram_gib=2.5, parallelism=2.0,
         ))
     else:
         skipped += 1
@@ -389,7 +364,7 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     if profile["new_smoke"]:
         jobs.append(JobSpec(
             pr, "smoke", "Mock-LLM Smoke", needs=build_dep,
-            overhead_s=22, work_s=44 * s, uses_cache=cache_key,
+            overhead_s=100, work_s=95 * s, uses_cache=cache_key,
             ram_gib=3.8, parallelism=2.0,
         ))
     else:
@@ -403,7 +378,7 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     for job_id in ("build", "unit-tests", "api-unit-tests", "api-shards", "team-admin-unit", "team-admin-db", "other-tests", "executor-tests"):
         if any(j.job_id == job_id for j in jobs):
             gate_needs.append(job_id)
-    jobs.append(JobSpec(pr, "test", "Test", needs=tuple(gate_needs), overhead_s=8, work_s=2 * s, ram_gib=0.6, parallelism=1.0))
+    jobs.append(JobSpec(pr, "test", "Test", needs=tuple(gate_needs), overhead_s=25, work_s=2 * s, ram_gib=0.6, parallelism=1.0))
     return jobs, skipped
 
 

@@ -184,10 +184,8 @@ and ephemeral CI Postgres containers are tuned via `scripts/tune-ci-postgres.sh`
 - `api-unit-tests` (DB-free) splits off in parallel when `>= 5` API components
   are uncached on PR CI (`split_api_unit == 'true'`) so heavy PRs never stall
   behind a single serial unit-test job.
-- `api-shards` (Postgres) packs affected uncached API components into at most
-  three balanced shards (`MAX_API_CI_SHARDS = 3` in `scripts/ci-tests.mjs`),
-  running DB-backed API tests (`--mode=db`) on PR CI and all API tests on
-  nightly/full runs.
+- `api-shards` (Postgres) runs one focused DB job on a verified base.
+  Full runs distribute the API tests across up to twelve shards.
 - `team-admin-unit` (DB-free) and `team-admin-db` (2 Postgres shards) isolate
   `@nessie/team-admin` from `other-tests`; on PR CI `team-admin-db` runs only
   when `packages/team-admin/` or `api/prisma/` changed (nightly runs full
@@ -196,6 +194,15 @@ and ephemeral CI Postgres containers are tuned via `scripts/tune-ci-postgres.sh`
   `@nessie/mcp-manage`, and `@nessie/t3-session-source` when their real
   workspace dependency closure changed.
 - `other-tests` runs the remaining affected packages.
+
+For a PR with a known base, `scripts/ci-pr-tests.mjs` selects changed tests,
+tests named for changed modules, and tests importing those modules directly
+by relative path within the package. Each affected API component, worker
+unit component and team administration suite also runs named regression
+checks. Inspect the file list in each job log. Shared inputs and indirect
+imports can affect more tests than this selection covers. The nightly audit,
+manual runs and unverified bases keep full coverage. A focused API job must
+produce receipts for this commit and can neither read nor save cached passes.
 
 Worker DB integration suites (`worker/test/db/**`) continue to run locally via
 `pnpm test:changed` or `pnpm test:worker:component <id>`. The required `Test`

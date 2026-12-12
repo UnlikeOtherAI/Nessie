@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { API_COMPONENT_IDS, listComponentTestFiles } from '../../scripts/api-components.mjs'
+import { focusedTests } from '../../scripts/ci-pr-tests.mjs'
 
 const defaultApiRoot = fileURLToPath(new URL('../', import.meta.url))
 const MAX_WINDOWS_COMMAND_CHARS = 28_000
@@ -170,7 +171,9 @@ export function buildComponentRunnerPlan(rawArgs, env = process.env, apiDir = de
 
   const shard = validateShard(shardArg ?? env.TEST_SHARD ?? env.CI_TEST_SHARD)
   const resolvedApiDir = resolve(apiDir)
-  const rawTestFiles = [...new Set(componentIds.flatMap((id) => listComponentTestFiles(id, resolvedApiDir)))].sort()
+  const rawTestFiles = [...new Set(componentIds.flatMap((id) =>
+    focusedTests(listComponentTestFiles(id, resolvedApiDir), id, resolvedApiDir, env.CI_PR_DIFF),
+  ))].sort()
   if (rawTestFiles.length === 0) {
     throw new Error(`API component "${componentId}" resolved to 0 test files in ${resolvedApiDir}`)
   }

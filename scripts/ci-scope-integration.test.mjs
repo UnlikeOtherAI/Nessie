@@ -274,9 +274,12 @@ test('a merge queue candidate checks its own changes, or everything on an unveri
         .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
     }
     const scoped = scope('refs/heads/queue/main')
+    assert.ok(scoped.pr_diff)
+    assert.equal(scope('refs/heads/queue/lane-2').pr_diff, scoped.pr_diff)
     assert.deepEqual([scoped.full, scoped.image_web, scoped.image_app, scoped.test_api], ['', '1', '', ''])
     assert.equal(scoped.base, git('rev-parse', 'main'))
     const full = scope('refs/heads/queue/full')
+    assert.equal(full.pr_diff, '')
     assert.deepEqual([full.full, full.image_web, full.image_app, full.test_api, full.test_worker_unit,
       full.test_admin_unit, full.base], ['1', '1', '1', '1', '1', '1', ''])
   } finally { rmSync(root, { recursive: true, force: true }) }
