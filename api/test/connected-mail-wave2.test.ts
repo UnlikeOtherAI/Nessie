@@ -49,7 +49,7 @@ test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-
       team: { findUnique: async () => ({ id: TEAM_ID, projectId: PROJECT_ID, organizationId: ORG_ID }) },
       teamMember: { findFirst: async () => ({ role: 'member' }), findMany: async () => [{ teamId: TEAM_ID }] },
       projectMember: { findMany: async () => [] },
-      knowledgeSpace: { findFirst: async () => null },
+      knowledgeSpace: { findFirst: async () => null, findMany: async () => [] },
     } as unknown as PrismaClient,
     fileService: { openStream: async () => null },
     knowledgeProvider: {
