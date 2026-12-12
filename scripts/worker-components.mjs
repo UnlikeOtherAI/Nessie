@@ -970,6 +970,7 @@ export const WORKER_COMPONENTS = [
       'worker/test/db/document-session-fixture.ts',
       'worker/test/db/knowledge-published-pa-reply.ts',
       'worker/test/db/knowledge-scheduled-review.ts',
+      'worker/test/db/memory-catalogue-matrix-helper.ts',
       'worker/test/db/memory-gating-fixture.ts',
       'worker/test/db/platform-skill-behavior-loop.fixture.ts',
       'worker/test/db/platform-skill-behavior.fixture.ts',
