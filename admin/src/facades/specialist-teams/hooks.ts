@@ -31,6 +31,7 @@ export const useSubAgentTemplates = (agentId: string, enabled: boolean) =>
 
 export const useAddSubAgentTemplate = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [specialistTeamKeys.all, agentKeys.all],
     mutationFn: (api, input: { coordinatorAgentId: string; key: string }) =>
       createAgentSpecialistsApi(api).addTemplate(input.coordinatorAgentId, input.key),
@@ -38,6 +39,7 @@ export const useAddSubAgentTemplate = () =>
 
 export const useSaveSpecialist = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [specialistTeamKeys.all],
     mutationFn: (api, { coordinatorAgentId, specialistAgentId, ...body }: {
       coordinatorAgentId: string
@@ -49,6 +51,7 @@ export const useSaveSpecialist = () =>
 
 export const useRemoveSpecialist = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [specialistTeamKeys.all],
     mutationFn: (api, input: { coordinatorAgentId: string; specialistAgentId: string }) =>
       createAgentSpecialistsApi(api).remove(input.coordinatorAgentId, input.specialistAgentId),

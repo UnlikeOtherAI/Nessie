@@ -19,6 +19,7 @@ export function useMandatoryAppSettings(id: string) {
     queryFn: (api) => api.get(settingsPath(id), MandatoryAppSettingsSchema),
   })
   const save = useApiMutation({
+    waitForInvalidation: true,
     invalidate: [appKeys.mandatory],
     mutationFn: (api, input: { scopeType: MandatoryScope; projectId?: string; required: boolean; sortOrder: number }) =>
       api.put(settingsPath(id), input),

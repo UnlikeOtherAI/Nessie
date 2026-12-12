@@ -168,6 +168,7 @@ export const usePlatformSkillMutation = () =>
     z.infer<(typeof MUTATION_SCHEMAS)[keyof typeof MUTATION_SCHEMAS]>,
     { method: 'post' | 'patch'; path: string; body: unknown; result: keyof typeof MUTATION_SCHEMAS }
   >({
+    waitForInvalidation: true,
     invalidate: [platformSkillKeys.all],
     mutationFn: async (api, input) => MUTATION_SCHEMAS[input.result].parse(await api[input.method]<unknown>(input.path, input.body)),
     onError: (error, _variables, { queryClient }) => revoke(queryClient, error),

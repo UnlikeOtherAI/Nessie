@@ -46,6 +46,7 @@ export const useCommsEndpointAgentCandidates = (id: string, enabled: boolean) =>
 
 export const useSetCommsEndpointAgent = (id: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: endpointAgentKeys(id),
     mutationFn: async (
       api,
@@ -68,6 +69,7 @@ export const useSetCommsEndpointAgent = (id: string) =>
 
 export const useRemoveCommsEndpointAgent = (id: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: endpointAgentKeys(id),
     mutationFn: async (api, agentId: string) =>
       RemovedSchema.parse(await api.delete(`${agentsPath(id)}/${encodeURIComponent(agentId)}`, { remove: true })),

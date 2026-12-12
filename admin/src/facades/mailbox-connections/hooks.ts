@@ -189,6 +189,7 @@ export const useGmailTransfers = () =>
 
 export const useCancelGmailTransfer = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [mailboxConnectionKeys.transfers],
     mutationFn: (api, id: string) => api.post(`/api/comms/google/transfers/${id}/cancel`, {}),
   })

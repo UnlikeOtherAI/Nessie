@@ -152,6 +152,7 @@ export const useStartConnection = () => {
 
 export const useDeleteConnection = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: CONNECTION_INVALIDATE,
     mutationFn: (api, connectionId: string) =>
       api.delete<{ ok: true }>(`/api/board-sources/connections/${connectionId}`),

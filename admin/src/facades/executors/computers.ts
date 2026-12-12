@@ -65,6 +65,7 @@ export const useComputerOwnerConfirmation = (executorId: string) => {
 /** The owner confirms the computer is theirs from this session; every read of it is asked again. */
 export const useConfirmComputerOwner = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [executorKeys.all],
     mutationFn: (client, executorId: string) => client.post(`/api/executors/${executorId}/owner-confirmation`, {}),
   })

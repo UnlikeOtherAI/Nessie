@@ -34,20 +34,24 @@ export const useCommsManagement = (id: string | undefined) => {
   const endpointPath = `/api/comms/endpoints/${encodeURIComponent(id ?? '')}`
   return {
     grant: useApiMutation({
+      waitForInvalidation: true,
       invalidate,
       mutationFn: (api, { userId, role }: { userId: string; role: CommsGrant['role'] }) =>
         api.put(`${grantPath(id ?? '')}/${encodeURIComponent(userId)}`, { role }),
     }),
     removeGrant: useApiMutation({
+      waitForInvalidation: true,
       invalidate,
       mutationFn: (api, userId: string) =>
         api.delete(`${grantPath(id ?? '')}/${encodeURIComponent(userId)}`, { remove: true }),
     }),
     monitor: useApiMutation({
+      waitForInvalidation: true,
       invalidate,
       mutationFn: (api, monitorUserId: string) => api.patch(`${endpointPath}/monitor`, { monitorUserId }),
     }),
     activate: useApiMutation({
+      waitForInvalidation: true,
       invalidate,
       mutationFn: (api, input: { priorSenderStoppedAt: string; handoverReference: string }) =>
         api.post(`${endpointPath}/activate`, input),
@@ -57,6 +61,7 @@ export const useCommsManagement = (id: string | undefined) => {
 
 export const useEnrollCommsEndpoint = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpoints()],
     mutationFn: (api, mailboxConnectionId: string) =>
       api.post<{ id: string }>('/api/comms/endpoints', { mailboxConnectionId }),

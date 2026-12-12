@@ -62,6 +62,7 @@ export const useCuratedProfiles = (enabled: boolean) =>
 
 export const useSaveCuratedProfile = () =>
   useApiMutation<CuratedProfile, { profile?: CuratedProfile; draft: ProfileDraft }>({
+    waitForInvalidation: true,
     invalidate: [inferenceProfileKeys.all],
     mutationFn: (api, { profile, draft }) =>
       profile

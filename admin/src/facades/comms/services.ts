@@ -25,6 +25,7 @@ export const useCommsEndpointServices = (endpointId: string, enabled: boolean) =
 
 export const useSetCommsEndpointService = (endpointId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpointServices(endpointId)],
     mutationFn: (api, { serviceId, input }: { serviceId: string; input: CommsEndpointServiceInputBody }) =>
       api.put(servicePath(endpointId, serviceId), input),
@@ -33,6 +34,7 @@ export const useSetCommsEndpointService = (endpointId: string) =>
 
 export const usePauseCommsEndpointService = (endpointId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpointServices(endpointId)],
     mutationFn: (api, { serviceId, paused }: { serviceId: string; paused: boolean }) =>
       api.put(`${servicePath(endpointId, serviceId)}/pause`, { paused }),
@@ -41,6 +43,7 @@ export const usePauseCommsEndpointService = (endpointId: string) =>
 
 export const useRemoveCommsEndpointService = (endpointId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpointServices(endpointId)],
     mutationFn: (api, serviceId: string) => api.delete(servicePath(endpointId, serviceId), { remove: true }),
     onError: refreshOnError(endpointId),

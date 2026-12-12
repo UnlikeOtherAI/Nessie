@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import {
   TaskTypeRecordSchema,
@@ -38,20 +38,26 @@ export const takenTypeFromError = (error: unknown): TaskTypeRecord | null => {
   return parsed.success ? parsed.data : null
 }
 
+const refreshTaskTypes = (projectId: string) =>
+  (_data: unknown, _variables: unknown, { queryClient }: { queryClient: QueryClient }) => {
+    void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+    return queryClient.invalidateQueries({ queryKey: projectKeys.types(projectId) })
+  }
+
 export const useCreateBoardTaskType = (projectId: string, boardId: string) =>
   useApiMutation<TaskTypeRecord, CreateTaskTypeBody>({
-    invalidate: [taskKeys.all, projectKeys.types(projectId)],
     mutationFn: (api, body) => api.post(boardTypesPath(projectId, boardId), body),
+    onSuccess: refreshTaskTypes(projectId),
   })
 
 export const useUpdateBoardTaskType = (projectId: string, boardId: string) =>
   useApiMutation<TaskTypeRecord, UpdateTaskTypeBody & { id: string }>({
-    invalidate: [taskKeys.all, projectKeys.types(projectId)],
     mutationFn: (api, { id, ...body }) => api.patch(`${boardTypesPath(projectId, boardId)}/${id}`, body),
+    onSuccess: refreshTaskTypes(projectId),
   })
 
 export const useDeleteBoardTaskType = (projectId: string, boardId: string) =>
   useApiMutation<{ ok: true; ticketCount: number }, DeleteTaskTypeBody & { id: string }>({
-    invalidate: [taskKeys.all, projectKeys.types(projectId)],
     mutationFn: (api, { id, ...body }) => api.post(`${boardTypesPath(projectId, boardId)}/${id}/delete`, body),
+    onSuccess: refreshTaskTypes(projectId),
   })

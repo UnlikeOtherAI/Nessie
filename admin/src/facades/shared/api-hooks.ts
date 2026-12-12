@@ -15,18 +15,6 @@ import { useTeamContentContext } from '../../providers/useTeamContentContext'
 
 type SchemaOrUndefined<TData> = ZodType<TData> | undefined
 
-/**
- * Placeholder-data guard that keeps previous data across refetches ONLY while
- * the specified query-key segment(s) stay identical (preventing cross-entity flash).
- */
-export const keepSameKeySegment = <TData>(...indices: number[]) =>
-  (previousData: TData | undefined, previousQuery: { queryKey: QueryKey } | undefined, currentKey?: QueryKey) => {
-    if (!previousQuery || !currentKey) return undefined
-    return indices.every((index) => previousQuery.queryKey.at(index) === currentKey.at(index))
-      ? previousData
-      : undefined
-  }
-
 export type ApiQueryOptions<TData, TSelected = TData> = Omit<UseQueryOptions<TData, Error, TSelected, QueryKey>, 'queryFn' | 'queryKey'> & {
   /** Keep previous data while refetching across key changes. */
   keepPrevious?: boolean
@@ -54,7 +42,7 @@ export const useApiQuery = <TData, TSelected = TData>({
   const apiClient = useApiClient()
   return useQuery<TData, Error, TSelected, QueryKey>({
     ...rest,
-    placeholderData: placeholderData ?? (keepPrevious ? keepPreviousData : undefined),
+    placeholderData: placeholderData === undefined && keepPrevious ? keepPreviousData : placeholderData,
     queryFn: () => {
       if (queryFn) return queryFn(apiClient)
       if (!path) throw new Error('useApiQuery requires either `path` or `queryFn`')
@@ -90,8 +78,8 @@ export const useAdmittedQuery = <TData>({
   const key = queryKey(content.generation)
   const query = useQuery<TData, Error, TData, QueryKey>({
     ...rest,
-    enabled: content.key !== null && Boolean(enabled),
-    placeholderData: placeholderData ?? (keepPrevious ? keepPreviousData : undefined),
+    enabled: content.key === null ? false : enabled,
+    placeholderData: placeholderData === undefined && keepPrevious ? keepPreviousData : placeholderData,
     queryFn: () => runInAdmittedTeamContent(content, () => {
       if (queryFn) return queryFn(apiClient, content)
       if (!path) throw new Error('useAdmittedQuery requires either `path` or `queryFn`')
@@ -121,6 +109,8 @@ export type ApiMutationOptions<TData, TVariables> = {
   onSuccess?: (data: TData, variables: TVariables, context: { queryClient: QueryClient }) => unknown
   retry?: boolean | number
   scope?: { id: string }
+  /** Keep the mutation pending until its invalidated queries have refreshed. */
+  waitForInvalidation?: boolean
 }
 
 /**
@@ -137,9 +127,14 @@ export const useApiMutation = <TData = unknown, TVariables = void>({
   onSuccess,
   retry,
   scope,
+  waitForInvalidation = false,
 }: ApiMutationOptions<TData, TVariables>) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const refreshQueries = (keys: readonly QueryKey[]) => {
+    const refreshes = keys.map((queryKey) => queryClient.invalidateQueries({ queryKey }))
+    return waitForInvalidation ? Promise.all(refreshes) : undefined
+  }
   return useMutation<TData, Error, TVariables>({
     ...(gcTime !== undefined ? { gcTime } : {}),
     ...(retry !== undefined ? { retry } : {}),
@@ -152,7 +147,8 @@ export const useApiMutation = <TData = unknown, TVariables = void>({
             const keys = typeof invalidateOnSettled === 'function'
               ? invalidateOnSettled(data, error, variables)
               : invalidateOnSettled
-            await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+            const refresh = refreshQueries(keys)
+            if (refresh) await refresh
           }
           if (onSettled) await onSettled(data, error, variables, { queryClient })
         }
@@ -160,7 +156,8 @@ export const useApiMutation = <TData = unknown, TVariables = void>({
     onSuccess: async (data, variables) => {
       if (invalidate) {
         const keys = typeof invalidate === 'function' ? invalidate(data, variables) : invalidate
-        await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+        const refresh = refreshQueries(keys)
+        if (refresh) await refresh
       }
       if (onSuccess) await onSuccess(data, variables, { queryClient })
     },

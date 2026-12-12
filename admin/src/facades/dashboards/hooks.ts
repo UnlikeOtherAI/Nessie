@@ -138,6 +138,7 @@ export const useDashboardSourceNotes = (dashboardId: string | undefined) =>
 
 export const useCreateDashboard = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [dashboardKeys.all],
     mutationFn: (api, input: { title: string; description?: string; projectId: string }) =>
       api.post<DashboardRecord>('/api/dashboards', input),
@@ -171,12 +172,14 @@ export const useSealDashboardLayout = (dashboardId: string) =>
 
 export const useRemoveWidget = (dashboardId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [dashboardKeys.detail(dashboardId)],
     mutationFn: (api, widgetId: string) => api.delete(`/api/dashboard-widgets/${widgetId}`),
   })
 
 export const useSetWidgetLock = (dashboardId: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [dashboardKeys.detail(dashboardId)],
     mutationFn: (api, input: { widgetId: string; locked: boolean }) =>
       api.put(`/api/dashboard-widgets/${input.widgetId}/lock`, { locked: input.locked }),

@@ -116,6 +116,7 @@ export const useSmsRegisterLookup = (country: string, registrationNumber: string
 
 export const useSmsAction = () =>
   useApiMutation<z.infer<typeof SmsActionResultSchema>, { path: string; body?: unknown }>({
+    waitForInvalidation: true,
     invalidateOnSettled: [smsKeys.all, customerCommsKeys.all],
     mutationFn: async (api, { path, body }) => SmsActionResultSchema.parse(await api.post(`/api/sms/${path}`, body ?? {})),
     // Every SMS action renders its own inline error beside the affected controls.

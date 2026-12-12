@@ -38,6 +38,7 @@ export const useSiteAgentInstallation = (teamId: string | undefined, id: string 
 
 export const useCreateSiteAgentInstallation = () =>
   useApiMutation<SiteAgentInstallation, SiteAgentInput & { id: string }>({
+    waitForInvalidation: true,
     invalidateOnSettled: [keys.all],
     mutationFn: (api, input) => api.post<SiteAgentInstallation>('/api/site-agents', input),
     onError: quiet,
@@ -46,6 +47,7 @@ export const useCreateSiteAgentInstallation = () =>
 
 export const useUpdateSiteAgentInstallation = () =>
   useApiMutation<SiteAgentInstallation, { id: string; input: SiteAgentInput }>({
+    waitForInvalidation: true,
     invalidateOnSettled: [keys.all],
     mutationFn: (api, { id, input }) => api.patch<SiteAgentInstallation>(path(id), input),
     onError: quiet,
@@ -54,6 +56,7 @@ export const useUpdateSiteAgentInstallation = () =>
 
 export const useDeleteSiteAgentInstallation = () =>
   useApiMutation<unknown, string>({
+    waitForInvalidation: true,
     invalidateOnSettled: [keys.all],
     mutationFn: (api, id) => api.delete(path(id), { delete: true }),
     onError: quiet,

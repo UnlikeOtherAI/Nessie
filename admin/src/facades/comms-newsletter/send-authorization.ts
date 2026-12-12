@@ -21,6 +21,7 @@ export const useNewsletterSendAuthorization = (id: string, enabled = true) =>
 export const useResumeNewsletter = () => {
   const context = useTeamContentContext()
   return useApiMutation({
+    waitForInvalidation: true,
     invalidate: [commsNewsletterKeys.all],
     mutationFn: async (api, { id, ...input }: NewsletterResumeRequest & { id: string }) => {
       let reviewId = input.reviewId

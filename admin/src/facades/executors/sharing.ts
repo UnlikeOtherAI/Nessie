@@ -48,6 +48,7 @@ export const useExecutorSharingChangeState = (executorId: string, teamId?: strin
 /** A computer's name, changed by someone who manages it; every list naming it reads again. */
 export const useRenameExecutor = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [executorKeys.all],
     mutationFn: (client, { executorId, label }: { executorId: string; label: string }) =>
       client.patch(`/api/executors/${executorId}`, { label }, undefined, ExecutorRenameSchema),

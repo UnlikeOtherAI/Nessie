@@ -17,6 +17,7 @@ export const useNessieRecruits = () =>
 
 export const useHireNessieRecruit = () =>
   useApiMutation<NessieRecruitHired, { key: string; access?: readonly NessieRecruitAccess[] }>({
+    waitForInvalidation: true,
     invalidate: [recruitKeys.all, agentKeys.all],
     mutationFn: (api, input) =>
       api.post(
@@ -34,13 +35,16 @@ export const useNessieRecruitSetup = (agentId: string | undefined) =>
 
 export const useSetNessieRecruitAccess = (agentId: string) =>
   useApiMutation<NessieRecruitSetup, { access: NessieRecruitAccess; enabled: boolean }>({
-    invalidate: [agentKeys.all, agentMailboxKeys.all],
     mutationFn: (api, input) =>
       api.put(
         `/api/recruits/agents/${encodeURIComponent(agentId)}/access/${encodeURIComponent(input.access)}`,
         { enabled: input.enabled },
       ),
-    onSuccess: (setup, _vars, { queryClient }) => {
+    onSuccess: async (setup, _vars, { queryClient }) => {
       queryClient.setQueryData(recruitKeys.setup(agentId), setup)
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: agentKeys.all }),
+        queryClient.invalidateQueries({ queryKey: agentMailboxKeys.all }),
+      ])
     },
   })

@@ -225,6 +225,7 @@ const useBillingPostMutation = <TData, TVariables = void>(options: {
 }) => {
   const locale = useBillingLocale()
   return useApiMutation<TData, TVariables>({
+    waitForInvalidation: true,
     invalidate: options.invalidateOnSuccess ? FUNDING_KEYS : undefined,
     mutationFn: (apiClient, value) =>
       apiClient.post<TData>(billingApiUrl(options.path(value), locale), options.body(value)),

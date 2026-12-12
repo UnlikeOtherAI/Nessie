@@ -52,6 +52,7 @@ export const useCommsEndpoints = (enabled = true) =>
 
 export const useSyncCommsEndpoint = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.all],
     mutationFn: (api, id: string) => api.post(`/api/comms/endpoints/${encodeURIComponent(id)}/sync`, { history: false }),
   })
@@ -116,6 +117,7 @@ export const useCommsAssignees = (id: string | undefined, enabled: boolean) =>
 
 export const useRetryCommsFiles = () =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.all],
     mutationFn: (api, messageId: string) =>
       api.post<{ retried: number }>(`/api/comms/messages/${encodeURIComponent(messageId)}/attachments/retry`, {}),
@@ -129,12 +131,14 @@ export const useCommsMutation = (id: string) => {
   const base = `/api/comms/conversations/${encodeURIComponent(id)}`
   return {
     reply: useApiMutation({
+      waitForInvalidation: true,
       invalidate: keys,
       mutationFn: (api, input: CommsReplyInput) =>
         api.post<{ messageId: string; deliveryState: string }>(`${base}/replies`, input),
       onError: refreshOnError,
     }),
     disposition: useApiMutation({
+      waitForInvalidation: true,
       invalidate: keys,
       mutationFn: (api, { messageId, expectedRevision, reverse }: {
         messageId: string; expectedRevision: number; reverse: boolean
@@ -146,20 +150,24 @@ export const useCommsMutation = (id: string) => {
       onError: refreshOnError,
     }),
     note: useApiMutation({
+      waitForInvalidation: true,
       invalidate: keys,
       mutationFn: (api, body: string) => api.post(`${base}/notes`, { body }),
     }),
     retryFiles: useRetryCommsFiles(),
     claim: useApiMutation({
+      waitForInvalidation: true,
       invalidate: keys,
       mutationFn: (api, expectedRevision: number) => api.post(`${base}/claim`, { expectedRevision }),
     }),
     update: useApiMutation({
+      waitForInvalidation: true,
       invalidate: keys,
       mutationFn: (api, input: { expectedRevision: number; state?: CommsState; assignedUserId?: string | null }) =>
         api.patch(base, input),
     }),
     resume: useApiMutation({
+      waitForInvalidation: true,
       invalidate: keys,
       mutationFn: async (api, expectedRevision: number) =>
         RevisionSchema.parse(await api.post(`${base}/automation/resume`, { expectedRevision })),

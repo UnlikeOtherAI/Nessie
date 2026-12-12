@@ -25,6 +25,7 @@ export const usePricingProfiles = (enabled: boolean) =>
 
 export const useSavePricingProfile = () =>
   useApiMutation<PricingProfile, PricingInput>({
+    waitForInvalidation: true,
     invalidate: [usageKeys.all],
     mutationFn: (apiClient, input) =>
       apiClient.post<PricingProfile>('/api/ledger/tokens/pricing', {
@@ -36,6 +37,7 @@ export const useSavePricingProfile = () =>
 
 export const useDeletePricingProfile = () =>
   useApiMutation<unknown, string>({
+    waitForInvalidation: true,
     invalidate: [usageKeys.all],
     mutationFn: (apiClient, profileId) => apiClient.delete(`/api/ledger/tokens/pricing/${profileId}`),
   })
@@ -43,6 +45,7 @@ export const useDeletePricingProfile = () =>
 /** Read the model service's published prices now, and value past usage. */
 export const useSyncModelServicePricing = () =>
   useApiMutation<PricingSyncResult>({
+    waitForInvalidation: true,
     invalidate: [usageKeys.all],
     mutationFn: (apiClient) => apiClient.post<PricingSyncResult>('/api/ledger/tokens/pricing/sync', {}),
   })
@@ -50,6 +53,7 @@ export const useSyncModelServicePricing = () =>
 /** Value past usage that was recorded before its model had a price. */
 export const useRepricePastUsage = () =>
   useApiMutation<RepriceResult>({
+    waitForInvalidation: true,
     invalidate: [usageKeys.all],
     mutationFn: (apiClient) => apiClient.post<RepriceResult>('/api/ledger/tokens/recompute-costs', {}),
   })

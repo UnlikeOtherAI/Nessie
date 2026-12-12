@@ -43,6 +43,7 @@ export const useConversationSalesStage = (conversationId: string, streamId: stri
     refetchInterval: 15_000,
   })
   const update = useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.all],
     mutationFn: (api, input: SalesStageCorrection) => api.patch(path, input),
   })

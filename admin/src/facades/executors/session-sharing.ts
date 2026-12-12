@@ -22,6 +22,7 @@ export const useExecutorSessionSharing = (executorId: string, sessionId: string,
     placeholderData: undefined,
   })
   const change = useApiMutation({
+    waitForInvalidation: true,
     invalidate: [queryKey],
     mutationFn: (api, input: { email: string } | { userId: string }) => 'email' in input
       ? api.post(path, input) : api.delete(path + '/' + input.userId),

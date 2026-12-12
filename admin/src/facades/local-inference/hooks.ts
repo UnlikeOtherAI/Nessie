@@ -60,6 +60,7 @@ export const useEnrollLocalInferenceDesktopHost = () =>
 
 export const useEnterLocalModelContext = () =>
   useApiMutation<unknown, { hostId: string; modelName: string; contextTokens: number }>({
+    waitForInvalidation: true,
     invalidate: [agentKeys.models, localInferenceKeys.all],
     mutationFn: (api, input) => api.put(`/api/local-inference/hosts/${input.hostId}/model-context`, {
       modelName: input.modelName,
@@ -74,6 +75,7 @@ export const usePrepareLocalInferenceBinding = () =>
 
 export const usePersonalConnectionModel = () =>
   useApiMutation<unknown, { hostId: string; expectedRevision: number; modelName: string; manifestDigest: string }>({
+    waitForInvalidation: true,
     invalidate: [localInferenceKeys.all, agentKeys.all],
     mutationFn: (api, { hostId, ...body }) => api.put(`/api/local-inference/hosts/${hostId}/chatgpt-model`, body),
     onError: (_err, _vars, { queryClient }) => {

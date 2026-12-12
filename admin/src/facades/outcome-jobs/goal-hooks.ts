@@ -5,6 +5,7 @@ import { outcomeJobKeys } from './keys'
 
 export const useGoalControl = () =>
   useApiMutation<GoalView, { owner: GoalOwner; revision: number; action: 'pause' | 'resume' | 'stop' }>({
+    waitForInvalidation: true,
     invalidate: [taskKeys.all, outcomeJobKeys.all],
     mutationFn: (api, input) =>
       api.post<GoalView>(`/api/goals/${input.owner.kind}/${input.owner.id}`, {

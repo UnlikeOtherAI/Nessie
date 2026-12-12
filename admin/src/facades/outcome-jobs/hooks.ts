@@ -29,6 +29,7 @@ export const useOutcomeJobGraph = (jobId: string | null) =>
 
 const useOutcomeJobAction = (action: 'finish' | 'save-team' | 'stop') =>
   useApiMutation<CustomerOutcomeJobRecord, string>({
+    waitForInvalidation: true,
     invalidate: (_response, jobId) => [outcomeJobKeys.detail(jobId)],
     mutationFn: (api, jobId) => api.post<CustomerOutcomeJobRecord>(`/api/outcome-jobs/${jobId}/${action}`),
   })
@@ -39,6 +40,7 @@ export const useStopOutcomeJob = () => useOutcomeJobAction('stop')
 
 export const useResumeOutcomeJobAccess = () =>
   useApiMutation<unknown, { jobId: string; blockId: string }>({
+    waitForInvalidation: true,
     invalidate: (_response, { jobId }) => [outcomeJobKeys.detail(jobId)],
     mutationFn: (api, { jobId, blockId }) => api.post(`/api/outcome-jobs/${jobId}/access/${blockId}/resume`),
   })

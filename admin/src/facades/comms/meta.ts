@@ -46,6 +46,7 @@ export const useCommsMetaConnectSession = (id: string | null) =>
 
 export const useCompleteCommsMetaConnect = (id: string | null) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpoints()],
     mutationFn: async (api, input: CommsMetaConnectCompleteInput) =>
       CommsMetaConnectCompleteResponseSchema.parse(await api.post(`${connectPath(id ?? '')}/complete`, input)),
@@ -56,6 +57,7 @@ export const useCompleteCommsMetaConnect = (id: string | null) =>
 
 export const useSetCommsEndpointReplies = (id: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpoints()],
     mutationFn: async (api, enabled: boolean) => RepliesSchema.parse(await api.post(`${endpointPath(id)}/replies`, { enabled })),
     onError: (_e, _v, { queryClient }) => queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() }),
@@ -63,6 +65,7 @@ export const useSetCommsEndpointReplies = (id: string) =>
 
 export const useRenameCommsEndpoint = (id: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpoints()],
     mutationFn: async (api, label: string) =>
       z.object({ id: z.string(), label: z.string() }).parse(await api.post(`${endpointPath(id)}/label`, { label })),
@@ -71,6 +74,7 @@ export const useRenameCommsEndpoint = (id: string) =>
 
 export const useDisconnectCommsEndpoint = (id: string) =>
   useApiMutation({
+    waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpoints(), customerCommsKeys.endpointAgents(id)],
     mutationFn: async (api) => DisconnectedSchema.parse(await api.post(`${endpointPath(id)}/disconnect`, { confirm: true })),
     onError: () => undefined,
