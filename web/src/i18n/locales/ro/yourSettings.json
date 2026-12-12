@@ -1,6 +1,12 @@
 {
   "intro": "Deschideți Setările dvs. pentru a vă schimba profilul, aranjați aplicația și alegeți cum vă anunță Nessie.",
   "sections": {
+    "news": {
+      "title": "Noutăți și note de lansare pentru Nessie",
+      "text": [
+        "Deschide meniul contului și alege <strong>Noutăți</strong>. Noutățile necitite apar primele. În caz contrar, se deschide fila <strong>Note de lansare</strong>. Extinde o versiune ca să vezi ce s-a schimbat. Alege <strong>Încarcă mai multe</strong> pentru versiunile mai vechi."
+      ]
+    },
     "where": {
       "title": "Unde le găsiți",
       "text": [

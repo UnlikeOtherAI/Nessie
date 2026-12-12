@@ -1,6 +1,12 @@
 {
   "intro": "Oscail Do shocruithe chun do phróifíl a athrú, an aip a eagrú agus an chaoi a gcuireann Nessie fógra chugat a roghnú.",
   "sections": {
+    "news": {
+      "title": "Nuacht agus nótaí eisiúna Nessie",
+      "text": [
+        "Oscail roghchlár do chuntais agus roghnaigh <strong>Nuacht</strong>. Má tá nuacht gan léamh agat, taispeántar ar dtús í. Seachas sin, osclaítear <strong>Nótaí eisiúna</strong>. Oscail leagan chun na hathruithe a fheiceáil agus roghnaigh <strong>Lódáil tuilleadh</strong> chun leaganacha níos sine a fheiceáil."
+      ]
+    },
     "where": {
       "title": "Cá háit a bhfaighidh tú é",
       "text": [

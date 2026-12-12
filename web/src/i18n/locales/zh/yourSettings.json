@@ -1,6 +1,12 @@
 {
   "intro": "打开 Your settings 更改个人资料、排列应用，并选择 Nessie 通知你的方式。",
   "sections": {
+    "news": {
+      "title": "Nessie 新闻和发行说明",
+      "text": [
+        "打开账户菜单，选择<strong>新闻</strong>。如果有未读新闻，将优先显示新闻。否则会打开<strong>发行说明</strong>。展开版本即可查看变更。选择<strong>加载更多</strong>可查看早期版本。"
+      ]
+    },
     "where": {
       "title": "在哪里找到",
       "text": [

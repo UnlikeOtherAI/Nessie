@@ -1,6 +1,12 @@
 {
   "intro": "Open Je instellingen om je profiel te wijzigen, de app in te delen en te kiezen hoe Nessie je op de hoogte brengt.",
   "sections": {
+    "news": {
+      "title": "Nessie-nieuws en releaseopmerkingen",
+      "text": [
+        "Open het accountmenu en kies <strong>Nieuws</strong>. Ongelezen nieuws verschijnt als eerste. Anders opent <strong>Releaseopmerkingen</strong>. Klap een versie uit om de wijzigingen te bekijken. Kies <strong>Meer laden</strong> voor oudere versies."
+      ]
+    },
     "where": {
       "title": "Waar je het vindt",
       "text": [

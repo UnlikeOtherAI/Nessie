@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { PrismaClient } from '@prisma/client'
@@ -27,6 +28,37 @@ const visit = async (context, path) => {
   const { page, errors, close } = await context.newPage()
   await page.goto(`${ADMIN_URL}${path}`)
   return { page, errors, close }
+}
+
+const useReleaseArchive = async (page) => {
+  const files = new Map()
+  const object = (value) => {
+    const body = JSON.stringify(value)
+    const hash = createHash('sha256').update(body).digest('hex')
+    files.set(`objects/${hash}.json`, body)
+    return hash
+  }
+  const releases = Array.from({ length: 12 }, (_, index) => ({
+    schema: 1, version: (index + 1).toString(16).padStart(64, '0'), releaseVersion: `2.3.${11 - index}`,
+  }))
+  const id = '2026-12-12-test-change'
+  const note = object({ schema: 1, id, date: '2026-12-12', title: 'A change in the newest release',
+    changes: ['This note comes from the published version catalog.'] })
+  const index = object({ schema: 1, notes: [{ id, sha256: note }] })
+  files.set(`notes/${releases[0].version}.json`, JSON.stringify({
+    schema: 1, version: releases[0].version, months: [{ month: '2026-12', sha256: index }],
+  }))
+  files.set('release-history.json', JSON.stringify({ schema: 1, releases }))
+  let failHistory = true
+  await page.route('**/.nessie-native-admin/**', (route) => {
+    const path = new URL(route.request().url()).pathname.split('/.nessie-native-admin/')[1]
+    if (path === 'release-history.json' && failHistory) {
+      failHistory = false
+      return route.fulfill({ status: 503 })
+    }
+    const body = files.get(path)
+    return route.fulfill(body ? { body, contentType: 'application/json' } : { status: 404 })
+  })
 }
 
 let api = null
@@ -138,12 +170,14 @@ try {
 
     const reader = await visit(readerContext, `/channels/${seed.channels[0].id}`)
     const readerPage = reader.page
+    await useReleaseArchive(readerPage)
     await readerPage.getByRole('region', { name: 'Announcement' }).waitFor()
     await readerPage.getByRole('button', { name: 'Account menu' }).click()
     await readerPage.getByRole('button', { name: 'News' }).getByLabel('1 unread news articles').waitFor()
     await readerPage.getByRole('button', { name: 'News' }).click()
     const dialog = readerPage.getByRole('dialog', { name: 'News' })
     await dialog.waitFor()
+    await dialog.getByRole('tab', { name: 'News', selected: true }).waitFor()
     await dialog.getByRole('heading', { name: 'Release notes' }).waitFor()
     await dialog.getByRole('button', { name: 'Play Release notes' }).waitFor()
     await readerPage.screenshot({ path: resolve(shots, 'desktop-news.png') })
@@ -155,7 +189,17 @@ try {
     await readerPage.getByRole('button', { name: 'Account menu' }).click()
     assert.equal(await readerPage.getByRole('button', { name: 'News' })
       .getByLabel('1 unread news articles').count(), 0)
-    await readerPage.getByRole('button', { name: 'Account menu' }).click()
+    await readerPage.getByRole('button', { name: 'News' }).click()
+    await dialog.getByRole('tab', { name: 'Release notes', selected: true }).waitFor()
+    await dialog.getByRole('button', { name: 'Try again' }).click()
+    await dialog.getByText('2.3.11', { exact: true }).click()
+    await dialog.getByRole('heading', { name: 'A change in the newest release' }).waitFor()
+    assert.equal(await dialog.getByText('2.3.0', { exact: true }).count(), 0)
+    await dialog.getByRole('button', { name: 'Load more' }).click()
+    await dialog.getByText('2.3.0', { exact: true }).waitFor()
+    await dialog.getByRole('tab', { name: 'News' }).click()
+    await dialog.getByRole('heading', { name: 'Release notes' }).waitFor()
+    await dialog.getByRole('button', { name: 'Close' }).click()
 
     await readerPage.getByRole('button', { name: 'Dismiss announcement' }).click()
     await readerPage.reload()
@@ -186,6 +230,9 @@ try {
     await phonePage.getByRole('button', { name: 'News' }).click()
     await phonePage.waitForURL('**/news')
     await phonePage.getByRole('heading', { name: 'Second publication' }).waitFor()
+    await phonePage.getByRole('tab', { name: 'Release notes' }).click()
+    await phonePage.waitForURL('**/news?tab=release-notes')
+    await phonePage.getByRole('tab', { name: 'Release notes', selected: true }).waitFor()
     assert.equal(await phonePage.getByRole('dialog', { name: 'News' }).count(), 0)
     await phonePage.screenshot({ path: resolve(shots, 'phone-news.png') })
     await phonePage.getByRole('button', { name: /Back/ }).click()

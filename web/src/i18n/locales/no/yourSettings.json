@@ -1,6 +1,12 @@
 {
   "intro": "Åpne Dine innstillinger for å endre profilen din, ordne appen og velge hvordan Nessie varsler deg.",
   "sections": {
+    "news": {
+      "title": "Nessie-nyheter og versjonsmerknader",
+      "text": [
+        "Åpne kontomenyen og velg <strong>Nyheter</strong>. Uleste nyheter vises først. Ellers åpnes <strong>Versjonsmerknader</strong>. Utvid en versjon for å se endringene. Velg <strong>Last inn flere</strong> for å se eldre versjoner."
+      ]
+    },
     "where": {
       "title": "Hvor du finner det",
       "text": [

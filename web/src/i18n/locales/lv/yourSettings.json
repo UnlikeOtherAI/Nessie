@@ -1,6 +1,12 @@
 {
   "intro": "Atveriet Jūsu iestatījumi, lai mainītu profilu, sakārtotu lietotni un izvēlētos, kā Nessie jums paziņo.",
   "sections": {
+    "news": {
+      "title": "Nessie jaunumi un laidienu piezīmes",
+      "text": [
+        "Atveriet konta izvēlni un izvēlieties <strong>Jaunumi</strong>. Nelasītie jaunumi tiek rādīti vispirms. Ja tādu nav, tiek atvērtas <strong>Laidienu piezīmes</strong>. Izvērsiet versiju, lai redzētu izmaiņas. Lai skatītu vecākas versijas, izvēlieties <strong>Ielādēt vēl</strong>."
+      ]
+    },
     "where": {
       "title": "Kur to atrast",
       "text": [

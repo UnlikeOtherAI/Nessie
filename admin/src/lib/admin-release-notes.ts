@@ -6,7 +6,9 @@ type Catalog = { schema: 1; version: string; months: Month[] }
 type Reference = { id: string; sha256: string }
 type Cursor = { months: Month[]; previous: Map<string, string>; pending: Reference[] }
 export type ReleaseNotesPage = { available: boolean; notes: ReleaseNote[]; hasMore: boolean }
+export type PublishedAdminRelease = { schema: 1; version: string; releaseVersion: string }
 const HEX = /^[a-f0-9]{64}$/
+const SEMVER = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/
 const ID = /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object')
 const invalid = (): never => { throw new Error('Invalid release notes') }
@@ -42,6 +44,24 @@ const read = async (
   }
   return JSON.parse(new TextDecoder().decode(bytes)) as unknown
 }
+
+export const readAdminReleaseHistory = async (signal: AbortSignal): Promise<PublishedAdminRelease[]> => {
+  const value = await read('release-history.json', signal, undefined, 8_388_608)
+  if (value === null) return []
+  if (!record(value) || value.schema !== 1 || !Array.isArray(value.releases)) return invalid()
+  const releases: unknown[] = value.releases
+  const versions = new Set<string>()
+  const numbers = new Set<string>()
+  return releases.map((release) => {
+    if (!record(release) || release.schema !== 1 || typeof release.version !== 'string' || !HEX.test(release.version)
+      || typeof release.releaseVersion !== 'string' || !SEMVER.test(release.releaseVersion)
+      || versions.has(release.version) || numbers.has(release.releaseVersion)) return invalid()
+    versions.add(release.version)
+    numbers.add(release.releaseVersion)
+    return { schema: 1, version: release.version, releaseVersion: release.releaseVersion }
+  })
+}
+
 const catalog = async (version: string, signal: AbortSignal): Promise<Catalog | null> => {
   if (!HEX.test(version)) invalid()
   const value = await read('notes/' + version + '.json', signal)

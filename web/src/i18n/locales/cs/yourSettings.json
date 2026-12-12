@@ -1,6 +1,12 @@
 {
   "intro": "Otevřete Vaše nastavení, změňte profil, uspořádejte aplikaci a vyberte, jak vás má Nessie upozorňovat.",
   "sections": {
+    "news": {
+      "title": "Novinky a poznámky k vydání Nessie",
+      "text": [
+        "Otevřete nabídku účtu a vyberte <strong>Novinky</strong>. Pokud máte nepřečtené novinky, zobrazí se jako první. Jinak se otevřou <strong>Poznámky k vydání</strong>. Rozbalte verzi a podívejte se, co se změnilo. Starší verze zobrazíte volbou <strong>Načíst další</strong>."
+      ]
+    },
     "where": {
       "title": "Kde to najdete",
       "text": [

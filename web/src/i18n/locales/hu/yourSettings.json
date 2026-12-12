@@ -1,6 +1,12 @@
 {
   "intro": "A profilod módosításához, az alkalmazás elrendezéséhez és a Nessie értesítési módjának kiválasztásához nyisd meg a Saját beállításokat.",
   "sections": {
+    "news": {
+      "title": "A Nessie hírei és kiadási megjegyzései",
+      "text": [
+        "Nyisd meg a fiókmenüt, és válaszd a <strong>Hírek</strong> menüpontot. Az olvasatlan hírek jelennek meg először. Egyébként a <strong>Kiadási megjegyzések</strong> nyílik meg. Nyiss le egy verziót a változások megtekintéséhez. A régebbi verziókhoz válaszd a <strong>Továbbiak betöltése</strong> gombot."
+      ]
+    },
     "where": {
       "title": "Hol találja",
       "text": [

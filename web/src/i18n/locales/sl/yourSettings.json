@@ -1,6 +1,12 @@
 {
   "intro": "Odprite Vaše nastavitve, da spremenite profil, uredite aplikacijo in izberete, kako vas Nessie obvešča.",
   "sections": {
+    "news": {
+      "title": "Novice in opombe ob izdajah Nessie",
+      "text": [
+        "Odprite meni računa in izberite <strong>Novice</strong>. Neprebrane novice se prikažejo najprej. Sicer se odprejo <strong>Opombe ob izdajah</strong>. Razširite različico, da vidite spremembe. Za starejše različice izberite <strong>Naloži več</strong>."
+      ]
+    },
     "where": {
       "title": "Kje to najdete",
       "text": [
