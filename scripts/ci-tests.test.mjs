@@ -861,6 +861,14 @@ test('Test gate fails closed unless every affected component passed both shards 
   }), /Missing API shard verification receipt for finance \(2\/2\)/)
 
   writeApiShardReceipt({ outDir: receiptsDir, componentId: 'finance', shard: '2/2', passKey: keys.finance, sha })
+  const focused = {
+    scopeResult: 'success', preparedResult: 'success', apiShardsResult: 'success',
+    hasShards: 'true', affectedComponents: ['finance'], componentPassKeys: keys,
+    shardReceiptsDir: receiptsDir, sha, passMarkersDir: markersDir, focused: true,
+  }
+  assert.deepEqual(verifyApiTestGate(focused).saveKeys, {})
+  assert.equal(existsSync(markersDir), false)
+  assert.throws(() => verifyApiTestGate({ ...focused, cachedComponents: ['finance'] }), /forbidden/)
   const ok = verifyApiTestGate({
     scopeResult: 'success',
     preparedResult: 'success',

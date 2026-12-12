@@ -69,8 +69,9 @@ same run built, so nothing is checked a second time after the merge.
   pull request alone, on every new commit, after everything that can merge,
   and never merges it. Remove the label and it merges with the run it already
   has.
-- **Send a fix ahead** with the `priority` label. It is checked alone, before
-  everything else, and replaces the batch being checked.
+- **Send a fix ahead** with the `priority` label. It gets the primary lane
+  to itself. A second candidate can keep checking on top of it while the
+  priority fix runs.
 - **A new commit ends the run of the old one.** That holds for a pull request
   in the batch being checked, for a `check-only` one, and for a held one whose
   run was still going. Another pull request's run is not touched.
@@ -184,6 +185,10 @@ when two PRs run side by side). The remaining slots run lighter lint, schema
 preparation, and test jobs in parallel. Run
 `python3 infrastructure/forgejo/simulate_build1.py` to model build-1's
 12-CPU / 60-GiB / 6-slot behavior for single PRs and two PRs side by side.
+The 30-minute target covers PR verification. The model estimates queue
+time and execution for the example changes. Check both runs' timestamps
+on build-1 before reporting a measured result. Image publishing and
+production rollout follow the merge.
 
 A slot's engine uses a soft 6-CPU CFS cap (`--cpus=6`, `16 GiB` RAM) instead of
 a hard 4-CPU cpuset pin so when only 1 or 2 PRs are active they burst across
