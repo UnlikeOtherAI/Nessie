@@ -1,17 +1,15 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import type { SecretRecord as SharedSecretRecord, SecretScopeType } from '@nessie/schemas'
-
 import { secretKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
 export type { SecretScopeType }
-
-// The server-enforced shape (`SecretRecordSchema`, parsed on every response
-// in `api/src/routes/secrets.ts`) rather than a hand-copied type, so a field
-// the server adds or renames cannot silently drift from what this client
-// reads.
 export type SecretRecord = SharedSecretRecord
+
+export type SecretLoginFields = {
+  userName?: string | null
+  webAddress?: string | null
+  note?: string | null
+}
 
 export type CreateSecretInput = {
   name: string
@@ -23,73 +21,41 @@ export type CreateSecretInput = {
   locked?: boolean
 } & SecretLoginFields
 
-/** A login's details (docs/secret-management-spec.md → "Login details"); `null` clears one. */
-export type SecretLoginFields = {
-  userName?: string | null
-  webAddress?: string | null
-  note?: string | null
-}
-
-/** `PATCH /api/secrets/:reference`: what changes, never the value. */
 export type UpdateSecretInput = SecretLoginFields & {
   reference: string
   name?: string
   description?: string | null
 }
 
-/** `enabled` lets a summary skip the read for a viewer it shows no keys to. */
-export const useSecrets = (enabled = true) => {
-  const apiClient = useApiClient()
-  return useQuery<SecretRecord[]>({
+export const useSecrets = (enabled = true) =>
+  useApiQuery<SecretRecord[]>({
     enabled,
+    path: '/api/secrets',
     queryKey: secretKeys.all,
-    queryFn: () => apiClient.get('/api/secrets'),
   })
-}
 
-// A mutation keeps its variables in the client's cache until it is collected.
-// A secret's value is one of them, so these two are collected the moment
-// nothing observes them, and never outlive the form that typed the value.
-const VALUE_CARRYING = { gcTime: 0 } as const
-
-export const useCreateSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    ...VALUE_CARRYING,
-    mutationFn: (input: CreateSecretInput) => apiClient.post<SecretRecord>('/api/secrets', input),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
+export const useCreateSecret = () =>
+  useApiMutation<SecretRecord, CreateSecretInput>({
+    gcTime: 0,
+    invalidate: [secretKeys.all],
+    mutationFn: (api, input) => api.post('/api/secrets', input),
   })
-}
 
-/** Replace a secret's value (`POST /api/secrets/:reference/rotate`); its metadata stays. */
-export const useRotateSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    ...VALUE_CARRYING,
-    mutationFn: ({ reference, value }: { reference: string; value: string }) =>
-      apiClient.post<SecretRecord>(`/api/secrets/${reference}/rotate`, { value }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
+export const useRotateSecret = () =>
+  useApiMutation<SecretRecord, { reference: string; value: string }>({
+    gcTime: 0,
+    invalidate: [secretKeys.all],
+    mutationFn: (api, { reference, value }) => api.post(`/api/secrets/${reference}/rotate`, { value }),
   })
-}
 
-/** Change a secret's name, description or login details; its value stays (`useRotateSecret` changes that). */
-export const useUpdateSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ reference, ...changes }: UpdateSecretInput) =>
-      apiClient.patch<SecretRecord>(`/api/secrets/${reference}`, changes),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
+export const useUpdateSecret = () =>
+  useApiMutation<SecretRecord, UpdateSecretInput>({
+    invalidate: [secretKeys.all],
+    mutationFn: (api, { reference, ...changes }) => api.patch(`/api/secrets/${reference}`, changes),
   })
-}
 
-export const useRevokeSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (reference: string) => apiClient.post<SecretRecord>(`/api/secrets/${reference}/revoke`, {}),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
+export const useRevokeSecret = () =>
+  useApiMutation<SecretRecord, string>({
+    invalidate: [secretKeys.all],
+    mutationFn: (api, reference) => api.post(`/api/secrets/${reference}/revoke`, {}),
   })
-}

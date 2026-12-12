@@ -1,5 +1,4 @@
 import { usePagedList } from '../pagination/usePagedList'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AgentMemoryDetailSchema,
   AgentMemoryEditResultSchema,
@@ -10,99 +9,79 @@ import {
   type AgentMemoryList,
   type AgentMemoryScope,
 } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { memoryKeys } from './keys'
-
-/**
- * The Memories view and the memory service connection
- * (docs/standards/agent-memories.md). Every read is the signed-in person's
- * own: no memory is cached under another person's or team's key.
- */
 
 const agentPath = (agentId: string) => `/api/agents/${encodeURIComponent(agentId)}`
 const memoryPath = (agentId: string, revisionId: string) =>
   `${agentPath(agentId)}/memories/${encodeURIComponent(revisionId)}`
 
-export const useMemoryConnection = () => {
-  const client = useApiClient()
-  return useQuery({
-    queryFn: () => client.get('/api/memory/connection', MemoryConnectionStatusSchema),
+export const useMemoryConnection = () =>
+  useApiQuery({
+    path: '/api/memory/connection',
     queryKey: memoryKeys.connection,
+    schema: MemoryConnectionStatusSchema,
   })
-}
 
-/** Check connection: one read and one write as the person; never cached. */
-export const useCheckMemoryConnection = () => {
-  const client = useApiClient()
-  return useMutation({
-    mutationFn: () => client.post('/api/memory/connection/check', {}, undefined, MemoryConnectionCheckSchema),
+export const useCheckMemoryConnection = () =>
+  useApiMutation({
+    mutationFn: (api) => api.post('/api/memory/connection/check', {}, undefined, MemoryConnectionCheckSchema),
   })
-}
 
-export const useAgentMemorySettings = (agentId: string) => {
-  const client = useApiClient()
-  return useQuery({
-    placeholderData: undefined,
-    queryFn: () => client.get(`${agentPath(agentId)}/memory`, AgentMemorySettingsSchema),
+export const useAgentMemorySettings = (agentId: string) =>
+  useApiQuery({
+    path: `${agentPath(agentId)}/memory`,
     queryKey: memoryKeys.settings(agentId),
+    schema: AgentMemorySettingsSchema,
   })
-}
 
-export const useUpdateAgentMemorySettings = (agentId: string) => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (enabled: boolean) =>
-      client.put(`${agentPath(agentId)}/memory`, { enabled }, undefined, AgentMemorySettingsSchema),
-    onSuccess: (settings) => cache.setQueryData(memoryKeys.settings(agentId), settings),
+export const useUpdateAgentMemorySettings = (agentId: string) =>
+  useApiMutation({
+    mutationFn: (api, enabled: boolean) =>
+      api.put(`${agentPath(agentId)}/memory`, { enabled }, undefined, AgentMemorySettingsSchema),
+    onSuccess: (settings, _vars, { queryClient }) => {
+      queryClient.setQueryData(memoryKeys.settings(agentId), settings)
+    },
   })
-}
 
-/** One scope's memories, a page at a time; the first page leads with the person's card. */
 export const useAgentMemories = (
   agentId: string, scope: AgentMemoryScope, query: string, enabled: boolean,
   store: 'local' | 'remember' | 'learned' = 'remember',
-) => {
-  return usePagedList<AgentMemoryList['records'][number], AgentMemoryList>({
-    backward: 'trail', enabled, path: `${agentPath(agentId)}/memories`, schema: AgentMemoryListSchema,
-    queryKey: memoryKeys.list(agentId, scope, query, store), items: (data) => data.records,
-    params: { scope, store, query }, paramPrefix: store === 'local' ? 'saved-' : store === 'learned' ? 'procedures-' : 'learned-',
-    scope: `${agentId}:${scope}:${query}`, preferenceKey: store === 'local' ? 'agent-saved-preferences' : 'agent-learned-memories',
-  })
-}
+) => usePagedList<AgentMemoryList['records'][number], AgentMemoryList>({
+  backward: 'trail', enabled, path: `${agentPath(agentId)}/memories`, schema: AgentMemoryListSchema,
+  queryKey: memoryKeys.list(agentId, scope, query, store), items: (data) => data.records,
+  params: { scope, store, query }, paramPrefix: store === 'local' ? 'saved-' : store === 'learned' ? 'procedures-' : 'learned-',
+  scope: `${agentId}:${scope}:${query}`, preferenceKey: store === 'local' ? 'agent-saved-preferences' : 'agent-learned-memories',
+})
 
-export const useAgentMemory = (agentId: string, revisionId: string | null) => {
-  const client = useApiClient()
-  return useQuery({
+export const useAgentMemory = (agentId: string, revisionId: string | null) =>
+  useApiQuery({
     enabled: Boolean(revisionId),
-    placeholderData: undefined,
-    queryFn: () => client.get(memoryPath(agentId, revisionId ?? ''), AgentMemoryDetailSchema),
+    path: memoryPath(agentId, revisionId ?? ''),
     queryKey: memoryKeys.detail(agentId, revisionId ?? 'none'),
     retry: false,
+    schema: AgentMemoryDetailSchema,
   })
-}
 
 export const useAgentMemoryActions = (agentId: string) => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  const refresh = () => cache.invalidateQueries({ queryKey: memoryKeys.agent(agentId) })
-  const edit = useMutation({
-    mutationFn: (input: { markdown: string; revisionId: string }) => client.post(
+  const invalidate = [memoryKeys.agent(agentId)] as const
+  const edit = useApiMutation({
+    invalidate,
+    mutationFn: (api, input: { markdown: string; revisionId: string }) => api.post(
       `${memoryPath(agentId, input.revisionId)}/revisions`,
       { markdown: input.markdown, requestId: crypto.randomUUID() },
       undefined,
       AgentMemoryEditResultSchema,
     ),
-    onSuccess: refresh,
   })
-  const forget = useMutation({
-    mutationFn: (revisionId: string) => client.post(`${memoryPath(agentId, revisionId)}/forget`, {}),
-    onSuccess: refresh,
+  const forget = useApiMutation({
+    invalidate,
+    mutationFn: (api, revisionId: string) => api.post(`${memoryPath(agentId, revisionId)}/forget`, {}),
   })
-  const reliable = useMutation({
-    mutationFn: (input: { revisionId: string; reliable: boolean }) => client.put(
-      `${memoryPath(agentId, input.revisionId)}/reliable`, { reliable: input.reliable }),
-    onSuccess: refresh,
+  const reliable = useApiMutation({
+    invalidate,
+    mutationFn: (api, input: { revisionId: string; reliable: boolean }) =>
+      api.put(`${memoryPath(agentId, input.revisionId)}/reliable`, { reliable: input.reliable }),
   })
   return { edit, forget, reliable }
 }
