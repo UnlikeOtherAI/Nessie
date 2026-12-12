@@ -1,0 +1,24 @@
+name: Setup Turbo and V8 compile caches
+description: Use build-1 host-mounted NVMe caches when present, falling back to rharkor/caching-for-turbo elsewhere.
+runs:
+  using: composite
+  steps:
+    - name: Detect host-mounted build-1 cache
+      id: local
+      shell: bash
+      run: |
+        if [ -d /cache/nessie-ci/turbo ] && [ -w /cache/nessie-ci/turbo ]; then
+          mkdir -p /cache/nessie-ci/turbo /cache/nessie-ci/compile-cache /cache/nessie-ci/tsbuildinfo
+          echo "TURBO_CACHE_DIR=/cache/nessie-ci/turbo" >> "$GITHUB_ENV"
+          echo "NODE_COMPILE_CACHE=/cache/nessie-ci/compile-cache" >> "$GITHUB_ENV"
+          echo "mounted=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "NODE_COMPILE_CACHE=${RUNNER_TEMP}/node-compile-cache" >> "$GITHUB_ENV"
+          echo "mounted=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Share Turbo's cache
+      if: steps.local.outputs.mounted != 'true'
+      uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+      with:
+        server-port: '0'

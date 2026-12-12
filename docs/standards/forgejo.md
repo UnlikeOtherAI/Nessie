@@ -109,13 +109,27 @@ becomes ready during a run waits for the next batch.
 ### What a candidate runs
 
 The queue merges the batch onto `main` in its own clone and pushes the result
-as the candidate. Only two branches start CI:
+as the candidate. Three queue branches start PR CI:
 
-- `queue/main` checks what the batch changes. `main`'s tip already passed an
-  earlier candidate's run, so that run vouches for everything else.
+- `queue/main` checks the primary batch on top of `main`'s verified tip.
+- `queue/lane-2` runs a second candidate side by side on build-1 — either a
+  waiting `check-only` pull request on `main`, or the next ready mergeable
+  pull requests speculatively composed on top of `queue/main`'s tip. When
+  `queue/main` merges, a speculative `queue/lane-2` promotes straight into
+  the primary slot without restarting its CI run.
 - `queue/full` runs every check. The queue uses it when `main`'s tip has no
   passed run: for `main` itself after installation or a direct push, and for
   pull requests on top of a `main` that failed its own checks.
+
+PR CI candidates (`queue/*`) run only PR-relevant verification: scoped builds,
+delta typecheck, lint, upgrade path, mock-LLM smoke, DB-free unit tests,
+packed API DB shards, and affected package tests. Docker production images
+and multi-instance smoke do not run on PR candidates; after `main` advances,
+`publish-images.yml` builds only changed production images (reusing unchanged
+images from the previous verified main run) with the shared Turbo cache and
+uploads their artifacts for `production/publish.py`. Nightly `schedule` runs
+on `main` still execute the full suite including all three Docker images and
+multi-instance smoke.
 
 Only an owner can push to `main` directly. After such a push the queue checks
 `main` by itself on `queue/full` before it takes any pull request, so the push
@@ -149,24 +163,38 @@ Forgejo selects **Delete branch after merge** by default. Maxis checks GitHub ev
 
 ## Checks
 
-Build-1 runs six Linux jobs at once, one in each slot. The jobs belong to the
-candidate being checked. When the queue is idle, every slot after the first
-two also takes the nightly run on `main`, which runs every check with nothing
-replayed from a cache. Nothing else is run: a job queued for any other branch
-waits until Forgejo cancels it as abandoned, after a day. A job that is
-running when the queue replaces its candidate is stopped within 20 seconds,
-so the new candidate gets the slot.
+Build-1 runs six Linux jobs at once, one in each slot, across up to two active
+PR queue lanes (`queue/main` and `queue/lane-2`) plus post-merge
+`publish-images.yml` runs on `main`. When the queue is idle, every slot after
+the first two also takes the nightly run on `main`, which runs every check with
+nothing replayed from a cache. Nothing else is run: a job queued for any other
+branch waits until Forgejo cancels it as abandoned, after a day. A job that is
+running when the queue replaces its candidate is stopped within 20 seconds, so
+the new candidate gets the slot.
 
-Within a candidate the jobs that others wait for start first: API test
-preparation, Type Check, Build and the three images. These compile the
-workspace and can each take 10 GiB of build-1's 60, so at most four of them
-run at once (`MAX_COMPILING` in `next-ci-job.py`). The other slots take
-lighter jobs.
+`next-ci-job.py` balances slots across active queue lanes (picking the lane
+with fewer running slots first, and capping any single lane to 4 slots while a
+sibling lane is still in `scope`/`build` so the sibling fans out immediately)
+and prioritizes critical-path jobs (`scope`, `build`, `prepare-api-tests`,
+`api-shards`, `team-admin-db`, `executor-tests`, `typecheck`, `unit-tests`,
+`api-unit-tests`, `images`). Heavy compilers (`build`, `typecheck`, `images`)
+can each peak near 9–11 GiB of build-1's 60 GiB, so at most two run at once
+(`MAX_COMPILING = 2` in `next-ci-job.py`, capped to at most one per active lane
+when two PRs run side by side). The remaining slots run lighter lint, schema
+preparation, and test jobs in parallel. Run
+`python3 infrastructure/forgejo/simulate_build1.py` to model build-1's
+12-CPU / 60-GiB / 6-slot behavior for single PRs and two PRs side by side.
 
-A slot's engine runs on four of build-1's twelve CPUs and shares each of them
-with one other slot, so a job sizes itself for four CPUs. When every job saw
-all twelve, six test jobs ran 66 test files at once and each job took half as
-long again.
+A slot's engine uses a soft 6-CPU CFS cap (`--cpus=6`, `16 GiB` RAM) instead of
+a hard 4-CPU cpuset pin so when only 1 or 2 PRs are active they burst across
+all 12 host CPUs with zero stranded cores, while explicit `--test-concurrency`
+and `TURBO_CONCURRENCY` prevent oversubscription when all six slots are busy.
+Each slot engine bind-mounts `/var/cache/nessie-forgejo/local` at
+`/cache/nessie-ci` (`turbo`, `compile-cache`, `tsbuildinfo`), giving jobs
+local-NVMe Turbo task outputs, shared V8 compile caches, and incremental
+TypeScript `.tsbuildinfo` persistence without localhost HTTP round-trips.
+`Dockerfile.ci` bakes Node 24 and pnpm 10.22.0 into `nessie-ci-job:24.04` so
+`.github/actions/setup-toolchain` skips per-job tool downloads on build-1.
 
 Every slot shares one Actions cache. Installed dependencies, Turbo's task
 outputs, image layers and recorded test passes that one job saves are restored
@@ -174,14 +202,19 @@ by the next job, whichever slot runs it. Each slot also keeps its own Docker
 engine between jobs, so the job image and the database image are loaded once.
 
 Open **Details** beside a check to see its steps and log. A yellow job can
-be waiting for a slot or for a prerequisite. An image check lists the paths it
-evaluated. A candidate builds all three images, and an image whose inputs did
-not change comes out of the layer cache.
+be waiting for a slot or for a prerequisite. Optional jobs are skipped at the
+job `if:` level so unaffected checks consume zero runner slots.
 
-Type Check, Build and API test preparation run two compilers at once on
-build-1 (`COMPILERS` in `ci.yml`). A hosted runner has room for one. Build-1
-allows 75 minutes for API test preparation so a cold compile can finish
-before it snapshots the database.
+Type Check runs two compilers at once (`COMPILERS` in `ci.yml`) and restores
+incremental `.tsbuildinfo` caches from `/cache/nessie-ci/tsbuildinfo` (or
+Actions cache fallback); PR Build runs three concurrent tasks
+(`BUILD_COMPILERS` in `ci.yml`) and warms the Turbo cache once before
+downstream `typecheck` and test jobs fan out so no downstream job cold-compiles
+the workspace. `prepare-api-tests` runs in parallel with `build`, migrates
+PostgreSQL once without compiling workspace code, and uploads only the
+pre-migrated `.turbo/nessie-migrated-schema.sql` snapshot (~300 KB).
+Disposable CI Postgres containers are tuned via `scripts/tune-ci-postgres.sh`
+(`fsync=off`, `full_page_writes=off`, `synchronous_commit=off`, `jit=off`).
 
 ### What build-1 keeps
 
@@ -319,6 +352,49 @@ team. Its state is in `/var/lib/nessie-merge-queue`, mode 0700.
 pull requests failed at which commit. Deleting it is safe: the queue then
 checks `main` in full once and starts again.
 
+### Scaling out with additional build-only VPS workers (`build2`..`buildN`)
+
+You can add build-only Linux VPS machines (`build2`, `build3`, …) on a private
+WireGuard or provider VLAN alongside `build1` without moving Forgejo, the
+registry, or the merge queue:
+
+1. **Enable the fleet dispatcher on `build1`** (`nessie-ci-dispatch.service`
+   running [dispatch-server.py](../../infrastructure/forgejo/dispatch-server.py)).
+   Create `/srv/forgejo/nessie-pr-runner/dispatch-token` (mode `0600`) and
+   `/srv/forgejo/nessie-pr-runner/dispatch.env` with
+   `NESSIE_DISPATCH_BIND=<build1-wg-ip>:8089`. Point `build1`'s own `worker.env`
+   and `merge-queue.py` (`NESSIE_DISPATCH_URL=http://<build1-wg-ip>:8089`) at
+   the dispatcher so all hosts share one reservation lock and `merge-queue.py`
+   auto-scales parallel lanes (`queue/lane-2`..`queue/lane-N`, 2 lanes per
+   online host, or override via `NESSIE_QUEUE_LANES` and
+   `NESSIE_QUEUE_SPECULATIVE_LANES`).
+2. **Bootstrap each new worker VPS (`build2`, `build3`, …):**
+   - Install Docker and copy `run-ci-job.sh`, `run-cache-server.sh`,
+     `clean-ci.py`, `config.yml`, `runner.gitconfig`, `Dockerfile.ci`, and the
+     `nessie-ci*` systemd units to `/srv/forgejo/nessie-pr-runner`.
+   - Register 6 runner identities on `build1` (`build2-nessie-ci-{1..6}`) and
+     copy `slots/{1..6}/{uuid,runner-token}` plus `dispatch-token` to the
+     worker; generate a local `cache-secret` on the worker.
+   - Create `/srv/forgejo/nessie-pr-runner/worker.env` on the worker:
+
+     ```sh
+     NESSIE_CI_HOST=build2
+     NESSIE_CI_DISPATCH_URL=http://<build1-wg-ip>:8089
+     NESSIE_CI_FORGEJO_URL=https://build1.unlikeotherai.com
+     NESSIE_CI_WORKER_ONLY=1
+     ```
+
+   - Build `job-image.tar` locally and enable `nessie-ci-cache.service`,
+     `nessie-ci-clean.timer` (uses `--worker-only` via `NESSIE_CI_WORKER_ONLY=1`),
+     and `nessie-ci@{1..6}.timer`.
+
+Every PR run stays pinned to one worker host (`run_host` affinity) so `build`,
+`typecheck`, and test jobs always hit that host's local NVMe
+`/cache/nessie-ci/{turbo,compile-cache,tsbuildinfo}`, while `MAX_COMPILING = 2`
+scales independently per host and offline workers fail over automatically after
+60 seconds. Simulate fleet capacity before commissioning nodes with
+`python3 infrastructure/forgejo/simulate_build1.py --hosts 3 --prs 10`.
+
 GitHub Actions is disabled. Run the [focused checks](testing.md#verification-scope)
 through Builderella, or run them locally when it is unavailable. Record results
 in the pull request as they arrive.
@@ -330,11 +406,16 @@ When a candidate's run passes, the queue asks
 `production/main-rollout-complete.py` whether production has finished deploying
 the current `main`. Only a clear yes lets it go on: a missing script, an error
 or a timeout keeps `main` where it is, and the queue asks again 15 seconds
-later. Then the queue moves `main` to the candidate's commit. The
-[deployment gate](../deployment/redeploying.md) counts the queue's run as
-`main`'s own run of the commit, so build-1 publishes the three images that run
-saved and signs a manifest with their digests, the source archive and the run
-ID. The production host checks the registry every minute, verifies the
+later. Then the queue moves `main` to the candidate's commit. Because PR candidates
+skip Docker builds, `publish-images.yml` runs on `main` after the merge,
+building only images whose inputs changed (reusing unchanged images from the
+previous verified `main` run) with the shared Turbo cache and uploading the
+three `production-image-{app,admin,web}` artifacts. The
+[deployment gate](../deployment/redeploying.md) counts the queue's `ci.yml` run
+as `main`'s own verification of the commit, and `production/publish.py` pairs
+that verified run with the matching `publish-images.yml` image artifacts (or
+with `ci.yml`'s own artifacts on a full/nightly run) before publishing and
+signing the manifest with their digests, the source archive and the run ID. The production host checks the registry every minute, verifies the
 signature and rolls out the release under the existing deployment lock. A
 successful rollout records the commit after the public endpoints pass. The queue can check another candidate during rollout. Before advancing `main` again it reads that receipt and requires the exact current main SHA. If the rollout fails or the receipt is unreachable, the candidate waits.
 

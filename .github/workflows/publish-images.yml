@@ -1,0 +1,140 @@
+name: Publish Production Images
+
+permissions:
+  contents: read
+  actions: read
+
+on:
+  # Runs on main after the merge queue verifies and advances a commit.
+  # PR CI runs on `queue/**` skip Docker image packaging so two PRs can verify
+  # side by side in under 30 minutes on build-1; this workflow packages only
+  # changed images on main using the warm Turbo cache those PR runs just filled.
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-images-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 2 }}
+
+jobs:
+  scope:
+    name: Image Scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      image_app: ${{ steps.scope.outputs.image_app }}
+      image_admin: ${{ steps.scope.outputs.image_admin }}
+      image_web: ${{ steps.scope.outputs.image_web }}
+      base: ${{ steps.scope.outputs.base }}
+      base_run_id: ${{ steps.scope.outputs.base_run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Determine image scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: publish-images.yml
+        run: node scripts/ci-scope.mjs
+
+  images:
+    name: Production Image ${{ matrix.name }}
+    needs: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 90 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: app
+            dockerfile: infrastructure/docker/Dockerfile.app
+            build-args: ""
+          - name: admin
+            dockerfile: infrastructure/docker/Dockerfile.admin
+            build-args: VITE_API_BASE_URL=https://api.nessie.works
+          - name: web
+            dockerfile: infrastructure/docker/Dockerfile.web
+            build-args: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Reuse verified unchanged image on main
+        id: reuse
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] != '1' && needs.scope.outputs.base_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_NAME: ${{ matrix.name }}
+          IMAGE_BASE: ${{ needs.scope.outputs.base }}
+          IMAGE_BASE_RUN_ID: ${{ needs.scope.outputs.base_run_id }}
+          IMAGE_ARCHIVE: ${{ runner.temp }}/image.tar
+        run: node scripts/reuse-ci-image.mjs
+
+      # Share Turbo's cache across ALL THREE images (app, admin, web) so packages
+      # compiled by the merge-queue PR run are restored instead of recompiled.
+      - name: Share Turbo's cache
+        id: turbo
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+        with:
+          server-port: '0'
+
+      - name: Set up Buildx
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: network=host
+
+      - name: Build ${{ matrix.name }} image
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
+        uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: false
+          network: host
+          allow: network.host
+          tags: nessie-ci-${{ matrix.name }}:${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          outputs: type=docker,dest=${{ runner.temp }}/image.tar
+          build-args: |
+            ${{ matrix.build-args }}
+            TURBO_CONCURRENCY=${{ env.COMPILERS }}
+            SKIP_DOCKER_LINT=true
+            VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
+            VITE_SENTRY_RELEASE=${{ github.sha }}
+            ${{ steps.turbo.outcome == 'success' && format('TURBO_API={0}', env.TURBO_API) || '' }}
+            ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
+          secrets: |
+            "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
+            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
+            "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
+            ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }},ignore-error=true
+
+      - name: Save production image for gated promotion
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-image-${{ matrix.name }}
+          path: ${{ runner.temp }}/image.tar
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 1
+          retention-days: 3

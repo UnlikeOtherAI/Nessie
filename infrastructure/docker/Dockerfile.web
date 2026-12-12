@@ -46,13 +46,14 @@ RUN --mount=type=secret,id=deep_agent_read_token,required=true \
 ARG TURBO_CONCURRENCY=2
 ARG TURBO_API=""
 ARG TURBO_TEAM=""
+ARG SKIP_DOCKER_LINT=false
 RUN --mount=type=secret,id=turbo_token \
     if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
       export TURBO_TOKEN="$(cat /run/secrets/turbo_token)"; \
     else \
       unset TURBO_API TURBO_TEAM; \
     fi \
-  && pnpm exec turbo run lint --filter=@nessie/web \
+  && ([ "$SKIP_DOCKER_LINT" = "true" ] || pnpm exec turbo run lint --filter=@nessie/web) \
   && pnpm exec turbo run build --concurrency="$TURBO_CONCURRENCY" --filter=@nessie/web
 
 FROM nginx:alpine

@@ -180,7 +180,7 @@ test('a branch decides against main, main only reports, and the image never deci
   assert.doesNotMatch(onFirstCandidate, /--enforce/)
   const restored = steps.find((step) => step.name === "Restore the base's admin size")
   const saved = steps.find((step) => step.name === "Save this commit's admin size")
-  assert.equal(restored.with.key, 'admin-size-${{ steps.scope.outputs.base }}')
+  assert.equal(restored.with.key, 'admin-size-${{ needs.scope.outputs.base }}')
   assert.equal(saved.with.key, 'admin-size-${{ github.sha }}')
   assert.equal(restored.with.path, saved.with.path)
   assert.ok(steps.indexOf(restored) < steps.indexOf(check) && steps.indexOf(check) < steps.indexOf(saved))

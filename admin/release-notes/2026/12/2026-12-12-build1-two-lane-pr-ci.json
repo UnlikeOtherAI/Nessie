@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Run two PR CI lanes side by side under 30 minutes on build-1",
+  "changes": [
+    "Added a calibrated build-1 simulator (infrastructure/forgejo/simulate_build1.py) modeling 12 CPUs, 60 GiB RAM, and 6 rootless Docker slots for single and side-by-side PR runs.",
+    "Removed cold-compile stampedes, duplicate lint/tsc passes, untouched peripheral builds, multi-GB test-prep tarballs, and Docker image builds from PR CI runs while keeping post-merge image publishing and nightly full audits intact.",
+    "Baked Node 24 + pnpm 10.22.0 into Dockerfile.ci, added host-mounted NVMe Turbo/compile/tsbuildinfo caches and soft 6-CPU CFS bursting in run-ci-job.sh, tuned ephemeral CI Postgres containers, and split heavy API unit tests into a parallel job.",
+    "Added a second side-by-side merge queue lane (queue/lane-2) and generalized the build-1 dispatcher and merge queue to N dynamic lanes across horizontal build-only VPS workers (dispatch-server.py, per-host MAX_COMPILING=2, run-to-host NVMe cache affinity, and worker-only cleanup)."
+  ]
+}

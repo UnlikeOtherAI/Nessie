@@ -4,6 +4,7 @@ Runs after every merge and every ten minutes (nessie-ci-clean.timer).
 """
 
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -16,6 +17,8 @@ from pathlib import Path
 
 DATABASE = "/srv/forgejo/data/gitea/gitea.db"
 CACHE = Path("/var/cache/nessie-forgejo/shared")
+LOCAL_CACHE = Path("/var/cache/nessie-forgejo/local")
+LOCAL_CACHE_MAX_AGE_S = 7 * 24 * 3600
 DISPATCH = "/run/lock/nessie-ci-dispatch"  # run-ci-job.sh claims a job under this lock
 REGISTRY = "build1.unlikeotherai.com"
 PACKAGES = "http://127.0.0.1:3000/api/v1/packages/UnlikeOtherAI"
@@ -24,6 +27,7 @@ RELEASES = 5
 RECORD = re.compile(rb'\{"id":\d+,"repo":[^{}]*\}')
 INDEX, LAYER = "index-", "buildkit-blob-1-"
 DRY_RUN = "--dry-run" in sys.argv
+WORKER_ONLY = "--worker-only" in sys.argv or os.environ.get("NESSIE_CI_WORKER_ONLY") == "1"
 
 
 def entries(raw):
@@ -130,6 +134,31 @@ def clean_cache(since, running):
                     # The server drops the record of a missing file the next time a job asks for it.
                     blob(number).unlink()
         print(f"cache: {'would delete' if DRY_RUN else 'deleted'} {count} of {len(found)} entries, {freed >> 20} MiB")
+        clean_local_cache(LOCAL_CACHE, time.time() - LOCAL_CACHE_MAX_AGE_S)
+
+
+def clean_local_cache(root, cutoff_ts):
+    """Prune host-mounted Turbo / V8 compile / tsbuildinfo cache files untouched past cutoff_ts."""
+    if not root.exists():
+        return
+    freed = count = 0
+    for path in sorted(root.rglob("*"), reverse=True):
+        try:
+            st = path.stat()
+        except FileNotFoundError:
+            continue
+        if path.is_file() and max(st.st_mtime, st.st_atime) < cutoff_ts:
+            freed += st.st_size
+            count += 1
+            if not DRY_RUN:
+                path.unlink(missing_ok=True)
+        elif path.is_dir() and path.parent != root:
+            try:
+                if not any(path.iterdir()) and not DRY_RUN:
+                    path.rmdir()
+            except OSError:
+                pass
+    print(f"local-cache: {'would delete' if DRY_RUN else 'deleted'} {count} file(s), {freed >> 20} MiB")
 
 
 def clean_registry():
@@ -169,11 +198,22 @@ def clean_docker():
             subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
 
 
+def clean_worker_local():
+    """On build-only worker nodes (`build2`..`buildN`), prune local NVMe caches while idle."""
+    if any(path.stat().st_size for path in Path("/run").glob("nessie-ci-*/claim")):
+        return print("local-cache: left alone; a slot holds a job")
+    clean_local_cache(LOCAL_CACHE, time.time() - LOCAL_CACHE_MAX_AGE_S)
+
+
 def main():
-    with sqlite3.connect(f"file:{DATABASE}?mode=ro", uri=True) as db:
-        since, running = last_verified_run(db)
     failed = False
-    for step in (lambda: clean_cache(since, running), clean_registry, clean_docker):
+    if WORKER_ONLY:
+        steps = (clean_worker_local, clean_docker)
+    else:
+        with sqlite3.connect(f"file:{DATABASE}?mode=ro", uri=True) as db:
+            since, running = last_verified_run(db)
+        steps = (lambda: clean_cache(since, running), clean_registry, clean_docker)
+    for step in steps:
         try:
             step()
         except Exception as error:  # one store that cannot be cleaned does not keep the others full
