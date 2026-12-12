@@ -4,7 +4,7 @@ import { AgentMailboxError } from './agent-mailbox.js'
 
 /**
  * Who may email an agent besides its own team. Team members are always
- * allowed and are never written here â€” UnlikeOtherAI owns who is in a team,
+ * allowed and are never written here — UnlikeOtherAI owns who is in a team,
  * so the inbound screen reads that live. These two lists hold only what a
  * person decided about everybody else: an exact address or a whole `@domain`.
  * A rule is on at most one list; moving it to one removes it from the other.
