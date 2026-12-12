@@ -46,21 +46,21 @@ const adminRunTestsModule = existsSync(DEFAULT_ADMIN_RUN_TESTS_PATH)
   : null
 
 export const API_SHARDS_PER_COMPONENT = 2
-export const MAX_API_CI_SHARDS = 5
+export const MAX_API_CI_SHARDS = 6
 
-// Relative execution weight per API component (approximate file count, with
-// serial `t3-sessions` weighted higher) so packed DB shards balance cleanly.
+// Relative DB execution weight per API component (real DB test file counts,
+// with serial `t3-sessions` weighted 3x) so packed DB shards balance cleanly.
 const API_COMPONENT_WEIGHTS = {
-  't3-sessions': 300,
-  foundation: 180,
-  comms: 173,
-  conversations: 135,
-  'mcp-integrations': 134,
-  agents: 121,
-  'billing-ops': 121,
-  'work-boards': 120,
-  finance: 114,
-  knowledge: 107,
+  't3-sessions': 220,
+  comms: 126,
+  'work-boards': 88,
+  'mcp-integrations': 85,
+  finance: 84,
+  agents: 80,
+  knowledge: 69,
+  foundation: 68,
+  conversations: 60,
+  'billing-ops': 47,
 }
 
 export const SHARED_API_CI_HARNESS_INPUTS = [
