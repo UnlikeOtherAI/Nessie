@@ -107,7 +107,6 @@ export const buildMessagingApp = async (options: {
     messageMemoryCaptureConfig: options.deps.messageMemoryCaptureConfig ?? null,
     prisma: serverContext.prisma,
     rateLimiter: serverContext.rateLimiter,
-    realtimeHub: options.deps.realtimeHub,
     requireActorContext: serverContext.requireActorContext,
     requireOrgAdmin: serverContext.requireOrgAdmin,
     requireUserActor: serverContext.requireUserActor,

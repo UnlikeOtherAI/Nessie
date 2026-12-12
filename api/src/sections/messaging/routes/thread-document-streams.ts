@@ -20,7 +20,6 @@ import {
   retargetDocumentStream,
 } from '../../knowledge/public.js'
 import { findThreadForUser } from '../services/message-read-state.js'
-import { createKnowledgeAccess } from '../../knowledge/public.js'
 import type { MessagingSectionDeps } from '../deps.js'
 
 const ThreadIdParamsSchema = z.object({ threadId: z.string().min(1) })

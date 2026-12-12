@@ -324,7 +324,10 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Projects and boards</td>
-          <td><code>/api/v1/tasks</code>, <code>/api/v1/tasks/projects</code>, <code>/api/v1/tasks/iterations</code></td>
+          <td>
+            <code>/api/v1/tasks</code>, <code>/api/v1/tasks/projects</code>,{' '}
+            <code>/api/v1/tasks/iterations</code>
+          </td>
           <td>Work tracking: boards and columns under a project, tasks on them, iterations over those.</td>
         </tr>
         <tr>
@@ -354,7 +357,10 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Organisation and teams</td>
-          <td><code>/api/v1/identity/organizations</code>, <code>/api/v1/identity/teams</code>, <code>/api/v1/identity/users</code></td>
+          <td>
+            <code>/api/v1/identity/organizations</code>, <code>/api/v1/identity/teams</code>,{' '}
+            <code>/api/v1/identity/users</code>
+          </td>
           <td>Tenant, team and membership administration, including invitations.</td>
         </tr>
         <tr>

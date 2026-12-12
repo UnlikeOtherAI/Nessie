@@ -19,7 +19,6 @@ export {
 } from './services/policy-seed.js'
 export {
   approvalVisibilityWhere,
-  createApprovalRequest,
   createApprovalRequestOnce,
   getApprovalRequest,
   getPendingApprovalCount,
