@@ -109,7 +109,7 @@ test('native connector authorization stays in the WebView and rechecks on foregr
   const apiClient = {
     delete: async () => undefined,
     get: async (path: string) => {
-      assert.equal(path, '/api/apps/github')
+      assert.equal(path, '/api/v1/integrations/apps/github')
       appStatusReads += 1
       return {
         connections: [{ id: 'connection-1', status: connectionStatus }],
@@ -117,7 +117,7 @@ test('native connector authorization stays in the WebView and rechecks on foregr
     },
     patch: async () => undefined,
     post: async (path: string) => {
-      assert.equal(path, '/api/apps/github/connect')
+      assert.equal(path, '/api/v1/integrations/apps/github/connect')
       return {
         authorizationUrl: 'https://idp.example/authorize?state=connector-state',
         connectionId: 'connection-1',

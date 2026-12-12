@@ -10,7 +10,7 @@ import type {
 } from '@nessie/runtime'
 import type { McpTransportConfig } from '@nessie/schemas'
 
-import { syncExternalAgentChannel } from '../src/services/external-agent-sync.js'
+import { syncExternalAgentChannel } from '../src/sections/integrations/services/external-agent-sync.js'
 
 /**
  * Purpose-built in-memory Prisma fake for the DeepSignal history-hydration

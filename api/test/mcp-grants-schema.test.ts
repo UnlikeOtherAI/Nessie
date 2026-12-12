@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { CreateGrantBodySchema } from '../src/routes/mcp.js'
+import { CreateGrantBodySchema } from '../src/sections/integrations/routes/mcp.js'
 
 /**
  * Regression coverage for task #21.

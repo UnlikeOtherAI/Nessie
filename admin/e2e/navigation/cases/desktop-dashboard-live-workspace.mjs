@@ -37,7 +37,7 @@ export const desktopDashboardLiveWorkspace = {
     await page.getByRole('complementary', { name: 'Dashboard workspace' }).waitFor({ state: 'visible' })
     frames.push(await shot(page, 'desktop-dashboard-live-workspace', '01-workspace-panel'))
 
-    await call(`/api/dashboards/${dashboard.id}/deltas`, {
+    await call(`/api/v1/integrations/dashboards/${dashboard.id}/deltas`, {
       body: {
         baseRevision: dashboard.revision,
         mutationId: '91f7d8c3-b2a1-4d90-8e6f-001122334455',

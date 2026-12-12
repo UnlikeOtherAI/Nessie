@@ -9,8 +9,8 @@ import {
   mcpToolDescriptorAnnotationsFromMetadata,
 } from '@nessie/mcp-manage'
 
-import { setDeepWaterAgentAccess } from '../src/services/deepwater-agent-access.js'
-import { getIntegrationPluginManifest } from '../src/services/integration-plugin-manifests.js'
+import { setDeepWaterAgentAccess } from '../src/sections/integrations/services/deepwater-agent-access.js'
+import { getIntegrationPluginManifest } from '../src/sections/integrations/services/integration-plugin-manifests.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

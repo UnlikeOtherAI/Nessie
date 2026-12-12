@@ -5,7 +5,7 @@ import test from 'node:test'
 import {
   EXTERNAL_AGENT_PRODUCTS,
   ensureExternalAgentBootstrap,
-} from '../src/services/external-agent.js'
+} from '../src/sections/integrations/services/external-agent.js'
 import { asPrisma, makeExternalAgentPrismaFake } from './helpers/external-agent-prisma-fake.js'
 
 test('external-agent bootstrap is idempotent across repeated calls', async () => {

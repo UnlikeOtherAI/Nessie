@@ -13,7 +13,7 @@ import {
   resolvePublicOrigin,
   toPublicOrigin,
 } from '../src/lib/public-origin.js'
-import { registerMcpOAuthRoutes } from '../src/routes/mcp/oauth.js'
+import { registerMcpOAuthRoutes } from '../src/sections/integrations/routes/mcp/oauth.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
 /**
@@ -119,29 +119,31 @@ const makeApp = (
     }),
   }
   const oauthSecretStore: SecretStore = { put: async () => 'secret_stub' }
-  registerMcpOAuthRoutes(app, {
-    prisma: prisma as unknown as PrismaClient,
-    config: {
-      ...config,
-      api: {
-        ...config.api,
-        rateLimit: { mcpOauthIp: { max: 100, windowMs: 60_000 } },
+  void app.register(async (scoped) => {
+    registerMcpOAuthRoutes(scoped, {
+      prisma: prisma as unknown as PrismaClient,
+      config: {
+        ...config,
+        api: {
+          ...config.api,
+          rateLimit: { mcpOauthIp: { max: 100, windowMs: 60_000 } },
+        },
       },
-    },
-    rateLimiter: new RateLimiter(
-      prisma as unknown as PrismaClient,
-      { error: () => {} },
-    ),
-    requireActorContext: () => actorContext,
-    requireOwner: () => false,
-    oauthSecretStore,
-    // In-memory no-op state store — the minted token is never taken back.
-    oauthStateStore: {
-      put: async () => {},
-      take: async () => null,
-    },
-    oauthResolveHost: publicResolver,
-  })
+      rateLimiter: new RateLimiter(
+        prisma as unknown as PrismaClient,
+        { error: () => {} },
+      ),
+      requireActorContext: () => actorContext,
+      requireOwner: () => false,
+      oauthSecretStore,
+      // In-memory no-op state store — the minted token is never taken back.
+      oauthStateStore: {
+        put: async () => {},
+        take: async () => null,
+      },
+      oauthResolveHost: publicResolver,
+    })
+  }, { prefix: '/api/v1/integrations' })
   return app
 }
 
@@ -151,7 +153,7 @@ const startOAuthWith = (
 ) =>
   app.inject({
     method: 'POST',
-    url: '/api/mcp/instances/instance-1/oauth/start',
+    url: '/api/v1/integrations/mcp/instances/instance-1/oauth/start',
     headers: {
       host: 'api.example.internal:5454',
       ...headers,
@@ -298,7 +300,7 @@ test('start with api.publicUrl configured ignores spoofed X-Forwarded-Proto/Host
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(
     redirectUriOf(response.json()),
-    'https://api.nessie.works/api/mcp/oauth/callback',
+    'https://api.nessie.works/api/v1/integrations/mcp/oauth/callback',
   )
   await app.close()
 })
@@ -343,7 +345,7 @@ test('start in local mode ignores spoofed X-Forwarded-* on an untrusted peer', a
   // request-header-free beyond that.
   assert.equal(
     redirectUriOf(response.json()),
-    'http://api.example.internal/api/mcp/oauth/callback',
+    'http://api.example.internal/api/v1/integrations/mcp/oauth/callback',
   )
   await app.close()
 })
@@ -361,7 +363,7 @@ test('start in local mode behind a trusted proxy uses the forwarded values', asy
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(
     redirectUriOf(response.json()),
-    'https://nessie.test/api/mcp/oauth/callback',
+    'https://nessie.test/api/v1/integrations/mcp/oauth/callback',
   )
   await app.close()
 })

@@ -23,7 +23,7 @@ file is the rule**.
   because re-scoring the server's answer in the browser silently drops the
   fuzzy matches only the index can find. `search_vector` is trigger-maintained
   rather than a generated column — `array_to_string` is only STABLE and
-  Postgres refuses it (`42P17`). Every `/api/apps` response goes through a
+  Postgres refuses it (`42P17`). Every `/api/v1/integrations/apps` response goes through a
   presenter that cannot emit a `credentialRef`, auth/transport config, endpoint
   URL, or a raw upstream icon URL, and `listAgentsWithAppAccess` imports
   `buildAccessibleChannelWhere` from `@nessie/team-admin` rather than
@@ -31,7 +31,7 @@ file is the rule**.
   `GET /api/agents` would withhold. Spec:
   `docs/plans/2026-08-29-apps-catalogue/overview.md`.
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is
-  never a second stack.** `POST /api/apps/:slug/connect` sequences
+  never a second stack.** `POST /api/v1/integrations/apps/:slug/connect` sequences
   `createInstance` → probe → `startOAuth`. PKCE must be present on BOTH legs —
   sending `code_challenge` without returning `code_verifier` makes any RFC 7636
   §4.6 server reject the exchange, and the completion tests that used an
@@ -83,7 +83,7 @@ file is the rule**.
   change (`lockScopes`) and `canLock`, so Manage › Lock says "Locked for every
   organisation on this Nessie" or "Locked for your organisation", offers the
   caller's own control, and keeps anybody else's on screen inert with who can
-  lift it. `GET /api/apps?locked=true` (organisation owners and admins, the
+  lift it. `GET /api/v1/integrations/apps?locked=true` (organisation owners and admins, the
   audience of Company connections) returns every app the store lists that is
   locked for the caller's organisation, whole, in the same shape
   (`LockedAppRecordSchema`).

@@ -73,7 +73,7 @@ const TEAM = '10000000-0000-4000-8000-000000000002'
 const ME = '20000000-0000-4000-8000-000000000001'
 const RUN_DONE = '50000000-0000-4000-8000-000000000003'
 const RUN_SUMMARY = '50000000-0000-4000-8000-000000000004'
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 
 /** The session, with the role the page asked for (`?owner=1`, `?admin=1`); a member otherwise. */
 const me = (pageUrl) => {

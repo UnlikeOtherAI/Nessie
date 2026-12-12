@@ -204,7 +204,7 @@ export const useSetDeepWaterTeamEnabled = () => {
   return useMutation({
     mutationFn: (enabled: boolean) =>
       api.patch<IntegratedProductResponse>(
-        '/api/integrations/products/deep-water/team-enablement',
+        '/api/v1/integrations/products/deep-water/team-enablement',
         { enabled },
       ),
     onSettled: () => {

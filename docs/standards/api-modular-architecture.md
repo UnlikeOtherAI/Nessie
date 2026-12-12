@@ -231,7 +231,7 @@ When ready to split a section into an independent server/deployable:
 | Phase 3 | `tasks`, `knowledge` (`/api/v1/tasks/*`, `/api/v1/knowledge/*`) | Complete |
 | Phase 4 | `messaging`, `comms` (`/api/v1/messaging/*`, `/api/v1/comms/*`) | Complete |
 | Phase 5 | `agents`, `workflows` (`/api/v1/agents/*`, `/api/v1/workflows/*`) | Complete |
-| Phase 6 | `executors`, `integrations`, retire legacy `RouteDeps` & `register-api-routes.ts` | Planned |
+| Phase 6 | `executors`, `integrations` (`/api/v1/executors/*`, `/api/v1/integrations/*` + root `/mcp`, `/.well-known/*`), retire legacy `register-api-routes.ts` | Complete |
 
 ### Pilot Section Canonical Route Table (`inference`)
 

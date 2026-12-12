@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 
 import { decodeKeysetCursor, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { resolveDeepWaterResearchViewer } from '../src/services/deepwater-research-access.js'
-import { listVisibleDeepWaterRuns } from '../src/services/deepwater-research-list.js'
+import { resolveDeepWaterResearchViewer } from '../src/sections/integrations/services/deepwater-research-access.js'
+import { listVisibleDeepWaterRuns } from '../src/sections/integrations/services/deepwater-research-list.js'
 import { RUNS, open, withBriefApi, type BriefApiFixture } from './deepwater-research-runs-fixture.js'
 
 /**

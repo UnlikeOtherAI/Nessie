@@ -30,9 +30,9 @@ import { integratedProductsKeyPrefix, mcpKeys } from './keys'
 
 export { DEEP_CRM_PRODUCT_SLUG }
 
-export const DEEP_CRM_AGENT_TOOLS_PATH = '/api/integrations/products/deep-crm/agent-tools'
-export const DEEP_CRM_TOOL_GROUPS_PATH = '/api/integrations/products/deep-crm/tool-groups'
-export const DEEP_CRM_SYNC_PATH = '/api/integrations/products/deep-crm/sync'
+export const DEEP_CRM_AGENT_TOOLS_PATH = '/api/v1/integrations/products/deep-crm/agent-tools'
+export const DEEP_CRM_TOOL_GROUPS_PATH = '/api/v1/integrations/products/deep-crm/tool-groups'
+export const DEEP_CRM_SYNC_PATH = '/api/v1/integrations/products/deep-crm/sync'
 export const DEEP_CRM_APP_PATH = '/admin/apps/deep-crm'
 /** Where a team's CRM is chosen — the one switch that turns DeepCRM on for its agents. */
 export const CRM_SETTINGS_PATH = '/comms/crm-settings'

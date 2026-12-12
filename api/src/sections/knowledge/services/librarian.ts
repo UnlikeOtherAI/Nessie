@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { parseAgentId } from '@nessie/schemas'
-import { createGrant } from '../../../services/tool-grants.js'
+import { createGrant } from '../../integrations/public.js'
 
 const LIBRARIAN_AGENT_KIND = 'shared' as const
 const LIBRARIAN_SURFACE_POLICY = 'shared' as const

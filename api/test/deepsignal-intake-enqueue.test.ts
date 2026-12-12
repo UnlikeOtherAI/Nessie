@@ -6,9 +6,9 @@ import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import { registerExternalAgentRoutes } from '../src/routes/external-agent.js'
+import { registerExternalAgentRoutes } from '../src/sections/integrations/routes/external-agent.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { setProductWebhookSecret } from '../src/services/product-webhook-secret.js'
+import { setProductWebhookSecret } from '../src/sections/integrations/services/product-webhook-secret.js'
 
 /**
  * `POST /api/integrations/deepsignal/events` enqueues and acks (audit 9.2,
@@ -96,14 +96,16 @@ const cleanup = async (prisma: PrismaClient, seed: Seed): Promise<void> => {
 const createReceiverApp = async (prisma: PrismaClient) => {
   const app = Fastify()
   registerRawBodyJsonParser(app)
-  registerExternalAgentRoutes(app, {
-    authSecret: AUTH_SECRET,
-    encryptionKeyRing: ENCRYPTION_KEY_RING,
-    isJsonContentType: () => true,
-    prisma,
-    requireActorContext: () => null,
-    requireUserActor: () => false,
-  } as unknown as RouteDeps)
+  await app.register(async (scoped) => {
+    registerExternalAgentRoutes(scoped, {
+      authSecret: AUTH_SECRET,
+      encryptionKeyRing: ENCRYPTION_KEY_RING,
+      isJsonContentType: () => true,
+      prisma,
+      requireActorContext: () => null,
+      requireUserActor: () => false,
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/integrations' })
   await app.ready()
   return app
 }
@@ -121,7 +123,7 @@ const post = (
     },
     method: 'POST',
     payload: raw,
-    url: '/api/integrations/deepsignal/events',
+    url: '/api/v1/integrations/deepsignal/events',
   })
 }
 

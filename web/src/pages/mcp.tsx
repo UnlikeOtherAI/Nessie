@@ -21,7 +21,7 @@ export const McpPage = () => (
       <li>
         <strong>Outbound.</strong> Nessie is an MCP <em>client</em>. You connect servers
         somebody else runs, and the tools they expose become tools your agents can use.
-        The management surface is <code>/api/mcp/*</code>.
+        The management surface is <code>/api/v1/integrations/mcp/*</code>.
       </li>
       <li>
         <strong>Inbound.</strong> Nessie is also an MCP <em>server</em>. An agent
@@ -53,15 +53,15 @@ export const McpPage = () => (
       Most people never touch either directly. The doorway in the admin is the app store
       at <code>/admin/apps</code>: it browses the same catalogue with the connection details
       hidden, and <code>Connect</code> on a listing creates an instance. Operators who
-      want the raw objects use <code>/api/mcp/catalog</code> and{' '}
-      <code>/api/mcp/instances</code>.
+      want the raw objects use <code>/api/v1/integrations/mcp/catalog</code> and{' '}
+      <code>/api/v1/integrations/mcp/instances</code>.
     </p>
     <p>
-      If a server is not in the catalogue yet, <code>POST /api/mcp/discover</code> takes
+      If a server is not in the catalogue yet, <code>POST /api/v1/integrations/mcp/discover</code> takes
       a URL and reads back what the server says about itself, and{' '}
-      <code>POST /api/mcp/library/import</code> pulls an entry from the public server
+      <code>POST /api/v1/integrations/mcp/library/import</code> pulls an entry from the public server
       library. A first-run connection can also be created straight from a URL with{' '}
-      <code>POST /api/apps/custom</code>.
+      <code>POST /api/v1/integrations/apps/custom</code>.
     </p>
 
     <h3>Transports</h3>
@@ -91,7 +91,7 @@ export const McpPage = () => (
       prefix — so <code>Authorization: Bearer …</code>,{' '}
       <code>X-API-Key: …</code> and <code>X-Auth-Token: Token …</code> are all the same
       method configured differently. The key itself is pasted once with{' '}
-      <code>POST /api/mcp/instances/:instanceId/secret</code> and is never readable
+      <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> and is never readable
       again; no response from the instance routes carries a credential reference.
     </p>
     <p>
@@ -100,9 +100,9 @@ export const McpPage = () => (
       configured at all: Nessie reads the protected-resource and authorization-server
       documents, and mints itself a client through dynamic client registration or
       through the client-ID metadata document it publishes at its own well-known path.
-      Either way the handshake is <code>POST /api/mcp/instances/:instanceId/oauth/start</code>{' '}
+      Either way the handshake is <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>{' '}
       followed by the provider&rsquo;s redirect back to{' '}
-      <code>GET /api/mcp/oauth/callback</code>. The state token is single-use, held in
+      <code>GET /api/v1/integrations/mcp/oauth/callback</code>. The state token is single-use, held in
       the database and valid for ten minutes, and PKCE is always used.
     </p>
     <p>
@@ -263,7 +263,7 @@ export const McpPage = () => (
     </p>
     <ol>
       <li>
-        The agent calls <code>POST /mcp/auth/device</code> with a{' '}
+        The agent calls <code>POST /api/v1/integrations/mcp/auth/device</code> with a{' '}
         <code>clientName</code> and the <code>scopes</code> it wants. It gets back a{' '}
         <code>device_code</code>, a short <code>user_code</code>, a{' '}
         <code>verification_uri</code> and a <code>verification_uri_complete</code> with
@@ -277,7 +277,7 @@ export const McpPage = () => (
         and they choose <strong>Allow</strong> or <strong>Don&rsquo;t allow</strong>.
       </li>
       <li>
-        The agent polls <code>POST /mcp/auth/token</code> with the{' '}
+        The agent polls <code>POST /api/v1/integrations/mcp/auth/token</code> with the{' '}
         <code>deviceCode</code>, honouring <code>authorization_pending</code>,{' '}
         <code>slow_down</code>, <code>expired_token</code> and{' '}
         <code>access_denied</code>. On success it receives{' '}

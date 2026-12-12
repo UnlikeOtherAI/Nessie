@@ -8,9 +8,9 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { registerMailboxRoutes } from '../src/sections/comms/routes/mailbox.js'
 import { registerPlanRoutes } from '../src/sections/agents/routes/plans.js'
-import { registerToolRoutes } from '../src/routes/tools.js'
+import { registerToolRoutes } from '../src/sections/integrations/routes/tools.js'
 import { registerExecutionEnvironmentRoutes } from '../src/sections/executors/routes/execution-environments.js'
-import { registerCapabilityRoutes } from '../src/routes/capabilities.js'
+import { registerCapabilityRoutes } from '../src/sections/integrations/routes/capabilities.js'
 
 /**
  * S2-F4: `mailbox.ts`, `plans.ts`, `tools.ts`, and `execution-environments.ts`
@@ -166,7 +166,7 @@ dbTest('mailbox: a channelId that does not match the thread maps to 400 MAILBOX_
 dbTest('tools: an org entry reusing a builtin id maps to 409 BUILTIN_TOOL_ID_RESERVED', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerToolRoutes, prisma, actorFor(s))
+  const app = buildApp(registerToolRoutes, prisma, actorFor(s), '/api/v1/integrations')
   try {
     const toolId = `reserved-${randomUUID()}`
     await prisma.toolRegistryEntry.create({
@@ -184,7 +184,7 @@ dbTest('tools: an org entry reusing a builtin id maps to 409 BUILTIN_TOOL_ID_RES
     const response = await app.inject({
       method: 'POST',
       payload: { description: 'org override attempt', enabled: true, label: 'Org tool', toolId },
-      url: '/api/tools/registry',
+      url: '/api/v1/integrations/tools/registry',
     })
     assert.equal(response.statusCode, 409)
     assert.equal(
@@ -275,12 +275,12 @@ dbTest('plans: two steps racing for the same sequence leave one PLAN_STEP_SEQUEN
 dbTest('capabilities: a session naming no scope maps to 400 TEMP_CONTEXT_SCOPE_REQUIRED', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerCapabilityRoutes, prisma, actorFor(s))
+  const app = buildApp(registerCapabilityRoutes, prisma, actorFor(s), '/api/v1/integrations')
   try {
     const response = await app.inject({
       method: 'POST',
       payload: { toolIds: ['some_tool'] },
-      url: '/api/capabilities/sessions',
+      url: '/api/v1/integrations/capabilities/sessions',
     })
     assert.equal(response.statusCode, 400)
     assert.equal(
@@ -297,7 +297,7 @@ dbTest('capabilities: a session naming no scope maps to 400 TEMP_CONTEXT_SCOPE_R
 dbTest('capabilities: an owner cannot create a session for another person’s private agent', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  const app = buildApp(registerCapabilityRoutes, prisma, actorFor(s))
+  const app = buildApp(registerCapabilityRoutes, prisma, actorFor(s), '/api/v1/integrations')
   const privateOwner = await prisma.user.create({
     data: { displayName: 'Private owner', email: `private-owner-${randomUUID()}@example.com` },
   })
@@ -322,7 +322,7 @@ dbTest('capabilities: an owner cannot create a session for another person’s pr
     const response = await app.inject({
       method: 'POST',
       payload: { agentId: privateAgent.id, toolIds: ['some_tool'] },
-      url: '/api/capabilities/sessions',
+      url: '/api/v1/integrations/capabilities/sessions',
     })
     assert.equal(response.statusCode, 404)
     assert.equal(

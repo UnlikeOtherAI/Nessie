@@ -21,7 +21,7 @@ export const useWebSearchPage = (
     enabled: input !== null,
     placeholderData: keepPreviousData,
     queryFn: () =>
-      apiClient.post<WebSearchCard>('/api/web-search', {
+      apiClient.post<WebSearchCard>('/api/v1/integrations/web-search', {
         count: input!.count,
         page: input!.page,
         query: input!.query,

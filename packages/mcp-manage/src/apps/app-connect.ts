@@ -61,7 +61,7 @@ export * from './app-connect-errors.js'
 // an explicit type.
 const appNotFound: () => never = () => {
   // An app hidden by tenancy, moderation or trust answers exactly as one that
-  // never existed — the same silence `GET /api/apps/:slug` keeps.
+  // never existed — the same silence `GET /api/v1/integrations/apps/:slug` keeps.
   throw new AppConnectError(APP_CONNECT_ERROR_CODES.APP_NOT_FOUND, 'App not found')
 }
 
@@ -219,7 +219,7 @@ export const runConnectHandshake = async (
   // rewrites `lifecycleState`, `discoveredTools`, the failure counter and
   // `lastError` on the account everyone at that scope uses and re-projects its
   // tool rows, so it takes the manage right its own route
-  // (`POST /api/mcp/instances/:id/test`) requires. Otherwise a member could flip
+  // (`POST /api/v1/integrations/mcp/instances/:id/test`) requires. Otherwise a member could flip
   // a shared connector to `error` for the organisation by connecting at a moment
   // the upstream was down.
   if (step === 'probe' && !(await canManageAppConnectionScope(ctx, instance.scopeType, instance.scopeId))) {

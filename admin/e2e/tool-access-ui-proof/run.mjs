@@ -53,7 +53,7 @@ try {
   const url = `${adminUrl}/admin/agents/${agentId}?tab=access`
   const responses = []
   page.on('response', (response) => {
-    if (response.url().includes('/api/mcp/tools')) responses.push(`${response.status()} ${response.url()}`)
+    if (response.url().includes('/api/v1/integrations/mcp/tools')) responses.push(`${response.status()} ${response.url()}`)
   })
   await page.goto(url, { waitUntil: 'domcontentloaded' })
   await toolSearch(page).waitFor()

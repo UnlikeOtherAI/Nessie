@@ -26,7 +26,7 @@ import { appIconIsResolvable } from './app-icon-resolve.js'
 /**
  * The projection of an `McpCatalogEntry` onto the App Store wire contract.
  *
- * Two independent guarantees keep a secret out of `/api/apps`, because one is
+ * Two independent guarantees keep a secret out of `/api/v1/integrations/apps`, because one is
  * a habit and two is a rule:
  *
  * 1. `STORE_CATALOG_SELECT` is the only column list a store read may use. It
@@ -157,7 +157,7 @@ export type AppPresentationContext = {
  * which is what stops the grid re-asking on every paint.
  */
 export const appIconUrl = (row: StoreCatalogRow): string | null =>
-  appIconIsResolvable(row) ? `/api/apps/${row.id}/icon` : null
+  appIconIsResolvable(row) ? `/api/v1/integrations/apps/${row.id}/icon` : null
 
 export const presentAppSummary = (
   row: StoreCatalogRow,

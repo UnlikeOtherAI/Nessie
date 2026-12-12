@@ -452,7 +452,7 @@ export default [
       'packages/comms-slack/src/connector.ts', // (b) `deps.fetchImpl ?? fetch` — the client dials only https://slack.com/api/*.
       'packages/comms-slack/src/types.ts', // (c) `FetchLike = typeof fetch` DI-seam type for the Slack client.
       'packages/team-admin/src/ledger-agent-model-catalog.ts', // (b)+(c) catalog fetch default targets the fixed Ledger endpoint.
-      'api/src/services/github.ts', // (b) fixed api.github.com host, path built from a validated owner/repo.
+      'api/src/sections/integrations/services/github.ts', // (b) fixed api.github.com host, path built from a validated owner/repo.
       'api/src/services/uoa-billing-client.ts', // (c) `fetchImpl?: PinnedFetch` type position; values are already pinned.
       'api/src/sections/identity/services/uoa-avatar.ts', // (c) `fetchImpl?: PinnedFetch` type position; the dial itself goes through safeFetch.
       'api/src/realtime/hub.ts', // (c) `import type { ServerResponse } from 'node:http'` — Fastify reply internals, not a request client.
@@ -677,7 +677,7 @@ export default [
       'admin/src/components/features/knowledge/spreadsheet/SpreadsheetPane.tsx', // 514
       'admin/src/components/features/mailbox-connections/MailboxConnectionForm.tsx', // 541
       'api/src/routes/agents.ts', // 878
-      'api/src/routes/dashboards.ts', // 592
+      'api/src/sections/integrations/routes/dashboards.ts', // 603
       'api/src/services/execution-environments.ts', // 526
       'cli/src/local.ts', // 770
       'executor/src/index.ts', // 515

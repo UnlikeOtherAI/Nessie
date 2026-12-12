@@ -89,7 +89,7 @@ const resolveCustomCatalogEntry = async (
   // config — `api_key` gets its header, `oauth2` stays client-less so
   // endpoints and a client are discovered at connect time. A custom server is
   // that same mapping applied to a discovery proposal instead of a library row.
-  // Published, matching `POST /api/mcp/library/import`, so an app added here
+  // Published, matching `POST /api/v1/integrations/mcp/library/import`, so an app added here
   // and one imported from the Library tab are the same kind of row — and, as
   // publishing shares it, the whole organisation sees it on `/admin/apps`.
   return createCatalogEntry(

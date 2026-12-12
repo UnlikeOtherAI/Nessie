@@ -12,7 +12,7 @@ import {
   createTemporaryContextSession,
   dropTemporaryContextSession,
   listTemporaryContextSessions,
-} from '../src/services/capabilities.js'
+} from '../src/sections/integrations/services/capabilities.js'
 import {
   AGENT_TOOL_POLICY_ERROR_CODES,
   AgentToolPolicyError,
@@ -23,7 +23,7 @@ import {
   deleteGrant,
   TOOL_GRANT_ERROR_CODES,
   ToolGrantError,
-} from '../src/services/tool-grants.js'
+} from '../src/sections/integrations/services/tool-grants.js'
 import {
   createUserStatus,
   createUserStatusRule,

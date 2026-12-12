@@ -125,7 +125,7 @@ export const appRefreshAndSync = async (browser, viewport) => {
     assert.equal(await pressed.innerText(), 'Reading DeepCRM\'s tools…')
     assert.equal(await pressed.isDisabled(), true, 'one read at a time')
     assert.deepEqual((await writes(page)).at(-1), {
-      body: { adoptIdentity: false }, method: 'POST', path: '/api/integrations/products/deep-crm/sync',
+      body: { adoptIdentity: false }, method: 'POST', path: '/api/v1/integrations/products/deep-crm/sync',
     }, 'Refresh keeps the sync identity')
     await shoot(page, 'app-refresh-in-flight', viewport)
     await drive(page, 'releaseSync', 'unreachable')

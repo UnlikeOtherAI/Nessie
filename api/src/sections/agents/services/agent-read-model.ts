@@ -27,7 +27,7 @@ import {
 } from './agent-read-primitives.js'
 import { ACTIVE_RUN_STATUSES } from './run-access.js'
 import { canUserReadRunDerivedRecord } from './run-derived-read.js'
-import { loadToolCallAttachments } from '../../../services/tool-call-attachments.js'
+import { loadToolCallAttachments } from '../../integrations/public.js'
 
 type ToolCallRow = {
   durationMs: number | null

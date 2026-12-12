@@ -46,7 +46,7 @@ file is the rule**.
   (`PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS`, over `BUILTIN_TOOL_DEFINITIONS`): a
   capability grant (`project_operator` — the PA reaches the operator verbs on
   its own arm) and a workflow-only step tool are registry rows no agent holds.
-  The API resolves that set onto every `/api/tools` row as
+  The API resolves that set onto every `/api/v1/integrations/tools` row as
   `heldByPersonalAssistant`, and onto Admin › Tools' registry records under
   the same name, so no client re-derives it. The worker's gate (`authorizeToolCall`) applies
   it; every surface that reports whether an agent holds an explicit builtin
@@ -65,7 +65,7 @@ file is the rule**.
   person in the organisation, and `loadAgentTodoPromptFacts` would put one
   person's open to-dos into another's prompt, so its `todosEnabled` stays
   false until to-dos are scoped per person. The PA's Access list
-  (`usePersonalAssistantToolCatalog`) renders the same rule from `/api/tools`,
+  (`usePersonalAssistantToolCatalog`) renders the same rule from `/api/v1/integrations/tools`,
   every row on and no switch, and says "every built-in tool": connectors,
   machines and connected-mailbox reach are decided elsewhere. Admin › Tools
   shows the PA's row on an explicit builtin on and disabled

@@ -47,7 +47,7 @@ const client = {
     if (path === '/api/v1/comms/connections') return { connections: [{ id: 'google-sales', provider: 'google', status: 'active' }] }
     // New agent's own reads: the model catalogue and the tool catalogue.
     if (path.startsWith('/api/v1/agents/models')) return []
-    if (path === '/api/tools' || path.startsWith('/api/mcp/tools')) return []
+    if (path === '/api/v1/integrations/tools' || path.startsWith('/api/v1/integrations/mcp/tools')) return []
     throw new Error(`Unexpected GET ${path}`)
   },
   patch: async (path: string, body: Record<string, unknown>) => {

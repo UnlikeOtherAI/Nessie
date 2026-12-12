@@ -13,6 +13,7 @@ import { commsSection } from './comms/index.js'
 import { executorsSection } from './executors/index.js'
 import { identitySection } from './identity/index.js'
 import { inferenceSection } from './inference/index.js'
+import { integrationsSection } from './integrations/index.js'
 import { knowledgeSection } from './knowledge/index.js'
 import { messagingSection } from './messaging/index.js'
 import { tasksSection } from './tasks/index.js'
@@ -35,6 +36,7 @@ export const API_SECTIONS: readonly RegisteredApiSection[] = [
   agentsSection as RegisteredApiSection,
   billingPlatformSection as RegisteredApiSection,
   executorsSection as RegisteredApiSection,
+  integrationsSection as RegisteredApiSection,
   knowledgeSection as RegisteredApiSection,
   messagingSection as RegisteredApiSection,
   tasksSection as RegisteredApiSection,

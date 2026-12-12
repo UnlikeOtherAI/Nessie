@@ -7,7 +7,7 @@ import { applyDeepWaterScopeResult, readDeepWaterBriefRun, settleDeepWaterPerson
 import { LedgerScopeResultSchema, deepWaterBriefActionJobKey, type AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
-import { registerResearchRunRoutes } from '../src/routes/integrations/research-runs.js'
+import { registerResearchRunRoutes } from '../src/sections/integrations/routes/integrations/research-runs.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -44,7 +44,7 @@ export type BriefApiFixture = {
   briefJobs: (runId: string) => Promise<Array<{ payload: Record<string, unknown> }>>
 }
 
-export const RUNS = '/api/integrations/products/deep-water/research-runs'
+export const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 
 const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promise<void> }> => {
   const prisma = new PrismaClient()
@@ -125,18 +125,20 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
   }) as unknown as AuthorizedActionContext
   const published: BriefApiFixture['published'] = []
   const app = Fastify({ logger: false })
-  registerResearchRunRoutes(app, {
-    prisma,
-    realtimeHub: {
-      publishWs: async (_scopes: unknown, input: { event: string; data: unknown }) => {
-        published.push({ event: input.event, data: input.data })
+  await app.register(async (scoped) => {
+    registerResearchRunRoutes(scoped, {
+      prisma,
+      realtimeHub: {
+        publishWs: async (_scopes: unknown, input: { event: string; data: unknown }) => {
+          published.push({ event: input.event, data: input.data })
+        },
       },
-    },
-    requireActorContext: () => contextFor(actor),
-    requireUserActor: () => true,
-    loadPersonalAssistantState: async () => null,
-    ledgerIdentity: { requestHeaders: async () => ({}) },
-  } as unknown as RouteDeps)
+      requireActorContext: () => contextFor(actor),
+      requireUserActor: () => true,
+      loadPersonalAssistantState: async () => null,
+      ledgerIdentity: { requestHeaders: async () => ({}) },
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/integrations' })
   await app.ready()
 
   const fixture: BriefApiFixture = {

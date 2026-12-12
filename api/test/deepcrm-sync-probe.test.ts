@@ -8,7 +8,7 @@ import {
   DeepCrmSyncFailure,
   probeDeepCrmTeam,
   type DeepCrmProbeInput,
-} from '../src/services/deepcrm-sync.js'
+} from '../src/sections/integrations/services/deepcrm-sync.js'
 
 /**
  * The probe that reads DeepCRM's list and guides as one person

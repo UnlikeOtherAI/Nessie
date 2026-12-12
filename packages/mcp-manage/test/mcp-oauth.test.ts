@@ -249,7 +249,7 @@ test('startOAuth returns an authorization URL with state, scope, redirect_uri, c
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
   const url = new URL(result.authorizationUrl)
@@ -258,7 +258,7 @@ test('startOAuth returns an authorization URL with state, scope, redirect_uri, c
   assert.equal(url.searchParams.get('response_type'), 'code')
   assert.equal(
     url.searchParams.get('redirect_uri'),
-    'https://app.example/api/mcp/oauth/callback',
+    'https://app.example/api/v1/integrations/mcp/oauth/callback',
   )
   assert.equal(url.searchParams.get('scope'), 'read:repo')
   // RFC 6749 §4.1.1 — `client_id` is REQUIRED on the authorization request.
@@ -274,7 +274,7 @@ test('startOAuth stores the state with a 10-minute TTL for callback verification
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
   const record = await store.take(result.state)
@@ -299,7 +299,7 @@ test('startOAuth static mode authorizes with PKCE S256 bound to the stored verif
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
 
@@ -326,7 +326,7 @@ test('startOAuth static mode binds the token to the MCP server (RFC 8707 resourc
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
 
@@ -354,7 +354,7 @@ test('startOAuth static mode omits the resource when the endpoint is not an HTTP
     store: createInMemoryStateStore(),
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://app.example/api/mcp/oauth/callback',
+    callbackUrl: 'https://app.example/api/v1/integrations/mcp/oauth/callback',
     resolveHost: publicResolver,
   })
   const url = new URL(result.authorizationUrl)
@@ -486,7 +486,7 @@ test('startOAuth uses the published client metadata document instead of register
     store,
     instanceId: 'instance-1',
     actorContext,
-    callbackUrl: 'https://api.example/api/mcp/oauth/callback',
+    callbackUrl: 'https://api.example/api/v1/integrations/mcp/oauth/callback',
     resolveHost: publicResolver,
     discovery: { fetchImpl },
     clientResolution: {

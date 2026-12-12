@@ -61,7 +61,7 @@ export const usePendingAgentAuthorization = (code: string) => {
     enabled: code.trim().length > 0,
     queryFn: () =>
       apiClient.get<PendingAgentAuthorization>(
-        `/api/mcp/agent-access/pending?code=${encodeURIComponent(code.trim())}`,
+        `/api/v1/integrations/mcp/agent-access/pending?code=${encodeURIComponent(code.trim())}`,
       ),
     queryKey: agentAccessKeys.pending(code.trim()),
     // A rejected pairing code is a definitive answer, not a blip: retrying it
@@ -79,7 +79,7 @@ export const useAgentAccessCredentials = () => {
   return useQuery({
     queryFn: () =>
       apiClient.get<{ credentials: AgentAccessCredentialRecord[] }>(
-        '/api/mcp/agent-access/credentials',
+        '/api/v1/integrations/mcp/agent-access/credentials',
       ),
     queryKey: agentAccessKeys.credentials,
   })
@@ -96,7 +96,7 @@ export const useOrgAgentAccessCredentials = (enabled: boolean) => {
     enabled,
     queryFn: () =>
       apiClient.get<{ credentials: OrgAgentAccessCredentialRecord[] }>(
-        '/api/mcp/agent-access/org-credentials',
+        '/api/v1/integrations/mcp/agent-access/org-credentials',
       ),
     queryKey: agentAccessKeys.orgCredentials,
   })
@@ -111,7 +111,7 @@ export const useDecideAgentAuthorization = () => {
       approve: boolean
       scopes: AgentAccessScope[]
       userCode: string
-    }) => apiClient.post('/api/mcp/agent-access/decide', input),
+    }) => apiClient.post('/api/v1/integrations/mcp/agent-access/decide', input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentAccessKeys.credentials })
       void queryClient.invalidateQueries({ queryKey: agentAccessKeys.pendingAll })
@@ -125,7 +125,7 @@ export const useRevokeAgentAccessCredential = () => {
 
   return useMutation({
     mutationFn: (credentialId: string) =>
-      apiClient.post(`/api/mcp/agent-access/credentials/${credentialId}/revoke`),
+      apiClient.post(`/api/v1/integrations/mcp/agent-access/credentials/${credentialId}/revoke`),
     onSuccess: () => {
       // Both lists show the same row to different audiences.
       void queryClient.invalidateQueries({ queryKey: agentAccessKeys.credentials })

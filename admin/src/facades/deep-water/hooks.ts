@@ -32,7 +32,7 @@ import { deepWaterKeys, type DeepWaterViewerScope } from './keys'
  */
 
 export const DEEP_WATER_PRODUCT_SLUG = 'deep-water'
-export const RESEARCH_RUNS_PATH = '/api/integrations/products/deep-water/research-runs'
+export const RESEARCH_RUNS_PATH = '/api/v1/integrations/products/deep-water/research-runs'
 
 export const researchRunPath = (runId: string): string =>
   `${RESEARCH_RUNS_PATH}/${encodeURIComponent(runId)}`

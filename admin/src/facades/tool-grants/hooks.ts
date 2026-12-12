@@ -31,7 +31,7 @@ import {
 } from '../integrations/keys'
 
 /**
- * Domain facade for the tool registry surface (`/api/mcp/tools`) and its grant
+ * Domain facade for the tool registry surface (`/api/v1/integrations/mcp/tools`) and its grant
  * CRUD. This backs the canonical `/admin/advanced/tools` page (filters + detail +
  * per-agent grant matrix). The list response joins each tool's existing grants
  * so the matrix can render and revoke them on first paint. The legacy
@@ -118,7 +118,7 @@ export const useMcpToolRegistry = (
     queryKey: scope
       ? mcpToolRegistryKey(scope, enabled, filters)
       : [...mcpKeys.tools, 'signed-out'],
-    queryFn: () => apiClient.get(`/api/mcp/tools${search}`),
+    queryFn: () => apiClient.get(`/api/v1/integrations/mcp/tools${search}`),
     enabled: enabled && scope !== null,
   })
 }
@@ -139,7 +139,7 @@ export const useAgentToolPolicyTargets = (enabled = true) => {
     queryKey: scope
       ? toolPolicyTargetsKey(scope)
       : [...toolPolicyTargetsKeyPrefix, 'signed-out'],
-    queryFn: () => apiClient.get('/api/mcp/tools/policy-targets'),
+    queryFn: () => apiClient.get('/api/v1/integrations/mcp/tools/policy-targets'),
     enabled: enabled && scope !== null,
   })
 }
@@ -165,7 +165,7 @@ export const useSetAgentToolPolicyEntry = () => {
         toolRegistryEntryId: string
       },
     ) => apiClient.patch<AgentToolPolicyTarget>(
-      `/api/mcp/tools/${input.toolRegistryEntryId}/policy-targets/${input.agentId}`,
+      `/api/v1/integrations/mcp/tools/${input.toolRegistryEntryId}/policy-targets/${input.agentId}`,
       { enabled: input.enabled },
     ),
     onSuccess: (_target, input) => {
@@ -177,7 +177,7 @@ export const useSetAgentToolPolicyEntry = () => {
 
 /**
  * Several explicit-grant rows for one agent, all or nothing — a DeepCRM group
- * switch (`PATCH /api/mcp/tools/policy-targets/:agentId`). Each entry is the
+ * switch (`PATCH /api/v1/integrations/mcp/tools/policy-targets/:agentId`). Each entry is the
  * single-row write's verdict; the server takes the product lock and the agent
  * lock once, so a group never lands half granted.
  */
@@ -189,7 +189,7 @@ export const useSetAgentToolPolicyEntries = () => {
     mutationFn: (
       input: SetAgentToolPolicyEntriesRequest & { agentId: string; invalidate?: boolean },
     ) => apiClient.patch<AgentToolPolicyTarget>(
-      `/api/mcp/tools/policy-targets/${input.agentId}`,
+      `/api/v1/integrations/mcp/tools/policy-targets/${input.agentId}`,
       { entries: input.entries },
     ),
     onSuccess: (_target, input) => {
@@ -213,7 +213,7 @@ export const useSetToolRegistryStatus = () => {
   return useMutation({
     mutationFn: (input: SetToolRegistryStatusRequest) =>
       apiClient.post<SetToolRegistryStatusResponse>(
-        '/api/mcp/tools/status',
+        '/api/v1/integrations/mcp/tools/status',
         input,
       ),
     onSuccess: () => {

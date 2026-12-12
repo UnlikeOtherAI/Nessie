@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import {
   EXTERNAL_AGENT_PRODUCTS,
   ensureExternalAgentBootstrap,
-} from '../src/services/external-agent.js'
+} from '../src/sections/integrations/services/external-agent.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 
-import { registerWebSearchRoutes } from '../src/routes/web-search.js'
+import { registerWebSearchRoutes } from '../src/sections/integrations/routes/web-search.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -32,22 +32,24 @@ const buildApp = async (options: { configured?: boolean } = {}) => {
   } as unknown as PrismaClient
 
   const app = Fastify()
-  registerWebSearchRoutes(app, {
-    prisma,
-    ledgerIdentity: options.configured === false
-      ? null
-      : {
-        requestHeaders: async (attribution: Record<string, unknown>) => {
-          signed.push(attribution)
-          return { 'X-Nessie-Context': 'signed-nessie-context' }
+  await app.register(async (scoped) => {
+    registerWebSearchRoutes(scoped, {
+      prisma,
+      ledgerIdentity: options.configured === false
+        ? null
+        : {
+          requestHeaders: async (attribution: Record<string, unknown>) => {
+            signed.push(attribution)
+            return { 'X-Nessie-Context': 'signed-nessie-context' }
+          },
         },
-      },
-    requireActorContext: () => ({
-      actionContext: { requestId: 'request-1' },
-      actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId, teamId },
-    }),
-  } as unknown as RouteDeps)
+      requireActorContext: () => ({
+        actionContext: { requestId: 'request-1' },
+        actor: { actorId: userId, actorType: 'user', roles: ['member'] },
+        tenant: { organizationId, teamId },
+      }),
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/integrations' })
   await app.ready()
 
   const realFetch = globalThis.fetch
@@ -85,12 +87,12 @@ test('a page is fetched through Ledger and answered as a card', async () => {
     try {
       const response = await harness.app.inject({
         method: 'POST',
-        url: '/api/web-search',
+        url: '/api/v1/integrations/web-search',
         payload: { query: 'loch ness', page: 3, count: 5 },
       })
 
       assert.equal(response.statusCode, 200, response.body)
-      const card = JSON.parse(response.body)
+      const { data: card } = JSON.parse(response.body)
       assert.equal(card.schemaVersion, 1)
       assert.equal(card.page, 3)
       assert.equal(card.provider, 'serper')
@@ -117,7 +119,7 @@ test('a deployment with no Ledger says so instead of failing obscurely', async (
     try {
       const response = await harness.app.inject({
         method: 'POST',
-        url: '/api/web-search',
+        url: '/api/v1/integrations/web-search',
         payload: { query: 'loch ness' },
       })
 
@@ -136,7 +138,7 @@ test('an empty query is refused before anything is spent', async () => {
     try {
       const response = await harness.app.inject({
         method: 'POST',
-        url: '/api/web-search',
+        url: '/api/v1/integrations/web-search',
         payload: { query: '   ' },
       })
 

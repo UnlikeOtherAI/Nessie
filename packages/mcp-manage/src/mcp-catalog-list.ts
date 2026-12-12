@@ -61,7 +61,7 @@ const CATALOG_LIST_SELECT = {
  * the registry until a page load moved tens of megabytes. This is a safety
  * ceiling, not paging: the list is ordered, so the cap truncates the tail
  * deterministically rather than sampling. A catalogue that reaches it needs
- * server-side search on `/api/mcp/catalog` (the App Store's `/api/apps` route
+ * server-side search on `/api/v1/integrations/mcp/catalog` (the App Store's `/api/v1/integrations/apps` route
  * is the pattern), not a bigger number here.
  */
 export const CATALOG_LIST_LIMIT = 500

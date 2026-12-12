@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { DeepCrmToolGroupsResponseSchema, UserAlertRecordSchema } from '@nessie/schemas'
 
 import { registerCommsCustomerAuthorityRoutes } from '../src/sections/comms/routes/comms/customer-authorities.js'
-import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
+import { registerIntegrationProductRoutes } from '../src/sections/integrations/routes/integrations/products.js'
 import { listUserAlerts } from '../src/sections/messaging/services/alerts.js'
 import type { CustomerProvider } from '../src/sections/comms/services/comms/customer-provider.js'
-import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
+import { DeepCrmSyncFailure } from '../src/sections/integrations/services/deepcrm-sync.js'
 import {
   actorFor,
   deepCrmTool,
@@ -96,9 +96,11 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings each owner on
     const [descriptors, etag] = answer === 'build-2' ? [build2, 'build-2'] as const : [FIXTURE_TOOLS, 'build-1'] as const
     return input.knownEtag === etag ? { unchanged: true, toolListEtag: etag } : freshList([...descriptors], etag)
   })
-  registerIntegrationProductRoutes(app, deps, probe)
+  await app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, deps, probe)
+  }, { prefix: '/api/v1/integrations' })
   const sync = (payload: Record<string, unknown> = {}) =>
-    app.inject({ method: 'POST', url: '/api/integrations/products/deep-crm/sync', payload })
+    app.inject({ method: 'POST', url: '/api/v1/integrations/products/deep-crm/sync', payload })
 
   // Sync as me for the team that chose DeepCRM before agents could use it: a first projection.
   assert.equal((await sync({ adoptIdentity: true })).statusCode, 200)
@@ -133,7 +135,7 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings each owner on
     'granting explicit tools is an owner\'s, so an admin is not told')
 
   // The About tab: the same rows by DeepCRM group, in DeepCRM's order, no agent.
-  const groups = await app.inject({ method: 'GET', url: '/api/integrations/products/deep-crm/tool-groups' })
+  const groups = await app.inject({ method: 'GET', url: '/api/v1/integrations/products/deep-crm/tool-groups' })
   assert.equal(groups.statusCode, 200, groups.body)
   const read = DeepCrmToolGroupsResponseSchema.parse(groups.json().data)
   assert.equal(read.team?.teamId, s.teamId)
@@ -145,8 +147,10 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings each owner on
 
 withDeepCrmSeed('the About tab\'s group read is empty for a team whose tools were never read', async (s) => {
   const { app, deps } = routeApp(s, actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' }))
-  registerIntegrationProductRoutes(app, deps)
-  const groups = await app.inject({ method: 'GET', url: '/api/integrations/products/deep-crm/tool-groups' })
+  await app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, deps)
+  }, { prefix: '/api/v1/integrations' })
+  const groups = await app.inject({ method: 'GET', url: '/api/v1/integrations/products/deep-crm/tool-groups' })
   assert.equal(groups.statusCode, 200, groups.body)
   assert.deepEqual(groups.json().data, { team: null })
 })

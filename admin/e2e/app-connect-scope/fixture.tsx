@@ -89,14 +89,14 @@ const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
     if (path === '/api/v1/tasks/projects') return [{ id: '22222222-2222-2222-2222-222222222222', name: 'Fixture project' }]
-    if (path === '/api/mcp/tools') return [
+    if (path === '/api/v1/integrations/mcp/tools') return [
       { enabled: true, id: 'tool-active-a', mcpInstanceId: '33333333-3333-3333-8333-333333333333', policyKey: 'tool-active-a', requiresExplicitGrant: true, status: 'active' },
       { enabled: true, id: 'tool-active-b', mcpInstanceId: '33333333-3333-3333-8333-333333333333', policyKey: 'tool-active-b', requiresExplicitGrant: true, status: 'active' },
       { enabled: true, id: 'tool-active-c', mcpInstanceId: '33333333-3333-3333-8333-333333333333', policyKey: 'tool-active-c', requiresExplicitGrant: true, status: 'active' },
       { enabled: true, id: 'tool-waiting-a', mcpInstanceId: pendingConnectionId, policyKey: 'tool-waiting-a', requiresExplicitGrant: true, status: 'pending_review' },
       { enabled: true, id: 'tool-waiting-b', mcpInstanceId: pendingConnectionId, policyKey: 'tool-waiting-b', requiresExplicitGrant: true, status: 'pending_review' },
     ]
-    if (path === '/api/mcp/tools/policy-targets') { policyCalls.push(path); return [{ agentKind: 'shared', id: '99999999-9999-4999-8999-999999999999', name: 'Fixture researcher', role: 'Researcher', toolPolicy: {} }] }
+    if (path === '/api/v1/integrations/mcp/tools/policy-targets') { policyCalls.push(path); return [{ agentKind: 'shared', id: '99999999-9999-4999-8999-999999999999', name: 'Fixture researcher', role: 'Researcher', toolPolicy: {} }] }
     return []
   },
   patch: async (path: string) => {
