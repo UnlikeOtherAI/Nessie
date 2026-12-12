@@ -2,6 +2,6 @@
   "schema": 1,
   "title": "Simpler storage for mailbox rules and sync counters",
   "changes": [
-    "Nessie now stores each mailbox sender rule once and shares a table for two independent counters. This internal change leaves the controls and workflows unchanged."
+    "Nessie now stores each mailbox sender rule once and uses a database sequence to order device registrations. This internal change leaves the controls and workflows unchanged."
   ]
 }

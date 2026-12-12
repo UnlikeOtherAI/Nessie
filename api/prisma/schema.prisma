@@ -1618,16 +1618,6 @@ model PlatformNewsReadState {
   @@map("platform_news_read_states")
 }
 
-/// Independent, monotonically increasing watermarks. A row per counter
-/// keeps journal pruning and device handoffs on separate row locks.
-model SystemCounter {
-  name      String   @id
-  value     BigInt
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
-
-  @@map("system_counters")
-}
-
 // Rotating refresh tokens for the short-lived access JWT. Only the SHA-256 hash
 // of the opaque token is stored (never the raw value). Each login starts a
 // `familyId` chain; on every refresh the presented token is revoked and a
@@ -10783,6 +10773,16 @@ model KnowledgeChangeJournal {
   /// One page's rows newest first, for a document's history.
   @@index([pageId, createdAt(sort: Desc), seq(sort: Desc)], map: "knowledge_change_journal_page_created_idx")
   @@map("knowledge_change_journal")
+}
+
+/// The single row holding the highest journal `seq` ever pruned. A cursor
+/// below it may have missed pruned rows and is answered `cursorExpired`.
+model KnowledgeChangeJournalFloor {
+  id        Int      @id @default(1)
+  floorSeq  BigInt   @map("floor_seq")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("knowledge_change_journal_floor")
 }
 
 // The durable bridge from an agent to its two active core documents. The page

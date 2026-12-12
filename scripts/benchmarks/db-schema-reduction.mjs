@@ -6,6 +6,7 @@ import { withPermissionDatabase } from '../agent-permissions/suite-database.mjs'
 // PostgreSQL instance. No external DATABASE_URL or Git checkout is used.
 const migrations = new URL('../../api/prisma/migrations/', import.meta.url)
 const cutover = '20261212210000_reduce_counters_and_sender_rules'
+const sequence = '20261212211000_use_push_registration_sequence'
 const migration = (name) => readFileSync(new URL(name + '/migration.sql', migrations), 'utf8')
 const mailbox = '11111111-1111-4111-8111-111111111111'
 const seed = `
@@ -72,19 +73,13 @@ ANALYZE batches;
 const probes = {
   push: [
     'INSERT INTO push_registration_generations VALUES (1,1) ON CONFLICT(id) DO UPDATE SET value=push_registration_generations.value+1 RETURNING value INTO result;',
-    `INSERT INTO system_counters(name,value) VALUES ('push_registration',1) ON CONFLICT(name) DO UPDATE
-      SET value=system_counters.value+1, updated_at=now() RETURNING value INTO result;`,
+    "SELECT nextval('push_registration_generation') INTO result;",
   ],
-  floor_read: [
-    'SELECT floor_seq INTO result FROM knowledge_change_journal_floor WHERE id=1;',
-    "SELECT value INTO result FROM system_counters WHERE name='knowledge_floor';",
-  ],
+  floor_read: ['SELECT floor_seq INTO result FROM knowledge_change_journal_floor WHERE id=1;'],
   floor_raise: [
     `INSERT INTO knowledge_change_journal_floor VALUES (1,i+4242,now()) ON CONFLICT(id) DO UPDATE
       SET floor_seq=greatest(knowledge_change_journal_floor.floor_seq,excluded.floor_seq),updated_at=now()
       RETURNING floor_seq INTO result;`,
-    `INSERT INTO system_counters VALUES ('knowledge_floor',i+4242,now()) ON CONFLICT(name) DO UPDATE
-      SET value=greatest(system_counters.value,excluded.value),updated_at=now() RETURNING value INTO result;`,
   ],
   sender_match: [
     `PERFORM count(*) FROM email_trusted_senders WHERE mailbox_id=box AND address=ANY(candidates);
@@ -94,7 +89,9 @@ const probes = {
   sender_list: [
     `PERFORM address FROM email_trusted_senders WHERE mailbox_id=box;
      PERFORM address FROM email_blocked_senders WHERE mailbox_id=box;`,
-    'PERFORM address,blocked FROM email_sender_rules WHERE mailbox_id=box;',
+    `PERFORM coalesce(array_agg(address) FILTER (WHERE NOT blocked),'{}'),
+             coalesce(array_agg(address) FILTER (WHERE blocked),'{}')
+       FROM email_sender_rules WHERE mailbox_id=box;`,
   ],
   sender_move: [
     `DELETE FROM email_trusted_senders WHERE mailbox_id=box AND address=sender;
@@ -141,9 +138,30 @@ function measure(which) {
     ROLLBACK;`
 }
 
+// psql times the result transfer too. The old client used two requests in
+// parallel. Report the slower of each pair, excluding any extra contention.
+function listTransfer(query, side) {
+  const statements = side ? [
+    `SELECT coalesce(array_agg(address) FILTER (WHERE NOT blocked),'{}'),
+            coalesce(array_agg(address) FILTER (WHERE blocked),'{}')
+     FROM email_sender_rules WHERE mailbox_id='${mailbox}';`,
+  ] : ['email_trusted_senders', 'email_blocked_senders'].map((table) =>
+    `SELECT address FROM ${table} WHERE mailbox_id='${mailbox}';`)
+  // psql runs inside the Linux PostgreSQL container on every host.
+  const output = query('\\o /dev/null\n\\timing on\n' + (statements.join('\n') + '\n').repeat(60))
+  const times = Array.from(output.matchAll(/Time: ([\d.]+) ms/g), (m) => Number(m[1]) * 1000)
+  assert.equal(times.length, statements.length * 60)
+  const samples = []
+  for (let i = 10 * statements.length; i < times.length; i += statements.length) {
+    samples.push(Math.max(...times.slice(i, i + statements.length)))
+  }
+  samples.sort((a, b) => a - b)
+  return [samples[24], samples[47], samples[49]]
+}
+
 function verify(query) {
-  assert.equal(query('SELECT value FROM system_counters WHERE name=\'push_registration\''), '9007199254740993')
-  assert.equal(query("SELECT value FROM system_counters WHERE name='knowledge_floor' AND updated_at='2025-01-01'"), '4242')
+  assert.equal(query("SELECT nextval('push_registration_generation')"), '9007199254740994')
+  assert.equal(query("SELECT floor_seq FROM knowledge_change_journal_floor WHERE id=1 AND updated_at='2025-01-01'"), '4242')
   assert.equal(query('SELECT count(*) FROM email_sender_rules'), '10000')
   assert.equal(query('SELECT count(*) FROM email_sender_rules WHERE blocked'), '5001')
   assert.equal(query(`SELECT blocked FROM email_sender_rules
@@ -174,6 +192,7 @@ await withPermissionDatabase('legacy', async ({ sql, clone }) => {
   assert.equal(after('SELECT count(*) FROM email_trusted_senders'), '5000')
   after('DELETE FROM push_registration_generations WHERE id=2')
   after(migration(cutover))
+  after(migration(sequence))
   after('ANALYZE email_sender_rules')
   verify(after)
   const original = JSON.parse(before(catalog))
@@ -187,11 +206,15 @@ await withPermissionDatabase('legacy', async ({ sql, clone }) => {
   const rounds = [[], []]
   for (let i = 0; i < 5; i++) {
     for (const side of i % 2 ? [1, 0] : [0, 1]) {
-      rounds[side].push(JSON.parse([before, after][side](measure(side))))
+      const query = [before, after][side]
+      const result = JSON.parse(query(measure(side)))
+      result.sender_list_transfer = listTransfer(query, side)
+      rounds[side].push(result)
     }
   }
   console.log('Median of five rounds, 100 warmups + 500 samples each. Microseconds, p50/p95/p99.')
-  for (const name of Object.keys(probes)) {
+  console.log('sender_list_transfer uses 10 warmups and 50 client samples per round.')
+  for (const name of Object.keys(rounds[0][0])) {
     const values = rounds.map((runs) => [0, 1, 2].map((i) =>
       runs.map((run) => run[name][i]).sort((a, b) => a - b)[2].toFixed(2)))
     console.log(name, values[0].join('/'), '->', values[1].join('/'))

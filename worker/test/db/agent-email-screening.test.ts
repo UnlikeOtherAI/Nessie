@@ -116,12 +116,13 @@ runDatabaseTest('receiving rate limits hold a flood in Spam and stop storing it 
     assert.equal(limited.spamReason, 'rate_limited')
 
     const conversation = await prisma.emailConversation.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
-    await prisma.emailMessage.createMany({ data: Array.from({ length: INBOUND_MAILBOX_HOURLY_HARD_CAP }, (_, index) => ({
+    const flood = Array.from({ length: INBOUND_MAILBOX_HOURLY_HARD_CAP }, (_, index) => ({
       organizationId: seed.org.id, mailboxId: seed.mailbox.id, conversationId: conversation.id,
       direction: 'inbound' as const, folder: 'spam', fromAddress: `flood-${index}@example.net`,
       rfcMessageId: `flood-${index}-${randomUUID()}@example.net`, subject: 'Flood', textBody: 'Flood', snippet: 'Flood',
       occurredAt: new Date(),
-    })) })
+    }))
+    await prisma.emailMessage.createMany({ data: flood })
     const before = await prisma.emailMessage.count({ where: { mailboxId: seed.mailbox.id } })
     assert.deepEqual(await processInboundReceipt(deps, receipt(seed)), [{ status: 'rate_limited' }])
     assert.equal(await prisma.emailMessage.count({ where: { mailboxId: seed.mailbox.id } }), before)
