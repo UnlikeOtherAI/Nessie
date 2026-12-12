@@ -428,7 +428,7 @@ export const searchChannelsForViewer = async (
           select: { teamId: true, role: true },
         }),
       ])
-    : [new Map<string, number>(), new Map<string, Date | null>(), []]
+    : [new Map<string, number>(), new Map<string, string>(), []]
   const localTeamRoleByTeamId = new Map(viewerTeamMembers.map((member) => [member.teamId, member.role]))
 
   const entries = await Promise.all(rows.map(async (row): Promise<ChannelDirectoryEntry | null> => {
