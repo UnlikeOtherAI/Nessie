@@ -9,7 +9,7 @@ export const clientsCrmSkill: SectionSkill = {
   things: [
     'CRM object `objectId` ← nessie_clients_crm_catalog_get',
     { kind: 'crm_record', text: '`recordId` ← nessie_clients_crm_record_list, nessie_clients_crm_record_create' },
-    'field `fieldId` ← nessie_clients_crm_schema_get',
+    'field `fieldKey` ← nessie_clients_crm_schema_get',
     'profile setup `setupId` ← nessie_clients_crm_profile_status_get',
     'decision `decisionId` ← nessie_clients_crm_decision_list',
     'suggestion `suggestionId` ← nessie_clients_crm_suggestion_list',

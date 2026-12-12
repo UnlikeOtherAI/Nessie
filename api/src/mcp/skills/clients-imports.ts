@@ -7,7 +7,7 @@ export const clientsImportsSkill: SectionSkill = {
   when: 'Connect import sources and stage, map, select, confirm and execute contact imports into Clients.',
   scopes: { read: ['clients_read'], change: ['clients_write'] },
   things: [
-    'import source `connectionId` ← nessie_clients_import_sources_get',
+    'source sign-in `sessionId` ← nessie_clients_import_source_connect',
     'contact import `importId` ← nessie_clients_import_create',
     'mapping hash `mappingHash` ← nessie_clients_import_run',
   ],

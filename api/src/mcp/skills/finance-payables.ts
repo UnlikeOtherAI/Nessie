@@ -13,7 +13,7 @@ export const financePayablesSkill: SectionSkill = {
   rules: [
     'Read supplier bills with nessie_finance_payable_get (`mode` bills) and eligible recorded debits with `mode` entries.',
     'Every supplier bill change is proposed with nessie_finance_payable_propose and decided by the person in Finance.',
-    'Retry a proposal with the same `key` and check its outcome with nessie_finance_proposal_get.',
+    'Reuse the original key when retrying a proposal. Check its outcome with nessie_finance_proposal_get.',
   ],
   elsewhere: [
     { section: 'finance-cash', for: 'Suppliers list, cash book and proposal checks' },
