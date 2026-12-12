@@ -1,12 +1,38 @@
 #!/usr/bin/env node
 
 import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { API_COMPONENT_IDS, listComponentTestFiles } from '../../scripts/api-components.mjs'
 
 const defaultApiRoot = fileURLToPath(new URL('../', import.meta.url))
 const MAX_WINDOWS_COMMAND_CHARS = 28_000
+const VALID_MODES = new Set(['all', 'unit', 'db'])
+
+/** Conservative static classifier: anything referencing Postgres, DATABASE_URL or DB helpers stays `db`. */
+export function isDbTestFile(relPath, source) {
+  const norm = String(relPath).replaceAll('\\', '/')
+  if (/(?:-db|-postgres|\.db|\.postgres)\.test\.ts$/.test(norm)) return true
+  if (/\bDATABASE_URL\b/.test(source)) return true
+  const runtimeOnly = source.replace(/^\s*import\s+type\b[^\n]*$/gm, '')
+  if (/from\s+['"](?:pg|@nessie\/db|[^'"]*(?:postgres|test-db|db-harness|real-db|support\/db|fixtures\/db|prisma-test))['"]/.test(runtimeOnly)) {
+    return true
+  }
+  if (/\b(?:getPrismaClient|createTestDatabase|new\s+(?:Pool|Client)|ensureTestDb|connectTestDb|withTestDb|seedTestOrg|createPgPool)\b/.test(runtimeOnly)) {
+    return true
+  }
+  return false
+}
+
+function filterFilesByMode(testFiles, mode, apiDir) {
+  if (mode === 'all') return testFiles
+  return testFiles.filter((relPath) => {
+    const source = readFileSync(resolve(apiDir, relPath), 'utf8')
+    const isDb = isDbTestFile(relPath, source)
+    return mode === 'db' ? isDb : !isDb
+  })
+}
 
 function validateShard(rawShard) {
   if (rawShard === undefined || rawShard === null) return undefined
@@ -23,8 +49,10 @@ function validateShard(rawShard) {
 }
 
 export function buildComponentRunnerPlan(rawArgs, env = process.env, apiDir = defaultApiRoot) {
-  let componentId
+  let componentArg
   let shardArg
+  let modeArg
+  let concurrencyArg
   let dryRun = false
   let list = false
 
@@ -37,6 +65,20 @@ export function buildComponentRunnerPlan(rawArgs, env = process.env, apiDir = de
     }
     if (token === '--list') {
       list = true
+      continue
+    }
+    if (token.startsWith('--mode=')) {
+      modeArg = token.slice('--mode='.length).trim()
+      continue
+    }
+    if (token === '--mode') {
+      index += 1
+      if (index >= rawArgs.length) throw new Error('--mode requires one of: all, unit, db')
+      modeArg = rawArgs[index].trim()
+      continue
+    }
+    if (token.startsWith('--concurrency=') || token.startsWith('--test-concurrency=')) {
+      concurrencyArg = token.slice(token.indexOf('=') + 1).trim()
       continue
     }
     if (token.startsWith('--shard=') || token.startsWith('--test-shard=')) {
@@ -52,38 +94,58 @@ export function buildComponentRunnerPlan(rawArgs, env = process.env, apiDir = de
     if (token.startsWith('-')) {
       throw new Error(`Unknown option "${token}"`)
     }
-    if (componentId !== undefined) {
+    if (componentArg !== undefined) {
       throw new Error(`Unexpected extra positional argument "${token}"`)
     }
-    componentId = token
+    componentArg = token
   }
 
-  if (!componentId) {
+  if (!componentArg) {
     throw new Error(
-      'Usage: node scripts/run-api-component.mjs <component-id> [--shard=i/n] [--dry-run] [--list]\n'
+      'Usage: node scripts/run-api-component.mjs <component-id[,id2,...]> [--mode=all|unit|db] [--shard=i/n] [--dry-run] [--list]\n'
       + `Available components: ${API_COMPONENT_IDS.join(', ')}`,
     )
   }
-  if (!API_COMPONENT_IDS.includes(componentId)) {
-    throw new Error(
-      `Unknown API component "${componentId}". Expected one of: ${API_COMPONENT_IDS.join(', ')}`,
-    )
+  const componentIds = [...new Set(componentArg.split(',').map((id) => id.trim()).filter(Boolean))]
+  for (const id of componentIds) {
+    if (!API_COMPONENT_IDS.includes(id)) {
+      throw new Error(
+        `Unknown API component "${id}". Expected one of: ${API_COMPONENT_IDS.join(', ')}`,
+      )
+    }
+  }
+  const componentId = componentIds.join(',')
+  const mode = (modeArg ?? env.CI_API_MODE ?? 'all').trim() || 'all'
+  if (!VALID_MODES.has(mode)) {
+    throw new Error(`Unknown API test mode "${mode}". Expected one of: all, unit, db`)
   }
 
   const shard = validateShard(shardArg ?? env.TEST_SHARD ?? env.CI_TEST_SHARD)
   const resolvedApiDir = resolve(apiDir)
-  const testFiles = listComponentTestFiles(componentId, resolvedApiDir)
-  if (testFiles.length === 0) {
+  const rawTestFiles = [...new Set(componentIds.flatMap((id) => listComponentTestFiles(id, resolvedApiDir)))].sort()
+  if (rawTestFiles.length === 0) {
     throw new Error(`API component "${componentId}" resolved to 0 test files in ${resolvedApiDir}`)
   }
+  const testFiles = filterFilesByMode(rawTestFiles, mode, resolvedApiDir)
+
+  const concurrencyFlag = (() => {
+    if (concurrencyArg) {
+      const parsed = Number(concurrencyArg)
+      if (!Number.isInteger(parsed) || parsed < 1) throw new Error(`Invalid concurrency "${concurrencyArg}"`)
+      return [`--test-concurrency=${parsed}`]
+    }
+    // The T3 shard exchanges live, five-second permits with guarded child processes.
+    // Run its DB files serially so discovery and Prisma do not starve those exchanges.
+    if (mode !== 'unit' && componentIds.includes('t3-sessions')) return ['--test-concurrency=1']
+    if (mode === 'unit') return ['--test-concurrency=4']
+    return []
+  })()
 
   const nodeArgs = [
     '--test',
     '--import',
     'tsx',
-    // The T3 shard exchanges live, five-second permits with guarded child processes.
-    // Run its files serially so discovery and Prisma do not starve those exchanges.
-    ...(componentId === 't3-sessions' ? ['--test-concurrency=1'] : []),
+    ...concurrencyFlag,
     ...(shard ? [`--test-shard=${shard}`] : []),
     ...testFiles,
   ]
@@ -96,6 +158,8 @@ export function buildComponentRunnerPlan(rawArgs, env = process.env, apiDir = de
 
   return {
     componentId,
+    componentIds,
+    mode,
     shard: shard ?? null,
     dryRun,
     list,
@@ -116,6 +180,10 @@ function main() {
   }
   if (plan.dryRun) {
     process.stdout.write(`${JSON.stringify(plan, null, 2)}\n`)
+    return
+  }
+  if (plan.testCount === 0) {
+    process.stdout.write(`API component "${plan.componentId}" (${plan.mode}) has 0 matching test files; nothing to run.\n`)
     return
   }
 

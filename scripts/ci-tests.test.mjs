@@ -14,6 +14,7 @@ import { WORKER_COMPONENT_IDS, WORKER_DB_COMPONENT_IDS, WORKER_UNIT_COMPONENT_ID
 import {
   API_SHARDS_PER_COMPONENT,
   EXECUTOR_PACKAGES,
+  MAX_API_CI_SHARDS,
   SHARED_ADMIN_CI_HARNESS_INPUTS,
   SHARED_API_CI_HARNESS_INPUTS,
   SHARED_WORKER_CI_HARNESS_INPUTS,
@@ -24,6 +25,7 @@ import {
   apiComponentPassKey,
   buildApiComponentCommand,
   buildApiShardMatrix,
+  buildPackedApiShardMatrix,
   collectRepositoryFileHashes,
   componentOutputSlug,
   computeAdminComponentPassKeys,
@@ -304,15 +306,8 @@ test('test passes are replayed in CI alone, and the nightly run replays none', a
     "${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.force_full != false) }}",
   )
   assert.doesNotMatch(rawCi, /api-suite-v1-/)
-  const steps = ci.jobs['test-legs'].steps
-  const lookup = steps.find((step) => step.id === 'passed')
-  assert.equal(lookup.with['lookup-only'], true)
-  assert.match(lookup.if, /github\.event_name != 'schedule'/)
-  assert.match(lookup.if, /workflow_dispatch/)
-  assert.equal(lookup.with.key, steps.find((step) => String(step.uses).startsWith('actions/cache/save@')).with.key)
-  for (const name of ['Generate Prisma client', 'Apply database migrations', 'Run this leg']) {
-    assert.match(steps.find((step) => step.name === name).if, /steps\.passed\.outputs\.cache-hit != 'true'/, name)
-  }
+  // Per-lane concurrency lets two PR queue lanes run side by side without cancelling each other.
+  assert.equal(ci.concurrency.group, "ci-${{ startsWith(github.ref, 'refs/heads/queue/') && github.ref || github.sha }}")
   for (const job of Object.values(ci.jobs)) {
     for (const step of job.steps ?? []) {
       assert.notEqual(step.with?.path, '.turbo/cache', 'no job saves its own archive of the Turbo cache')
@@ -323,7 +318,6 @@ test('test passes are replayed in CI alone, and the nightly run replays none', a
     }
   }
   const turboJson = await readFile(new URL('../turbo.json', import.meta.url), 'utf8')
-  // Inspect this task alone; adding another focused suite cannot alter its cache policy.
   const testTask = turboJson.match(/^    "test": \{[\s\S]*?^    \}/m)?.[0]
   assert.ok(testTask, 'the ordinary test task is configured')
   assert.doesNotMatch(testTask, /"cache": false/)
@@ -333,33 +327,48 @@ test('test passes are replayed in CI alone, and the nightly run replays none', a
   }
 })
 
-// The matrix in ci.yml and TEST_LEGS/API_COMPONENT_IDS must agree: every leg known,
-// dynamic API component shards keyed per-component, admin_e2e gated on request,
-// and the required `Test` check verifying all of them fail-closed.
-test('the workflow runs dynamic per-component API shards and test legs behind fail-closed Test check', async () => {
+// The workflow runs a single-pass Build, then fans out into DB-free unit tests,
+// packed API DB shards (max 3), split team-admin unit/db, other packages and
+// executors behind a fail-closed Test check. Heavy non-PR jobs (Docker images
+// and multi-instance smoke) stay out of queue/** PR CI runs.
+test('the workflow runs dynamic packed API shards and scoped test jobs behind fail-closed Test check', async () => {
   const ci = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'))
   assert.ok(ci.jobs.scope)
   assert.equal(ci.jobs.scope.permissions, undefined)
+  assert.ok(ci.jobs.scope.outputs.is_pr_ci)
+  assert.ok(ci.jobs.scope.outputs.pr_build_scope)
+  assert.ok(ci.jobs.scope.outputs.pr_typecheck_scope)
   assert.ok(ci.jobs.scope.outputs.affected_api_components)
   assert.ok(ci.jobs.scope.outputs.affected_worker_components)
   assert.ok(ci.jobs.scope.outputs.affected_admin_components)
   assert.ok(ci.jobs.scope.outputs.test_worker_unit)
   assert.equal(ci.jobs.scope.outputs.test_worker_db, undefined)
   assert.ok(ci.jobs.scope.outputs.test_admin_unit)
+  assert.ok(ci.jobs.scope.outputs.test_team_admin_unit)
+  assert.ok(ci.jobs.scope.outputs.test_team_admin_db)
   assert.ok(ci.jobs.scope.outputs.admin_e2e)
 
+  // Typecheck waits for Build so ^build dependencies hit the warm Turbo cache.
+  assert.deepEqual(ci.jobs.typecheck.needs, ['scope', 'build'])
   const lintE2e = ci.jobs.lint.steps.find((step) => step.run?.includes('lint:e2e'))
-  assert.equal(lintE2e.if, "steps.scope.outputs.admin_e2e == '1'")
+  assert.equal(lintE2e.if, "needs.scope.outputs.admin_e2e == '1'")
   const typecheckE2e = ci.jobs.typecheck.steps.find((step) => step.run?.includes('typecheck:e2e'))
-  assert.equal(typecheckE2e.if, "steps.scope.outputs.admin_e2e == '1'")
+  assert.equal(typecheckE2e.if, "needs.scope.outputs.admin_e2e == '1'")
 
+  // Multi-instance smoke and production images stay out of PR CI runs.
+  assert.match(ci.jobs['multi-instance-smoke'].if, /github\.event_name == 'schedule'/)
+  assert.match(ci.jobs.images.if, /github\.ref == 'refs\/heads\/main'/)
+
+  // Lightweight prepare-api-tests uploads only the migrated SQL schema (no node_modules tarball).
   const prep = ci.jobs['prepare-api-tests']
   assert.equal(prep.needs, 'scope')
+  assert.equal(prep.if, "needs.scope.outputs.test_api == '1'")
   assert.ok(prep.services?.postgres, 'prepare-api-tests starts postgres to snapshot migrated schema')
   assert.equal(prep.steps.find((step) => step.uses?.includes('checkout')).with['persist-credentials'], false)
   assert.ok(prep.steps.some((step) => step.run?.includes('--api-pass-keys')))
   assert.ok(prep.steps.some((step) => step.run?.includes('--api-shard-matrix')))
   assert.ok(prep.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
+  assert.ok(!prep.steps.some((step) => step.run?.includes('api-tests.tar.zst')), 'no multi-GB node_modules archive')
 
   for (const id of API_COMPONENT_IDS) {
     const slug = componentOutputSlug(id)
@@ -373,39 +382,29 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
     assert.match(lookupStep.if, /bypass_cache != 'true'/)
   }
 
+  // DB-free unit tests job has NO Postgres service container.
+  const unit = ci.jobs['unit-tests']
+  assert.equal(unit.services, undefined, 'unit-tests must not boot an unused Postgres container')
+  assert.ok(unit.steps.some((step) => step.run?.includes('--api-unit-tests')))
+
+  // Team-admin unit has NO Postgres; team-admin DB is sharded 2 ways.
+  assert.equal(ci.jobs['team-admin-unit'].services, undefined)
+  assert.deepEqual(ci.jobs['team-admin-db'].strategy.matrix.shard, ['1/2', '2/2'])
+
+  // API shards wait for build + prepare-api-tests and use packed shard receipts.
   const api = ci.jobs['api-shards']
-  assert.equal(api.needs, 'prepare-api-tests')
-  assert.equal(api.if, "needs.prepare-api-tests.outputs.has_shards == 'true'")
+  assert.deepEqual(api.needs, ['scope', 'build', 'prepare-api-tests'])
+  assert.match(api.if, /needs\.prepare-api-tests\.outputs\.has_shards == 'true'/)
   assert.ok(api.steps.some((step) => step.run?.includes('--prepared-api-shard')))
   assert.ok(api.steps.some((step) => step.run?.includes('--write-shard-receipt')))
   assert.ok(api.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
-  assert.ok(!api.steps.some((step) => step.uses?.includes('checkout') || step.name === 'Install dependencies'))
-  assert.equal(api.steps.find((step) => step.uses?.includes('setup-node')).with['node-version'],
-    '${{ needs.prepare-api-tests.outputs.node_version }}')
 
   assert.equal(ci.jobs['worker-shards'], undefined, 'worker-shards job removed from CI')
 
-  const byGroup = new Map([
-    ['api', ['1/2', '2/2']],
-  ])
-  for (const entry of ci.jobs['test-legs'].strategy.matrix.include) {
-    assert.ok(TEST_LEGS[entry.group], `unknown test leg ${entry.group}`)
-    assert.notEqual(entry.group, 'worker-db', 'worker DB tests run locally only')
-    byGroup.set(entry.group, [...(byGroup.get(entry.group) ?? []), entry.shard ?? ''])
-  }
-  assert.deepEqual([...byGroup.keys()].sort(), Object.keys(TEST_LEGS).sort())
-  for (const [group, shards] of byGroup) {
-    if (!TEST_LEGS[group].shardable || shards.every((shard) => shard === '')) {
-      assert.deepEqual(shards, [''], `${group} runs once, unsharded`)
-      continue
-    }
-    const total = Number(shards[0].split('/')[1])
-    assert.deepEqual(shards.slice().sort((a, b) => parseInt(a, 10) - parseInt(b, 10)), Array.from({ length: total }, (_, i) => `${i + 1}/${total}`), `${group} shards`)
-  }
-  const adminUiStep = ci.jobs['test-legs'].steps.find((step) => step.run?.includes('test:ui'))
-  assert.match(adminUiStep.if, /steps\.scope\.outputs\.admin_e2e == '1'/)
+  const adminUiStep = ci.jobs['other-tests'].steps.find((step) => step.run?.includes('test:ui'))
+  assert.equal(adminUiStep.if, "needs.scope.outputs.admin_e2e == '1'")
 
-  const rootTestsStep = ci.jobs['test-legs'].steps.find((step) => step.name === 'Test deployment gate policy and root Turbo scope')
+  const rootTestsStep = ci.jobs['other-tests'].steps.find((step) => step.name === 'Test deployment gate policy and root Turbo scope')
   for (const scriptTest of [
     'scripts/worker-components.test.mjs',
     'scripts/admin-components.test.mjs',
@@ -414,18 +413,12 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
   ]) {
     assert.ok(rootTestsStep.run.includes(scriptTest), `missing ${scriptTest} in root CI test step`)
   }
-  const passKeyStep = ci.jobs['test-legs'].steps.find((step) => step.id === 'suite')
-  assert.equal(passKeyStep.env.AFFECTED_WORKER_COMPONENTS, '${{ steps.scope.outputs.affected_worker_components }}')
-  assert.equal(passKeyStep.env.AFFECTED_ADMIN_COMPONENTS, '${{ steps.scope.outputs.affected_admin_components }}')
-  const runLegStep = ci.jobs['test-legs'].steps.find((step) => step.name === 'Run this leg')
-  assert.equal(runLegStep.env.AFFECTED_WORKER_COMPONENTS, '${{ steps.scope.outputs.affected_worker_components }}')
-  assert.equal(runLegStep.env.AFFECTED_ADMIN_COMPONENTS, '${{ steps.scope.outputs.affected_admin_components }}')
-  const migrateStep = ci.jobs['test-legs'].steps.find((step) => step.name === 'Apply database migrations')
-  assert.match(migrateStep.if, /matrix\.group != 'admin-unit'/)
-  assert.match(migrateStep.if, /matrix\.group != 'worker-unit'/)
 
   assert.equal(ci.jobs.test.name, 'Test')
-  assert.deepEqual(ci.jobs.test.needs, ['scope', 'prepare-api-tests', 'api-shards', 'test-legs'])
+  assert.deepEqual(ci.jobs.test.needs, [
+    'scope', 'prepare-api-tests', 'api-shards', 'unit-tests',
+    'team-admin-unit', 'team-admin-db', 'other-tests', 'executor-tests',
+  ])
   assert.equal(ci.jobs.test.if, 'always()')
   assert.ok(ci.jobs.test.steps.some((step) => step.run?.includes('--verify-test-gate')))
   for (const id of API_COMPONENT_IDS) {
@@ -435,6 +428,34 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
     assert.equal(saveStep.with.key, `\${{ steps.verify.outputs.save_${slug} }}`)
     assert.match(saveStep.if, /github\.event_name != 'schedule'/)
   }
+})
+
+test('packed API shard matrix caps shards at MAX_API_CI_SHARDS and covers every uncached component', () => {
+  const passKeys = Object.fromEntries(API_COMPONENT_IDS.map((id, i) => [id, `api-comp-v1-${id}-${String(i).padStart(64, 'a')}`]))
+  const full = buildPackedApiShardMatrix({
+    affectedComponents: API_COMPONENT_IDS,
+    passKeys,
+    maxShards: MAX_API_CI_SHARDS,
+    mode: 'db',
+  })
+  assert.equal(full.hasShards, true)
+  assert.equal(full.matrix.include.length, MAX_API_CI_SHARDS)
+  const covered = full.matrix.include.flatMap((entry) => entry.component.split(','))
+  assert.deepEqual(covered.sort(), [...API_COMPONENT_IDS].sort())
+  for (const entry of full.matrix.include) {
+    assert.equal(entry.shard, '1/1')
+    assert.equal(entry.mode, 'db')
+    const parsedKeys = JSON.parse(entry.component_keys)
+    for (const id of entry.component.split(',')) {
+      assert.equal(parsedKeys[id], passKeys[id])
+    }
+  }
+  const small = buildPackedApiShardMatrix({
+    affectedComponents: ['finance', 'knowledge'],
+    passKeys,
+    maxShards: MAX_API_CI_SHARDS,
+  })
+  assert.equal(small.matrix.include.length, 2)
 })
 
 test('a prepared shard requires a database before it can report a pass', () => {

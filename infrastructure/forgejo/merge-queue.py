@@ -20,8 +20,9 @@ SOURCE = "/srv/forgejo/data/git/repositories/unlikeotherai/nessie.git"
 GITHUB = "https://github.com/"
 STATE = Path("/var/lib/nessie-merge-queue")
 # A candidate on FULL runs every check: main's tip has no verified run for a
-# narrowed run to build on (scripts/ci-scope.mjs).
-SCOPED, FULL = "queue/main", "queue/full"
+# narrowed run to build on (scripts/ci-scope.mjs). LANE2 runs a second PR or
+# speculative next batch side by side on build-1.
+SCOPED, FULL, LANE2 = "queue/main", "queue/full", "queue/lane-2"
 HOLD, FAILED, PRIORITY, CHECK_ONLY = "hold", "queue-failed", "priority", "check-only"
 LABELS = {HOLD: "#fbca04", FAILED: "#d73a4a", PRIORITY: "#0e8a16", CHECK_ONLY: "#1d76db"}
 # The production scripts answer whether a main commit has finished deploying.
@@ -437,6 +438,95 @@ class Queue:
         print(f"{'resuming' if resumed else 'verifying'} {[pr['number'] for pr in members] or 'main'} "
               f"as {tip} on {branch}")
 
+    def retire_secondary(self, reason=None):
+        """Stop and clear the secondary side-by-side lane."""
+        secondary = self.state.get("secondary")
+        if not secondary:
+            return
+        if self.repository.rev("refs/queue/" + secondary["branch"].removeprefix("queue/")) == secondary["sha"]:
+            self.repository.push(None, secondary["branch"])
+        if reason:
+            print(f"retired secondary lane {[pr['number'] for pr in secondary['prs']]}: {reason}")
+        self.state["secondary"] = None
+
+    def plan_secondary(self, candidate, ready):
+        """Choose the second PR/batch to verify side by side on `queue/lane-2`."""
+        if not candidate or candidate["branch"] != SCOPED or not candidate["prs"]:
+            return None, None
+        primary_members = {pr["number"] for pr in candidate["prs"]}
+        remaining = [pr for pr in ready if pr["number"] not in primary_members]
+        if not remaining:
+            return None, None
+        # A check-only PR runs independently on `main` alongside the primary merge lane.
+        check_only = [pr for pr in remaining if CHECK_ONLY in labels(pr)]
+        if check_only:
+            return candidate["base"], check_only[:1]
+        # Otherwise speculatively verify the next mergeable PR(s) on top of Lane 1's tip.
+        mergeable = [pr for pr in remaining if CHECK_ONLY not in labels(pr)]
+        if not mergeable:
+            return None, None
+        return candidate["sha"], plan(mergeable, self.state.get("limit"))
+
+    def start_secondary(self, candidate, ready, now):
+        if self.state.get("secondary"):
+            return
+        base, batch = self.plan_secondary(candidate, ready)
+        if not batch or not base:
+            return
+        tip, members, left_out = self.repository.compose(base, batch)
+        for pr in left_out:
+            if base == candidate["base"] and self.repository.merges_cleanly(base, pr["head"]["sha"]) is None:
+                self.fail(pr["number"], pr["head"]["sha"], "Conflicts with main", (
+                    f"This pull request conflicts with `main` at `{base[:10]}`. Merge `main` into the branch and "
+                    "push to queue it again."))
+        if not members:
+            return
+        if not self.repository.push(tip, LANE2, force=True):
+            return
+        self.state["secondary"] = {
+            "sha": tip, "base": base, "branch": LANE2, "prs": members, "created": now,
+            "speculative": base == candidate["sha"],
+        }
+        print(f"verifying side-by-side {[pr['number'] for pr in members]} as {tip} on {LANE2}")
+
+    def tick_secondary(self, candidate, main, ready, now):
+        secondary = self.state.get("secondary")
+        if not secondary:
+            if candidate and candidate["branch"] == SCOPED and candidate["prs"]:
+                self.start_secondary(candidate, ready, now)
+            return
+        expected_base = candidate["sha"] if (secondary.get("speculative") and candidate) else main
+        run = queue_run(self.db, secondary["sha"], secondary["branch"])
+        outcome = judge(secondary, expected_base, ready, run, now)
+        if outcome == "wait":
+            return
+        if outcome == "stale":
+            self.retire_secondary("inputs changed")
+            return
+        if outcome == "retry":
+            self.retire_secondary("retry requested")
+            return
+        if outcome == "failed":
+            members = secondary["prs"]
+            if len(members) == 1 and not secondary.get("speculative"):
+                pr, checks = members[0], ", ".join(run["failed"]) or "the run"
+                self.fail(pr["number"], pr["head"], f"Failed: {checks}", (
+                    f"The merge queue checked this pull request on top of `main` at `{secondary['base'][:10]}` and "
+                    f"these checks failed: {checks}. Details: {run['url']}\n\nPush a fix to queue it again, or "
+                    f"remove the `{FAILED}` label to retry the same commit."))
+            self.retire_secondary("checks failed")
+            return
+        if outcome == "merge":
+            only = {pr["number"] for pr in ready if CHECK_ONLY in labels(pr)}
+            if any(pr["number"] in only for pr in secondary["prs"]):
+                for pr in secondary["prs"]:
+                    self.state["checked"][str(pr["number"])] = pr["head"]
+                    self.note(pr["number"], pr["head"], "checked", "success",
+                              f"Checks passed. Remove the {CHECK_ONLY} label to merge", run and run["url"])
+                print(f"checked side-by-side {[pr['number'] for pr in secondary['prs']]} as {secondary['sha']}; not merged")
+                self.state["secondary"] = None
+            # Speculative mergeable lane waits until Lane 1 merges and promotes it.
+
     def tick(self, now):
         self.repository.fetch()
         main = self.repository.rev("refs/heads/main")
@@ -451,19 +541,35 @@ class Queue:
             if outcome == "merge":
                 outcome = self.admit(candidate, main, ready, run)
             if outcome != "wait":
-                # The next check plans from what Forgejo reports after this change.
-                return self.settle(candidate, outcome, run, main, pulls)
+                # If Lane 1 merged into main and Lane 2 was composed speculatively
+                # on top of Lane 1's exact tip, promote Lane 2 directly to Lane 1
+                # keeping its already-running or already-passed CI run.
+                secondary = self.state.get("secondary")
+                self.settle(candidate, outcome, run, main, pulls)
+                new_main = self.repository.rev("refs/heads/main")
+                if outcome == "merge" and secondary and secondary["base"] == new_main:
+                    self.state["candidate"] = {k: v for k, v in secondary.items() if k != "speculative"}
+                    self.state["secondary"] = None
+                    print(f"promoted side-by-side {[pr['number'] for pr in secondary['prs']]} from {LANE2} to primary")
+                elif secondary and (secondary.get("speculative") or secondary["base"] != new_main):
+                    self.retire_secondary("primary lane settled")
+                return
         else:
             self.retire(main, pulls)
             self.start(main, ready, now)
             candidate = self.state.get("candidate")
-        members = {pr["number"] for pr in candidate["prs"]} if candidate else set()
+        self.tick_secondary(candidate, main, ready, now)
+        secondary = self.state.get("secondary")
+        active_candidates = [c for c in (candidate, secondary) if c]
         for pr in ready:
             number, head = pr["number"], pr["head"]["sha"]
-            if number in members:
-                others = ", ".join(f"#{other}" for other in sorted(members - {number}))
-                self.note(number, head, f"verifying:{candidate['sha']}:{bool(run)}", "pending",
-                          "Checks running" + (f" together with {others}" if others else ""), run and run["url"])
+            owner = next((c for c in active_candidates if any(m["number"] == number for m in c["prs"])), None)
+            if owner:
+                owner_run = queue_run(self.db, owner["sha"], owner["branch"])
+                owner_members = {m["number"] for m in owner["prs"]}
+                others = ", ".join(f"#{other}" for other in sorted(owner_members - {number}))
+                self.note(number, head, f"verifying:{owner['sha']}:{bool(owner_run)}", "pending",
+                          "Checks running" + (f" together with {others}" if others else ""), owner_run and owner_run["url"])
             elif str(number) not in self.state["failed"]:
                 self.note(number, head, "queued", "pending", "Queued: waits for the checks running now")
         open_numbers = {str(pr["number"]) for pr in pulls}
