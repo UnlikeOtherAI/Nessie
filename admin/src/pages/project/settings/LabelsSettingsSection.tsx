@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TaskLabelRecord } from '@nessie/schemas'
+import { Icon } from '../../../components/primitives/icons'
 import { LabelPill } from '../../../components/primitives/LabelPill'
 import { ConfirmMutationDialog } from '../../../components/shared/ConfirmMutationDialog'
 import { Input } from '../../../components/shared/FormControls'
@@ -123,7 +122,7 @@ const LabelRow = ({ boardId, canAdminister, label, onSaveError, onSaved, project
             onClick={() => setRenaming(true)}
             type="button"
           >
-            <FontAwesomeIcon icon={faPen} />
+            <Icon name="pencil" size="sm" />
           </button>
         ) : null}
         {provider ? <span className="text-xs text-[color:var(--tx3)]">{provider}</span> : null}
@@ -152,7 +151,7 @@ const LabelRow = ({ boardId, canAdminister, label, onSaveError, onSaved, project
               onClick={() => setDeleteOpen(true)}
               type="button"
             >
-              <FontAwesomeIcon icon={faTrash} />
+              <Icon name="trash" size="sm" />
             </button>
           ) : null}
         </span>

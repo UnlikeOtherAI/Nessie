@@ -1,7 +1,6 @@
-import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { AppDetailRecord } from '@nessie/schemas'
 import { Link } from 'react-router-dom'
+import { Icon } from '../../primitives/icons'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { StatGrid, StatTile } from '../../shared/StatTile'
 import { appDetailLinks, appDetailStats } from './app-detail-view'
@@ -29,7 +28,7 @@ export const AppOverviewTab = ({ app }: AppOverviewTabProps) => {
           target="_blank"
         >
           <span className="min-w-0 truncate">{link.href}</span>
-          <FontAwesomeIcon className="h-2.5 w-2.5" icon={faArrowUpRightFromSquare} />
+          <Icon className="h-2.5 w-2.5" name="arrowUpRight" size="xs" />
         </a>
       ),
     })),

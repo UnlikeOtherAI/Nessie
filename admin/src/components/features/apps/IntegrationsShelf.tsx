@@ -1,24 +1,7 @@
-import {
-  faGithub,
-  faGoogle,
-  faJira,
-  faMicrosoft,
-  faSlack,
-  faTrello,
-} from '@fortawesome/free-brands-svg-icons'
-import {
-  faBrain,
-  faChartLine,
-  faBuilding,
-  faGlobe,
-  faListCheck,
-  faMagnifyingGlassChart,
-  faMicrochip,
-  type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link } from 'react-router-dom'
-import { Icon } from '../../primitives/icons'
+import { Icon, type IconName } from '../../primitives/icons'
+import { BrandGlyph } from '../brand-marks'
+import type { BrandMarkName } from '../../../lib/brand-marks'
 import { PageBody, Section } from '../../shared/PageBody'
 import { CONNECTOR_ACCOUNT_IDS, type IntegrationSlug } from '@nessie/schemas'
 import { INTEGRATION_GROUPS, integrationPath } from './integrations-shelf'
@@ -33,20 +16,20 @@ const integrationDescription = (slug: IntegrationSlug): string => appText(`integ
 
 // A service with no mark of its own in the icon set (Linear) is drawn by what
 // it is for.
-const ICONS: Record<IntegrationSlug, IconDefinition> = {
-  'cloud-browser': faGlobe,
-  'google-analytics': faChartLine,
-  odoo: faBuilding,
-  'deep-water': faMagnifyingGlassChart,
-  github: faGithub,
-  'google-workspace': faGoogle,
-  jira: faJira,
-  linear: faListCheck,
-  'local-ai': faMicrochip,
-  memory: faBrain,
-  'microsoft-365': faMicrosoft,
-  slack: faSlack,
-  trello: faTrello,
+const ICONS: Record<IntegrationSlug, { kind: 'brand'; name: BrandMarkName } | { kind: 'icon'; name: IconName }> = {
+  'cloud-browser': { kind: 'icon', name: 'globe' },
+  'google-analytics': { kind: 'icon', name: 'telemetry' },
+  odoo: { kind: 'icon', name: 'organisation' },
+  'deep-water': { kind: 'icon', name: 'search' },
+  github: { kind: 'brand', name: 'github' },
+  'google-workspace': { kind: 'brand', name: 'google' },
+  jira: { kind: 'brand', name: 'jira' },
+  linear: { kind: 'icon', name: 'checklist' },
+  'local-ai': { kind: 'icon', name: 'aiModels' },
+  memory: { kind: 'icon', name: 'brain' },
+  'microsoft-365': { kind: 'brand', name: 'microsoft' },
+  slack: { kind: 'brand', name: 'slack' },
+  trello: { kind: 'brand', name: 'trello' },
 }
 
 const connectorShelfIcons: Partial<Record<IntegrationSlug, string>> = {
@@ -93,11 +76,19 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => {
                   {connectorShelfIcons[item.slug] ? (
                     <AppIcon displayName={integrationName(item.slug)}
                       iconUrl={connectorShelfIcons[item.slug] ?? null} size={24} />
-                  ) : <FontAwesomeIcon
-                    aria-hidden="true"
-                    className="mt-0.5 h-5 w-5 flex-shrink-0 text-[color:var(--tx2)]"
-                    icon={ICONS[item.slug]}
-                  />}
+                  ) : (() => {
+                    const glyph = ICONS[item.slug]
+                    return glyph.kind === 'brand' ? (
+                      <BrandGlyph
+                        className="mt-0.5 h-5 w-5 flex-shrink-0 text-[color:var(--tx2)]"
+                        name={glyph.name}
+                      />
+                    ) : (
+                      <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center text-[color:var(--tx2)]">
+                        <Icon name={glyph.name} size="lg" />
+                      </span>
+                    )
+                  })()}
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-[color:var(--tx)]">
                       <span className="min-w-0 truncate">{integrationName(item.slug)}</span>
