@@ -4,6 +4,7 @@ Runs after every merge and every ten minutes (nessie-ci-clean.timer).
 """
 
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -26,6 +27,7 @@ RELEASES = 5
 RECORD = re.compile(rb'\{"id":\d+,"repo":[^{}]*\}')
 INDEX, LAYER = "index-", "buildkit-blob-1-"
 DRY_RUN = "--dry-run" in sys.argv
+WORKER_ONLY = "--worker-only" in sys.argv or os.environ.get("NESSIE_CI_WORKER_ONLY") == "1"
 
 
 def entries(raw):
@@ -196,11 +198,22 @@ def clean_docker():
             subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
 
 
+def clean_worker_local():
+    """On build-only worker nodes (`build2`..`buildN`), prune local NVMe caches while idle."""
+    if any(path.stat().st_size for path in Path("/run").glob("nessie-ci-*/claim")):
+        return print("local-cache: left alone; a slot holds a job")
+    clean_local_cache(LOCAL_CACHE, time.time() - LOCAL_CACHE_MAX_AGE_S)
+
+
 def main():
-    with sqlite3.connect(f"file:{DATABASE}?mode=ro", uri=True) as db:
-        since, running = last_verified_run(db)
     failed = False
-    for step in (lambda: clean_cache(since, running), clean_registry, clean_docker):
+    if WORKER_ONLY:
+        steps = (clean_worker_local, clean_docker)
+    else:
+        with sqlite3.connect(f"file:{DATABASE}?mode=ro", uri=True) as db:
+            since, running = last_verified_run(db)
+        steps = (lambda: clean_cache(since, running), clean_registry, clean_docker)
+    for step in steps:
         try:
             step()
         except Exception as error:  # one store that cannot be cleaned does not keep the others full

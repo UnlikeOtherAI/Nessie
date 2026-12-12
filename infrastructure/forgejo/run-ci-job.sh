@@ -3,8 +3,19 @@
 # between jobs. Every slot shares the Actions cache server and its network.
 set -euo pipefail
 cd /srv/forgejo/nessie-pr-runner
+if [[ -f worker.env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./worker.env
+  set +a
+fi
 slot=${1:?slot number}
 [[ $slot =~ ^[1-9][0-9]?$ && -s slots/$slot/uuid && -s slots/$slot/runner-token ]] || exit 2
+host_name=${NESSIE_CI_HOST:-$(hostname -s)}
+dispatch_url=${NESSIE_CI_DISPATCH_URL:-}
+dispatch_token_file=${NESSIE_DISPATCH_TOKEN_FILE:-/srv/forgejo/nessie-pr-runner/dispatch-token}
+forgejo_url=${NESSIE_CI_FORGEJO_URL:-https://build1.unlikeotherai.com}
+slot_mem=${NESSIE_CI_SLOT_MEM:-16g}
 prefix=nessie-ci-$slot
 runner=$prefix-worker
 engine=$prefix-engine
@@ -22,7 +33,7 @@ local_cache=/var/cache/nessie-forgejo/local
 mkdir -p "$local_cache/turbo" "$local_cache/compile-cache" "$local_cache/tsbuildinfo"
 chmod 1777 "$local_cache" "$local_cache/turbo" "$local_cache/compile-cache" "$local_cache/tsbuildinfo"
 # The engine is replaced when what it should be started with changes.
-spec="$engine_image cpus=$slot_cpus memory=16g cache=$local_cache"
+spec="$engine_image cpus=$slot_cpus memory=$slot_mem cache=$local_cache"
 
 # A restarted supervisor can reattach to a job it already launched.
 if [[ $(docker inspect -f '{{.State.Running}}' "$runner" 2>/dev/null || true) == true ]]; then
@@ -31,16 +42,43 @@ fi
 docker rm -fv "$runner" >/dev/null 2>&1 || true
 
 claim=/run/$prefix/claim
+mkdir -p "$(dirname "$claim")" /run/lock
 exec 8>/run/lock/nessie-ci-dispatch
 flock -x 8
 reserved=()
 for other in /run/nessie-ci-*/claim; do
   if [[ $other != "$claim" && -s $other ]]; then reserved+=("$(<"$other")"); fi
 done
-handle=$(python3 next-ci-job.py "$slot" "${reserved[@]}")
+if [[ -n $dispatch_url ]]; then
+  dispatch_token=$(cat "$dispatch_token_file")
+  payload=$(python3 -c 'import json, sys; print(json.dumps({"host": sys.argv[1], "slot": int(sys.argv[2]), "active_handles": sys.argv[3:]}))' "$host_name" "$slot" "${reserved[@]}")
+  handle=$(curl -fsS -m 15 -X POST \
+    -H "Authorization: Bearer $dispatch_token" \
+    -H "Content-Type: application/json" \
+    -d "$payload" \
+    "${dispatch_url%/}/next" \
+    | python3 -c 'import json, sys; print(json.load(sys.stdin).get("handle") or "")')
+else
+  handle=$(python3 next-ci-job.py "$slot" "${reserved[@]}")
+fi
 [[ -n $handle ]] || exit 0
 printf '%s\n' "$handle" > "$claim"
 flock -u 8
+
+release_claim() {
+  rm -f "$claim"
+  if [[ -n $dispatch_url && -n ${handle:-} ]]; then
+    local tok body
+    tok=$(cat "$dispatch_token_file" 2>/dev/null || true)
+    body=$(python3 -c 'import json, sys; print(json.dumps({"host": sys.argv[1], "slot": int(sys.argv[2]), "handle": sys.argv[3]}))' "$host_name" "$slot" "$handle")
+    curl -fsS -m 10 -X POST \
+      -H "Authorization: Bearer $tok" \
+      -H "Content-Type: application/json" \
+      -d "$body" \
+      "${dispatch_url%/}/release" >/dev/null 2>&1 || true
+  fi
+}
+trap release_claim EXIT
 
 # The engine is an unprivileged Docker daemon of this slot's own. Its job
 # containers can use Buildx and published service ports without reaching the
@@ -53,7 +91,7 @@ start_engine() {
   docker run --rm --network none --user 0 --entrypoint sh -v "$prefix-socket:/socket" "$engine_image" \
     -c 'find /socket -mindepth 1 -delete && chown 1000:1000 /socket'
   docker run -d --name "$engine" --label "nessie-ci-spec=$spec" --privileged \
-    --security-opt apparmor=rootlesskit --network "$network" --memory=16g \
+    --security-opt apparmor=rootlesskit --network "$network" --memory="$slot_mem" \
     --cpus="$slot_cpus" --pids-limit=8192 --oom-score-adj=500 \
     -e DOCKER_TLS_CERTDIR= -v "$prefix-socket:/run/user/1000" \
     -v "$prefix-data:/home/rootless/.local/share/docker" \
@@ -102,7 +140,15 @@ fi
 # when it stops reporting.
 (
   while sleep 20; do
-    if [[ $(python3 next-ci-job.py --superseded "$handle" 2>/dev/null) == superseded ]]; then
+    if [[ -n $dispatch_url ]]; then
+      sup=$(curl -fsS -m 10 \
+        -H "Authorization: Bearer $(cat "$dispatch_token_file")" \
+        "${dispatch_url%/}/superseded?handle=${handle}" 2>/dev/null \
+        | python3 -c 'import json, sys; print("superseded" if json.load(sys.stdin).get("superseded") else "")' 2>/dev/null || true)
+    else
+      sup=$(python3 next-ci-job.py --superseded "$handle" 2>/dev/null || true)
+    fi
+    if [[ $sup == superseded ]]; then
       docker kill "$runner" >/dev/null 2>&1 || true
       break
     fi
@@ -120,7 +166,7 @@ docker run --name "$runner" --user 0 --network "$network" \
   -v "$PWD/cache-secret:/settings/cache-secret:ro" \
   -v "$PWD/slots/$slot/runner-token:/settings/runner-token:ro" \
   "$runner_image" forgejo-runner -c /settings/config.yml one-job \
-  --url https://build1.unlikeotherai.com --uuid "$(cat "slots/$slot/uuid")" \
+  --url "$forgejo_url" --uuid "$(cat "slots/$slot/uuid")" \
   --token-url file:/settings/runner-token \
   --label ubuntu-latest:docker://nessie-ci-job:24.04 --handle "$handle" || status=$?
 kill "$watch" 2>/dev/null || true

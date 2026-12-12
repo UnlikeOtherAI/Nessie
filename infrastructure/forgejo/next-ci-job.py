@@ -1,10 +1,15 @@
-"""Select one waiting Linux CI job on build-1 without modifying Forgejo.
+"""Select one waiting Linux CI job on build-1 (or a multi-host build fleet) without modifying Forgejo.
 
-Supports running two PR CI lanes side by side (e.g. `queue/main` and
-`queue/lane-2`) with fair-share slot allocation and a strict compiling ceiling
-(`MAX_COMPILING = 2`, at most 1 compiling job per active queue lane when two
-lanes run concurrently) so peak host RAM stays well within build-1's 60 GiB
-and CPU contention never stalls builds.
+Supports:
+- Single-host mode (`host=None`, direct local invocation on build-1).
+- Multi-host build fleet mode (`host="build1" | "build2" | ...`, via `dispatch-server.py`):
+  * Pins all jobs of a `run_id` to the same host (`run_host`) so every PR gets 100%
+    local NVMe cache hits (`/cache/nessie-ci/{turbo,compile-cache,tsbuildinfo}`).
+  * Spreads newly arrived runs across the least-loaded online host (`live_hosts`),
+    with automatic failover if a worker host goes offline.
+  * Enforces `MAX_COMPILING = 2` per host (at most 1 compiling job per active lane
+    when a host runs 2+ lanes side by side) and `MAX_SLOTS_WHILE_SIBLING_BUILDING = 4`
+    per host.
 """
 
 import sqlite3
@@ -30,24 +35,36 @@ FIRST = (
     "api-unit-tests",
     "images",
 )
-# Heavy workspace/image compilers can each peak around 9-11 GiB of build-1's 60 GiB.
-# Capping to 2 total (1 per PR when two PRs run side by side) prevents both OOM
-# and compiler thrashing across the 12 shared CPUs.
+# Heavy workspace/image compilers can each peak around 9-11 GiB of a 60 GiB host.
+# Capping to 2 per host (1 per PR when a host runs two PRs side by side) prevents
+# both OOM and compiler thrashing while scaling linearly across N worker hosts.
 COMPILING = ("build", "typecheck", "images")
 MAX_COMPILING = 2
-# When a sibling queue lane is still in `scope`/`build`, cap any single lane to
-# 4 slots so the sibling lane always gets at least 2 slots the instant its
-# build finishes instead of starving behind 5 test jobs.
+# When a sibling queue lane on the SAME host is still in `scope`/`build`, cap any
+# single lane to 4 slots so the sibling lane gets at least 2 slots immediately when
+# its build finishes instead of starving behind 5 test jobs.
 MAX_SLOTS_WHILE_SIBLING_BUILDING = 4
 # The first slots never take the nightly audit so arriving PRs start immediately.
 QUEUE_ONLY_SLOTS = 2
 
 
-def next_job(db, heads, slot, reserved=()):
-    """Pick the next job across active queue lanes, post-merge image builds, or nightly audit.
+def next_job_detail(
+    db,
+    heads,
+    slot,
+    reserved=(),
+    *,
+    host=None,
+    run_host=None,
+    host_compiling=None,
+    host_running=None,
+    live_hosts=None,
+    image_host="build1",
+):
+    """Return `(UUID(handle), run_id, job_id)` for the next eligible job, or None.
 
-    Nothing else is ever run: a job queued for another ref, or for a candidate
-    its queue branch has since moved past, waits until Forgejo abandons it.
+    Nothing outside active queue lanes, post-merge image publishes on `main`, or
+    the newest nightly audit is ever run.
     """
     rows = db.execute("""
         SELECT j.handle, j.job_id, j.id, a.id, a.ref, a.commit_sha, a.trigger_event, a.workflow_id
@@ -70,6 +87,10 @@ def next_job(db, heads, slot, reserved=()):
         WHERE r.lower_name = 'nessie' AND lower(r.owner_name) = 'unlikeotherai' AND j.status = ?
     """, (RUNNING,)).fetchall()
 
+    run_host = dict(run_host or {})
+    live_set = set(live_hosts) if live_hosts else None
+    fleet_mode = host is not None
+
     compiling = 0
     compiling_by_run = {}
     running_by_run = {}
@@ -80,17 +101,24 @@ def next_job(db, heads, slot, reserved=()):
         if not (active_queue or active_images or active_nightly):
             continue
         running_by_run[run_id] = running_by_run.get(run_id, 0) + 1
+        same_host = (not fleet_mode) or (run_host.get(run_id, host) == host)
         if job_id in COMPILING:
-            compiling += 1
+            if same_host:
+                compiling += 1
             compiling_by_run[run_id] = compiling_by_run.get(run_id, 0) + 1
 
     for row in rows:
         if row[0] in reserved:
             run_id = row[3]
             running_by_run[run_id] = running_by_run.get(run_id, 0) + 1
+            same_host = (not fleet_mode) or (run_host.get(run_id, host) == host)
             if row[1] in COMPILING:
-                compiling += 1
+                if same_host:
+                    compiling += 1
                 compiling_by_run[run_id] = compiling_by_run.get(run_id, 0) + 1
+
+    if fleet_mode and host_compiling is not None:
+        compiling = max(compiling, int(host_compiling.get(host, 0)))
 
     candidate = [
         row for row in rows
@@ -111,21 +139,66 @@ def next_job(db, heads, slot, reserved=()):
         run_id for _, run_id, ref, sha, event, workflow_id in running_rows
         if workflow_id == "ci.yml" and event == "push" and ref.startswith(QUEUE) and heads.get(ref) == sha
     }
-    multi_lane = len(active_queue_runs) > 1
+    if fleet_mode:
+        # Count active runs pinned to each online host so new unclaimed runs land
+        # on the least-loaded host automatically.
+        online = sorted(live_set | {host}) if live_set is not None else [host]
+        active_all_runs = active_queue_runs | {row[3] for row in publish_images} | {row[3] for row in audit} | {
+            run_id for _, run_id, ref, sha, event, workflow_id in running_rows
+            if (workflow_id == "publish-images.yml" and ref == MAIN and heads.get(MAIN) == sha)
+            or (workflow_id == "ci.yml" and event == "schedule" and ref == MAIN)
+        }
+        runs_per_host = {h: 0 for h in online}
+        for rid in active_all_runs:
+            owner = run_host.get(rid)
+            if owner in runs_per_host:
+                runs_per_host[owner] += 1
+        min_runs = min(runs_per_host.values()) if runs_per_host else 0
+        host_runs = runs_per_host.get(host, 0)
+        # Active queue runs on THIS host (for per-host multi-lane fairness).
+        same_host_queue_runs = {rid for rid in active_queue_runs if run_host.get(rid) == host}
+        multi_lane = len(same_host_queue_runs) > 1
+    else:
+        multi_lane = len(active_queue_runs) > 1
+        min_runs = host_runs = 0
 
     building_queue_runs = {
         run_id for job_id, run_id, ref, sha, event, workflow_id in running_rows
         if workflow_id == "ci.yml" and event == "push" and ref.startswith(QUEUE)
         and heads.get(ref) == sha and job_id in ("scope", "build")
+        and ((not fleet_mode) or run_host.get(run_id) == host)
     }
     for row in rows:
-        if row[0] in reserved and row[7] == "ci.yml" and row[6] == "push" and row[4].startswith(QUEUE) and heads.get(row[4]) == row[5] and row[1] in ("scope", "build"):
+        if (
+            row[0] in reserved and row[7] == "ci.yml" and row[6] == "push"
+            and row[4].startswith(QUEUE) and heads.get(row[4]) == row[5]
+            and row[1] in ("scope", "build")
+            and ((not fleet_mode) or run_host.get(row[3]) == host)
+        ):
             building_queue_runs.add(row[3])
+
+    def host_eligible(row, pool):
+        if not fleet_mode:
+            return True
+        run_id = row[3]
+        owner = run_host.get(run_id)
+        if owner is not None:
+            if owner == host:
+                return True
+            # Failover: if the pinned host went offline, another live host can take over.
+            return live_set is not None and owner not in live_set
+        # Unclaimed run: publish-images prefers `image_host` (localhost registry on build1)
+        # when that host is online.
+        if pool is publish_images and image_host and live_set is not None and image_host in live_set:
+            return host == image_host
+        # Otherwise, spread new unclaimed runs onto the least-loaded online host.
+        return host_runs <= min_runs
 
     for pool in (candidate, publish_images, audit):
         free = [
             row for row in pool
             if row[0] not in reserved
+            and host_eligible(row, pool)
             and (
                 row[1] not in COMPILING
                 or (compiling < MAX_COMPILING and (not multi_lane or compiling_by_run.get(row[3], 0) < 1))
@@ -139,14 +212,22 @@ def next_job(db, heads, slot, reserved=()):
         ]
         if free:
             def priority(row):
+                # Prefer already-pinned runs on this host before claiming a brand-new run,
+                # then fair-share across active lanes on this host, then critical-path order.
+                pinned_rank = 0 if (fleet_mode and run_host.get(row[3]) == host) else 1
                 job_rank = FIRST.index(row[1]) if row[1] in FIRST else len(FIRST)
                 if pool is candidate and multi_lane:
-                    # Fair-share across active queue lanes, then critical-path priority.
-                    return (running_by_run.get(row[3], 0), job_rank, row[2])
-                return (job_rank, row[2])
+                    return (pinned_rank, running_by_run.get(row[3], 0), job_rank, row[2])
+                return (pinned_rank, job_rank, row[2])
             first = min(free, key=priority)
-            return UUID(first[0])
+            return UUID(first[0]), first[3], first[1]
     return None
+
+
+def next_job(db, heads, slot, reserved=(), **kwargs):
+    """Pick the next job handle (UUID) across active queue lanes, publish-images, or nightly."""
+    detail = next_job_detail(db, heads, slot, reserved, **kwargs)
+    return detail[0] if detail else None
 
 
 def superseded(db, heads, handle):
