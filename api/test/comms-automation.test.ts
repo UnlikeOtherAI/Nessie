@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { CommsAutomationSchema } from '@nessie/schemas'
 
-import { deriveCommsAutomation, type CommsAutomationFacts } from '../src/services/comms/automation.js'
+import { deriveCommsAutomation, type CommsAutomationFacts } from '../src/sections/comms/services/comms/automation.js'
 
 /*
  * `automation` on a Clients conversation

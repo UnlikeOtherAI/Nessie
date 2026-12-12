@@ -580,7 +580,7 @@ export default [
       //         lazily-built table any replica would rebuild identically ---
       'api/src/index.ts', // `sharedModelClient` — one ModelClient per process; its lifetime IS the process.
       'api/src/sections/identity/routes/auth-core.ts', // `cachedBrandIcon` — the brand PNG baked into the image, read once.
-      'api/src/routes/agent-email-inbound.ts', // bounded read-through cache of Amazon's immutable SNS PEMs (audit: verified safe).
+      'api/src/sections/comms/routes/agent-email-inbound.ts', // bounded read-through cache of Amazon's immutable SNS PEMs (audit: verified safe).
       'api/src/sections/identity/services/automatic-membership/signin.ts', // memoised `loadConfig()` rollout flag; config is immutable per process.
       'api/src/sections/identity/services/uoa-directory-cache.ts', // read-through LRU of UOA-verified directories; UOA stays the authority.
       'api/src/sections/identity/services/uoa-directory-refresh.ts', // single-flight guard collapsing THIS process's concurrent /org/me freshness reads; a replica has its own, UOA stays the authority, and the worst N-instance outcome is N reads instead of one.

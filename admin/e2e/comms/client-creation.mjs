@@ -19,12 +19,12 @@ const creationFixture = (createCommsFixtures, { configured = true, canConfigure 
     ...base, creates, refuse: (value) => { refuses = value },
     async respond(route, request) {
       const url = new URL(request.url())
-      if (url.pathname === '/api/comms/crm-authorities') return json(route, {
+      if (url.pathname === '/api/v1/comms/crm-authorities') return json(route, {
         catalogEntryId: base.ids.endpoint,
         teams: [team(base.ids.team, 'Support'), ...(multiple ? [team(base.ids.otherTeam, 'Sales')] : [])],
         authorities: configured ? [authority(base.ids.team), ...(multiple ? [authority(base.ids.otherTeam)] : [])] : [],
       })
-      if (url.pathname === '/api/comms/customers' && request.method() === 'POST') {
+      if (url.pathname === '/api/v1/comms/customers' && request.method() === 'POST') {
         const body = request.postDataJSON()
         creates.push(body)
         if (refuses) return route.fulfill({ status: 403, contentType: 'application/json',
@@ -37,7 +37,7 @@ const creationFixture = (createCommsFixtures, { configured = true, canConfigure 
         created.push(record)
         return json(route, record)
       }
-      if (url.pathname === '/api/comms/customers' && request.method() === 'GET') return json(route, {
+      if (url.pathname === '/api/v1/comms/customers' && request.method() === 'GET') return json(route, {
         records: created, scopes: configured ? [{ teamId: base.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }] : [],
         nextCursor: null,
       })

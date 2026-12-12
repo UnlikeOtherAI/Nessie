@@ -40,7 +40,7 @@ dbTest('a merge moves identities, redirects the merged contact, and keeps both c
   const api = contactsApp(prisma, seed)
   try {
     const { s, m } = await pair(seed)
-    const merged = await api.send('POST', `/api/comms/contacts/${s.contactId}/merge`, {
+    const merged = await api.send('POST', `/api/v1/comms/contacts/${s.contactId}/merge`, {
       mergedContactId: m.contactId, ...await revisions(s.contactId, m.contactId),
     })
     assert.equal(merged.statusCode, 200, merged.body)
@@ -50,11 +50,11 @@ dbTest('a merge moves identities, redirects the merged contact, and keeps both c
     assert.equal(moved.contactId, s.contactId)
     assert.equal((await prisma.commsContact.findUniqueOrThrow({ where: { id: m.contactId } })).mergedIntoId, s.contactId)
 
-    const redirect = CommsContactDetailSchema.parse((await api.get(`/api/comms/contacts/${m.contactId}`)).json().data)
+    const redirect = CommsContactDetailSchema.parse((await api.get(`/api/v1/comms/contacts/${m.contactId}`)).json().data)
     assert.deepEqual(redirect, { status: 'merged', survivorId: s.contactId })
 
     const inbox = CommsConversationListResponseSchema.parse(
-      (await api.get(`/api/comms/conversations?contact=${s.contactId}`)).json().data)
+      (await api.get(`/api/v1/comms/conversations?contact=${s.contactId}`)).json().data)
     assert.deepEqual(new Set(inbox.conversations.map((row) => row.id)), new Set([s.conversationId, m.conversationId]))
     const survivorLabel = inbox.conversations[0]!.customerLabel
     assert.ok(inbox.conversations.every((row) => row.contactId === s.contactId && row.customerSeed === s.contactId
@@ -63,7 +63,7 @@ dbTest('a merge moves identities, redirects the merged contact, and keeps both c
       where: { kind: 'contact_merged', contactId: { in: [s.contactId, m.contactId] } },
     }), 2)
 
-    const again = await api.send('POST', `/api/comms/contacts/${s.contactId}/merge`, {
+    const again = await api.send('POST', `/api/v1/comms/contacts/${s.contactId}/merge`, {
       mergedContactId: m.contactId, survivorRevision: 2, mergedRevision: 2,
     })
     assert.equal(again.statusCode, 409, again.body)
@@ -85,7 +85,7 @@ dbTest('unmerge restores the identities and the record link, dismisses the pair,
     crm.records.set('hs-m', crmRecord('hubspot', 'hs-m', { displayName: 'Jana' }))
     const mergedLink = await seed.link(m.contactId, authority.id, 'hs-m')
     const [claim] = await prisma.commsContactSuggestion.findMany({ where: { teamId: seed.teamA } })
-    const merged = await api.send('POST', `/api/comms/contacts/${s.contactId}/merge`, {
+    const merged = await api.send('POST', `/api/v1/comms/contacts/${s.contactId}/merge`, {
       mergedContactId: m.contactId, suggestionId: claim!.id, ...await revisions(s.contactId, m.contactId),
     })
     assert.equal(merged.statusCode, 200, merged.body)
@@ -93,7 +93,7 @@ dbTest('unmerge restores the identities and the record link, dismisses the pair,
       s.contactId, 'the survivor had no link, so the merged contact’s moved')
     assert.equal((await prisma.commsContactSuggestion.findUniqueOrThrow({ where: { id: claim!.id } })).status, 'applied')
 
-    const unmerge = await api.send('POST', `/api/comms/contact-merges/${merged.json().data.mergeId}/unmerge`, { unmerge: true })
+    const unmerge = await api.send('POST', `/api/v1/comms/contact-merges/${merged.json().data.mergeId}/unmerge`, { unmerge: true })
     assert.equal(unmerge.statusCode, 200, unmerge.body)
     const result = CommsContactUnmergeResultSchema.parse(unmerge.json().data)
     assert.equal(result.restoredContactId, m.contactId)
@@ -111,7 +111,7 @@ dbTest('unmerge restores the identities and the record link, dismisses the pair,
     })
     assert.deepEqual(new Set(streams.map((row) => row.identityId)), new Set([s.id, m.id]), 'conversations untouched')
 
-    const twice = await api.send('POST', `/api/comms/contact-merges/${merged.json().data.mergeId}/unmerge`, { unmerge: true })
+    const twice = await api.send('POST', `/api/v1/comms/contact-merges/${merged.json().data.mergeId}/unmerge`, { unmerge: true })
     assert.equal(twice.statusCode, 409, twice.body)
     assert.equal(twice.json().error.code, 'MERGE_ALREADY_UNMERGED')
   } finally {
@@ -131,14 +131,14 @@ dbTest('HubSpot write-through is a choice: required when records differ, one irr
     await seed.link(s.contactId, authority.id, 'hs-s')
     const mergedLink = await seed.link(m.contactId, authority.id, 'hs-m')
 
-    const unchosen = await api.send('POST', `/api/comms/contacts/${s.contactId}/merge`, {
+    const unchosen = await api.send('POST', `/api/v1/comms/contacts/${s.contactId}/merge`, {
       mergedContactId: m.contactId, ...await revisions(s.contactId, m.contactId),
     })
     assert.equal(unchosen.statusCode, 400, unchosen.body)
     assert.equal(unchosen.json().error.code, 'CRM_CHOICE_REQUIRED')
 
     crm.merge = { state: 'done', ref: 'hs-s' }
-    const merged = await api.send('POST', `/api/comms/contacts/${s.contactId}/merge`, {
+    const merged = await api.send('POST', `/api/v1/comms/contacts/${s.contactId}/merge`, {
       mergedContactId: m.contactId, crm: { keepRecordOf: 'survivor', mergeRecords: true },
       ...await revisions(s.contactId, m.contactId),
     })
@@ -150,7 +150,7 @@ dbTest('HubSpot write-through is a choice: required when records differ, one irr
     const superseded = await prisma.commsContactRecordLink.findUniqueOrThrow({ where: { id: mergedLink.id } })
     assert.equal(superseded.revokedReason, 'merge_superseded')
 
-    const unmerge = await api.send('POST', `/api/comms/contact-merges/${merged.json().data.mergeId}/unmerge`, { unmerge: true })
+    const unmerge = await api.send('POST', `/api/v1/comms/contact-merges/${merged.json().data.mergeId}/unmerge`, { unmerge: true })
     assert.equal(unmerge.statusCode, 200, unmerge.body)
     assert.deepEqual(unmerge.json().data.recordLink, { status: 'not_restored', reason: 'hubspot_merged' },
       'the restored contact returns without a link, and the answer says why')
@@ -163,7 +163,7 @@ dbTest('HubSpot write-through is a choice: required when records differ, one irr
     })
     const declinedLink = await seed.link(declined.contactId, authority.id, 'hs-m')
     const calls = crm.calls.length
-    const kept = await api.send('POST', `/api/comms/contacts/${s.contactId}/merge`, {
+    const kept = await api.send('POST', `/api/v1/comms/contacts/${s.contactId}/merge`, {
       mergedContactId: declined.contactId, crm: { keepRecordOf: 'survivor', mergeRecords: false },
       ...await revisions(s.contactId, declined.contactId),
     })
@@ -189,7 +189,7 @@ dbTest('a DeepCRM approval leaves the local merge standing until a retry finishe
     await seed.link(s.contactId, authority.id, 'dc-s')
     await seed.link(m.contactId, authority.id, 'dc-m')
     crm.merge = { state: 'approval_required', error: 'DeepCRM needs an approval' }
-    const pending = await api.send('POST', `/api/comms/contacts/${s.contactId}/merge`, {
+    const pending = await api.send('POST', `/api/v1/comms/contacts/${s.contactId}/merge`, {
       mergedContactId: m.contactId, crm: { keepRecordOf: 'survivor', mergeRecords: true },
       ...await revisions(s.contactId, m.contactId),
     })
@@ -202,12 +202,12 @@ dbTest('a DeepCRM approval leaves the local merge standing until a retry finishe
       s.contactId, 'the local merge stands')
 
     crm.merge = { state: 'done', ref: 'change-7' }
-    const retried = await api.send('POST', `/api/comms/contact-merges/${mergeId}/retry-crm`, { retry: true })
+    const retried = await api.send('POST', `/api/v1/comms/contact-merges/${mergeId}/retry-crm`, { retry: true })
     assert.equal(retried.statusCode, 200, retried.body)
     assert.equal(retried.json().data.crm.state, 'done')
     assert.equal((await prisma.commsContactMerge.findUniqueOrThrow({ where: { id: mergeId } })).crmMergeRef, 'change-7')
     const calls = crm.calls.filter((call) => call.method === 'mergeRecords').length
-    const again = await api.send('POST', `/api/comms/contact-merges/${mergeId}/retry-crm`, { retry: true })
+    const again = await api.send('POST', `/api/v1/comms/contact-merges/${mergeId}/retry-crm`, { retry: true })
     assert.equal(again.json().data.crm.state, 'done')
     assert.equal(crm.calls.filter((call) => call.method === 'mergeRecords').length, calls, 'a done merge asks nothing')
   } finally {
@@ -220,11 +220,11 @@ dbTest('split refuses a contact’s only identity and otherwise makes a new cont
   const api = contactsApp(prisma, seed)
   try {
     const { s, m } = await pair(seed)
-    const only = await api.send('POST', `/api/comms/contacts/${s.contactId}/identities/${s.id}/split`, { split: true })
+    const only = await api.send('POST', `/api/v1/comms/contacts/${s.contactId}/identities/${s.id}/split`, { split: true })
     assert.equal(only.statusCode, 409, only.body)
     assert.equal(only.json().error.code, 'CONTACT_LAST_IDENTITY')
     await prisma.commsContactIdentity.update({ where: { id: m.id }, data: { contactId: s.contactId } })
-    const split = await api.send('POST', `/api/comms/contacts/${s.contactId}/identities/${m.id}/split`, { split: true })
+    const split = await api.send('POST', `/api/v1/comms/contacts/${s.contactId}/identities/${m.id}/split`, { split: true })
     assert.equal(split.statusCode, 201, split.body)
     const created = await prisma.commsContact.findUniqueOrThrow({ where: { id: split.json().data.contactId } })
     assert.equal(created.teamId, seed.teamA)
@@ -244,10 +244,10 @@ dbTest('two concurrent merges of one pair: one wins, the other answers 409 CONTA
     const { s, m } = await pair(seed)
     const current = await revisions(s.contactId, m.contactId)
     const [forward, backward] = await Promise.all([
-      api.send('POST', `/api/comms/contacts/${s.contactId}/merge`, {
+      api.send('POST', `/api/v1/comms/contacts/${s.contactId}/merge`, {
         mergedContactId: m.contactId, ...current,
       }),
-      api.send('POST', `/api/comms/contacts/${m.contactId}/merge`, {
+      api.send('POST', `/api/v1/comms/contacts/${m.contactId}/merge`, {
         mergedContactId: s.contactId,
         survivorRevision: current.mergedRevision, mergedRevision: current.survivorRevision,
       }),
@@ -273,17 +273,17 @@ dbTest('acting needs a manager on every endpoint, and canAct says so before anyo
       endpointId: seed.endpoints.chat.id, userId: seed.responder.id, role: 'manager', grantedByUserId: seed.manager.id,
     } })
     api.as(seed.responder.id)
-    const detail = CommsContactDetailSchema.parse((await api.get(`/api/comms/contacts/${contact.contactId}`)).json().data)
+    const detail = CommsContactDetailSchema.parse((await api.get(`/api/v1/comms/contacts/${contact.contactId}`)).json().data)
     assert.equal(detail.status === 'ready' && detail.contact.canAct, false)
-    const refused = await api.send('POST', `/api/comms/contacts/${contact.contactId}/identities/${second.id}/split`, { split: true })
+    const refused = await api.send('POST', `/api/v1/comms/contacts/${contact.contactId}/identities/${second.id}/split`, { split: true })
     assert.equal(refused.statusCode, 403, refused.body)
     assert.equal(refused.json().error.code, 'CONTACT_FORBIDDEN')
     assert.deepEqual(refused.json().error.details.endpoints, [{ id: seed.endpoints.mail.id, label: 'Support mailbox' }])
 
     api.as(seed.manager.id)
-    const allowed = CommsContactDetailSchema.parse((await api.get(`/api/comms/contacts/${contact.contactId}`)).json().data)
+    const allowed = CommsContactDetailSchema.parse((await api.get(`/api/v1/comms/contacts/${contact.contactId}`)).json().data)
     assert.equal(allowed.status === 'ready' && allowed.contact.canAct, true)
-    const split = await api.send('POST', `/api/comms/contacts/${contact.contactId}/identities/${second.id}/split`, { split: true })
+    const split = await api.send('POST', `/api/v1/comms/contacts/${contact.contactId}/identities/${second.id}/split`, { split: true })
     assert.equal(split.statusCode, 201, split.body)
   } finally {
     await seed.cleanup()

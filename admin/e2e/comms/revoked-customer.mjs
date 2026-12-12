@@ -40,8 +40,8 @@ const run = async () => {
     })
     await context.route('**/api/**', (route, request) => {
       const path = new URL(request.url()).pathname
-      if (denyDetail && path.startsWith('/api/comms/customers/hubspot/')) return denied(route)
-      if (denyContacts && path === '/api/comms/contacts') return denied(route)
+      if (denyDetail && path.startsWith('/api/v1/comms/customers/hubspot/')) return denied(route)
+      if (denyContacts && path === '/api/v1/comms/contacts') return denied(route)
       return fixture.respond(route, request)
     })
     const page = await context.newPage()

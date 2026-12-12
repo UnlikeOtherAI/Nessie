@@ -211,7 +211,7 @@ const run = async () => {
     assert(await objectType.inputValue() === 'person', 'DeepCRM object type is not prefilled from the standard template')
     assert(await displayName.inputValue() === 'name', 'DeepCRM display name attribute is not prefilled')
     const crmSaves = () => fixture.calls.filter((call) => call.method === 'PUT'
-      && call.pathname === `/api/comms/crm-authorities/${fixture.ids.team}`)
+      && call.pathname === `/api/v1/comms/crm-authorities/${fixture.ids.team}`)
     fixture.setCrmSaveRefusal({ status: 503, code: 'CRM_CONNECTOR_UNAVAILABLE', message: 'DeepCRM connector is not installed.' })
     await page.getByRole('button', { name: 'Save CRM choice' }).click()
     await page.getByRole('alert').filter({ hasText: 'DeepCRM isn\'t set up on this Nessie instance yet' }).waitFor()
@@ -219,7 +219,7 @@ const run = async () => {
       'A named CRM refusal was covered by the generic toast')
     await shot(page, 'crm-settings-deepcrm-not-installed')
     // The refusal was deliberate; it is not a browser error.
-    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
+    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/v1/comms/crm-authorities/')))
     await objectType.fill('')
     await page.getByRole('button', { name: 'Save CRM choice' }).click()
     await page.getByText('Use the DeepCRM key').waitFor()
@@ -234,7 +234,7 @@ const run = async () => {
     await page.getByText('This team\'s DeepCRM has no such object or attribute').waitFor()
     assert(await objectType.getAttribute('aria-invalid') === 'true', 'The unknown object type is not marked invalid')
     await shot(page, 'crm-settings-deepcrm-unknown-object')
-    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
+    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/v1/comms/crm-authorities/')))
     fixture.setCrmSaveRefusal(null)
     await objectType.fill('person')
     await page.getByRole('button', { name: 'Save CRM choice' }).click()

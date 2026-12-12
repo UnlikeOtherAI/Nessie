@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { registerCustomerCommsEndpointAgentRoutes } from '../src/routes/customer-comms-endpoint-agents.js'
+import { registerCustomerCommsEndpointAgentRoutes } from '../src/sections/comms/routes/customer-comms-endpoint-agents.js'
 import { metaApp, metaRouteDeps, mutation, withMetaFixture, type MetaFixture } from './comms-meta-fixture.js'
 
 /*
@@ -15,7 +15,9 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const agentsApp = (fixture: MetaFixture, userId = fixture.memberId) => {
   const app = metaApp()
-  registerCustomerCommsEndpointAgentRoutes(app, metaRouteDeps(fixture, userId))
+  void app.register(async (scoped) => {
+    registerCustomerCommsEndpointAgentRoutes(scoped, metaRouteDeps(fixture, userId))
+  }, { prefix: '/api/v1/comms' })
   return app
 }
 
@@ -47,7 +49,7 @@ const withAgents = (run: (fixture: MetaFixture, agents: Seeded) => Promise<void>
     }
   })
 
-const base = (fixture: MetaFixture, endpointId = fixture.facebookEndpointId) => `/api/comms/endpoints/${endpointId}`
+const base = (fixture: MetaFixture, endpointId = fixture.facebookEndpointId) => `/api/v1/comms/endpoints/${endpointId}`
 
 databaseTest('a manager lists, adds, changes and removes the channel\'s agents', async () => {
   await withAgents(async (fixture, agents) => {

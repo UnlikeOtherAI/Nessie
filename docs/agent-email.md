@@ -118,7 +118,7 @@ bucket, topic and identity must live together.
    startup, and the public route **rejects** `SubscriptionConfirmation` messages
    outright — a confirmation arriving there is either unnecessary or a stranger
    probing for a live endpoint. If you subscribe by hand instead, point the
-   HTTPS subscription at `https://api.<your-domain>/api/integrations/email/inbound`.
+   HTTPS subscription at `https://api.<your-domain>/api/v1/comms/agent-email/inbound`.
 
 **IAM.** The API/worker need `ses:SendEmail`, `ses:GetEmailIdentity`,
 `sns:Subscribe`/`sns:ListSubscriptionsByTopic` on the topic, and
@@ -148,11 +148,11 @@ credential chain applies.
 
 ```bash
 # The API knows it is configured (owner session; a member sees only `available`).
-curl -s -H "Authorization: Bearer $TOKEN" https://api.nessie.works/api/agent-email/config
+curl -s -H "Authorization: Bearer $TOKEN" https://api.nessie.works/api/v1/comms/agent-email/config
 
 # The inbound route is reachable and refuses an unsigned body — a 403, never a 200.
 curl -s -o /dev/null -w '%{http_code}\n' -X POST \
-  https://api.nessie.works/api/integrations/email/inbound -d '{}'
+  https://api.nessie.works/api/v1/comms/agent-email/inbound -d '{}'
 ```
 
 Then give an agent an address from its page's **Access** tab (**Email address**,

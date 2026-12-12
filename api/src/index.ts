@@ -194,14 +194,16 @@ export const buildApp = async (
   await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
   const deepCrmMcpIdentity = createDeepCrmMcpIdentityServiceFromEnv(process.env)
 
-  if (enabledSections === null) {
+  if (enabledSections === null || enabledSections.has('comms')) {
     const commsProviders = registerCommsConnectorsFromEnv(process.env)
     console.log(
       `[api] comms connectors registered: ${
         commsProviders.length > 0 ? commsProviders.join(', ') : 'none'
       }`,
     )
+  }
 
+  if (enabledSections === null) {
     const boardProviders = registerBoardSourceAdaptersFromEnv(process.env)
     console.log(
       `[api] board-source adapters registered: ${

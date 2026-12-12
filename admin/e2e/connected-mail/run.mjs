@@ -69,8 +69,8 @@ const expectNoErrors = (errors, fixture) => {
   // action but whose response was lost. Chromium reports that expected 504 as
   // a console error; every other browser error remains a failure.
   const unexpectedErrors = errors.filter((error) => !(
-    (error.includes('status of 504') && error.includes('/api/mail/accounts/gmail/gmail-1/send'))
-    || (error.includes('status of 404') && error.includes('/api/mail/accounts/gmail/gmail-1/threads/'))
+    (error.includes('status of 504') && error.includes('/api/v1/comms/mail/accounts/gmail/gmail-1/send'))
+    || (error.includes('status of 404') && error.includes('/api/v1/comms/mail/accounts/gmail/gmail-1/threads/'))
   ))
   assert(unexpectedErrors.length === 0, `browser errors:\n${unexpectedErrors.join('\n')}`)
 }
@@ -78,7 +78,7 @@ const expectNoErrors = (errors, fixture) => {
 const waitForThreads = (page, source, accountId, expected) => page.waitForResponse((response) => {
   if (response.request().method() !== 'GET') return false
   const url = new URL(response.url())
-  if (url.pathname !== `/api/mail/accounts/${source}/${accountId}/threads`) return false
+  if (url.pathname !== `/api/v1/comms/mail/accounts/${source}/${accountId}/threads`) return false
   return Object.entries(expected).every(([key, value]) =>
     value === undefined ? !url.searchParams.has(key) : url.searchParams.get(key) === String(value))
 })

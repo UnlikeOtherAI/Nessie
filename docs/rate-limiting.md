@@ -154,12 +154,12 @@ Applied by the global hook:
 | `landingTeamsIp` | `GET /api/v1/identity/auth/landing-teams` | `NESSIE_RATE_LIMIT_LANDING_TEAMS_IP_` | 120 / min |
 | `hostsTeamIp` | `GET /api/v1/identity/hosts/team` | `NESSIE_RATE_LIMIT_HOSTS_TEAM_IP_` | 60 / min |
 | `threadMessageIp` | `POST /api/threads/:threadId/messages` | `NESSIE_RATE_LIMIT_THREAD_MESSAGE_IP_` | 60 / min |
-| `mailboxDiscoverIp` | `POST /api/mailbox-connections/discover` | `NESSIE_RATE_LIMIT_MAILBOX_DISCOVER_IP_` | 30 / min |
+| `mailboxDiscoverIp` | `POST /api/v1/comms/mailbox-connections/discover` | `NESSIE_RATE_LIMIT_MAILBOX_DISCOVER_IP_` | 30 / min |
 | `agentWriteIp` | any `POST`/`PUT`/`PATCH`/`DELETE` under `/api/agents` | `NESSIE_RATE_LIMIT_AGENT_WRITE_IP_` | 60 / min |
 | `triggerWebhookIp` | `POST /api/triggers/webhook`, `POST /api/triggers/:triggerId/webhook` | `NESSIE_RATE_LIMIT_TRIGGER_WEBHOOK_IP_` | 120 / min |
-| `commsWebhookIp` | `POST /api/comms/webhooks/slack`, `…/google` | `NESSIE_RATE_LIMIT_COMMS_WEBHOOK_IP_` | 600 / min |
+| `commsWebhookIp` | `POST /api/v1/comms/webhooks/slack`, `…/google`, `…/meta` | `NESSIE_RATE_LIMIT_COMMS_WEBHOOK_IP_` | 600 / min |
 | `boardSourceWebhookIp` | `POST /api/v1/tasks/board-sources/webhooks/:provider[/:token]` | `NESSIE_RATE_LIMIT_BOARD_SOURCE_WEBHOOK_IP_` | 600 / min |
-| `agentEmailInboundIp` | `POST /api/integrations/email/inbound` | `NESSIE_RATE_LIMIT_AGENT_EMAIL_INBOUND_IP_` | 600 / min |
+| `agentEmailInboundIp` | `POST /api/v1/comms/agent-email/inbound` | `NESSIE_RATE_LIMIT_AGENT_EMAIL_INBOUND_IP_` | 600 / min |
 | `executorDaemonIp` | `POST /api/executor-daemon/challenge` (pairing) | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_IP_` | 60 / 10 min |
 | `executorDaemonSessionIp` | daemon claim / heartbeat / descriptor / command poll + receipt, enrollment submit | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_SESSION_IP_` | 6 000 / min |
 | `executorAttachmentIp` | `POST /api/executor-daemon/commands/attachment` (a daemon's image upload, body up to ~5.6 MB) | `NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_` | 120 / min |

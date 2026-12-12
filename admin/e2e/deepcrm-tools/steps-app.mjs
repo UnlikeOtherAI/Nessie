@@ -199,7 +199,7 @@ export const crmSettings = async (browser, viewport) => {
     await success.waitFor()
     assert.ok((await success.innerText()).includes('Agents use it as the person they act for — choose which tools on each '
       + 'agent\'s Access tab. Open agents'), 'the line says where tools are chosen')
-    assert.equal((await writes(page)).at(-1).path, '/api/comms/crm-authorities/70000000-0000-4000-8000-000000000002')
+    assert.equal((await writes(page)).at(-1).path, '/api/v1/comms/crm-authorities/70000000-0000-4000-8000-000000000002')
     await shoot(page, 'crm-settings-saved', viewport)
     await close('crm settings ready')
   }

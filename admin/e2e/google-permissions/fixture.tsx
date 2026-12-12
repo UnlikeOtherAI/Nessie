@@ -36,19 +36,19 @@ const client = {
     if (path === '/api/v1/identity/accounts?scope=me') return {
       accounts: sessionStorage.getItem('google-fixture-connected') ? [account] : [],
     }
-    if (path === '/api/comms/providers') {
+    if (path === '/api/v1/comms/providers') {
       if (sessionStorage.getItem('google-fixture-provider-error')) throw Error('Provider read failed')
       return { providers: [{ provider: 'google', available: !sessionStorage.getItem('google-fixture-unavailable') }] }
     }
-    if (path === '/api/comms/connections') return { connections: [connection] }
-    if (path === '/api/comms/connections/google-fixture') return connection
+    if (path === '/api/v1/comms/connections') return { connections: [connection] }
+    if (path === '/api/v1/comms/connections/google-fixture') return connection
     if (path === '/api/v1/identity/accounts/comms%3Agoogle-fixture') return {
       account, usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 },
     }
     if (path.endsWith('/agents')) return path.startsWith('/api/v1/identity/accounts/')
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Google when you ask.' } : []
     if (path === '/api/workflow-runs?status=failed') return []
-    if (path === '/api/gmail/send-grants') return { grants: [] }
+    if (path === '/api/v1/comms/gmail/send-grants') return { grants: [] }
     if (path === '/api/personal-assistant') return { agent: null }
     if (path.includes('billing')) throw Error('Billing unavailable in fixture')
     throw Error(`Unexpected GET ${path}`)

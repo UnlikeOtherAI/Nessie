@@ -15,7 +15,7 @@ export type MailboxConnectionList = { connections: MailboxConnectionRecord[] }
 
 /** The one read, shared with a doorway that needs the list only once it is pressed. */
 export const fetchMailboxConnections = (apiClient: ApiClient): Promise<MailboxConnectionList> =>
-  apiClient.get('/api/mailbox-connections')
+  apiClient.get('/api/v1/comms/mailbox-connections')
 
 /**
  * Connected SMTP/IMAP mailboxes. One list for both homes — the panel narrows by
@@ -60,7 +60,7 @@ export const useConnectMailbox = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: ConnectMailboxInput) =>
-      apiClient.post<MailboxConnectionRecord>('/api/mailbox-connections', input),
+      apiClient.post<MailboxConnectionRecord>('/api/v1/comms/mailbox-connections', input),
     /**
      * The connect dialog is this mutation's failure surface, and the only
      * caller. It reads the per-leg diagnosis off the refusal and turns it into
@@ -88,7 +88,7 @@ export const useDiscoverMailbox = () => {
   return useMutation({
     mutationFn: (input: DiscoverMailboxInput) =>
       apiClient.post<MailboxDiscoveryResult>(
-        '/api/mailbox-connections/discover',
+        '/api/v1/comms/mailbox-connections/discover',
         mailboxDiscoveryRequest(input),
       ),
   })
@@ -117,7 +117,7 @@ export const useTestMailboxConnection = () => {
         detail: string
         failureCode?: 'CREDENTIAL_REJECTED' | 'INVALID_CERTIFICATE' | 'SERVER_UNAVAILABLE' | 'TEST_FAILED'
       }>(
-        `/api/mailbox-connections/${connectionId}/test`,
+        `/api/v1/comms/mailbox-connections/${connectionId}/test`,
         {},
       ),
     onSuccess: () => {
@@ -132,7 +132,7 @@ export const useDisconnectMailbox = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (connectionId: string) =>
-      apiClient.delete<void>(`/api/mailbox-connections/${connectionId}`),
+      apiClient.delete<void>(`/api/v1/comms/mailbox-connections/${connectionId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
@@ -146,7 +146,7 @@ export const useSetMailboxAgentAccess = () => {
   return useMutation({
     mutationFn: (input: { connectionId: string; agentId: string; allowed: boolean }) =>
       apiClient.post<MailboxConnectionRecord>(
-        `/api/mailbox-connections/${input.connectionId}/agent-access`,
+        `/api/v1/comms/mailbox-connections/${input.connectionId}/agent-access`,
         { agentId: input.agentId, allowed: input.allowed },
       ),
     onSuccess: () => {

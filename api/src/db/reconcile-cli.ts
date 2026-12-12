@@ -4,8 +4,11 @@ import type { PrismaClient } from '@prisma/client'
 import { pathToFileURL } from 'node:url'
 import { Pool } from 'pg'
 
-import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
-import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
+import {
+  createContactServiceDeps,
+  reconcileCommsContacts,
+  type ContactServiceDeps,
+} from '../sections/comms/public.js'
 
 import { backfillProtectedMcpToolGrants } from '../services/agent-tool-policy-registry.js'
 import { runRefreshCredentialSweep } from '../services/api-maintenance.js'

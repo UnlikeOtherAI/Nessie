@@ -75,7 +75,7 @@ const callback = () => ({
   userId: 'user-1',
   provider: 'microsoft' as const,
   code: 'authorization-code',
-  redirectUri: 'https://api.example.test/api/comms/connections/microsoft/callback',
+  redirectUri: 'https://api.example.test/api/v1/comms/connections/microsoft/callback',
   statePayload: { codeVerifier: VERIFIER, nonce: NONCE },
 })
 

@@ -322,7 +322,7 @@ were already written.
   Lifecycle and the credential chokepoint are in `@nessie/team-admin`
   (`mailbox-connection*.ts` and `comms-connection-management.ts`); provider
   routes and agent tools call those same ownership predicates and mutations.
-  The routes are `/api/mailbox-connections*`; the
+  The routes are `/api/v1/comms/mailbox-connections*`; the
   only tuning is `NESSIE_MAILBOX_TIMEOUT_MS` (20s).
 
 

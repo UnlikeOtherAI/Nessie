@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { CommsMessageListResponseSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerCustomerCommsMessageRoutes } from '../src/routes/customer-comms-messages.js'
+import { registerCustomerCommsMessageRoutes } from '../src/sections/comms/routes/customer-comms-messages.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -48,10 +48,12 @@ databaseTest('Comms timeline pages every message with tied times and rechecks ac
     actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
     tenant: { organizationId: org.id }, actionContext: { requestId: suffix },
   }
-  registerCustomerCommsMessageRoutes(app, {
-    prisma, requireActorContext: () => actor, requireUserActor: () => true,
-  } as unknown as RouteDeps)
-  const url = `/api/comms/conversations/${conversation.id}/messages`
+  await app.register(async (scoped) => {
+    registerCustomerCommsMessageRoutes(scoped, {
+      prisma, requireActorContext: () => actor, requireUserActor: () => true,
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/comms' })
+  const url = `/api/v1/comms/conversations/${conversation.id}/messages`
   const read = async (before?: string) => {
     const response = await app.inject({ method: 'GET', url: before ? `${url}?before=${before}` : url })
     assert.equal(response.statusCode, 200, response.body)

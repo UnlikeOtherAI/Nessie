@@ -174,11 +174,11 @@ const gmailPreviewDirectSend = async ({ adminUrl, assert, browser, expectNoError
     const sendButton = preview.getByRole('button', { name: 'Send' })
     await sendButton.waitFor()
     assert(await sendButton.isEnabled(), 'an editable Gmail draft preview did not enable Send')
-    const sent = page.waitForResponse((response) => new URL(response.url()).pathname === `/api/gmail/drafts/${fixture.ids.gmailDraft}/send`)
+    const sent = page.waitForResponse((response) => new URL(response.url()).pathname === `/api/v1/comms/gmail/drafts/${fixture.ids.gmailDraft}/send`)
     await sendButton.click()
     await sent
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some((button) => button.textContent?.trim() === 'Send' && button.disabled))
-    const sends = fixture.calls.filter((call) => call.method === 'POST' && call.pathname === `/api/gmail/drafts/${fixture.ids.gmailDraft}/send`)
+    const sends = fixture.calls.filter((call) => call.method === 'POST' && call.pathname === `/api/v1/comms/gmail/drafts/${fixture.ids.gmailDraft}/send`)
     assert(sends.length === 1, `Gmail preview dispatched ${sends.length} sends`)
     assert(JSON.parse(sends[0].postData ?? '{}').expectedFingerprint === 'fingerprint-1', 'Gmail preview did not bind Send to the displayed draft fingerprint')
     assert(await sendButton.isDisabled(), 'Gmail preview remained editable after Send')
@@ -202,7 +202,7 @@ const gmailPreviewRevocation = async ({ adminUrl, assert, browser, expectNoError
     // A query focus refresh models the live entitlement update that arrives
     // while a person is editing. The mounted composer must disappear with the
     // account, rather than retaining provider content under stale access.
-    const accountsRefresh = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/mail/accounts')
+    const accountsRefresh = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/v1/comms/mail/accounts')
     fixture.denyDoorway()
     await page.evaluate(() => {
       window.dispatchEvent(new Event('focus'))

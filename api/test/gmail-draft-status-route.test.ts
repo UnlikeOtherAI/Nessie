@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerGmailDraftRoutes } from '../src/routes/gmail-drafts.js'
+import { registerGmailDraftRoutes } from '../src/sections/comms/routes/gmail-drafts.js'
 
 const organizationId = '11111111-1111-4111-8111-111111111111'
 const userId = '22222222-2222-4222-8222-222222222222'
@@ -33,13 +33,15 @@ test('the owner-only Gmail action status exposes no message content', async () =
       },
     },
   } as unknown as PrismaClient
-  registerGmailDraftRoutes(app, {
-    authSecret: 'test-secret',
-    prisma,
-    requireActorContext: () => actorContext,
-  } as never)
+  void app.register(async (scoped) => {
+    registerGmailDraftRoutes(scoped, {
+      authSecret: 'test-secret',
+      prisma,
+      requireActorContext: () => actorContext,
+    } as never)
+  }, { prefix: '/api/v1/comms' })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/gmail/drafts/${draftId}/status` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/comms/gmail/drafts/${draftId}/status` })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     assert.deepEqual(response.json().data, {
@@ -79,10 +81,12 @@ test('a standing Gmail grant can come only from the pending frozen Gmail send it
       return { expiresAt: null, id: '66666666-6666-4666-8666-666666666666' }
     } },
   } as unknown as PrismaClient
-  registerGmailDraftRoutes(app, { authSecret: 'test-secret', prisma, requireActorContext: () => actorContext } as never)
+  await app.register(async (scoped) => {
+    registerGmailDraftRoutes(scoped, { authSecret: 'test-secret', prisma, requireActorContext: () => actorContext } as never)
+  }, { prefix: '/api/v1/comms' })
   try {
     const response = await app.inject({
-      method: 'POST', url: '/api/gmail/send-grants/from-approval',
+      method: 'POST', url: '/api/v1/comms/gmail/send-grants/from-approval',
       payload: { approvalId: draftId, duration: '30d' },
     })
     assert.equal(response.statusCode, 200, response.body)
@@ -112,10 +116,12 @@ test('grant-from-approval rejects every approval that is not the live pinned Gma
         return rejected ? null : { agentId: userId, resumeState: { args: {} } }
       } },
     } as unknown as PrismaClient
-    registerGmailDraftRoutes(app, { authSecret: 'test-secret', prisma, requireActorContext: () => actorContext } as never)
+    await app.register(async (scoped) => {
+    registerGmailDraftRoutes(scoped, { authSecret: 'test-secret', prisma, requireActorContext: () => actorContext } as never)
+  }, { prefix: '/api/v1/comms' })
     try {
       const response = await app.inject({
-        method: 'POST', url: '/api/gmail/send-grants/from-approval',
+        method: 'POST', url: '/api/v1/comms/gmail/send-grants/from-approval',
         payload: { approvalId: draftId, duration: '30d' },
       })
       assert.equal(response.statusCode, 404, response.body)

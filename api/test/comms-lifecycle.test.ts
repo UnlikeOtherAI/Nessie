@@ -3,10 +3,10 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { CustomerProviderError, type CustomerProvider } from '../src/services/comms/customer-provider.js'
-import { createDeepCrmCustomerProvider } from '../src/services/comms/deepcrm-customer.js'
-import { createHubSpotCustomerProvider } from '../src/services/comms/hubspot-customer.js'
-import { createCommsLifecycleReader } from '../src/services/comms/overview-lifecycle.js'
+import { CustomerProviderError, type CustomerProvider } from '../src/sections/comms/services/comms/customer-provider.js'
+import { createDeepCrmCustomerProvider } from '../src/sections/comms/services/comms/deepcrm-customer.js'
+import { createHubSpotCustomerProvider } from '../src/sections/comms/services/comms/hubspot-customer.js'
+import { createCommsLifecycleReader } from '../src/sections/comms/services/comms/overview-lifecycle.js'
 
 import { createOverviewFixture, overviewActor } from './comms-overview-fixture.js'
 
