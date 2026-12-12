@@ -16,6 +16,7 @@ import type {
   WorkflowInstallationRecord,
   WorkflowTemplateRecord,
 } from '../../../lib/api-client'
+import type { IconName } from '../../primitives/icons'
 import type { PillTone } from '../../primitives/Pill'
 import { isInternalEventTriggerConfig, TicketChangedStoredConfigSchema } from '@nessie/schemas'
 import { describeRepeatingSchedule } from '../../../lib/schedule-words'
@@ -115,6 +116,16 @@ export const getDeliveryTone = (status: AgentTriggerDeliveryRecord['status']): P
 
 export const getDeliveryStatusColor = (status: AgentTriggerDeliveryRecord['status']): string =>
   TONE_DOT_COLOR[getDeliveryTone(status)]
+
+export const TRIGGER_TYPE_ICON_NAMES: Record<AgentTriggerRecord['type'], IconName> = {
+  document_changed: 'fileText',
+  event: 'announcements',
+  interval: 'refresh',
+  manual: 'pointer',
+  scheduled: 'clock',
+  ticket_changed: 'columns',
+  webhook: 'zap',
+}
 
 export const TRIGGER_TYPE_ICONS: Record<AgentTriggerRecord['type'], IconDefinition> = {
   document_changed: faFileLines,

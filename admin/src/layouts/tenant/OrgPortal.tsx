@@ -1,9 +1,8 @@
-import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EntryCardActions } from '../../components/primitives/EntryCard'
+import { Icon } from '../../components/primitives/icons'
 import { IdentityTile } from '../../components/primitives/IdentityTile'
 import { fetchTeamHostUrl, useTenantHost, type TenantOrganisation } from '../../facades/team/tenant-host'
 import { formErrorMessage } from '../../facades/forms/form-errors'
@@ -180,7 +179,7 @@ export const OrgPortal = ({
                     fit="contain" background="var(--accent-soft)" color="var(--accent)"
                     fallback={{ kind: 'initials', text: identityInitials(team.label) }} />
                   <span className="signin-team-text"><span className="signin-team-label">{team.label}</span></span>
-                  <FontAwesomeIcon aria-hidden="true" className="signin-team-chevron" icon={faChevronRight} />
+                  <Icon className="signin-team-chevron" name="chevronRight" size="xs" />
                 </button>
               </li>
             ))}

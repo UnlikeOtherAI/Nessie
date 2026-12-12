@@ -21,7 +21,6 @@ const LIBRARY = 'components/primitives/icons/'
 const ENFORCED_ROOTS = ['components/primitives/', 'components/shared/', 'layouts/admin-shell/']
 
 const DRAWS_ITS_OWN: Record<string, string> = {
-  'components/primitives/LabelPill.tsx': 'the link and remove marks',
   'components/primitives/PresenceBadge.tsx': 'not a mark: presence is drawn as a status shape',
   'components/shared/ProjectAvatar.tsx': 'not a mark: the picture a project without one gets',
   'layouts/admin-shell/AlertsBell.tsx': 'the bell',
@@ -31,16 +30,10 @@ const DRAWS_ITS_OWN: Record<string, string> = {
   'layouts/admin-shell/topbar-navigation.tsx': 'the history button',
   'layouts/admin-shell/user-menu/AccountsSection.tsx': 'the account menu',
   'layouts/admin-shell/user-menu/StatusSection.tsx': 'the account menu',
-  'components/shared/AssigneePicker.tsx': 'existing shared marks at first enforcement',
   'components/shared/DataTable.tsx': 'existing shared marks at first enforcement',
   'components/shared/Dialog.tsx': 'existing shared marks at first enforcement',
   'components/shared/ExpandableTable.tsx': 'existing shared marks at first enforcement',
-  'components/shared/PersonPicker.tsx': 'existing shared marks at first enforcement',
-  'components/shared/RoomVisibilityGlyph.tsx': 'existing shared marks at first enforcement',
   'components/shared/SidePanel.tsx': 'existing shared marks at first enforcement',
-  'components/shared/TokenInput.tsx': 'existing shared marks at first enforcement',
-  'components/shared/channel-members/icons.tsx': 'existing shared marks at first enforcement',
-  'components/shared/column-browser/ColumnBrowserItem.tsx': 'existing shared marks at first enforcement',
   'components/shared/file-icons.ts': 'existing shared marks at first enforcement',
   'components/shared/markdown-editor/RichTextToolbar.tsx': 'existing shared marks at first enforcement',
   // Moved here unchanged from components/features, so the Clients menu draws

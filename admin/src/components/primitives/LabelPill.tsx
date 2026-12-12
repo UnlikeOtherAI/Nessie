@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { faLink, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
+import { Icon } from './icons'
 
 export type LabelPillSize = 'md' | 'sm'
 
@@ -53,7 +52,7 @@ export const LabelPill = ({
       <span aria-hidden="true" className="admin-label-pill-dot" />
       {external ? (
         <span aria-hidden="true" className="admin-label-pill-glyph">
-          {externalGlyph ?? <FontAwesomeIcon icon={faLink} />}
+          {externalGlyph ?? <Icon name="link" size="xs" />}
         </span>
       ) : null}
       <span className="admin-label-pill-name">{name}</span>
@@ -70,7 +69,7 @@ export const LabelPill = ({
           tabIndex={-1}
           type="button"
         >
-          <FontAwesomeIcon icon={faXmark} />
+          <Icon name="x" size="xs" />
         </button>
       ) : null}
     </span>

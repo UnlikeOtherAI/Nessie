@@ -12,7 +12,7 @@
   background-size: 15px 15px;
 }
 .team-diagram-controls {
-  position: absolute; top: 0.625rem; right: 0.625rem; z-index: 1;
+  position: absolute; top: 0.625rem; right: 0.625rem; z-index: var(--layer-stack);
   display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: flex-end;
 }
 .team-diagram-status { padding: 1rem 1.25rem; font-size: 0.875rem; color: var(--tx2); }

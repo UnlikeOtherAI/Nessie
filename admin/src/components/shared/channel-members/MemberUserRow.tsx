@@ -6,7 +6,7 @@ import { AvatarBadges } from '../AvatarBadges'
 import { Pill } from '../../primitives/Pill'
 import { UserAvatar } from '../UserAvatar'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { CloseIcon } from './icons'
+import { Icon } from '../../primitives/icons'
 import { actionBtnClass, rowClass } from './styles'
 
 export type MemberUser = Pick<
@@ -66,7 +66,7 @@ export const CurrentUserRow = ({
         title={removeLabel}
         type="button"
       >
-        <CloseIcon className="h-3.5 w-3.5" />
+        <Icon className="h-3.5 w-3.5" name="x" size="sm" />
       </ChannelActionButton>
     )}
   </div>
