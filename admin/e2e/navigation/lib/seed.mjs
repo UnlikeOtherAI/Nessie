@@ -436,10 +436,10 @@ export const seedAgentMessageHistory = async (seed) => {
 }
 
 const ensureKnowledgePage = async (token, spaceId, title) => {
-  const pages = await call(`/api/knowledge-base/spaces/${spaceId}/pages`, { token })
+  const pages = await call(`/api/v1/knowledge/spaces/${spaceId}/pages`, { token })
   const existing = pages.find((page) => page.title === title)
   if (existing) return existing
-  return call(`/api/knowledge-base/spaces/${spaceId}/pages`, {
+  return call(`/api/v1/knowledge/spaces/${spaceId}/pages`, {
     body: { body: `<p>${title}</p>`, title },
     method: 'POST',
     token,
@@ -447,10 +447,10 @@ const ensureKnowledgePage = async (token, spaceId, title) => {
 }
 
 const ensureKnowledgeSpace = async (token, projectId, name) => {
-  const spaces = await call('/api/knowledge-base/spaces?limit=100', { token })
+  const spaces = await call('/api/v1/knowledge/spaces?limit=100', { token })
   const existing = spaces.find((space) => space.name === name)
   if (existing) return existing
-  return call('/api/knowledge-base/spaces', {
+  return call('/api/v1/knowledge/spaces', {
     body: { name, projectId },
     method: 'POST',
     token,
@@ -459,12 +459,12 @@ const ensureKnowledgeSpace = async (token, projectId, name) => {
 
 /** Seed every Knowledge destination needed by the cross-navigation matrix. */
 export const seedKnowledgeNavigation = async (token, projectId) => {
-  const myDocsRef = await call('/api/knowledge-base/my-docs', {
+  const myDocsRef = await call('/api/v1/knowledge/my-docs', {
     body: {},
     method: 'POST',
     token,
   })
-  const myDocs = await call(`/api/knowledge-base/spaces/${myDocsRef.spaceId}`, { token })
+  const myDocs = await call(`/api/v1/knowledge/spaces/${myDocsRef.spaceId}`, { token })
   const alpha = await ensureKnowledgeSpace(token, projectId, 'Navigation Alpha')
   const beta = await ensureKnowledgeSpace(token, projectId, 'Navigation Beta')
   return [

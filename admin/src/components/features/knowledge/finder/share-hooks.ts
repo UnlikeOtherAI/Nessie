@@ -22,7 +22,7 @@ import { useApiClient } from '../../../../providers/ApiClientProvider'
  * would be a second cache identity for the same rows.
  */
 
-const BASE = '/api/knowledge-base'
+const BASE = '/api/v1/knowledge'
 
 const sharesPath = (pageId: string): string =>
   `${BASE}/pages/${encodeURIComponent(pageId)}/shares`

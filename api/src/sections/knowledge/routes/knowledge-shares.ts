@@ -1,4 +1,5 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
 import {
   canReadSpace,
   listPageShares,
@@ -22,8 +23,16 @@ import {
   KnowledgePageShareRecordSchema,
   UpdateKnowledgePageShareBodySchema,
 } from '@nessie/schemas'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import {
+  createApiResponse,
+  parseInput,
+  parseRequest,
+  sendApiError,
+  sendCreated,
+  sendNoContent,
+} from '../../../platform/http.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 import {
   canManageKnowledgeSpaceAccess,
   createKnowledgeAccess,
@@ -31,6 +40,12 @@ import {
   requestIds,
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
+
+const PageParamsSchema = z.object({ pageId: NonEmptyStringSchema })
+const ShareParamsSchema = z.object({
+  pageId: NonEmptyStringSchema,
+  granteeUserId: NonEmptyStringSchema,
+})
 
 /**
  * Person-to-person sharing of a page the sharer owns.
@@ -246,12 +261,14 @@ export const registerKnowledgeShareRoutes = (
     }
   }
 
-  app.get('/api/knowledge-base/pages/:pageId/shares', async (request, reply) => {
+  app.get('/pages/:pageId/shares', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const params = parseInput(PageParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { pageId } = params
     const target = await loadShareTarget(actorContext, pageId, reply)
     if (!target) return reply
     if (!target.mayManage) {
@@ -270,14 +287,18 @@ export const registerKnowledgeShareRoutes = (
     return createApiResponse(shares.map(shareRecord))
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/shares', async (request, reply) => {
+  app.post('/pages/:pageId/shares', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(CreateKnowledgePageShareBodySchema, request.body, reply)
-    if (!body) return reply
+    const parsed = parseRequest(
+      { body: CreateKnowledgePageShareBodySchema, params: PageParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { body, params: { pageId } } = parsed
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
     const target = await loadShareTarget(actorContext, pageId, reply)
     if (!target) return reply
     // Creating a share is the owner's act alone. Reading the list and changing a
@@ -368,18 +389,22 @@ export const registerKnowledgeShareRoutes = (
         pageId,
       })
     }
-    const payload = createApiResponse(shareRecord(result.share))
-    return result.created ? reply.code(201).send(payload) : payload
+    const record = shareRecord(result.share)
+    return result.created ? sendCreated(reply, record) : createApiResponse(record)
   })
 
-  app.patch('/api/knowledge-base/pages/:pageId/shares/:granteeUserId', async (request, reply) => {
+  app.patch('/pages/:pageId/shares/:granteeUserId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(UpdateKnowledgePageShareBodySchema, request.body, reply)
-    if (!body) return reply
+    const parsed = parseRequest(
+      { body: UpdateKnowledgePageShareBodySchema, params: ShareParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { body, params: { pageId, granteeUserId } } = parsed
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId, granteeUserId } = request.params as { pageId: string; granteeUserId: string }
     const target = await loadShareTarget(actorContext, pageId, reply)
     if (!target) return reply
     if (!target.mayManage) {
@@ -425,12 +450,14 @@ export const registerKnowledgeShareRoutes = (
     return createApiResponse(shareRecord(result.share))
   })
 
-  app.delete('/api/knowledge-base/pages/:pageId/shares/:granteeUserId', async (request, reply) => {
+  app.delete('/pages/:pageId/shares/:granteeUserId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId, granteeUserId } = request.params as { pageId: string; granteeUserId: string }
+    const params = parseInput(ShareParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { pageId, granteeUserId } = params
     if (actorContext.actor.actorType !== 'user') {
       sendApiError(reply, 403, 'ACTOR_TYPE_NOT_ALLOWED', 'Only a person can change a share')
       return reply
@@ -478,6 +505,6 @@ export const registerKnowledgeShareRoutes = (
       },
       ...requestIds(request),
     })
-    return reply.code(204).send()
+    return sendNoContent(reply)
   })
 }

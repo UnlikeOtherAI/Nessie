@@ -203,7 +203,7 @@ export const useDiscardAttachment = () => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: (attachmentId: string) =>
-      apiClient.delete<null>(`/api/attachments/${attachmentId}`),
+      apiClient.delete<null>(`/api/v1/knowledge/attachments/${attachmentId}`),
   })
 }
 

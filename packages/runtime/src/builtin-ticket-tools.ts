@@ -16,7 +16,7 @@ const PARENT_TICKET_ID = { type: 'string', description: 'An epic on the same boa
 // Showing the person the tickets a read found, as the board draws them. The
 // card holds only ids and each reader sees the rows their own access allows.
 const PRESENT = { type: 'boolean', description: 'Also post the tickets this call returns into the conversation as a ticket list the person can page through and open, drawn as the board draws them. Default false — you get the tickets either way; set it when the person should see the tickets themselves rather than your summary of them.' } as const
-const MARKDOWN = 'Ticket descriptions (detail) and comments are Markdown. To show an image inline, upload it with attachment_upload, attach it with ticket_attachment_add, and write ![alt](/api/attachments/<attachmentId>).'
+const MARKDOWN = 'Ticket descriptions (detail) and comments are Markdown. To show an image inline, upload it with attachment_upload, attach it with ticket_attachment_add, and write ![alt](/api/v1/knowledge/attachments/<attachmentId>).'
 
 /**
  * Project ticket operations for a person's delegated Personal Assistant.

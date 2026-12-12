@@ -65,7 +65,7 @@ export const importSavedReplies = async (
     const params = new URLSearchParams({ includeArchived: 'true', limit: '200' })
     if (cursor) params.set('cursor', cursor)
     const response: ApiResponse<KnowledgePageRecord[]> = await api.getPage(
-      `/api/knowledge-base/spaces/${spaceId}/pages?${params}`,
+      `/api/v1/knowledge/spaces/${spaceId}/pages?${params}`,
     )
     for (const page of response.data) {
       if (!page.labels.includes(SAVED_REPLY_LABEL)) continue
@@ -99,7 +99,7 @@ export const importSavedReplies = async (
         result.unchanged += 1
         continue
       }
-      const updated = await api.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${current.id}`, {
+      const updated = await api.patch<KnowledgePageRecord>(`/api/v1/knowledge/pages/${current.id}`, {
         title: row.title, body: row.body, metadata,
         labels: [...new Set([...current.labels, SAVED_REPLY_LABEL])],
         changeComment: 'Updated from selected saved reply export',
@@ -107,7 +107,7 @@ export const importSavedReplies = async (
       written.push({ id: updated.id, sourceId: row.sourceId, body: row.body })
       result.updated += 1
     } else {
-      const created = await api.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${spaceId}/pages`, {
+      const created = await api.post<KnowledgePageRecord>(`/api/v1/knowledge/spaces/${spaceId}/pages`, {
         title: row.title, body: row.body, metadata, labels: [SAVED_REPLY_LABEL],
         changeComment: 'Imported from selected saved reply export',
       })
@@ -116,7 +116,7 @@ export const importSavedReplies = async (
     }
   }
   for (const expected of written) {
-    const saved = await api.get<KnowledgePageRecord>(`/api/knowledge-base/pages/${expected.id}`)
+    const saved = await api.get<KnowledgePageRecord>(`/api/v1/knowledge/pages/${expected.id}`)
     if (saved.spaceId !== spaceId || saved.status !== 'draft'
       || saved.latestVersion?.body !== expected.body || importedId(saved) !== expected.sourceId) {
       throw new Error('Imported reply did not verify in Knowledge')

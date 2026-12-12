@@ -7,10 +7,10 @@ import { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { runKnowledgeInferenceRequestContext } from '../src/services/knowledge-inference-origin.js'
-import { registerKnowledgeSpreadsheetRoutes } from '../src/routes/knowledge-spreadsheets.js'
-import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
-import { createSpreadsheetRouteContext } from '../src/routes/knowledge-spreadsheets-context.js'
+import { runKnowledgeInferenceRequestContext } from '../src/sections/knowledge/services/knowledge-inference-origin.js'
+import { registerKnowledgeSpreadsheetRoutes } from '../src/sections/knowledge/routes/knowledge-spreadsheets.js'
+import { registerKnowledgeBaseRoutes } from '../src/sections/knowledge/routes/knowledge-base.js'
+import { createSpreadsheetRouteContext } from '../src/sections/knowledge/routes/knowledge-spreadsheets-context.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
@@ -245,8 +245,10 @@ export const seedSpreadsheetRoutes = async (
       enqueued.push({ topic: 'spreadsheet.compact', payload: input })
     },
   })
-  registerKnowledgeSpreadsheetRoutes(app, deps, { ...context, service: patched })
-  registerKnowledgeBaseRoutes(app, deps, { ...context, service: patched })
+  await app.register(async (scoped) => {
+    registerKnowledgeSpreadsheetRoutes(scoped, deps, { ...context, service: patched })
+    registerKnowledgeBaseRoutes(scoped, deps, { ...context, service: patched })
+  }, { prefix: '/api/v1/knowledge' })
   await app.ready()
 
   return {
@@ -282,7 +284,7 @@ export const createSpreadsheetVia = async (
 ): Promise<string> => {
   const response = await fixture.request(actor, {
     method: 'POST',
-    url: `/api/knowledge-base/spaces/${spaceId ?? fixture.spaceId}/spreadsheets`,
+    url: `/api/v1/knowledge/spaces/${spaceId ?? fixture.spaceId}/spreadsheets`,
     payload: { title: 'Route test sheet' },
   })
   if (response.statusCode !== 201) {

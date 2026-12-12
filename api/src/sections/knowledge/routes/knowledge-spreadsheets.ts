@@ -19,8 +19,9 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import { createApiResponse, parseInput, parseRequest, sendApiError, sendCreated } from '../../../platform/http.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 import {
   attachPageEnvelope,
   requireKnowledgePolicy,
@@ -58,6 +59,9 @@ import { registerKnowledgeSpreadsheetLiveRoute } from './knowledge-spreadsheet-l
  * actor context and the page's space before `applySpreadsheetBatch` is called,
  * and the summary travels to the write door as a separate argument.
  */
+
+const SpaceParamsSchema = z.object({ spaceId: NonEmptyStringSchema })
+const PageParamsSchema = z.object({ pageId: NonEmptyStringSchema })
 
 const CreateSpreadsheetBodySchema = z.object({
   title: z.string().min(1).max(512),
@@ -155,14 +159,18 @@ export const registerKnowledgeSpreadsheetRoutes = (
   }
 
   // ─── Create ───────────────────────────────────────────────────────────────
-  app.post('/api/knowledge-base/spaces/:spaceId/spreadsheets', async (request, reply) => {
+  app.post('/spaces/:spaceId/spreadsheets', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(CreateSpreadsheetBodySchema, request.body, reply)
-    if (!body) return reply
+    const parsed = parseRequest(
+      { body: CreateSpreadsheetBodySchema, params: SpaceParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { body, params: { spaceId } } = parsed
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
     const viewer = await buildViewer(actorContext)
     // Creating at the space root takes the space's write grant and never
     // consults shares; creating *under* a page an `edit` share reaches is
@@ -200,18 +208,20 @@ export const registerKnowledgeSpreadsheetRoutes = (
         metadata: { spaceId, title: page.title, kind: 'spreadsheet' },
         ...requestIds(request),
       })
-      return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
+      return sendCreated(reply, attachPageEnvelope(page, decision))
     } catch (error) {
       return sendSpreadsheetError(reply, error)
     }
   })
 
   // ─── Bootstrap and catch-up ───────────────────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet', async (request, reply) => {
+  app.get('/pages/:pageId/spreadsheet', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const { pageId } = request.params as { pageId: string }
+    const params = parseInput(PageParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { pageId } = params
     const opened = await openPage(actorContext, pageId, 'read', reply)
     if (!opened) return reply
     try {
@@ -230,13 +240,17 @@ export const registerKnowledgeSpreadsheetRoutes = (
     }
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/ops', async (request, reply) => {
+  app.get('/pages/:pageId/spreadsheet/ops', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const query = parseInput(OpsQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const parsed = parseRequest(
+      { params: PageParamsSchema, query: OpsQuerySchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { params: { pageId }, query } = parsed
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     try {
       return createApiResponse(
@@ -253,13 +267,17 @@ export const registerKnowledgeSpreadsheetRoutes = (
   })
 
   // ─── The write door ───────────────────────────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/spreadsheet/ops', async (request, reply) => {
+  app.post('/pages/:pageId/spreadsheet/ops', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit'))) return reply
-    const body = parseInput(SpreadsheetOpBatchInputSchema, request.body, reply)
-    if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const parsed = parseRequest(
+      { body: SpreadsheetOpBatchInputSchema, params: PageParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { body, params: { pageId } } = parsed
     // Access is settled here, from the actor context and the page's space.
     // `body.summary` has not been read and never will be on this path.
     if (!(await openPage(actorContext, pageId, 'write', reply))) return reply
@@ -287,13 +305,17 @@ export const registerKnowledgeSpreadsheetRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/spreadsheet/structure', async (request, reply) => {
+  app.post('/pages/:pageId/spreadsheet/structure', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit'))) return reply
-    const body = parseInput(RestructureBodySchema, request.body, reply)
-    if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const parsed = parseRequest(
+      { body: RestructureBodySchema, params: PageParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { body, params: { pageId } } = parsed
     if (!(await openPage(actorContext, pageId, 'write', reply))) return reply
     try {
       return createApiResponse(
@@ -311,13 +333,17 @@ export const registerKnowledgeSpreadsheetRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/spreadsheet/replace', async (request, reply) => {
+  app.post('/pages/:pageId/spreadsheet/replace', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit'))) return reply
-    const body = parseInput(ReplaceBodySchema, request.body, reply)
-    if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const parsed = parseRequest(
+      { body: ReplaceBodySchema, params: PageParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { body, params: { pageId } } = parsed
     if (!(await openPage(actorContext, pageId, 'write', reply))) return reply
     try {
       return createApiResponse(
@@ -346,13 +372,17 @@ export const registerKnowledgeSpreadsheetRoutes = (
   })
 
   // ─── Reads ────────────────────────────────────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/range', async (request, reply) => {
+  app.get('/pages/:pageId/spreadsheet/range', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const query = parseInput(RangeQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const parsed = parseRequest(
+      { params: PageParamsSchema, query: RangeQuerySchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { params: { pageId }, query } = parsed
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     try {
       return createApiResponse(
@@ -369,13 +399,17 @@ export const registerKnowledgeSpreadsheetRoutes = (
     }
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/find', async (request, reply) => {
+  app.get('/pages/:pageId/spreadsheet/find', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
-    const query = parseInput(FindQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const parsed = parseRequest(
+      { params: PageParamsSchema, query: FindQuerySchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { params: { pageId }, query } = parsed
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     try {
       return createApiResponse(

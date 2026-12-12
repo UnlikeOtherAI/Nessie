@@ -13,8 +13,8 @@ import {
 } from '@nessie/knowledge'
 import {
   canManageKnowledgeSpaceAccess,
-} from '../src/routes/knowledge-base-access.js'
-import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
+} from '../src/sections/knowledge/routes/knowledge-base-access.js'
+import { registerKnowledgeBaseRoutes } from '../src/sections/knowledge/routes/knowledge-base.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -208,11 +208,13 @@ const makeApp = (
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  registerKnowledgeBaseRoutes(app, {
-    prisma,
-    knowledgeProvider: makeProvider(calls, providerOverrides),
-    requireActorContext: () => actorContextOverride,
-  } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
+  void app.register(async (scoped) => {
+    registerKnowledgeBaseRoutes(scoped, {
+      prisma,
+      knowledgeProvider: makeProvider(calls, providerOverrides),
+      requireActorContext: () => actorContextOverride,
+    } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
   return { app, auditLogs, calls }
 }
 
@@ -220,7 +222,7 @@ test('knowledge routes deny before provider mutation when policy denies', async 
   const { app, auditLogs, calls } = makeApp('deny')
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/spaces/${spaceId}/pages`,
+    url: `/api/v1/knowledge/spaces/${spaceId}/pages`,
     payload: { title: 'Runbook', body: '# Runbook', projectId },
   })
 
@@ -234,7 +236,7 @@ test('knowledge page creation emits audit and provenance envelope', async () => 
   const { app, auditLogs, calls } = makeApp('allow')
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/spaces/${spaceId}/pages`,
+    url: `/api/v1/knowledge/spaces/${spaceId}/pages`,
     payload: { title: 'Runbook', body: '# Runbook', labels: ['ops'], projectId },
   })
 
@@ -270,7 +272,7 @@ test('a direct page read does not bypass a retained private historical version',
 
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/pages/${pageId}`,
+    url: `/api/v1/knowledge/pages/${pageId}`,
   })
 
   assert.equal(response.statusCode, 403)
@@ -292,7 +294,7 @@ test('knowledge routes derive page authorType from actor context, not request bo
   })
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/spaces/${spaceId}/pages`,
+    url: `/api/v1/knowledge/spaces/${spaceId}/pages`,
     payload: {
       title: 'Runbook',
       body: '# Runbook',
@@ -311,7 +313,7 @@ test('knowledge page creation rejects a project other than its destination space
   const otherProjectId = '00000000-0000-4000-8000-0000000000b1'
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/spaces/${spaceId}/pages`,
+    url: `/api/v1/knowledge/spaces/${spaceId}/pages`,
     payload: { title: 'Runbook', body: '# Runbook', projectId: otherProjectId },
   })
 
@@ -331,7 +333,7 @@ test('knowledge page move forwards If-Match as its expected revision', async () 
   })
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/pages/${pageId}/move`,
+    url: `/api/v1/knowledge/pages/${pageId}/move`,
     headers: { 'if-match': '"7"' },
     payload: { parentPageId: null, position: 0 },
   })
@@ -351,7 +353,7 @@ test('knowledge page listing verifies the space before listing pages', async () 
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/spaces/${spaceId}/pages`,
+    url: `/api/v1/knowledge/spaces/${spaceId}/pages`,
   })
 
   assert.equal(response.statusCode, 404)
@@ -367,7 +369,7 @@ test('knowledge publish maps archived page conflicts to a clean 409', async () =
   })
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/pages/${pageId}/publish`,
+    url: `/api/v1/knowledge/pages/${pageId}/publish`,
   })
   const payload = response.json() as { error: { code: string; message: string } }
 
@@ -391,7 +393,7 @@ test('knowledge publish rejects an agent actor before touching policy or the pro
   }, agentActorContext)
   const response = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/pages/${pageId}/publish`,
+    url: `/api/v1/knowledge/pages/${pageId}/publish`,
   })
   const payload = response.json() as { error: { code: string } }
 
@@ -415,7 +417,7 @@ test('knowledge search falls back to keyword mode when there is no query text', 
   })
   const response = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search',
+    url: '/api/v1/knowledge/search',
     payload: {},
   })
 
@@ -440,7 +442,7 @@ test('knowledge search uses hybrid mode by default when a query is present', asy
   })
   const response = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search',
+    url: '/api/v1/knowledge/search',
     payload: { query: 'runbook' },
   })
 
@@ -463,7 +465,7 @@ test('knowledge search honors an explicit keyword mode even with a query present
   })
   const response = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search',
+    url: '/api/v1/knowledge/search',
     payload: { query: 'runbook', mode: 'keyword' },
   })
 
@@ -480,7 +482,7 @@ test('knowledge mutations map Prisma unique conflicts without leaking constraint
   })
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/knowledge-base/pages/${pageId}`,
+    url: `/api/v1/knowledge/pages/${pageId}`,
     payload: { body: '# Updated' },
   })
   const payload = response.json() as { error: { code: string; message: string } }
@@ -510,7 +512,7 @@ test('a plain writer cannot widen a shared space, raise its sensitivity, or edit
 
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/knowledge-base/spaces/${spaceId}`,
+    url: `/api/v1/knowledge/spaces/${spaceId}`,
     payload: {
       memberUserIds: [userId],
       sensitivityTier: 'sensitive',
@@ -557,7 +559,7 @@ test('a plain writer may still edit non-administrative space details', async () 
 
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/knowledge-base/spaces/${spaceId}`,
+    url: `/api/v1/knowledge/spaces/${spaceId}`,
     payload: { name: 'Platform' },
   })
 
@@ -589,7 +591,7 @@ test('an entitled administrator can reverse writeRestricted on an agent home the
 
   const response = await app.inject({
     method: 'PATCH',
-    url: `/api/knowledge-base/spaces/${spaceId}`,
+    url: `/api/v1/knowledge/spaces/${spaceId}`,
     payload: { writeRestricted: false },
   })
 
@@ -612,13 +614,13 @@ test('knowledge space listing is organization-wide unless a project is requested
     },
   })
 
-  const orgWide = await app.inject({ method: 'GET', url: '/api/knowledge-base/spaces' })
+  const orgWide = await app.inject({ method: 'GET', url: '/api/v1/knowledge/spaces' })
   assert.equal(orgWide.statusCode, 200)
 
   const otherProjectId = '00000000-0000-4000-8000-0000000000a1'
   const narrowed = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/spaces?projectId=${otherProjectId}`,
+    url: `/api/v1/knowledge/spaces?projectId=${otherProjectId}`,
   })
   assert.equal(narrowed.statusCode, 200)
 
@@ -648,7 +650,7 @@ test('knowledge space listing forwards pagination direction and explicit persona
 
   const response = await app.inject({
     method: 'GET',
-    url: '/api/knowledge-base/spaces?cursor=cursor-from-client&direction=backward&includePersonal=true',
+    url: '/api/v1/knowledge/spaces?cursor=cursor-from-client&direction=backward&includePersonal=true',
   })
 
   assert.equal(response.statusCode, 200)
@@ -676,7 +678,7 @@ test('knowledge search is organization-wide unless a project is requested', asyn
 
   const orgWide = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search',
+    url: '/api/v1/knowledge/search',
     payload: { query: 'runbook' },
   })
   assert.equal(orgWide.statusCode, 200)
@@ -684,7 +686,7 @@ test('knowledge search is organization-wide unless a project is requested', asyn
   const otherProjectId = '00000000-0000-4000-8000-0000000000a2'
   const narrowed = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search',
+    url: '/api/v1/knowledge/search',
     payload: { query: 'runbook', projectId: otherProjectId },
   })
   assert.equal(narrowed.statusCode, 200)

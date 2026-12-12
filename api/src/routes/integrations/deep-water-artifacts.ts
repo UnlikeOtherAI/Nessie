@@ -19,7 +19,7 @@ import {
   type DeepWaterRunAccessDeps,
 } from '../../services/deepwater-research-run-access.js'
 import type { RouteDeps } from '../types.js'
-import { sendAttachmentDownload } from '../uploads.js'
+import { sendAttachmentDownload } from '../../sections/knowledge/public.js'
 
 /**
  * A finished research's artifacts (Water plan nessie.md §7.9): the exact

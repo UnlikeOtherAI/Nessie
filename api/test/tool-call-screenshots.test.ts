@@ -10,7 +10,7 @@ import { RunThinkingLogSchema } from '../src/contracts/messaging.js'
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
 import { registerThreadRoutes } from '../src/routes/threads.js'
-import { registerUploadRoutes } from '../src/routes/uploads.js'
+import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
 import { loadAgentActivity, loadRunToolCalls } from '../src/services/agent-read-model.js'
 import {
   ATTACHMENT_SECRET,
@@ -60,7 +60,9 @@ const withApp = async (run: (harness: Harness) => Promise<void>): Promise<void> 
     }),
   }
   registerExecutorDaemonRoutes(app, deps as never)
-  registerUploadRoutes(app, deps as never)
+  await app.register(async (scoped) => {
+    registerUploadRoutes(scoped, deps as never)
+  }, { prefix: '/api/v1/knowledge' })
   registerThreadRoutes(app, deps as never)
   await app.ready()
   try {
@@ -163,8 +165,8 @@ dbTest('a screenshot call reads back with its id and the image it returned, on b
     assert.deepEqual(runCalls.map((call) => [call.id, call.attachments]), [[toolCallId, expected]])
 
     // The ref is the whole of it: its bytes come from the ordinary routes.
-    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/attachments/${attachmentId}/thumbnail`), 200)
-    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/attachments/${attachmentId}`), 200)
+    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/v1/knowledge/attachments/${attachmentId}/thumbnail`), 200)
+    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/v1/knowledge/attachments/${attachmentId}`), 200)
 
     // Without a person reading, nothing is listed.
     const unattended = await loadRunToolCalls(world.prisma, world.agentId, world.runId)
@@ -202,7 +204,7 @@ dbTest('the thought log names a call\'s screenshots on its tool line and nowhere
 
     // Someone outside the room reads neither the log nor the image.
     assert.equal((await thinkingLogAs(harness, world.outsiderId)).statusCode, 404)
-    assert.equal(await attachmentStatusAs(harness, world.outsiderId, `/api/attachments/${attachmentId}/thumbnail`), 404)
+    assert.equal(await attachmentStatusAs(harness, world.outsiderId, `/api/v1/knowledge/attachments/${attachmentId}/thumbnail`), 404)
   })
 })
 
@@ -222,7 +224,7 @@ dbTest('a viewer the image would be refused to reads the call without its ref', 
     })
     await world.prisma.run.update({ where: { id: world.runId }, data: { triggerMessageId: trigger.id } })
 
-    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/attachments/${attachmentId}`), 404)
+    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/v1/knowledge/attachments/${attachmentId}`), 404)
     const colleagueCalls = await loadRunToolCalls(world.prisma, world.agentId, world.runId, {
       visibility: viewer(world, world.colleagueId),
     })
@@ -235,7 +237,7 @@ dbTest('a viewer the image would be refused to reads the call without its ref', 
     )
 
     // Its launching person still sees it in both places.
-    assert.equal(await attachmentStatusAs(harness, world.holderId, `/api/attachments/${attachmentId}`), 200)
+    assert.equal(await attachmentStatusAs(harness, world.holderId, `/api/v1/knowledge/attachments/${attachmentId}`), 200)
     const holderCalls = await loadRunToolCalls(world.prisma, world.agentId, world.runId, {
       visibility: viewer(world, world.holderId),
     })

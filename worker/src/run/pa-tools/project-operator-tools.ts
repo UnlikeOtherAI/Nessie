@@ -138,7 +138,7 @@ const auditSpaceCreated = (
 })
 
 /**
- * `POST /api/knowledge-base/spaces`, as the person asking: the project must be
+ * `POST /api/v1/knowledge/spaces`, as the person asking: the project must be
  * one they belong to (the knowledge viewer's projects — an organisation role
  * alone does not reach it there either) and `knowledge_space:create` must
  * allow them. The Project Documents space goes through its own idempotent

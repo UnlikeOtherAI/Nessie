@@ -11,7 +11,7 @@ import {
   type SpaceDocumentTriggersRecord,
 } from '@nessie/schemas'
 
-import { registerKnowledgeDocumentTriggerRoutes } from '../src/routes/knowledge-document-triggers.js'
+import { registerKnowledgeDocumentTriggerRoutes } from '../src/sections/knowledge/routes/knowledge-document-triggers.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
@@ -123,19 +123,21 @@ dbTest('the Finder read gives each readable page its newest review, and the door
   let actor: AuthorizedActionContext = { actor: { actorId: member!.id, actorType: 'user', roles: ['member'] },
     actionContext: { requestId: randomUUID() }, tenant: { organizationId: organization.id } } as AuthorizedActionContext
   const app = Fastify({ logger: false })
-  registerKnowledgeDocumentTriggerRoutes(app, {
-    prisma,
-    knowledgeProvider: provider,
-    fileService: { usageForScope: async () => 0n },
-    isProjectAccessibleToActor: async () => true,
-    requireActorContext: () => actor,
-    requireUserActor: () => true,
-  } as unknown as Parameters<typeof registerKnowledgeDocumentTriggerRoutes>[1])
+  await app.register(async (scoped) => {
+    registerKnowledgeDocumentTriggerRoutes(scoped, {
+      prisma,
+      knowledgeProvider: provider,
+      fileService: { usageForScope: async () => 0n },
+      isProjectAccessibleToActor: async () => true,
+      requireActorContext: () => actor,
+      requireUserActor: () => true,
+    } as unknown as Parameters<typeof registerKnowledgeDocumentTriggerRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
   t.after(() => app.close())
   const read = async (pageIds: string[]) => {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/knowledge-base/spaces/${space.id}/document-triggers?pageIds=${pageIds.join(',')}`,
+      url: `/api/v1/knowledge/spaces/${space.id}/document-triggers?pageIds=${pageIds.join(',')}`,
     })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: SpaceDocumentTriggersRecord }).data
@@ -168,7 +170,7 @@ dbTest('the Finder read gives each readable page its newest review, and the door
   actor = { ...actor, actor: { actorId: member!.id, actorType: 'user', roles: ['member'] } } as AuthorizedActionContext
   const refused = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/spaces/${space.id}/document-triggers?pageIds=${spec.id}`,
+    url: `/api/v1/knowledge/spaces/${space.id}/document-triggers?pageIds=${spec.id}`,
   })
   assert.equal(refused.statusCode, 403)
 })

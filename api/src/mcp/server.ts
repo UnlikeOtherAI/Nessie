@@ -61,7 +61,7 @@ export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
         + 'mirrored from Linear, Jira, GitHub and Trello — every task says which '
         + 'it is and whether writes through Nessie reach the external system. '
         + 'A task carries a type of its board, labels, Markdown comments and files; an image in a '
-        + 'description or comment is `![alt](/api/attachments/<id>)` after '
+        + 'description or comment is `![alt](/api/v1/knowledge/attachments/<id>)` after '
         + 'nessie_task_attachment_add. '
         + 'Documents are the knowledge base. Every tool runs as the person who '
         + 'approved this credential and can reach only what they can reach.',

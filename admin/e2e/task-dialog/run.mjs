@@ -106,11 +106,11 @@ const routeBytes = async (context) => {
       }
       return
     }
-    if (url.pathname.startsWith('/api/attachments/')) {
+    if (url.pathname.startsWith('/api/v1/knowledge/attachments/')) {
       await route.fulfill({ body: png, contentType: 'image/png', status: 200 })
       return
     }
-    if (url.pathname === '/api/uploads') {
+    if (url.pathname === '/api/v1/knowledge/uploads') {
       if (uploads.hold) return // never answered: the upload stays in flight
       uploads.count += 1
       const id = `80000000-0000-4000-8000-${String(uploads.count).padStart(12, '0')}`

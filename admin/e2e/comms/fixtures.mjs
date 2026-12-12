@@ -154,20 +154,20 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     }, {
       id: ids.otherTeam, name: 'Billing', projectId: ids.mailbox, callProvider: 'jitsi', createdAt: now,
     }])
-    if (pathname === '/api/knowledge-base/spaces' && method === 'GET') {
+    if (pathname === '/api/v1/knowledge/spaces' && method === 'GET') {
       return route.fulfill({ body: JSON.stringify({ data: [replySpace], meta: {
         hasMore: false, nextCursor: null, prevCursor: null, total: 1,
       } }), contentType: 'application/json', status: 200 })
     }
-    if (pathname === '/api/knowledge-base/search' && method === 'POST') {
+    if (pathname === '/api/v1/knowledge/search' && method === 'POST') {
       return route.fulfill({ body: JSON.stringify({ data: [{ page: savedReply, snippet: savedReply.summary }], meta: {
         hasMore: false, nextCursor: null, prevCursor: null,
       } }), contentType: 'application/json', status: 200 })
     }
-    if (pathname === `/api/knowledge-base/pages/${ids.reply}` && method === 'GET') {
+    if (pathname === `/api/v1/knowledge/pages/${ids.reply}` && method === 'GET') {
       return json(route, savedReply)
     }
-    if (pathname === `/api/knowledge-base/spaces/${ids.space}/pages` && method === 'POST') {
+    if (pathname === `/api/v1/knowledge/spaces/${ids.space}/pages` && method === 'POST') {
       const draft = JSON.parse(request.postData())
       savedDrafts.push(draft)
       return json(route, { ...savedReply, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',

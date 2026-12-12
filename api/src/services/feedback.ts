@@ -2,7 +2,7 @@ import type { Feedback, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import type { FeedbackRecord } from '@nessie/schemas'
 
-import { canAccessAttachment, isRelinkableAttachment } from './attachments.js'
+import { canAccessAttachment, isRelinkableAttachment } from '../sections/knowledge/public.js'
 import { createGithubIssue } from './github.js'
 
 export type FeedbackOwner = {

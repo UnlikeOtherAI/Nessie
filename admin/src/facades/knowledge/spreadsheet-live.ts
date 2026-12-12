@@ -37,7 +37,7 @@ import i18n from '../../i18n/i18n'
  * docs/plans/2026-09-15-spreadsheets-ironcalc/realtime-and-presence.md
  */
 
-const base = '/api/knowledge-base'
+const base = '/api/v1/knowledge'
 
 /**
  * The catch-up route's envelope. It is a *page*, not an array: `headSeq` says

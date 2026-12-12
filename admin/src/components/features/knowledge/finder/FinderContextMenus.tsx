@@ -208,7 +208,7 @@ export const useFinderMenus = ({
           const version = page.publishedVersion ?? page.latestVersion
           if (version) {
             window.open(
-              `/api/knowledge-base/pages/${page.id}/versions/${version.id}/download`,
+              `/api/v1/knowledge/pages/${page.id}/versions/${version.id}/download`,
               '_blank',
               'noopener',
             )

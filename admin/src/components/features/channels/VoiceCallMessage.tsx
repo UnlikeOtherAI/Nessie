@@ -140,7 +140,7 @@ const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) =>
 
   const download = () => {
     setDownloading(true)
-    downloadAuthedPath(`/api/attachments/${attachment.id}`, attachment.filename, token)
+    downloadAuthedPath(`/api/v1/knowledge/attachments/${attachment.id}`, attachment.filename, token)
       .catch(() => undefined)
       .finally(() => setDownloading(false))
   }

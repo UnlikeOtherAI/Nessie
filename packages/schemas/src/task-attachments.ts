@@ -51,7 +51,7 @@ export const TaskAttachmentRecordSchema = z.object({
   height: z.number().int().nullable(),
   hasThumbnail: z.boolean(),
   uploaderUserId: UserIdSchema.nullable(),
-  /** `/api/attachments/<id>`, or the provider URL for a link row. */
+  /** `/api/v1/knowledge/attachments/<id>`, or the provider URL for a link row. */
   downloadPath: z.string(),
   thumbnailPath: z.string().nullable(),
   /** Referenced from the description or a comment body (`![…](downloadPath)`). */
@@ -97,11 +97,11 @@ export const RemoveTaskAttachmentBodySchema = z
 export type RemoveTaskAttachmentBody = z.infer<typeof RemoveTaskAttachmentBodySchema>
 
 /** The one URL form inline images take; the renderer and editor match it. */
-export const INLINE_ATTACHMENT_PATH = /^\/api\/attachments\/([0-9a-f-]{36})$/
+export const INLINE_ATTACHMENT_PATH = /^\/api\/v1\/knowledge\/attachments\/([0-9a-f-]{36})$/
 
 /** The inline-image path for an attachment id — what the editor inserts. */
 export const inlineAttachmentPath = (attachmentId: string): string =>
-  `/api/attachments/${attachmentId}`
+  `/api/v1/knowledge/attachments/${attachmentId}`
 
 // Fenced blocks (``` or ~~~, closed by the same fence or the end of the text)
 // and inline code spans render verbatim, so a path inside them is text, not a
@@ -115,7 +115,7 @@ const LINK_OR_IMAGE =
 
 /**
  * The attachment ids a Markdown body references through the inline form —
- * images `![…](/api/attachments/<id>)` and links `[…](/api/attachments/<id>)`.
+ * images `![…](/api/v1/knowledge/attachments/<id>)` and links `[…](/api/v1/knowledge/attachments/<id>)`.
  * Unique, in first-reference order. A path inside code is not a reference, and
  * any other URL (a provider URL still pending import, an external image) is
  * ignored.

@@ -130,7 +130,7 @@ export const PEOPLE = [
  * against numbers it did not choose.
  */
 export const createSpreadsheet = async (input) => {
-  const page = await call(`/api/knowledge-base/spaces/${input.spaceId}/spreadsheets`, {
+  const page = await call(`/api/v1/knowledge/spaces/${input.spaceId}/spreadsheets`, {
     body: { title: input.title },
     method: 'POST',
     token: input.token,
@@ -156,7 +156,7 @@ export const createSpreadsheet = async (input) => {
 const seedRows = async (input) => {
   const { loadNodeModel } = await import('@nessie/spreadsheet/node')
   const bootstrap = await call(
-    `/api/knowledge-base/pages/${input.pageId}/spreadsheet`,
+    `/api/v1/knowledge/pages/${input.pageId}/spreadsheet`,
     { token: input.token },
   )
   const model = loadNodeModel(Buffer.from(bootstrap.snapshot.bytes, 'base64'))
@@ -180,7 +180,7 @@ const seedRows = async (input) => {
 
   const diffs = Buffer.from(model.flushSendQueue())
   if (diffs.byteLength <= 1) return
-  await call(`/api/knowledge-base/pages/${input.pageId}/spreadsheet/ops`, {
+  await call(`/api/v1/knowledge/pages/${input.pageId}/spreadsheet/ops`, {
     body: {
       clientOpId: randomUUID(),
       baseSeq: bootstrap.headSeq,
@@ -211,7 +211,7 @@ const seedRows = async (input) => {
 export const uploadFileNode = async ({ bytes, filename, mime, spaceId, token }) => {
   const form = new FormData()
   form.set('file', new Blob([bytes], { type: mime }), filename)
-  const response = await fetch(`${API_URL}/api/knowledge-base/spaces/${spaceId}/files`, {
+  const response = await fetch(`${API_URL}/api/v1/knowledge/spaces/${spaceId}/files`, {
     body: form,
     headers: { authorization: `Bearer ${token}` },
     method: 'POST',
@@ -228,7 +228,7 @@ export const uploadFileNode = async ({ bytes, filename, mime, spaceId, token }) 
  */
 export const serverXlsx = async (pageId, token) => {
   const response = await fetch(
-    `${API_URL}/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=xlsx`,
+    `${API_URL}/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=xlsx`,
     { headers: { authorization: `Bearer ${token}` } },
   )
   if (!response.ok) throw new Error(`export xlsx → ${response.status}`)
@@ -242,7 +242,7 @@ export const legacyXlsBytes = () =>
 /** The workbook as the server holds it — the oracle every case checks against,
  *  because a value read back out of the browser that wrote it proves nothing. */
 export const serverCsv = async (pageId, token) =>
-  raw(`/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=csv&sheet=0`, token)
+  raw(`/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=csv&sheet=0`, token)
 
 export const seedOrganisation = async (apiServer) => {
   const ownerToken = await signInOwner(apiServer)
@@ -251,7 +251,7 @@ export const seedOrganisation = async (apiServer) => {
   const projects = await call('/api/projects', { token: ownerToken })
   const project = projects[0]
   if (!project) throw new Error('the bootstrapped organisation has no project to hold a space')
-  const space = await call('/api/knowledge-base/spaces', {
+  const space = await call('/api/v1/knowledge/spaces', {
     body: { name: `Spreadsheets E2E ${Date.now()}`, projectId: project.id },
     method: 'POST',
     token: ownerToken,

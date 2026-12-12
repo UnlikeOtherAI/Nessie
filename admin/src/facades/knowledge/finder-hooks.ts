@@ -30,7 +30,7 @@ import type { KnowledgePageRecord } from './hooks'
  * would be a second cache identity for the same rows.
  */
 
-const BASE = '/api/knowledge-base'
+const BASE = '/api/v1/knowledge'
 
 const search = (params: Record<string, string | undefined>): string => {
   const query = new URLSearchParams()

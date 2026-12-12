@@ -24,7 +24,7 @@ const CardImage = ({ alt, attachmentId, caption }: {
   // Attachment bytes need the session token and a same-origin blob: an
   // `<img src="/api/…">` fails on both counts.
   const objectUrl = useAuthedObjectUrlFromPath(
-    `/api/attachments/${attachmentId}/thumbnail`,
+    `/api/v1/knowledge/attachments/${attachmentId}/thumbnail`,
     token,
   )
   return (
