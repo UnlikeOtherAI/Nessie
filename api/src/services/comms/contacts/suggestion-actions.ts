@@ -30,8 +30,9 @@ const resolveSuggestion = async (
   tx: Prisma.TransactionClient,
   input: { row: SuggestionRow; actorUserId: string; to: 'dismissed' | 'open' },
 ): Promise<boolean> => {
+  const from = input.to === 'dismissed' ? 'open' : 'dismissed'
   const changed = await tx.commsContactSuggestion.updateMany({
-    where: { id: input.row.id, status: input.row.status },
+    where: { id: input.row.id, status: from },
     data: input.to === 'dismissed'
       ? { status: 'dismissed', resolution: 'dismissed', resolvedAt: new Date(), resolvedByUserId: input.actorUserId }
       : { status: 'open', resolution: null, resolvedAt: null, resolvedByUserId: null },

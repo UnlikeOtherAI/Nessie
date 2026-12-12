@@ -4,6 +4,8 @@ import { webPushKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { updateRegisteredEndpoints, type WebPushConfig } from './cache'
 
+export type { WebPushConfig } from './cache'
+
 export const useWebPushConfig = () => {
   const apiClient = useApiClient()
 

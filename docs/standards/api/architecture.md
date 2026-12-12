@@ -71,10 +71,10 @@ required in `voice-tools.ts`. Polling, streaming and delegation share
 ### Enforced dependency direction
 
 Run `pnpm lint:module-dependencies` to check the API, worker, admin and
-knowledge package. The check follows static value imports and re-exports
-within each source tree. It rejects cycles and runtime dependencies from API
-services into routes. It also checks the contact and voice rules above through
-intermediate modules. A type-only reference does not load a module.
+knowledge package. It checks static imports and re-exports for cycles within
+each source tree. It follows static and literal dynamic imports for the API
+service boundary and the contact and voice dependency rules above. Contact,
+voice and knowledge services also keep Fastify types out of their contracts.
 
 HTTP registration, request parsing and error responses belong in `routes`.
 The T3 gateway and broker register there. Mailbox routes share their refusal

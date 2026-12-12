@@ -1390,6 +1390,8 @@ export const GLOBAL_WORKER_TRIGGER_PATHS = [
   'scripts/turbo-scoped.mjs',
   'packages/',
   'executor/packages/',
+  'executor/scripts/compile.mjs',
+  'executor/tsconfig.base.json',
   'executor/pnpm-lock.yaml',
   'executor/packaging/session-engine/',
   'executor/patches/t3-session/',

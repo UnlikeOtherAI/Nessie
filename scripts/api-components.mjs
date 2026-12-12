@@ -509,8 +509,9 @@ export const API_COMPONENTS = [
     ],
     sharedTriggerPaths: [
       'admin/src/components/features/channels/agent-card-events.ts',
+      'admin/src/components/features/channels/agent-card-surface.ts',
       'admin/src/components/features/channels/integration-result-surface.ts',
-      'admin/src/facades/voice/gemini-live-protocol.js',
+      'admin/src/facades/voice/gemini-live-protocol.ts',
       'admin/test/fixtures/agent-card-presenter.ts',
     ],
     docsFixtures: [],
@@ -969,6 +970,8 @@ export const GLOBAL_API_TRIGGER_PATHS = [
   'packages/',
   'worker/',
   'executor/packages/',
+  'executor/scripts/compile.mjs',
+  'executor/tsconfig.base.json',
   'executor/pnpm-lock.yaml',
   'executor/packaging/session-engine/',
   'executor/patches/t3-session/',
@@ -1018,6 +1021,7 @@ const SHARED_SERVICE_BASENAMES = new Set([
   'api/src/services/original-reader-authority.ts',
   'api/src/services/people-roster.ts',
   'api/src/services/policy.ts',
+  'api/src/services/rate-limit-rules.ts',
 ])
 
 const SHARED_SERVICE_PREFIXES = [
